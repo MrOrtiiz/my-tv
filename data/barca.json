@@ -1,5 +1,5 @@
 {
- "updated": 1795893050058,
+ "updated": 1795903167419,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -12,6 +12,7 @@
    "live": true,
    "channels": [
     "DAZN La Liga HD",
+    "SuperSport La Liga",
     "ESPN Deportes US",
     "Premier Sports 1 UK",
     "Premier Sports 1 Ireland UK",
@@ -21,11 +22,11 @@
     "Canal+ Sport FHD PL",
     "TV2 Sport Premium 1 HD NO",
     "Spiler 2 HD HU",
-    "Ziggo Sport 2 FHD NL",
-    "Sport Klub 1 FHD HR"
+    "Nova Sport 4 FHD CZ"
    ],
    "channel_ids": [
     "daznlaliga.es",
+    "supersportlaliga.za",
     "espndeportes.us",
     "premiersports1.uk",
     "premiersports1.ie",
@@ -35,15 +36,14 @@
     "canalplussport.pl",
     "tv2sportpremium.no",
     "spiler2.hu",
-    "ziggosport2.nl",
-    "sportklub1.hr"
+    "6123"
    ],
    "channel_langs": [
     "es",
     "en",
     "en",
     "en",
-    "xx",
+    "en",
     "xx",
     "xx",
     "xx",
@@ -52,7 +52,7 @@
     "xx",
     "xx"
    ],
-   "more": 5
+   "more": 8
   },
   {
    "title": "Barcelona – Atlético Madrid",
@@ -115,14 +115,18 @@
  ],
  "guide": {
   "channels": 5638,
-  "programmes": 288682,
-  "barca_listings": 37,
-  "until": "2026-11-29T18:45:00+01:00"
+  "programmes": 308769,
+  "barca_listings": 53,
+  "until": "2026-11-30T01:15:00+01:00"
  },
  "barca_titles_seen": [
   "11-29 16:15 | LIVE: Nogomet - Španjolska liga: La Coruna - Barcelona  | 120 min",
+  "11-29 16:15 | La Coruna-Barcelona  | 120 min",
   "11-29 16:10 | Piłka nożna: Liga hiszpańska - mecz: RC Deportivo La Coruna - FC Barcelona  | 135 min",
-  "11-28 19:35 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Joventut Badalona - Barca  | 140 min",
+  "11-29 08:00 | Futboll: Liga e Kampioneve Sabah - Barcelona  | 135 min",
+  "11-29 16:15 | Futboll: La Liga Deportivo A Coruna - Barcelona  | 135 min",
+  "11-29 18:30 | Futboll: La Liga Deportivo A Coruna - Barcelona  | 135 min",
+  "11-29 16:15 | La Coruna-Barcelona  | 120 min",
   "11-29 02:30 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Valencia Basket  | 165 min",
   "11-29 08:10 | Koszykówka mężczyzn: Superpuchar Hiszpanii - mecz półfinałowy: Valencia Basket - Barca  | 170 min",
   "11-29 16:10 | LaLiga: Deportivo – Barcelona | 125 min",
@@ -134,17 +138,13 @@
   "11-29 16:05 | La Liga EA Sports 2026-27 - Deportivo de La Coruña x Barcelona (Direto)  | 135 min",
   "11-29 16:10 | LaLiga: Deportivo – Barcelona | 130 min",
   "11-29 16:15 | Deportivo vs Barcelona  | 134 min",
+  "11-29 16:15 | La Coruna-Barcelona  | 120 min",
   "11-29 16:15 | Deportivo - Barcelona  | 120 min",
   "11-29 16:15 | Deportivo - Barcelona  | 120 min",
   "11-29 19:33 | Euroleague Turkish Airlines Basketbal Barcelona vs Alba-Berlin_B  | 30 min",
-  "11-28 21:30 | Liga ACB Endesa: Tenerife vs. Barcelona  | 30 min",
-  "11-29 16:15 | Uživo: Deportivo – FC Barcelona  | 120 min",
-  "11-29 16:05 | LaLiga: Deportivo – Barcelona | 130 min",
-  "11-29 16:10 | LaLiga: Deportivo – Barcelona | 135 min",
-  "11-29 16:10 | LaLiga: Deportivo – Barcelona | 125 min",
-  "11-29 16:10 | LaLiga: Deportivo – Barcelona | 125 min",
-  "11-29 15:45 | Deportivo La Coruna vs Barcelona  - Spanish LaLiga 2026/2027 - Week 14  | 180 min",
-  "11-29 15:45 | Deportivo La Coruna vs Barcelona  - Spanish LaLiga 2026/2027 - Week 14  | 180 min"
+  "11-29 20:03 | Euroleague Turkish Airlines Basketbal Barcelona vs Alba-Berlin_C  | 20 min",
+  "11-29 20:23 | Euroleague Turkish Airlines Bakerbal Barcelona vs Alba-Berlin_D  | 27 min",
+  "11-29 16:15 | Uživo: Deportivo – FC Barcelona  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -161,22 +161,22 @@
    },
    {
     "rank": 2,
-    "team": "Real Madrid",
-    "short": "Real Madrid",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
-    "points": 33,
-    "played": 13,
-    "gd": 22,
+    "team": "Atlético Madrid",
+    "short": "Atlético",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png",
+    "points": 34,
+    "played": 14,
+    "gd": 17,
     "barca": false
    },
    {
     "rank": 3,
-    "team": "Atlético Madrid",
-    "short": "Atlético",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png",
-    "points": 31,
-    "played": 13,
-    "gd": 16,
+    "team": "Real Madrid",
+    "short": "Real Madrid",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+    "points": 33,
+    "played": 14,
+    "gd": 21,
     "barca": false
    },
    {
@@ -221,22 +221,22 @@
    },
    {
     "rank": 8,
+    "team": "Alavés",
+    "short": "Alavés",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/96.png",
+    "points": 19,
+    "played": 14,
+    "gd": 1,
+    "barca": false
+   },
+   {
+    "rank": 9,
     "team": "Sevilla",
     "short": "Sevilla",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/243.png",
     "points": 19,
     "played": 13,
     "gd": -2,
-    "barca": false
-   },
-   {
-    "rank": 9,
-    "team": "Alavés",
-    "short": "Alavés",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/96.png",
-    "points": 16,
-    "played": 13,
-    "gd": 0,
     "barca": false
    },
    {
@@ -335,8 +335,8 @@
     "short": "Elche",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3751.png",
     "points": 11,
-    "played": 13,
-    "gd": -6,
+    "played": 14,
+    "gd": -7,
     "barca": false
    },
    {
