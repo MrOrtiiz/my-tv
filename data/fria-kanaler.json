@@ -1,5 +1,5 @@
 {
- "updated": 1795843247520,
+ "updated": 1795929857899,
  "source": "iptv-org (github.com/iptv-org/iptv)",
  "groups": [
   {
@@ -676,11 +676,6 @@
      "url": "https://directes-tv-int.3catdirectes.cat/live-origin/canal324-hls/master.m3u8"
     },
     {
-     "name": "7 TeleValencia",
-     "logo": "https://i.imgur.com/ILfXDRs.png",
-     "url": "https://play.cdn.enetres.net/9E9557EFCEBB43A89CEC8FBD3C500247022/028/playlist.m3u8"
-    },
-    {
      "name": "7TV",
      "logo": "https://i.imgur.com/rnzMR9R.png",
      "url": "https://especial7tv.gestec-video.com/hls/7TVSEVILLA.m3u8"
@@ -689,6 +684,11 @@
      "name": "8 La Marina TV",
      "logo": "https://i.imgur.com/BTJvvBK.png",
      "url": "https://streaming005.gestec-video.com/hls/canal24.m3u8"
+    },
+    {
+     "name": "A Nove TV",
+     "logo": "https://i.ibb.co/JKpTCwP/LOGO-TV-SOMBRA.png",
+     "url": "https://cloud.streamingconnect.tv/hls/anove/anove.m3u8"
     },
     {
      "name": "A Punt",
@@ -736,9 +736,19 @@
      "url": "https://rundle.tv/proxy5.php?src=https://cronos.mangora1.cfd/axy/usergend3h5jkc9rnd.m3u8"
     },
     {
+     "name": "Bom Cine",
+     "logo": "https://bomcine.com/img/ico/logo-bom-negro.svg",
+     "url": "https://squirrel.cdn.plenitas.pro/bomcine/hls/master.m3u8"
+    },
+    {
      "name": "Bon Dia TV",
      "logo": "https://i.imgur.com/VgRCu2U.png",
      "url": "https://directes-tv-int.3catdirectes.cat/live-content/bondia-hls/master.m3u8"
+    },
+    {
+     "name": "BurrianaTeVe",
+     "logo": "https://i.imgur.com/G3nIGHh.png",
+     "url": "https://stream.burrianateve.com:8443/hls/abr_burrianateve/index.m3u8"
     },
     {
      "name": "Canal 10 Empordà",
@@ -1186,9 +1196,24 @@
      "url": "https://cloudvideo.servers10.com:8081/8026/tracks-v1a1/index.m3u8"
     },
     {
+     "name": "Squirrel",
+     "logo": "https://i.imgur.com/9y8VcBr.png",
+     "url": "https://squirrel.cdn.plenitas.pro/squirrel-es/hls/master.m3u8"
+    },
+    {
+     "name": "Squirrel 2",
+     "logo": "https://i.imgur.com/BDv4ubA.png",
+     "url": "https://squirrel.cdn.plenitas.pro/squirreldos/hls/master.m3u8"
+    },
+    {
      "name": "Tarotéame",
      "logo": "",
      "url": "https://5d2733224ac48.streamlock.net/taroteame/tarot_web/playlist.m3u8"
+    },
+    {
+     "name": "TEF",
+     "logo": "https://i.imgur.com/WVVIDoA.png",
+     "url": "https://tef.servertv.online:3268/live/teflive.m3u8"
     },
     {
      "name": "Tele Elx",
@@ -1334,31 +1359,6 @@
      "name": "TVOMIX",
      "logo": "https://ugc.production.linktr.ee/7ef61237-c46d-456b-afe3-a42ef49a979e_Mejorado2.png",
      "url": "https://cloud.tvomix.com/TVOMIX/index.m3u8"
-    },
-    {
-     "name": "TVReus",
-     "logo": "https://i.imgur.com/Ee0C8UH.jpg",
-     "url": "https://eu1.servers10.com:8081/8166/index.m3u8"
-    },
-    {
-     "name": "Une Vinalopó",
-     "logo": "https://i.imgur.com/WpGR7RQ.png",
-     "url": "https://streamingtvi.gestec-video.com/hls/unesd.m3u8"
-    },
-    {
-     "name": "Univers TV",
-     "logo": "https://i.imgur.com/EW2bfix.png",
-     "url": "https://cloud2.streaminglivehd.com:1936/universfaller/universfaller/playlist.m3u8"
-    },
-    {
-     "name": "Urola Telebista",
-     "logo": "https://i.imgur.com/V23bltn.png",
-     "url": "https://5940924978228.streamlock.net/j_Directo2/mp4:j_Directo2/playlist.m3u8"
-    },
-    {
-     "name": "XPTV US",
-     "logo": "https://i.imgur.com/1m7kDmc.png",
-     "url": "https://janus.xpbroadcasting.com:8443/hls/xptvUS.m3u8"
     }
    ]
   },
@@ -2146,6 +2146,11 @@
      "url": "https://amg01753-narrativeuk-amg01753c2-lg-gb-1832.playouts.now.amagi.tv/playlist/amg01753-narrativeuk-greatchristmas-lggb/playlist.m3u8"
     },
     {
+     "name": "Hala London",
+     "logo": "https://i.imgur.com/bM4VZDH.png",
+     "url": "https://halalondon-live.ercdn.net/halalondon/halalondon.m3u8"
+    },
+    {
      "name": "Hellenic TV",
      "logo": "https://i.imgur.com/NE7ddhC.png",
      "url": "https://l5.cloudskep.com/hellenictv/htv/playlist.m3u8"
@@ -2179,11 +2184,6 @@
      "name": "Kanshi TV",
      "logo": "https://i.imgur.com/w6uXMrK.png",
      "url": "https://live.kanshitv.co.uk/mobile/kanshitvkey.m3u8"
-    },
-    {
-     "name": "Magnavision TV",
-     "logo": "https://i.imgur.com/mUHixbi.png",
-     "url": "https://manatv.akamaized.net/120723/smil:magnavision.smil/playlist.m3u8"
     }
    ]
   }
