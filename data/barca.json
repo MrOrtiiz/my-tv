@@ -1,5 +1,5 @@
 {
- "updated": 1795915800494,
+ "updated": 1795925672939,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -115,9 +115,9 @@
  ],
  "guide": {
   "channels": 5637,
-  "programmes": 307978,
-  "barca_listings": 57,
-  "until": "2026-11-30T03:05:00+01:00"
+  "programmes": 305980,
+  "barca_listings": 65,
+  "until": "2026-11-30T06:00:00+01:00"
  },
  "barca_titles_seen": [
   "11-29 16:15 | LIVE: Nogomet - Španjolska liga: La Coruna - Barcelona  | 120 min",
@@ -127,6 +127,7 @@
   "11-29 16:15 | Futboll: La Liga Deportivo A Coruna - Barcelona  | 135 min",
   "11-29 18:30 | Futboll: La Liga Deportivo A Coruna - Barcelona  | 135 min",
   "11-29 16:15 | La Coruna-Barcelona  | 120 min",
+  "11-30 04:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
   "11-29 02:30 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Valencia Basket  | 165 min",
   "11-29 08:10 | Koszykówka mężczyzn: Superpuchar Hiszpanii - mecz półfinałowy: Valencia Basket - Barca  | 170 min",
   "11-30 01:05 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 175 min",
@@ -138,13 +139,12 @@
   "11-29 16:05 | La Liga EA Sports 2026-27 - Deportivo de La Coruña x Barcelona (Direto)  | 135 min",
   "11-29 16:05 | La Liga EA Sports 2026-27 - Deportivo de La Coruña x Barcelona (Direto)  | 135 min",
   "11-29 16:10 | LaLiga: Deportivo – Barcelona | 130 min",
+  "11-30 04:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
   "11-29 16:15 | Deportivo vs Barcelona  | 134 min",
   "11-29 16:15 | La Coruna-Barcelona  | 120 min",
   "11-30 01:10 | Fussball: Sabah FC - FC Barcelona  | 115 min",
   "11-30 01:15 | Fussball: Sabah FC - FC Barcelona  | 110 min",
-  "11-29 16:15 | Deportivo - Barcelona  | 120 min",
-  "11-29 16:15 | Deportivo - Barcelona  | 120 min",
-  "11-29 19:33 | Euroleague Turkish Airlines Basketbal Barcelona vs Alba-Berlin_B  | 30 min"
+  "11-29 16:15 | Deportivo - Barcelona  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
