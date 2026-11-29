@@ -1,5 +1,5 @@
 {
- "updated": 1795937463846,
+ "updated": 1795946783588,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -115,9 +115,9 @@
  ],
  "guide": {
   "channels": 5637,
-  "programmes": 301513,
-  "barca_listings": 77,
-  "until": "2026-11-30T10:00:00+01:00"
+  "programmes": 298148,
+  "barca_listings": 78,
+  "until": "2026-11-30T11:29:59+01:00"
  },
  "barca_titles_seen": [
   "11-30 07:00 | Košarka - Euroleague: Barcelona - Fenerbahce  | 120 min",
@@ -125,13 +125,12 @@
   "11-30 06:00 | Nogomet - Španjolska liga: La Coruna - Barcelona  | 110 min",
   "11-29 16:15 | La Coruna-Barcelona  | 120 min",
   "11-29 16:10 | Piłka nożna: Liga hiszpańska - mecz: RC Deportivo La Coruna - FC Barcelona  | 135 min",
-  "11-29 08:00 | Futboll: Liga e Kampioneve Sabah - Barcelona  | 135 min",
+  "11-30 09:00 | Piłka nożna: Liga hiszpańska - mecz: RC Deportivo La Coruna - FC Barcelona  | 140 min",
   "11-29 16:15 | Futboll: La Liga Deportivo A Coruna - Barcelona  | 135 min",
   "11-29 18:30 | Futboll: La Liga Deportivo A Coruna - Barcelona  | 135 min",
   "11-29 16:15 | La Coruna-Barcelona  | 120 min",
   "11-30 04:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
   "11-30 06:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
-  "11-29 08:10 | Koszykówka mężczyzn: Superpuchar Hiszpanii - mecz półfinałowy: Valencia Basket - Barca  | 170 min",
   "11-30 01:05 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 175 min",
   "11-30 08:15 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 140 min",
   "11-29 16:10 | LaLiga: Deportivo – Barcelona | 125 min",
@@ -144,7 +143,8 @@
   "11-29 16:05 | La Liga EA Sports 2026-27 - Deportivo de La Coruña x Barcelona (Direto)  | 135 min",
   "11-29 16:10 | LaLiga: Deportivo – Barcelona | 130 min",
   "11-30 04:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
-  "11-30 06:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min"
+  "11-30 06:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
+  "11-29 16:15 | Deportivo vs Barcelona  | 134 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -403,7 +403,7 @@
   {
    "name": "Kylian Mbappé",
    "team": "Real Madrid",
-   "goals": 13,
+   "goals": 14,
    "barca": false
   },
   {
