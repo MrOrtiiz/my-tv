@@ -1431,6 +1431,10 @@ var Holo4 = (function () {
     if (!sky || !top) return false;
     root = el('div', '', sky);
     root.id = 'holo4';
+    // Dagens animation och färger (festive.js, t.ex. Barças på matchdagen) ska ligga över det mörka rummet. Startar v4
+    // efter introt finns den redan i himlen, och då hamnade rummet över den: flytta den sist igen.
+    var fest = document.getElementById('festive');
+    if (fest && fest.parentNode === sky) sky.appendChild(fest);
     buildRings();
     buildSweep();
     stat = el('canvas', 'h4-static', root);   // över ringarna: mätvärden och etiketter ligger överst
