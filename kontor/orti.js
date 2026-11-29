@@ -752,7 +752,12 @@ var Orti = (function () {
     rows.push({label: 'Talhastighet', value: Math.round(rate * 100) + ' %', dim: dim, step: function (d) { cycle('orti.rate', rates, rate, d); }});
     var vol = +pref('volume', 0.9), vols = [0.4, 0.55, 0.7, 0.8, 0.9, 1];
     rows.push({label: 'Röstvolym', value: Math.round(vol * 100) + ' %', dim: dim, step: function (d) { cycle('orti.volume', vols, vol, d); }});
-    rows.push({label: 'Testa rösten', value: '›', dim: dim, step: function (d) { if (d >= 0) say(greetingWord(new Date().getHours()) + ', ' + name() + '. Det här är ' + NAME + '. Alla system fungerar.', {prio: 9}); }});
+    rows.push({label: 'Testa rösten', value: '›', dim: dim, step: function (d) {
+      if (d < 0) return;
+      var h = new Date().getHours();
+      if (lang() === 'en') say((h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', Sir. ' + NAME + ' at your service. All systems are operational, which is more than can be said for the coffee machine.', {prio: 9, lang: 'en'});
+      else say(greetingWord(h) + ', ' + name() + '. Det här är ' + NAME + '. Alla system fungerar.', {prio: 9});
+    }});
     var flag = function (label, k) {
       rows.push({label: label, toggle: pref(k, true) !== false, dim: dim, step: function () { Prefs.set('orti.' + k, pref(k, true) === false); }});
     };
