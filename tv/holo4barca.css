@@ -1,0 +1,171 @@
+/*
+ * Barça-läget i Kontrollrum v4 (holo4.js sätter body.h4-barca hela matchdagen, om det inte är avstängt under
+ * Hemskärm → Barça-läge på matchdag). Samma regler som holo4.css, med turkos bytt mot blått och guld.
+ * GENERERAD av tools/barcacss.py från holo4.css: ändras holo4.css, kör skriptet igen.
+ */
+body.v4.h4-barca #holo4 { background: rgba(9, 6, 24, 0.9); }
+body.v4.h4-barca .h4-pulse { background: rgba(255, 246, 226, 0.85); }
+body.v4.h4-barca .h4-pulse.strong { background: #FFF6E2; }
+body.v4.h4-barca .h4-docksweep { background: -webkit-linear-gradient(left, rgba(96, 150, 255, 0), rgba(96, 150, 255, 0.3)); background: linear-gradient(to right, rgba(96, 150, 255, 0), rgba(96, 150, 255, 0.3)); }
+body.v4.h4-barca #h4ret span { border: 0 solid #FFF6E2; }
+body.v4.h4-barca #top,
+body.v4.h4-barca #home { color: #FFF6E2; }
+body.v4.h4-barca .glass,
+body.v4.h4-barca.night .glass,
+body.v4.h4-barca.ios .glass,
+body.v4.h4-barca.ios.night .glass { color: #FFF6E2; }
+body.v4.h4-barca #h4bar { color: rgba(96, 150, 255, 0.8); }
+body.v4.h4-barca #h4bar .tag { background: rgba(96, 150, 255, 0.92); color: #140A00; }
+body.v4.h4-barca #h4bar .r { color: #FFF6E2; }
+body.v4.h4-barca .round,
+body.v4.h4-barca.night .round,
+body.v4.h4-barca.ios .round,
+body.v4.h4-barca.ios.night .round { box-shadow: inset 0 0 0 1.5px rgba(96, 150, 255, 0.55); color: #A9C6FF; }
+body.v4.h4-barca .round.focus,
+body.v4.h4-barca.night .round.focus,
+body.v4.h4-barca.ios .round.focus,
+body.v4.h4-barca.ios.night .round.focus { background: #FFC629; color: #140A00; box-shadow: inset 0 0 0 1.5px #FFEFD0; }
+body.v4.h4-barca .round .tip,
+body.v4.h4-barca.night .round .tip { color: #FFF6E2; }
+body.v4.h4-barca.ios.no-picks #clock .time,
+body.v4.h4-barca.ios.no-picks.night #clock .time,
+body.v4.h4-barca.ios.no-picks.fest #clock .time { color: #FFF8EC; text-shadow: 0 0 18px rgba(96, 150, 255, 0.25); }
+body.v4.h4-barca.ios.no-picks #clock .date,
+body.v4.h4-barca.ios.no-picks.night #clock .date { color: rgba(96, 150, 255, 0.9); }
+body.v4.h4-barca #h4sys .head,
+body.v4.h4-barca #barca .head { border-bottom: 1px solid rgba(96, 150, 255, 0.35); }
+body.v4.h4-barca #h4sys .tag,
+body.v4.h4-barca #barca .head .name { background: rgba(96, 150, 255, 0.92); color: #140A00; }
+body.v4.h4-barca #h4sys .row { border-left: 1px solid rgba(96, 150, 255, 0.22); }
+body.v4.h4-barca #h4sys .k { color: rgba(96, 150, 255, 0.75); }
+body.v4.h4-barca #h4sys .v { color: #FFF6E2; }
+body.v4.h4-barca.ios.no-picks #barca,
+body.v4.h4-barca #barca { color: #FFF6E2; }
+body.v4.h4-barca #barca .head,
+body.v4.h4-barca.night #barca .head { color: rgba(96, 150, 255, 0.7); }
+body.v4.h4-barca #barca .stamp,
+body.v4.h4-barca.ios #barca .stamp { color: rgba(96, 150, 255, 0.65); }
+body.v4.h4-barca #barca .page { border-left: 1px solid rgba(96, 150, 255, 0.22); }
+body.v4.h4-barca #barca .match,
+body.v4.h4-barca.night #barca .match,
+body.v4.h4-barca.ios #barca .match { border-top: 1px solid rgba(96, 150, 255, 0.14); }
+body.v4.h4-barca #barca .title { color: #FFF8EC; }
+body.v4.h4-barca #barca .channels,
+body.v4.h4-barca.night #barca .channels,
+body.v4.h4-barca #barca .none,
+body.v4.h4-barca.night #barca .none,
+body.v4.h4-barca #barca .goals,
+body.v4.h4-barca.night #barca .goals { color: rgba(96, 150, 255, 0.65); }
+body.v4.h4-barca #barca .playhint { color: rgba(96, 150, 255, 0.65); }
+body.v4.h4-barca #barca .score .nums { color: #FFF8EC; }
+body.v4.h4-barca #barca .standing { color: rgba(96, 150, 255, 0.85); }
+body.v4.h4-barca #barca .standing .place { color: #FFF8EC; }
+body.v4.h4-barca #barca .form .label { color: rgba(96, 150, 255, 0.75); }
+body.v4.h4-barca #barca .lastgame { color: rgba(96, 150, 255, 0.65); }
+body.v4.h4-barca #barca .table .tr { border-bottom: 1px solid rgba(96, 150, 255, 0.1); }
+body.v4.h4-barca #barca .table .tr.us { background: rgba(96, 150, 255, 0.14); box-shadow: inset 3px 0 0 #FFC629; color: #FFF8EC; }
+body.v4.h4-barca #barca .table .rk { color: rgba(96, 150, 255, 0.75); }
+body.v4.h4-barca #barca .gap { color: rgba(96, 150, 255, 0.5); }
+body.v4.h4-barca #barca .dots span { background: rgba(96, 150, 255, 0.25); }
+body.v4.h4-barca #barca .dots span.on { background: #FFC629; }
+body.v4.h4-barca.ios.no-picks #wxtop,
+body.v4.h4-barca #wxtop { color: #FFF6E2; box-shadow: inset 1px 0 0 rgba(96, 150, 255, 0.22); }
+body.v4.h4-barca.ios #wxtop::before,
+body.v4.h4-barca.ios.night #wxtop::before,
+body.v4.h4-barca #wxtop::before { background: rgba(96, 150, 255, 0.92) !important; color: #140A00; }
+body.v4.h4-barca #wxtop::after { background: rgba(96, 150, 255, 0.35); }
+body.v4.h4-barca #wxtop .sym { color: #A9C6FF; }
+body.v4.h4-barca #wxtop .temp,
+body.v4.h4-barca.night #wxtop .temp { color: #FFF8EC; }
+body.v4.h4-barca #wxtop .cond,
+body.v4.h4-barca.night #wxtop .cond { color: #A9C6FF; }
+body.v4.h4-barca #wxtop .meta,
+body.v4.h4-barca.night #wxtop .meta { color: rgba(96, 150, 255, 0.7); }
+body.v4.h4-barca #wxtop .hours { border-top: 1px solid rgba(96, 150, 255, 0.25); }
+body.v4.h4-barca #wxtop .hour .t,
+body.v4.h4-barca.night #wxtop .hour .t { color: rgba(96, 150, 255, 0.75); }
+body.v4.h4-barca #wxtop .hour .sym { color: #A9C6FF; }
+body.v4.h4-barca #wxtop .hour .d,
+body.v4.h4-barca.night #wxtop .hour .d { color: #FFF8EC; }
+body.v4.h4-barca #wxtop .hour .low,
+body.v4.h4-barca.night #wxtop .hour .low { color: rgba(96, 150, 255, 0.65); }
+body.v4.h4-barca #barcapill,
+body.v4.h4-barca.night #barcapill,
+body.v4.h4-barca.ios #barcapill,
+body.v4.h4-barca #countdown,
+body.v4.h4-barca.ios.no-picks #countdown,
+body.v4.h4-barca.fest.ios.no-picks #countdown,
+body.v4.h4-barca.ios.no-picks:not(.night) #countdown { background: rgba(9, 6, 24, 0.82); color: #FFF8EC; }
+body.v4.h4-barca .tile,
+body.v4.h4-barca.night .tile,
+body.v4.h4-barca.ios .tile.circ { box-shadow: inset 0 0 0 1px rgba(96, 150, 255, 0.25); }
+body.v4.h4-barca.ios .tile.circ::before,
+body.v4.h4-barca.ios.grid-dense .tile.circ::before { color: rgba(255, 240, 215, 0.75); }
+body.v4.h4-barca.ios .tile.circ.focus,
+body.v4.h4-barca .tile.focus { box-shadow: 0 0 0 2px #FFC629, 0 10px 26px rgba(0, 0, 0, 0.5); }
+body.v4.h4-barca.ios .tile.circ.focus::before { color: #FFF8EC; }
+body.v4.h4-barca #barca.focus { background: rgba(96, 150, 255, 0.06); }
+body.v4.h4-barca #ambient.h4-saver .clock,
+body.v4.h4-barca.fest #ambient.h4-saver .clock { color: #FFF8EC; text-shadow: 0 0 22px rgba(96, 150, 255, 0.35); }
+body.v4.h4-barca #ambient.h4-saver .date,
+body.v4.h4-barca.fest #ambient.h4-saver .date { color: rgba(96, 150, 255, 0.95); }
+body.v4.h4-barca #saver.h4-saver .shade { background: -webkit-linear-gradient(top, rgba(8, 4, 20, 0), rgba(8, 4, 20, 0.8)); background: linear-gradient(rgba(8, 4, 20, 0), rgba(8, 4, 20, 0.8)); }
+body.v4.h4-barca #saver.h4-saver::after { background: -webkit-linear-gradient(top, rgba(8, 4, 20, 0.7), rgba(8, 4, 20, 0)); background: linear-gradient(rgba(8, 4, 20, 0.7), rgba(8, 4, 20, 0)); }
+body.v4.h4-barca #saver.h4-saver .clock,
+body.v4.h4-barca.fest #saver.h4-saver .clock { box-shadow: inset 2px 0 0 #FFC629; color: #FFF8EC; }
+body.v4.h4-barca #saver.h4-saver .clock .time,
+body.v4.h4-barca.fest #saver.h4-saver .clock .time { color: #FFF8EC; }
+body.v4.h4-barca #saver.h4-saver .clock .date,
+body.v4.h4-barca.fest #saver.h4-saver .clock .date { color: rgba(96, 150, 255, 0.95); }
+body.v4.h4-barca #saver.h4-saver .clock .title { color: #FFF8EC; }
+body.v4.h4-barca #saver.h4-saver .clock .hint { color: rgba(96, 150, 255, 0.75); }
+body.v4.h4-barca #h4match .main { color: #FFF8EC; }
+body.v4.h4-barca .sheet { background: rgba(8, 4, 20, 0.8); }
+body.v4.h4-barca #settings .box,
+body.v4.h4-barca #shelfedit .box,
+body.v4.h4-barca #langpick .box,
+body.v4.h4-barca #citypick .box,
+body.v4.h4-barca #keypick .box,
+body.v4.h4-barca #about .box,
+body.v4.h4-barca #picker .box,
+body.v4.h4-barca.ios #settings .box,
+body.v4.h4-barca.ios #shelfedit .box,
+body.v4.h4-barca.ios #langpick .box,
+body.v4.h4-barca.ios #citypick .box,
+body.v4.h4-barca.ios #keypick .box,
+body.v4.h4-barca.ios #about .box,
+body.v4.h4-barca.ios #picker .box { box-shadow: inset 0 0 0 1px rgba(96, 150, 255, 0.45), 0 30px 80px rgba(0, 0, 0, 0.6); color: #FFF6E2; }
+body.v4.h4-barca .box .title { background: rgba(96, 150, 255, 0.92); color: #140A00; }
+body.v4.h4-barca .box .title .sym { color: #140A00; }
+body.v4.h4-barca .box .row,
+body.v4.h4-barca.ios .box .row { color: #FFF6E2; box-shadow: inset 0 -1px 0 rgba(96, 150, 255, 0.1); }
+body.v4.h4-barca .box .row.focus,
+body.v4.h4-barca.ios .box .row.focus { background: rgba(96, 150, 255, 0.16); box-shadow: inset 3px 0 0 #FFC629; }
+body.v4.h4-barca .box .row .value { color: #A9C6FF; }
+body.v4.h4-barca .box .row .value .chev { color: rgba(96, 150, 255, 0.5); }
+body.v4.h4-barca .box .row.dim { color: rgba(96, 150, 255, 0.35); }
+body.v4.h4-barca .box .hint { color: rgba(96, 150, 255, 0.7); }
+body.v4.h4-barca .toggle,
+body.v4.h4-barca.ios .toggle { background: rgba(96, 150, 255, 0.08); box-shadow: inset 0 0 0 1.5px rgba(96, 150, 255, 0.45); }
+body.v4.h4-barca .toggle::after { background: #9A8A7A; }
+body.v4.h4-barca .toggle.on,
+body.v4.h4-barca.ios .toggle.on { background: rgba(96, 150, 255, 0.85); }
+body.v4.h4-barca .toggle.on::after { background: #140A00; }
+body.v4.h4-barca .sheet h2 { color: #FFC629; }
+body.v4.h4-barca .cell.focus .face { box-shadow: 0 0 0 2px #FFC629, 0 14px 30px rgba(0, 0, 0, 0.5); }
+body.v4.h4-barca .cell .label { color: rgba(255, 240, 215, 0.7); }
+
+/* Rummet: mörkblått i mitten, granatrött mot kanterna (Barças färger från festive.js lyser igenom ovanpå) */
+body.v4.h4-barca #holo4 { background: rgba(9, 6, 24, 0.9);
+  background: radial-gradient(circle at 960px 468px, rgba(4, 4, 16, 0.97) 0, rgba(4, 4, 16, 0.85) 120px, rgba(4, 4, 16, 0) 230px),
+    radial-gradient(ellipse at 50% 43%, rgba(10, 22, 60, 0.82) 0%, rgba(14, 8, 34, 0.86) 45%, rgba(30, 4, 24, 0.9) 80%, rgba(10, 2, 10, 0.95) 100%); }
+/* Datumraden i guld på matchdagen (som i v4:s matchläge) */
+body.v4.h4-barca.h4-match #clock .date, body.v4.h4-barca.ios.no-picks.h4-match #clock .date { color: #FFC629; }
+
+/* Emblemet svagt bakom klockan (ESPN:s bild, som Barça-rutan), som andas */
+#holo4 .h4-crest { display: none; }
+body.v4.h4-barca #holo4 .h4-crest { display: block; position: absolute; left: 810px; top: 318px; width: 300px; height: 300px; opacity: 0.16;
+  -webkit-animation: h4crest 7s ease-in-out infinite alternate; animation: h4crest 7s ease-in-out infinite alternate; }
+@-webkit-keyframes h4crest { from { opacity: 0.1; } to { opacity: 0.22; } }
+@keyframes h4crest { from { opacity: 0.1; } to { opacity: 0.22; } }
+body.h4-low.h4-barca #holo4 .h4-crest { -webkit-animation: none; animation: none; }

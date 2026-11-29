@@ -109,3 +109,117 @@
 #ortisaver.o3-neural .n3-right .o3-table { margin-left: auto; }
 #ortisaver.o3-neural .n3-right .o3-table td.c { color: rgba(255, 170, 215, 0.8); }
 #ortisaver.o3-neural .n3-right .o3-kv span { margin: 0 0 9px; }
+
+/* O.R.T.I. – Barça (ortibarca.js): blått, granatrött och guld, emblemet i mitten, paneler på sidorna */
+#ortisaver.o3-barca { color: #F4F1E8; }
+#ortisaver.o3-barca.o3-flat { background: #02050C; background: radial-gradient(ellipse at 50% 42%, #0B2A66 0%, #1A0C2E 45%, #4A0627 75%, #05030A 100%); }
+#ortisaver.o3-barca .o3-title { color: #FFF6DA; }
+#ortisaver.o3-barca .o3-rule { background: -webkit-linear-gradient(left, rgba(224, 16, 94, 0.85), rgba(47, 123, 255, 0.5) 55%, rgba(47, 123, 255, 0));
+  background: linear-gradient(to right, rgba(224, 16, 94, 0.85), rgba(47, 123, 255, 0.5) 55%, rgba(47, 123, 255, 0)); }
+#ortisaver.o3-barca .n3-right .o3-rule { background: -webkit-linear-gradient(right, rgba(47, 123, 255, 0.85), rgba(224, 16, 94, 0.5) 55%, rgba(224, 16, 94, 0));
+  background: linear-gradient(to left, rgba(47, 123, 255, 0.85), rgba(224, 16, 94, 0.5) 55%, rgba(224, 16, 94, 0)); }
+#ortisaver.o3-barca .o3-body { color: rgba(236, 228, 210, 0.85); }
+
+#ortisaver .b3-name { position: absolute; left: 92px; top: 56px; font-size: 20px; font-weight: 300; letter-spacing: 6px; color: #FFF6DA; }
+#ortisaver .b3-name span { color: #FFC629; }
+#ortisaver .b3-mode { position: absolute; left: 94px; top: 92px; font-size: 13px; font-weight: 700; letter-spacing: 5px; color: #FFC629; }
+#ortisaver[data-barca="live"] .b3-mode, #ortisaver[data-barca="goal"] .b3-mode { color: #FF5C8A; }
+#ortisaver .b3-test { position: absolute; left: 50%; top: 52px; width: 340px; margin-left: -170px; height: 26px; line-height: 26px; text-align: center;
+  font-size: 12px; font-weight: 700; letter-spacing: 4px; color: #1A0600; background: #FFC629; }
+#ortisaver .b3-time { position: absolute; right: 92px; top: 34px; font-size: 64px; line-height: 70px; font-weight: 200; color: #FFF6DA;
+  -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
+#ortisaver .b3-date { position: absolute; right: 96px; top: 108px; font-size: 13px; font-weight: 600; letter-spacing: 5px; color: rgba(255, 198, 41, 0.8); }
+
+/* Mitten: emblemen (ESPN:s bilder) som vrids långsamt i 3D, ställningen mellan dem */
+#ortisaver .b3-center { position: absolute; left: 0; top: 296px; width: 1920px; height: 320px; }
+#ortisaver .b3-crest { position: absolute; top: 20px; width: 280px; height: 280px; -webkit-perspective: 900px; perspective: 900px; }
+#ortisaver .b3-center.one .b3-crest.a { left: 820px; }
+#ortisaver .b3-center.two .b3-crest { top: 60px; width: 220px; height: 220px; }
+#ortisaver .b3-center.two .b3-crest.a { left: 600px; }
+#ortisaver .b3-center.two .b3-crest.b { left: 1100px; }
+#ortisaver .b3-crest img { display: block; width: 100%; height: 100%; -webkit-filter: drop-shadow(0 0 26px rgba(47, 123, 255, 0.55)); filter: drop-shadow(0 0 26px rgba(47, 123, 255, 0.55));
+  -webkit-animation: b3turn 9s ease-in-out infinite alternate; animation: b3turn 9s ease-in-out infinite alternate; }
+#ortisaver .b3-center.two .b3-crest img { -webkit-animation-duration: 7s; animation-duration: 7s; }
+#ortisaver .b3-center.two .b3-crest.b img { -webkit-animation-delay: -3.5s; animation-delay: -3.5s; }
+@-webkit-keyframes b3turn { from { -webkit-transform: rotateY(-34deg) rotateX(4deg); } to { -webkit-transform: rotateY(34deg) rotateX(-4deg); } }
+@keyframes b3turn { from { transform: rotateY(-34deg) rotateX(4deg); } to { transform: rotateY(34deg) rotateX(-4deg); } }
+#ortisaver .b3-score { position: absolute; left: 820px; width: 280px; top: 128px; text-align: center; font-size: 40px; line-height: 50px; font-weight: 300;
+  letter-spacing: 6px; color: rgba(255, 246, 218, 0.7); -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
+#ortisaver .b3-center.scored .b3-score { top: 108px; font-size: 88px; line-height: 96px; font-weight: 200; letter-spacing: 2px; color: #FFF6DA;
+  text-shadow: 0 0 30px rgba(255, 198, 41, 0.45); }
+
+/* Raden under: lagen, nedräkningen eller ställningen, och avspark / matchminut */
+#ortisaver .b3-headline { position: absolute; left: 0; width: 1920px; top: 648px; text-align: center; font-size: 30px; line-height: 38px; font-weight: 300; color: #FFF6DA; }
+#ortisaver .b3-big { position: absolute; left: 0; width: 1920px; top: 694px; text-align: center; font-size: 76px; line-height: 86px; font-weight: 200; letter-spacing: 3px;
+  color: #FFF6DA; text-shadow: 0 0 26px rgba(47, 123, 255, 0.5); -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
+#ortisaver .b3-big i { font-style: normal; font-size: 22px; font-weight: 600; letter-spacing: 3px; color: #FFC629; margin: 0 18px 0 6px; vertical-align: 6px; }
+#ortisaver[data-barca="none"] .b3-big { font-size: 34px; line-height: 40px; top: 700px; letter-spacing: 6px; font-weight: 300; color: #FFC629; text-shadow: none; }
+#ortisaver .b3-sub { position: absolute; left: 0; width: 1920px; top: 796px; text-align: center; font-size: 15px; font-weight: 600; letter-spacing: 6px; color: rgba(255, 198, 41, 0.9); }
+#ortisaver[data-barca="none"] .b3-sub { top: 754px; }
+#ortisaver[data-barca="live"] .b3-sub, #ortisaver[data-barca="half"] .b3-sub, #ortisaver[data-barca="win"] .b3-sub,
+#ortisaver[data-barca="draw"] .b3-sub, #ortisaver[data-barca="loss"] .b3-sub { top: 704px; }
+#ortisaver .b3-sub.visca { top: 692px; font-size: 54px; line-height: 62px; font-weight: 700; letter-spacing: 10px; color: #FFC629; text-shadow: 0 0 34px rgba(255, 198, 41, 0.6); }
+
+/* Panelerna */
+#ortisaver .b3-row { position: relative; height: 34px; line-height: 34px; white-space: nowrap; }
+#ortisaver .b3-res { display: inline-block; width: 26px; height: 22px; line-height: 22px; margin-right: 12px; text-align: center; font-style: normal; font-size: 13px; font-weight: 700;
+  vertical-align: 1px; color: #9FB0C2; box-shadow: inset 0 0 0 1.5px currentColor; }
+#ortisaver .b3-res.rV { color: #FFC629; }
+#ortisaver .b3-res.rF { color: #FF5C8A; }
+#ortisaver .b3-row .opp { font-size: 18px; font-weight: 300; color: #FFF6DA; }
+#ortisaver .b3-row b { position: absolute; right: 150px; font-size: 18px; font-weight: 400; color: #FFF6DA; }
+#ortisaver .b3-row em { position: absolute; right: 0; width: 140px; text-align: right; font-style: normal; font-size: 11px; letter-spacing: 1.5px; color: rgba(236, 228, 210, 0.5);
+  overflow: hidden; text-overflow: ellipsis; }
+#ortisaver .b3-thead, #ortisaver .b3-trow { position: relative; height: 32px; line-height: 32px; white-space: nowrap; }
+#ortisaver .b3-thead { height: 24px; line-height: 24px; font-size: 11px; font-weight: 700; letter-spacing: 2px; color: rgba(236, 228, 210, 0.45); }
+#ortisaver .b3-thead span, #ortisaver .b3-trow span { display: inline-block; width: 44px; text-align: right; }
+#ortisaver .b3-thead span:first-child, #ortisaver .b3-trow span:first-child { width: 30px; text-align: left; }
+#ortisaver .b3-thead span.t, #ortisaver .b3-trow span.t { width: 250px; text-align: left; padding-left: 10px; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
+#ortisaver .b3-trow { font-size: 18px; font-weight: 300; color: rgba(255, 246, 218, 0.8); }
+#ortisaver .b3-trow .p { font-weight: 500; color: #FFF6DA; }
+#ortisaver .b3-trow.me { color: #FFC629; }
+#ortisaver .b3-trow.me .p { color: #FFC629; }
+#ortisaver .b3-kv { font-size: 22px; line-height: 34px; font-weight: 300; color: #FFF6DA; }
+#ortisaver .b3-kv span { font-size: 12px; font-weight: 700; letter-spacing: 3px; color: rgba(236, 228, 210, 0.5); }
+#ortisaver .b3-chan { font-size: 17px; line-height: 30px; font-weight: 300; color: #FFF6DA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ortisaver .b3-ev { height: 32px; line-height: 32px; white-space: nowrap; font-size: 18px; font-weight: 300; color: rgba(255, 246, 218, 0.7); }
+#ortisaver .b3-ev.me { color: #FFF6DA; }
+#ortisaver .b3-ev em { display: inline-block; width: 52px; font-style: normal; font-size: 14px; font-weight: 600; color: #FFC629; }
+#ortisaver .b3-ev .k { display: inline-block; width: 12px; height: 12px; margin-right: 12px; vertical-align: 0; border-radius: 50%; background: #FFF6DA; }
+#ortisaver .b3-ev.me .k.goal { background: #FFC629; box-shadow: 0 0 8px #FFC629; }
+#ortisaver .b3-ev .k.yellow { width: 9px; border-radius: 1px; background: #FFD92E; }
+#ortisaver .b3-ev .k.red { width: 9px; border-radius: 1px; background: #FF3B3B; }
+#ortisaver .b3-statteams { height: 22px; font-size: 11px; font-weight: 700; letter-spacing: 3px; color: rgba(236, 228, 210, 0.5); }
+#ortisaver .b3-statteams span:first-child { float: left; color: #6FA4FF; }
+#ortisaver .b3-statteams span:last-child { float: right; color: #FF5C8A; }
+#ortisaver .b3-stat { margin-top: 8px; }
+#ortisaver .b3-stat .lab { position: relative; height: 24px; line-height: 24px; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 2px; color: rgba(236, 228, 210, 0.55); }
+#ortisaver .b3-stat .lab b { position: absolute; top: 0; font-size: 18px; font-weight: 400; letter-spacing: 0; color: #FFF6DA; }
+#ortisaver .b3-stat .lab b:first-child { left: 0; }
+#ortisaver .b3-stat .lab b:last-child { right: 0; }
+#ortisaver .b3-stat .bar { position: relative; height: 3px; margin-top: 4px; background: #E0105E; }
+#ortisaver .b3-stat .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #2F7BFF; box-shadow: 0 0 6px rgba(47, 123, 255, 0.9); }
+
+#ortisaver .b3-motto { position: absolute; left: 0; width: 1920px; top: 1000px; text-align: center; font-size: 12px; font-weight: 600; letter-spacing: 12px;
+  padding-left: 12px; color: rgba(255, 198, 41, 0.5); }
+#ortisaver .b3-stale { position: absolute; right: 96px; bottom: 6px; font-size: 11px; font-weight: 600; letter-spacing: 3px; color: #FF5C8A; }
+
+/* Förlust: dämpat. Halvtid: lugnare (3D-scenen saktar också in). */
+#ortisaver[data-barca="loss"] .b3-crest img { -webkit-filter: saturate(0.55) brightness(0.8); filter: saturate(0.55) brightness(0.8); -webkit-animation-play-state: paused; animation-play-state: paused; }
+#ortisaver[data-barca="loss"] .b3-score { text-shadow: none; color: rgba(255, 246, 218, 0.7); }
+#ortisaver[data-barca="half"] .b3-crest img { -webkit-animation-duration: 16s; animation-duration: 16s; }
+
+/* Målet */
+#ortisaver .b3-goal { position: absolute; left: 0; top: 360px; width: 1920px; text-align: center; opacity: 0; visibility: hidden;
+  -webkit-transition: opacity 0.5s, visibility 0s 0.5s; transition: opacity 0.5s, visibility 0s 0.5s; }
+#ortisaver .b3-goal.on { opacity: 1; visibility: visible; -webkit-transition: opacity 0.3s; transition: opacity 0.3s; }
+#ortisaver .b3-goal b { display: block; font-size: 170px; line-height: 190px; font-weight: 800; letter-spacing: 8px; color: #FFC629;
+  text-shadow: 0 0 40px rgba(255, 198, 41, 0.8), 0 0 90px rgba(224, 16, 94, 0.7); }
+#ortisaver .b3-goal.on b { -webkit-animation: b3goal 0.9s ease-in-out infinite alternate; animation: b3goal 0.9s ease-in-out infinite alternate; }
+@-webkit-keyframes b3goal { from { -webkit-transform: scale(0.94); } to { -webkit-transform: scale(1.06); } }
+@keyframes b3goal { from { transform: scale(0.94); } to { transform: scale(1.06); } }
+#ortisaver .b3-goal span { display: block; margin-top: 10px; font-size: 30px; font-weight: 600; letter-spacing: 10px; color: #FFF6DA; }
+#ortisaver[data-barca="goal"] .b3-center, #ortisaver[data-barca="goal"] .b3-headline, #ortisaver[data-barca="goal"] .b3-big, #ortisaver[data-barca="goal"] .b3-sub { opacity: 0.12; }
+
+/* Camp Nou: texten står i stolarna, så raden längst ned behövs inte */
+#ortisaver.b3-campnou .b3-motto { display: none; }

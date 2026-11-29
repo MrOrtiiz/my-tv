@@ -81,10 +81,11 @@ var Prefs = (function () {
     holidays: function () { return pick('holidays', true) !== false; },
     /** OK on the screensaver opens the title it shows, in its app; any other key only closes it (off by default). */
     saverWatch: function () { return pick('saverWatch', false) === true; },
-    /** What the screensaver shows: 'photos' (the picks' photos), 'clock' (a clock and the weather), 'orti' or 'neural' (ortihud.js). */
+    /** What the screensaver shows: 'photos' (the picks' photos), 'clock' (a clock and the weather), 'orti', 'neural' or 'barca' (ortihud.js). */
     saver: function () {
       var v = pick('saver', 'photos');
       if (v === 'clock') return 'clock';
+      if (v === 'barca' && window.OrtiSaver && window.OrtiBarca) return 'barca';   // har en enklare version utan WebGL
       return (v === 'orti' || v === 'neural') && window.OrtiSaver && OrtiSaver.supported() ? v : 'photos';
     },
     /** Minuter utan knapptryck innan skärmsläckaren visas (Hemskärm → Skärmsläckare efter). */

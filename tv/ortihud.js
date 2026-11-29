@@ -19,10 +19,11 @@ var OrtiSaver = (function () {
   var MONTHS = ['JANUARI', 'FEBRUARI', 'MARS', 'APRIL', 'MAJ', 'JUNI', 'JULI', 'AUGUSTI', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DECEMBER'];
   var STATE_NAME = {idle: 'VILOLÄGE', listening: 'LYSSNAR', thinking: 'BEARBETAR', speaking: 'TALAR', success: 'KLART', alert: 'VARNING'};
   // Neural Intelligence: briefens fyra lägen (standby är idle), plus de två som appen redan använder
+  var BARCA_NAME = {idle: '', goal: 'MÅL', win: 'VINST', calm: 'HALVTID', muted: 'SLUT', success: '', alert: 'OFFLINE', listening: '', thinking: '', speaking: ''};
   var NEURAL_NAME = {idle: 'STANDBY MODE', listening: 'LISTENING', thinking: 'THINKING', speaking: 'SPEAKING', success: 'DATA UPDATED', alert: 'OFFLINE'};
 
   var layer = null, canvas = null, hud = null, scene = null, on = false, timer = 0, dataTimer = 0, killTimer = 0;
-  var supportedCache = null, els = {}, stateNow = 'idle', mode = 'orti', built = '', ana = null, anaTimer = 0, anaT = 0, speakLevel = 0;
+  var supportedCache = null, els = {}, stateNow = 'idle', mode = 'orti', built = '', ana = null, anaTimer = 0, anaT = 0, speakLevel = 0, barcaTimer = 0;
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, parent, text) {
@@ -49,21 +50,21 @@ var OrtiSaver = (function () {
     var stage = $('stage') || document.body;
     if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
     els = {}; ana = null;
-    layer = el('div', mode === 'neural' ? 'o3-neural' : '', stage);
+    layer = el('div', mode === 'neural' ? 'o3-neural' : mode === 'barca' ? 'o3-barca' : '', stage);
     layer.id = 'ortisaver';
     canvas = el('canvas', 'o3-gl', layer);
     var frame = el('canvas', 'o3-frame', layer);
     frame.width = 1920; frame.height = 1080;
     hud = el('div', 'o3-hud', layer);
-    drawFrame(frame.getContext('2d'), mode === 'neural');
-    if (mode === 'neural') buildNeural(); else buildHud();
+    drawFrame(frame.getContext('2d'), mode !== 'orti', mode === 'barca' ? '232, 190, 80' : '0, 207, 255');
+    if (mode === 'neural') buildNeural(); else if (mode === 'barca') OrtiBarca.build(hud); else buildHud();
     built = mode;
   }
 
   /** Ramen: hårfina linjer, notchar, skalor och små cirklar (utsmyckning). */
-  function drawFrame(g, neural) {
+  function drawFrame(g, neural, rgb) {
     var W = 1920, H = 1080, i;
-    function ln(x1, y1, x2, y2, a) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineWidth = 1; g.strokeStyle = 'rgba(0, 207, 255, ' + a + ')'; g.stroke(); }
+    function ln(x1, y1, x2, y2, a) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineWidth = 1; g.strokeStyle = 'rgba(' + rgb + ', ' + a + ')'; g.stroke(); }
     ln(48, 40, 820, 40, 0.45); ln(820, 40, 838, 30, 0.45); ln(838, 30, 1082, 30, 0.45); ln(1082, 30, 1100, 40, 0.45); ln(1100, 40, W - 48, 40, 0.45);
     ln(48, H - 36, 860, H - 36, 0.4); ln(860, H - 36, 878, H - 26, 0.4); ln(878, H - 26, 1042, H - 26, 0.4); ln(1042, H - 26, 1060, H - 36, 0.4); ln(1060, H - 36, W - 48, H - 36, 0.4);
     ln(48, 40, 48, H - 36, 0.3); ln(W - 48, 40, W - 48, H - 36, 0.3);
@@ -73,7 +74,7 @@ var OrtiSaver = (function () {
       ln(48, y, 48 + (big ? 12 : 6), y, big ? 0.55 : 0.25);
       ln(W - 48, y, W - 48 - (big ? 12 : 6), y, big ? 0.55 : 0.25);
     }
-    for (i = 0; i < 64; i++) { g.fillStyle = 'rgba(0, 207, 255, ' + (0.12 + (i % 4) * 0.06) + ')'; g.fillRect(120 + i * 10, H - 31, 6, 2); g.fillRect(1180 + i * 10, H - 31, 6, 2); }
+    for (i = 0; i < 64; i++) { g.fillStyle = 'rgba(' + rgb + ', ' + (0.12 + (i % 4) * 0.06) + ')'; g.fillRect(120 + i * 10, H - 31, 6, 2); g.fillRect(1180 + i * 10, H - 31, 6, 2); }
     var rings = neural ? [] : [[W - 120, 540], [120, 540]];
     for (i = 0; i < rings.length; i++) {
       g.beginPath(); g.arc(rings[i][0], rings[i][1], 16, 0, Math.PI * 2); g.lineWidth = 1.5; g.strokeStyle = 'rgba(0, 207, 255, 0.4)'; g.stroke();
@@ -350,6 +351,7 @@ var OrtiSaver = (function () {
   }
 
   function renderAll() {
+    if (mode === 'barca') { barcaTick(); return; }
     renderClock();
     renderWeather();
     renderEdges();
@@ -359,10 +361,11 @@ var OrtiSaver = (function () {
 
   function setState(name) {
     if (name === 'standby') name = 'idle';
-    if (!STATE_NAME[name]) return;
+    if (!STATE_NAME[name] && !(mode === 'barca' && BARCA_NAME[name] !== undefined)) return;
     stateNow = name;
     if (scene) scene.setState(name);
     if (els.state) els.state.textContent = (mode === 'neural' ? NEURAL_NAME : STATE_NAME)[name];
+    if (scene && mode === 'barca') scene.setState(name);
     if (layer) layer.setAttribute('data-state', name);
   }
 
@@ -381,14 +384,22 @@ var OrtiSaver = (function () {
 
   function tick() {
     if (!on) return;
-    renderClock();
+    if (mode !== 'barca') renderClock();
     drift();
     var night = isNight();
     setClass(layer, 'o3-night', night);
     if (scene) scene.setNight(night);
+    if (mode === 'barca') return;   // Barça-läget sätter sitt läge varje sekund (barcaTick)
     var offline = navigator.onLine === false;
     if (offline && stateNow === 'idle') setState('alert');
     else if (!offline && stateNow === 'alert') setState('idle');
+  }
+
+  /** Barça: informationen och 3D-läget varje sekund (nedräkningen i sekunder, målet, slutresultatet). */
+  function barcaTick() {
+    if (!on || mode !== 'barca' || document.hidden) return;
+    var want = OrtiBarca.update();
+    if (want !== stateNow) setState(want);
   }
 
   function setClass(e, c, v) {
@@ -405,9 +416,9 @@ var OrtiSaver = (function () {
     hooked = true;
     var last = Data.weather;
     Data.onChange(function () {
-      if (!on) return;
+      if (!on || mode === 'barca') return;
       renderWeather();
-      if (Data.weather && Data.weather !== last && stateNow === 'idle') setState('success');
+      if (mode !== 'barca' && Data.weather && Data.weather !== last && stateNow === 'idle') setState('success');
       last = Data.weather;
     });
   }
@@ -422,32 +433,42 @@ var OrtiSaver = (function () {
   /** Visar skärmsläckaren; false om den inte kan (ingen WebGL): då visar home.js klockan i stället. */
   function show(which) {
     if (on) return true;
-    if (!supported()) return false;
+    which = which === 'neural' || which === 'barca' ? which : 'orti';
+    var flat = which === 'barca' && !supported();   // Barça utan WebGL: allt utom 3D-grafiken, på en tecknad bakgrund
+    if (!supported() && !flat) return false;
+    if (which === 'barca' && !window.OrtiBarca) return false;
     clearTimeout(killTimer);
-    which = which === 'neural' ? 'neural' : 'orti';
     if (scene && which !== mode) { scene.destroy(); scene = null; }
     mode = which;
     if (!layer || built !== mode) build();
     else if (!canvas.parentNode) { canvas = el('canvas', 'o3-gl', null); layer.insertBefore(canvas, layer.firstChild); }
-    if (!scene) {
-      scene = OrtiScene.create(canvas, {figure: mode === 'neural' ? 'neural' : 'reactor', quality: pref('quality', 'auto'), brightness: pref('bright', 1), speed: pref('speed', 1)});
-      if (!scene.init()) { scene = null; return false; }
+    if (!scene && !flat) {
+      scene = OrtiScene.create(canvas, {figure: mode === 'neural' ? 'neural' : mode === 'barca' ? 'barca' : 'reactor', quality: pref('quality', 'auto'),
+        brightness: pref('bright', 1), speed: pref('speed', 1), stadium: pref('barca.stadium', true) !== false, campnou: pref('barca.campnou', true) !== false});
+      if (!scene.init()) { scene = null; if (mode !== 'barca') return false; flat = true; }
     }
-    setClass(layer, 'o3-nopanels', pref('panels', true) === false);
+    setClass(layer, 'o3-flat', flat);
+    setClass(layer, 'b3-campnou', mode === 'barca' && !flat && pref('barca.stadium', true) !== false && pref('barca.campnou', true) !== false);
+    setClass(layer, 'o3-nopanels', mode !== 'barca' && pref('panels', true) === false);
     on = true;
     hookData();
     renderAll();
     tick();
     setState(navigator.onLine === false ? 'alert' : 'idle');
-    scene.frame();
-    scene.start();
+    if (scene) { scene.frame(); scene.start(); }
+    if (mode === 'barca') {
+      barcaTick();
+      clearInterval(barcaTimer);
+      barcaTimer = setInterval(barcaTick, 1000);
+      if (window.Festive && Festive.into) Festive.into(layer, hud);   // dagens animation och målets konfetti under texten
+    }
     // Synlig men genomskinlig först (texten ritas), toningen in två bildrutor senare
     setClass(layer, 'prep', true);
     requestAnimationFrame(function () { requestAnimationFrame(function () { if (on) setClass(layer, 'on', true); }); });
     clearInterval(timer);
     timer = setInterval(tick, 15000);
     clearInterval(dataTimer);
-    dataTimer = setInterval(function () { if (on) { renderWeather(); renderEdges(); } }, 60000);
+    dataTimer = setInterval(function () { if (on && mode !== 'barca') { renderWeather(); renderEdges(); } }, 60000);
     if (ana) { drawAna(); anaLoop(); }
     return true;
   }
@@ -456,7 +477,8 @@ var OrtiSaver = (function () {
   function hide() {
     if (!on) return;
     on = false;
-    clearInterval(timer); clearInterval(dataTimer); clearInterval(anaTimer);
+    clearInterval(timer); clearInterval(dataTimer); clearInterval(anaTimer); clearInterval(barcaTimer);
+    if (mode === 'barca' && window.Festive && Festive.into) Festive.into(null);
     setClass(layer, 'on', false);
     setClass(layer, 'prep', false);
     clearTimeout(killTimer);
@@ -477,7 +499,7 @@ var OrtiSaver = (function () {
     show: show, hide: hide, isOn: function () { return on; }, supported: supported,
     state: setState,
     level: function (v) { speakLevel = Math.max(0, Math.min(1, v || 0)); if (scene) scene.level(v); },
-    /** Vilken som visas nu: 'orti' eller 'neural'. */
+    /** Vilken som visas nu: 'orti', 'neural' eller 'barca'. */
     mode: function () { return mode; },
     /** Inställningarna ändrades (Hemskärm): gäller nästa gång, kvaliteten direkt om den visas. */
     settingsChanged: function () {
@@ -485,7 +507,7 @@ var OrtiSaver = (function () {
       scene.setQuality(pref('quality', 'auto'));
       scene.setBrightness(pref('bright', 1));
       scene.setSpeed(pref('speed', 1));
-      setClass(layer, 'o3-nopanels', pref('panels', true) === false);
+      setClass(layer, 'o3-nopanels', mode !== 'barca' && pref('panels', true) === false);
     },
     debug: function () { return scene ? scene.quality() : null; }
   };
