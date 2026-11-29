@@ -247,11 +247,14 @@ var Holo4 = (function () {
 
   function short(t) { return String(t || '').replace(/^FC /, ''); }
 
-  /** Matchdagen i kärnan, under klockan: avsparken och tiden kvar, eller ställningen medan matchen pågår. */
+  /**
+   * Kärnan under klockan: ställningen medan matchen pågår och när den är slut. Före avspark visas inget här
+   * (Yuris val 2026-11-29): avsparken och tiden kvar står redan under Nästa match.
+   */
   function renderMatch(now) {
     if (!matchEl) return;
     var m = mode.today, ls = mode.ls;
-    if (!m) { matchEl.style.display = 'none'; goalEl.style.display = 'none'; return; }
+    if (!m || !(ls && (mode.live || mode.post))) { matchEl.style.display = 'none'; goalEl.style.display = mode.goal ? 'block' : 'none'; return; }
     matchEl.style.display = 'block';
     var tagText, main, sub = '';
     if (ls && (mode.live || mode.post)) {
@@ -518,19 +521,27 @@ var Holo4 = (function () {
     }
   }
 
-  /** Taggarnas tidslinjer: dagar kvar till matchen (14) och till nedräkningen (30). */
+  /**
+   * Taggarnas tidslinjer: tiden kvar till matchen och till nedräkningen (30 dagar). Matchen: 14 dagar; det sista
+   * dygnet 24 timmar och den sista timmen 12 × 5 minuter, så att den räknar ned ända till avspark.
+   */
   function drawTags(g) {
     var b = box('barcapill'), c, cells, cw = 7, gap = 4, i, x0, lit;
     if (b && model.match) {
-      cells = 14;
-      var days = Math.max(0, Math.ceil((model.match.start - Date.now()) / 86400000));
+      var left = Math.max(0, model.match.start - Date.now()), n, label;
+      if (left >= 86400000) { cells = 14; n = Math.ceil(left / 86400000); label = n + ' D'; }
+      else if (left >= 3600000) {
+        cells = 24; cw = 4; gap = 3; n = Math.ceil(left / 3600000);
+        label = Math.floor(left / 3600000) + ' H ' + two(Math.floor(left / 60000) % 60) + ' MIN';
+      } else { cells = 12; n = Math.ceil(left / 300000); label = Math.ceil(left / 60000) + ' MIN'; }
       x0 = b.x + b.w - cells * (cw + gap) + gap;
       for (c = 0; c < cells; c++) {
-        lit = cells - 1 - c < days;
-        g.fillStyle = lit ? rgba(AMBER, 0.65) : rgba(DIM, 0.45);
+        lit = cells - 1 - c < n;
+        g.fillStyle = lit ? rgba(AMBER, cells - 1 - c === n - 1 ? 0.95 : 0.65) : rgba(DIM, 0.45);
         g.fillRect(x0 + c * (cw + gap), b.y + b.h + 12, cw, 7);
       }
-      text(g, days + ' D', x0 - 10, b.y + b.h + 16, 12, rgba(AMBER, 0.9), 'right', 600, 1.5);
+      text(g, label, x0 - 10, b.y + b.h + 16, 12, rgba(AMBER, 0.9), 'right', 600, 1.5);
+      cw = 7; gap = 4;
     }
     b = box('countdown');
     if (b && model.countdown) {
