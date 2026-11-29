@@ -43,18 +43,25 @@ var BarcaBox = (function () {
       var st = evs[i].status || {}, type = st.type || {}, home = null, away = null;
       for (k = 0; k < teams.length; k++) {
         var t = {name: (teams[k].team || {}).shortDisplayName || (teams[k].team || {}).displayName || '', score: parseInt(teams[k].score, 10) || 0,
-          id: (teams[k].team || {}).id, barca: TEAM_RE.test((teams[k].team || {}).displayName || '')};
+          id: (teams[k].team || {}).id, barca: TEAM_RE.test((teams[k].team || {}).displayName || ''), logo: (teams[k].team || {}).logo || '', stats: {}};
+        // Statistiken som redan finns i samma svar (bollinnehav, skott, hörnor, frisparkar): bara det ESPN skickar
+        var sts = teams[k].statistics || [];
+        for (var q = 0; q < sts.length; q++) if (sts[q] && sts[q].name) t.stats[sts[q].name] = sts[q].displayValue;
         if (teams[k].homeAway === 'home') home = t; else away = t;
       }
-      var goals = [], det = (c && c.details) || [];
+      var goals = [], events = [], det = (c && c.details) || [];
       for (k = 0; k < det.length; k++) {
         var dd = det[k];
-        if (!dd.scoringPlay) continue;
         var who = ((dd.athletesInvolved || [])[0] || {}).displayName || '';
+        var forBarca = home && away ? String((dd.team || {}).id) === String((home.barca ? home : away).id) : false;
+        if (dd.yellowCard || dd.redCard) events.push({min: (dd.clock || {}).displayValue || '', who: who, kind: dd.redCard ? 'red' : 'yellow', barca: forBarca});
+        if (!dd.scoringPlay) continue;
+        events.push({min: (dd.clock || {}).displayValue || '', who: who, kind: 'goal', barca: forBarca});
         goals.push({min: (dd.clock || {}).displayValue || '', who: who, own: !!dd.ownGoal, pen: !!dd.penaltyKick,
           barca: home && away ? String((dd.team || {}).id) === String((home.barca ? home : away).id) : false});
       }
-      return {state: type.state || '', clock: st.displayClock || '', detail: type.shortDetail || '', home: home, away: away, goals: goals};
+      return {state: type.state || '', clock: st.displayClock || '', detail: type.shortDetail || '', home: home, away: away, goals: goals,
+        events: events, venue: ((c && c.venue) || {}).fullName || ''};
     }
     return null;
   }
@@ -382,8 +389,10 @@ var BarcaBox = (function () {
   function liveState() {
     if (!live || !data || !data.matches) return null;
     return {state: live.state, clock: live.clock, detail: live.detail, home: live.home, away: live.away, goals: live.goals || [],
-      goalUntil: goalUntil, start: liveFor};
+      events: live.events || [], venue: live.venue || '', goalUntil: goalUntil, start: liveFor};
   }
 
-  return {refresh: load, matchToday: matchToday, live: pollLive, play: play, next: next, liveState: liveState};
+  return {refresh: load, matchToday: matchToday, live: pollLive, play: play, next: next, liveState: liveState,
+    /** Hela barca.json som den senast lästes (O.R.T.I. – Barça, ortibarca.js): matcher, tabell, form; eller null. */
+    data: function () { return on() ? data : null; }};
 })();

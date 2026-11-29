@@ -1038,8 +1038,8 @@
         step: function (d) { cycle('theme', ['auto', 'light', 'dark'], theme, d); checkNight(); }},
       {label: tr('Dim'), value: dimName(),
         step: function (d) { cycle('dim', ['off', 'low', 'medium', 'high', 'auto'], Prefs.dim(), d); applyDim(); }},
-      {label: tr('Screensaver'), value: saverMode() === 'clock' ? tr('Clock') : saverMode() === 'orti' ? 'O.R.T.I.' : saverMode() === 'neural' ? 'O.R.T.I. – Neural Intelligence' : tr('Photos'),
-        step: function (d) { cycle('saver', window.OrtiSaver && OrtiSaver.supported() ? ['photos', 'clock', 'orti', 'neural'] : ['photos', 'clock'], saverMode(), d); }},
+      {label: tr('Screensaver'), value: saverMode() === 'clock' ? tr('Clock') : saverMode() === 'orti' ? 'O.R.T.I.' : saverMode() === 'neural' ? 'O.R.T.I. – Neural Intelligence' : saverMode() === 'barca' ? 'O.R.T.I. – Barça' : tr('Photos'),
+        step: function (d) { cycle('saver', saverList(), saverMode(), d); }},
       {label: 'Skärmsläckare efter', value: Prefs.saverAfter() + ' min',
         step: function (d) { cycle('saverAfter', [2, 5, 10, 15, 30], Prefs.saverAfter(), d); }},
       {label: tr('Holidays'), toggle: Prefs.holidays(),
@@ -1109,7 +1109,7 @@
         step: function (d) { cycle('h4night', ['auto', 'off'], Prefs.h4night(), d); Holo4.relayout(); }});
     }
     if (window.OrtiSaver && OrtiSaver.supported()) {   // O.R.T.I.-skärmsläckaren (orti3d.js, ortihud.js)
-      var notOrti = saverMode() !== 'orti' && saverMode() !== 'neural', o3 = function (k, d) { return Prefs.o3(k, d); };
+      var notOrti = saverMode() !== 'orti' && saverMode() !== 'neural' && saverMode() !== 'barca', o3 = function (k, d) { return Prefs.o3(k, d); };
       var o3set = function (k, v) { Prefs.set('o3.' + k, v); OrtiSaver.settingsChanged(); };
       var o3cycle = function (k, list, d0, d) { var i = list.indexOf(o3(k, d0)); o3set(k, list[(i + (d || 1) + list.length) % list.length]); };
       var qn = {auto: 'Auto', low: 'Låg', medium: 'Mellan', ultra: 'Ultra'};
@@ -1128,6 +1128,29 @@
         step: function (d) { if (d >= 0) { closeSheets(); setTimeout(function () { showOrti('orti'); }, 400); } }});
       rows.push({label: 'Visa Neural Intelligence nu', value: '', opens: true,
         step: function (d) { if (d >= 0) { closeSheets(); setTimeout(function () { showOrti('neural'); }, 400); } }});
+    }
+    if (window.OrtiSaver && window.OrtiBarca) {   // O.R.T.I. – Barça (ortibarca.js): egna val; kvalitet, hastighet, ljus och natt delas med O.R.T.I.
+      var bk = function (k, d0) { return Prefs.o3('barca.' + k, d0); };
+      var notB = saverMode() !== 'barca' && bk('auto', false) !== true;
+      var bRow = function (label, k, d0) {
+        rows.push({label: label, toggle: bk(k, d0) !== false, dim: notB && k !== 'auto',
+          step: function () { Prefs.set('o3.barca.' + k, bk(k, d0) === false); OrtiSaver.settingsChanged(); }});
+      };
+      bRow('Barça automatiskt på matchdag', 'auto', false);
+      bRow('Barça 3D-emblem', 'crest', true);
+      bRow('Barça stadionbakgrund', 'stadium', true);
+      bRow('Barça informationspaneler', 'panels', true);
+      bRow('Barça målfirande', 'goal', true);
+      bRow('Barça ljud vid mål', 'sound', false);
+      bRow('Barça matchstatistik', 'stats', true);
+      bRow('Barça TV-kanaler', 'channels', true);
+      bRow('Barça tabell', 'table', true);
+      var tests = ['', 'none', 'pre', 'live', 'goal', 'half', 'win', 'draw', 'loss'];
+      var testName = {'': 'Av', none: 'Ingen match', pre: 'Före avspark', live: 'Live', goal: 'Mål', half: 'Halvtid', win: 'Vinst', draw: 'Oavgjort', loss: 'Förlust'};
+      rows.push({label: 'Barça testläge', value: testName[OrtiBarca.testMode()],
+        step: function (d) { var i = tests.indexOf(OrtiBarca.testMode()); OrtiBarca.test(tests[(i + (d || 1) + tests.length) % tests.length]); }});
+      rows.push({label: 'Visa Barça nu', value: '', opens: true,
+        step: function (d) { if (d >= 0) { closeSheets(); setTimeout(function () { showOrti('barca'); }, 400); } }});
     }
     var sv = Data.services();
     if (sv.length) {
@@ -1151,6 +1174,14 @@
     rows.push({label: tr('About this TV'), value: '›', about: true, step: function (d) { if (d >= 0) openAbout(); }});
     if (TV.canOpenSettings) rows.push({label: tr('TV Settings'), value: '›', step: function (d) { if (d >= 0) tvSettings(); }});
     return rows;
+  }
+
+  /** Skärmsläckarna som går att välja: O.R.T.I. och Neural kräver WebGL; Barça har en enklare version utan. */
+  function saverList() {
+    var l = ['photos', 'clock'];
+    if (window.OrtiSaver && OrtiSaver.supported()) l.push('orti', 'neural');
+    if (window.OrtiSaver && window.OrtiBarca) l.push('barca');
+    return l;
   }
 
   function cycle(name, values, current, d) {
@@ -2158,7 +2189,7 @@
   /** O.R.T.I.-skärmsläckarna (ortihud.js): 'orti' eller 'neural' (Neural Intelligence); utan WebGL blir det klockan. */
   function showOrti(which) {
     if (ortiOn || saverOn || ambientOn) return;
-    which = which === 'neural' || which === 'orti' ? which : saverMode() === 'neural' ? 'neural' : 'orti';
+    which = which === 'neural' || which === 'orti' || which === 'barca' ? which : saverMode() === 'neural' || saverMode() === 'barca' ? saverMode() : 'orti';
     if (!window.OrtiSaver || !OrtiSaver.show(which)) { showAmbient(); return; }
     ortiOn = true;
     restLater();
@@ -2313,7 +2344,10 @@
     if ((window.IPTV && IPTV.playing()) || (window.Search && Search.isOpen()) || (window.Dance && Dance.isOpen()) || (window.Rush && Rush.isOpen()) || (window.Marvel && Marvel.isOpen()) || (window.Koppla && Koppla.isOpen()) || (window.Kanaler && Kanaler.isOpen())) idleAt = Date.now();   // no screensaver over a match, a search or a game
     if (!document.hidden && !saverOn && !ambientOn && !ortiOn && !sheetOpen() && Date.now() - idleAt > saverAfter()) {
       // kontrollrummet vilar när toningen är klar
-      if (saverMode() === 'orti' || saverMode() === 'neural') showOrti(saverMode()); else if (saverMode() === 'clock') showAmbient(); else showSaver();
+      // Barça automatiskt på matchdag: bara den här gången, det sparade valet ändras inte (i morgon gäller det igen).
+      // Skärmsläckaren visas bara när startsidan syns och ingen har tryckt på 5 min, så en film eller ett spel avbryts aldrig.
+      var sm = window.OrtiBarca && Prefs.o3('barca.auto', false) === true && OrtiBarca.matchDay() ? 'barca' : saverMode();
+      if (sm === 'orti' || sm === 'neural' || sm === 'barca') showOrti(sm); else if (saverMode() === 'clock') showAmbient(); else showSaver();
     }
     if (saverOn) tickSaverClock($('saver').querySelector('.clock'));
     if (ambientOn) tickAmbient();

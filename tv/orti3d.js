@@ -16,7 +16,9 @@ var OrtiScene = (function () {
   function hex(h) { return [parseInt(h.substr(1, 2), 16) / 255, parseInt(h.substr(3, 2), 16) / 255, parseInt(h.substr(5, 2), 16) / 255]; }
   var C = {
     deep: hex('#061A35'), holo: hex('#1677D2'), blue: hex('#009DFF'), cyan: hex('#00CFFF'), core: hex('#B9F5FF'),
-    white: hex('#DCEAF2'), gold: hex('#E8B94E'), warm: hex('#FFF1A0'), red: hex('#FF4141')
+    white: hex('#DCEAF2'), gold: hex('#E8B94E'), warm: hex('#FFF1A0'), red: hex('#FF4141'),
+    // O.R.T.I. – Barça: blått, granatrött och guld (ljusare än klubbens tryckfärger, eftersom ljuset läggs ihop)
+    blau: hex('#2F7BFF'), grana: hex('#E0105E'), oro: hex('#FFC629')
   };
 
   // MARK: - Mat: 4×4-matriser (kolumnvis, som WebGL)
@@ -489,6 +491,88 @@ var OrtiScene = (function () {
     return {points: P, lines: L};
   }
 
+  // MARK: - O.R.T.I. – Barça
+
+  /** En holografisk ring: en tunn hel linje, streckade bågar utanför, skalstreck och några ljuspunkter. */
+  function buildHoloRing(q, r, col, s) {
+    reseed(s);
+    var L = new Builder(), P = new Builder(), i, n = 96;
+    for (i = 0; i < n; i++) {
+      var a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2;
+      L.l([Math.cos(a0) * r, 0, Math.sin(a0) * r], [Math.cos(a1) * r, 0, Math.sin(a1) * r], col, 0.55, rnd() * 10, 0);
+      if (i % 4 === 0) {   // skalstreck utåt
+        var big = i % 16 === 0, r2 = r * (big ? 1.07 : 1.035);
+        L.l([Math.cos(a0) * r, 0, Math.sin(a0) * r], [Math.cos(a0) * r2, 0, Math.sin(a0) * r2], C.white, big ? 0.5 : 0.22, rnd() * 10, 0);
+      }
+    }
+    var arcs = 3 + Math.floor(rnd() * 3), rr = r * 1.1;
+    for (var k = 0; k < arcs; k++) {   // streckade bågar
+      var from = rnd() * Math.PI * 2, len = 0.4 + rnd() * 1.1, segs = 24;
+      for (i = 0; i < segs; i += 2) {
+        var b0 = from + i / segs * len, b1 = from + (i + 1) / segs * len;
+        L.l([Math.cos(b0) * rr, 0, Math.sin(b0) * rr], [Math.cos(b1) * rr, 0, Math.sin(b1) * rr], k % 2 ? C.oro : col, 0.7, rnd() * 10 + (rnd() < 0.3 ? 10 : 0), 0);
+      }
+    }
+    for (i = 0; i < Math.round(q.rail / 6); i++) {   // ljuspunkter som vandrar längs ringen
+      var a = rnd() * Math.PI * 2;
+      P.v([Math.cos(a) * r, 0, Math.sin(a) * r], rnd() < 0.3 ? C.white : col, 8 + rnd() * 10, rnd() * 10, (rnd() < 0.5 ? 1 : -1) * (0.1 + rnd() * 0.25));
+    }
+    return {points: P, lines: L};
+  }
+
+  /** Energin: partiklar som strömmar ut från mitten åt alla håll och tonar ut (flöde i shadern). */
+  function buildEnergy(q) {
+    reseed(1899);
+    var P = new Builder(), L = new Builder(), cols = [C.blau, C.grana, C.oro, C.blau, C.grana];
+    for (var i = 0; i < q.splash; i++) {
+      var a = rnd() * Math.PI * 2, z = (rnd() - 0.5) * 0.9, dir = norm([Math.cos(a), Math.sin(a) * 0.62, z]);
+      var dist = 1.1 + Math.pow(rnd(), 1.3) * 3.4, p = [dir[0] * dist, dir[1] * dist, dir[2] * dist], col = cols[Math.floor(rnd() * cols.length)];
+      P.v(p, dim(col, 0.45 + rnd() * 0.5), rnd() < 0.05 ? 24 + rnd() * 20 : 6 + rnd() * 10, rnd() * 10, 50 + 0.015 + rnd() * 0.04);
+      if (rnd() < 0.05) L.l([p[0] * 0.92, p[1] * 0.92, p[2] * 0.92], p, col, 0.4, rnd() * 10, 50 + 0.015 + rnd() * 0.04);
+    }
+    return {points: P, lines: L};
+  }
+
+  /**
+   * Stadion i bakgrunden (inspirerad av en stor skål, inte en kopia av någon arena): läktare i elliptiska rader som
+   * stiger utåt, i blått och granatrött, en takkant, planens linjer och strålkastarna (skenen i barcaScene).
+   */
+  function buildStadium(q) {
+    reseed(1957);
+    var P = new Builder(), L = new Builder(), tiers = 7, i, t;
+    var per = Math.round(q.splash * 0.9 / tiers);
+    for (t = 0; t < tiers; t++) {
+      var rx = 4.4 + t * 0.62, rz = 2.5 + t * 0.4, y = t * 0.42;
+      for (i = 0; i < per; i++) {
+        var a = rnd() * Math.PI * 2, j = (rnd() - 0.5) * 0.3;
+        var col = Math.floor((a / (Math.PI * 2)) * 36 + t) % 2 ? C.blau : C.grana;
+        P.v([Math.cos(a) * (rx + j), y + rnd() * 0.25, Math.sin(a) * (rz + j * 0.6)], dim(col, 0.4 + rnd() * 0.4), 9 + rnd() * 9, rnd() * 10 + (rnd() < 0.08 ? 10 : 0), 0);
+      }
+      var segs = 72;
+      for (i = 0; i < segs; i++) {
+        var b0 = i / segs * Math.PI * 2, b1 = (i + 1) / segs * Math.PI * 2;
+        L.l([Math.cos(b0) * rx, y, Math.sin(b0) * rz], [Math.cos(b1) * rx, y, Math.sin(b1) * rz], t === tiers - 1 ? C.white : t % 2 ? C.grana : C.blau, t === tiers - 1 ? 0.35 : 0.14, rnd() * 10, 0);
+      }
+    }
+    // Takkanten: en ring högre upp, och stag ned mot läktaren
+    var RX = 4.4 + tiers * 0.62 + 0.3, RZ = 2.5 + tiers * 0.4 + 0.2, RY = tiers * 0.42 + 0.7;
+    for (i = 0; i < 96; i++) {
+      var c0 = i / 96 * Math.PI * 2, c1 = (i + 1) / 96 * Math.PI * 2;
+      L.l([Math.cos(c0) * RX, RY, Math.sin(c0) * RZ], [Math.cos(c1) * RX, RY, Math.sin(c1) * RZ], C.oro, 0.4, rnd() * 10, 0);
+      if (i % 4 === 0) L.l([Math.cos(c0) * RX, RY, Math.sin(c0) * RZ], [Math.cos(c0) * (RX - 0.6), RY - 0.65, Math.sin(c0) * (RZ - 0.4)], C.white, 0.16, rnd() * 10, 0);
+    }
+    // Planen: ytterlinjer, mittlinjen och mittcirkeln
+    var W = 3.1, D = 1.95, w = C.white, al = 0.3;
+    L.l([-W, 0, -D], [W, 0, -D], w, al, 0, 0); L.l([W, 0, -D], [W, 0, D], w, al, 0, 0); L.l([W, 0, D], [-W, 0, D], w, al, 0, 0); L.l([-W, 0, D], [-W, 0, -D], w, al, 0, 0);
+    L.l([0, 0, -D], [0, 0, D], w, al, 0, 0);
+    for (i = 0; i < 40; i++) { var d0 = i / 40 * Math.PI * 2, d1 = (i + 1) / 40 * Math.PI * 2; L.l([Math.cos(d0) * 0.55, 0, Math.sin(d0) * 0.55], [Math.cos(d1) * 0.55, 0, Math.sin(d1) * 0.55], w, al, 0, 0); }
+    for (var sgn = -1; sgn <= 1; sgn += 2) {   // straffområdena
+      L.l([sgn * W, 0, -0.9], [sgn * (W - 0.95), 0, -0.9], w, al, 0, 0); L.l([sgn * (W - 0.95), 0, -0.9], [sgn * (W - 0.95), 0, 0.9], w, al, 0, 0); L.l([sgn * (W - 0.95), 0, 0.9], [sgn * W, 0, 0.9], w, al, 0, 0);
+    }
+    for (i = 0; i < q.splash * 0.08; i++) P.v([(rnd() - 0.5) * 2 * W, 0, (rnd() - 0.5) * 2 * D], dim(C.blau, 0.12 + rnd() * 0.12), 7 + rnd() * 6, rnd() * 10, 0);   // planen svagt upplyst
+    return {points: P, lines: L};
+  }
+
   /** Lösa partiklar i rymden mellan delarna (djup och parallax). */
   function buildDust(q) {
     reseed(5);
@@ -516,7 +600,12 @@ var OrtiScene = (function () {
     thinking: {bright: 1, speed: 2.2, tint: C.gold, tintAmt: 0.12, pulse: 0.1, ring: 0.2},
     speaking: {bright: 1.1, speed: 1.4, tint: C.core, tintAmt: 0.15, pulse: 0.3, ring: 0.3},
     success: {bright: 1.25, speed: 1.2, tint: C.core, tintAmt: 0.35, pulse: 0.5, ring: 0.5},
-    alert: {bright: 0.9, speed: 0.9, tint: C.red, tintAmt: 0.22, pulse: 0.15, ring: 0}
+    alert: {bright: 0.9, speed: 0.9, tint: C.red, tintAmt: 0.22, pulse: 0.15, ring: 0},
+    // O.R.T.I. – Barça: mål, vinst, halvtid (lugnare) och förlust (dämpat)
+    goal: {bright: 1.35, speed: 1.9, tint: C.oro, tintAmt: 0.3, pulse: 0.8, ring: 1},
+    win: {bright: 1.2, speed: 1.1, tint: C.oro, tintAmt: 0.2, pulse: 0.3, ring: 0.5},
+    calm: {bright: 0.8, speed: 0.5, tint: C.deep, tintAmt: 0, pulse: 0, ring: 0},
+    muted: {bright: 0.6, speed: 0.6, tint: C.deep, tintAmt: 0.35, pulse: 0, ring: 0}
   };
 
   // MARK: - Scenen
@@ -526,7 +615,7 @@ var OrtiScene = (function () {
     var gl = null, progP = null, progL = null, progH = null, quad = null, halos = [], objs = [], pulseBuf = null, pulseData = null, raf = 0, running = false;
     var level = opts.quality === 'low' || opts.quality === 'ultra' ? opts.quality : 'medium';
     var auto = !opts.quality || opts.quality === 'auto';
-    var figure = opts.figure === 'reactor' || opts.figure === 'neural' ? opts.figure : 'brain';
+    var figure = opts.figure === 'reactor' || opts.figure === 'neural' || opts.figure === 'barca' ? opts.figure : 'brain';
     var q = QUALITY[level], t0 = Date.now(), simT = 0, lastNow = 0, lastDraw = 0, lost = false;
     var cur = {bright: 0.8, speed: 1, tint: C.deep.slice(), tintAmt: 0, pulse: 0, ring: 0}, target = STATES.idle, stateName = 'idle';
     var audio = 0, userBright = opts.brightness || 1, userSpeed = opts.speed || 1, night = 1;
@@ -588,7 +677,7 @@ var OrtiScene = (function () {
       gl.bindBuffer(gl.ARRAY_BUFFER, quad);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
       objs = [];
-      if (figure === 'reactor') reactorScene(); else if (figure === 'neural') neuralScene(); else brainScene();
+      if (figure === 'reactor') reactorScene(); else if (figure === 'neural') neuralScene(); else if (figure === 'barca') barcaScene(); else brainScene();
       // Informationspulserna: åtta punkter som vandrar längs kedjan (uppdateras varje bildruta)
       pulseData = new Float32Array(8 * 2 * STRIDE);
       pulseBuf = gl.createBuffer();
@@ -646,6 +735,33 @@ var OrtiScene = (function () {
         [[0.9, 0.05, 0.2], 1.25, [0.75, 0.2, 0.7], 0.13, 1], [[0.9, 0.1, 0.3], 0.45, [1, 0.6, 0.3], 0.09, 1],
         [add(SO, [1.4, 0.1, 0]), 1.5, [0.9, 0.3, 0.6], 0.06, 0], [add(SO, [2.4, 0.3, 0]), 1.3, [0.1, 0.6, 1], 0.05, 0],
         [add(SL, [-1.6, 0, 0]), 1.6, C.blue, 0.05, 0]];
+    }
+
+    /**
+     * O.R.T.I. – Barça: ringar runt emblemet i mitten (emblemet är klubbens bild, i ortibarca.js, inte ritat här),
+     * energipartiklar som strömmar ut, och en stadion i bakgrunden. opts.stadium === false tar bort stadion.
+     */
+    function barcaScene() {
+      // [radie, axel, varv/s, färg]: banor runt emblemet (lutade) och en ring som vetter mot kameran och ramar in det
+      var RINGS = [[1.45, [0, 0.12, 1], 0.05, C.oro, 1], [1.62, [0.12, 1, 0.22], 0.18, C.blau, 2], [1.85, [-0.22, 1, 0.34], -0.13, C.grana, 3],
+        [2.1, [0.28, 1, -0.12], 0.09, C.blau, 4], [1.2, [0, 0.12, 1], -0.08, C.white, 5]];
+      for (var i = 0; i < RINGS.length; i++) {
+        (function (r, k) {
+          var ax = norm(r[1]);
+          obj(buildHoloRing(q, r[0], r[3], 700 + k), function (t) {
+            var sc = 1 + cur.ring * 0.07 * Math.sin(t * 3.2 + k);
+            return Mat.mul(Mat.alignY(ax), Mat.mul(Mat.rot([0, 1, 0], t * r[2]), Mat.scale(sc)));
+          }, {twinkle: 0.35, layer: 'ring'});
+        })(RINGS[i], i);
+      }
+      obj(buildEnergy(q), function (t) { return Mat.rot([0, 0, 1], t * 0.02); }, {twinkle: 0.3, layer: 'core'});
+      if (opts.stadium !== false) obj(buildStadium(q), function (t) { return Mat.mul(Mat.trans([0, -6, -7]), Mat.rot([0, 1, 0], Math.sin(t * 0.01) * 0.04)); }, {twinkle: 0.7});
+      obj(buildDust(q), function () { return Mat.ident(); }, {twinkle: 1});
+      chainPts = [];
+      for (i = 0; i < 12; i++) { var a = i / 11 * Math.PI * 2; chainPts.push([Math.cos(a) * 1.5, Math.sin(a) * 1.5 * 0.35, Math.sin(a) * 1.5]); }
+      halos = [[[0, 0, 0], 2.6, C.blau, 0.16, 1], [[0, 0, 0], 1.1, C.grana, 0.12, 1], [[0, 0, 0.2], 0.5, C.oro, 0.1, 1],
+        [[-5.6, -1.6, -11], 0.9, C.warm, 0.16, 0], [[5.6, -1.6, -11], 0.9, C.warm, 0.16, 0], [[-8.6, -2.2, -6.5], 1.0, C.warm, 0.12, 0], [[8.6, -2.2, -6.5], 1.0, C.warm, 0.12, 0],
+        [[0, -6, -7], 3.4, C.blau, 0.08, 0]];
     }
 
     function reactorScene() {
@@ -769,7 +885,10 @@ var OrtiScene = (function () {
       var t = simT;
       // Kameran: långsam, asymmetrisk rörelse (ingen snabb zoom eller rotation)
       var cam, view;
-      if (figure === 'neural') {   // rakt framifrån, stilla: bara en knappt märkbar glidning
+      if (figure === 'barca') {   // framifrån, lite ovanifrån, så att stadion syns bakom ringarna
+        cam = [Math.sin(t * 0.019) * 0.35, 1.3 + Math.sin(t * 0.015 + 1) * 0.12, 9.2];
+        view = Mat.look(cam, [0, -0.15, 0], [0, 1, 0]);
+      } else if (figure === 'neural') {   // rakt framifrån, stilla: bara en knappt märkbar glidning
         cam = [Math.sin(t * 0.017) * 0.08, 1.1 + Math.sin(t * 0.013 + 1) * 0.04, 8.5];
         view = Mat.look(cam, [0, -0.05, 0], [0, 1, 0]);
       } else {
