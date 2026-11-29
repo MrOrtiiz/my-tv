@@ -220,3 +220,6 @@
 @keyframes b3goal { from { transform: scale(0.94); } to { transform: scale(1.06); } }
 #ortisaver .b3-goal span { display: block; margin-top: 10px; font-size: 30px; font-weight: 600; letter-spacing: 10px; color: #FFF6DA; }
 #ortisaver[data-barca="goal"] .b3-center, #ortisaver[data-barca="goal"] .b3-headline, #ortisaver[data-barca="goal"] .b3-big, #ortisaver[data-barca="goal"] .b3-sub { opacity: 0.12; }
+
+/* Camp Nou: texten står i stolarna, så raden längst ned behövs inte */
+#ortisaver.b3-campnou .b3-motto { display: none; }

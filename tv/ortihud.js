@@ -444,10 +444,11 @@ var OrtiSaver = (function () {
     else if (!canvas.parentNode) { canvas = el('canvas', 'o3-gl', null); layer.insertBefore(canvas, layer.firstChild); }
     if (!scene && !flat) {
       scene = OrtiScene.create(canvas, {figure: mode === 'neural' ? 'neural' : mode === 'barca' ? 'barca' : 'reactor', quality: pref('quality', 'auto'),
-        brightness: pref('bright', 1), speed: pref('speed', 1), stadium: pref('barca.stadium', true) !== false});
+        brightness: pref('bright', 1), speed: pref('speed', 1), stadium: pref('barca.stadium', true) !== false, campnou: pref('barca.campnou', false) === true});
       if (!scene.init()) { scene = null; if (mode !== 'barca') return false; flat = true; }
     }
     setClass(layer, 'o3-flat', flat);
+    setClass(layer, 'b3-campnou', mode === 'barca' && !flat && pref('barca.stadium', true) !== false && pref('barca.campnou', false) === true);
     setClass(layer, 'o3-nopanels', mode !== 'barca' && pref('panels', true) === false);
     on = true;
     hookData();

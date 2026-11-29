@@ -573,6 +573,78 @@ var OrtiScene = (function () {
     return {points: P, lines: L};
   }
 
+  /**
+   * Camp Nou (valbart i stället för den enkla stadion): en oval skål i tre ringar med mörka band emellan, taket runt
+   * hela arenan med en ljusring i innerkanten, blå och granatröda sektioner och "MÉS QUE UN CLUB" i gula stolar på
+   * långsidan mittemot kameran. Formen är en tolkning i partiklar, inte en ritning av arenan.
+   */
+  function buildCampNou(q) {
+    reseed(1899);
+    var P = new Builder(), L = new Builder(), i, k;
+    // Ovalen: en rundad rektangel (superellips), som arenans form
+    function ov(a, rx, rz) {
+      var c = Math.cos(a), sn = Math.sin(a), e = 2 / 2.8;
+      return [rx * (c < 0 ? -1 : 1) * Math.pow(Math.abs(c), e), rz * (sn < 0 ? -1 : 1) * Math.pow(Math.abs(sn), e)];
+    }
+    // Ringarna: [innerradie x, innerradie z, ytterradie x, ytterradie z, låg y, hög y]
+    var TIERS = [[4.3, 2.8, 5.5, 3.7, 0.05, 0.75], [5.75, 3.85, 7.0, 4.75, 1.05, 2.05], [7.25, 4.9, 8.9, 6.0, 2.35, 3.95]];
+    // Texten i stolarna: ritas på en liten canvas och läses av punkt för punkt
+    var tw = 190, th = 17, lit = null;
+    try {
+      var cv = document.createElement('canvas'); cv.width = tw; cv.height = th;
+      var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.font = 'bold 16px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('MÉS QUE UN CLUB', tw / 2, th / 2 + 1);
+      lit = g.getImageData(0, 0, tw, th).data;
+    } catch (e) { lit = null; }
+    var A0 = -Math.PI / 2 - 0.62, A1 = -Math.PI / 2 + 0.62;   // textens del av långsidan (bortre sidan)
+    var per = Math.round(q.splash * 1.1 / TIERS.length);
+    for (k = 0; k < TIERS.length; k++) {
+      var T = TIERS[k];
+      for (i = 0; i < per; i++) {
+        var a = rnd() * Math.PI * 2, d = rnd(), o = ov(a, T[0] + (T[2] - T[0]) * d, T[1] + (T[3] - T[1]) * d), y = T[4] + (T[5] - T[4]) * d;
+        // Sektionerna: stora block i blått och granatrött
+        var sec = Math.floor((a + Math.PI) / (Math.PI * 2) * 24 + k * 0.5) % 2, col = sec ? C.blau : C.grana, br = 0.45 + rnd() * 0.4;
+        if (k === 1 && lit && a > A0 && a < A1) continue;   // textens del byggs som ett tätt rutnät nedan
+        P.v([o[0], y, o[1]], dim(col, br), 26 + rnd() * 14, rnd() * 10 + (rnd() < 0.05 ? 10 : 0), 0);
+      }
+      if (k === 1 && lit) {   // mittersta ringen på bortre långsidan: en stol per bildpunkt, gul där texten är
+        for (var ry = 0; ry < th; ry++) for (var rx = 0; rx < tw; rx++) {
+          var aa = A0 + (rx + 0.5) / tw * (A1 - A0), dd = 1 - (ry + 0.5) / th, oo = ov(aa, T[0] + (T[2] - T[0]) * dd, T[1] + (T[3] - T[1]) * dd);
+          var on = lit[(ry * tw + rx) * 4 + 3] > 110, sc2 = Math.floor((aa + Math.PI) / (Math.PI * 2) * 24 + 0.5) % 2;
+          P.v([oo[0], T[4] + (T[5] - T[4]) * dd, oo[1]], on ? dim(C.oro, 1.6) : dim(sc2 ? C.blau : C.grana, 0.28 + rnd() * 0.18), on ? 44 : 30 + rnd() * 8, rnd() * 10, 0);
+        }
+      }
+      // Kanterna på varje ring, och de mörka banden emellan (bara linjer, inga stolar)
+      for (i = 0; i < 120; i++) {
+        var b0 = i / 120 * Math.PI * 2, b1 = (i + 1) / 120 * Math.PI * 2, p0 = ov(b0, T[2], T[3]), p1 = ov(b1, T[2], T[3]), q0 = ov(b0, T[0], T[1]), q1 = ov(b1, T[0], T[1]);
+        L.l([p0[0], T[5], p0[1]], [p1[0], T[5], p1[1]], k === 2 ? C.white : C.blau, k === 2 ? 0.3 : 0.2, rnd() * 10, 0);
+        L.l([q0[0], T[4], q0[1]], [q1[0], T[4], q1[1]], C.oro, 0.12, rnd() * 10, 0);
+      }
+    }
+    // Taket: över hela läktaren, ljus i innerkanten och stag ut mot ytterkanten
+    var RI = [6.4, 4.2], RO = [9.4, 6.4], RY = 4.4;
+    for (i = 0; i < 160; i++) {
+      var c0 = i / 160 * Math.PI * 2, c1 = (i + 1) / 160 * Math.PI * 2, i0 = ov(c0, RI[0], RI[1]), i1 = ov(c1, RI[0], RI[1]), o0 = ov(c0, RO[0], RO[1]), o1 = ov(c1, RO[0], RO[1]);
+      L.l([i0[0], RY, i0[1]], [i1[0], RY, i1[1]], C.warm, 0.35, rnd() * 10, 0);
+      L.l([o0[0], RY + 0.35, o0[1]], [o1[0], RY + 0.35, o1[1]], C.white, 0.18, rnd() * 10, 0);
+      if (i % 5 === 0) L.l([i0[0], RY, i0[1]], [o0[0], RY + 0.35, o0[1]], C.white, 0.1, rnd() * 10, 0);
+      if (i % 2 === 0) P.v([i0[0], RY - 0.04, i0[1]], C.warm, 10 + rnd() * 6, rnd() * 10, 0);   // strålkastarna i takkanten
+    }
+    // Planen: gräset i svaga ränder, linjerna, mittcirkeln och straffområdena
+    var W = 3.2, D = 2.05, w = C.white, al = 0.32, grass = [0.1, 0.55, 0.25];
+    for (i = 0; i < q.splash * 0.12; i++) {
+      var gx = (rnd() - 0.5) * 2 * W, stripe = Math.floor((gx + W) / (W / 6)) % 2;
+      P.v([gx, 0, (rnd() - 0.5) * 2 * D], dim(grass, stripe ? 0.22 : 0.13), 8 + rnd() * 6, rnd() * 10, 0);
+    }
+    L.l([-W, 0, -D], [W, 0, -D], w, al, 0, 0); L.l([W, 0, -D], [W, 0, D], w, al, 0, 0); L.l([W, 0, D], [-W, 0, D], w, al, 0, 0); L.l([-W, 0, D], [-W, 0, -D], w, al, 0, 0);
+    L.l([0, 0, -D], [0, 0, D], w, al, 0, 0);
+    for (i = 0; i < 40; i++) { var d0 = i / 40 * Math.PI * 2, d1 = (i + 1) / 40 * Math.PI * 2; L.l([Math.cos(d0) * 0.56, 0, Math.sin(d0) * 0.56], [Math.cos(d1) * 0.56, 0, Math.sin(d1) * 0.56], w, al, 0, 0); }
+    for (var sgn = -1; sgn <= 1; sgn += 2) {
+      L.l([sgn * W, 0, -0.95], [sgn * (W - 1.0), 0, -0.95], w, al, 0, 0); L.l([sgn * (W - 1.0), 0, -0.95], [sgn * (W - 1.0), 0, 0.95], w, al, 0, 0); L.l([sgn * (W - 1.0), 0, 0.95], [sgn * W, 0, 0.95], w, al, 0, 0);
+    }
+    return {points: P, lines: L};
+  }
+
   /** Lösa partiklar i rymden mellan delarna (djup och parallax). */
   function buildDust(q) {
     reseed(5);
@@ -755,7 +827,8 @@ var OrtiScene = (function () {
         })(RINGS[i], i);
       }
       obj(buildEnergy(q), function (t) { return Mat.rot([0, 0, 1], t * 0.02); }, {twinkle: 0.3, layer: 'core'});
-      if (opts.stadium !== false) obj(buildStadium(q), function (t) { return Mat.mul(Mat.trans([0, -6, -7]), Mat.rot([0, 1, 0], Math.sin(t * 0.01) * 0.04)); }, {twinkle: 0.7});
+      if (opts.stadium !== false && opts.campnou) obj(buildCampNou(q), function (t) { return Mat.mul(Mat.trans([0, -6.2, -2.2]), Mat.rot([0, 1, 0], Math.sin(t * 0.01) * 0.015)); }, {twinkle: 0.6});
+      else if (opts.stadium !== false) obj(buildStadium(q), function (t) { return Mat.mul(Mat.trans([0, -6, -7]), Mat.rot([0, 1, 0], Math.sin(t * 0.01) * 0.04)); }, {twinkle: 0.7});
       obj(buildDust(q), function () { return Mat.ident(); }, {twinkle: 1});
       chainPts = [];
       for (i = 0; i < 12; i++) { var a = i / 11 * Math.PI * 2; chainPts.push([Math.cos(a) * 1.5, Math.sin(a) * 1.5 * 0.35, Math.sin(a) * 1.5]); }

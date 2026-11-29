@@ -1138,7 +1138,12 @@
       };
       bRow('Barça automatiskt på matchdag', 'auto', false);
       bRow('Barça 3D-emblem', 'crest', true);
-      bRow('Barça stadionbakgrund', 'stadium', true);
+      var stNow = bk('stadium', true) === false ? 'off' : bk('campnou', false) === true ? 'campnou' : 'simple';
+      rows.push({label: 'Barça stadion', value: {off: 'Av', simple: 'Enkel', campnou: 'Camp Nou'}[stNow], dim: notB,
+        step: function (d) {
+          var l = ['simple', 'campnou', 'off'], n = l[(l.indexOf(stNow) + (d || 1) + 3) % 3];
+          Prefs.set('o3.barca.stadium', n !== 'off'); Prefs.set('o3.barca.campnou', n === 'campnou'); OrtiSaver.settingsChanged();
+        }});
       bRow('Barça informationspaneler', 'panels', true);
       bRow('Barça målfirande', 'goal', true);
       bRow('Barça ljud vid mål', 'sound', false);
