@@ -335,13 +335,15 @@
    * (android/kompis.js: no search or games on the friend's projector); Inputs only where the TV has inputs to show.
    */
   // [kind, symbol, tip, tip to translate, only where CONFIG.buttons names it]. Marvel: marvel.js (the friend's projector).
-  // Hem: den vanliga Free My TV-startsidan på jobbets sticka (TV.stockHome), bara där CONFIG.buttons tar med 'home'.
+  // Hem: den vanliga startsidan (TV.stockHome). Visas inte längre: sedan 2026-11-29 är Kontor enda startskärm på jobbets
+  // sticka (Google TV:s startskärm avstängd), så det finns ingen annan startsida att gå till.
   // Starta om: laddar om appen, som då hämtar senaste koden från GitHub (bara där CONFIG.buttons tar med 'restart').
   var ALL_BUTTONS = [['home', 'home', 'Vanliga startsidan', false, true], ['restart', 'sync', 'Starta om', false, true], ['marvel', 'play', 'Marvel', false, true], ['phone', 'cast', 'Mobilen', false, true],
     ['channels', 'live_tv', 'TV-kanaler', false, true], ['search', 'search', 'Sök'], ['games', 'gamepad', 'Spel'],
     ['inputs', 'hdmi', 'Inputs', true], ['shortcuts', 'apps', 'Shortcuts', true]];
   var BUTTONS = ALL_BUTTONS.filter(function (b) {
     if (CONFIG.buttons ? CONFIG.buttons.indexOf(b[0]) < 0 : b[4]) return false;
+    if (b[0] === 'home') return false;
     return b[0] !== 'inputs' || TV.hasInputs !== false;
   });
   if (!BUTTONS.length) BUTTONS = [ALL_BUTTONS[ALL_BUTTONS.length - 1]];
