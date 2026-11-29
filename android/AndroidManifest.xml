@@ -62,12 +62,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
-            <!-- Startskärmen: Hem-knappen och när projektorn startar. -->
+            <!-- Startskärmen: Hem-knappen och när projektorn startar (inte i IPTV-appen, android/build.sh tar bort det). -->
+            <!-- HOME-BÖRJAR -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!-- HOME-SLUTAR -->
         </activity>
     </application>
 </manifest>

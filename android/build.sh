@@ -5,6 +5,8 @@
 #   KEYSTORE=nyckel.keystore KS_PASS=… bash android/build.sh   → FreeMyTV-projektor.apk i repots rot
 #   PROFILE=kontor bash android/build.sh                          → FreeMyTV-kontor.apk: Yuris TV på jobbet (Xiaomi-stickan),
 #     egen app (io.freemytv.kontor) som läser android/kontor.js i stället för kompis.js. Samma kod i övrigt.
+#   PROFILE=iptv bash android/build.sh                            → FreeMyIPTV.apk: IPTV-appen (iptv/, som på The Frame) för
+#     Xiaomi-stickan, egen app (io.freemytv.iptv), inte startskärm. Kontor öppnar den med IPTV-länken (kontor/iptv.js).
 # Utan KEYSTORE skapas en tillfällig nyckel (en sådan APK kan inte uppdatera en installerad, signerad med den riktiga).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -13,6 +15,7 @@ PROFILE="${PROFILE:-kompis}"
 case "$PROFILE" in
   kompis) PKG=io.freemytv.projektor; LABEL="Free My TV"; APK=FreeMyTV-projektor.apk ;;
   kontor) PKG=io.freemytv.kontor; LABEL="Free My TV Kontor"; APK=FreeMyTV-kontor.apk ;;
+  iptv) PKG=io.freemytv.iptv; LABEL="IPTV"; APK=FreeMyIPTV.apk ;;
   *) echo "Okänd PROFILE: $PROFILE"; exit 1 ;;
 esac
 VERSION_NAME="$(grep -o "VERSION = '[^']*'" android/index.html | cut -d"'" -f2)"
@@ -35,6 +38,8 @@ mkdir -p "$OUT/assets" "$OUT/classes" "$OUT/gen"
 python3 android/assets.py "$OUT/assets" "$PROFILE"
 # Appens namn för profilen; paketnamnet byts av aapt2 (klasserna ligger kvar i io.freemytv.projektor).
 sed "s|android:label=\"Free My TV\"|android:label=\"$LABEL\"|" android/AndroidManifest.xml > "$OUT/AndroidManifest.xml"
+# IPTV-appen är ingen startskärm: utan HOME-filtret (raderna mellan markeringarna i AndroidManifest.xml).
+if [ "$PROFILE" = iptv ]; then sed -i '/<!-- HOME-BÖRJAR -->/,/<!-- HOME-SLUTAR -->/d' "$OUT/AndroidManifest.xml"; fi
 
 "$BT/aapt2" compile --dir android/res -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$AJ" --manifest "$OUT/AndroidManifest.xml" -A "$OUT/assets" \

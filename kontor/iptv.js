@@ -328,14 +328,26 @@ var IPTV = (function () {
 
   // MARK: - The IPTV app (iptv/ in the repo): opened with the link, and the match to play
 
-  var APP_ID = 'FreeMyIPTV.IPTV';
+  // Jobbets sticka (Android): IPTV-appen är io.freemytv.iptv (android/build.sh, PROFILE=iptv), öppnad via bryggan med
+  // länken och matchen som Intent-extra; kräver jobbappen 1.6.0 (FMTVAndroid.launchWith). Samsung: FreeMyIPTV.IPTV.
+  var DROID = !!(window.FMTVAndroid && window.FMTVAndroid.launchWith);
+  var APP_ID = DROID ? 'io.freemytv.iptv' : 'FreeMyIPTV.IPTV';
 
   function appInstalled() {
+    if (DROID) { try { return !!FMTVAndroid.installed(APP_ID); } catch (e) { return false; } }
     try { return !!(window.tizen && tizen.application.getAppInfo(APP_ID)); } catch (e) { return false; }
   }
 
   /** Opens the IPTV app with the link (and play: {title, channels, channel_ids}); done(ok). */
   function launchApp(play, done) {
+    if (DROID) {
+      var extra = {link: link()};
+      if (play) extra.play = JSON.stringify(play);
+      var ok = false;
+      try { ok = !!FMTVAndroid.launchWith(APP_ID, JSON.stringify(extra)); } catch (e) {}
+      if (done) done(ok);
+      return;
+    }
     try {
       var data = [new tizen.ApplicationControlData('link', [link()])];
       if (play) data.push(new tizen.ApplicationControlData('play', [JSON.stringify(play)]));

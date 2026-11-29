@@ -61,6 +61,11 @@ public class MainActivity extends Activity {
     static final String START = "https://" + HOST + "/index.html";
     static final int BACK_KEY = 461;
     static final int ASK_HOME = 7;
+    /** Paketet för IPTV-appen (PROFILE=iptv i android/build.sh): samma app, som visar iptv/ i stället för hemskärmen. */
+    static final String IPTV_PKG = "io.freemytv.iptv";
+
+    /** IPTV-appen (iptv/ från GitHub, android/iptv.js): Samsungs tangentkoder, ingen fråga om startskärmen. */
+    boolean iptvApp() { return getPackageName().endsWith(".iptv"); }
 
     private FrameLayout root;
     private WebView web;
@@ -89,7 +94,7 @@ public class MainActivity extends Activity {
         immersive();
         makeWeb();
         // Första starten: fråga om Free My TV får bli startskärmen (en gång; sedan under Genvägar).
-        if (!isHome() && !prefs.getBoolean("askedHome", false)) {
+        if (!iptvApp() && !isHome() && !prefs.getBoolean("askedHome", false)) {
             prefs.edit().putBoolean("askedHome", true).apply();
             root.postDelayed(new Runnable() { public void run() { askHome(); } }, 4000);
         }
@@ -141,10 +146,30 @@ public class MainActivity extends Activity {
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
         if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE) {
-            if (e.getAction() == KeyEvent.ACTION_DOWN && web != null) key(BACK_KEY);
+            if (e.getAction() == KeyEvent.ACTION_DOWN && web != null) key(iptvApp() ? 10009 : BACK_KEY);
+            return true;
+        }
+        // IPTV-appen (iptv/app.js) väntar sig Samsungs koder för kanal- och mediaknapparna.
+        int tz = iptvApp() ? tizenKey(k) : 0;
+        if (tz != 0) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && web != null) key(tz);
             return true;
         }
         return super.dispatchKeyEvent(e);
+    }
+
+    static int tizenKey(int k) {
+        switch (k) {
+            case KeyEvent.KEYCODE_CHANNEL_UP: case KeyEvent.KEYCODE_PAGE_UP: return 427;
+            case KeyEvent.KEYCODE_CHANNEL_DOWN: case KeyEvent.KEYCODE_PAGE_DOWN: return 428;
+            case KeyEvent.KEYCODE_MEDIA_PLAY: return 415;
+            case KeyEvent.KEYCODE_MEDIA_PAUSE: return 19;
+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: return 10252;
+            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD: return 417;
+            case KeyEvent.KEYCODE_MEDIA_REWIND: return 412;
+            case KeyEvent.KEYCODE_MEDIA_STOP: return 413;
+            default: return 0;
+        }
     }
 
     /** En tangent till sidan, som om fjärrkontrollen skickat den (keyCode går inte att sätta på ett vanligt KeyboardEvent). */
@@ -159,6 +184,21 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        // IPTV-appen öppnad igen av Free My TV (ny länk, en match att spela): som Samsungs appcontrol-händelse.
+        if (iptvApp() && web != null) web.evaluateJavascript("window.dispatchEvent(new Event('appcontrol'))", null);
+    }
+
+    /** Det Free My TV skickade med när IPTV-appen öppnades: {link, play} (som Samsungs appcontrol-data). */
+    String intentData() {
+        JSONObject o = new JSONObject();
+        Intent i = getIntent();
+        try {
+            if (i != null) for (String k : new String[]{"link", "play"}) {
+                String v = i.getStringExtra(k);
+                if (v != null) o.put(k, v);
+            }
+        } catch (Exception e) { }
+        return o.toString();
     }
 
     @Override
@@ -468,6 +508,43 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void ortiStop() { orti().stop(); }
+
+        /** Finns appen på enheten (t.ex. IPTV-appen, io.freemytv.iptv)? */
+        @JavascriptInterface
+        public boolean installed(String pkg) { return MainActivity.this.installed(pkg); }
+
+        /** Öppnar en app med text-extra (JSON {nyckel: text}), som Samsungs launchAppControl: IPTV-appen med länken och matchen. */
+        @JavascriptInterface
+        public boolean launchWith(String pkg, String json) {
+            Intent i = null;
+            try { i = getPackageManager().getLeanbackLaunchIntentForPackage(pkg); } catch (Exception e) { }
+            if (i == null) { try { i = getPackageManager().getLaunchIntentForPackage(pkg); } catch (Exception e) { } }
+            if (i == null) return false;
+            try {
+                JSONObject o = new JSONObject(json);
+                java.util.Iterator<String> it = o.keys();
+                while (it.hasNext()) { String k = it.next(); i.putExtra(k, o.optString(k)); }
+            } catch (Exception e) { }
+            i.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            return start(i);
+        }
+
+        /** IPTV-appen: det den öppnades med ({link, play}, JSON). */
+        @JavascriptInterface
+        public String intentData() { return MainActivity.this.intentData(); }
+
+        /** IPTV-appen: tillbaka till startskärmen (Free My TV) och stäng sig själv. */
+        @JavascriptInterface
+        public void exitHome() {
+            start(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));
+            runOnUiThread(new Runnable() { public void run() { finish(); } });
+        }
+
+        /** IPTV-appen: stäng (Samsungs getCurrentApplication().exit()). */
+        @JavascriptInterface
+        public void finishApp() {
+            runOnUiThread(new Runnable() { public void run() { finish(); } });
+        }
 
         /** Tillbaka på hemskärmens första sida: inget när Free My TV är startskärmen, annars dit man kom ifrån. */
         @JavascriptInterface

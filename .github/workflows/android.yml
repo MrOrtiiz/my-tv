@@ -2,6 +2,8 @@
 # och kontorets version (PROFILE=kontor) i releasen "kontor":
 # https://github.com/MrOrtiiz/my-tv/releases/download/kontor/FreeMyTV-kontor.apk
 # https://github.com/MrOrtiiz/my-tv/releases/download/projektor/FreeMyTV-projektor.apk
+# och IPTV-appen för stickan (PROFILE=iptv) i releasen "iptv":
+# https://github.com/MrOrtiiz/my-tv/releases/download/iptv/FreeMyIPTV.apk
 # Hemskärmens kod (tv/) behöver ingen ny APK: appen hämtar den vid varje start. Bara ändringar i android/ bygger om.
 # Signeringsnyckeln ligger i ett utkast till release ("android-signing"), som bara den med skrivrätt ser, så att varje
 # ny APK kan installeras över den förra.
@@ -62,6 +64,23 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
           PROFILE: kontor
         run: bash android/build.sh
+
+      # IPTV-appen (iptv/, som FreeMyIPTV på The Frame) för stickan på jobbet: egen app (io.freemytv.iptv), ingen startskärm.
+      - name: Bygg IPTV-appen
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          PROFILE: iptv
+        run: bash android/build.sh
+
+      - name: Lägg i releasen "iptv"
+        run: |
+          notes="IPTV-appen (iptv/) för Android, till stickan på jobbet. Commit ${GITHUB_SHA::7}. Installera med: adb install -r FreeMyIPTV.apk"
+          if gh release view iptv >/dev/null 2>&1; then
+            gh release upload iptv FreeMyIPTV.apk --clobber
+            gh release edit iptv --notes "$notes"
+          else
+            gh release create iptv FreeMyIPTV.apk --title "IPTV-appen – Android" --notes "$notes" --latest=false
+          fi
 
       - name: Lägg i releasen "kontor"
         run: |

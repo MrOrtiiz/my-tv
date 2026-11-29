@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>IPTV</title>
+<style>html, body { margin: 0; background: #0B0B0D; }</style>
+</head>
+<body>
+<script>
+/*
+ * IPTV-appen på Android (PROFILE=iptv i android/build.sh, paketet io.freemytv.iptv): laddaren, som android/index.html.
+ * Vid varje start hämtar den den senaste koden för IPTV-appen från GitHub-repot MrOrtiiz/my-tv (mappen iptv/, samma som
+ * Samsung-appen FreeMyIPTV på The Frame) via jsDelivr, låst till senaste commit, och skriver in den i den här sidan, som
+ * har kvar appens eget ursprung (lagringen och bryggan FMTVAndroid). Före iptv/:s skript läses android/iptv.js, som
+ * ersätter Samsungs tizen-API. Utan internet: den inbyggda kopian i app/. ES5.
+ */
+(function () {
+  'use strict';
+  var REPO = 'MrOrtiiz/my-tv', VERSION = '1.6.0';
+  var DIR = 'iptv/';
+  var KEY = 'fmtv.live';   // senaste commit som gick att ladda
+  function stored() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function store(sha) { try { localStorage.setItem(KEY, sha); } catch (e) {} }
+  function get(url, timeout, headers, done) {
+    var x = new XMLHttpRequest(), over = false;
+    function end(text) { if (over) return; over = true; done(text); }
+    try {
+      x.open('GET', url, true);
+      x.timeout = timeout;
+      for (var h in headers) x.setRequestHeader(h, headers[h]);
+      x.onreadystatechange = function () {
+        if (x.readyState === 4) end(x.status === 200 ? x.responseText : null);
+      };
+      x.ontimeout = x.onerror = function () { end(null); };
+      x.send();
+    } catch (e) { end(null); }
+  }
+  function local() { location.replace('app/index.html'); }
+  /** iptv/index.html med Android-tillägget; samma ändring gör android/assets.py i den inbyggda kopian. */
+  function adapt(html, before, commit) {
+    var info = '<script>window.FMTV_LOADER = {platform: "android", version: "' + VERSION + '", commit: "' + commit + '"};<\/script>';
+    return html.replace(/<head>/i, '<head>' + before + info)
+      .replace('<script src="lang.js"><\/script>', '<script src="../android/iptv.js"><\/script><script src="lang.js"><\/script>');
+  }
+  /** Skriver in iptv/index.html från commit `sha`; otherwise() om den inte gick att hämta. */
+  function open(sha, otherwise) {
+    var base = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + sha + '/';
+    get(base + DIR + 'index.html', 10000, {}, function (html) {
+      if (!html || html.indexOf('app.js') < 0 || html.indexOf('lang.js') < 0) { otherwise(); return; }
+      store(sha);
+      document.open();
+      document.write(adapt(html, '<base href="' + base + DIR + '">', sha.slice(0, 7)));
+      document.close();
+    });
+  }
+  var last = stored();
+  get('https://api.github.com/repos/' + REPO + '/commits/main', 5000, {Accept: 'application/vnd.github.sha'}, function (sha) {
+    sha = sha && /^[0-9a-f]{40}$/.test(sha.trim()) ? sha.trim() : '';
+    if (sha) open(sha, function () { if (last && last !== sha) open(last, local); else local(); });
+    else if (last) open(last, local);
+    else local();
+  });
+})();
+</script>
+</body>
+</html>

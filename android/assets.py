@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Lägger appens sidor i en mapp (android/build.sh packar den som assets/):
 
-    python3 android/assets.py <mapp> [kompis|kontor]
+    python3 android/assets.py <mapp> [kompis|kontor|iptv]
 
 - index.html: laddaren (android/index.html), som hämtar tv/ från GitHub vid varje start.
 - app/: en inbyggd kopia av TV:ns mapp (kompis/ eller kontor/) för när TV:n saknar internet, med samma ändringar som laddaren gör
   (android/kompis.js efter config.js; Barça, IPTV, sök och spelen borttagna).
+- iptv: IPTV-appen (io.freemytv.iptv). index.html är android/iptv.html, som hämtar iptv/ från GitHub; app/ är en kopia
+  av iptv/ med android/iptv.js (Samsungs tizen-API på Android) före iptv/:s skript.
 """
 import os
 import re
@@ -15,7 +17,31 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def iptv(out):
+    loader = open(os.path.join(ROOT, 'android', 'iptv.html'), encoding='utf-8').read()
+    version = re.search(r"VERSION = '([^']+)'", loader).group(1)
+    os.makedirs(out, exist_ok=True)
+    open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(loader)
+    app = os.path.join(out, 'app')
+    if os.path.exists(app):
+        shutil.rmtree(app)
+    shutil.copytree(os.path.join(ROOT, 'iptv'), app)
+    os.makedirs(os.path.join(app, 'android'))
+    shutil.copy(os.path.join(ROOT, 'android', 'iptv.js'), os.path.join(app, 'android', 'iptv.js'))
+    path = os.path.join(app, 'index.html')
+    html = open(path, encoding='utf-8').read()
+    info = '<script>window.FMTV_LOADER = {platform: "android", version: "%s", commit: "inbyggd"};</script>' % version
+    for old, new in (('<head>', '<head>' + info),
+                     ('<script src="lang.js"></script>', '<script src="android/iptv.js"></script><script src="lang.js"></script>')):
+        assert old in html, old
+        html = html.replace(old, new, 1)
+    open(path, 'w', encoding='utf-8').write(html)
+    print('assets:', out, '(iptv, version %s)' % version)
+
+
 def main(out, profile='kompis'):
+    if profile == 'iptv':
+        return iptv(out)
     assert profile in ('kompis', 'kontor'), profile
     loader = open(os.path.join(ROOT, 'android', 'index.html'), encoding='utf-8').read()
     loader = loader.replace("var PROFILE = 'kompis';", "var PROFILE = '%s';" % profile)
