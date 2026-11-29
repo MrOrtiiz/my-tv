@@ -198,7 +198,9 @@ var BarcaBox = (function () {
     var teams = String(next.title).split(/\s+[–-]\s+/), name = teams.length === 2 ? short(teams[0]) + ' – ' + short(teams[1]) : next.title;
     var d = new Date(next.start), t0 = new Date(), days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() -
       new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()).getTime()) / 86400000), hm = two(d.getHours()) + ':' + two(d.getMinutes());
-    p.textContent = name + (days <= 0 ? ' i dag ' + hm : days === 1 ? ' i morgon ' + hm : ' om ' + days + ' dagar');
+    // Tiden i ett eget span: v4 (holo4.css) lägger den på en egen rad, så att lagnamnen inte bryts mitt i
+    p.textContent = name + ' ';
+    el('span', 'when', p, days <= 0 ? 'i dag ' + hm : days === 1 ? 'i morgon ' + hm : 'om ' + days + ' dagar');
     p.style.display = '';
     p.style.left = box.offsetLeft + 'px';
     p.style.top = (box.offsetTop + box.offsetHeight + 14) + 'px';

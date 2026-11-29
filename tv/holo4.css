@@ -209,6 +209,7 @@ body.v4 #barcapill, body.v4.night #barcapill, body.v4.ios #barcapill { left: aut
 body.v4 #countdown, body.v4.ios.no-picks #countdown, body.v4.fest.ios.no-picks #countdown, body.v4.ios.no-picks:not(.night) #countdown { left: 1140px; right: auto; text-align: left; }
 body.v4 #barcapill::before, body.v4 #countdown::before {
   position: absolute; top: 0; height: 24px; line-height: 24px; padding: 0 10px; font-size: 13px; font-weight: 600; letter-spacing: 2.5px; }
+body.v4 #barcapill .when { display: block; }
 body.v4 #barcapill::before { content: 'NÄSTA MATCH'; right: 0; color: #FFC448; box-shadow: inset 0 0 0 1.5px rgba(255, 196, 72, 0.8); }
 body.v4 #countdown::before { content: 'NEDRÄKNING'; left: 0; background: #FFC448; color: #1A1000; }
 
@@ -322,4 +323,4 @@ body.v4 .cell .face { border-radius: 14px; }
 body.v4 .cell.focus .face { box-shadow: 0 0 0 2px #5FE6EB, 0 14px 30px rgba(0, 0, 0, 0.5); }
 body.v4 .cell .label { color: rgba(205, 248, 250, 0.7); }
 /* Datumraden i kärnan på en rad också med högtid eller matchdag i den (festive.js), så att klockan står still. */
-body.v4.ios.no-picks #clock .date, body.v4.ios.no-picks.night #clock .date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 520px; line-height: 24px; }
+body.v4.ios.no-picks #clock .date, body.v4.ios.no-picks.night #clock .date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 780px; line-height: 24px; letter-spacing: 4px; }
