@@ -33,7 +33,7 @@ var OrtiBarca = (function () {
   function two(n) { return (n < 10 ? '0' : '') + n; }
   function hm(ms) { var d = new Date(ms); return two(d.getHours()) + ':' + two(d.getMinutes()); }
   function pref(k, d) { return typeof Prefs !== 'undefined' && Prefs.o3 ? Prefs.o3('barca.' + k, d) : d; }
-  function opt(k) { return pref(k, k === 'auto' || k === 'sound' ? false : true) !== false; }
+  function opt(k) { return pref(k, k === 'sound' ? false : true) !== false; }
   function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
   function sameDay(a, b) { var x = new Date(a), y = new Date(b); return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate(); }
   function short(t) { return String(t || '').replace(/^FC /, ''); }

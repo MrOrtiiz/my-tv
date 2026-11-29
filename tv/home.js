@@ -1131,12 +1131,12 @@
     }
     if (window.OrtiSaver && window.OrtiBarca) {   // O.R.T.I. – Barça (ortibarca.js): egna val; kvalitet, hastighet, ljus och natt delas med O.R.T.I.
       var bk = function (k, d0) { return Prefs.o3('barca.' + k, d0); };
-      var notB = saverMode() !== 'barca' && bk('auto', false) !== true;
+      var notB = saverMode() !== 'barca' && bk('auto', true) === false;
       var bRow = function (label, k, d0) {
         rows.push({label: label, toggle: bk(k, d0) !== false, dim: notB && k !== 'auto',
           step: function () { Prefs.set('o3.barca.' + k, bk(k, d0) === false); OrtiSaver.settingsChanged(); }});
       };
-      bRow('Barça automatiskt på matchdag', 'auto', false);
+      bRow('Barça-läge på matchdag', 'auto', true);   // hela appen: v4 i Barças färger och Barça-skärmsläckaren
       bRow('Barça 3D-emblem', 'crest', true);
       var stNow = bk('stadium', true) === false ? 'off' : bk('campnou', false) === true ? 'campnou' : 'simple';
       rows.push({label: 'Barça stadion', value: {off: 'Av', simple: 'Enkel', campnou: 'Camp Nou'}[stNow], dim: notB,
@@ -2349,9 +2349,9 @@
     if ((window.IPTV && IPTV.playing()) || (window.Search && Search.isOpen()) || (window.Dance && Dance.isOpen()) || (window.Rush && Rush.isOpen()) || (window.Marvel && Marvel.isOpen()) || (window.Koppla && Koppla.isOpen()) || (window.Kanaler && Kanaler.isOpen())) idleAt = Date.now();   // no screensaver over a match, a search or a game
     if (!document.hidden && !saverOn && !ambientOn && !ortiOn && !sheetOpen() && Date.now() - idleAt > saverAfter()) {
       // kontrollrummet vilar när toningen är klar
-      // Barça automatiskt på matchdag: bara den här gången, det sparade valet ändras inte (i morgon gäller det igen).
+      // Barça-läget på matchdag (på som standard): Barça-skärmsläckaren bara den dagen, det sparade valet ändras inte.
       // Skärmsläckaren visas bara när startsidan syns och ingen har tryckt på 5 min, så en film eller ett spel avbryts aldrig.
-      var sm = window.OrtiBarca && Prefs.o3('barca.auto', false) === true && OrtiBarca.matchDay() ? 'barca' : saverMode();
+      var sm = window.OrtiBarca && Prefs.o3('barca.auto', true) !== false && OrtiBarca.matchDay() ? 'barca' : saverMode();
       if (sm === 'orti' || sm === 'neural' || sm === 'barca') showOrti(sm); else if (saverMode() === 'clock') showAmbient(); else showSaver();
     }
     if (saverOn) tickSaverClock($('saver').querySelector('.clock'));

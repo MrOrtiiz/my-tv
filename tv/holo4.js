@@ -20,6 +20,9 @@ var Holo4 = (function () {
 
   var W = 1920, H = 1080, CX = 960, CY = 468;
   var TEAL = '95, 230, 235', DIM = '38, 110, 120', ICE = '223, 251, 255', AMBER = '255, 196, 72';
+  // Barça-läget på matchdagen (Yuris val 2026-11-29): blått i stället för turkos, granatrött i det svaga, guld i det
+  // som lyser. holo4barca.css gör samma byte i rutorna.
+  var PALETTE = {std: [TEAL, DIM, ICE, AMBER], barca: ['96, 150, 255', '150, 30, 80', '255, 246, 226', '255, 198, 41']}, palette = 'std';
   var DAYS = ['SÖN', 'MÅN', 'TIS', 'ONS', 'TOR', 'FRE', 'LÖR'];
   var LX = 64, LW = 430;                 // vänstra kolumnen
   var R = {sec: 176, week: 204, day: 246, gauge: 314, outer: 372};
@@ -236,13 +239,30 @@ var Holo4 = (function () {
     // Natt 22–07, men inte medan en match pågår eller strax före avspark: matchen går före.
     var soon = today && today.start - now < 2 * 3600000 && now < today.stop;
     mode.night = typeof Prefs !== 'undefined' && Prefs.h4night && Prefs.h4night() === 'auto' && (h >= 22 || h < 7) && !mode.live && !soon;
+    // Barça-läget: hela matchdagen (även efter matchen), om det inte är avstängt (Hemskärm → Barça-läge på matchdag)
+    var dayOn = window.OrtiBarca && OrtiBarca.matchDay ? OrtiBarca.matchDay() : !!today;
+    mode.barca = dayOn && (typeof Prefs === 'undefined' || !Prefs.o3 || Prefs.o3('barca.auto', true) !== false);
     var b = document.body;
+    setClass(b, 'h4-barca', mode.barca);
+    setPalette(mode.barca ? 'barca' : 'std');
+    renderBarca();
     setClass(b, 'h4-match', mode.match);
     setClass(b, 'h4-live', mode.live);
     setClass(b, 'h4-goal', mode.goal);
     setClass(b, 'h4-night', mode.night);
     renderMatch(now);
-    return [mode.match, mode.live, mode.post, mode.night].join();
+    return [mode.match, mode.live, mode.post, mode.night, mode.barca].join();
+  }
+
+  /** Barça-läget: emblemet svagt bakom klockan (ESPN:s bild, som Barça-rutan) och namnet i raden överst. */
+  var crestEl = null;
+  function renderBarca() {
+    var d = window.BarcaBox && BarcaBox.data ? BarcaBox.data() : null, url = mode.barca && d && d.crest ? d.crest : '';
+    if (crestEl) {
+      if (url && crestEl.getAttribute('src') !== url) crestEl.src = url;
+      crestEl.style.display = url ? '' : 'none';
+    }
+    if (bar && bar.childNodes[1]) bar.childNodes[1].textContent = mode.barca ? 'BARÇA INTELLIGENCE  ·  MATCHDAG  ·  MÉS QUE UN CLUB' : "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE";
   }
 
   function short(t) { return String(t || '').replace(/^FC /, ''); }
@@ -590,16 +610,34 @@ var Holo4 = (function () {
     return e;
   }
 
+  var painted = [];   // [canvas, rita]: ritas om när färgerna byts (Barça-läget)
   function ringLayer(cls, size, draw, parent) {
     var c = el('canvas', 'h4-ring ' + cls, parent || root);
     c.width = c.height = size;
     c.style.width = c.style.height = size + 'px';
     c.style.left = (CX - size / 2) + 'px';
     c.style.top = (CY - size / 2) + 'px';
-    var g = c.getContext('2d');
-    g.translate(size / 2 - CX, size / 2 - CY);
-    draw(g);
+    var paint = function () {
+      var g = c.getContext('2d');
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, size, size);
+      g.translate(size / 2 - CX, size / 2 - CY);
+      draw(g);
+    };
+    paint();
+    painted.push(paint);
     return c;
+  }
+
+  /** Byter färgerna ('std' eller 'barca') och ritar om ringarna; det statiska lagret ritas om vid nästa refresh. */
+  function setPalette(name) {
+    if (name === palette) return;
+    palette = name;
+    var p = PALETTE[name];
+    TEAL = p[0]; DIM = p[1]; ICE = p[2]; AMBER = p[3];
+    for (var i = 0; i < painted.length; i++) painted[i]();
+    if (root) buildOrbits(q.orbits < 0 ? 1 : q.orbits);
+    lastSec = -1;
   }
 
   /** Dekor som inte rör sig (bakersta ringen, fenorna): ritas i det statiska lagret. */
@@ -707,7 +745,10 @@ var Holo4 = (function () {
       c.style.left = (x - size / 2) + 'px';
       c.style.top = (GAUGE_Y - size / 2) + 'px';
       c.style.width = c.style.height = size + 'px';
-      arcAt(c.getContext('2d'), size / 2, size / 2, GAUGE_R + 8, 0, 14, 3, rgba(TEAL, 0.55));
+      (function (c, size) {
+        var paint = function () { var g = c.getContext('2d'); g.clearRect(0, 0, size, size); arcAt(g, size / 2, size / 2, GAUGE_R + 8, 0, 14, 3, rgba(TEAL, 0.55)); };
+        paint(); painted.push(paint);
+      })(c, size);
       spin(c, 6 + i * 2.5, 1);
       spinEls.push(c);
     }
@@ -1445,6 +1486,9 @@ var Holo4 = (function () {
     core.style.left = (CX - CORE_W / 2) + 'px'; core.style.top = (CY - CORE_H / 2) + 'px';
     core.style.width = CORE_W + 'px'; core.style.height = CORE_H + 'px';
     cctx = core.getContext('2d');
+    crestEl = el('img', 'h4-crest', root);   // Barça-läget: emblemet över ringarna, under klockan (#top ligger över #sky)
+    crestEl.style.display = 'none';
+    crestEl.onerror = function () { this.style.display = 'none'; };
     bootCanvas = el('canvas', 'h4-bootlines', root);
     bootCanvas.width = W; bootCanvas.height = H;
     bootCtx = bootCanvas.getContext('2d');
