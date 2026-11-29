@@ -370,7 +370,8 @@ var Orti = (function () {
 
   // MARK: - Ankomst: iPhone-automationen säger till när Yuri kommer till kontoret
   //
-  // Genvägar → Automation → Ankomst (Palmbladsgatan 8) → Hämta innehållet i URL: https://ntfy.sh/<ämne>/trigger. Ämnet
+  // Genvägar → Automation → Wi-Fi (ansluter till kontorets nät, Imperial Command; "Ankomst" till adressen slog till
+  // redan på parkeringen) → Kör genväg "O.R.T.I. ankomst", som hämtar https://ntfy.sh/<ämne>/trigger. Ämnet
   // är eget för ankomsten (inte mobilens fjärrkontroll, som kan trycka på knappar) och skapas på TV:n; vem som helst som
   // känner det kan bara få O.R.T.I. att hälsa. Hälsningen kommer en gång per dag. Sover stickan (skärmen av) kommer den
   // när skärmen vaknar och Kontor syns, upp till tre timmar efter ankomsten (ntfy sparar meddelandet).
@@ -409,10 +410,15 @@ var Orti = (function () {
       tryArrive();
     };
   }
-  /** Hälsar när Kontor syns (och rösten är på); annars väntar den, högst tre timmar. */
+  /** Minuter efter signalen innan hälsningen (Hemskärm → Hälsa efter): tiden från bilen eller dörren in till kontoret. */
+  function arriveDelay() { var v = +pref('arriveDelay', 0); return v >= 0 && v <= 15 ? v : 0; }
+  var arriveTimer = 0;
+  /** Hälsar när Kontor syns (och rösten är på) och fördröjningen har gått; annars väntar den, högst tre timmar. */
   function tryArrive() {
     if (!pendingArrive || document.hidden || !on()) return;
     if (Date.now() - pendingArrive > 3 * 3600000) { pendingArrive = 0; return; }
+    var wait = pendingArrive + arriveDelay() * 60000 - Date.now();
+    if (wait > 0) { clearTimeout(arriveTimer); arriveTimer = setTimeout(tryArrive, wait + 200); return; }
     arr.greeted = dayOf(pendingArrive);
     arrSave();
     pendingArrive = 0;
@@ -707,6 +713,9 @@ var Orti = (function () {
           capTimer = setTimeout(function () { setClass(cap, 'on', false); }, 60000);
         }, 400);
       }});
+    var ad = arriveDelay();
+    rows.push({label: 'Hälsa efter', value: ad ? ad + ' min' : 'Direkt', dim: dim,
+      step: function (d) { cycle('orti.arriveDelay', [0, 1, 2, 3, 5, 8], ad, d); }});
     rows.push({label: 'Testa ankomsthälsningen', value: '›', dim: dim,
       step: function (d) { if (d >= 0) { if (closeAll) closeAll(); setTimeout(function () { say(arriveLine(), {prio: 8}); }, 500); } }});
     var ck = claudeKey();
