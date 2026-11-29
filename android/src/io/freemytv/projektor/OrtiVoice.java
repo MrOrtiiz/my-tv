@@ -222,7 +222,9 @@ class OrtiVoice {
             JSONArray env = envelope(f);
             final MediaPlayer mp = new MediaPlayer();
             AudioAttributes.Builder ab = new AudioAttributes.Builder().setContentType(AudioAttributes.CONTENT_TYPE_SPEECH);
-            ab.setUsage(Build.VERSION.SDK_INT >= 26 ? AudioAttributes.USAGE_ASSISTANT : AudioAttributes.USAGE_MEDIA);
+            // Mediakanalen (STREAM_MUSIC): följer fjärrkontrollens vanliga volym. USAGE_ASSISTANT har en egen, låg volym på
+            // Google TV (Xiaomi-stickan 2026-11-29: rösten spelades men hördes inte).
+            ab.setUsage(AudioAttributes.USAGE_MEDIA);
             mp.setAudioAttributes(ab.build());
             mp.setDataSource(f.getPath());
             mp.setVolume(volume, volume);
@@ -324,7 +326,7 @@ class OrtiVoice {
         try {
             if (Build.VERSION.SDK_INT >= 26) {
                 focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-                        .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT)
+                        .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
                                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build();
                 am.requestAudioFocus(focus);
             } else {
