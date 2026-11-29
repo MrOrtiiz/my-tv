@@ -1138,10 +1138,10 @@
       };
       bRow('Barça-läge på matchdag', 'auto', true);   // hela appen: v4 i Barças färger och Barça-skärmsläckaren
       bRow('Barça 3D-emblem', 'crest', true);
-      var stNow = bk('stadium', true) === false ? 'off' : bk('campnou', false) === true ? 'campnou' : 'simple';
+      var stNow = bk('stadium', true) === false ? 'off' : bk('campnou', true) !== false ? 'campnou' : 'simple';   // Camp Nou som standard (Yuris val)
       rows.push({label: 'Barça stadion', value: {off: 'Av', simple: 'Enkel', campnou: 'Camp Nou'}[stNow], dim: notB,
         step: function (d) {
-          var l = ['simple', 'campnou', 'off'], n = l[(l.indexOf(stNow) + (d || 1) + 3) % 3];
+          var l = ['campnou', 'simple', 'off'], n = l[(l.indexOf(stNow) + (d || 1) + 3) % 3];
           Prefs.set('o3.barca.stadium', n !== 'off'); Prefs.set('o3.barca.campnou', n === 'campnou'); OrtiSaver.settingsChanged();
         }});
       bRow('Barça informationspaneler', 'panels', true);
