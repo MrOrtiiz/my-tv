@@ -81,11 +81,17 @@ var Prefs = (function () {
     holidays: function () { return pick('holidays', true) !== false; },
     /** OK on the screensaver opens the title it shows, in its app; any other key only closes it (off by default). */
     saverWatch: function () { return pick('saverWatch', false) === true; },
-    /** What the screensaver shows: 'photos' (the picks' photos, as it always has) or 'clock' (a clock and the weather). */
+    /** Skärmsläckaren: 'photos' (filmtipsens bilder), 'clock' (klocka och väder), 'hud' (Kontrollrum, hud.js), eller
+     *  'orti' / 'neural' (O.R.T.I.-skärmsläckarna från hemma, ortihud.js; kräver WebGL, annars bilderna). */
     saver: function () {
       var s = pick('saver', CONFIG.saver || 'photos');
-      return s === 'clock' || (s === 'hud' && window.Hud) ? s : 'photos';
+      if (s === 'clock' || (s === 'hud' && window.Hud)) return s;
+      return (s === 'orti' || s === 'neural') && window.OrtiSaver && OrtiSaver.supported() ? s : 'photos';
     },
+    /** Minuter utan knapptryck innan skärmsläckaren visas (Hemskärm → Skärmsläckare efter). */
+    saverAfter: function () { var v = +pick('saverAfter', 5); return v > 0 ? v : 5; },
+    /** O.R.T.I.-skärmsläckarens val (ortihud.js): quality, panels, speed, bright, night. */
+    o3: function (k, d) { var x = pick('o3.' + k, d); return x === undefined || x === null ? d : x; },
     /** Dimming over the picture, for a dark room: 'off', 'low', 'medium', 'high' or 'auto' (medium at night). */
     dim: function () { return pick('dim', 'off'); },
     /** The weather card's forecast: 'hours' (the next 6 hours) or 'days' (the next 5 days). */
@@ -111,8 +117,16 @@ var Prefs = (function () {
     iptv: function () { return String(pick('iptv', '') || '').trim(); },
     /** TomTom-nyckeln för trafikrutan (trafik.js), inskriven på TV:n (Hemskärm → Trafiknyckel); bara här. */
     tomtomKey: function () { return String(pick('tomtomKey', '') || '').trim(); },
-    /** Utseendet på jobbets TV (Hemskärm → Utseende): 'v2' (Kontrollrum v2) eller 'v3' (Holographic Interface, holo.js). */
-    look: function () { return pick('look', CONFIG.look || 'v2') === 'v3' && window.Holo ? 'v3' : 'v2'; },
+    /** Utseendet på jobbets TV (Hemskärm → Utseende): 'v2' (Kontrollrum v2), 'v3' (Holographic Interface, holo.js) eller
+     *  'v4' (Kontrollrum v4 från hemma, holo4.js). */
+    look: function () {
+      var v = pick('look', CONFIG.look || 'v2');
+      return v === 'v3' && window.Holo ? 'v3' : v === 'v4' && window.Holo4 ? 'v4' : 'v2';
+    },
+    /** Kontrollrum v4: noderna System ('sys'), Cykler ('cycles') och Vecka ('week'), på som standard. */
+    h4node: function (k) { return pick('h4' + k, true) !== false; },
+    /** Kontrollrum v4: nattläget, 'auto' (22–07, svagare, varmare, lugnare) eller 'off'. */
+    h4night: function () { return pick('h4night', 'auto') === 'off' ? 'off' : 'auto'; },
     /** v3:s grafik (Hemskärm → Grafik): 'auto', 'high', 'medium' eller 'low'. */
     holoQuality: function () { var v = pick('holoQuality', 'auto'); return /^(auto|high|medium|low)$/.test(v) ? v : 'auto'; },
     /** Trafikrutan (Hemskärm → Trafikruta), där CONFIG.traffic finns. */
@@ -208,13 +222,16 @@ var Data = (function () {
     var w = {
       temp: o.current.temperature_2m, code: o.current.weather_code, isDay: o.current.is_day !== 0,
       max: dl.temperature_2m_max[0], min: dl.temperature_2m_min[0],
-      sunrise: localTime(dl.sunrise[0], off), sunset: localTime(dl.sunset[0], off), hours: [], days: []
+      sunrise: localTime(dl.sunrise[0], off), sunset: localTime(dl.sunset[0], off), hours: [], hours12: [], days: []
     };
     var hr = o.hourly;
-    for (var i = 0; hr && i < hr.time.length && w.hours.length < 6; i++) {
+    // De närmaste 6 timmarna (vädret), och 12 för O.R.T.I.-skärmsläckaren (ortihud.js)
+    for (var i = 0; hr && i < hr.time.length && w.hours12.length < 12; i++) {
       var at = localTime(hr.time[i], off);
       if (at <= now) continue;
-      w.hours.push({at: at, temp: hr.temperature_2m[i], code: hr.weather_code[i], day: !hr.is_day || hr.is_day[i] !== 0});
+      var h = {at: at, temp: hr.temperature_2m[i], code: hr.weather_code[i], day: !hr.is_day || hr.is_day[i] !== 0};
+      if (w.hours.length < 6) w.hours.push(h);
+      w.hours12.push(h);
     }
     // The next 5 days, from tomorrow (none in a forecast cached before the days). Only days that haven't started at
     // the city: today, and past days in a forecast cached offline, are left out.

@@ -335,18 +335,17 @@
    * (android/kompis.js: no search or games on the friend's projector); Inputs only where the TV has inputs to show.
    */
   // [kind, symbol, tip, tip to translate, only where CONFIG.buttons names it]. Marvel: marvel.js (the friend's projector).
-  // Hem: den vanliga startsidan (TV.stockHome). Visas inte längre: sedan 2026-11-29 är Kontor enda startskärm på jobbets
-  // sticka (Google TV:s startskärm avstängd), så det finns ingen annan startsida att gå till.
-  // Starta om: laddar om appen, som då hämtar senaste koden från GitHub (bara där CONFIG.buttons tar med 'restart').
-  var ALL_BUTTONS = [['home', 'home', 'Vanliga startsidan', false, true], ['restart', 'sync', 'Starta om', false, true], ['marvel', 'play', 'Marvel', false, true], ['phone', 'cast', 'Mobilen', false, true],
+  // Starta om: laddar om appen, som då hämtar senaste koden från GitHub (sist i raden). Knappen Hem (vanliga startsidan)
+  // finns inte längre: sedan 2026-11-29 är Kontor enda startskärm på jobbets sticka (Google TV:s startskärm avstängd).
+  var ALL_BUTTONS = [['marvel', 'play', 'Marvel', false, true], ['phone', 'cast', 'Mobilen', false, true],
     ['channels', 'live_tv', 'TV-kanaler', false, true], ['search', 'search', 'Sök'], ['games', 'gamepad', 'Spel'],
-    ['inputs', 'hdmi', 'Inputs', true], ['shortcuts', 'apps', 'Shortcuts', true]];
+    ['inputs', 'hdmi', 'Inputs', true], ['shortcuts', 'apps', 'Shortcuts', true], ['restart', 'sync', 'Starta om']];
   var BUTTONS = ALL_BUTTONS.filter(function (b) {
     if (CONFIG.buttons ? CONFIG.buttons.indexOf(b[0]) < 0 : b[4]) return false;
-    if (b[0] === 'home') return false;
     return b[0] !== 'inputs' || TV.hasInputs !== false;
   });
-  if (!BUTTONS.length) BUTTONS = [ALL_BUTTONS[ALL_BUTTONS.length - 1]];
+  var SHORTCUTS = ALL_BUTTONS.filter(function (b) { return b[0] === 'shortcuts'; })[0];   // reserv om inga knappar finns kvar
+  if (!BUTTONS.length) BUTTONS = [SHORTCUTS];
   var LAST_TOP = 2 + BUTTONS.length;   // the last button's place in the top row
   var st = {pick: 0, zone: Z.SHELF, top: 0, tab: 0, card: 0, shelf: 0, drawer: 0, grid: 0, row: 0, edit: 0, lang: 0, city: 0, key: 0};
   var cards = [];
@@ -580,13 +579,17 @@
     var n = gridCount(), rows = Math.max(1, Math.ceil(n / GRID_COLS));
     if (n > 3 && rows < 2) rows = 2;   // rows, not one long line
     var k = Math.min(1, GRID_ROOM / (rows * 168)), d = Math.round(104 * k), cell = Math.round(176 * Math.max(k, 0.85)), rowH = Math.round(168 * k);
+    var top0 = 1040 - rows * rowH + 6;
+    // Kontrollrum v4 (holo4.js): alla favoriter i en rad, i dockan längst ner (upp/ner går då direkt till raden ovanför).
+    if (Prefs.look && Prefs.look() === 'v4') {
+      rows = 1; cell = Math.min(116, Math.floor(1460 / Math.max(1, n))); d = Math.min(78, cell - 26); rowH = 0; top0 = 936;
+    }
     setClass(body, 'grid-dense', k < 1);
     gridCols = Math.max(1, Math.ceil(n / rows));
     $('platter').style.display = 'none';
     var tiles = $('tiles');
     tiles.innerHTML = '';
     tiles.style.webkitTransform = tiles.style.transform = '';
-    var top0 = 1040 - rows * rowH + 6;
     for (var i = 0; i < shelf.length; i++) {
       var t = el('div', 'tile circ', tiles), r = Math.floor(i / gridCols), c = i % gridCols;
       var inRow = Math.min(gridCols, n - r * gridCols), left = (1920 - inRow * cell) / 2 + c * cell + (cell - d) / 2;
@@ -1037,8 +1040,10 @@
         step: function (d) { cycle('theme', ['auto', 'light', 'dark'], theme, d); checkNight(); }},
       {label: tr('Dim'), value: dimName(),
         step: function (d) { cycle('dim', ['off', 'low', 'medium', 'high', 'auto'], Prefs.dim(), d); applyDim(); }},
-      {label: tr('Screensaver'), value: saverMode() === 'clock' ? tr('Clock') : saverMode() === 'hud' ? 'Kontrollrum' : tr('Photos'),
-        step: function (d) { cycle('saver', window.Hud ? ['photos', 'clock', 'hud'] : ['photos', 'clock'], saverMode(), d); }},
+      {label: tr('Screensaver'), value: {clock: tr('Clock'), hud: 'Kontrollrum', orti: 'O.R.T.I.', neural: 'O.R.T.I. – Neural Intelligence'}[saverMode()] || tr('Photos'),
+        step: function (d) { cycle('saver', saverList(), saverMode(), d); }},
+      {label: 'Skärmsläckare efter', value: Prefs.saverAfter() + ' min',
+        step: function (d) { cycle('saverAfter', [2, 5, 10, 15, 30], Prefs.saverAfter(), d); }},
       {label: tr('Holidays'), toggle: Prefs.holidays(),
         step: function () { Prefs.set('holidays', !Prefs.holidays()); if (window.Festive) Festive.update(); renderClock(); }},
       {label: tr('iOS look'), toggle: Prefs.ios(),
@@ -1080,12 +1085,51 @@
     var iptvLink = Prefs.iptv(), iptvHost = /^https?:\/\/([^\/:?#]+)/i.exec(iptvLink);
     rows.push({label: 'IPTV-länk', value: iptvLink ? (iptvHost ? iptvHost[1] : '••••') : tr('Not set'), opens: true, iptvRow: true,
       step: function (d) { if (d >= 0) openKey('iptv'); }});
-    if (window.Holo) {   // kontorets TV: Kontrollrum v2 eller v3 (holo.js), och v3:s grafiknivå
-      rows.push({label: 'Utseende', value: Prefs.look() === 'v3' ? 'Kontrollrum v3 – Holographic' : 'Kontrollrum v2',
-        step: function (d) { cycle('look', ['v2', 'v3'], Prefs.look(), d); Holo.apply(); }});
+    if (window.Holo || window.Holo4) {   // kontorets TV: Kontrollrum v2, v3 (holo.js) eller v4 (holo4.js, från hemma)
+      var looks = ['v2'], lookName = {v2: 'Kontrollrum v2', v3: 'Kontrollrum v3 – Holographic', v4: 'Kontrollrum v4'};
+      if (window.Holo) looks.push('v3');
+      if (window.Holo4) looks.push('v4');
+      var lookApply = function () { if (window.Holo) Holo.apply(); if (window.Holo4) Holo4.apply(); };
+      rows.push({label: 'Utseende', value: lookName[Prefs.look()],
+        step: function (d) { cycle('look', looks, Prefs.look(), d); lookApply(); }});
       var ql = {auto: 'Auto', high: 'Hög', medium: 'Mellan', low: 'Låg'};
-      rows.push({label: 'Grafik (v3)', value: ql[Prefs.holoQuality()], dim: Prefs.look() !== 'v3',
-        step: function (d) { cycle('holoQuality', ['auto', 'high', 'medium', 'low'], Prefs.holoQuality(), d); Holo.apply(); }});
+      rows.push({label: 'Grafik (kontrollrum)', value: ql[Prefs.holoQuality()], dim: Prefs.look() === 'v2',
+        step: function (d) { cycle('holoQuality', ['auto', 'high', 'medium', 'low'], Prefs.holoQuality(), d); lookApply(); }});
+    }
+    if (window.Holo4) {   // Kontrollrum v4: noderna av och på som Barça-rutan, och nattläget
+      var notV4 = Prefs.look() !== 'v4';
+      var nodeRow = function (label, key) {
+        rows.push({label: label, toggle: Prefs.h4node(key), dim: notV4,
+          step: function () { Prefs.set('h4' + key, !Prefs.h4node(key)); Holo4.relayout(); }});
+      };
+      nodeRow('System', 'sys');
+      nodeRow('Cykler', 'cycles');
+      nodeRow('Vecka', 'week');
+      rows.push({label: 'Atmosfär', toggle: Prefs.weather(), dim: notV4,
+        step: function () { Prefs.set('weather', !Prefs.weather()); renderPanels(); Holo4.relayout(); }});
+      rows.push({label: 'Nattläge', value: Prefs.h4night() === 'auto' ? 'Auto 22–07' : 'Av', dim: notV4,
+        step: function (d) { cycle('h4night', ['auto', 'off'], Prefs.h4night(), d); Holo4.relayout(); }});
+    }
+    if (window.OrtiSaver && OrtiSaver.supported()) {   // O.R.T.I.-skärmsläckarna från hemma (orti3d.js, ortihud.js)
+      var notOrti = saverMode() !== 'orti' && saverMode() !== 'neural', o3 = function (k, d) { return Prefs.o3(k, d); };
+      var o3set = function (k, v) { Prefs.set('o3.' + k, v); OrtiSaver.settingsChanged(); };
+      var o3cycle = function (k, list, d0, d) { var i = list.indexOf(o3(k, d0)); o3set(k, list[(i + (d || 1) + list.length) % list.length]); };
+      var qn = {auto: 'Auto', low: 'Låg', medium: 'Mellan', ultra: 'Ultra'};
+      rows.push({label: 'O.R.T.I. kvalitet', value: qn[o3('quality', 'auto')] || 'Auto', dim: notOrti,
+        step: function (d) { o3cycle('quality', ['auto', 'low', 'medium', 'ultra'], 'auto', d); }});
+      rows.push({label: 'O.R.T.I. informationspaneler', toggle: o3('panels', true) !== false, dim: notOrti,
+        step: function () { o3set('panels', o3('panels', true) === false); }});
+      var sn = {'0.6': 'Långsam', '1': 'Normal', '1.5': 'Snabb'};
+      rows.push({label: 'O.R.T.I. animationshastighet', value: sn[String(o3('speed', 1))] || 'Normal', dim: notOrti,
+        step: function (d) { o3cycle('speed', [0.6, 1, 1.5], 1, d); }});
+      rows.push({label: 'O.R.T.I. ljusstyrka', value: Math.round(o3('bright', 1) * 100) + ' %', dim: notOrti,
+        step: function (d) { o3cycle('bright', [0.6, 0.8, 1, 1.2], 1, d); }});
+      rows.push({label: 'O.R.T.I. nattläge', value: o3('night', 'auto') === 'auto' ? 'Auto 22–07' : 'Av', dim: notOrti,
+        step: function (d) { o3cycle('night', ['auto', 'off'], 'auto', d); }});
+      rows.push({label: 'Visa O.R.T.I. nu', value: '', opens: true,
+        step: function (d) { if (d >= 0) { closeSheets(); setTimeout(function () { showOrti('orti'); }, 400); } }});
+      rows.push({label: 'Visa Neural Intelligence nu', value: '', opens: true,
+        step: function (d) { if (d >= 0) { closeSheets(); setTimeout(function () { showOrti('neural'); }, 400); } }});
     }
     if (window.Orti) {   // O.R.T.I. (orti.js): rösten, vad den säger av sig själv, tysta timmar, Azure-nyckeln från mobilen
       var ortiRows = Orti.settingRows(cycle, function () { closeSheets(); if (window.Koppla) Koppla.open(); });
@@ -1120,6 +1164,14 @@
     rows.push({label: tr('About this TV'), value: '›', about: true, step: function (d) { if (d >= 0) openAbout(); }});
     if (TV.canOpenSettings) rows.push({label: tr('TV Settings'), value: '›', step: function (d) { if (d >= 0) tvSettings(); }});
     return rows;
+  }
+
+  /** Skärmsläckarna som går att välja: Kontrollrum (hud.js) där den finns; O.R.T.I. och Neural kräver WebGL. */
+  function saverList() {
+    var l = ['photos', 'clock'];
+    if (window.Hud) l.push('hud');   // jobbets Kontrollrum (hud.js)
+    if (window.OrtiSaver && OrtiSaver.supported()) l.push('orti', 'neural');
+    return l;
   }
 
   function cycle(name, values, current, d) {
@@ -1739,7 +1791,7 @@
       case Z.TOP:
         if (st.top < 3) return;
         if (st.top === BARCA) { if (window.BarcaBox && BarcaBox.play) BarcaBox.play(toast); return; }
-        var kind = (BUTTONS[st.top - 3] || ALL_BUTTONS[ALL_BUTTONS.length - 1])[0];
+        var kind = (BUTTONS[st.top - 3] || SHORTCUTS)[0];
         if (kind === 'search') { if (window.Search) Search.open(); }
         else if (kind === 'marvel') { if (window.Marvel) Marvel.open(); }
         else if (kind === 'phone') { if (window.Koppla) Koppla.open(); }
@@ -1955,7 +2007,9 @@
     try { localStorage.setItem('fmtv.night', night ? 'true' : 'false'); } catch (e) {}   // for index.html, next start
   }
 
-  var saverOn = false, idleAt = Date.now(), saverIndex = 0, saverTimer = 0, saverPick = null, SAVER_AFTER = 5 * 60000;
+  var saverOn = false, idleAt = Date.now(), saverIndex = 0, saverTimer = 0, saverPick = null, ortiOn = false;
+  /** Hur länge utan knapptryck innan skärmsläckaren visas (Hemskärm → Skärmsläckare efter; 5 min som standard). */
+  function saverAfter() { return Prefs.saverAfter() * 60000; }
 
   /** "photos" (the picks' photos, as it always was) or "clock": what the screen shows when nobody touches it. */
   function saverMode() { return Prefs.saver(); }
@@ -1984,6 +2038,43 @@
     return Data.showcase().filter(function (p) { return p.backdrop && Data.usable(p.app); });
   }
 
+  // MARK: - Övergångarna: skärmsläckaren tonar in och ut över en startsida som står still under den
+
+  var restTimer = 0, revealSeq = 0;
+
+  /**
+   * Visar lagret när det är byggt. Först ritas det osynligt (prep: synligt men genomskinligt, så att bilden packas upp och
+   * texten ritas i förväg), och två bildrutor senare börjar toningen, som då inte har något kvar att vänta på.
+   */
+  function reveal(layer) {
+    var mine = ++revealSeq;
+    setClass(layer, 'prep', true);
+    function go() { if (mine === revealSeq) setClass(layer, 'on', true); }
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { requestAnimationFrame(go); }); else setTimeout(go, 40);
+  }
+  function conceal(layer) {
+    revealSeq++;
+    setClass(layer, 'on', false);
+    setClass(layer, 'prep', false);
+  }
+
+  /** Kontrollrummet vilar först när skärmsläckaren täcker hela startsidan (då syns inte att ringarna stannar). */
+  function restLater() {
+    clearTimeout(restTimer);
+    restTimer = setTimeout(function () {
+      if (!saverOn && !ambientOn && !ortiOn && !(window.Hud && Hud.isOn())) return;
+      if (window.Holo) Holo.pause(true);
+      if (window.Holo4) Holo4.pause(true);
+    }, 1500);
+  }
+
+  /** Igång igen direkt när toningen ut har börjat; utan kontrollrummets startsekvens (holo4.js vaknar mjukt). */
+  function wakeEngines(now) {
+    clearTimeout(restTimer);
+    function go() { if (window.Holo) Holo.pause(false); if (window.Holo4) Holo4.pause(false); }
+    if (now) go(); else setTimeout(go, 34);
+  }
+
   function showSaver() {
     var photos = saverPhotos();
     saverOn = true;
@@ -1998,31 +2089,54 @@
     el('div', 'date', clock);
     el('div', 'title', clock);
     var hint = el('div', 'hint', clock);
-    var front = a;
+    var front = a, first = true;
     function next() {
       if (!saverOn) return;
       var p = photos.length ? photos[saverIndex++ % photos.length] : null;
       var back = front === a ? b : a;
       if (p) {
-        back.style.backgroundImage = 'url(' + Data.image(p.backdrop, 'original') + ')';
+        var url = Data.image(p.backdrop, 'original');
+        back.style.backgroundImage = 'url(' + url + ')';
         back.style.webkitTransform = back.style.transform = 'scale(1.0)';
         clock.children[2].textContent = p.title;
         saverPick = p;
         // With Watch from the screensaver on, OK opens this title's app (any other key only closes).
         var target = Prefs.saverWatch() ? pickTarget(p) : null;
         hint.textContent = target ? trf('Press OK to watch on {app} · any other button to close', {app: target.app.title}) : '';
-        setTimeout(function () {
+        if (first) {
+          // Den första bilden finns redan när skärmsläckaren tonar in: startsidan glider direkt över i bilden,
+          // inte via svart. Den laddas först, så att TV:n inte packar upp en stor bild mitt i toningen.
+          first = false;
+          back.style.webkitTransition = back.style.transition = 'none';
           setClass(back, 'on', true);
-          setClass(front, 'on', false);
-          back.style.webkitTransform = back.style.transform = 'scale(1.08) translateX(-1.5%)';
+          back.offsetWidth;   // läget sätts innan toningen slås på igen
+          back.style.webkitTransition = back.style.transition = '';
           front = back;
-        }, 60);
-      }
+          var shown = false, img = new Image();
+          var show = function () {
+            if (shown || !saverOn) return;
+            shown = true;
+            reveal(s);
+            setTimeout(function () { back.style.webkitTransform = back.style.transform = 'scale(1.08) translateX(-1.5%)'; }, 80);
+          };
+          img.onload = img.onerror = show;
+          img.src = url;
+          setTimeout(show, 1500);
+        } else {
+          setTimeout(function () {
+            setClass(back, 'on', true);
+            setClass(front, 'on', false);
+            back.style.webkitTransform = back.style.transform = 'scale(1.08) translateX(-1.5%)';
+            front = back;
+          }, 60);
+        }
+      } else if (first) { first = false; reveal(s); }
       tickSaverClock(clock);
       saverTimer = setTimeout(next, 12000);
     }
-    setClass(s, 'on', true);
+    if (window.Holo4 && Holo4.saver) Holo4.saver(s, 'photos');   // Kontrollrum v4: skärmsläckaren i samma stil
     next();
+    restLater();
   }
 
   function tickSaverClock(clock) {
@@ -2040,8 +2154,8 @@
   function hideSaver() {
     saverOn = false;
     clearTimeout(saverTimer);
-    setClass($('saver'), 'on', false);
-    if (window.Festive && Festive.into) Festive.into(null);
+    conceal($('saver'));
+    if (window.Festive && Festive.into) Festive.into(null);   // tillbaka på startsidan, under skärmsläckaren som tonar ut
   }
 
   // MARK: - The clock screensaver: a clock, the date and the weather, drifting slowly for OLED panels
@@ -2060,9 +2174,11 @@
     el('div', 'temp', side);
     el('div', 'cond', side);
     ambientOn = true;
-    setClass(a, 'on', true);
+    if (window.Holo4 && Holo4.saver) Holo4.saver(a, 'clock');   // Kontrollrum v4: viloläget i samma stil
     ambientTimer = setInterval(tickAmbient, 30000);
     tickAmbient();
+    reveal(a);
+    restLater();
   }
 
   function tickAmbient() {
@@ -2082,18 +2198,33 @@
   function hideAmbient() {
     ambientOn = false;
     clearInterval(ambientTimer);
-    setClass($('ambient'), 'on', false);
-    if (window.Festive && Festive.into) Festive.into(null);
+    conceal($('ambient'));
+    if (window.Festive && Festive.into) Festive.into(null);   // tillbaka på startsidan, under skärmsläckaren som tonar ut
+  }
+
+  /** O.R.T.I.-skärmsläckarna (ortihud.js): 'orti' eller 'neural' (Neural Intelligence); utan WebGL blir det klockan. */
+  function showOrti(which) {
+    if (ortiOn || saverOn || ambientOn) return;
+    which = which === 'neural' || which === 'orti' || which === 'barca' ? which : saverMode() === 'neural' || saverMode() === 'barca' ? saverMode() : 'orti';
+    if (!window.OrtiSaver || !OrtiSaver.show(which)) { showAmbient(); return; }
+    ortiOn = true;
+    restLater();
+  }
+  function hideOrti() {
+    if (!ortiOn) return;
+    ortiOn = false;
+    OrtiSaver.hide();
   }
 
   function poke(ok) {
     idleAt = Date.now();
-    if (window.Holo) Holo.pause(false);
-    if (window.Hud && Hud.isOn()) { Hud.hide(); return true; }
-    if (ambientOn) { hideAmbient(); return true; }
-    if (!saverOn) return false;
+    if (ortiOn) { hideOrti(); wakeEngines(); return true; }
+    if (window.Hud && Hud.isOn()) { Hud.hide(); wakeEngines(); return true; }
+    if (ambientOn) { hideAmbient(); wakeEngines(); return true; }
+    if (!saverOn) { wakeEngines(true); return false; }
     var target = ok && Prefs.saverWatch() ? pickTarget(saverPick) : null;
     hideSaver();
+    wakeEngines();
     if (target) launcher(target.app.id, target.app.title, target.params)();
     return true;
   }
@@ -2167,6 +2298,7 @@
   function reset() {
     hideSaver();
     hideAmbient();
+    hideOrti();
     closeSheets();
     st.zone = Z.SHELF;
     st.shelf = 0;
@@ -2203,7 +2335,7 @@
   window.addEventListener('appcontrol', reopened);        // Samsung: the same
   document.addEventListener('visibilitychange', function () {
     // Free My TV now keeps running behind the apps it opens (to come back when they close): nothing plays back there.
-    if (document.hidden) { hideSaver(); hideAmbient(); if (window.IPTV && IPTV.close) IPTV.close(); if (trailerOpen()) closeTrailer(); return; }
+    if (document.hidden) { hideSaver(); hideAmbient(); hideOrti(); if (window.IPTV && IPTV.close) IPTV.close(); if (trailerOpen()) closeTrailer(); return; }
     idleAt = Date.now();
     loadApps(function () { renderShelf(); renderDrawer(); updateFocus(); Data.refresh(); });
   });
@@ -2211,7 +2343,7 @@
   I18N.set(Prefs.language());
   checkNight();   // now, from the last forecast: not after the TV lists its apps, with the day look until then
   // LG's screensaver waits only when ours will show: not under a sheet (ours waits there), and not without photos.
-  TV.holdScreenSaver(function () { return (window.Dance && Dance.isOpen()) || (window.Rush && Rush.isOpen()) || (!sheetOpen() && (saverMode() === 'clock' || saverPhotos().length > 0)); });
+  TV.holdScreenSaver(function () { return (window.Dance && Dance.isOpen()) || (window.Rush && Rush.isOpen()) || (!sheetOpen() && (saverMode() !== 'photos' || saverPhotos().length > 0)); });
   fit();
   renderTop();
   applyDim();
@@ -2227,9 +2359,13 @@
     Data.refresh();
     applyDim();   // automatic: medium from 22:00, off again at 07:00
     if ((window.IPTV && IPTV.playing()) || (window.Search && Search.isOpen()) || (window.Dance && Dance.isOpen()) || (window.Rush && Rush.isOpen()) || (window.Marvel && Marvel.isOpen()) || (window.Koppla && Koppla.isOpen()) || (window.Kanaler && Kanaler.isOpen())) idleAt = Date.now();   // no screensaver over a match, a search or a game
-    if (!document.hidden && !saverOn && !ambientOn && !(window.Hud && Hud.isOn()) && !sheetOpen() && Date.now() - idleAt > SAVER_AFTER) {
-      if (saverMode() === 'hud') Hud.show(); else if (saverMode() === 'clock') showAmbient(); else showSaver();
-      if (window.Holo) Holo.pause(true);
+    if (!document.hidden && !saverOn && !ambientOn && !ortiOn && !(window.Hud && Hud.isOn()) && !sheetOpen() && Date.now() - idleAt > saverAfter()) {
+      // Skärmsläckaren visas bara när startsidan syns och ingen har tryckt på den valda tiden, så en film aldrig avbryts.
+      // Kontrollrummet (v3/v4) vilar när toningen är klar.
+      var sm = saverMode();
+      if (sm === 'orti' || sm === 'neural') showOrti(sm);
+      else if (sm === 'hud') { Hud.show(); restLater(); }
+      else if (sm === 'clock') showAmbient(); else showSaver();
     }
     if (saverOn) tickSaverClock($('saver').querySelector('.clock'));
     if (ambientOn) tickAmbient();
@@ -2237,7 +2373,9 @@
 
   // For the browser preview and tests.
   window.FreeMyTV = {state: st, move: move, activate: activate, back: back, showSaver: showSaver, hideSaver: hideSaver, toast: toast,
-    trailer: playTrailer, poke: function () { poke(false); },
-    showAmbient: showAmbient, hideAmbient: hideAmbient, applyDim: applyDim,
-    showHud: function () { if (window.Hud) Hud.show(); }};
+    trailer: playTrailer, poke: function () { poke(false); }, openSettings: function () { openSettings(); },
+    showAmbient: showAmbient, hideAmbient: hideAmbient, showOrti: showOrti, hideOrti: hideOrti, applyDim: applyDim,
+    showHud: function () { if (window.Hud) Hud.show(); },
+    /** Ett annat utseende (holo4.js): favoriterna läggs om (dockan i v4) och fokus ritas om. */
+    relayout: function () { if (shelf.length) renderShelf(); updateFocus(); }};
 })();

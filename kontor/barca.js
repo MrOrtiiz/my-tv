@@ -43,18 +43,25 @@ var BarcaBox = (function () {
       var st = evs[i].status || {}, type = st.type || {}, home = null, away = null;
       for (k = 0; k < teams.length; k++) {
         var t = {name: (teams[k].team || {}).shortDisplayName || (teams[k].team || {}).displayName || '', score: parseInt(teams[k].score, 10) || 0,
-          id: (teams[k].team || {}).id, barca: TEAM_RE.test((teams[k].team || {}).displayName || '')};
+          id: (teams[k].team || {}).id, barca: TEAM_RE.test((teams[k].team || {}).displayName || ''), logo: (teams[k].team || {}).logo || '', stats: {}};
+        // Statistiken som redan finns i samma svar (bollinnehav, skott, hörnor, frisparkar): bara det ESPN skickar
+        var sts = teams[k].statistics || [];
+        for (var q = 0; q < sts.length; q++) if (sts[q] && sts[q].name) t.stats[sts[q].name] = sts[q].displayValue;
         if (teams[k].homeAway === 'home') home = t; else away = t;
       }
-      var goals = [], det = (c && c.details) || [];
+      var goals = [], events = [], det = (c && c.details) || [];
       for (k = 0; k < det.length; k++) {
         var dd = det[k];
-        if (!dd.scoringPlay) continue;
         var who = ((dd.athletesInvolved || [])[0] || {}).displayName || '';
+        var forBarca = home && away ? String((dd.team || {}).id) === String((home.barca ? home : away).id) : false;
+        if (dd.yellowCard || dd.redCard) events.push({min: (dd.clock || {}).displayValue || '', who: who, kind: dd.redCard ? 'red' : 'yellow', barca: forBarca});
+        if (!dd.scoringPlay) continue;
+        events.push({min: (dd.clock || {}).displayValue || '', who: who, kind: 'goal', barca: forBarca});
         goals.push({min: (dd.clock || {}).displayValue || '', who: who, own: !!dd.ownGoal, pen: !!dd.penaltyKick,
           barca: home && away ? String((dd.team || {}).id) === String((home.barca ? home : away).id) : false});
       }
-      return {state: type.state || '', clock: st.displayClock || '', detail: type.shortDetail || '', home: home, away: away, goals: goals};
+      return {state: type.state || '', clock: st.displayClock || '', detail: type.shortDetail || '', home: home, away: away, goals: goals,
+        events: events, venue: ((c && c.venue) || {}).fullName || ''};
     }
     return null;
   }
@@ -198,7 +205,9 @@ var BarcaBox = (function () {
     var teams = String(next.title).split(/\s+[–-]\s+/), name = teams.length === 2 ? short(teams[0]) + ' – ' + short(teams[1]) : next.title;
     var d = new Date(next.start), t0 = new Date(), days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() -
       new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()).getTime()) / 86400000), hm = two(d.getHours()) + ':' + two(d.getMinutes());
-    p.textContent = name + (days <= 0 ? ' i dag ' + hm : days === 1 ? ' i morgon ' + hm : ' om ' + days + ' dagar');
+    // Tiden i ett eget span: v4 (holo4.css) lägger den på en egen rad, så att lagnamnen inte bryts mitt i
+    p.textContent = name + ' ';
+    el('span', 'when', p, days <= 0 ? 'i dag ' + hm : days === 1 ? 'i morgon ' + hm : 'om ' + days + ' dagar');
     p.style.display = '';
     p.style.left = box.offsetLeft + 'px';
     p.style.top = (box.offsetTop + box.offsetHeight + 14) + 'px';
@@ -368,20 +377,22 @@ var BarcaBox = (function () {
   /** OK on the box: the match on your IPTV (iptv.js). */
   function play(say) { if (window.IPTV && typeof Prefs !== 'undefined' && Prefs.iptv && Prefs.iptv()) IPTV.barca(data, say); }
 
-  /** Nästa match som inte är slut (för skärmsläckaren Kontrollrum, hud.js), eller null. */
+  /** Nästa match som inte är slut (för Kontrollrum, hud.js, och v3/v4), eller null. */
   function next() {
     if (!on() || !data || !data.matches) return null;
     for (var i = 0; i < data.matches.length; i++) if (data.matches[i].stop > Date.now()) return data.matches[i];
     return null;
   }
 
-  /** Matchen som spelas (eller nyss spelats) för O.R.T.I. (orti.js): {state, clock, detail, home, away, goals, goalUntil,
-   *  start}, eller null. Samma ställning som rutan visar, ingen egen hämtning. */
+  /** Matchen som spelas (eller nyss spelats) för O.R.T.I. (orti.js) och Kontrollrum v4 (holo4.js): {state, clock, detail, home, away, goals,
+   *  goalUntil}, eller null. Samma ställning som rutan visar, ingen egen hämtning. */
   function liveState() {
     if (!live || !data || !data.matches) return null;
     return {state: live.state, clock: live.clock, detail: live.detail, home: live.home, away: live.away, goals: live.goals || [],
-      goalUntil: goalUntil, start: liveFor};
+      events: live.events || [], venue: live.venue || '', goalUntil: goalUntil, start: liveFor};
   }
 
-  return {refresh: load, matchToday: matchToday, live: pollLive, play: play, next: next, liveState: liveState};
+  return {refresh: load, matchToday: matchToday, live: pollLive, play: play, next: next, liveState: liveState,
+    /** Hela barca.json som den senast lästes (O.R.T.I. – Barça, ortibarca.js): matcher, tabell, form; eller null. */
+    data: function () { return on() ? data : null; }};
 })();

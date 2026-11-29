@@ -1,0 +1,29 @@
+/*
+ * Kontrollrum v4 på jobbets TV (holo4.js med body.v4): det som bara finns här. Trafikrutan (trafik.js) blir en nod nere
+ * till vänster, under veckans tidslinje, i samma stil som systemnoden. Kontorets egen statusrad (#hudbar) och ringarna
+ * bakom startsidan (#hudbg, hud.js) hör till v2 och göms; v4 har sin egen rad och sina egna ringar.
+ */
+body.v4 #hudbar, body.v4 #hudbg { display: none !important; }
+
+body.v4 #trafik { left: 64px; right: auto; top: 862px !important; width: 430px; padding: 0; border-radius: 0; color: #DFFBFF;
+  background: none; box-shadow: none; -webkit-transition: none; transition: none; }
+body.v4 #trafik .head { position: relative; height: 26px; line-height: 26px; margin-bottom: 10px; white-space: nowrap;
+  border-bottom: 1px solid rgba(95, 230, 235, 0.35); color: rgba(95, 230, 235, 0.7); font-size: 13px; letter-spacing: 2px; }
+body.v4 #trafik .dot { display: none; }
+body.v4 #trafik .name { display: inline-block; vertical-align: top; height: 26px; padding: 0 12px; background: rgba(95, 230, 235, 0.92);
+  color: #031012; font-size: 14px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; }
+body.v4 #trafik .stamp { float: none; position: absolute; right: 0; top: 0; margin: 0; opacity: 1; font-size: 13px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase; color: rgba(95, 230, 235, 0.65); }
+body.v4 #trafik .now, body.v4 #trafik .line, body.v4 #trafik .none, body.v4 #trafik .warn { padding-left: 14px; border-left: 1px solid rgba(95, 230, 235, 0.22); }
+body.v4 #trafik .now { margin-top: 0; }
+body.v4 #trafik .time { font-size: 46px; font-weight: 200; line-height: 56px; color: #EFFEFF; letter-spacing: 0; }
+body.v4 #trafik .state, body.v4 #trafik .state.green, body.v4 #trafik .state.yellow, body.v4 #trafik .state.red {
+  border-radius: 0; background: none; font-size: 14px; letter-spacing: 2.5px; line-height: 30px; padding: 0 12px; text-transform: uppercase;
+  box-shadow: inset 0 0 0 1.5px currentColor; }
+body.v4 #trafik .state.green { color: #5FE6EB; }
+body.v4 #trafik .state.yellow { color: #FFC448; }
+body.v4 #trafik .state.red { color: #FF7A70; }
+body.v4 #trafik.red .time { color: #FF7A70; }
+body.v4 #trafik .line, body.v4.night #trafik .line, body.v4 #trafik .none, body.v4.night #trafik .none {
+  margin-top: 4px; font-size: 15px; letter-spacing: 1px; line-height: 22px; color: rgba(95, 230, 235, 0.65); white-space: normal; }
+body.v4 #trafik .warn { color: #FF7A70; font-size: 14px; }
