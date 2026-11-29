@@ -39,7 +39,8 @@ python3 android/assets.py "$OUT/assets" "$PROFILE"
 # Appens namn för profilen; paketnamnet byts av aapt2 (klasserna ligger kvar i io.freemytv.projektor).
 sed "s|android:label=\"Free My TV\"|android:label=\"$LABEL\"|" android/AndroidManifest.xml > "$OUT/AndroidManifest.xml"
 # IPTV-appen är ingen startskärm: utan HOME-filtret (raderna mellan markeringarna i AndroidManifest.xml).
-if [ "$PROFILE" = iptv ]; then sed -i '/<!-- HOME-BÖRJAR -->/,/<!-- HOME-SLUTAR -->/d' "$OUT/AndroidManifest.xml"; fi
+# Inte heller Hem-tjänsten (HomeKeyService), som bara hör till hemskärmen.
+if [ "$PROFILE" = iptv ]; then sed -i '/<!-- HOME-BÖRJAR -->/,/<!-- HOME-SLUTAR -->/d; /<!-- HEMTJANST-BÖRJAR -->/,/<!-- HEMTJANST-SLUTAR -->/d' "$OUT/AndroidManifest.xml"; fi
 
 "$BT/aapt2" compile --dir android/res -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$AJ" --manifest "$OUT/AndroidManifest.xml" -A "$OUT/assets" \

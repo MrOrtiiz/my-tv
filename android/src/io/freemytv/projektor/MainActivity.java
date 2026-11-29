@@ -253,14 +253,17 @@ public class MainActivity extends Activity {
         return start(new Intent(Settings.ACTION_HOME_SETTINGS));
     }
 
-    /** Projektorns egen startskärm (där finns skärpa, keystone och projektionsläge): den andra appen som är startskärm. */
+    /** Enhetens egen startskärm (projektorn: skärpa, keystone och projektionsläge; stickan: Google TV): den andra appen som
+     *  är startskärm. Google TV:s startsida först; Googles reservskärm (setupwraith) och inställningarnas aldrig. */
     boolean stockHome() {
         PackageManager pm = getPackageManager();
+        Intent gtv = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage("com.google.android.apps.tv.launcherx");
+        try { if (pm.resolveActivity(gtv, 0) != null && start(gtv)) return true; } catch (Exception e) { }
         List<ResolveInfo> list = pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0);
         for (ResolveInfo ri : list) {
             String pkg = ri.activityInfo.packageName;
             if (pkg.equals(getPackageName()) || pkg.equals("com.android.settings") || pkg.startsWith("com.android.tv.settings")
-                    || pkg.equals("com.android.provision")) continue;
+                    || pkg.equals("com.android.provision") || pkg.equals("com.google.android.tungsten.setupwraith")) continue;
             Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                     .setComponent(new ComponentName(pkg, ri.activityInfo.name));
             if (start(i)) return true;
@@ -533,10 +536,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String intentData() { return MainActivity.this.intentData(); }
 
-        /** IPTV-appen: tillbaka till startskärmen (Free My TV) och stäng sig själv. */
+        /** IPTV-appen: tillbaka till Free My TV (Kontor på stickan, annars startskärmen) och stäng sig själv. */
         @JavascriptInterface
         public void exitHome() {
-            start(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));
+            if (!launch("io.freemytv.kontor")) start(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));
             runOnUiThread(new Runnable() { public void run() { finish(); } });
         }
 
@@ -549,7 +552,8 @@ public class MainActivity extends Activity {
         /** Tillbaka på hemskärmens första sida: inget när Free My TV är startskärmen, annars dit man kom ifrån. */
         @JavascriptInterface
         public void back() {
-            if (MainActivity.this.isHome()) return;
+            // Kontor på stickan är alltid hemskärmen (Hem-knappen via HomeKeyService), också när Google TV är startskärm.
+            if (MainActivity.this.isHome() || getPackageName().endsWith(".kontor")) return;
             runOnUiThread(new Runnable() { public void run() { moveTaskToBack(true); } });
         }
     }

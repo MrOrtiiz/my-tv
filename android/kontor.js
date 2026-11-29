@@ -14,7 +14,7 @@
   c.look = 'v3';             // Kontrollrum v3 – Holographic Interface (kontor/holo.js); v2 finns kvar under Hemskärm → Utseende           // skärmsläckaren Kontrollrum (kontor/hud.js); byts under Hemskärm → Skärmsläckare         // filmtipsen kräver en TMDB-nyckel; slås på under Hemskärm om den läggs in
   c.ownInputs = {};          // PS5 på HDMI 4 gäller The Frame
   // Mobilen (koppla.js: mobilen som fjärrkontroll och tangentbord, bra för nyckeln), Sök, Ingångar, Genvägar; inga spel.
-  // Hem först: tar dig till den vanliga Free My TV-startsidan (den som Hem-knappen på fjärrkontrollen öppnar).
+  // Hem först: knappen Google TV öppnar stickans egen startsida (Hem på fjärrkontrollen går till Kontor, HomeKeyService).
   // Starta om: laddar om appen med den senaste koden (efter en ändring i kontor/).
   c.buttons = ['home', 'restart', 'phone', 'search', 'inputs', 'shortcuts'];
 

@@ -335,9 +335,10 @@
    * (android/kompis.js: no search or games on the friend's projector); Inputs only where the TV has inputs to show.
    */
   // [kind, symbol, tip, tip to translate, only where CONFIG.buttons names it]. Marvel: marvel.js (the friend's projector).
-  // Starta om: laddar om appen, som då hämtar senaste koden från GitHub (sist i raden). Knappen Hem (vanliga startsidan)
-  // finns inte längre: sedan 2026-11-29 är Kontor enda startskärm på jobbets sticka (Google TV:s startskärm avstängd).
-  var ALL_BUTTONS = [['marvel', 'play', 'Marvel', false, true], ['phone', 'cast', 'Mobilen', false, true],
+  // Google TV: stickans egen startsida (TV.stockHome), bara där CONFIG.buttons tar med 'home'. Hem-knappen på
+  // fjärrkontrollen går ändå till Kontor (HomeKeyService i appen 1.6.0, påslagen med adb).
+  // Starta om: laddar om appen, som då hämtar senaste koden från GitHub (sist i raden).
+  var ALL_BUTTONS = [['home', 'home', 'Google TV', false, true], ['marvel', 'play', 'Marvel', false, true], ['phone', 'cast', 'Mobilen', false, true],
     ['channels', 'live_tv', 'TV-kanaler', false, true], ['search', 'search', 'Sök'], ['games', 'gamepad', 'Spel'],
     ['inputs', 'hdmi', 'Inputs', true], ['shortcuts', 'apps', 'Shortcuts', true], ['restart', 'sync', 'Starta om']];
   var BUTTONS = ALL_BUTTONS.filter(function (b) {
@@ -1796,7 +1797,7 @@
         else if (kind === 'marvel') { if (window.Marvel) Marvel.open(); }
         else if (kind === 'phone') { if (window.Koppla) Koppla.open(); }
         else if (kind === 'restart') { toast('Startar om…'); setTimeout(function () { location.reload(); }, 400); }
-        else if (kind === 'home') { TV.stockHome(function (ok) { if (ok === false) toast('Kunde inte öppna den vanliga startsidan.'); }); }
+        else if (kind === 'home') { TV.stockHome(function (ok) { if (ok === false) toast('Google TV:s startsida är avstängd på stickan. Den slås på med adb.'); }); }
         else if (kind === 'channels') { if (window.Kanaler) Kanaler.open(); }
         else openPicker(kind);
         return;
