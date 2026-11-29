@@ -1323,6 +1323,8 @@ var Search = (function () {
 
   return {
     open: open, close: close, isOpen: isOpen, ask: ask,
+    /** Sökfönstret med Claude-nyckeln (O.R.T.I.:s fria svar använder samma nyckel, kontor/orti.js). */
+    openClaude: function () { if (!isOpen()) open(); showClaude(); },
     // For the browser preview and tests.
     _cfg: cfg, _fromPhone: fromPhone, _run: function (src, t) { run(src, t); }, _stremio: stremio, _relay: function (r) { RELAY = r; listen(); }, _norm: norm, _bare: bare, _results: function () { return results; }
   };

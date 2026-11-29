@@ -18,7 +18,8 @@
   background: rgba(95, 230, 235, 0.6); }
 #orti .orti-tag.talar { color: #031012; background: #5FE6EB; box-shadow: none; }
 #orti .orti-tag.talar .dot { background: #031012; -webkit-animation: ortiblink 0.8s ease-in-out infinite; animation: ortiblink 0.8s ease-in-out infinite; }
-#orti .orti-tag.lyssnar .dot { background: #FFC448; }
+#orti .orti-tag.lyssnar .dot, #orti .orti-tag.tanker .dot { background: #FFC448; }
+#orti .orti-tag.tanker .dot { -webkit-animation: ortiblink 0.6s ease-in-out infinite; animation: ortiblink 0.6s ease-in-out infinite; }
 #orti .orti-tag.fel { color: #FF8A80; box-shadow: inset 0 0 0 1px rgba(255, 138, 128, 0.6); }
 #orti .orti-tag.fel .dot { background: #FF8A80; }
 #orti .orti-tag.av { opacity: 0.45; }

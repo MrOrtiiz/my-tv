@@ -351,14 +351,87 @@ var Orti = (function () {
     if (has(['tyst', 'sluta', 'stopp', 'stop ', 'avbryt'])) { stop(); if (reply) reply('Okej.'); return; }
     var open = /(^|\s)(öppna|starta|visa)\s+(.+)$/.exec(raw);
     if (open) return openApp(open[3].replace(/[.!?]+$/, ''), r);
-    if (has(['vad kan du', 'hjälp', 'kommando'])) return r('Fråga mig om tid, väder, trafiken hem, Barça, premiärer eller status. Jag kan också öppna appar.');
+    if (has(['vad kan du', 'hjälp', 'kommando'])) return r('Fråga mig om tid, väder, trafiken hem, Barça, premiärer eller status. Jag kan också öppna appar'
+      + (aiOn() ? ' och svara på det mesta annat.' : '.'));
+    // Fria frågor: Claude, med läget just nu som underlag. Går det inte svarar reglerna nedan.
+    if (aiOn()) { aiAsk(raw, r, function () { rules(); }); return; }
+    rules();
+    function rules() {
     if (has(['trafik', 'restid', 'resan', 'hem', 'kö ', 'köer', 'åka', 'åker'])) return r(trafficLine() || 'Jag har ingen trafikinformation just nu.');
     if (has(['klocka', 'tid ', 'tiden', 'datum', 'vilken dag', 'vecka'])) return r(timeLine());
     if (has(['väder', 'vädr', 'temperatur', 'grader', 'regn', 'snö', 'kallt', 'varmt', 'ute '])) { var w = weatherLine(false); return r(w ? w.charAt(0).toUpperCase() + w.slice(1) : 'Jag har inget väder just nu.'); }
     if (has(['barça', 'barca', 'barsa', 'match', 'fotboll', 'avspark', 'ställning', 'resultat'])) return r(matchLine());
     if (has(['premiär', 'film', 'bio ', 'nedräkning', 'dagar kvar'])) return r(countdownLine() || 'Ingen nedräkning just nu.');
     if (has(['status', 'system', 'hur mår du', 'fungerar'])) return r(statusLine());
-    r('Det kan jag inte svara på än. Fråga om tid, väder, trafik, Barça, premiärer eller status.');
+    r(claudeKey() ? 'Det kan jag inte svara på just nu. Fråga om tid, väder, trafik, Barça, premiärer eller status.'
+      : 'Det kan jag inte svara på än. För fria frågor behöver jag en Claude-nyckel: Inställningar, Hemskärm, Claude-nyckel.');
+    }
+  }
+
+  // MARK: - Fria frågor: Claude (samma nyckel som sökningen, fmtv.search; skickas från mobilen)
+
+  var AI_MODEL = 'claude-haiku-5-5', talk = [], talkAt = 0;
+  function claudeKey() {
+    try { var c = JSON.parse(localStorage.getItem('fmtv.search') || '{}') || {}; return String(c.claude || '').trim(); } catch (e) { return ''; }
+  }
+  function aiOn() { return pref('ai', true) !== false && !!claudeKey(); }
+
+  /** Det TV:n vet just nu, som underlag till svaret: riktiga data, inget påhittat. */
+  function aiContext() {
+    var out = [], lines = [timeLine(), weatherLine(false), trafficLine(), matchLine(), countdownLine()];
+    for (var i = 0; i < lines.length; i++) if (lines[i]) out.push(String(lines[i]));
+    return out.join(' ');
+  }
+
+  function aiSystem() {
+    return 'Du är ' + NAME + ' (Ortiz\'s Responsive Tactical Intelligence), röstassistenten på ' + name() + 's TV på kontoret i Uppsala. '
+      + 'Du talar med ' + name() + '. Svara på svenska, lugnt, sakligt och kort: högst tre meningar, ingen punktlista, ingen markdown, '
+      + 'inga emojis och inga parenteser, eftersom svaret läses upp. Skriv tal och klockslag så att de låter naturliga uppläst. '
+      + 'Hitta inte på fakta. Du kan inte söka på nätet: om något kan ha ändrats nyligen, som nyheter, priser eller resultat, '
+      + 'säg kort att du inte kan veta det säkert. Är frågan otydlig, ställ en kort motfråga. '
+      + 'Det här vet TV:n just nu (riktiga data, använd dem när de passar): ' + aiContext();
+  }
+
+  /** Frågan till Claude; svaret sägs (r). Går det inte (nätet, nyckeln): fallback(). */
+  function aiAsk(q, r, fallback) {
+    if (Date.now() - talkAt > 5 * 60000) talk = [];   // ett samtal: frågor inom fem minuter hör ihop
+    talk.push({role: 'user', content: q});
+    if (talk.length > 8) talk = talk.slice(talk.length - 8);
+    setStatus('tanker');
+    var x = new XMLHttpRequest(), over = false;
+    function end(text, err) {
+      if (over) return;
+      over = true;
+      if (!current) setStatus('redo');
+      if (err || !text) {
+        talk.pop();
+        lastError = err || 'Claude svarade inte';
+        if (/401|403/.test(String(err))) { r('Claude-nyckeln godtogs inte. Skicka den igen från mobilen.'); return; }
+        fallback();
+        return;
+      }
+      talk.push({role: 'assistant', content: text});
+      talkAt = Date.now();
+      r(text);
+    }
+    try {
+      x.open('POST', 'https://api.anthropic.com/v1/messages', true);
+      x.timeout = 20000;
+      x.setRequestHeader('x-api-key', claudeKey());
+      x.setRequestHeader('anthropic-version', '2023-06-01');
+      x.setRequestHeader('content-type', 'application/json');
+      x.setRequestHeader('anthropic-dangerous-direct-browser-access', 'true');
+      x.onreadystatechange = function () {
+        if (x.readyState !== 4) return;
+        if (x.status !== 200) { end('', 'HTTP ' + x.status); return; }
+        var o = null, txt = '';
+        try { o = JSON.parse(x.responseText); } catch (e) {}
+        for (var i = 0; o && o.content && i < o.content.length; i++) if (o.content[i].type === 'text') txt += o.content[i].text;
+        end(txt.replace(/[*_#`]+/g, '').replace(/\s+/g, ' ').trim());
+      };
+      x.ontimeout = x.onerror = function () { end('', 'nätet'); };
+      x.send(JSON.stringify({model: pref('aiModel', AI_MODEL), max_tokens: 300, system: aiSystem(), messages: talk}));
+    } catch (e) { end('', e.message); }
   }
 
   function openApp(what, r) {
@@ -411,7 +484,7 @@ var Orti = (function () {
   function setStatus(s) {
     status = s;
     if (!tag) return;
-    var text = !on() ? 'AV' : !A && !sim ? 'BEHÖVER APP 1.5' : s === 'talar' ? 'TALAR' : s === 'lyssnar' ? 'LYSSNAR' : s === 'fel' ? 'FEL' : 'REDO';
+    var text = !on() ? 'AV' : !A && !sim ? 'BEHÖVER APP 1.5' : s === 'talar' ? 'TALAR' : s === 'lyssnar' ? 'LYSSNAR' : s === 'tanker' ? 'TÄNKER' : s === 'fel' ? 'FEL' : 'REDO';
     tag.lastChild.textContent = '  ::  ' + text;
     tag.className = 'orti-tag ' + (on() ? s : 'av');
     if (s === 'fel') setTimeout(function () { if (status === 'fel') setStatus('redo'); }, 8000);
@@ -524,7 +597,7 @@ var Orti = (function () {
   }
 
   /** Raderna under Hemskärm (home.js lägger in dem). */
-  function settingRows(cycle, openKoppla) {
+  function settingRows(cycle, openKoppla, openClaude) {
     var rows = [], dim = !on();
     rows.push({label: NAME + ' röst', toggle: on(), step: function () { Prefs.set('orti.on', !on()); setStatus('redo'); if (!on()) stop(); }});
     var eng = engine();
@@ -553,6 +626,14 @@ var Orti = (function () {
     flag('Tyst när media spelas', 'media');
     var q = quiet(), qn = {off: 'Av', '22-07': '22–07', '19-07': '19–07', '17-08': '17–08'};
     rows.push({label: 'Tysta timmar', value: qn[q], dim: dim, step: function (d) { cycle('orti.quiet', QUIET, q, d); }});
+    var ck = claudeKey();
+    rows.push({label: 'Fria svar (Claude)', toggle: aiOn(), dim: dim,
+      step: function () {
+        if (!claudeKey()) { if (openClaude) openClaude(); return; }
+        Prefs.set('orti.ai', pref('ai', true) === false);
+      }});
+    rows.push({label: 'Claude-nyckel', value: ck ? '•••• ' + ck.slice(-4) : 'Inte angiven', opens: true, dim: dim,
+      step: function (d) { if (d >= 0 && openClaude) openClaude(); }});
     var k = azureKey();
     rows.push({label: 'Azure-nyckel', value: k ? '•••• ' + k.slice(-4) : 'Från mobilen', dim: dim,
       step: function (d) { if (d >= 0 && openKoppla) openKoppla(); }});
