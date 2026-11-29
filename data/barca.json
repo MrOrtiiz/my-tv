@@ -1,5 +1,5 @@
 {
- "updated": 1795979556915,
+ "updated": 1795989727515,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -63,37 +63,37 @@
   "thesportsdb: HTTPError"
  ],
  "guide": {
-  "channels": 5637,
-  "programmes": 312910,
-  "barca_listings": 64,
-  "until": "2026-11-30T21:00:00+01:00"
+  "channels": 5646,
+  "programmes": 313898,
+  "barca_listings": 73,
+  "until": "2026-12-01T00:00:00+01:00"
  },
  "barca_titles_seen": [
-  "11-30 07:00 | Košarka - Euroleague: Barcelona - Fenerbahce  | 120 min",
-  "11-30 06:00 | Nogomet - Španjolska liga: La Coruna - Barcelona  | 110 min",
+  "11-30 08:00 | Košarka – Euroleague: Barcelona – Fenerbahce  | 120 min",
+  "11-30 10:00 | Fudbal – Španska liga: Deportivo – Barcelona  | 120 min",
+  "11-30 06:00 | Španjolska liga: La Coruna - Barcelona  | 110 min",
   "11-30 19:00 | La Coruna-Barcelona  | 120 min",
   "11-30 09:00 | Piłka nożna: Liga hiszpańska - mecz: RC Deportivo La Coruna - FC Barcelona  | 140 min",
-  "11-29 18:30 | Futboll: La Liga Deportivo A Coruna - Barcelona  | 135 min",
+  "11-30 21:00 | Piłka nożna: Liga hiszpańska - mecz: RC Deportivo La Coruna - FC Barcelona  | 125 min",
   "11-30 18:30 | FCB total  | 30 min",
   "11-30 19:30 | FCB total  | 30 min",
+  "11-30 20:30 | FCB total  | 30 min",
+  "11-30 21:30 | FCB total  | 30 min",
+  "11-30 22:30 | FCB total  | 30 min",
   "11-30 19:00 | La Coruna-Barcelona  | 120 min",
   "11-30 04:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
   "11-30 06:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
+  "11-30 21:55 | LaLiga EA Sports: Deportivo - Barcelona  | 125 min",
+  "11-30 22:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
   "11-30 01:05 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 175 min",
   "11-30 08:15 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 140 min",
-  "11-30 06:00 | Nogomet - Španjolska liga: La Coruna - Barcelona  | 110 min",
+  "11-30 21:00 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 160 min",
+  "11-30 14:40 | Euroleague: Barcelona - Fenerbahce  | 105 min",
+  "11-29 22:30 | Euroleague: Barcelona - Fenerbahce  | 105 min",
+  "11-30 06:00 | Španjolska liga: La Coruna - Barcelona  | 110 min",
   "11-30 04:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
   "11-30 06:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
-  "11-30 15:00 | Elche vs Barcelona  | 104 min",
-  "11-30 19:00 | La Coruna-Barcelona  | 120 min",
-  "11-30 01:10 | Fussball: Sabah FC - FC Barcelona  | 115 min",
-  "11-30 01:15 | Fussball: Sabah FC - FC Barcelona  | 110 min",
-  "11-29 20:03 | Euroleague Turkish Airlines Basketbal Barcelona vs Alba-Berlin_C  | 20 min",
-  "11-29 20:23 | Euroleague Turkish Airlines Bakerbal Barcelona vs Alba-Berlin_D  | 27 min",
-  "11-29 20:00 | Lenovo Tenerife vs. Barcelona  | 120 min",
-  "11-30 11:00 | Deportivo A Coruña - FC Barcelona (138)  | 120 min",
-  "11-30 16:40 | Deportivo A Coruña - FC Barcelona (138)  | 110 min",
-  "11-30 08:00 | Lenovo Tenerife vs. Barcelona  | 120 min"
+  "11-30 21:55 | LaLiga EA Sports: Deportivo - Barcelona  | 125 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -190,22 +190,22 @@
    },
    {
     "rank": 10,
+    "team": "Villarreal",
+    "short": "Villarreal",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png",
+    "points": 18,
+    "played": 14,
+    "gd": 2,
+    "barca": false
+   },
+   {
+    "rank": 11,
     "team": "Osasuna",
     "short": "Osasuna",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/97.png",
     "points": 16,
     "played": 14,
     "gd": -10,
-    "barca": false
-   },
-   {
-    "rank": 11,
-    "team": "Villarreal",
-    "short": "Villarreal",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png",
-    "points": 15,
-    "played": 13,
-    "gd": 1,
     "barca": false
    },
    {
@@ -244,8 +244,8 @@
     "short": "Celta Vigo",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/85.png",
     "points": 13,
-    "played": 13,
-    "gd": -1,
+    "played": 14,
+    "gd": -2,
     "barca": false
    },
    {

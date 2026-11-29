@@ -1,5 +1,5 @@
 {
- "updated": 1795979572631,
+ "updated": 1795989746564,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -51,17 +51,17 @@
   "thesportsdb: LookupError"
  ],
  "guide": {
-  "channels": 5637,
-  "programmes": 312910,
-  "barca_listings": 34,
+  "channels": 5646,
+  "programmes": 313898,
+  "barca_listings": 36,
   "until": "2026-11-30T20:20:00+01:00"
  },
  "barca_titles_seen": [
-  "11-29 20:45 | Moto 3 Valencia: Utrka  | 60 min",
-  "11-29 21:45 | Moto 2 Valencia: Utrka  | 60 min",
-  "11-29 22:45 | Moto GP Valencia: Utrka  | 75 min",
-  "11-30 11:40 | Nogomet - Španjolska liga: Valencia - Osasuna  | 110 min",
-  "11-30 17:40 | Moto GP Valencia: Utrka  | 80 min",
+  "11-30 02:00 | Fudbal – Španska liga: Valencia – Osasuna  | 120 min",
+  "11-30 08:00 | Fudbal – Španska liga: Valencia – Osasuna  | 120 min",
+  "11-29 22:45 | Moto GP Valencia: Moto GP - UTRKA  | 75 min",
+  "11-30 11:40 | Španjolska liga: Valencia - Osasuna  | 110 min",
+  "11-30 17:40 | Moto GP Valencia: Moto GP - UTRKA  | 80 min",
   "11-30 01:15 | Futboll: LA Liga Valencia - Osasuna  | 135 min",
   "11-30 02:50 | Moto2: GP Valencia: Gara  | 60 min",
   "11-30 03:05 | Moto2: GP Valencia: Gara  | 60 min",
@@ -77,11 +77,11 @@
   "11-30 10:00 | MotoGP '26: Valencia Moto2  | 60 min",
   "11-30 11:00 | MotoGP '26: Valencia MotoGP  | 60 min",
   "11-30 08:00 | LaLiga EA Sports: Valencia - Osasuna  | 120 min",
-  "11-30 06:30 | Moto 3 Valencia: Utrka  | 60 min",
-  "11-30 07:30 | Moto 2 Valencia: Utrka  | 60 min",
-  "11-30 08:30 | Moto GP Valencia: Utrka  | 75 min",
-  "11-30 00:05 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 53 min",
-  "11-30 00:07 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 63 min"
+  "11-30 11:10 | Euroleague: Valencia - Panathinaikos  | 105 min",
+  "11-30 06:30 | Moto GP Valencia: Moto 3 - UTRKA  | 60 min",
+  "11-30 07:30 | Moto GP Valencia: Moto 2 - UTRKA  | 60 min",
+  "11-30 08:30 | Moto GP Valencia: Moto GP - UTRKA  | 75 min",
+  "11-30 00:05 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 53 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -178,22 +178,22 @@
    },
    {
     "rank": 10,
+    "team": "Villarreal",
+    "short": "Villarreal",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png",
+    "points": 18,
+    "played": 14,
+    "gd": 2,
+    "barca": false
+   },
+   {
+    "rank": 11,
     "team": "Osasuna",
     "short": "Osasuna",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/97.png",
     "points": 16,
     "played": 14,
     "gd": -10,
-    "barca": false
-   },
-   {
-    "rank": 11,
-    "team": "Villarreal",
-    "short": "Villarreal",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png",
-    "points": 15,
-    "played": 13,
-    "gd": 1,
     "barca": false
    },
    {
@@ -232,8 +232,8 @@
     "short": "Celta Vigo",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/85.png",
     "points": 13,
-    "played": 13,
-    "gd": -1,
+    "played": 14,
+    "gd": -2,
     "barca": false
    },
    {
