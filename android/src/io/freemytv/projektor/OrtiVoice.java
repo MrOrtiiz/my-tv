@@ -43,6 +43,9 @@ class OrtiVoice {
     interface Sink { void send(String json); }
 
     private static final Locale SV = new Locale("sv", "SE");
+    private static final Locale UK = new Locale("en", "GB");
+    /** Googles brittiska mansröster, i den ordning de provas när ingen röst är vald (engelska, kontor/orti.js lang: en). */
+    private static final String[] UK_MALE = {"en-gb-x-gbd", "en-gb-x-rjs", "en-gb-x-gbb"};
 
     private final Context ctx;
     private final Sink sink;
@@ -107,7 +110,7 @@ class OrtiVoice {
         @Override public void onError(String id, int code) { error(id, "Talsyntesen svarade med fel " + code + "."); }
     }
 
-    /** Svenska röster på enheten: {ready, engine, swedish, voices: [{name, locale, quality, network, installed}]}. */
+    /** Svenska och brittiska röster på enheten: {ready, engine, swedish, english, voices: [{name, locale, quality, network, installed}]}. */
     String voices() {
         JSONObject o = new JSONObject();
         try {
@@ -123,11 +126,12 @@ class OrtiVoice {
             o.put("engine", tts.getDefaultEngine());
             int avail = tts.isLanguageAvailable(SV);
             o.put("swedish", avail >= TextToSpeech.LANG_AVAILABLE);
+            o.put("english", tts.isLanguageAvailable(UK) >= TextToSpeech.LANG_AVAILABLE);
             JSONArray list = new JSONArray();
             Set<Voice> all = tts.getVoices();
             if (all != null) for (Voice v : all) {
                 Locale l = v.getLocale();
-                if (l == null || !"sv".equals(l.getLanguage())) continue;
+                if (l == null || !("sv".equals(l.getLanguage()) || ("en".equals(l.getLanguage()) && "GB".equals(l.getCountry())))) continue;
                 Set<String> f = v.getFeatures();
                 list.put(new JSONObject().put("name", v.getName()).put("locale", l.toString())
                         .put("quality", v.getQuality()).put("network", v.isNetworkConnectionRequired())
@@ -140,7 +144,7 @@ class OrtiVoice {
 
     // MARK: - Tala
 
-    /** {id, text (Android) eller ssml (Azure), engine: android|azure, voice, rate, pitch, volume, key, region}. */
+    /** {id, text (Android) eller ssml (Azure), engine: android|azure, lang: sv|en, voice, rate, pitch, volume, key, region}. */
     void speak(String json) {
         final JSONObject o;
         try { o = new JSONObject(json); } catch (Exception e) { return; }
@@ -158,7 +162,10 @@ class OrtiVoice {
                     Voice chosen = null;
                     Set<Voice> all = tts.getVoices();
                     if (all != null && want.length() > 0) for (Voice v : all) if (want.equals(v.getName())) chosen = v;
+                    boolean en = "en".equals(o.optString("lang", "sv"));
+                    if (chosen == null && en && all != null) chosen = ukMale(all);
                     if (chosen != null) tts.setVoice(chosen);
+                    else if (en) { if (tts.setLanguage(UK) < TextToSpeech.LANG_AVAILABLE) { error(id, "Brittisk engelska saknas i talsyntesen."); return; } }
                     else if (tts.setLanguage(SV) < TextToSpeech.LANG_AVAILABLE) { error(id, "Svenska saknas i talsyntesen. Ladda ner svenska under Inställningar → Text till tal."); return; }
                     tts.setSpeechRate((float) o.optDouble("rate", 0.95));
                     tts.setPitch((float) o.optDouble("pitch", 0.9));
@@ -171,6 +178,18 @@ class OrtiVoice {
                 }
             }
         });
+    }
+
+    /** En brittisk mansröst: nedladdad först, annars den via nätet. */
+    private Voice ukMale(Set<Voice> all) {
+        for (int pass = 0; pass < 2; pass++) for (String want : UK_MALE) for (Voice v : all) {
+            String n = v.getName();
+            if (n == null || !n.toLowerCase(Locale.ROOT).startsWith(want)) continue;
+            Set<String> f = v.getFeatures();
+            boolean installed = f == null || !f.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED);
+            if (pass == 0 ? installed && !v.isNetworkConnectionRequired() : true) return v;
+        }
+        return null;
     }
 
     /** Microsoft Azure: SSML in, 24 kHz WAV ut (en fil, så att ljudkurvan kan räknas som för Androids röst). */

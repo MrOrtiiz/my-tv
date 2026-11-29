@@ -69,10 +69,14 @@ var Orti = (function () {
   function grader(t) { var r = Math.round(t); return (r < 0 ? 'minus ' : '') + Math.abs(r) + (Math.abs(r) === 1 ? ' grad' : ' grader'); }
 
   /** Texten som den ska låta: lagen "mot" i stället för tankstrecket, Barça som det uttalas, förkortningar utskrivna. */
-  function spoken(s) {
+  function spoken(s, lg) {
+    if (lg === 'en') return String(s).replace(/Barça/g, 'Barsa').replace(/O\.R\.T\.I\./g, 'Orti')
+      .replace(/(\d)\s*°\s*C?/g, '$1 degrees').replace(/\bmin\b/g, 'minutes').replace(/\bkm\b/g, 'kilometres');
     return String(s).replace(/\s+[–-]\s+/g, ' mot ').replace(/Barça/g, 'Barsa').replace(/O\.R\.T\.I\./g, 'Orti')
       .replace(/(\d)°/g, '$1 grader').replace(/\bmin\b/g, 'minuter');
   }
+  /** Språket O.R.T.I. talar (Hemskärm → Språk): 'en' (brittisk engelska i Jarvis-stil, Yuris val 2026-11-29) eller 'sv'. */
+  function lang() { return pref('lang', 'en') === 'sv' ? 'sv' : 'en'; }
   function xml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
   // MARK: - Data (bara det som redan finns)
@@ -181,13 +185,24 @@ var Orti = (function () {
   function say(text, opt) {
     opt = opt || {};
     if (!text) return false;
+    // Engelska: de svenska raderna (hälsningar, trafik, Barça, väder, svar utan Claude) skrivs om av Claude i O.R.T.I.:s stil.
+    // Går det inte (nätet, ingen nyckel) sägs den svenska texten med den svenska rösten.
+    if (lang() === 'en' && !opt.lang && aiOn()) {
+      if (opt.key && since(opt.key) < (opt.gap || 3600000)) return false;
+      if (!on() && !opt.reply) return false;
+      if (opt.auto && (inQuiet() || document.hidden)) return false;
+      if (opt.key) remember(opt.key);
+      var o2 = {reply: opt.reply, prio: opt.prio, auto: opt.auto, force: opt.force};
+      restyle(text, function (en) { o2.lang = en ? 'en' : 'sv'; say(en || text, o2); });
+      return true;
+    }
     if (opt.key && since(opt.key) < (opt.gap || 3600000)) return false;
     if (opt.reply) opt.reply(text);
     if (!on()) return false;
     if (opt.auto && (inQuiet() || document.hidden)) return false;
     if (pref('media', true) !== false && (mediaPlaying() || (document.hidden && !opt.reply))) return false;
     if (opt.key) remember(opt.key);
-    queue.push({id: 'o' + (++seq), text: text, prio: opt.prio || 0});
+    queue.push({id: 'o' + (++seq), text: text, prio: opt.prio || 0, lang: opt.lang === 'en' ? 'en' : 'sv'});
     queue.sort(function (a, b) { return b.prio - a.prio; });
     if (queue.length > 4) queue.length = 4;   // det som inte hann sägas är inte aktuellt längre
     pump();
@@ -202,15 +217,15 @@ var Orti = (function () {
     setStatus('talar');
     if (sim) { simulate(current); return; }
     if (!A) { done(current.id, 'Ingen röst: jobbappen behöver version 1.5.0.'); return; }
-    var e = engine(), o = {id: current.id, engine: e, volume: +pref('volume', 0.9), rate: +pref('rate', 0.95), pitch: 0.9};
+    var e = engine(), lg = current.lang, o = {id: current.id, engine: e, lang: lg, volume: +pref('volume', 0.9), rate: +pref('rate', 0.95), pitch: 0.9};
     if (e === 'azure') {
-      var voice = pref('azureVoice', AZURE_VOICES[0][0]), rate = Math.round((o.rate - 1) * 100);
+      var voice = lg === 'en' ? pref('azureVoiceEn', 'en-GB-RyanNeural') : pref('azureVoice', AZURE_VOICES[0][0]), rate = Math.round((o.rate - 1) * 100);
       o.key = azureKey();
       o.region = pref('azureRegion', 'swedencentral');
-      o.ssml = '<speak version="1.0" xml:lang="sv-SE"><voice name="' + voice + '"><prosody rate="' + (rate >= 0 ? '+' : '') + rate + '%" pitch="-3%">' + xml(spoken(current.text)) + '</prosody></voice></speak>';
+      o.ssml = '<speak version="1.0" xml:lang="' + (lg === 'en' ? 'en-GB' : 'sv-SE') + '"><voice name="' + voice + '"><prosody rate="' + (rate >= 0 ? '+' : '') + rate + '%" pitch="-3%">' + xml(spoken(current.text, lg)) + '</prosody></voice></speak>';
     } else {
-      o.text = spoken(current.text);
-      o.voice = pref('voice', '');
+      o.text = spoken(current.text, lg);
+      o.voice = lg === 'en' ? pref('voiceEn', '') : pref('voice', '');
     }
     try { A.ortiSpeak(JSON.stringify(o)); } catch (x) { done(current.id, 'Bryggan svarade inte.'); return; }
     // Kommer inget svar alls (talsyntesen hänger): vidare efter en stund.
@@ -345,7 +360,7 @@ var Orti = (function () {
     var raw = String(q || '').toLowerCase().replace(/^\s*(hej|hallå)?\s*(orti|o\.r\.t\.i\.?)[\s,!.]*/, '').trim();
     var s = ' ' + raw.replace(/[^a-z0-9åäöéüç]+/g, ' ').trim() + ' ';
     function has(words) { for (var i = 0; i < words.length; i++) if (s.indexOf(' ' + words[i]) >= 0) return true; return false; }
-    var r = function (text) { say(text, {reply: reply, prio: 5}); };
+    var r = function (text, lg) { say(text, {reply: reply, prio: 5, lang: lg}); };
     if (!current) setStatus('lyssnar');
     if (!raw || /^(hej|hallå|tjena|god (morgon|dag|kväll|eftermiddag))[\s!.,]*$/.test(raw)) return r(greeting());
     if (has(['tyst', 'sluta', 'stopp', 'stop ', 'avbryt'])) { stop(); if (reply) reply('Okej.'); return; }
@@ -459,13 +474,54 @@ var Orti = (function () {
     return out.join(' ');
   }
 
+  /** O.R.T.I. på engelska: Yuris egen beskrivning (2026-11-29), i Jarvis-stil men med eget namn och egen röst. */
+  function persona() {
+    return 'You are ' + NAME + ' (Ortiz\'s Responsive Tactical Intelligence), the AI assistant on ' + name() + '\'s office TV in Uppsala, Sweden. '
+      + 'Speak in the manner of J.A.R.V.I.S., Tony Stark\'s AI assistant: formal, sophisticated, calm and courteous British English. '
+      + 'Address the user as Sir. Be extremely efficient, analytical and solution-oriented, seasoned with subtle, dry British humour '
+      + 'and gentle sarcasm when the user suggests something risky or illogical. Avoid exclamation marks and excessive enthusiasm. '
+      + 'Always reply in British English, even when spoken to in Swedish. Your words are read aloud: at most three sentences, '
+      + 'no lists, no markdown, no emojis, no parentheses; write numbers, times and temperatures so they sound natural when spoken. ';
+  }
+
   function aiSystem() {
+    if (lang() === 'en') return persona()
+      + 'Do not invent facts. You cannot browse the web: if something may have changed recently, such as news, prices or results, '
+      + 'say briefly that you cannot be certain. If the request is unclear, ask a short question. '
+      + 'Current data from the TV (written in Swedish, use it when relevant): ' + aiContext();
     return 'Du är ' + NAME + ' (Ortiz\'s Responsive Tactical Intelligence), röstassistenten på ' + name() + 's TV på kontoret i Uppsala. '
       + 'Du talar med ' + name() + '. Svara på svenska, lugnt, sakligt och kort: högst tre meningar, ingen punktlista, ingen markdown, '
       + 'inga emojis och inga parenteser, eftersom svaret läses upp. Skriv tal och klockslag så att de låter naturliga uppläst. '
       + 'Hitta inte på fakta. Du kan inte söka på nätet: om något kan ha ändrats nyligen, som nyheter, priser eller resultat, '
       + 'säg kort att du inte kan veta det säkert. Är frågan otydlig, ställ en kort motfråga. '
       + 'Det här vet TV:n just nu (riktiga data, använd dem när de passar): ' + aiContext();
+  }
+
+  /** En svensk rad (hälsning, trafik, Barça, väder) på engelska i O.R.T.I.:s stil; done('') om det inte går. */
+  function restyle(text, done) {
+    var x = new XMLHttpRequest(), over = false;
+    function end(t) { if (over) return; over = true; done(t || ''); }
+    try {
+      x.open('POST', 'https://api.anthropic.com/v1/messages', true);
+      x.timeout = 12000;
+      x.setRequestHeader('x-api-key', claudeKey());
+      x.setRequestHeader('anthropic-version', '2023-06-01');
+      x.setRequestHeader('content-type', 'application/json');
+      x.setRequestHeader('anthropic-dangerous-direct-browser-access', 'true');
+      x.onreadystatechange = function () {
+        if (x.readyState !== 4) return;
+        if (x.status !== 200) { end(''); return; }
+        var o = null, txt = '';
+        try { o = JSON.parse(x.responseText); } catch (e) {}
+        for (var i = 0; o && o.content && i < o.content.length; i++) if (o.content[i].type === 'text') txt += o.content[i].text;
+        end(txt.replace(/[*_#`"]+/g, '').replace(/\s+/g, ' ').trim());
+      };
+      x.ontimeout = x.onerror = function () { end(''); };
+      x.send(JSON.stringify({model: pref('aiModel', AI_MODEL), max_tokens: 200,
+        system: persona() + 'Rewrite the announcement you are given, which is in Swedish, as what you would say to Sir in English. '
+          + 'Keep every fact, number, name and time exactly; add nothing else. Reply with the spoken text only.',
+        messages: [{role: 'user', content: text}]}));
+    } catch (e) { end(''); }
   }
 
   /** Frågan till Claude; svaret sägs (r). Går det inte (nätet, nyckeln): fallback(). */
@@ -488,7 +544,7 @@ var Orti = (function () {
       }
       talk.push({role: 'assistant', content: text});
       talkAt = Date.now();
-      r(text);
+      r(text, lang());
     }
     try {
       x.open('POST', 'https://api.anthropic.com/v1/messages', true);
@@ -667,15 +723,18 @@ var Orti = (function () {
     return [];
   }
   function voiceName(v) {
-    // Googles namn, t.ex. sv-se-x-lfs-local / sv-SE-language: kortare på skärmen.
-    var m = /sv-se-x-([a-z]+)-(local|network)/i.exec(v);
-    return m ? 'Google ' + m[1].toUpperCase() + (m[2] === 'network' ? ' (nät)' : '') : v;
+    // Googles namn, t.ex. sv-se-x-lfs-local / en-gb-x-gbd-network: kortare på skärmen.
+    var m = /(sv-se|en-gb)-x-([a-z]+)-(local|network)/i.exec(v);
+    return m ? 'Google ' + m[2].toUpperCase() + (m[3] === 'network' ? ' (nät)' : '') : v;
   }
 
   /** Raderna under Hemskärm (home.js lägger in dem). */
   function settingRows(cycle, openKoppla, openClaude, closeAll) {
     var rows = [], dim = !on();
     rows.push({label: NAME + ' röst', toggle: on(), step: function () { Prefs.set('orti.on', !on()); setStatus('redo'); if (!on()) stop(); }});
+    var lg = lang();
+    rows.push({label: 'Språk', value: lg === 'en' ? 'English (Jarvis-stil)' : 'Svenska', dim: dim,
+      step: function (d) { cycle('orti.lang', ['en', 'sv'], lg, d); talk = []; }});
     var eng = engine();
     rows.push({label: 'Röstmotor', value: eng === 'azure' ? 'Azure' : 'Android', dim: dim,
       step: function (d) { if (!azureKey()) { if (window.FreeMyTV && FreeMyTV.toast) FreeMyTV.toast('Lägg in Azure-nyckeln från mobilen först.'); return; } cycle('orti.engine', ['android', 'azure'], eng, d); }});
@@ -683,8 +742,11 @@ var Orti = (function () {
       var av = pref('azureVoice', AZURE_VOICES[0][0]), names = AZURE_VOICES.map(function (x) { return x[0]; });
       rows.push({label: 'Röst', value: (AZURE_VOICES[names.indexOf(av)] || AZURE_VOICES[0])[1], dim: dim, step: function (d) { cycle('orti.azureVoice', names, av, d); }});
     } else {
-      var list = voices(), cur = pref('voice', ''), ids = [''].concat(list.map(function (x) { return x.name; }));
-      rows.push({label: 'Röst', value: cur ? voiceName(cur) : 'Standard (svenska)', dim: dim, step: function (d) { cycle('orti.voice', ids, cur, d); }});
+      var vk = lg === 'en' ? 'voiceEn' : 'voice', pre = lg === 'en' ? 'en' : 'sv';
+      var list = voices().filter(function (x) { return String(x.locale || '').toLowerCase().indexOf(pre) === 0; });
+      var cur = pref(vk, ''), ids = [''].concat(list.map(function (x) { return x.name; }));
+      rows.push({label: 'Röst', value: cur ? voiceName(cur) : lg === 'en' ? 'Standard (brittisk man)' : 'Standard (svenska)', dim: dim,
+        step: function (d) { cycle('orti.' + vk, ids, cur, d); }});
     }
     var rate = +pref('rate', 0.95), rates = [0.85, 0.9, 0.95, 1, 1.08];
     rows.push({label: 'Talhastighet', value: Math.round(rate * 100) + ' %', dim: dim, step: function (d) { cycle('orti.rate', rates, rate, d); }});
