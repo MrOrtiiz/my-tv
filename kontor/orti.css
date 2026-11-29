@@ -23,6 +23,9 @@
 #orti .orti-tag.fel .dot { background: #FF8A80; }
 #orti .orti-tag.av { opacity: 0.45; }
 #orti .orti-tag.av .dot { background: rgba(95, 230, 235, 0.25); }
+/* På skärmsläckarna (Kontrollrum, O.R.T.I., Neural, klockan, bilderna) står statusen uppe till höger, under deras rubrikrad. */
+#orti.saver .orti-tag { left: auto; right: 64px; top: 56px; -webkit-transform: none; transform: none; }
+#orti.hudsaver .orti-tag { top: 86px; }   /* Kontrollrum: under rubrikradens linje */
 @-webkit-keyframes ortiblink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 @keyframes ortiblink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 /* Medan han talar lyser klockan lite starkare. */

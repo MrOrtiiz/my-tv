@@ -401,6 +401,11 @@ var Orti = (function () {
     el('span', 'name', tag, NAME);
     el('span', 'state', tag);
     setStatus(status);
+    // Skärmsläckarna har sin rubrik uppe i mitten: där flyttas statusen upp till höger (orti.css, #orti.saver).
+    setInterval(function () {
+      setClass(root, 'saver', !!document.querySelector('#hud.on, #saver.on, #ambient.on, #ortisaver.on'));
+      setClass(root, 'hudsaver', !!document.querySelector('#hud.on'));
+    }, 500);
   }
 
   function setStatus(s) {
