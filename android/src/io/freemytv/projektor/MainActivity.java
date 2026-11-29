@@ -257,6 +257,7 @@ public class MainActivity extends Activity {
      *  är startskärm. Google TV:s startsida först; Googles reservskärm (setupwraith) och inställningarnas aldrig. */
     boolean stockHome() {
         PackageManager pm = getPackageManager();
+        HomeKeyService.allowLauncher = true;   // knappen Google TV: tjänsten låter startsidan synas
         Intent gtv = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage("com.google.android.apps.tv.launcherx");
         try { if (pm.resolveActivity(gtv, 0) != null && start(gtv)) return true; } catch (Exception e) { }
         List<ResolveInfo> list = pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0);

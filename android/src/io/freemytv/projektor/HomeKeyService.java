@@ -15,10 +15,18 @@ import android.view.accessibility.AccessibilityEvent;
  * startat (tjänsten kopplas in) och när skärmen vaknar. Gör inget förrän den slås på, med adb:
  *   settings put secure enabled_accessibility_services <paket>/io.freemytv.projektor.HomeKeyService
  *   settings put secure accessibility_enabled 1
- * Läser inget innehåll på skärmen: tillgänglighetshändelserna används inte.
+ *
+ * Reserv där Hem-knappen inte når tjänsten (Xiaomi-stickan, 2026-11-29: Google TV tog knappen ändå): när Google TV:s
+ * startsida kommer fram (fönsterbyte, bara paketnamnet läses) öppnas appen igen, utom när man själv har valt den med
+ * knappen Google TV i appen (allowLauncher, MainActivity.stockHome). Det valet gäller tills appen syns igen eller en
+ * annan app öppnas. Inget innehåll på skärmen läses.
  */
 public class HomeKeyService extends AccessibilityService {
+    static final String LAUNCHER = "com.google.android.apps.tv.launcherx";
+    /** Startsidan öppnad med knappen Google TV: får synas (sätts av MainActivity.stockHome). */
+    static volatile boolean allowLauncher = false;
     private BroadcastReceiver screenOn;
+    private long openedAt = 0;
 
     @Override
     protected void onServiceConnected() {
@@ -39,6 +47,10 @@ public class HomeKeyService extends AccessibilityService {
     }
 
     private void openApp() {
+        allowLauncher = false;
+        long now = System.currentTimeMillis();
+        if (now - openedAt < 800) return;   // en gång per knapptryck
+        openedAt = now;
         try {
             Intent i = new Intent(this, MainActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -47,7 +59,22 @@ public class HomeKeyService extends AccessibilityService {
     }
 
     @Override
-    public void onAccessibilityEvent(AccessibilityEvent event) { }
+    public void onAccessibilityEvent(AccessibilityEvent event) {
+        if (event == null || event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
+        CharSequence p = event.getPackageName();
+        if (p == null) return;
+        String pkg = p.toString();
+        if (pkg.equals(getPackageName())) { allowLauncher = false; return; }
+        if (pkg.equals(LAUNCHER) || pkg.equals("com.google.android.tungsten.setupwraith")) {
+            if (!allowLauncher) openApp();
+            return;
+        }
+        // En annan app öppnades (inte systemets egna lager): valet att visa Google TV gäller inte längre.
+        if (!pkg.equals("com.android.systemui") && !pkg.equals("android") && !pkg.startsWith("com.google.android.inputmethod")
+                && !pkg.startsWith("com.google.android.katniss") && !pkg.startsWith("com.google.android.tvrecommendations")) {
+            allowLauncher = false;
+        }
+    }
 
     @Override
     public void onInterrupt() { }
