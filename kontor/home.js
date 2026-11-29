@@ -948,8 +948,9 @@
     if (window.IPTV) out.push({label: 'IPTV-länk', symbol: 'live_tv', run: function () { openKey('iptv'); }});
     if (TV.canOpenSettings) out.push({label: tr('TV Settings'), symbol: 'tv_settings', run: tvSettings});
     if (TV.name === 'android') {   // kompisens projektor: skärpa och keystone finns i projektorns egen startskärm
-      out.push({label: 'Projektorns egen startskärm', symbol: 'keystone', run: function () { TV.stockHome(); }});
-      if (!TV.isHome()) out.push({label: 'Gör Free My TV till startskärm', symbol: 'home', run: function () { TV.makeHome(); }});
+      // Jobbets sticka: Google TV:s startsida (Hem på fjärrkontrollen går ändå till Kontor via HomeKeyService, så
+      // "Gör Free My TV till startskärm" behövs inte här).
+      out.push({label: 'Google TV:s startsida', symbol: 'home', run: function () { TV.stockHome(); }});
     }
     out.push({label: tr('About this TV'), symbol: 'settings', run: openAbout});
     return out;
