@@ -368,6 +368,76 @@ var Orti = (function () {
     }
   }
 
+  // MARK: - Ankomst: iPhone-automationen säger till när Yuri kommer till kontoret
+  //
+  // Genvägar → Automation → Ankomst (Palmbladsgatan 8) → Hämta innehållet i URL: https://ntfy.sh/<ämne>/trigger. Ämnet
+  // är eget för ankomsten (inte mobilens fjärrkontroll, som kan trycka på knappar) och skapas på TV:n; vem som helst som
+  // känner det kan bara få O.R.T.I. att hälsa. Hälsningen kommer en gång per dag. Sover stickan (skärmen av) kommer den
+  // när skärmen vaknar och Kontor syns, upp till tre timmar efter ankomsten (ntfy sparar meddelandet).
+
+  var ARRIVE = 'fmtv.orti.arrive', RELAY = 'https://ntfy.sh/';
+  var arr = {};
+  try { arr = JSON.parse(localStorage.getItem(ARRIVE)) || {}; } catch (e) { arr = {}; }
+  function arrSave() { try { localStorage.setItem(ARRIVE, JSON.stringify(arr)); } catch (e) {} }
+  function arriveTopic() {
+    if (!arr.topic) {
+      var abc = 'abcdefghijkmnpqrstuvwxyz23456789', t = '', b = null;
+      try { b = new Uint8Array(10); window.crypto.getRandomValues(b); } catch (e) { b = null; }
+      for (var i = 0; i < 10; i++) t += abc.charAt((b ? b[i] : Math.floor(Math.random() * 256)) % abc.length);
+      arr.topic = 'orti-' + t;
+      arrSave();
+    }
+    return arr.topic;
+  }
+  function arriveUrl() { return RELAY + arriveTopic() + '/trigger'; }
+  function dayOf(ms) { var d = new Date(ms); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+
+  var arrES = null, pendingArrive = 0;
+  function arriveListen() {
+    if (!window.EventSource) return;
+    if (arrES) { try { arrES.close(); } catch (e) {} }
+    arrES = new EventSource(RELAY + arriveTopic() + '/sse?since=' + (arr.lastId ? encodeURIComponent(arr.lastId) : '3h'));
+    arrES.onmessage = function (e) {
+      var m = null;
+      try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (!m || m.event !== 'message') return;
+      if (m.id) { arr.lastId = m.id; arrSave(); }
+      var at = m.time ? m.time * 1000 : Date.now();
+      if (Date.now() - at > 3 * 3600000) return;
+      if (arr.greeted === dayOf(at)) return;   // redan hälsat i dag
+      pendingArrive = at;
+      tryArrive();
+    };
+  }
+  /** Hälsar när Kontor syns (och rösten är på); annars väntar den, högst tre timmar. */
+  function tryArrive() {
+    if (!pendingArrive || document.hidden || !on()) return;
+    if (Date.now() - pendingArrive > 3 * 3600000) { pendingArrive = 0; return; }
+    arr.greeted = dayOf(pendingArrive);
+    arrSave();
+    pendingArrive = 0;
+    say(arriveLine(), {prio: 8});
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    arriveListen();   // ny anslutning efter sömnen: det som kom medan stickan sov hämtas (since = senaste id)
+    setTimeout(tryArrive, 2500);
+  });
+  setTimeout(arriveListen, 3000);
+
+  /** Hälsningen vid ankomst: dagen, vädret, Barça om det är match i dag eller i morgon, nedräkningen om den är nära. */
+  function arriveLine() {
+    var now = new Date(), parts = [greetingWord(now.getHours()) + ', ' + name() + '. Välkommen till kontoret.'];
+    parts.push('Det är ' + DAYS[now.getDay()] + ' den ' + now.getDate() + ' ' + MONTHS[now.getMonth()] + '.');
+    var w = weatherLine(false);
+    if (w) parts.push('Ute är det ' + w);
+    var m = nextMatch();
+    if (m && m.start - now.getTime() < 36 * 3600000 && m.start > now.getTime()) parts.push(matchLine());
+    var c = countdown();
+    if (c && /om [1-7] dag|i dag|i morgon/.test(c)) parts.push(countdownLine());
+    return parts.join(' ');
+  }
+
   // MARK: - Fria frågor: Claude (samma nyckel som sökningen, fmtv.search; skickas från mobilen)
 
   var AI_MODEL = 'claude-haiku-5-5', talk = [], talkAt = 0;
@@ -597,7 +667,7 @@ var Orti = (function () {
   }
 
   /** Raderna under Hemskärm (home.js lägger in dem). */
-  function settingRows(cycle, openKoppla, openClaude) {
+  function settingRows(cycle, openKoppla, openClaude, closeAll) {
     var rows = [], dim = !on();
     rows.push({label: NAME + ' röst', toggle: on(), step: function () { Prefs.set('orti.on', !on()); setStatus('redo'); if (!on()) stop(); }});
     var eng = engine();
@@ -626,6 +696,19 @@ var Orti = (function () {
     flag('Tyst när media spelas', 'media');
     var q = quiet(), qn = {off: 'Av', '22-07': '22–07', '19-07': '19–07', '17-08': '17–08'};
     rows.push({label: 'Tysta timmar', value: qn[q], dim: dim, step: function (d) { cycle('orti.quiet', QUIET, q, d); }});
+    rows.push({label: 'Ankomsthälsning (iPhone)', value: 'Visa länken ›', dim: dim,
+      step: function (d) {
+        if (d < 0) return;
+        if (closeAll) closeAll();
+        setTimeout(function () {
+          build();
+          caption('Ankomstlänk för Genvägar på iPhonen:  ' + arriveUrl().replace('https://', ''));
+          clearTimeout(capTimer);
+          capTimer = setTimeout(function () { setClass(cap, 'on', false); }, 60000);
+        }, 400);
+      }});
+    rows.push({label: 'Testa ankomsthälsningen', value: '›', dim: dim,
+      step: function (d) { if (d >= 0) { if (closeAll) closeAll(); setTimeout(function () { say(arriveLine(), {prio: 8}); }, 500); } }});
     var ck = claudeKey();
     rows.push({label: 'Fria svar (Claude)', toggle: aiOn(), dim: dim,
       step: function () {
@@ -687,6 +770,8 @@ var Orti = (function () {
     /** Händelser från appen (OrtiVoice.java). */
     _native: function (o) { if (o && waiters[o.id]) waiters[o.id](o); fromNative(o); },
     /** För tester i en webbläsare: samma bild utan röst. */
-    _sim: function (yes) { sim = !!yes; setStatus(status); }
+    _sim: function (yes) { sim = !!yes; setStatus(status); },
+    /** För tester: ankomsten som om ntfy just levererat den (at: när), och länken. */
+    _arrive: function (at) { pendingArrive = at || Date.now(); tryArrive(); return arriveUrl(); }
   };
 })();

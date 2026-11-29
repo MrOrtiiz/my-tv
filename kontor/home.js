@@ -1134,7 +1134,8 @@
     }
     if (window.Orti) {   // O.R.T.I. (orti.js): rösten, vad den säger av sig själv, tysta timmar, Azure-nyckeln från mobilen
       var ortiRows = Orti.settingRows(cycle, function () { closeSheets(); if (window.Koppla) Koppla.open(); },
-        function () { closeSheets(); if (window.Search && Search.openClaude) setTimeout(function () { Search.openClaude(); }, 300); });
+        function () { closeSheets(); if (window.Search && Search.openClaude) setTimeout(function () { Search.openClaude(); }, 300); },
+        function () { closeSheets(); });
       for (var oi = 0; oi < ortiRows.length; oi++) rows.push(ortiRows[oi]);
     }
     if (window.Trafik) {   // kontorets TV (android/kontor.js): trafikrutan och dess TomTom-nyckel
