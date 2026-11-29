@@ -1,5 +1,5 @@
 {
- "updated": 1795946803206,
+ "updated": 1795958358229,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -77,6 +77,18 @@
    "channel_ids": [],
    "channel_langs": [],
    "more": 0
+  },
+  {
+   "title": "Atlético Madrid – Valencia",
+   "competition": "LaLiga",
+   "rival_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png",
+   "start": 1797166800000,
+   "stop": 1797174000000,
+   "live": false,
+   "channels": [],
+   "channel_ids": [],
+   "channel_langs": [],
+   "more": 0
   }
  ],
  "source": [
@@ -91,24 +103,20 @@
  ],
  "guide": {
   "channels": 5637,
-  "programmes": 298148,
-  "barca_listings": 80,
-  "until": "2026-11-30T10:00:00+01:00"
+  "programmes": 293270,
+  "barca_listings": 69,
+  "until": "2026-11-30T13:30:00+01:00"
  },
  "barca_titles_seen": [
   "11-29 14:00 | LIVE: Nogomet - Španjolska liga: Valencia - Osasuna  | 120 min",
   "11-29 20:45 | Moto 3 Valencia: Utrka  | 60 min",
   "11-29 21:45 | Moto 2 Valencia: Utrka  | 60 min",
   "11-29 22:45 | Moto GP Valencia: Utrka  | 75 min",
-  "11-29 11:00 | LIVE: Moto 3 Valencia: Utrka  | 75 min",
-  "11-29 12:15 | LIVE: Moto 2 Valencia: Utrka  | 105 min",
+  "11-30 11:40 | Nogomet - Španjolska liga: Valencia - Osasuna  | 110 min",
   "11-29 14:00 | LIVE: Moto GP Valencia: Utrka  | 75 min",
   "11-29 14:00 | Valencia-Osasuna  | 120 min",
   "11-29 13:55 | Piłka nożna: Liga hiszpańska - mecz: Valencia CF - CA Osasuna  | 135 min",
   "11-29 14:00 | Futboll: La Liga Valencia - Osasuna  | 135 min",
-  "11-29 10:55 | Moto3: GP Valencia: Gara  | 55 min",
-  "11-29 12:10 | Moto2: GP Valencia: Gara  | 55 min",
-  "11-29 13:00 | Moto2: GP Valencia: Gara  | 50 min",
   "11-29 13:50 | MotoGP: GP Valencia: Gara  | 90 min",
   "11-30 02:50 | Moto2: GP Valencia: Gara  | 60 min",
   "11-30 03:05 | Moto2: GP Valencia: Gara  | 60 min",
@@ -120,7 +128,11 @@
   "11-29 23:15 | MotoGP HL '26: Valencia Moto2  | 5 min",
   "11-29 23:20 | MotoGP HL '26: Valencia MotoGP  | 5 min",
   "11-29 23:35 | MotoGP HL '26: Valencia Moto3  | 5 min",
-  "11-29 23:40 | MotoGP HL '26: Valencia Moto2  | 5 min"
+  "11-29 23:40 | MotoGP HL '26: Valencia Moto2  | 5 min",
+  "11-29 23:45 | MotoGP HL '26: Valencia MotoGP  | 5 min",
+  "11-30 03:00 | MotoGP HL '26: Valencia Moto2  | 5 min",
+  "11-30 03:05 | MotoGP HL '26: Valencia MotoGP  | 5 min",
+  "11-30 09:00 | MotoGP '26: Valencia Moto3  | 60 min"
  ],
  "table": {
   "league": "LaLiga",
