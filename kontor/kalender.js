@@ -84,6 +84,24 @@ var Kalender = (function () {
     return out;
   }
 
+  /** Allt i de påslagna kalendrarna en dag (0 = i dag, 1 = i morgon), också det som redan är över. null när kalendern
+   * inte är kopplad, [] när dagen är tom eller ingen kalender är påslagen. */
+  function day(off) {
+    if (!url() || !data) return null;
+    var n = new Date(), d0 = new Date(n.getFullYear(), n.getMonth(), n.getDate() + (off || 0)).getTime();
+    var d1 = new Date(n.getFullYear(), n.getMonth(), n.getDate() + (off || 0) + 1).getTime(), out = [];
+    for (var i = 0; i < data.events.length; i++) {
+      var e = data.events[i];
+      if (!isOn(e.cal)) continue;
+      var s = e.allDay ? dayMs(e.from, e.start) : e.start, t = e.allDay ? dayMs(e.to, e.end) : e.end, c = cal(e.cal);
+      if (t <= d0 || s >= d1) continue;
+      out.push({title: e.title, start: s, end: t, allDay: !!e.allDay, where: e.where ? place2(e.where) : '',
+        cancelled: !!e.cancelled, calendar: c ? c.name : ''});
+    }
+    out.sort(function (a, b) { return a.start - b.start || (b.allDay ? 1 : 0) - (a.allDay ? 1 : 0); });
+    return out;
+  }
+
   /** Hämtar kalendrarna från länken u; done(error, json). */
   function ask(u, done) {
     var x = new XMLHttpRequest(), over = false;
@@ -261,6 +279,10 @@ var Kalender = (function () {
     },
     /** Länken tas bort: rutan visar hur den läggs in igen. */
     forget: function () { data = null; err = ''; try { localStorage.removeItem(STORE); } catch (e) {} render(); },
+    /** En hel dag för O.R.T.I. (orti.js): day(0) i dag, day(1) i morgon; null när kalendern inte är kopplad. */
+    day: day,
+    /** Är någon kalender påslagen? */
+    anyOn: function () { return anyOn(); },
     /** De närmaste händelserna för andra delar (t.ex. O.R.T.I.): [{title, start, end, allDay, calendar}]. */
     next: function (n) {
       var l = upcoming(), out = [];

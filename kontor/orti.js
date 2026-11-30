@@ -170,6 +170,43 @@ var Orti = (function () {
     return parts.join(' ');
   }
 
+  /** Kalendern en dag (0 = i dag, 1 = i morgon), uppläst: det som är kvar, inställda möten utelämnade. */
+  function calendarLine(off) {
+    var list = window.Kalender && Kalender.day ? Kalender.day(off) : null, when = off ? 'i morgon' : 'i dag';
+    if (list === null) return 'Kalendern är inte kopplad. Lägg in kalenderlänken under Inställningar, Hemskärm, Kalenderlänk.';
+    if (Kalender.anyOn && !Kalender.anyOn()) return 'Ingen kalender är påslagen. Slå på dem under Inställningar, Hemskärm.';
+    var now = Date.now(), all = [], left = [], i;
+    for (i = 0; i < list.length; i++) if (!list[i].cancelled) all.push(list[i]);
+    for (i = 0; i < all.length; i++) if (off || all[i].allDay || all[i].end > now) left.push(all[i]);
+    if (!all.length) return 'Du har inget i kalendern ' + when + '.';
+    if (!left.length) return 'Dagens möten är klara. Det sista var ' + all[all.length - 1].title.trim() + '.';
+    var parts = [];
+    for (i = 0; i < left.length && i < 6; i++) {
+      var e = left[i];
+      parts.push(e.allDay ? 'hela dagen ' + e.title.trim() : (e.start <= now && !off ? 'nu ' : 'klockan ' + hm(e.start) + ' ') + e.title.trim());
+    }
+    var n = left.length, head = off ? 'I morgon har du ' : (n === all.length ? 'I dag har du ' : 'Kvar i dag har du ');
+    return head + (n === 1 ? 'en sak' : n + ' saker') + ': ' + parts.join(', ') + (n > 6 ? ', och ' + (n - 6) + ' till' : '') + '.';
+  }
+
+  /** Kalendern som underlag till Claude: hela dagen med tider, platser och vad som är inställt. */
+  function calendarContext() {
+    if (!window.Kalender || !Kalender.day) return '';
+    var out = [], labels = ['i dag', 'i morgon'];
+    for (var off = 0; off < 2; off++) {
+      var list = Kalender.day(off);
+      if (list === null) return 'Kalendern är inte kopplad.';
+      var items = [];
+      for (var i = 0; i < list.length && i < 15; i++) {
+        var e = list[i];
+        items.push((e.allDay ? 'heldag' : hm(e.start) + '–' + hm(e.end)) + ' ' + e.title.trim() + (e.where ? ' (' + e.where + ')' : '')
+          + (e.cancelled ? ' [inställt]' : '') + (e.calendar ? ' [' + e.calendar + ']' : ''));
+      }
+      out.push('Kalendern ' + labels[off] + ': ' + (items.length ? items.join('; ') : 'inget') + '.');
+    }
+    return out.join(' ');
+  }
+
   function timeLine() {
     var d = new Date();
     return 'Klockan är ' + hm(d.getTime()) + '. Det är ' + DAYS[d.getDay()] + ' den ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + '.';
@@ -417,12 +454,13 @@ var Orti = (function () {
     if (has(['tyst', 'sluta', 'stopp', 'stop ', 'avbryt'])) { stop(); if (reply) reply('Okej.'); return; }
     var open = /(^|\s)(öppna|starta|visa)\s+(.+)$/.exec(raw);
     if (open) return openApp(open[3].replace(/[.!?]+$/, ''), r);
-    if (has(['vad kan du', 'hjälp', 'kommando'])) return r('Fråga mig om tid, väder, trafiken hem, Barça, premiärer eller status. Jag kan också öppna appar'
+    if (has(['vad kan du', 'hjälp', 'kommando'])) return r('Fråga mig om tid, väder, trafiken hem, kalendern, Barça, premiärer eller status. Jag kan också öppna appar'
       + (aiOn() ? ' och svara på det mesta annat.' : '.'));
     // Fria frågor: Claude, med läget just nu som underlag. Går det inte svarar reglerna nedan.
     if (aiOn()) { aiAsk(raw, r, function () { rules(); }); return; }
     rules();
     function rules() {
+    if (has(['kalender', 'möte', 'möten', 'mötet', 'agenda', 'schema', 'bokat', 'planerat', 'inplanerat'])) return r(calendarLine(has(['i morgon', 'imorgon']) ? 1 : 0));
     if (has(['trafik', 'restid', 'resan', 'hem', 'kö ', 'köer', 'åka', 'åker'])) return r(trafficLine() || 'Jag har ingen trafikinformation just nu.');
     if (has(['klocka', 'tid ', 'tiden', 'datum', 'vilken dag', 'vecka'])) return r(timeLine());
     if (has(['väder', 'vädr', 'temperatur', 'grader', 'regn', 'snö', 'kallt', 'varmt', 'ute '])) { var w = weatherLine(false); return r(w ? w.charAt(0).toUpperCase() + w.slice(1) : 'Jag har inget väder just nu.'); }
@@ -520,7 +558,7 @@ var Orti = (function () {
 
   /** Det TV:n vet just nu, som underlag till svaret: riktiga data, inget påhittat. */
   function aiContext() {
-    var out = [], lines = [timeLine(), weatherLine(false), trafficLine(), matchLine(), countdownLine()];
+    var out = [], lines = [timeLine(), weatherLine(false), trafficLine(), matchLine(), countdownLine(), calendarContext()];
     for (var i = 0; i < lines.length; i++) if (lines[i]) out.push(String(lines[i]));
     return out.join(' ');
   }
