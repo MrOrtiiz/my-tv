@@ -22,6 +22,7 @@ var Search = (function () {
   var PHONE = (window.CONFIG && CONFIG.phoneUrl) || 'https://raw.githack.com/MrOrtiiz/my-tv/main/phone/index.html';
   var QRLIB = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
   var MODEL = 'claude-haiku-5-5';
+  var GROUP = 'hemma';   // O.R.T.I. Connect: gruppen den här mappen hör till (CLAUDE.md)
 
   var cfg = {};
   try { cfg = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { cfg = {}; }
@@ -139,7 +140,7 @@ var Search = (function () {
       if (err || !o) { done(null); return; }
       var t = {kind: ref.kind, id: ref.id, title: o.title || o.name || '', original: o.original_title || o.original_name || '',
         year: +String(o.release_date || o.first_air_date || '').slice(0, 4) || 0, poster: o.poster_path || '', backdrop: o.backdrop_path || '',
-        overview: o.overview || '', imdb: (o.external_ids && o.external_ids.imdb_id) || o.imdb_id || '', names: [], sources: [], pending: 0};
+        overview: o.overview || '', rating: +o.vote_average || 0, imdb: (o.external_ids && o.external_ids.imdb_id) || o.imdb_id || '', names: [], sources: [], pending: 0};
       var tr = (o.translations && o.translations.translations) || [];
       for (var i = 0; i < tr.length; i++) {
         var d = tr[i].data || {}, n = d.title || d.name;
@@ -969,7 +970,7 @@ var Search = (function () {
 
   // MARK: - Panels: the phone's QR code, the Claude key, linking Plex
 
-  function phoneUrl() { return PHONE + '#' + topic(); }
+  function phoneUrl() { return PHONE + '#' + topic() + (window.Koppla && Koppla.ensure ? '&r=' + Koppla.ensure() : ''); }
 
   function showPhone() { topic(); listen(); panel = {kind: 'phone'}; draw(); }
   function showClaude() { panel = {kind: 'claude', at: 0}; draw(); }
@@ -1215,7 +1216,7 @@ var Search = (function () {
   function tellPhone(o) {
     if (!cfg.topic) return;
     var body = JSON.stringify(o), url = RELAY + cfg.topic + '-ph?cache=no';
-    if (body.length > 3800 && o.t === 'res') body = JSON.stringify({t: o.t, q: o.q, say: o.say, items: (o.items || []).slice(0, 5)});
+    if (body.length > 12000 && o.t === 'res') body = JSON.stringify({t: o.t, q: o.q, say: o.say, items: (o.items || []).slice(0, 8)});
     if (body.length <= 3800) { http('POST', url, {}, body, 10000, function () {}); return; }
     var id = rid(8), n = Math.ceil(body.length / 3000), i = 0;
     (function next() {   // one after the other, so they arrive in order
@@ -1224,6 +1225,65 @@ var Search = (function () {
       http('POST', url, {}, JSON.stringify({t: 'part', id: id, i: i++, n: n, d: d}), 10000, next);
     })();
   }
+
+  // MARK: - O.R.T.I. Connect: livestatus och TV-inställningar för mobilen (phone/index.html)
+  //
+  // Bara det TV:n vet: utseendet, dagens tema (festive.js lägger fest-<namn> och --fa/--fb på body), v4:s nattläge, vad
+  // som visas och O.R.T.I.:s läge. Skickas när mobilen hälsar och sedan bara när något ändras (en jämförelse här var
+  // fjärde sekund, inga nätanrop utan ändring), och bara en halvtimme efter att mobilen senast hördes av.
+
+  var phoneAt = 0, lastState = '';
+  function phoneStatus() {
+    var b = document.body, c = ' ' + b.className + ' ', m = /(^|\s)fest-([\w-]+)/.exec(b.className), st = {grp: GROUP};
+    st.look = c.indexOf(' v4 ') >= 0 ? 'v4' : (typeof Prefs !== 'undefined' && Prefs.look ? Prefs.look() : '');
+    if (m) { st.fest = m[2]; st.fa = b.style.getPropertyValue('--fa') || undefined; st.fb = b.style.getPropertyValue('--fb') || undefined; }
+    st.night = c.indexOf(' h4-night ') >= 0;
+    var saver = document.querySelector('#saver.on, #hud.on, #ambient.on, #ortisaver.on');
+    st.view = (window.IPTV && IPTV.playing && IPTV.playing()) ? 'play' : saver ? 'saver' : isOpen() ? 'search' : 'home';
+    if (saver && typeof Prefs !== 'undefined' && Prefs.saver) st.saver = saver.id === 'hud' ? 'hud' : Prefs.saver();
+    if (window.Orti && Orti.status) { try { st.orti = Orti.status(); } catch (e) {} }
+    return st;
+  }
+  setInterval(function () {
+    if (!cfg.topic || !phoneAt || Date.now() - phoneAt > 1800000) return;
+    var s = JSON.stringify(phoneStatus());
+    if (s === lastState) return;
+    lastState = s;
+    tellPhone({t: 'state', status: JSON.parse(s)});
+  }, 4000);
+
+  // Det mobilen får ändra (System → TV-inställningar): en lista med tillåtna värden, inga nycklar.
+  var TV_PREFS = {look: ['standard', 'v3', 'v4'], h4night: ['auto', 'off'], saver: ['photos', 'clock', 'orti', 'neural', 'barca', 'hud'],
+    saverAfter: [2, 5, 10, 15, 30], 'o3.panels': [true, false], holidays: [true, false], theme: ['auto', 'light', 'dark'],
+    dim: ['off', 'low', 'medium', 'high', 'auto'], weatherBg: [true, false], barca: [true, false]};
+  function tvPrefs() {
+    var saved = savedPrefs(), out = {};
+    for (var k in TV_PREFS) if (TV_PREFS.hasOwnProperty(k)) {
+      if (k === 'o3.panels') out[k] = Prefs.o3 ? Prefs.o3('panels', true) !== false : true;
+      else if (typeof Prefs[k] === 'function') { try { out[k] = Prefs[k](); } catch (e) { out[k] = saved[k]; } }
+      else if (saved.hasOwnProperty(k)) out[k] = saved[k];
+    }
+    return out;
+  }
+  function tvOpts() {
+    var savers = ['photos', 'clock'];
+    if (window.OrtiSaver && OrtiSaver.supported && OrtiSaver.supported()) savers.push('orti', 'neural');
+    if (window.OrtiSaver && window.OrtiBarca) savers.push('barca');
+    if (window.Hud) savers.push('hud');
+    return {saver: savers, v4: !!window.Holo4, h4: !!window.Holo4, o3: !!window.OrtiSaver};
+  }
+  function setTvPref(k, v) {
+    var ok = TV_PREFS.hasOwnProperty(k), allowed = ok ? TV_PREFS[k] : [];
+    for (var i = 0, hit = false; i < allowed.length; i++) if (allowed[i] === v) hit = true;
+    if (!ok || !hit || typeof Prefs === 'undefined') { tellPhone({t: 'note', say: 'Den inställningen kan inte ändras från mobilen.'}); return; }
+    Prefs.set(k, v);
+    tellPhone({t: 'note', say: 'Sparat på ' + tvName() + '. Free My TV startar om.', tv: tvName()});
+    toast('Inställning från mobilen. Startar om…');
+    setTimeout(function () { try { location.reload(); } catch (e) {} }, 1500);
+  }
+
+  /** Sökämnet, och att TV:n lyssnar på det (koppla.js lägger det i sin QR-kod, så att en kod räcker). */
+  function ensureTopic() { var had = !!cfg.topic; topic(); if (!had || !es) listen(); return cfg.topic; }
 
   // MARK: - The same settings on all the TVs
   //
@@ -1289,15 +1349,25 @@ var Search = (function () {
 
   function sendResults() {
     tellPhone({t: 'res', q: asked, say: say || status, items: results.map(function (t) {
-      return {n: t.title, y: t.year, k: t.kind, p: t.poster, s: t.sources.map(function (s) { return s.label + (s.note ? ' · ' + s.note : ''); })};
+      return {n: t.title, y: t.year, k: t.kind, p: t.poster, r: t.rating ? Math.round(t.rating * 10) / 10 : undefined,
+        o: t.overview ? String(t.overview).slice(0, 160) : undefined, s: t.sources.map(function (s) { return s.label + (s.note ? ' · ' + s.note : ''); })};
     })});
   }
 
   function fromPhone(o) {
     if (!o || !o.t) return;
     phoneConnected = true;
+    phoneAt = Date.now();
     if (window.FreeMyTV && FreeMyTV.poke) FreeMyTV.poke();
-    if (o.t === 'hello') { tellPhone({t: 'note', say: 'Ansluten till ' + tvName() + '.', claude: claudeOn(), plex: plexOn(), tv: tvName(), platform: TV.name}); if (opened && panel && panel.kind === 'phone') draw(); return; }
+    if (o.t === 'hello') {
+      phoneAt = Date.now();
+      tellPhone({t: 'note', say: 'Ansluten till ' + tvName() + '.', claude: claudeOn(), plex: plexOn(), tv: tvName(), platform: TV.name,
+        rt: window.Koppla && Koppla.ensure ? Koppla.ensure() : undefined, status: phoneStatus()});
+      if (opened && panel && panel.kind === 'phone') draw();
+      return;
+    }
+    if (o.t === 'tvprefs') { tellPhone({t: 'tvprefs', tv: tvName(), p: tvPrefs(), opts: tvOpts()}); return; }
+    if (o.t === 'settv') { setTvPref(o.k, o.v); return; }
     if (o.t === 'getprefs') { tellPhone({t: 'prefs', tv: tvName(), s: snapshot()}); return; }
     if (o.t === 'setprefs') { applyPrefs(o.s); return; }
     if (o.t === 'ask') { ask(o.q, 'phone'); return; }
@@ -1323,6 +1393,8 @@ var Search = (function () {
 
   return {
     open: open, close: close, isOpen: isOpen, ask: ask,
+    /** O.R.T.I. Connect: sökämnet (koppla.js QR-kod) och livestatusen. */
+    ensure: ensureTopic, status: phoneStatus,
     // For the browser preview and tests.
     _cfg: cfg, _fromPhone: fromPhone, _run: function (src, t) { run(src, t); }, _stremio: stremio, _relay: function (r) { RELAY = r; listen(); }, _norm: norm, _bare: bare, _results: function () { return results; }
   };

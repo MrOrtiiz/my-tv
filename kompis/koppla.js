@@ -9,9 +9,10 @@ var Koppla = (function () {
   'use strict';
   var STORE = 'fmtv.remote';
   var RELAY = (window.CONFIG && CONFIG.relay) || 'https://ntfy.sh/';
-  var PAGE = 'https://raw.githack.com/MrOrtiiz/my-tv/main/phone/fjarr.html';
+  // O.R.T.I. Connect: QR-koden öppnar appen (phone/index.html, fliken Kontroll) med både sökämnet och fjärrämnet.
+  var PAGE = (window.CONFIG && CONFIG.phoneUrl) || 'https://raw.githack.com/MrOrtiiz/my-tv/main/phone/index.html';
   var QRLIB = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
-  var KEYS = {left: 37, up: 38, right: 39, down: 40, ok: 13, back: 461};
+  var KEYS = {left: 37, up: 38, right: 39, down: 40, ok: 13, back: (window.TV && TV.keys && TV.keys.back) || 461};
 
   var cfg = {};
   try { cfg = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { cfg = {}; }
@@ -24,7 +25,14 @@ var Koppla = (function () {
     return out;
   }
   function topic() { if (!cfg.topic) { cfg.topic = 'fmtv-r-' + rid(24); save(); } return cfg.topic; }
-  function url() { return PAGE + '#' + topic(); }
+  function url() {
+    var st = window.Search && Search.ensure ? Search.ensure() : '';
+    return PAGE + '#' + (st ? st + '&r=' : '') + topic() + '&tab=kontroll';
+  }
+  /** Fjärrämnet, och att TV:n lyssnar på det (Sök lägger det i sin QR-kod). */
+  function ensure() { var had = !!cfg.topic; topic(); if (!had || !es) listen(); return cfg.topic; }
+  /** Till mobilen, bara när den har hörts av den senaste halvtimmen (O.R.T.I.:s läge, orti.js). */
+  function tell(o) { if (cfg.topic && lastAt && Date.now() - lastAt < 1800000) post(o); }
 
   function el(tag, cls, parent, text) {
     var e = document.createElement(tag);
@@ -79,7 +87,10 @@ var Koppla = (function () {
     if (o.t === 'hello') {
       var was = connected;
       connected = true;
-      post({t: 'hi', tv: tvName(), tmdb: !!(window.Data && Data.hasKey())});
+      var keys = [];
+      for (var kk in KEYS) if (KEYS.hasOwnProperty(kk)) keys.push(kk);
+      post({t: 'hi', tv: tvName(), tmdb: !!(window.Data && Data.hasKey()), orti: !!window.Orti, oq: !!(window.Orti && Orti.quiet), keys: keys,
+        st: window.Search && Search.ensure ? Search.ensure() : undefined, status: window.Search && Search.status ? Search.status() : undefined});
       if (!was) toast('Mobilen är ansluten.');
       if (opened) draw();
       return;
@@ -170,5 +181,5 @@ var Koppla = (function () {
   // Har mobilen kopplats förut lyssnar TV:n från start, så att fjärrkontrollen fungerar direkt.
   if (cfg.topic) setTimeout(listen, 2000);
 
-  return {open: open, close: close, isOpen: function () { return opened; }};
+  return {open: open, close: close, isOpen: function () { return opened; }, ensure: ensure, tell: tell};
 })();
