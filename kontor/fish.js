@@ -229,7 +229,8 @@ var FishVoice = (function () {
       x.onload = function () {
         // En tom text ger 400 "empty" när nyckeln godtas, 401 när den inte gör det: inget ljud skapas, inget kostar.
         if (x.status === 400) done(null);
-        else if (x.status === 401) done('Servern godtog inte enhetsnyckeln.');
+        else if (x.status === 401) done('Servern godtog inte enhetsnyckeln. Kolla hemligheten DEVICE_KEYS i Cloudflare.');
+        else if (x.status === 500) done('Servern saknar Fish-nyckeln. Kolla att hemligheten heter FISH_API_KEY i Cloudflare.');
         else done('Servern svarade ' + x.status + '.');
       };
       x.onerror = function () { done('Nådde inte servern.'); };
