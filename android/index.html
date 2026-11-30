@@ -25,8 +25,37 @@
   var KEY = 'fmtv.live';   // senaste commit som gick att ladda
   var SKIP = ['dance.js', 'rush.js', 'dance.css', 'rush.css'];
 
-  function stored() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
-  function store(sha) { try { localStorage.setItem(KEY, sha); } catch (e) {} }
+  /*
+   * Kodkanal och säkerhetsnät (bara jobbets TV, PROFILE 'kontor', från 1.7.0):
+   *  - fmtv.channel   vilken gren appen läser: tomt = main (vanligt), 'orti-office' (test före publicering) eller
+   *                   'kontor-saker' (den sparade versionen före O.R.T.I. Office v5). Väljs på TV:n (Hemskärm →
+   *                   Kodversion) eller med adb: am start -n io.freemytv.kontor/io.freemytv.projektor.MainActivity --es ref <gren>
+   *  - fmtv.boot      varje start skrivs upp ({sha, tries, ok}); sidan räknas som fungerande när klockan och
+   *                   inställningarna har funnits i 30 s. Startar samma version tre gånger utan att bli klar, räknas
+   *                   den som trasig (fmtv.bad) och appen öppnar senast fungerande version (fmtv.good) i stället.
+   *                   En nyare commit provas igen av sig själv.
+   * Utan main eller en kanal som går att läsa: senast laddade versionen, sist den inbyggda kopian.
+   */
+  var SAFE = PROFILE === 'kontor';
+  var CH = 'fmtv.channel', BOOT = 'fmtv.boot', GOOD = 'fmtv.good', BAD = 'fmtv.bad', REF_OK = /^[A-Za-z0-9._-]{1,60}$/;
+
+  function ls(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+  function stored() { return ls(KEY); }
+  function store(sha) { lsSet(KEY, sha); }
+
+  // adb: --es ref <gren> (appen läser den en gång); 'main' går tillbaka till det vanliga.
+  if (SAFE) {
+    try {
+      if (window.FMTVAndroid && FMTVAndroid.intentData) {
+        var extra = JSON.parse(FMTVAndroid.intentData() || '{}');
+        if (extra.ref && REF_OK.test(extra.ref)) lsSet(CH, extra.ref === 'main' ? '' : extra.ref);
+      }
+    } catch (e) {}
+  }
+  var channel = SAFE && REF_OK.test(ls(CH)) ? ls(CH) : 'main';
+  var boot = {};
+  try { boot = JSON.parse(ls(BOOT)) || {}; } catch (e) { boot = {}; }
 
   function get(url, timeout, headers, done) {
     var x = new XMLHttpRequest(), over = false;
@@ -45,34 +74,79 @@
 
   function local() { location.replace('app/index.html'); }
 
+  /** Har den här versionen startat tre gånger utan att bli klar? Då är den trasig. */
+  function broken(sha) {
+    if (!SAFE || !sha) return false;
+    if (ls(BAD) === sha) return true;
+    if (boot.sha === sha && !boot.ok && boot.tries >= 3) { lsSet(BAD, sha); return true; }
+    return false;
+  }
+
+  /** Vakten som skrivs in i sidan: efter 30 s med klockan och inställningarna är versionen fungerande. */
+  function guard(sha, note) {
+    if (!SAFE) return '';
+    var js = '(function(){var S="' + sha + '";setTimeout(function(){try{if(document.getElementById("clock")&&window.Prefs){'
+      + 'var b=JSON.parse(localStorage.getItem("' + BOOT + '")||"{}");if(b.sha===S){b.ok=true;localStorage.setItem("' + BOOT + '",JSON.stringify(b));}'
+      + 'localStorage.setItem("' + GOOD + '",S);if(localStorage.getItem("' + BAD + '")===S)localStorage.removeItem("' + BAD + '");}}catch(e){}},30000);';
+    if (note) {
+      js += 'document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.id="fmtv-channel";'
+        + 'd.textContent=' + JSON.stringify(note) + ';d.style.cssText="position:fixed;left:18px;bottom:12px;z-index:99999;'
+        + 'font:600 13px/20px sans-serif;letter-spacing:2px;color:#031012;background:rgba(255,196,72,.92);padding:0 10px;pointer-events:none";'
+        + 'document.body.appendChild(d);});';
+    }
+    return '<script>' + js + '})();<\/script>';
+  }
+
   /** DIR/index.html med TV:ns tillägg; samma ändringar gör android/assets.py i den inbyggda kopian. */
-  function adapt(html, before, commit) {
-    var info = '<script>window.FMTV_LOADER = {platform: "android", version: "' + VERSION + '", commit: "' + commit + '"};<\/script>';
+  function adapt(html, before, commit, extra) {
+    var info = '<script>window.FMTV_LOADER = {platform: "android", version: "' + VERSION + '", commit: "' + commit + '"'
+      + (SAFE ? ', channel: "' + channel + '", channels: true, fallback: ' + (extra.fallback ? 'true' : 'false') : '') + '};<\/script>';
     for (var i = 0; i < SKIP.length; i++) {
       html = html.replace('<script src="' + SKIP[i] + '"><\/script>', '').replace('<link rel="stylesheet" href="' + SKIP[i] + '">', '');
     }
-    return html.replace(/<head>/i, '<head>' + before + info)
+    return html.replace(/<head>/i, '<head>' + before + info + (extra.guard || ''))
       .replace('<script src="config.js"><\/script>', '<script src="config.js"><\/script><script src="../android/' + PROFILE + '.js"><\/script>');
   }
 
   /** Skriver in DIR/index.html från commit `sha`; otherwise() om den inte gick att hämta. */
-  function open(sha, otherwise) {
+  function open(sha, otherwise, fallback) {
     var base = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + sha + '/';
     get(base + DIR + 'index.html', 10000, {}, function (html) {
       if (!html || html.indexOf('home.js') < 0) { otherwise(); return; }
       store(sha);
+      var note = '';
+      if (SAFE) {
+        boot = {sha: sha, tries: boot.sha === sha && !boot.ok ? (boot.tries || 0) + 1 : 1, ok: false, ch: channel, at: Date.now()};
+        lsSet(BOOT, JSON.stringify(boot));
+        if (fallback) note = 'SÄKER VERSION ' + sha.slice(0, 7) + ' · den nyaste startade inte';
+        else if (channel !== 'main') note = (channel === 'kontor-saker' ? 'SPARAD VERSION' : 'TEST') + ' · ' + channel + ' · ' + sha.slice(0, 7);
+      }
       document.open();
-      document.write(adapt(html, '<base href="' + base + DIR + '">', sha.slice(0, 7)));
+      document.write(adapt(html, '<base href="' + base + DIR + '">', sha.slice(0, 7), {fallback: fallback, guard: guard(sha, note)}));
       document.close();
     });
   }
 
-  var last = stored();
-  get('https://api.github.com/repos/' + REPO + '/commits/main', 5000, {Accept: 'application/vnd.github.sha'}, function (sha) {
-    sha = sha && /^[0-9a-f]{40}$/.test(sha.trim()) ? sha.trim() : '';
-    if (sha) open(sha, function () { if (last && last !== sha) open(last, local); else local(); });
+  /** Öppnar sha, eller (trasig) den senast fungerande, sist den senast laddade och den inbyggda kopian. */
+  function start(sha) {
+    var last = stored(), good = SAFE ? ls(GOOD) : '';
+    function lastOrLocal() { if (last && last !== sha && !broken(last)) open(last, local); else local(); }
+    if (sha && broken(sha) && good && good !== sha) { open(good, function () { open(sha, lastOrLocal); }, true); return; }
+    if (sha) open(sha, lastOrLocal);
     else if (last) open(last, local);
     else local();
+  }
+
+  function commitOf(ref, done) {
+    get('https://api.github.com/repos/' + REPO + '/commits/' + ref, 5000, {Accept: 'application/vnd.github.sha'}, function (sha) {
+      done(sha && /^[0-9a-f]{40}$/.test(sha.trim()) ? sha.trim() : '');
+    });
+  }
+
+  commitOf(channel, function (sha) {
+    if (sha || channel === 'main') { start(sha); return; }
+    channel = 'main';   // kanalen finns inte (längre): det vanliga
+    commitOf('main', start);
   });
 })();
 </script>

@@ -190,17 +190,23 @@ public class MainActivity extends Activity {
         setIntent(intent);
         // IPTV-appen öppnad igen av Free My TV (ny länk, en match att spela): som Samsungs appcontrol-händelse.
         if (iptvApp() && web != null) web.evaluateJavascript("window.dispatchEvent(new Event('appcontrol'))", null);
+        // Kodkanalen från adb (--es ref <gren>, jobbets TV): laddaren läser den, så appen startar om sidan.
+        else if (web != null && intent != null && intent.getStringExtra("ref") != null) web.loadUrl(START);
     }
 
-    /** Det Free My TV skickade med när IPTV-appen öppnades: {link, play} (som Samsungs appcontrol-data). */
+    /**
+     * Det Free My TV skickade med när IPTV-appen öppnades: {link, play} (som Samsungs appcontrol-data). På jobbets TV
+     * också {ref}: kodkanalen från adb (android/index.html), som bara lämnas ut en gång.
+     */
     String intentData() {
         JSONObject o = new JSONObject();
         Intent i = getIntent();
         try {
-            if (i != null) for (String k : new String[]{"link", "play"}) {
+            if (i != null) for (String k : new String[]{"link", "play", "ref"}) {
                 String v = i.getStringExtra(k);
                 if (v != null) o.put(k, v);
             }
+            if (i != null && i.hasExtra("ref")) i.removeExtra("ref");
         } catch (Exception e) { }
         return o.toString();
     }
