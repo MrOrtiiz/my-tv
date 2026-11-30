@@ -7,7 +7,7 @@
 var Kalender = (function () {
   'use strict';
   var C = (window.CONFIG && CONFIG.calendar) || {};
-  var SHOW = C.show || 5, DAYS = C.days || 7, EVERY = 5 * 60000, STORE = 'fmtv.kalender';
+  var SHOW = C.show || 8, DAYS = C.days || 7, EVERY = 5 * 60000, STORE = 'fmtv.kalender';
   var data = null, err = '', timer = 0, seq = 0, loading = false;
   var WD = ['sön', 'mån', 'tis', 'ons', 'tors', 'fre', 'lör'];
   var MON = ['jan', 'feb', 'mars', 'apr', 'maj', 'juni', 'juli', 'aug', 'sep', 'okt', 'nov', 'dec'];
@@ -49,6 +49,9 @@ var Kalender = (function () {
     if (parent) parent.appendChild(e);
     return e;
   }
+
+  /** Platsen kort: "Microsoft Teams-möte" blir "Teams", så att rubriken får plats. */
+  function place2(w) { return String(w).replace(/Microsoft Teams-möte|Microsoft Teams Meeting/gi, 'Teams').replace(/\s*;\s*/g, ', '); }
 
   function cal(id) {
     for (var i = 0; data && i < data.calendars.length; i++) if (data.calendars[i].id === id) return data.calendars[i];
@@ -196,11 +199,11 @@ var Kalender = (function () {
         var it = list[i], e = it.e, c = cal(e.cal), day = dayLabel(it.s);
         if (day !== lastDay) el('div', 'day', box, day);
         lastDay = day;
-        var row = el('div', 'ev' + (it.now ? ' now' : ''), box);
+        var row = el('div', 'ev' + (it.now && !e.cancelled ? ' now' : '') + (e.cancelled ? ' cancelled' : ''), box);
         var dot = el('span', 'cdot', row);
         if (c && c.color) dot.style.backgroundColor = c.color;
         el('span', 'when', row, e.allDay ? 'Heldag' : it.now ? 'Nu – ' + hm(new Date(it.t)) : hm(new Date(it.s)));
-        el('span', 'what', row, e.title + (e.where ? '  ::  ' + e.where : ''));
+        el('span', 'what', row, e.title + (e.where ? '  ::  ' + place2(e.where) : ''));
         shown++;
       }
       if (err) el('div', 'warn', box, err);

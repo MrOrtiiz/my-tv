@@ -291,13 +291,16 @@ var Ics = (function () {
   }
 
   function events(src, from, to, tz, zoned) {
-    var list = parse(src), moved = {}, out = [];
+    var list = parse(src), moved = {}, movedDay = {}, out = [];
     // Ändrade tillfällen (RECURRENCE-ID): det ursprungliga tillfället tas bort ur serien, det ändrade läggs till nedan.
+    // Outlook skriver ibland bara dagen (klockan 00:00) fast serien börjar senare på dagen: då gäller hela dagen.
     for (var i = 0; i < list.length; i++) {
       var e = list[i];
       if (!e['RECURRENCE-ID'] || !e.UID) continue;
-      var rid = stamp(e['RECURRENCE-ID'], tz);
-      if (rid) (moved[e.UID.value] = moved[e.UID.value] || {})[ms(rid, rid.day, zoned)] = true;
+      var rid = stamp(e['RECURRENCE-ID'], tz), u0 = e.UID.value;
+      if (!rid) continue;
+      (moved[u0] = moved[u0] || {})[ms(rid, rid.day, zoned)] = true;
+      if (rid.all || (!rid.h && !rid.mi && !rid.s)) (movedDay[u0] = movedDay[u0] || {})[rid.day] = true;
     }
     for (var j = 0; j < list.length; j++) {
       var ev = list[j];
@@ -307,21 +310,25 @@ var Ics = (function () {
       var en = stamp(ev.DTEND, tz), len;
       if (s.all) len = en ? Math.max(1, en.day - s.day) : Math.max(1, Math.round(duration(ev.DURATION && ev.DURATION.value) / 86400000) || 1);
       else len = en ? Math.max(0, ms(en, en.day, zoned) - ms(s, s.day, zoned)) : duration(ev.DURATION && ev.DURATION.value);
-      var base = {title: text(ev.SUMMARY && ev.SUMMARY.value) || '(Ingen titel)', where: text(ev.LOCATION && ev.LOCATION.value)};
+      var title = text(ev.SUMMARY && ev.SUMMARY.value) || '(Ingen titel)';
+      // Inställda eller avböjda möten som Outlook ändå har kvar i kalendern ("Avbruten: …"): med, men märkta.
+      var base = {title: title, where: text(ev.LOCATION && ev.LOCATION.value),
+        cancelled: /^(Avbruten|Inställt|Inställd|Avböjd|Canceled|Cancelled|Declined)\s*:/i.test(title)};
       var skip = {}, ex = stamps(ev.multi.EXDATE, tz, zoned);
       for (var x = 0; x < ex.length; x++) skip[ex[x]] = true;
-      var gone = (!ev['RECURRENCE-ID'] && ev.UID && moved[ev.UID.value]) || {};
+      var master = !ev['RECURRENCE-ID'] && ev.UID;
+      var gone = (master && moved[ev.UID.value]) || {}, goneDay = (master && movedDay[ev.UID.value]) || {};
 
       var add = function (day) {
         var st = ms(s, day, zoned);
-        if (skip[st] || gone[st]) return;
+        if (skip[st] || gone[st] || goneDay[day]) return;
         if (s.all) {
           var a = ms({utc: false, h: 0, mi: 0, s: 0, tz: tz}, day, zoned), b = ms({utc: false, h: 0, mi: 0, s: 0, tz: tz}, day + len, zoned);
           if (b <= from || a >= to) return;
-          out.push({title: base.title, where: base.where, allDay: true, start: a, end: b, from: iso(day), to: iso(day + len)});
+          out.push({title: base.title, where: base.where, cancelled: base.cancelled, allDay: true, start: a, end: b, from: iso(day), to: iso(day + len)});
         } else {
           if (st + len <= from || st >= to) return;
-          out.push({title: base.title, where: base.where, allDay: false, start: st, end: st + len});
+          out.push({title: base.title, where: base.where, cancelled: base.cancelled, allDay: false, start: st, end: st + len});
         }
       };
 
