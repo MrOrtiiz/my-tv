@@ -63,3 +63,8 @@
 #officeCtl .osv.l-bad .oled { background: rgb(var(--err)); }
 #officeCtl .ok2 { width: 72px; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--dim); }
 #officeCtl .ov2 { color: var(--text); }
+
+#officeCtl .ohow { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+#officeCtl .ohow > summary { font-size: 14px; font-weight: 600; color: rgb(var(--acc)); cursor: pointer; }
+#officeCtl .osteps { margin: 8px 0 8px 18px; padding: 0; font-size: 13.5px; line-height: 1.5; color: var(--text); }
+#officeCtl .osteps li { margin-bottom: 6px; }

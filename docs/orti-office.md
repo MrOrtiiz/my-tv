@@ -13,7 +13,7 @@ Hemma (`tv/`) och kompisens projektor (`kompis/`) är orörda. Utvecklas på gre
 | `kontor/fokus.js` | Deep Focus: 15–90 min eller egen tid, paus/återuppta/avsluta, ringen och tiden i kärnan, fokuslogg per dag |
 | `kontor/rotation.js` | `OfficeView`: sex platser (ltop, lmid, lbot, rtop, rmid, rbot), rotation, visningstid per panel, prioritet vid viktiga händelser. Befintliga rutor (väder, Barça, trafik, Spotify) flyttas bara med CSS |
 | `kontor/agenda.js` | Daily Briefing: tidslinje, pågående, nästa med nedräkning, klara tonade, lediga luckor, morgondagen i End of Day |
-| `kontor/uppdrag.js` | Mission Control: uppgifter (fmtv.office.tasks), färger, prioriteringar, kopia i Google Sheet |
+| `kontor/uppdrag.js` | Mission Control: arbetsuppgifterna från Påminnelser (iPhonens Genväg → TV:ns ntfy-ämne), färger, prioriteringar; bara läsning |
 | `kontor/system.js` | Systemövervakning: nät, svarstid mot kontrollpunkten, kalender, trafik, väder, röst; grått tills det är verifierat |
 | `kontor/prestanda.js` | Performance Monitor: dagens förlopp, möten, uppdrag (SVG-mätare), fokustid, tid kvar |
 | `kontor/briefing.js` | Morgon-, lunch- och dagsslutssammanfattningar ur riktiga data, en gång per arbetsdag |
@@ -24,7 +24,7 @@ Hemma (`tv/`) och kompisens projektor (`kompis/`) är orörda. Utvecklas på gre
 `notify/since/health/test`), `holo4.js` (System, Cykler och Vecka vilar medan panelerna syns; ledlinjer till panelerna),
 `kalender.js` och `trafik.js` (`health()`), `koppla.js` (meddelandet `office`), `home.js` (Hemskärm: O.R.T.I. Office,
 Arbetsläge, Deep Focus, Integritetsläge, Kodversion), `data.js` (`Prefs.office`), `android/kontor.js` (laddar delarna),
-`kalender-script.gs` (uppgifterna i Google Sheet).
+
 
 ## Lägen (standardschema, måndag–fredag)
 
@@ -47,15 +47,21 @@ till Claude och Fish som förut (Yuris val 2026-11-30). Uppgifterna går aldrig 
 
 ## Mobilen (fjärrkanalen, ntfy)
 
-`{t:'office', a:'get'|'set'|'mode'|'focus'|'task'|'orti'|'test'|'brief'|'backup'|'restore'|'reset', …}` → TV:n svarar
+`{t:'office', a:'get'|'set'|'mode'|'focus'|'orti'|'test'|'brief'|'reset', …}` → TV:n svarar
 `{t:'office', s: Office.snapshot(), note, ok}` och `{t:'otasks', p, n, l: [[id, titel, prio, status, deadline, idag,
 klar]…]}` i delar om 12. TV:n skickar själv när läget, fokus eller uppdragen ändras (om mobilen hörts senaste 30 min).
 `Office.set` tar bara värden som finns i vitlistan (`valid()` i office.js).
 
-## Google Sheet (uppgifterna)
+## Arbetsuppgifterna: Påminnelser (Yuris val 2026-11-30)
 
-Ny version av kalenderskriptet behövs (`kontor/kalender-script.gs`: doPost + `?action=tasks`): klistra in filen,
-Driftsätt → Hantera driftsättningar → pennan → Ny version, godkänn Google Sheets. Arket heter "O.R.T.I. Uppgifter".
+Källan är Påminnelser på iPhonen/Macen, bara läsning: TV:n ändrar aldrig där. En Genväg på iPhonen ("O.R.T.I.
+uppdrag") hittar påminnelserna i jobblistan och skickar dem som text till TV:ns eget ntfy-ämne (`fmtv.office.rem`,
+adressen visas i O.R.T.I. Connect → Office → Arbetsuppgifter och under Hemskärm → Påminnelser (iPhone)). TV:n lyssnar
+med `since` = senaste id, så det som skickades medan stickan sov kommer fram när Kontor syns igen (ntfy sparar 12 h).
+
+En rad per påminnelse: `titel ¦ förfallodatum (ISO 8601) ¦ prioritet ¦ flaggad ¦ slutförd ¦ slutförandedatum`, först
+gärna `ORTI¦Jobb`. Flaggad = dagens prioritering, `#pågår` i titeln = pågående. Automation: Wi-Fi Imperial Command +
+några tider om dagen. Stegen står i mobilappen.
 
 ## Förberett för O.R.T.I. Core (Mac mini)
 
@@ -67,7 +73,7 @@ fungerar själv.
 
 ```
 python3 tools/orti-connect/mockserver.py "$PWD" 8800 &
-python3 tools/office/test.py          # TV:n: lägen, moduler, röst, fokus, rotation, omstart, sommartid (61)
+python3 tools/office/test.py          # TV:n: lägen, moduler, Påminnelser, röst, fokus, rotation, omstart, sommartid (66)
 python3 tools/office/phone_test.py    # mobilen mot TV:n, och att hemma-TV:n inte laddar Office Control (16)
 python3 tools/office/loader_test.py   # säkerhetsnätet i laddaren (13)
 python3 tools/orti-connect/test.py http://localhost:8800   # mobilappen, regression (51)

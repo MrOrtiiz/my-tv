@@ -228,7 +228,7 @@ var Office = (function () {
     }
     return {v: 1, mode: cur.mode, src: cur.source, manual: cur.manual || null, perm: !!cur.permanent, next: cur.next || null,
       focus: f, meet: nx, voice: {vol: typeof Prefs !== 'undefined' && Prefs.orti ? Prefs.orti('volume', 0.9) : null}, look: typeof Prefs !== 'undefined' && Prefs.look ? Prefs.look() : '', s: S,
-      sys: window.OfficeSystem ? OfficeSystem.summary() : null, at: Date.now()};
+      sys: window.OfficeSystem ? OfficeSystem.summary() : null, rem: window.Uppdrag ? Uppdrag.source() : null, at: Date.now()};
   }
 
   return {

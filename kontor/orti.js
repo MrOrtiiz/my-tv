@@ -1069,6 +1069,13 @@ var Orti = (function () {
     since: since,
     /** Systemövervakningen (system.js): finns en röst, och när den senast lyckades och misslyckades. */
     health: function () { return {voice: !!A || fishReady(true), okAt: voiceOkAt, errAt: voiceErrAt}; },
+    /** Visar en text under klockan en stund (ms), t.ex. en länk att skriva av. */
+    showText: function (text, ms) {
+      build();
+      caption(text);
+      clearTimeout(capTimer);
+      capTimer = setTimeout(function () { setClass(cap, 'on', false); }, ms || 60000);
+    },
     /** Testa rösten (mobilen). */
     test: function () {
       var h = new Date().getHours();

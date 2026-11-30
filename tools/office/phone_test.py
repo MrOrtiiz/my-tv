@@ -80,19 +80,19 @@ async def main():
         dash = await ph.evaluate("(document.querySelector('#officeCtl .ocell .ov')||{}).textContent || ''")
         rec('Dashboard: arbetsläget som TV:n rapporterar', dash.startswith(tvmode), '%s / TV: %s' % (dash, tvmode))
 
-        # Uppgift från mobilen
-        await ph.evaluate("document.querySelector('#officeCtl details:nth-of-type(4)').open = true")
-        await ph.fill('#officeCtl .otask-form .inp', 'Ring leverantören om rullstolar')
-        await ph.click('#officeCtl .otask-form .btn.pri')
-        await ph.wait_for_timeout(2500)
+        # Påminnelser: adressen till Genvägen i mobilen, och listan när Genvägen har skickat
+        await ph.evaluate("document.querySelector('#officeCtl details:nth-of-type(4)').open = true; document.querySelector('#officeCtl .ohow').open = true")
+        url = await ph.evaluate("(document.querySelector('#officeCtl .ohow input')||{}).value||''")
+        src = await kt.evaluate('Uppdrag.source().url')
+        rec('Mobilen visar TV:ns adress för Genvägen (Påminnelser)', url == src and '/orti-rem-' in url, url)
+        topic = src.rsplit('/', 1)[1]
+        await ph.evaluate("([u, b]) => fetch(u, {method: 'POST', body: b})", [RELAY + topic, 'ORTI|Jobb\nRing leverantören om rullstolar|2026-12-24T10:00:00+01:00|Hög|Ja|Nej|\nSkicka rapport|||Nej|Ja|'])
+        await ph.wait_for_timeout(4500)
         tl = await kt.evaluate('Uppdrag.list().map(function(x){return x.t;})')
-        rec('Ny arbetsuppgift från mobilen hamnar på TV:n', 'Ring leverantören om rullstolar' in tl, tl)
+        rec('Påminnelser från Genvägen hamnar på TV:n', tl == ['Ring leverantören om rullstolar', 'Skicka rapport'], tl)
         pl = await ph.evaluate("Array.prototype.map.call(document.querySelectorAll('#officeCtl .otask .onm'), function(e){return e.textContent;})")
-        rec('Mobilen visar uppgiften från TV:ns svar', 'Ring leverantören om rullstolar' in pl, pl)
-        await ph.evaluate("Array.prototype.filter.call(document.querySelectorAll('#officeCtl .otask .chip'), function(b){return b.textContent==='Klar';})[0].click()")
-        await ph.wait_for_timeout(2500)
-        s = await kt.evaluate('Uppdrag.list()[0].s')
-        rec('Markera som slutförd från mobilen', s == 'done', s)
+        rec('Mobilen visar listan från TV:n (bara läsning, inga ändraknappar)', 'Ring leverantören om rullstolar' in pl
+            and await ph.evaluate("!document.querySelector('#officeCtl .otask-form') && !document.querySelector('#officeCtl .otask .chip')"), pl)
 
         # Arbetsläge, fokus, integritet
         await ph.evaluate("Array.prototype.filter.call(document.querySelectorAll('#officeCtl .omodes .chip'), function(b){return b.textContent==='Lunch Mode';})[0].click()")

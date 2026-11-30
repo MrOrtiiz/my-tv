@@ -55,7 +55,8 @@ async def main():
 
         async def start():
             await page.goto('http://127.0.0.1:8811/index.html')
-            await page.wait_for_function('document.title.length > 0', timeout=8000)
+            # Laddarens egen titel (Free My TV) räknas inte: vänta tills en version är inskriven
+            await page.wait_for_function("/^(OK|TRASIG)-/.test(document.title) || (document.body && document.body.textContent === 'INBYGGD')", timeout=8000)
             return await page.title()
 
         async def ls(k):

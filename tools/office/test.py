@@ -63,20 +63,11 @@ def weather():
                       'sunrise': [d + 'T08:35' for d in days], 'sunset': [d + 'T14:45' for d in days], 'weather_code': [3, 61, 71, 3, 0, 2, 3]}}
 
 
-saved_tasks = {'items': None}
-
-
 async def router(route):
     u = route.request.url
     if u.startswith(BASE):
         return await route.continue_()
     if 'script.google.com' in u:
-        if route.request.method == 'POST':
-            body = json.loads(route.request.post_data or '{}')
-            saved_tasks['items'] = body.get('items')
-            return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'saved': len(body.get('items') or [])}))
-        if 'action=tasks' in u:
-            return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'items': saved_tasks['items'] or []}))
         return await route.fulfill(status=200, content_type='application/json', body=json.dumps(calendar()))
     if 'api.open-meteo.com' in u:
         return await route.fulfill(status=200, content_type='application/json', body=json.dumps(weather()))
@@ -172,12 +163,22 @@ async def main():
         rec('Agenda: nedräkningen går (uppdateras varje sekund)', cd2 != ag['cd'], '%s → %s' % (ag['cd'], cd2))
 
         # MARK: Mission Control
-        await ev("""(function(){var n=Date.now();
-          Uppdrag.add({t:'Leverantörsavtal Invacare – svar', p:1, today:true, due:n-3600000});
-          Uppdrag.add({t:'Rapport incidenter november', p:2, due:n+2*3600000});
-          var d=Uppdrag.add({t:'Behörighetsträd Myloc', p:2}); Uppdrag.edit(d,{s:'doing'});
-          Uppdrag.add({t:'Beställ etiketter till lagret', p:3});
-          var k=Uppdrag.add({t:'Uppdatera rutin för returer', p:2}); Uppdrag.edit(k,{s:'done'});})()""")
+        # Som Genvägen på iPhonen skickar Påminnelser (ISO 8601, svenska värden)
+        rem_text = '\n'.join(['ORTI¦Jobb',
+            'Leverantörsavtal Invacare – svar¦2026-12-01T09:12:00+01:00¦Hög¦Ja¦Nej¦',
+            'Rapport incidenter november¦2026-12-01T12:12:00+01:00¦Medel¦Nej¦Nej¦',
+            'Behörighetsträd Myloc #pågår¦¦Ingen¦Nej¦Nej¦',
+            'Beställ etiketter till lagret¦¦Låg¦Nej¦Nej¦',
+            'Uppdatera rutin för returer¦¦Medel¦Nej¦Ja¦2026-12-01T09:40:00+01:00'])
+        # genom ntfy (låtsad), till TV:ns eget ämne, som Genvägen gör
+        src = await ev('Uppdrag.source()')
+        topic = src['url'].rsplit('/', 1)[1]
+        await pg.evaluate("([u, b]) => fetch(u, {method: 'POST', body: b})", [RELAY + topic, rem_text])
+        await pg.wait_for_timeout(4000)
+        rec('Påminnelser från iPhonen kommer fram via TV:ns ntfy-ämne', await ev('Uppdrag.list().length') == 5, await ev('Uppdrag.source()'))
+        prs = await ev("Uppdrag.list().map(function(x){return [x.t, x.p, x.s, x.today];})")
+        rec('Påminnelser tolkas: prioritet, flaggad = idag, #pågår, slutförd', prs[0] == ['Leverantörsavtal Invacare – svar', 1, 'plan', True]
+            and prs[2] == ['Behörighetsträd Myloc', 2, 'doing', False] and prs[3][1] == 3 and prs[4][2] == 'done', prs)
         await pg.wait_for_timeout(600)
         ts = await ev("""(function(){var l=document.querySelectorAll('#o-mission .o-task'), o=[]; l.forEach(function(x){o.push(x.className.replace('o-task ',''));});
           return {cls:o, stamp:document.querySelector('#o-mission .stamp').textContent, late:document.querySelector('#o-mission .o-c.late b')&&document.querySelector('#o-mission .o-c.late b').textContent};})()""")
@@ -185,9 +186,8 @@ async def main():
         rec('Mission Control: röd försenad, orange snart, blå pågående, cyan planerad, grön klar', sorted(stl) == sorted(['late', 'soon', 'doing', 'plan', 'done']), stl)
         rec('Mission Control: viktigast först, så många som ryms', [c.split()[0] for c in ts['cls']][:3] == ['late', 'soon', 'doing']
             and await ev("(function(){var a=document.getElementById('o-mission');return a.scrollHeight<=parseInt(a.style.maxHeight,10)+1;})()"), ts['cls'])
-        rec('Mission Control: räknare och klara i dag', ts['stamp'] == '1 KLARA IDAG' and ts['late'] == '1', ts)
-        await pg.wait_for_timeout(5800)
-        rec('Uppdragen speglas till Google Sheet (kalenderskriptet, POST)', saved_tasks['items'] and len(saved_tasks['items']) == 5, saved_tasks['items'] and len(saved_tasks['items']))
+        rec('Mission Control: räknare, klara i dag och när listan kom (låtsasklockan ligger ett dygn före ntfy: inaktuell)', (ts['stamp'].startswith('PÅMINNELSER ') or ts['stamp'].startswith('INAKTUELL ')) and ts['stamp'].endswith('1 KLARA') and ts['late'] == '1', ts)
+        rec('Ingen egen lista att ändra på TV:n (bara Påminnelser)', await ev("typeof Uppdrag.add === 'undefined' && typeof Uppdrag.edit === 'undefined'"))
 
         # MARK: Systemstatus
         await ev('OfficeSystem.check()')
@@ -363,6 +363,10 @@ async def main():
         # MARK: Ögonblicksbilden till mobilen
         sz = await ev("JSON.stringify({t:'office', s: Office.snapshot(), note:'', ok:true, rev:Date.now()}).length")
         rec('Office-läget till mobilen ryms i ett ntfy-meddelande (< 4 kB)', sz < 4000, '%d byte' % sz)
+        await pg.reload()
+        await pg.wait_for_function('window.Uppdrag && window.Office', timeout=30000)
+        await pg.wait_for_timeout(2500)
+        rec('Omstart: Påminnelserna finns kvar på TV:n', await ev('Uppdrag.list().length') == 5)
         bad = await ev("[Office.set('rotate.slots.ltop', ['<img>']), Office.set('sys.target', 'http://x'), Office.set('remind', [7]), Office.set('mod.agenda', 'ja'), Office.set('okänd', 1)]")
         rec('Office.set: värden utanför vitlistan nekas', bad == [False] * 5, bad)
         okset = await ev("Office.set('rotate.slots', Office.DEFAULTS.rotate.slots)")

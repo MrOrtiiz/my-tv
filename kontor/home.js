@@ -1197,6 +1197,14 @@
       rows.push({label: 'Deep Focus', value: fs ? 'Avsluta (' + Math.ceil(fs.left / 60000) + ' min kvar)' : 'Starta ' + Office.get('focus.def') + ' min', dim: notOff,
         step: function (d) { if (d < 0 || !window.Fokus) return; if (Fokus.active()) Fokus.stop(); else Fokus.start(Office.get('focus.def')); }});
       rows.push({label: 'Integritetsläge', toggle: Office.privacy(), dim: notOff, step: function () { Office.set('mod.privacy', !Office.privacy()); }});
+      if (window.Uppdrag && Uppdrag.source) {   // Mission Control läser Påminnelser: adressen till Genvägen på iPhonen
+        var src = Uppdrag.source();
+        rows.push({label: 'Påminnelser (iPhone)', value: (src.at ? src.n + ' st · ' : '') + 'Visa länken ›', dim: notOff, step: function (d) {
+          if (d < 0 || !window.Orti || !Orti.showText) return;
+          closeSheets();
+          setTimeout(function () { Orti.showText('Påminnelser till Genvägar på iPhonen:  ' + Uppdrag.source().url.replace('https://', ''), 60000); }, 400);
+        }});
+      }
     }
     if (window.FMTV_LOADER && FMTV_LOADER.channels) {   // jobbappen 1.9.0+: vilken kodversion appen läser (android/index.html)
       var chName = CHANNEL_NAME[codeChannel()] || codeChannel();

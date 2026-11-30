@@ -3,16 +3,17 @@
  * Laddas bara när den valda TV:n är i gruppen KONTOR och har Office (connect.js, OfficeHook); hemma och hos kompisen
  * körs den här filen aldrig.
  *
- * Allt går via den vanliga fjärrkanalen (ntfy, koppla.js på TV:n): {t:'office', a: get|set|mode|focus|task|orti|test|
- * brief|backup|restore|reset}. TV:n svarar med sitt läge ({t:'office', s}) och uppdragen ({t:'otasks'}, i delar), och
+ * Allt går via den vanliga fjärrkanalen (ntfy, koppla.js på TV:n): {t:'office', a: get|set|mode|focus|orti|test|brief|
+ * reset}. TV:n svarar med sitt läge ({t:'office', s}) och uppdragen ({t:'otasks'}, i delar), och
  * skickar själv när något ändras där (schemat byter läge, fokus tar slut). Mobilen visar bara det TV:n har svarat.
  *
- * Sektioner: Dashboard, Arbetslägen, Deep Focus, Arbetsuppgifter, Moduler, Schemaläggning, Röst, Paneler, System.
+ * Sektioner: Dashboard, Arbetslägen, Deep Focus, Arbetsuppgifter (från Påminnelser, bara läsning; med Genvägen som
+ * skickar dem), Moduler, Schemaläggning, Röst, Paneler, System.
  */
 var OfficeControl = (function () {
   'use strict';
 
-  var C = null, box = null, dev = null, st = null, tasks = [], parts = {}, bk = null, note = '', asked = 0, open = {dash: true};
+  var C = null, box = null, dev = null, st = null, tasks = [], parts = {}, note = '', asked = 0, open = {dash: true};
   var MODES = [['auto', 'Automatiskt'], ['morning', 'Morning Briefing'], ['command', 'Command Mode'], ['lunch', 'Lunch Mode'],
     ['focus', 'Deep Focus'], ['eod', 'End of Day'], ['std', 'Standardläge']];
   var MODE_NAME = {morning: 'Morning Briefing', command: 'Command Mode', lunch: 'Lunch Mode', focus: 'Deep Focus', eod: 'End of Day', std: 'Standardläge'};
@@ -145,58 +146,45 @@ var OfficeControl = (function () {
       function (v) { set('focus.def', +v); });
   }
 
-  // MARK: - Arbetsuppgifter
+  // MARK: - Arbetsuppgifter (från Påminnelser, bara läsning)
 
-  var editing = '';
   function taskSection() {
-    var b = section('tasks', 'Arbetsuppgifter'), cur = editing ? tasks.filter(function (x) { return x[0] === editing; })[0] : null;
-    var f = el('form', 'otask-form', b);
-    var t = el('input', 'inp', f); t.placeholder = 'Ny arbetsuppgift'; t.maxLength = 80; t.value = cur ? cur[1] : '';
-    var r1 = el('div', 'orow2', f);
-    var prio = cur ? cur[2] : 2, ps = el('div', 'seg', r1);
-    [[1, 'Hög'], [2, 'Normal'], [3, 'Låg']].forEach(function (p) {
-      var x = el('button', p[0] === prio ? 'on' : '', ps, p[1]); x.type = 'button';
-      x.onclick = function () { prio = p[0]; Array.prototype.forEach.call(ps.children, function (c) { c.className = ''; }); x.className = 'on'; };
-    });
-    var r2 = el('div', 'orow2', f);
-    var due = el('input', 'inp', r2); due.type = 'datetime-local'; due.setAttribute('aria-label', 'Deadline');
-    if (cur && cur[4]) { var d = new Date(cur[4]); due.value = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + 'T' + two(d.getHours()) + ':' + two(d.getMinutes()); }
-    var td = el('label', 'otoday', r2); var cb = el('input', '', td); cb.type = 'checkbox'; cb.checked = cur ? !!cur[5] : false; el('span', '', td, 'Idag');
-    var r3 = el('div', 'btnrow', f);
-    el('button', 'btn pri', r3, cur ? 'Spara' : 'Lägg till');
-    if (cur) { var cx = el('button', 'btn ghost', r3, 'Avbryt'); cx.type = 'button'; cx.onclick = function () { editing = ''; draw(); }; }
-    f.onsubmit = function (e) {
-      e.preventDefault();
-      var title = t.value.trim();
-      if (!title) { C.UI.toast('Skriv vad uppgiften gäller.', true); return; }
-      var fields = {t: title, p: prio, today: cb.checked, due: due.value ? new Date(due.value).getTime() : 0};
-      if (cur) send({a: 'task', op: 'edit', id: cur[0], f: fields}); else send({a: 'task', op: 'add', f: fields});
-      editing = '';
-      t.value = '';
-    };
+    var b = section('tasks', 'Arbetsuppgifter · Påminnelser');
+    var src = st.rem || {};
+    el('div', 'hint', b, src.at ? 'Från Påminnelser' + (src.list ? ' (' + src.list + ')' : '') + ', senast ' + new Date(src.at).toLocaleString('sv-SE', {weekday: 'short', hour: '2-digit', minute: '2-digit'}) + '. Ändra i Påminnelser; TV:n speglar listan.'
+      : 'Inget har kommit från Påminnelser än. Gör Genvägen nedan på iPhonen.');
     var list = el('div', 'otasks', b);
-    if (!tasks.length) el('p', 'hint', list, 'Inga arbetsuppgifter än.');
     var LAB = {plan: 'Planerad', doing: 'Pågår', done: 'Klar'};
+    if (src.at && !tasks.length) el('p', 'hint', list, 'Inga öppna påminnelser.');
     tasks.forEach(function (x) {
       var it = el('div', 'otask s-' + status(x), list), hd = el('div', 'otl', it);
       el('span', 'obar', hd);
       var nm = el('div', 'onm', hd, x[1]);
       if (x[2] === 1 || x[5]) nm.classList.add('prio');
-      el('div', 'omt', hd, LAB[x[3]] + (x[4] ? ' · ' + dueText(x[4]) : '') + (x[2] === 1 ? ' · Hög' : x[2] === 3 ? ' · Låg' : '') + (x[5] ? ' · Idag' : ''));
-      var ac = el('div', 'chips oact2', it);
-      ['plan', 'doing', 'done'].forEach(function (s) {
-        var c = el('button', 'chip' + (x[3] === s ? ' on' : ''), ac, LAB[s]);
-        c.onclick = function () { send({a: 'task', op: 'edit', id: x[0], f: {s: s}}); };
-      });
-      var ed = el('button', 'chip', ac, 'Ändra'); ed.onclick = function () { editing = x[0]; open.tasks = true; draw(); window.scrollTo(0, box.offsetTop); };
-      var rm = el('button', 'chip rm', ac, 'Ta bort'); rm.onclick = function () { if (confirm('Ta bort "' + x[1] + '"?')) send({a: 'task', op: 'del', id: x[0]}); };
+      el('div', 'omt', hd, ({late: 'Försenad', soon: 'Snart'}[status(x)] || LAB[x[3]]) + (x[4] ? ' · ' + dueText(x[4]) : '') + (x[2] === 1 ? ' · Hög' : x[2] === 3 ? ' · Låg' : '') + (x[5] ? ' · Flaggad' : ''));
     });
-    var r = el('div', 'btnrow', b); r.style.marginTop = '10px';
-    var cl = el('button', 'btn', r, 'Rensa klara'); cl.onclick = function () { send({a: 'task', op: 'clear'}); };
-    var bu = el('button', 'btn', r, 'Kopiera till Google Sheet'); bu.onclick = function () { send({a: 'backup'}); };
-    var re = el('button', 'btn', r, 'Hämta från Google Sheet');
-    re.onclick = function () { if (confirm('Ersätta uppgifterna på TV:n med kopian i Google Sheet?')) send({a: 'restore'}); };
-    el('div', 'hint', b, bk && bk.at ? 'Senaste kopia i Google Sheet: ' + new Date(bk.at).toLocaleString('sv-SE') : bk && bk.err ? 'Kopian: ' + bk.err : 'Ingen kopia sparad än.');
+    // Genvägen: adressen att kopiera och stegen
+    var g = el('details', 'ohow', b);
+    el('summary', '', g, 'Genvägen "O.R.T.I. uppdrag" på iPhonen');
+    if (src.url) {
+      var r = el('div', 'field', g); r.style.margin = '8px 0';
+      var i = el('input', '', r); i.value = src.url; i.readOnly = true; i.setAttribute('aria-label', 'Adress till TV:n');
+      var cp = el('button', 'btn', r, 'Kopiera');
+      cp.onclick = function () {
+        (navigator.clipboard ? navigator.clipboard.writeText(src.url) : Promise.reject()).then(function () { C.UI.toast('Adressen är kopierad.'); },
+          function () { i.select(); C.UI.toast('Markera och kopiera adressen.'); });
+      };
+    }
+    var ol = el('ol', 'osteps', g);
+    ['Genvägar → + → Ny genväg, döp den till O.R.T.I. uppdrag.',
+      'Hitta påminnelser: Lista är din jobblista. Lägg till filter: "Är slutförd" är inte sann. (Vill du räkna dagens klara: välj "Något av följande" och lägg till "Slutförandedatum är idag".)',
+      'Upprepa med varje: lägg i den en Text med: Upprepa-objekt.Titel ¦ Förfallodatum (format ISO 8601) ¦ Prioritet ¦ Är flaggad ¦ Är slutförd ¦ Slutförandedatum (ISO 8601). Tecknet ¦ (eller |) mellan fälten.',
+      'Efter Upprepa: Kombinera text (Upprepningsresultat) med Ny rad.',
+      'Text: ORTI¦Jobb, ny rad, Kombinerad text (första raden är listans namn på TV:n).',
+      'Hämta innehåll från URL: adressen ovan, Metod POST, Begärans innehåll Fil, Fil = Text.',
+      'Automation → Wi-Fi → Imperial Command → Kör omedelbart → O.R.T.I. uppdrag. Lägg gärna till Tid på dagen (t.ex. 9, 11, 13 och 15) och kör den själv när du ändrat mycket.'
+    ].forEach(function (t) { el('li', '', ol, t); });
+    el('p', 'hint', g, 'Pågående: skriv #pågår i påminnelsens titel. Flaggad = dagens prioritering. Bara läsning: TV:n ändrar aldrig i Påminnelser.');
   }
   function status(x) {
     var t = Date.now();
@@ -343,13 +331,13 @@ var OfficeControl = (function () {
     if (!dev || d !== dev) { if (o.t === 'office' && o.s) d._office = o.s; return; }
     if (o.t === 'office') {
       if (o.err) { note = o.err; st = null; draw(); return; }
-      if (o.s && typeof o.s === 'object' && o.s.s) st = o.s;
+      if (o.s && typeof o.s === 'object' && o.s.s) { st = o.s; if (!st.rem && srcCache) st.rem = srcCache; }
       note = o.note ? String(o.note).slice(0, 200) : '';
       if (o.ok === false && !o.note) note = 'Ändringen godtogs inte.';
       if (note) setTimeout(function () { note = ''; draw(); }, 6000);
       draw();
     } else if (o.t === 'otasks' && o.l instanceof Array && o.n > 0 && o.n <= 10) {
-      if (o.p === 0) { parts = {}; if (o.bk) bk = o.bk; }
+      if (o.p === 0) { parts = {}; if (o.src && typeof o.src === 'object' && st) st.rem = o.src; if (o.src) srcCache = o.src; }
       parts[o.p] = o.l;
       var all = [], k;
       for (k = 0; k < o.n; k++) { if (!parts[k]) return; all = all.concat(parts[k]); }
@@ -360,13 +348,14 @@ var OfficeControl = (function () {
     }
   }
 
+  var srcCache = null;
   function ask() { asked = Date.now(); send({a: 'get'}); draw(); }
 
   return {
     init: function (c) { C = c; box = document.getElementById('officeCtl'); },
     show: function (d) {
       if (!box) return;
-      if (d !== dev) { dev = d; st = null; tasks = []; bk = null; ask(); return; }
+      if (d !== dev) { dev = d; st = null; tasks = []; srcCache = null; ask(); return; }
       if (!st && Date.now() - asked > 10000) ask();
     },
     hide: function () { dev = null; st = null; },

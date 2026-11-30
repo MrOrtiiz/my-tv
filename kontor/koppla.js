@@ -154,10 +154,6 @@ var Koppla = (function () {
     else if (a === 'focus' && window.Fokus) {
       var op = String(o.op || '');
       ok = op === 'start' ? Fokus.start(+o.min) : op === 'pause' ? Fokus.pause() : op === 'resume' ? Fokus.resume() : op === 'stop' ? Fokus.stop() : false;
-    } else if (a === 'task' && window.Uppdrag) {
-      var f = o.f && typeof o.f === 'object' ? o.f : {}, id = String(o.id || '');
-      ok = o.op === 'add' ? !!Uppdrag.add(f) : o.op === 'edit' ? Uppdrag.edit(id, f) : o.op === 'del' ? Uppdrag.del(id)
-        : o.op === 'clear' ? (Uppdrag.clearDone(), true) : false;
     } else if (a === 'orti' && window.Orti) {
       var k = String(o.k || ''), v = o.v;
       if (k === 'volume' && typeof v === 'number' && v >= 0.1 && v <= 1) Prefs.set('orti.volume', Math.round(v * 100) / 100);
@@ -165,11 +161,7 @@ var Koppla = (function () {
       else ok = false;
     } else if (a === 'test' && window.Orti && Orti.test) Orti.test();
     else if (a === 'brief' && window.Briefing) { note = Briefing.sayNow(String(o.type || '')) || 'Inget att säga just nu (data saknas).'; }
-    else if (a === 'backup' && window.Uppdrag) { Uppdrag.backup(); note = 'Kopian skickas till Google Sheet.'; }
-    else if (a === 'restore' && window.Uppdrag) {
-      Uppdrag.restore(true, function (err, n) { officeState(err ? 'Kopian: ' + err : n + ' uppdrag hämtade från Google Sheet.', !err); });
-      return;
-    } else if (a === 'reset') Office.reset();
+    else if (a === 'reset') Office.reset();
     else if (a !== 'get') ok = false;
     officeState(note || (ok ? '' : 'Ändringen godtogs inte.'), ok);
   }
@@ -180,8 +172,8 @@ var Koppla = (function () {
     var snap = Office.snapshot();
     post({t: 'office', s: snap, note: note || '', ok: ok !== false, rev: Date.now()});
     if (!window.Uppdrag) return;
-    var l = Uppdrag.compact(), parts = Math.max(1, Math.ceil(l.length / 12)), b = Uppdrag.backupInfo();
-    for (var i = 0; i < parts; i++) post({t: 'otasks', p: i, n: parts, l: l.slice(i * 12, i * 12 + 12), bk: i ? undefined : b});
+    var l = Uppdrag.compact(), parts = Math.max(1, Math.ceil(l.length / 12));
+    for (var i = 0; i < parts; i++) post({t: 'otasks', p: i, n: parts, l: l.slice(i * 12, i * 12 + 12), src: i ? undefined : Uppdrag.source()});
   }
 
   // Ändringar på TV:n (schemat byter läge, fokus tar slut, ett uppdrag bockas av): till mobilen om den hörts nyligen.

@@ -1,34 +1,38 @@
 /*
- * O.R.T.I. Office: Mission Control – arbetsuppgifterna (bara jobbets TV). Uppgifterna skapas, ändras och bockas av i
- * mobilen (O.R.T.I. Connect → Office Control → Uppdrag, via koppla.js) och sparas på TV:n (fmtv.office.tasks).
+ * O.R.T.I. Office: Mission Control – arbetsuppgifterna (bara jobbets TV). Källan är Yuris Påminnelser (Apple), bara
+ * läsning (Yuris val 2026-11-30): en Genväg på iPhonen hittar påminnelserna i en lista och skickar dem till TV:ns eget
+ * ntfy-ämne (fmtv.office.rem, som ankomsthälsningen). TV:n lyssnar med since = senaste id, så det som skickades medan
+ * stickan sov kommer fram när Kontor syns igen (ntfy sparar i 12 timmar). Det senast mottagna sparas på TV:n.
  *
- * Status och färg: cyan planerad, blå pågående, grön klar, orange deadline inom fyra timmar, röd försenad.
- * Prioritet 1 (hög), 2 eller 3; "idag" markerar dagens prioriteringar.
+ * Formatet (en rad per påminnelse, fälten åtskilda med ¦ eller |; först gärna en rad "ORTI¦Listans namn"):
+ *   titel ¦ förfallodatum (ISO 8601, kan vara tomt) ¦ prioritet (Hög/Medel/Låg/Ingen) ¦ flaggad (Ja/Nej)
+ *   ¦ slutförd (Ja/Nej) ¦ slutförandedatum
+ * Flaggad = dagens prioritering. "#pågår" i titeln (eller ▶ först) = pågående. Svenska och engelska värden går båda.
  *
- * Säkerhetskopia (Yuris val 2026-11-30): en kopia i ditt Google Sheet via samma Apps Script som kalendern
- * (kontor/kalender-script.gs, action tasks). Skickas en stund efter varje ändring; är listan på TV:n tom vid start
- * (t.ex. efter en ominstallation) hämtas kopian tillbaka. Integritetsläget: bara "Uppdrag 1, 2 …" på skärmen. ES5.
+ * Status och färg: cyan planerad, blå pågående, grön klar, orange förfaller inom fyra timmar, röd försenad.
+ * Ändras i Påminnelser, inte här. Integritetsläget: bara "Uppdrag 1, 2 …" på skärmen. ES5.
  */
 var Uppdrag = (function () {
   'use strict';
 
-  var STORE = 'fmtv.office.tasks', MAX = 60, SOON = 4 * 3600000;
-  var db = {v: 1, items: [], rev: 0, backupAt: 0, backupErr: ''};
-  try { var o = JSON.parse(localStorage.getItem(STORE)); if (o && o.items) db = o; } catch (e) {}
-  var P = null, lastKey = '', backupTimer = 0;
+  var STORE = 'fmtv.office.tasks', REM = 'fmtv.office.rem', MAX = 60, SOON = 4 * 3600000;
+  var RELAY = (window.CONFIG && CONFIG.relay) || 'https://ntfy.sh/';   // som koppla.js
+  var db = {v: 2, items: [], rev: 0, at: 0, list: ''};
+  try { var o = JSON.parse(localStorage.getItem(STORE)); if (o && o.items && o.v === 2) db = o; } catch (e) {}
+  var rem = {};
+  try { rem = JSON.parse(localStorage.getItem(REM)) || {}; } catch (e) { rem = {}; }
+  var P = null, lastKey = '';
 
-  function save(noBackup) {
+  function save() {
     db.rev = (db.rev || 0) + 1;
     try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {}
     lastKey = '';
     render();
     Office.emit('tasks', stats());
-    if (!noBackup) { clearTimeout(backupTimer); backupTimer = setTimeout(backup, 5000); }
   }
+  function remSave() { try { localStorage.setItem(REM, JSON.stringify(rem)); } catch (e) {} }
 
   function clip(s, n) { return String(s || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, n); }
-  function find(id) { for (var i = 0; i < db.items.length; i++) if (db.items[i].id === id) return db.items[i]; return null; }
-  function rid() { return 't' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
 
   /** Färgen just nu: done, late, soon, doing eller plan. */
   function status(x, t) {
@@ -68,97 +72,93 @@ var Uppdrag = (function () {
     return r;
   }
 
-  // MARK: - Ändringar (från mobilen)
+  // MARK: - Påminnelser (iPhonen → ntfy → TV:n)
 
-  function fields(x, f) {
-    if (f.t !== undefined) x.t = clip(f.t, 80) || x.t || 'Uppdrag';
-    if (f.p !== undefined) x.p = f.p === 1 || f.p === 3 ? f.p : 2;
-    if (f.due !== undefined) x.due = typeof f.due === 'number' && f.due > 0 ? f.due : null;
-    if (f.today !== undefined) x.today = !!f.today;
-    if (f.s !== undefined && /^(plan|doing|done)$/.test(f.s)) {
-      if (f.s === 'done' && x.s !== 'done') x.doneAt = Date.now();
-      if (f.s !== 'done') x.doneAt = 0;
-      x.s = f.s;
+  /** TV:ns eget ämne för Påminnelser; skapas första gången (bara den som har adressen kan skicka). */
+  function topic() {
+    if (!rem.topic) {
+      var abc = 'abcdefghijkmnpqrstuvwxyz23456789', t = '', b = null;
+      try { b = new Uint8Array(12); window.crypto.getRandomValues(b); } catch (e) { b = null; }
+      for (var i = 0; i < 12; i++) t += abc.charAt((b ? b[i] : Math.floor(Math.random() * 256)) % abc.length);
+      rem.topic = 'orti-rem-' + t;
+      remSave();
     }
-    x.upd = Date.now();
-    return x;
+    return rem.topic;
   }
+  function url() { return RELAY + topic(); }
 
-  function add(f) {
-    if (db.items.length >= MAX) {   // det äldsta klara får ge plats
-      var old = -1;
-      for (var i = 0; i < db.items.length; i++) if (db.items[i].s === 'done' && (old < 0 || db.items[i].doneAt < db.items[old].doneAt)) old = i;
-      if (old < 0) return null;
-      db.items.splice(old, 1);
+  function yes(v) { return /^(ja|yes|true|1|sant)$/i.test(String(v || '').trim()); }
+  function prio(v) {
+    v = String(v || '').trim().toLowerCase();
+    if (/^(hög|high|!!!|1)$/.test(v)) return 1;
+    if (/^(låg|low|!|9)$/.test(v)) return 3;
+    return 2;
+  }
+  function when(v) {
+    v = String(v || '').trim();
+    if (!v) return null;
+    var t = Date.parse(v);
+    if (isNaN(t)) t = Date.parse(v.replace(' ', 'T'));
+    return isNaN(t) ? null : t;
+  }
+  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return 'r' + (h >>> 0).toString(36); }
+
+  /** Texten från Genvägen → uppgifter; null om det inte ser ut som en lista. */
+  function parse(text) {
+    var lines = String(text || '').replace(/\r/g, '').split('\n'), items = [], list = '', seen = {};
+    for (var i = 0; i < lines.length && items.length < MAX; i++) {
+      var ln = lines[i].replace(/^\s+|\s+$/g, '');
+      if (!ln) continue;
+      var f = ln.split(/\s*[¦|\t]\s*/);
+      if (/^ORTI$/i.test(f[0])) { list = clip(f[1], 40); continue; }
+      var t = clip(f[0], 120);
+      if (!t) continue;
+      var doing = /#pågår|#pagar|#doing/i.test(t) || /^▶/.test(t);
+      t = clip(t.replace(/#pågår|#pagar|#doing/ig, '').replace(/^▶\s*/, ''), 80) || 'Uppdrag';
+      var due = when(f[1]), done = yes(f[4]);
+      var id = hash(t + '|' + (due || ''));
+      while (seen[id]) id += 'x';
+      seen[id] = 1;
+      items.push({id: id, t: t, p: prio(f[2]), today: yes(f[3]), due: due, s: done ? 'done' : doing ? 'doing' : 'plan',
+        doneAt: done ? when(f[5]) || Date.now() : 0, at: 0});
     }
-    var x = fields({id: rid(), t: 'Uppdrag', p: 2, s: 'plan', due: null, today: false, at: Date.now(), doneAt: 0}, f || {});
-    db.items.push(x);
+    return items.length || list ? {items: items, list: list} : null;
+  }
+
+  function receive(text, at) {
+    var r = parse(text);
+    if (!r) return false;
+    db.items = r.items;
+    db.list = r.list || db.list || '';
+    db.at = at || Date.now();
     save();
-    return x.id;
-  }
-  function edit(id, f) { var x = find(id); if (!x) return false; fields(x, f || {}); save(); return true; }
-  function del(id) {
-    for (var i = 0; i < db.items.length; i++) if (db.items[i].id === id) { db.items.splice(i, 1); save(); return true; }
-    return false;
-  }
-  /** Rensar bort klara uppgifter som bockades av före i dag. */
-  function clearDone() {
-    var d = today(), keep = [];
-    for (var i = 0; i < db.items.length; i++) { var x = db.items[i]; if (x.s !== 'done' || (x.doneAt && Office.now(x.doneAt).ymd === d)) keep.push(x); }
-    db.items = keep;
-    save();
+    return true;
   }
 
-  // MARK: - Säkerhetskopian i Google Sheet (kalenderskriptet)
-
-  function scriptUrl() { return typeof Prefs !== 'undefined' && Prefs.kal ? String(Prefs.kal('url', '') || '').trim() : ''; }
-
-  function backup() {
-    var u = scriptUrl();
-    if (!u) { db.backupErr = 'Ingen kalenderlänk: ingen kopia.'; return; }
-    try {
-      var x = new XMLHttpRequest();
-      x.open('POST', u, true);
-      x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
-      x.timeout = 30000;
-      x.onload = function () {
-        var j = null;
-        try { j = JSON.parse(x.responseText); } catch (e) {}
-        if (j && j.ok) { db.backupAt = Date.now(); db.backupErr = ''; }
-        else db.backupErr = j && j.error ? j.error : 'Skriptet sparade inte (ny version av kalenderskriptet behövs).';
-        try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {}
-      };
-      x.onerror = x.ontimeout = function () { db.backupErr = 'Nådde inte skriptet.'; };
-      x.send(JSON.stringify({action: 'tasks', items: db.items, rev: db.rev, at: Date.now()}));
-    } catch (e) { db.backupErr = 'Kunde inte skicka kopian.'; }
-  }
-
-  /** Hämtar kopian; done(fel, antal). Ersätter bara när replace är sant eller listan på TV:n är tom. */
-  function restore(replace, done) {
-    var u = scriptUrl();
-    if (!u) { if (done) done('Ingen kalenderlänk.'); return; }
-    var x = new XMLHttpRequest();
-    try {
-      x.open('GET', u + (u.indexOf('?') < 0 ? '?' : '&') + 'action=tasks&t=' + Date.now(), true);
-      x.timeout = 30000;
-      x.onload = function () {
-        var j = null;
-        try { j = JSON.parse(x.responseText); } catch (e) {}
-        if (!j || !j.ok || !(j.items instanceof Array)) { if (done) done(j && j.error ? j.error : 'Ingen kopia hittades.'); return; }
-        if (replace || !db.items.length) {
-          var items = [];
-          for (var i = 0; i < j.items.length && i < MAX; i++) {
-            var it = j.items[i];
-            if (it && it.id) items.push(fields({id: clip(it.id, 30), t: 'Uppdrag', p: 2, s: 'plan', due: null, today: false, at: +it.at || Date.now(), doneAt: +it.doneAt || 0}, it));
-          }
-          db.items = items;
-          save(true);
-        }
-        if (done) done('', j.items.length);
-      };
-      x.onerror = x.ontimeout = function () { if (done) done('Nådde inte skriptet.'); };
-      x.send();
-    } catch (e) { if (done) done('Kunde inte fråga skriptet.'); }
+  var es = null;
+  function listen() {
+    if (!window.EventSource || !Office.enabled() || !Office.mod('mission')) return;
+    if (es) { try { es.close(); } catch (e) {} }
+    es = new EventSource(url() + '/sse?since=' + (rem.lastId ? encodeURIComponent(rem.lastId) : '12h'));
+    es.onmessage = function (e) {
+      var m = null;
+      try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (!m || m.event !== 'message') return;
+      if (m.id) { rem.lastId = m.id; remSave(); }
+      var at = m.time ? m.time * 1000 : Date.now();
+      if (at < (db.at || 0)) return;   // äldre än det vi har
+      if (m.attachment && m.attachment.url && /^https:\/\//.test(m.attachment.url)) {   // lång lista: ntfy gör den till en bilaga
+        var x = new XMLHttpRequest();
+        try {
+          x.open('GET', m.attachment.url, true);
+          x.timeout = 15000;
+          x.onload = function () { if (x.status === 200) receive(x.responseText, at); };
+          x.send();
+        } catch (er) {}
+        return;
+      }
+      receive(m.message, at);
+    };
   }
 
   // MARK: - Panelen
@@ -172,6 +172,7 @@ var Uppdrag = (function () {
   }
   var WD = ['sön', 'mån', 'tis', 'ons', 'tors', 'fre', 'lör'];
   function two(n) { return (n < 10 ? '0' : '') + n; }
+  function hm(ms) { var d = new Date(ms); return two(d.getHours()) + ':' + two(d.getMinutes()); }
   function dueText(ms, t) {
     var d = new Date(ms), n = new Date(t), hm = two(d.getHours()) + ':' + two(d.getMinutes());
     var days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000);
@@ -187,7 +188,8 @@ var Uppdrag = (function () {
     var t = Date.now(), r = stats(), key = JSON.stringify([db.rev, Office.privacy(), Math.floor(t / 60000), P.root.style.maxHeight, P.root.offsetHeight > 0]);
     if (key === lastKey) return;
     lastKey = key;
-    P.stamp.textContent = r.doneToday + ' KLARA IDAG';
+    var stale = db.at && t - db.at > 8 * 3600000;
+    P.stamp.textContent = (db.at ? (stale ? 'INAKTUELL ' : 'PÅMINNELSER ') + hm(db.at) : 'VÄNTAR') + '  ·  ' + r.doneToday + ' KLARA';
     P.body.innerHTML = '';
     var counts = el('div', 'o-counts', P.body);
     function c(n, label, cls) { var b = el('span', 'o-c ' + cls, counts); el('b', '', b, String(n)); el('i', '', b, label); }
@@ -195,7 +197,11 @@ var Uppdrag = (function () {
     c(r.doing, 'PÅGÅR', 'doing');
     c(r.left, 'KVAR', 'left');
     c(r.late, 'FÖRSENADE', r.late ? 'late' : 'zero');
-    if (!db.items.length) { el('div', 'o-none', P.body, 'Inga uppdrag än. Lägg till dem i mobilen: O.R.T.I. Connect → Office.'); return; }
+    if (!db.items.length) {
+      el('div', 'o-none', P.body, db.at ? 'Inga öppna påminnelser' + (db.list ? ' i ' + db.list : '') + '.' :
+        'Väntar på Påminnelser från iPhonen (Genvägen "O.R.T.I. uppdrag", se O.R.T.I. Connect → Office).');
+      return;
+    }
     var l = sorted(), max = 5, list;
     for (; max >= 1; max--) {   // så många som ryms på platsen
       if (list) P.body.removeChild(list);
@@ -229,9 +235,10 @@ var Uppdrag = (function () {
     OfficeView.register('mission', P.root);
     render();
     setInterval(function () { render(); }, 30000);
-    Office.on('settings', function () { lastKey = ''; render(); });
-    // Ominstallerad (tom lista): kopian från Google Sheet tillbaka.
-    if (!db.items.length) setTimeout(function () { restore(false); }, 15000);
+    Office.on('settings', function () { lastKey = ''; render(); listen(); });
+    setTimeout(listen, 3000);
+    // Ny anslutning efter sömnen: det som skickades medan stickan sov hämtas (since = senaste id).
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) listen(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 
@@ -245,12 +252,10 @@ var Uppdrag = (function () {
     },
     status: status,
     stats: stats,
-    add: add,
-    edit: edit,
-    del: del,
-    clearDone: clearDone,
-    backup: backup,
-    restore: restore,
-    backupInfo: function () { return {at: db.backupAt || 0, err: db.backupErr || ''}; }
+    /** Påminnelser: adressen Genvägen skickar till, när listan kom senast, antal och listans namn. */
+    source: function () { return {url: url(), at: db.at || 0, n: db.items.length, list: db.list || ''}; },
+    /** Tester och felsökning: som ett meddelande från Genvägen. */
+    _receive: receive,
+    parse: parse
   };
 })();

@@ -28,11 +28,6 @@
  * länken samma adress. Skriptegenskaperna (Outlook-länken) ligger kvar när du klistrar in en ny version.
  *
  * Testa: kör funktionen test i redigeraren och titta i Körningsloggen.
- *
- * O.R.T.I. Office (2026-11-30): samma skript sparar en kopia av arbetsuppgifterna (Mission Control, kontor/uppdrag.js)
- * i ett eget Google Sheet, "O.R.T.I. Uppgifter", i din Drive. TV:n skickar listan (POST, action tasks) en stund efter
- * varje ändring och hämtar tillbaka den (GET ?action=tasks) om listan på TV:n är tom, t.ex. efter en ominstallation.
- * Kräver en ny version av driftsättningen (se ovan) och att du godkänner åtkomst till Google Sheets en gång.
  */
 var DAYS = 14;        // så här många dagar framåt
 var MAX = 300;        // högst så många händelser i svaret
@@ -40,69 +35,10 @@ var OUTLOOK_COLOR = '#0F6CBD';
 
 function doGet(e) {
   try {
-    if (e && e.parameter && e.parameter.action === 'tasks') return out(readTasks());
     return out(list());
   } catch (err) {
     return out({error: String(err && err.message || err)});
   }
-}
-
-/** O.R.T.I. Office: TV:n skickar arbetsuppgifterna ({action: 'tasks', items}). */
-function doPost(e) {
-  try {
-    var o = JSON.parse(e && e.postData && e.postData.contents || '{}');
-    if (o.action !== 'tasks' || !(o.items instanceof Array)) return out({ok: false, error: 'Okänd förfrågan.'});
-    return out(writeTasks(o.items.slice(0, 60)));
-  } catch (err) {
-    return out({ok: false, error: String(err && err.message || err)});
-  }
-}
-
-var TASK_HEAD = ['id', 'Uppgift', 'Prioritet', 'Status', 'Deadline', 'Idag', 'Skapad', 'Klar', 'Ändrad'];
-
-/** Arket med uppgifterna; skapas första gången (id:t sparas i skriptets egenskaper). */
-function taskSheet() {
-  var props = PropertiesService.getScriptProperties(), id = props.getProperty('ORTI_UPPGIFTER'), ss = null;
-  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (err) { ss = null; } }
-  if (!ss) {
-    ss = SpreadsheetApp.create('O.R.T.I. Uppgifter');
-    props.setProperty('ORTI_UPPGIFTER', ss.getId());
-  }
-  return ss.getSheets()[0];
-}
-
-function writeTasks(items) {
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    var sh = taskSheet(), rows = [TASK_HEAD];
-    items.forEach(function (x) {
-      if (!x || !x.id) return;
-      rows.push([String(x.id).slice(0, 30), String(x.t || '').slice(0, 80), x.p === 1 || x.p === 3 ? x.p : 2,
-        /^(plan|doing|done)$/.test(x.s) ? x.s : 'plan', x.due ? new Date(x.due) : '', x.today ? 'ja' : '',
-        x.at ? new Date(x.at) : '', x.doneAt ? new Date(x.doneAt) : '', x.upd ? new Date(x.upd) : '']);
-    });
-    sh.clearContents();
-    sh.getRange(1, 1, rows.length, TASK_HEAD.length).setValues(rows);
-    sh.setFrozenRows(1);
-    return {ok: true, saved: rows.length - 1};
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function readTasks() {
-  var props = PropertiesService.getScriptProperties();
-  if (!props.getProperty('ORTI_UPPGIFTER')) return {ok: true, items: []};
-  var v = taskSheet().getDataRange().getValues(), items = [];
-  for (var i = 1; i < v.length; i++) {
-    var r = v[i];
-    if (!r[0]) continue;
-    items.push({id: String(r[0]), t: String(r[1]), p: Number(r[2]) || 2, s: String(r[3]) || 'plan',
-      due: r[4] instanceof Date ? r[4].getTime() : null, today: r[5] === 'ja',
-      at: r[6] instanceof Date ? r[6].getTime() : 0, doneAt: r[7] instanceof Date ? r[7].getTime() : 0});
-  }
-  return {ok: true, items: items};
 }
 
 /** Kör i redigeraren för att se vad TV:n får. */
