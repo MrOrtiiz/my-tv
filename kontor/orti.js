@@ -171,8 +171,9 @@ var Orti = (function () {
   }
 
   /** Kalendern en dag (0 = i dag, 1 = i morgon), uppläst: det som är kvar, inställda möten utelämnade. */
-  function calendarLine(off) {
+  function calendarLine(off, quiet) {
     var list = window.Kalender && Kalender.day ? Kalender.day(off) : null, when = off ? 'i morgon' : 'i dag';
+    if (quiet && (list === null || (Kalender.anyOn && !Kalender.anyOn()))) return '';   // i hälsningen: inget tjat om kopplingen
     if (list === null) return 'Kalendern är inte kopplad. Lägg in kalenderlänken under Inställningar, Hemskärm, Kalenderlänk.';
     if (Kalender.anyOn && !Kalender.anyOn()) return 'Ingen kalender är påslagen. Slå på dem under Inställningar, Hemskärm.';
     var now = Date.now(), all = [], left = [], i;
@@ -216,6 +217,7 @@ var Orti = (function () {
   function greeting() {
     var h = new Date().getHours(), out = [greetingWord(h) + ', ' + name() + '.'];
     if (pref('weather', true) !== false) { var w = weatherLine(true); if (w) out.push(w.charAt(0).toUpperCase() + w.slice(1)); }
+    if (pref('calendar', true) !== false) { var k = calendarLine(0, true); if (k) out.push(k); }
     var m = window.BarcaBox && BarcaBox.matchToday ? BarcaBox.matchToday() : null;
     if (m && pref('match', true) !== false) out.push('Barça spelar mot ' + rival(m.title) + ' i dag klockan ' + hm(m.start) + '.');
     if (h >= 14 && pref('traffic', true) !== false) { var t = trafficLine(); if (t) out.push(t); }
@@ -541,6 +543,7 @@ var Orti = (function () {
     parts.push('Det är ' + DAYS[now.getDay()] + ' den ' + now.getDate() + ' ' + MONTHS[now.getMonth()] + '.');
     var w = weatherLine(false);
     if (w) parts.push('Ute är det ' + w);
+    if (pref('calendar', true) !== false) { var k = calendarLine(0, true); if (k) parts.push(k); }
     var m = nextMatch();
     if (m && m.start - now.getTime() < 36 * 3600000 && m.start > now.getTime()) parts.push(matchLine());
     var c = countdown();
@@ -862,6 +865,7 @@ var Orti = (function () {
     flag('Hälsningar', 'greet');
     flag('Matchpåminnelser', 'match');
     flag('Trafikmeddelanden', 'traffic');
+    flag('Dagens kalender i hälsningen', 'calendar');
     flag('Vädermeddelanden', 'weather');
     flag('Bekräftelser (appar)', 'confirm');
     flag('Tyst när media spelas', 'media');
