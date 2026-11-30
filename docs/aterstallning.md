@@ -8,7 +8,7 @@ Gäller Free My TV Kontor (jobbets TV, Xiaomi-stickan) från appversion **1.9.0*
 |---|---|---|
 | `main` | den vanliga versionen | alltid, om inget annat är valt |
 | `orti-office` | O.R.T.I. Office v5 under utveckling | Kodversion = Test, för att prova på stickan innan något publiceras |
-| `kontor-saker` | senaste fungerande version före O.R.T.I. Office v5: `main` 2026-11-30 med Spotify-rutan (commit e52e160) | om något i v5 skulle bli fel |
+| `kontor-saker` | senaste fungerande version före O.R.T.I. Office v5: `main` 2026-11-30 med Spotify-rutan (e52e160), plus raden Kodversion så att det går att byta tillbaka | om något i v5 skulle bli fel |
 
 `kontor-saker` ändras inte. (Taggar går inte att skapa från Claudes miljö, därför en gren.)
 
