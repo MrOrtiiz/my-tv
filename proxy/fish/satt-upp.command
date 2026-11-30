@@ -72,7 +72,8 @@ echo
 echo "  $LINE"
 [ -n "$VID" ] && echo "  Röst-ID: $VID"
 echo
-echo "På TV:n: Inställningar → Hemskärm → Röstleverantör: Fish Audio → Fish-server (klistra in raden),"
-echo "Röst-ID (Fish), sedan Testa rösten. Spara raden i din lösenordshanterare om du vill ha den kvar;"
-echo "den finns inte sparad någon annanstans."
+echo "Från mobilen: O.R.T.I. Connect → välj jobbets TV → System → Integrationer → Skicka Fish Audio:"
+echo "klistra in raden (och röst-ID:t). TV:n provar servern och säger en testreplik."
+echo "Eller på TV:n: Hemskärm → Röstleverantör: Fish Audio → Fish-server och Röst-ID (Fish)."
+echo "Spara raden i din lösenordshanterare om du vill ha den kvar; den finns inte sparad någon annanstans."
 [ $ok = 1 ] || echo "Rösten svarade inte. Kontrollera Fish-nyckeln och kör raden igen."
