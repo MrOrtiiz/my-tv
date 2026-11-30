@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.2.0', BUILD = '2026-11-30';
+  var VERSION = '1.2.1', BUILD = '2026-11-30';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   RELAY = RELAY ? decodeURIComponent(RELAY) : 'https://ntfy.sh/';
   if (!/\/$/.test(RELAY)) RELAY += '/';
@@ -580,6 +580,7 @@
           d.caps.orti = !!o.orti;
           d.caps.oq = !!o.oq;
           d.caps.office = o.office === 1;   // O.R.T.I. Office (jobbets TV, kontor/office.js)
+          d.caps.fish = o.fish === 1 ? true : o.fish === 0 ? false : undefined;   // Fish Audio-rösten (bara jobbets TV har fish.js)
           lv.keys = Array.isArray(o.keys) ? o.keys.filter(function (k) { return typeof k === 'string'; }).slice(0, 30) : null;
           d.caps.keys = lv.keys;
           if (ST.test(o.st || '')) Router.link(d, o.st, '');
@@ -925,6 +926,7 @@
       if (d !== Devices.cur()) return;
       var say = clip(o.say, 200), bad = !!o.bad;
       if (o.azure) { System.note('azureNote', say, bad); return; }
+      if (o.fish) { System.note('fishNote', say, bad); if (o.ok && !bad && /inställt|sparat/.test(say)) d.caps.fish = true; return; }
       if (o.tmdb || /TMDB|nyckel/i.test(say)) { System.note('tmdbNote', say, bad); if (o.tmdb) d.caps.tmdb = true; return; }
       var n = $('textNote'); n.className = 'note' + (bad ? ' bad' : ' good'); n.textContent = say;
     },
@@ -1733,6 +1735,22 @@
         var sel = el('select', 'sel', det); sel.style.marginTop = '8px';
         [['swedencentral', 'Sweden Central'], ['northeurope', 'North Europe'], ['westeurope', 'West Europe']].forEach(function (x) { el('option', '', sel, x[1]).value = x[0]; });
       }
+      // Fish Audio: bara när TV:n har Fish-delen (jobbets TV). Raden kommer från proxy/fish/satt-upp.command.
+      if (d.caps.fish !== undefined && d.r) {
+        stat('Fish Audio (O.R.T.I.:s röst)', 'Serverraden adress#enhetsnyckel och röst-ID', d.caps.fish ? 'Inställd' : 'Saknas');
+        var fd = form('fishNote', 'https://….workers.dev#enhetsnyckel', function (v, id) {
+          var vid = fd.querySelector('.fishvid').value.replace(/\s+/g, '');
+          if (v && !/^https:\/\/[^\s#]+#[A-Za-z0-9._~-]{16,}$/.test(v)) { System.note(id, 'Raden ska vara https://…, ett # och enhetsnyckeln.', true); return false; }
+          if (vid && !/^[A-Za-z0-9_-]{8,64}$/.test(vid)) { System.note(id, 'Röst-ID:t ser inte rätt ut (32 tecken från fish.audio).', true); return false; }
+          if (!v && !vid) return false;
+          System.note(id, 'Skickar till ' + d.name + '…');
+          Conn.send(d, 'r', {t: 'fish', v: v, id: vid}, {nocache: true}).catch(function () {});
+          fd.querySelector('.fishvid').value = '';
+          return true;
+        }, 'Skicka Fish Audio');
+        var vi = el('input', 'inp fishvid', fd); vi.placeholder = 'Röst-ID (valfritt)'; vi.autocomplete = 'off'; vi.autocapitalize = 'off'; vi.spellcheck = false; vi.style.marginTop = '8px';
+        el('p', 'hint', fd, 'Fish-nyckeln skickas aldrig hit: den ligger bara på din server.');
+      }
       tag(p, 'AI och röst').style.marginTop = '16px';
       AI.list.forEach(function (x) { stat(x.name, 'Aktiv leverantör', x.ready(d) ? 'Tillgänglig' : 'Inte på den här TV:n'); });
       AI.planned.forEach(function (x) { stat(x[0], x[1], 'Inte aktiverat'); });
@@ -1799,6 +1817,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.2.1 (2026-11-30): Fish Audio under System → Integrationer för jobbets TV: skicka serverraden och röst-ID:t, TV:n provar servern och säger en testreplik.',
     '1.1.0 (2026-11-30): Skanna QR-koden på TV:n direkt i appen (kameraknappen uppe till vänster om kugghjulet, och i Lägg till enhet). Kopplingskoden från fönstret Mobilen på The Frame.',
     '1.0.0 (2026-11-30): O.R.T.I. Connect. Söksidan och fjärrkontrollen i en app med fem flikar och en gemensam TV-väljare; TV-grupper, favoriter och standard-TV; cirkulär fjärr, touchpad och tangentbord; O.R.T.I.-kärnan med lägen och mikrofonnivå; Titta senare som affischer; TV-inställningar, integrationer och diagnostik; temat följer TV:n; installerbar på hemskärmen. Nycklar skickas utan att ntfy.sh sparar dem.'
   ];

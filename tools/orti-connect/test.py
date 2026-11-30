@@ -318,6 +318,34 @@ async def main():
         q = [json.loads(m['message']) for m in msgs if m['topic'] == k_rt + '-tv' and json.loads(m['message']).get('t') == 'orti']
         rec('O.R.T.I.: Stoppa skickar "tyst" (TV:ns befintliga stopp)', q[-1]['q'] == 'tyst', q[-1]['q'])
         await ph.click('#ttsTarget [data-t="tv"]')
+        # Fish Audio (bara jobbets TV): raden och röst-ID:t från mobilen, TV:n provar servern (låtsad, https://fish.test).
+        fish_reqs = []
+        async def fish_route(route):
+            body = json.loads(route.request.post_data or '{}'); fish_reqs.append(body)
+            if not body.get('text'):
+                return await route.fulfill(status=400, content_type='application/json', body='{"error":"empty"}')
+            return await route.fulfill(status=200, content_type='audio/mpeg', body=b'')
+        await kc.route('https://fish.test/**', fish_route)
+        caps = await ph.evaluate("ORTIConnect.S.devices.map(d => [d.grp, d.caps.fish === undefined ? 'u' : d.caps.fish])")
+        rec('Fish: jobbets TV säger att Fish finns men inte är inställd, TV:n hemma säger inget', sorted(caps) == [['hemma', 'u'], ['kontor', False]], json.dumps(caps))
+        await ph.click('#nav [data-tab="system"]'); await ph.wait_for_timeout(800)
+        await ph.locator('#sysInt summary', has_text='Skicka Fish Audio').click()
+        await ph.fill('#sysInt input[placeholder^="https://…"]', 'https://fish.test/#kontor')
+        await ph.locator('#sysInt summary', has_text='Skicka Fish Audio').locator('xpath=..').locator('form .btn').click()
+        bad = await ph.text_content('#fishNote')
+        rec('Fish: fel rad stoppas i mobilen', 'Raden ska vara' in (bad or ''), bad)
+        await ph.fill('#sysInt input[placeholder^="https://…"]', 'https://fish.test/#abcdefghijklmnop1234')
+        await ph.fill('#sysInt .fishvid', 'abcd1234abcd1234abcd1234abcd1234')
+        await ph.locator('#sysInt summary', has_text='Skicka Fish Audio').locator('xpath=..').locator('form .btn').click()
+        await ph.wait_for_timeout(5000)
+        kp = await kt.evaluate("[Prefs.orti('fishServer',''), Prefs.orti('fishKey',''), Prefs.orti('fishVoice',''), Prefs.orti('provider','')]")
+        rec('Fish: TV:n provade servern och sparade raden, röst-ID:t och Fish som leverantör', kp == ['https://fish.test', 'abcdefghijklmnop1234', 'abcd1234abcd1234abcd1234abcd1234', 'fish'], json.dumps(kp))
+        note = await ph.text_content('#fishNote')
+        rec('Fish: mobilen får svaret från TV:n', 'inställt' in (note or ''), note)
+        said = [r for r in fish_reqs if r.get('text')]
+        rec('Fish: TV:n säger en testreplik med Fish (röst-ID med, gratismodellen)', len(said) > 0 and said[0].get('reference_id') == 'abcd1234abcd1234abcd1234abcd1234' and said[0].get('model') == 'free', json.dumps(said[:1]))
+        await kt.evaluate("Orti.stop(); Prefs.set('orti.provider', 'standard')")
+        await ph.click('#nav [data-tab="orti"]'); await ph.wait_for_timeout(500)
         # Lyssnar och pratar (för skärmbilderna)
         await ph.evaluate("ORTIConnect.Orti.setState('listening', 'Mikrofonen används')"); await ph.wait_for_timeout(700)
         await shot(ph, '13-orti-lyssnar')

@@ -80,6 +80,34 @@ var Koppla = (function () {
     (document.activeElement || document).dispatchEvent(e);
   }
 
+  function fish(o) {
+    function note(say, bad) { post({t: 'note', say: say, bad: !!bad, fish: true, ok: !bad}); }
+    if (!window.FishVoice || !window.Orti || typeof Prefs === 'undefined') { note('Fish Audio finns inte på ' + tvName() + '.', true); return; }
+    var line = String(o.v || '').replace(/\s+/g, ''), vid = String(o.id || '').replace(/\s+/g, '');
+    if (vid && !/^[A-Za-z0-9_-]{8,64}$/.test(vid)) { note('Röst-ID:t ser inte rätt ut (32 tecken från fish.audio).', true); return; }
+    function done(what) {
+      if (vid) Prefs.set('orti.fishVoice', vid);
+      Prefs.set('orti.provider', 'fish');
+      note(what + ' på ' + tvName() + '. O.R.T.I. säger en testreplik nu.');
+      Orti.test();
+    }
+    if (!line) {
+      if (!vid) return;
+      if (!FishVoice.configured()) { note('Skicka serverraden först (adress#enhetsnyckel).', true); return; }
+      done('Röst-ID:t är sparat');
+      return;
+    }
+    var m = /^(https:\/\/[^\s#]+?)\/*#([A-Za-z0-9._~-]{16,200})$/.exec(line);
+    if (!m) { note('Raden ska vara adressen (https://…), ett # och enhetsnyckeln.', true); return; }
+    note('Provar Fish-servern…');
+    FishVoice.check(m[1], m[2], function (err) {
+      if (err) { note(err, true); return; }
+      Prefs.set('orti.fishServer', m[1]);
+      Prefs.set('orti.fishKey', m[2]);
+      done('Fish Audio är inställt');
+    });
+  }
+
   function tvName() { return (window.CONFIG && CONFIG.tvName) || 'Projektorn'; }
 
   function fromPhone(o) {
@@ -91,6 +119,7 @@ var Koppla = (function () {
       for (var kk in KEYS) if (KEYS.hasOwnProperty(kk)) keys.push(kk);
       post({t: 'hi', tv: tvName(), tmdb: !!(window.Data && Data.hasKey()), orti: !!window.Orti, oq: !!(window.Orti && Orti.quiet), keys: keys,
         office: window.Office ? 1 : 0,
+        fish: window.FishVoice ? (FishVoice.configured() ? 1 : 0) : undefined,   // Fish Audio-rösten: inställd (1), finns (0)
         st: window.Search && Search.ensure ? Search.ensure() : undefined, status: window.Search && Search.status ? Search.status() : undefined});
       if (!was) toast('Mobilen är ansluten.');
       if (opened) draw();
@@ -127,6 +156,9 @@ var Koppla = (function () {
       Orti.tryAzure(ak, region, function (say, bad) { post({t: 'note', say: say, bad: !!bad, azure: true, ok: !bad}); });
       return;
     }
+    // Fish Audio-rösten (fish.js): serverraden adress#enhetsnyckel och/eller röst-ID från mobilen. Servern provas innan
+    // något sparas; allt sparas bara på TV:n. Fish-nyckeln själv finns bara på servern och skickas aldrig hit.
+    if (o.t === 'fish') { fish(o); return; }
     // O.R.T.I. Office Control (mobilen): läge, fokus, uppdrag och inställningar; svaret är TV:ns läge (officeState).
     if (o.t === 'office') { office(o); return; }
     if (o.t === 'tmdb') {
