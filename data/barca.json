@@ -1,5 +1,5 @@
 {
- "updated": 1796045987923,
+ "updated": 1796055685538,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -64,11 +64,12 @@
  ],
  "guide": {
   "channels": 5646,
-  "programmes": 305492,
-  "barca_listings": 38,
-  "until": "2026-12-01T14:29:59+01:00"
+  "programmes": 295851,
+  "barca_listings": 25,
+  "until": "2026-12-01T17:00:00+01:00"
  },
  "barca_titles_seen": [
+  "12-01 01:40 | Španjolska liga: La Coruna - Barcelona  | 110 min",
   "11-30 19:00 | La Coruna-Barcelona  | 120 min",
   "11-30 21:00 | Piłka nożna: Liga hiszpańska - mecz: RC Deportivo La Coruna - FC Barcelona  | 125 min",
   "11-30 18:30 | FCB total  | 30 min",
@@ -90,10 +91,9 @@
   "12-01 11:30 | FCB total  | 30 min",
   "12-01 12:30 | FCB total  | 30 min",
   "12-01 13:30 | FCB total  | 30 min",
-  "11-30 19:00 | La Coruna-Barcelona  | 120 min",
-  "11-30 21:55 | LaLiga EA Sports: Deportivo - Barcelona  | 125 min",
-  "11-30 22:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
-  "11-30 21:00 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 160 min"
+  "12-01 14:35 | FCB total  | 25 min",
+  "12-01 15:35 | FCB total  | 25 min",
+  "12-01 16:35 | FCB total  | 25 min"
  ],
  "table": {
   "league": "LaLiga",
