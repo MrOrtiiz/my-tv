@@ -15,6 +15,16 @@ som hemlig variabel i Cloudflare, aldrig på TV:n eller i det här (publika) rep
 
 ## Sätta upp (en gång)
 
+**Enklast, från en Mac (hemma eller på jobbet, servern ligger på internet):** öppna Terminal och kör
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/MrOrtiiz/my-tv/main/proxy/fish/satt-upp.command)
+```
+
+Skriptet loggar in hos Cloudflare, lägger upp servern, tar emot Fish-nyckeln (syns inte, sparas bara hos Cloudflare),
+skapar enhetsnyckeln, provar rösten på engelska och svenska i Macens högtalare och lägger raden till TV:n i urklipp.
+Kräver Node. Stegen nedan är samma sak för hand.
+
 1. **Fish Audio:** skapa en API-nyckel på <https://fish.audio/app/api-keys>. Välj eller skapa en röst
    (Voice Library eller Voice Design) och kopiera dess id (`reference_id`).
 2. **Cloudflare:** skapa ett gratiskonto på <https://dash.cloudflare.com>.
