@@ -5,7 +5,8 @@
 #
 # Hämtar worker.js och wrangler.toml från repot till en tillfällig mapp, loggar in hos Cloudflare (webbläsaren),
 # lägger upp servern, lägger in Fish-nyckeln och en ny enhetsnyckel som hemligheter hos Cloudflare, provar rösten
-# i Macens högtalare och visar raden till TV:n. Ingen nyckel sparas i repot eller på Macen.
+# i Macens högtalare och visar raden till TV:n. Ingen nyckel sparas i repot eller på Macen; Cloudflare-inloggningen
+# finns kvar på datorn tills du loggar ut (skriptet frågar på slutet).
 # Servern ligger på internet, så den fungerar likadant hemma och på kontoret.
 
 set -u
@@ -77,3 +78,6 @@ echo "klistra in raden (och röst-ID:t). TV:n provar servern och säger en testr
 echo "Eller på TV:n: Hemskärm → Röstleverantör: Fish Audio → Fish-server och Röst-ID (Fish)."
 echo "Spara raden i din lösenordshanterare om du vill ha den kvar; den finns inte sparad någon annanstans."
 [ $ok = 1 ] || echo "Rösten svarade inte. Kontrollera Fish-nyckeln och kör raden igen."
+echo
+read -r -p "Logga ut från Cloudflare på den här datorn? (t.ex. en jobbdator) [j/N] " LO
+case "$LO" in j|J|ja|Ja) $W logout && echo "Utloggad. Servern fortsätter att fungera.";; esac
