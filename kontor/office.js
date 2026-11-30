@@ -26,7 +26,7 @@ var Office = (function () {
   var WORK = {remind: 1, brief: 1, system: 1, focus: 1, mode: 1};   // arbetsrelaterat: pausas i Lunch Mode
 
   var DEFAULTS = {
-    v: 1,
+    v: 2,
     on: true,                          // O.R.T.I. Office över huvud taget (av: allt som förut)
     mod: {agenda: true, mission: true, viz: true, briefings: true, system: true, perf: true, rotate: true, modes: true,
       reminders: true, privacy: false},
@@ -41,7 +41,8 @@ var Office = (function () {
       traffic: true, weather: true, update: true, mode: false}, lunchImportant: true},
     focus: {def: 25},
     rotate: {secs: 20, pause: true, anim: 'fade', time: {},   // time: egen visningstid per panel (sekunder)
-      slots: {ltop: ['agenda'], lmid: ['mission'], lbot: ['system'], rtop: ['atmos', 'barca'], rmid: ['perf'], rbot: ['spotify', 'traffic']}},
+      // Systemstatus syns bara på fråga (OfficeView.show) och Prestanda ligger i ringarna (holo4.js); båda kan läggas på en plats.
+      slots: {ltop: ['agenda'], lmid: ['mission'], lbot: [], rtop: ['atmos', 'barca'], rmid: [], rbot: ['spotify', 'traffic']}},
     sys: {target: 'https://ntfy.sh/v1/health', every: 60}
   };
 
@@ -66,6 +67,13 @@ var Office = (function () {
   // MARK: - Inställningar
 
   var S = merge(clone(DEFAULTS), (typeof Prefs !== 'undefined' && Prefs.office ? Prefs.office() : null) || {});
+  // v2 (2026-11-30): Systemstatus och Prestanda lämnar sina platser, om de står kvar som förut.
+  if (!(S.v >= 2)) {
+    var sl = S.rotate && S.rotate.slots;
+    if (sl && sl.lbot && sl.lbot.join() === 'system') sl.lbot = [];
+    if (sl && sl.rmid && sl.rmid.join() === 'perf') sl.rmid = [];
+    S.v = 2;
+  }
 
   function save() {
     if (typeof Prefs !== 'undefined') Prefs.set('office', S);

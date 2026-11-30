@@ -9,6 +9,8 @@
  *
  * Innehållet är de nya panelerna (agenda, mission, system, perf) och fyra befintliga rutor: atmos (#wxtop), barca
  * (#barca), traffic (#trafik) och spotify (#spotify, bara medan Spotify spelar; i Lunch Mode går den först). De befintliga flyttas bara med CSS (office.css) och göms med klassen o-off.
+ * En tom plats lämnar sitt utrymme: rutan ovanför växer ner till spaltens botten, och rutan under (längst ner) flyttar
+ * upp till mittplatsen. OfficeView.show(id, ms) visar något en stund (Systemstatus när Yuri frågar om den).
  * Klockan och ringarna rörs aldrig. Medan Office visar sina paneler göms v4:s System, Cykler och Vecka (holo4.js frågar
  * OfficeView.hideNode) och den gamla kalenderrutan (agendan ersätter den). ES5.
  */
@@ -29,6 +31,8 @@ var OfficeView = (function () {
   var lastTurn = {};    // plats → när den bytte senast
   var prio = {};        // id → till när (ms)
   var where = {};       // id → plats just nu
+  var temp = null;      // {id, slot, until}: visas en stund (show)
+  var BOTTOM = 1040;    // spalternas nederkant
 
   function el(tag, cls, parent, text) {
     var e = document.createElement(tag);
@@ -73,10 +77,23 @@ var OfficeView = (function () {
     return true;
   }
 
+  function tempOn() { return !!(temp && temp.until > Date.now() && usable(temp.id)); }
+
   function list(slot) {
-    var l = (Office.get('rotate.slots') || {})[slot] || [], out = [];
-    for (var i = 0; i < l.length; i++) if (NAMES[l[i]] && usable(l[i]) && out.indexOf(l[i]) < 0) out.push(l[i]);
+    var l = (Office.get('rotate.slots') || {})[slot] || [], out = [], t = tempOn();
+    if (t && temp.slot === slot) return [temp.id];
+    for (var i = 0; i < l.length; i++) if (NAMES[l[i]] && usable(l[i]) && out.indexOf(l[i]) < 0 && !(t && l[i] === temp.id)) out.push(l[i]);
     return out;
+  }
+
+  /** Var platsens ruta hamnar: {slot, x, y, h}. En tom mittplats tar emot rutan under; den nedersta rutan når botten. */
+  function geo(s) {
+    var col = s.charAt(0), top = col + 'top', mid = col + 'mid', bot = col + 'bot', at = s;
+    if (s === bot && !shown[mid]) at = mid;
+    var g = GEO[at], h = g.h;
+    if ((at === mid && !shown[bot]) || s === bot) h = BOTTOM - g.y;
+    if (at === top && !shown[mid] && !shown[bot]) h = GEO[mid].y + GEO[mid].h - g.y;   // inte ända ner: luft ovanför dockan
+    return {slot: at, x: g.x, y: g.y, h: h};
   }
 
   /** Den viktigaste händelsen som gäller för något i listan, eller ''. I Lunch Mode går musiken först. */
@@ -119,10 +136,11 @@ var OfficeView = (function () {
       if (!e) continue;
       var slot = where[id];
       if (on && slot) {
-        var g = GEO[slot];
-        e.setAttribute('data-oslot', slot);
+        var g = geo(slot);
+        e.setAttribute('data-oslot', slot);     // platsen (lägenas CSS dämpar efter den)
+        e.setAttribute('data-opos', g.slot);    // var rutan står (office.css flyttar de befintliga efter den)
         if (panels[id]) { e.style.left = g.x + 'px'; e.style.top = g.y + 'px'; e.style.maxHeight = g.h + 'px'; }
-      } else e.removeAttribute('data-oslot');
+      } else { e.removeAttribute('data-oslot'); e.removeAttribute('data-opos'); }
       var vis = !!(on && visible[id]);
       setClass(e, 'o-off', on && !vis);
       setClass(e, 'o-anim-' + anim, true);
@@ -144,8 +162,27 @@ var OfficeView = (function () {
     });
   }
 
+  /**
+   * Visar en panel en stund (ms, högst 10 min) på en plats: där den redan står, annars den tomma lbot/rmid. Utan
+   * tid (0) slutar visningen. Sant om den syns.
+   */
+  function show(id, ms, slot) {
+    if (!NAMES[id]) return false;
+    if (!ms) { temp = null; place(); return false; }
+    var slots = Office.get('rotate.slots') || {};
+    if (!slot) for (var i = 0; i < SLOTS.length && !slot; i++) if ((slots[SLOTS[i]] || []).indexOf(id) >= 0) slot = SLOTS[i];
+    if (!slot) slot = id === 'perf' ? 'rmid' : 'lbot';
+    temp = {id: id, slot: slot, until: Date.now() + Math.min(600000, Math.max(5000, +ms || 0))};
+    lastTurn[slot] = Date.now();
+    place();
+    return active() && shown[slot] === id;
+  }
+
   return {
     NAMES: NAMES,
+    show: show,
+    /** Det som visas en stund just nu: {id, slot, until} eller null. */
+    showing: function () { return tempOn() ? {id: temp.id, slot: temp.slot, until: temp.until} : null; },
     SLOTS: SLOTS,
     panel: panel,
     register: register,
@@ -157,7 +194,7 @@ var OfficeView = (function () {
     links: function () {
       var out = [];
       if (!active()) return out;
-      for (var s in shown) if (shown.hasOwnProperty(s) && shown[s] && panels[shown[s]]) out.push({id: 'o-' + shown[s], slot: s, side: s.charAt(0) === 'l' ? 'left' : 'right'});
+      for (var s in shown) if (shown.hasOwnProperty(s) && shown[s] && panels[shown[s]]) out.push({id: 'o-' + shown[s], slot: geo(s).slot, side: s.charAt(0) === 'l' ? 'left' : 'right'});
       return out;
     },
     /** Elementet som syns på en plats (home.js: fjärrkontrollens fokus), eller null. */

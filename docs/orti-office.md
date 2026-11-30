@@ -11,11 +11,11 @@ Hemma (`tv/`) och kompisens projektor (`kompis/`) är orörda. Utvecklas på gre
 | `kontor/office.js` | Kärnan: inställningar (`Prefs` → `office`, vitlista per värde), händelser (`Office.on/emit`), Stockholmstid med sommar/vintertid, röstspärren `allowVoice(typ)`, integritetsläget, ögonblicksbilden till mobilen |
 | `kontor/lagen.js` | Arbetslägen: manuellt (tillfälligt till nästa schemabyte, eller låst) > fokus > schema > standard. Klasser på body (`office-on`, `om-…`), mjuka byten, lägestaggen, återställs efter omstart |
 | `kontor/fokus.js` | Deep Focus: 15–90 min eller egen tid, paus/återuppta/avsluta, ringen och tiden i kärnan, fokuslogg per dag |
-| `kontor/rotation.js` | `OfficeView`: sex platser (ltop, lmid, lbot, rtop, rmid, rbot), rotation, visningstid per panel, prioritet vid viktiga händelser. Befintliga rutor (väder, Barça, trafik, Spotify) flyttas bara med CSS |
+| `kontor/rotation.js` | `OfficeView`: sex platser (ltop, lmid, lbot, rtop, rmid, rbot), rotation, visningstid per panel, prioritet vid viktiga händelser, `show(id, ms)` för att visa något en stund. En tom plats lämnar sitt utrymme (rutan ovanför växer, rutan under flyttar upp). Befintliga rutor (väder, Barça, trafik, Spotify) flyttas bara med CSS |
 | `kontor/agenda.js` | Daily Briefing: tidslinje, pågående, nästa med nedräkning, klara tonade, lediga luckor, morgondagen i End of Day |
 | `kontor/uppdrag.js` | Mission Control: arbetsuppgifterna från Påminnelser (iPhonens Genväg → TV:ns ntfy-ämne), färger, prioriteringar; bara läsning |
-| `kontor/system.js` | Systemövervakning: nät, svarstid mot kontrollpunkten, kalender, trafik, väder, röst; grått tills det är verifierat |
-| `kontor/prestanda.js` | Performance Monitor: dagens förlopp, möten, uppdrag (SVG-mätare), fokustid, tid kvar |
+| `kontor/system.js` | Systemövervakning: nät, svarstid mot kontrollpunkten, kalender, trafik, väder, röst; grått tills det är verifierat. Panelen har ingen plats: den visas 90 s när Yuri frågar O.R.T.I. om system/status (svaret är lokalt, inget till Claude) och 10 min vid en driftstörning |
+| `kontor/prestanda.js` | Performance Monitor: `ring()` ger arbetsdagen till kärnan, där `holo4.js` ritar den i mätarringens nedre båge (150°–210°): förloppet med visare, dagens möten som streck, och under bågen ARBETSDAG %, MÖTEN, UPPDRAG och FOKUS. Panelen (SVG-mätare) finns kvar och kan läggas på en plats |
 | `kontor/briefing.js` | Morgon-, lunch- och dagsslutssammanfattningar ur riktiga data, en gång per arbetsdag |
 | `kontor/office.css` | Panelerna i v4:s stil, platserna, lägena, fokusringen |
 | `phone/office.js`, `office.css` | O.R.T.I. Office Control i O.R.T.I. Connect (fliken O.R.T.I.) |

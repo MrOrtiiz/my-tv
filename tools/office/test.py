@@ -133,8 +133,17 @@ async def main():
         cls = await ev('document.body.className')
         rec('Startsidan i Office-läge (office-on, office-v4, om-command)', all(c in cls.split() for c in ['office-on', 'office-v4', 'om-command']), cls)
         shown = await ev('OfficeView.shown()')
-        rec('Platserna: agenda, mission, system till vänster; perf och trafik till höger', shown.get('ltop') == 'agenda' and shown.get('lmid') == 'mission'
-            and shown.get('lbot') == 'system' and shown.get('rmid') == 'perf' and shown.get('rbot') == 'traffic' and shown.get('rtop') in ('atmos', 'barca'), shown)
+        rec('Platserna: agenda och mission till vänster, väder och trafik till höger (system och prestanda inte på någon plats)', shown.get('ltop') == 'agenda'
+            and shown.get('lmid') == 'mission' and shown.get('lbot') == '' and shown.get('rmid') == '' and shown.get('rbot') == 'traffic'
+            and shown.get('rtop') in ('atmos', 'barca'), shown)
+        geo = await ev("""[document.getElementById('o-mission').style.maxHeight, (function(){var r=document.getElementById('trafik').getBoundingClientRect();return Math.round(r.top);})()]""")
+        rec('Tomma platser: Mission Control växer ner, trafiken flyttar upp', geo[0] == '540px' and abs(geo[1] - 560) <= 8, geo)
+        ring = await ev("(function(){var w=Prestanda.ring();return w&&[Math.round(w.frac*100),w.meetings.length,w.meet,w.meetings.map(function(m){return m.st;}).join(',')];})()")
+        rec('Prestanda i ringarna: arbetsdagen 36 %, dagens fem möten utlagda (ett gjort, ett pågår)', ring and ring[0] == 36 and ring[1] == 5
+            and ring[2] == {'done': 1, 'planned': 5} and ring[3] == 'done,now,next,next,next', ring)
+        await ev("Office.set('mod.perf', false)")
+        rec('Prestanda i ringarna: av med Produktivitet', await ev('Prestanda.ring()') is None)
+        await ev("Office.set('mod.perf', true)")
         h4 = await ev("(function(){var s=document.getElementById('h4sys');return s?getComputedStyle(s).display:'saknas';})()")
         rec("v4:s System, Cykler och Vecka vilar medan panelerna syns", h4 == 'none', h4)
         kal = await ev("(function(){var k=document.getElementById('kalender');return k?getComputedStyle(k).display:'saknas';})()")
@@ -147,20 +156,30 @@ async def main():
 
         # MARK: Fjärrkontrollen: panelerna går att välja
         nav = []
-        for k in ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowDown']:
+        for k in ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowDown']:
             await pg.keyboard.press(k); await pg.wait_for_timeout(200)
             nav.append(await ev("(function(){var f=document.querySelector('.ofocus');return f?f.id:(document.querySelector('#buttons .focus')?'knapp':'')})()"))
-        rec('Fjärrkontrollen: upp genom vänster spalt, knapparna, ner genom höger spalt', nav[:4] == ['o-system', 'o-mission', 'o-agenda', 'knapp']
-            and nav[4] in ('wxtop', 'barca') and nav[5:7] == ['o-perf', 'trafik'] and nav[7] == 'o-system' and nav[8] == '', nav)
+        rec('Fjärrkontrollen: upp genom vänster spalt, knapparna, ner genom höger spalt', nav[:3] == ['o-mission', 'o-agenda', 'knapp']
+            and nav[3] in ('wxtop', 'barca') and nav[4] == 'trafik' and nav[5] in ('o-mission', 'o-agenda') and nav[6] in ('', 'o-mission'), nav)
         hidden_focus = await ev("(function(){var b=document.getElementById('barca');return !!(b&&b.classList.contains('focus')&&!b.offsetWidth);})()")
         rec('Ingen fokus på en dold ruta', hidden_focus is False)
         await ev("Orti._sim(true)")
-        for k in ['ArrowUp', 'ArrowUp']:
-            await pg.keyboard.press(k); await pg.wait_for_timeout(200)
+        if nav[6] == '':
+            await pg.keyboard.press('ArrowUp'); await pg.wait_for_timeout(200)
         await ev("Orti.stop && Orti.stop()")
         await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1500)
         okcap = await ev("(document.querySelector('#orti .orti-cap')||{}).textContent||''")
         rec('OK på Mission Control: O.R.T.I. säger läget', 'Påminnelser' in okcap or 'arbetsuppgift' in okcap, okcap)
+        # Systemstatus syns bara på fråga
+        await ev("Orti.stop && Orti.stop()")
+        sys1 = await ev("Orti.ask('Hur är systemstatus?'); [JSON.stringify(OfficeView.showing()), OfficeView.shown().lbot]")
+        await pg.wait_for_timeout(1500)
+        cap = await ev("(document.querySelector('#orti .orti-cap')||{}).textContent||''")
+        lmax = await ev("document.getElementById('o-mission').style.maxHeight")
+        rec('Fråga om systemstatus: panelen visas nere till vänster och O.R.T.I. svarar (lokalt)', '"system"' in sys1[0] and sys1[1] == 'system'
+            and 'system' in cap.lower() and lmax == '280px', [sys1, cap, lmax])
+        await ev("OfficeView.show('system', 0)")
+        rec('Systemstatus försvinner igen efter visningen', await ev('OfficeView.shown().lbot') == '' and await ev('OfficeView.showing()') is None)
         await ev("Orti._sim(false)")
 
         # MARK: Agenda
@@ -335,7 +354,7 @@ async def main():
         await set_time(12, 20)
         await pg.wait_for_timeout(1500)
         spl = await ev("[OfficeView.shown().rbot, (function(){var r=document.getElementById('spotify').getBoundingClientRect();return [Math.round(r.left),Math.round(r.top)];})()]")
-        rec('Spotify spelar i Lunch Mode: musiken först, på platsen nere till höger', spl[0] == 'spotify' and abs(spl[1][0] - 1426) <= 8 and abs(spl[1][1] - 824) <= 8, spl)
+        rec('Spotify spelar i Lunch Mode: musiken först, på platsen till höger (mittplatsen är tom)', spl[0] == 'spotify' and abs(spl[1][0] - 1426) <= 8 and abs(spl[1][1] - 560) <= 8, spl)
         await ev("document.getElementById('spotify').remove(); OfficeView.place();")
         await set_time(10, 12)
         await pg.wait_for_timeout(1200)

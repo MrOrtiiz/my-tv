@@ -114,11 +114,15 @@ body.om-eod #o-perf .o-gauge .arc { stroke: #B79CFF; }
 /* MARK: - Befintliga noder på Office-platserna (v4: Atmosfär, Barça, Trafik) */
 
 body.v4.office-v4.office-on .o-off:not(.onode) { display: none !important; }
-body.v4.office-v4.office-on [data-oslot="rtop"]:not(.onode) { top: 112px !important; left: 1426px !important; right: auto !important; }
-body.v4.office-v4.office-on #barca[data-oslot="rtop"] { max-height: 420px; overflow: hidden; }
-body.v4.office-v4.office-on #trafik[data-oslot="rbot"] { top: 824px !important; left: 1426px !important; right: auto !important; width: 430px; }
-body.v4.office-v4.office-on #trafik[data-oslot="lbot"] { top: 808px !important; left: 64px !important; right: auto !important; width: 430px; }
-body.v4.office-v4.office-on #spotify[data-oslot="rbot"] { top: 824px !important; left: 1426px !important; right: auto !important; bottom: auto !important; width: 430px; }
+body.v4.office-v4.office-on [data-opos="rtop"]:not(.onode) { top: 112px !important; left: 1426px !important; right: auto !important; }
+body.v4.office-v4.office-on #barca[data-opos="rtop"] { max-height: 420px; overflow: hidden; }
+body.v4.office-v4.office-on #trafik[data-opos="rbot"] { top: 824px !important; left: 1426px !important; right: auto !important; width: 430px; }
+body.v4.office-v4.office-on #trafik[data-opos="lbot"] { top: 808px !important; left: 64px !important; right: auto !important; width: 430px; }
+body.v4.office-v4.office-on #spotify[data-opos="rbot"] { top: 824px !important; left: 1426px !important; right: auto !important; bottom: auto !important; width: 430px; }
+/* Rutan under flyttar upp när mittplatsen är tom (rotation.js geo). */
+body.v4.office-v4.office-on #trafik[data-opos="rmid"] { top: 560px !important; left: 1426px !important; right: auto !important; width: 430px; }
+body.v4.office-v4.office-on #trafik[data-opos="lmid"] { top: 500px !important; left: 64px !important; right: auto !important; width: 430px; }
+body.v4.office-v4.office-on #spotify[data-opos="rmid"] { top: 560px !important; left: 1426px !important; right: auto !important; bottom: auto !important; width: 430px; }
 body.v4.office-v4.office-on #wxtop[data-oslot] .hours { margin-top: 112px; }
 body.v4.office-v4.office-on .o-anim-fade[data-oslot]:not(.onode):not(.o-off) { -webkit-animation: ofade 0.8s both; animation: ofade 0.8s both; }
 body.v4.office-v4.office-on .o-anim-slide[data-oslot]:not(.onode):not(.o-off) { -webkit-animation: oslide 0.8s both; animation: oslide 0.8s both; }

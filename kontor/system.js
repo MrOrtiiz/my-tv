@@ -102,11 +102,19 @@ var OfficeSystem = (function () {
           if (window.FreeMyTV && FreeMyTV.toast) FreeMyTV.toast('Driftstörning: ' + NAME[s.id].toLowerCase() + '.');
           if (window.Orti && Orti.notify) Orti.notify('Driftstörning. ' + NAME[s.id] + ' svarar inte.', {kind: 'system', key: 'sys-' + s.id, gap: 3600000, prio: 4});
           Office.emit('priority', {id: 'system', until: t + 10 * 60000});
+          if (window.OfficeView && OfficeView.show) OfficeView.show('system', 10 * 60000);   // syns annars bara på fråga
         }
       }
       if (s.lvl !== 'bad') delete since[s.id];
       prev[s.id] = s.lvl;
     }
+  }
+
+  function line() {
+    var l = services(), bad = [], warn = [];
+    for (var i = 0; i < l.length; i++) { if (l[i].lvl === 'bad') bad.push(NAME[l[i].id]); else if (l[i].lvl === 'warn') warn.push(NAME[l[i].id]); }
+    return bad.length ? 'Driftstörning: ' + bad.join(', ').toLowerCase() + '.' : warn.length ? 'Allt fungerar, men ' + warn.join(', ').toLowerCase() + ' är försämrat.'
+      : 'Alla system fungerar.' + (lastCheck && !fails ? ' Svarstid ' + ms + ' millisekunder.' : '');
   }
 
   var lastSummary = null;
@@ -152,14 +160,10 @@ var OfficeSystem = (function () {
     /** OK på Systemstatus: kontrollerar nu och säger läget en stund efteråt. */
     checkAndTell: function () {
       check();
-      setTimeout(function () {
-        var l = services(), bad = [], warn = [];
-        for (var i = 0; i < l.length; i++) { if (l[i].lvl === 'bad') bad.push(NAME[l[i].id]); else if (l[i].lvl === 'warn') warn.push(NAME[l[i].id]); }
-        var s = bad.length ? 'Driftstörning: ' + bad.join(', ').toLowerCase() + '.' : warn.length ? 'Allt fungerar, men ' + warn.join(', ').toLowerCase() + ' är försämrat.'
-          : 'Alla system fungerar.' + (lastCheck && !fails ? ' Svarstid ' + ms + ' millisekunder.' : '');
-        if (window.Orti && Orti.say) Orti.say(s);
-      }, 3500);
+      setTimeout(function () { if (window.Orti && Orti.say) Orti.say(line()); }, 3500);
     },
+    /** Läget i en mening (O.R.T.I. svarar med den). */
+    line: line,
     /** Kort sammanfattning till mobilen: {lvl, at, ms, svc: [{id, lvl, txt}]}. */
     summary: function () { return lastSummary; }
   };

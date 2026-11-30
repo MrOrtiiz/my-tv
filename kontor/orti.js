@@ -524,6 +524,13 @@ var Orti = (function () {
     if (!current) setStatus('lyssnar');
     if (!raw || /^(hej|hallå|tjena|god (morgon|dag|kväll|eftermiddag))[\s!.,]*$/.test(raw)) return r(greeting());
     if (has(['tyst', 'sluta', 'stopp', 'stop ', 'avbryt'])) { stop(); if (reply) reply('Okej.'); return; }
+    // Jobbets Systemstatus syns bara på fråga: panelen visas en och en halv minut och O.R.T.I. säger läget (inget till Claude).
+    if (window.OfficeView && OfficeView.show && window.OfficeSystem && OfficeView.active() && Office.mod('system')
+        && has(['system', 'status', 'driftstörning', 'störning'])) {
+      OfficeView.show('system', 90000);
+      OfficeSystem.check();
+      return r(OfficeSystem.line());
+    }
     var open = /(^|\s)(öppna|starta|visa)\s+(.+)$/.exec(raw);
     if (open) return openApp(open[3].replace(/[.!?]+$/, ''), r);
     if (has(['vad kan du', 'hjälp', 'kommando'])) return r('Fråga mig om tid, väder, trafiken hem, kalendern, Barça, premiärer eller status. Jag kan också öppna appar'

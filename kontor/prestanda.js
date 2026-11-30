@@ -113,5 +113,29 @@ var Prestanda = (function () {
     return s.join(' ');
   }
 
-  return {values: values, summary: summary, render: function () { lastKey = ''; render(); }};
+  /**
+   * Kontrollrummets ring (holo4.js ritar den i nedre bågen): arbetsdagen med dagens möten utlagda på den, och siffrorna.
+   * null när ringen inte ska synas (Office av, Produktivitet av, ingen arbetsdag i dag).
+   */
+  function ring() {
+    if (!window.Office || !Office.mod('perf') || !window.OfficeView || !OfficeView.active()) return null;
+    var t = Office.now(), d = Office.dayProgress(t);
+    if (!d) return null;
+    var p = function (x) { var m = /^(\d{1,2}):(\d\d)$/.exec(String(x || '')); return m ? +m[1] * 60 + +m[2] : NaN; };
+    var a = p(Office.get('day.start')), b = p(Office.get('day.end')), nowMin = t.min + t.s / 60, ms = Date.now(), list = [];
+    if (isNaN(a) || isNaN(b) || b <= a) return null;
+    var v = values(), st = window.Agenda ? Agenda.state() : null, l = st && st.list ? st.list : [];
+    for (var i = 0; i < l.length && list.length < 16; i++) {
+      var e = l[i];
+      if (e.allDay || !e.start || !e.end) continue;
+      var s0 = nowMin + (e.start - ms) / 60000, s1 = nowMin + (e.end - ms) / 60000;
+      if (s1 <= a || s0 >= b) continue;
+      list.push({a: (Math.max(a, s0) - a) / (b - a), b: (Math.min(b, s1) - a) / (b - a), st: e.end <= ms ? 'done' : e.start <= ms ? 'now' : 'next'});
+    }
+    return {frac: d.frac, over: d.over, started: d.started, left: d.left, start: Office.get('day.start'), end: Office.get('day.end'),
+      hours: (b - a) / 60, first: a, meetings: list, meet: v.meet, tasks: v.tasks, focus: v.focus,
+      eod: !!(window.Lagen && Lagen.current().mode === 'eod')};
+  }
+
+  return {values: values, summary: summary, ring: ring, render: function () { lastKey = ''; render(); }};
 })();

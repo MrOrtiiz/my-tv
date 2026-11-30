@@ -489,6 +489,58 @@ var Holo4 = (function () {
     p = at(R.gauge + 28, 310); text(g, 'MATCH', p[0], p[1] - 22, 13, rgba(AMBER, model.match ? 0.85 : 0.4), 'center', 600, 3);
   }
 
+  /**
+   * O.R.T.I. Office (bara jobbets TV): arbetsdagen i den nedre, lediga bågen av mätarringen (150°–210°, vänster till
+   * höger som UTE och MATCH): förloppet med visare, dagens möten som streck innanför (gjorda ljusa, pågående vita,
+   * kommande svaga), och under bågen dagens siffror. Uppgifterna kommer från Prestanda.ring() (prestanda.js).
+   */
+  var work = null, workAt = 0;
+  function workDeg(f) { return 210 - Math.max(0, Math.min(1, f)) * 60; }
+  function drawWork(g, t) {
+    if (t - workAt > 2000 || t < workAt) { workAt = t; work = window.Prestanda && Prestanda.ring ? Prestanda.ring() : null; }
+    var w = work, i, p;
+    if (!w) return;
+    var r = R.gauge;
+    arc(g, r, 150, 210, 1.5, rgba(DIM, 0.9));
+    var hrs = Math.round(w.hours * 60);
+    for (i = 0; i <= hrs; i += 60) {
+      var edge = i === 0 || i + 60 > hrs;
+      tick(g, r, r + (edge ? 14 : 8), workDeg(i / hrs), 1, rgba(TEAL, edge ? 0.7 : 0.45));
+    }
+    p = at(r - 22, workDeg(0)); text(g, w.start, p[0], p[1], 12, rgba(TEAL, 0.6), 'center', 600);
+    p = at(r - 22, workDeg(1)); text(g, w.end, p[0], p[1], 12, rgba(TEAL, 0.6), 'center', 600);
+    for (i = 0; i < w.meetings.length; i++) {
+      var m = w.meetings[i], m0 = workDeg(m.b) + 0.35, m1 = workDeg(m.a) - 0.35;
+      if (m1 <= m0) m1 = m0 + 0.4;
+      arc(g, r - 9, m0, m1, 5, m.st === 'now' ? rgba(ICE, 0.6) : m.st === 'done' ? rgba(TEAL, 0.75) : rgba(TEAL, 0.28));
+    }
+    var wd = workDeg(w.frac);
+    if (w.frac > 0) arc(g, r, wd, 210, 4, rgba(TEAL, 0.8));
+    if (w.started && !w.over) tick(g, r - 18, r + 18, wd, 2.5, rgba(ICE, 1));
+    // Under bågen, på en mörk platta som taggarna bredvid: rubriken med dagens procent, sedan möten, uppdrag och fokustid.
+    var y = CY + r + 36, title = w.eod || w.over ? 'DAGENS RESULTAT' : 'ARBETSDAG', val = Math.round(w.frac * 100) + ' %';
+    g.font = '600 13px Inter, Helvetica Neue, Arial, sans-serif';
+    var tw = 0;
+    for (i = 0; i < title.length; i++) tw += g.measureText(title.charAt(i)).width + 3;
+    g.font = '500 16px Inter, Helvetica Neue, Arial, sans-serif';
+    var vw = g.measureText(val).width, x0 = CX - (tw + 10 + vw) / 2;
+    var parts = [];
+    if (w.meet) parts.push('MÖTEN ' + w.meet.done + '/' + w.meet.planned);
+    if (w.tasks) parts.push('UPPDRAG ' + w.tasks.done + '/' + (w.tasks.done + w.tasks.left));
+    if (w.focus >= 60000) parts.push('FOKUS ' + Math.round(w.focus / 60000) + ' MIN');
+    var sub = parts.join('  ·  '), sw = 0;
+    g.font = '600 12px Inter, Helvetica Neue, Arial, sans-serif';
+    for (i = 0; i < sub.length; i++) sw += g.measureText(sub.charAt(i)).width + 1.5;
+    var bw = Math.max(tw + 10 + vw, sw) + 36;
+    g.fillStyle = 'rgba(4, 14, 18, 0.88)';
+    g.fillRect(CX - bw / 2, y - 16, bw, parts.length ? 56 : 32);
+    g.fillStyle = rgba(TEAL, 0.9);
+    g.fillRect(CX - bw / 2, y - 16, 2, parts.length ? 56 : 32);
+    text(g, title, x0, y, 13, rgba(TEAL, 0.85), 'left', 600, 3);
+    text(g, val, x0 + tw + 10, y, 16, rgba(ICE, 1), 'left', 500);
+    if (parts.length) text(g, sub, CX, y + 23, 12, rgba(TEAL, 0.75), 'center', 600, 1.5);
+  }
+
   /** Värdet vid visarens spets, utanför skalan. */
   function needleLabel(g, d, s, color, dir) {
     var p = at(R.gauge + 30, d);
@@ -803,6 +855,7 @@ var Holo4 = (function () {
       var left = Math.max(0, model.match.start - t), dl = Math.floor(left / 86400000), hl = Math.floor(left / 3600000) % 24;
       needleLabel(g, md, (dl ? dl + ' D ' : '') + hl + ' H', AMBER, -1);
     }
+    drawWork(g, t);
     g.restore();
     lastSec = sec;
     return moving;
