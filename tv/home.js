@@ -338,7 +338,14 @@
   var ALL_BUTTONS = [['marvel', 'play', 'Marvel', false, true], ['phone', 'cast', 'Mobilen', false, true],
     ['channels', 'live_tv', 'TV-kanaler', false, true], ['search', 'search', 'Sök'], ['games', 'gamepad', 'Spel'],
     ['inputs', 'hdmi', 'Inputs', true], ['shortcuts', 'apps', 'Shortcuts', true], ['restart', 'sync', 'Starta om']];
+  // Mobilen (koppla.js, QR-kod och kopplingskod till O.R.T.I. Connect): på The Frame utan att CONFIG.buttons nämner den.
+  // CONFIG.phoneButton: true visar den på alla TV:ar hemma, false på ingen.
+  function phoneButton() {
+    if (CONFIG.phoneButton !== undefined) return CONFIG.phoneButton === true;
+    try { return TV.name === 'tizen' && /LS0[0-9]/.test(String(tizen.systeminfo.getCapability('http://tizen.org/system/model_name')).toUpperCase()); } catch (e) { return false; }
+  }
   var BUTTONS = ALL_BUTTONS.filter(function (b) {
+    if (b[0] === 'phone' && !CONFIG.buttons && phoneButton()) return true;
     if (CONFIG.buttons ? CONFIG.buttons.indexOf(b[0]) < 0 : b[4]) return false;
     return b[0] !== 'inputs' || TV.hasInputs !== false;
   });

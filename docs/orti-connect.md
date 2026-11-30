@@ -199,3 +199,29 @@ Huvudsviten `tools/orti-connect/test.py` (nya TV-koden) och `compat.py` (TV-kode
 | Röstsökning (mikrofon) | Blockerat | Ingen mikrofon i testmiljön; koden är samma igenkänning som förut |
 | Röstuppspelning | Blockerat | Kräver jobbappen 1.5+ eller en mobil med talsyntes |
 | Kompisens projektor (`kompis/`) | Inte tillämpligt i körningen | Samma ändring som `tv/`/`kontor/`, ES5- och syntaxkontrollerad, inte körd |
+
+## 12. Kopplingskod och knappen Mobilen på The Frame (2026-11-30, Yuris önskan)
+
+- **The Frame** har knappen **Mobilen** först uppe till höger (`tv/home.js`, `phoneButton()`: Tizen-modell med `LS0x`).
+  Projektorn och barnens LG får den inte. `CONFIG.phoneButton: true` visar den på alla TV:ar hemma, `false` på ingen.
+- Fönstret (`tv/koppla.js`, `koppla.css`, nu laddade i `tv/index.html`) visar QR-koden till O.R.T.I. Connect (sök- och fjärrämnet) och en
+  **kopplingskod** på 8 tecken (t.ex. `K7QM-4XPA`; utan I, L, O, 0 och 1).
+- Koden: TV:n lyssnar på `fmtv-p-<kod>-tv` bara medan fönstret är öppet (högst 15 min). Mobilen lyssnar på `fmtv-p-<kod>-ph`, skickar
+  `{t: 'pair'}` och får `{t: 'paired', tv, s, r}`. Allt med `cache=no`. Koden byts efter varje koppling och när fönstret öppnas igen.
+  31^8 ≈ 850 miljarder koder.
+- I appen: Kontroll-fliken visar fältet när ingen TV är kopplad. Fältet finns också i TV-väljaren och under System → Lägg till enhet.
+  Små bokstäver, mellanslag och bindestreck går bra. En inklistrad länk fungerar i samma fält.
+
+| Test | Resultat | Notering |
+|---|---|---|
+| The Frame: knappen Mobilen finns på hemskärmen | Godkänt |  |
+| Fönstret Mobilen visar en kopplingskod (8 tecken) | Godkänt | E4MX-UH2P |
+| Mobilen utan TV: Kontroll visar fältet för kopplingskoden | Godkänt |  |
+| Koppling med koden: TV:n läggs till med sök och fjärr, ansluten | Godkänt | [{"n": "TV OLED55C1", "s": true, "r": true}] dot connected |
+| TV:n visar att mobilen är kopplad och byter kod (en kod, en gång) | Godkänt | ● Mobilen är kopplad / ny kod 3YUV-XM62 |
+| Fjärrkontrollen fungerar efter koppling med kod | Godkänt | [39, 13] |
+| Säkerhet: en använd kod (fönstret stängt) kopplar inte | Godkänt | TV:n svarade inte. Är fönstret Mobilen öppet på TV:n och koden rätt? |
+| Felskriven kod: tydligt besked | Godkänt | Det ser inte ut som en kopplingskod eller länk. |
+| Inga JavaScript-fel i mobilen | Godkänt |  |
+| Andra TV:ar hemma (inte The Frame): ingen ny knapp | Godkänt |  |
+| Knappen på riktig The Frame (modellnamnet) | Blockerat | Testat med `CONFIG.phoneButton`; modellkontrollen är samma som `tvName()` i search.js |

@@ -245,6 +245,81 @@
     }
   };
 
+  // MARK: - Pair (kopplingskoden från TV:ns fönster Mobilen, tv/koppla.js)
+  //
+  // Koden (8 tecken, t.ex. K7QM-4XPA) gäller bara medan fönstret är öppet på TV:n. Mobilen lyssnar på fmtv-p-<kod>-ph,
+  // frågar på fmtv-p-<kod>-tv och får TV:ns båda ämnen tillbaka. Inget sparas hos ntfy.sh (cache=no).
+
+  var CODE_RE = /^[A-HJKMNP-Z2-9]{8}$/;
+  var Pair = {
+    norm: function (text) { return String(text || '').toUpperCase().replace(/[\s\-–]/g, ''); },
+    isCode: function (text) { return CODE_RE.test(Pair.norm(text)); },
+    run: function (text, done) {
+      var c = Pair.norm(text), sent = false, over = false, es;
+      if (!CODE_RE.test(c)) { done('Koden ska vara 8 tecken, som K7QM-4XPA.'); return; }
+      function end(err, d) { if (over) return; over = true; clearTimeout(timer); try { es.close(); } catch (e) {} done(err, d); }
+      var timer = setTimeout(function () { end('TV:n svarade inte. Är fönstret Mobilen öppet på TV:n och koden rätt?'); }, 15000);
+      try { es = new EventSource(RELAY + 'fmtv-p-' + c + '-ph/sse'); } catch (e) { end('Kunde inte ansluta.'); return; }
+      es.onopen = function () {
+        if (sent) return;
+        sent = true;
+        fetch(RELAY + 'fmtv-p-' + c + '-tv?cache=no', {method: 'POST', body: JSON.stringify({t: 'pair'}), cache: 'no-store', referrerPolicy: 'no-referrer'})
+          .catch(function () { end(navigator.onLine ? 'Kunde inte nå ntfy.sh.' : 'Mobilen är offline.'); });
+      };
+      es.onmessage = function (e) {
+        var m, o;
+        try { m = JSON.parse(e.data); o = JSON.parse(m.message); } catch (x) { return; }
+        if (!m || m.event !== 'message' || !o || o.t !== 'paired') return;
+        var st = ST.test(o.s || '') ? o.s : '', rt = RT.test(o.r || '') ? o.r : '';
+        if (!st && !rt) { end('TV:ns svar gick inte att läsa.'); return; }
+        var d = Devices.adopt(st, rt);
+        if (typeof o.tv === 'string' && o.tv && !d.own) d.name = clip(o.tv, 40);
+        end(null, d);
+      };
+    },
+    /** Ett litet formulär för koden (Kontroll utan TV, TV-väljaren, System → Lägg till enhet). */
+    form: function (parent, after) {
+      var f = el('form', 'field', parent), i = el('input', 'inp', f);
+      i.placeholder = 'Kopplingskod, t.ex. K7QM-4XPA'; i.autocomplete = 'off'; i.autocapitalize = 'characters'; i.spellcheck = false; i.maxLength = 80;
+      i.setAttribute('enterkeyhint', 'go');
+      var b = el('button', 'btn pri', f, 'Koppla');
+      var n = el('div', 'note', parent);
+      f.onsubmit = function (e) {
+        e.preventDefault();
+        var v = i.value.trim();
+        if (!v) return;
+        if (!Pair.isCode(v)) {   // en inklistrad länk eller ett ämne fungerar också
+          var x = Link.fromText(v);
+          if (x.k) Link.unpack(x.k);
+          if (!x.s && !x.r && !x.k) { n.className = 'note bad'; n.textContent = 'Det ser inte ut som en kopplingskod eller länk.'; return; }
+          if (x.s || x.r) Pair.done(Devices.adopt(x.s, x.r));
+          i.value = ''; n.className = 'note good'; n.textContent = 'Tillagd. Väntar på svar från TV:n…';
+          if (after) after();
+          return;
+        }
+        b.disabled = true; n.className = 'note'; n.textContent = 'Kopplar…';
+        Pair.run(v, function (err, d) {
+          b.disabled = false;
+          if (err) { n.className = 'note bad'; n.textContent = err; return; }
+          i.value = ''; n.className = 'note good'; n.textContent = 'Kopplad till ' + d.name + '.';
+          Pair.done(d);
+          if (after) after();
+        });
+      };
+      return f;
+    },
+    done: function (d) {
+      S.current = d.id;
+      save(); Conn.open(true); Link.write();
+      Search.switched(); Saved.switched(); Orti.switched();
+      Theme.current = ''; Theme.apply();
+      Conn.hello(d);
+      Motion.haptic(20);
+      UI.toast('Kopplad till ' + d.name + '.');
+      UI.render();
+    }
+  };
+
   // MARK: - Conn
 
   var Conn = {
@@ -557,7 +632,8 @@
       b.innerHTML = '';
       if (!S.devices.length) {
         el('h2', '', b, 'INGA TV:AR ÄN');
-        el('p', 'hint', b, 'Öppna Free My TV på TV:n, välj Sök → Koppla mobilen och skanna QR-koden med kameran. På jobbets TV och kompisens projektor går det också med knappen Mobilen.');
+        el('p', 'hint', b, 'Tryck på Mobilen på TV:n (eller Sök → Koppla mobilen) och skanna QR-koden med kameran, eller skriv kopplingskoden:');
+        Pair.form(b, Sheet.close);
       }
       var groups = GROUPS.map(function (g) { return {k: g[0], n: g[1], list: []}; }).concat([{k: '', n: 'UTAN GRUPP', list: []}]);
       S.devices.forEach(function (d) { for (var i = 0; i < groups.length; i++) if (groups[i].k === (Devices.grpName(d.grp) ? d.grp : '')) { groups[i].list.push(d); return; } });
@@ -579,7 +655,7 @@
         });
       });
       var row = el('div', 'btnrow', b); row.style.marginTop = '14px';
-      var add = el('button', 'btn', row, 'Parkoppla ny TV'); add.onclick = function () { Sheet.close(); UI.show('system'); System.focus('add'); };
+      var add = el('button', 'btn', row, 'Koppla en TV till'); add.onclick = function () { Sheet.close(); UI.show('system'); System.focus('add'); };
       var man = el('button', 'btn', row, 'Hantera enheter'); man.onclick = function () { Sheet.close(); UI.show('system'); System.focus('devices'); };
       $('scrim').className = 'scrim on'; $('sheet').className = 'sheet on';
       S.devices.forEach(function (d) { if (Conn.devState(d) !== 'connected') Conn.hello(d); });
@@ -702,7 +778,12 @@
       $('ctlMissing').hidden = ok || !d;
       $('ctl').style.opacity = ok ? '' : '0.4';
       $('ctl').style.pointerEvents = ok ? '' : 'none';
-      if (!d) { $('ctlMissing').hidden = false; $('ctlMissingText').textContent = 'Ingen TV är parkopplad än. Tryck på TV-väljaren högst upp.'; }
+      var pf = $('ctlPair');
+      if (!d) {
+        $('ctlMissing').hidden = false;
+        $('ctlMissingText').textContent = 'Ingen TV är kopplad än. Tryck på Mobilen på TV:n och skanna QR-koden, eller skriv kopplingskoden här.';
+        if (!pf.firstChild) Pair.form(pf);
+      } else if (pf.firstChild && !pf.contains(document.activeElement)) pf.innerHTML = '';
       else if (!ok) {
         $('ctlMissingText').textContent = d.name + ' är kopplad för sök men inte för fjärrkontroll. På jobbets TV och kompisens projektor: tryck på '
           + 'knappen Mobilen och skanna koden; den läggs till på samma TV. När TV-uppdateringen till O.R.T.I. Connect är ute räcker en QR-kod.';
@@ -1299,20 +1380,9 @@
     drawAdd: function () {
       var host = $('sysAdd'); host.innerHTML = '';
       var p = System.panel('add', 'Lägg till enhet', host);
-      el('p', 'hint', p, 'Öppna Free My TV på TV:n och skanna QR-koden med mobilens kamera: Sök → Koppla mobilen (alla TV:ar), eller knappen Mobilen (jobbets TV och kompisens projektor). TV:n läggs till här, och samma TV slås ihop om den kopplas två gånger.');
-      el('p', 'hint', p, 'Använder du appen från hemskärmen kan du klistra in länken under QR-koden här i stället:');
-      var f = el('form', 'field', p), i = el('input', 'inp', f); i.placeholder = 'Länk eller kod från TV:n'; i.autocomplete = 'off'; i.autocapitalize = 'off'; i.spellcheck = false;
-      el('button', 'btn pri', f, 'Lägg till');
-      var n = el('div', 'note', p); n.id = 'addNote';
-      f.onsubmit = function (e) {
-        e.preventDefault();
-        var x = Link.fromText(i.value);
-        if (!x.s && !x.r && !x.k) { System.note('addNote', 'Hittade ingen parkoppling i texten.', true); return; }
-        if (x.k) Link.unpack(x.k);
-        if (x.s || x.r) { var d = Devices.adopt(x.s, x.r); S.current = d.id; }
-        i.value = ''; save(); Conn.open(true); Link.write(); Conn.helloCurrent(); UI.render(); System.drawDevices();
-        System.note('addNote', 'Tillagd. Väntar på svar från TV:n…');
-      };
+      el('p', 'hint', p, 'På The Frame: tryck på Mobilen uppe till höger. På jobbets TV och kompisens projektor: knappen Mobilen. På alla TV:ar: Sök → Koppla mobilen. Skanna QR-koden med kameran, eller skriv kopplingskoden här:');
+      Pair.form(p, function () { System.drawDevices(); });
+      el('p', 'hint', p, 'Samma TV slås ihop om den kopplas två gånger. En länk från TV:n går också att klistra in i fältet.');
     },
     drawLook: function () {
       var host = $('sysLook'); if (!host) return; host.innerHTML = '';

@@ -1394,7 +1394,7 @@ var Search = (function () {
   return {
     open: open, close: close, isOpen: isOpen, ask: ask,
     /** O.R.T.I. Connect: sökämnet (koppla.js QR-kod) och livestatusen. */
-    ensure: ensureTopic, status: phoneStatus,
+    ensure: ensureTopic, status: phoneStatus, tvName: tvName,
     // For the browser preview and tests.
     _cfg: cfg, _fromPhone: fromPhone, _run: function (src, t) { run(src, t); }, _stremio: stremio, _relay: function (r) { RELAY = r; listen(); }, _norm: norm, _bare: bare, _results: function () { return results; }
   };
