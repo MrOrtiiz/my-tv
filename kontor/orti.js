@@ -243,12 +243,13 @@ var Orti = (function () {
       if (!on() && !opt.reply) return false;
       if (opt.auto && (inQuiet() || document.hidden)) return false;
       if (opt.key) remember(opt.key);
-      var o2 = {reply: opt.reply, prio: opt.prio, auto: opt.auto, force: opt.force, test: opt.test};
+      var o2 = {reply: opt.reply, prio: opt.prio, auto: opt.auto, force: opt.force, test: opt.test, quiet: opt.quiet};
       restyle(text, function (en) { o2.lang = en ? 'en' : 'sv'; say(en || text, o2); });
       return true;
     }
     if (opt.key && since(opt.key) < (opt.gap || 3600000)) return false;
     if (opt.reply) opt.reply(text);
+    if (opt.quiet) { if (!current) setStatus('redo'); return true; }   // mobilen läser upp
     if (!on()) return false;
     if (opt.auto && (inQuiet() || document.hidden)) return false;
     if (pref('media', true) !== false && (mediaPlaying() || (document.hidden && !opt.reply))) return false;
@@ -481,13 +482,14 @@ var Orti = (function () {
   // MARK: - Frågor från mobilen
 
   /** En fråga (svenska, fritt formulerad): svaret sägs och går tillbaka som text till reply. */
-  function ask(q, reply) {
+  function ask(q, reply, opt) {
+    var quiet = !!(opt && opt.quiet);   // O.R.T.I. Connect: svaret läses upp i mobilen
     // Bara ord, med mellanslag runt: has('väder') hittar "vädret" och "väder" men inte "oväder"-delar mitt i ord.
     // (JavaScripts \b räknar inte å, ä och ö som bokstäver, därför inte reguljära ordgränser.)
     var raw = String(q || '').toLowerCase().replace(/^\s*(hej|hallå)?\s*(orti|o\.r\.t\.i\.?)[\s,!.]*/, '').trim();
     var s = ' ' + raw.replace(/[^a-z0-9åäöéüç]+/g, ' ').trim() + ' ';
     function has(words) { for (var i = 0; i < words.length; i++) if (s.indexOf(' ' + words[i]) >= 0) return true; return false; }
-    var r = function (text, lg) { say(text, {reply: reply, prio: 5, lang: lg}); };
+    var r = function (text, lg) { say(text, {reply: reply, prio: 5, lang: lg, quiet: quiet}); };
     if (!current) setStatus('lyssnar');
     if (!raw || /^(hej|hallå|tjena|god (morgon|dag|kväll|eftermiddag))[\s!.,]*$/.test(raw)) return r(greeting());
     if (has(['tyst', 'sluta', 'stopp', 'stop ', 'avbryt'])) { stop(); if (reply) reply('Okej.'); return; }
@@ -749,6 +751,7 @@ var Orti = (function () {
       : s === 'tanker' ? 'TÄNKER' : s === 'genererar' ? 'GENERERAR RÖST' : s === 'fel' ? 'FEL' : 'REDO';
     tag.lastChild.textContent = '  ::  ' + text;
     tag.className = 'orti-tag ' + (on() ? s : 'av');
+    if (window.Koppla && Koppla.tell) Koppla.tell({t: 'ostate', s: s});   // O.R.T.I. Connect: samma läge i mobilen
     // Skärmsläckarna O.R.T.I. och Neural (ortihud.js) visar samma läge.
     if (window.OrtiSaver && OrtiSaver.state) {
       try { OrtiSaver.state({redo: 'idle', lyssnar: 'listening', tanker: 'thinking', genererar: 'thinking', talar: 'speaking', fel: 'alert'}[s] || 'idle'); } catch (e) {}
@@ -1013,6 +1016,8 @@ var Orti = (function () {
   return {
     say: function (text) { return say(text, {prio: 5}); },
     ask: ask,
+    /** O.R.T.I. Connect: läget just nu, och att ask kan svara tyst (mobilen läser upp). */
+    status: function () { return status; }, quiet: true,
     opening: opening,
     stop: stop,
     tryAzure: tryAzure,
