@@ -28,8 +28,10 @@ som hemlig variabel i Cloudflare, aldrig på TV:n eller i det här (publika) rep
    ```
    Adressen blir `https://orti-fish.<ditt-namn>.workers.dev`.
    En enhetsnyckel kan skapas med `openssl rand -hex 24`.
-4. **På TV:n:** Inställningar → Hemskärm → Röstleverantör: Fish Audio, och lägg in serveradressen,
-   enhetsnyckeln och röst-id:t (enklast från mobilen via knappen Mobilen).
+4. **På TV:n:** Inställningar → Hemskärm → Röstleverantör: Fish Audio. Bladet Fish-server vill ha adressen, ett `#`
+   och enhetsnyckeln på en rad, t.ex. `https://orti-fish.<namn>.workers.dev#<enhetsnyckel>`; den provas innan den sparas.
+   Röst-ID (Fish) tar `reference_id`. Enklast att klistra in från mobilen via knappen Mobilen.
+   Testa rösten under O.R.T.I.; kommer inget ljud tar den vanliga rösten över (Automatisk fallback).
 
 ## Testa
 
