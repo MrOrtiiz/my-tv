@@ -1182,6 +1182,22 @@
         Rutor.open(function () { openSettings(); for (var ri = 0; ri < rowsNow.length; ri++) if (rowsNow[ri].rutor) st.row = ri; updateFocus(); });
       }});
     }
+    if (window.Office && window.Lagen) {   // O.R.T.I. Office (office.js): det viktigaste här, resten i mobilen (Office Control)
+      var offOn = Office.enabled(), curMode = Lagen.current(), notOff = !offOn;
+      rows.push({label: 'O.R.T.I. Office', toggle: offOn, step: function () { Office.set('on', !Office.enabled()); }});
+      var modeList = ['auto', 'morning', 'command', 'lunch', 'eod', 'std'];
+      var modeNow = curMode.source === 'manual' ? curMode.manual : 'auto';
+      rows.push({label: 'Arbetsläge', value: modeNow === 'auto' ? 'Automatiskt (' + Office.MODE_NAME[curMode.mode] + ')' : Office.MODE_NAME[modeNow], dim: notOff,
+        step: function (d) {
+          var mi = modeList.indexOf(modeNow);
+          modeNow = modeList[(mi + (d < 0 ? -1 : 1) + modeList.length) % modeList.length];
+          Lagen.choose(modeNow, false);
+        }});
+      var fs = window.Fokus ? Fokus.state() : null;
+      rows.push({label: 'Deep Focus', value: fs ? 'Avsluta (' + Math.ceil(fs.left / 60000) + ' min kvar)' : 'Starta ' + Office.get('focus.def') + ' min', dim: notOff,
+        step: function (d) { if (d < 0 || !window.Fokus) return; if (Fokus.active()) Fokus.stop(); else Fokus.start(Office.get('focus.def')); }});
+      rows.push({label: 'Integritetsläge', toggle: Office.privacy(), dim: notOff, step: function () { Office.set('mod.privacy', !Office.privacy()); }});
+    }
     if (window.FMTV_LOADER && FMTV_LOADER.channels) {   // jobbappen 1.7.0+: vilken kodversion appen läser (android/index.html)
       var chName = CHANNEL_NAME[codeChannel()] || codeChannel();
       rows.push({label: 'Kodversion', value: chName + (FMTV_LOADER.fallback && !channelWanted ? ' · säker version' : ''), step: function (d) {

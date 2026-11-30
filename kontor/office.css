@@ -1,0 +1,183 @@
+/*
+ * O.R.T.I. Office (bara jobbets TV, Kontrollrum v4): panelerna, platserna, lägena och fokusringen. Samma formspråk som
+ * v4:s noder (holo4.css, holo4kontor.css): rubrikband i turkos, tunna linjer, inga kort. Allt gäller bara med
+ * body.office-on (ett arbetsläge är aktivt) och body.office-v4 (utseendet är v4); annars syns inget av det här.
+ */
+
+/* MARK: - Panelerna */
+
+.onode { display: none; position: absolute; width: 430px; overflow: hidden; color: #DFFBFF; font-family: 'Inter', sans-serif;
+  opacity: 0; -webkit-transition: opacity 0.7s ease, -webkit-transform 0.7s ease; transition: opacity 0.7s ease, transform 0.7s ease; }
+body.v4.office-v4.office-on .onode[data-oslot] { display: block; }
+body.v4.office-v4.office-on .onode.o-show { opacity: 1; }
+body.v4.office-v4.office-on .onode.o-off { opacity: 0; pointer-events: none; }
+body.v4.office-v4.office-on .onode.o-anim-slide.o-off { -webkit-transform: translateY(14px); transform: translateY(14px); }
+body.v4.office-v4.office-on .onode.o-anim-none { -webkit-transition: none; transition: none; }
+
+.onode .head { position: relative; height: 26px; line-height: 26px; margin-bottom: 10px; white-space: nowrap;
+  border-bottom: 1px solid rgba(95, 230, 235, 0.35); color: rgba(95, 230, 235, 0.7); font-size: 13px; letter-spacing: 2px; }
+.onode .head .name { display: inline-block; vertical-align: top; height: 26px; padding: 0 12px; background: rgba(95, 230, 235, 0.92);
+  color: #031012; font-size: 14px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; }
+.onode .head .stamp { position: absolute; right: 0; top: 0; font-size: 13px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(95, 230, 235, 0.65); }
+.onode .body { padding-left: 14px; border-left: 1px solid rgba(95, 230, 235, 0.22); }
+.onode .o-none { font-size: 16px; line-height: 24px; color: rgba(95, 230, 235, 0.7); padding: 6px 0; }
+.onode .o-more, .onode .o-sub { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: rgba(95, 230, 235, 0.6); margin-top: 6px; }
+.onode .o-sub { margin-top: 14px; padding-top: 8px; border-top: 1px solid rgba(95, 230, 235, 0.18); color: rgba(95, 230, 235, 0.8); }
+
+/* MARK: - Agenda: lodrät tidslinje */
+
+#o-agenda .o-line { position: relative; padding-left: 26px; }
+#o-agenda .o-line::before { content: ''; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 1px; background: rgba(95, 230, 235, 0.28); }
+#o-agenda .o-row { position: relative; padding: 5px 0 6px; min-height: 30px; }
+#o-agenda .o-dot { position: absolute; left: -25px; top: 12px; width: 11px; height: 11px; box-sizing: border-box; border: 1.5px solid rgba(95, 230, 235, 0.7);
+  background: #020507; -webkit-transform: rotate(45deg); transform: rotate(45deg); }
+#o-agenda .o-t { display: block; font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: 2px; color: rgba(95, 230, 235, 0.75); }
+#o-agenda .o-b { display: block; }
+#o-agenda .o-n { display: block; font-size: 21px; line-height: 28px; font-weight: 400; color: #EFFEFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#o-agenda .o-w { display: block; font-size: 14px; line-height: 20px; color: rgba(95, 230, 235, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#o-agenda .o-cd { display: block; margin-top: 2px; font-size: 15px; line-height: 22px; font-weight: 600; letter-spacing: 2px; color: #5FE6EB; }
+#o-agenda .o-row.done { opacity: 0.38; }
+#o-agenda .o-row.done .o-dot { background: rgba(95, 230, 235, 0.5); }
+#o-agenda .o-row.now { padding-left: 10px; margin-left: -10px; background: rgba(95, 230, 235, 0.08); box-shadow: inset 3px 0 0 #5FE6EB; }
+#o-agenda .o-row.now .o-dot { left: -15px; background: #5FE6EB; border-color: #5FE6EB; box-shadow: 0 0 12px rgba(95, 230, 235, 0.9); }
+#o-agenda .o-row.now .o-n { font-weight: 500; }
+#o-agenda .o-row.next .o-dot { border-color: #DFFBFF; -webkit-animation: opulse 2.2s ease-in-out infinite; animation: opulse 2.2s ease-in-out infinite; }
+#o-agenda .o-row.next .o-cd { color: #FFC448; }
+#o-agenda .o-row.gap { min-height: 0; padding: 2px 0 4px; font-size: 12px; letter-spacing: 2.5px; color: rgba(95, 230, 235, 0.45); }
+#o-agenda .o-row.allday .o-t { color: rgba(255, 196, 72, 0.85); }
+#o-agenda .tomorrow .o-n { font-size: 18px; line-height: 24px; }
+@-webkit-keyframes opulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(95, 230, 235, 0.0); } 50% { box-shadow: 0 0 0 6px rgba(95, 230, 235, 0.28); } }
+@keyframes opulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(95, 230, 235, 0.0); } 50% { box-shadow: 0 0 0 6px rgba(95, 230, 235, 0.28); } }
+
+/* MARK: - Mission Control */
+
+#o-mission .o-counts { white-space: nowrap; margin-bottom: 8px; }
+#o-mission .o-c { display: inline-block; vertical-align: top; margin-right: 18px; }
+#o-mission .o-c b { display: block; font-size: 30px; line-height: 36px; font-weight: 300; color: #EFFEFF; }
+#o-mission .o-c i { display: block; font-style: normal; font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 2px; color: rgba(95, 230, 235, 0.6); }
+#o-mission .o-c.late b { color: #FF7A70; }
+#o-mission .o-c.zero b { color: rgba(239, 254, 255, 0.45); }
+#o-mission .o-task { position: relative; padding: 4px 0 5px 16px; border-top: 1px solid rgba(95, 230, 235, 0.12); }
+#o-mission .o-bar { position: absolute; left: 0; top: 7px; bottom: 7px; width: 4px; background: #5FE6EB; }
+#o-mission .o-task.plan .o-bar { background: #5FE6EB; }
+#o-mission .o-task.doing .o-bar { background: #4E8BFF; box-shadow: 0 0 10px rgba(78, 139, 255, 0.7); }
+#o-mission .o-task.done .o-bar { background: #5BE39A; }
+#o-mission .o-task.soon .o-bar { background: #FFA23A; }
+#o-mission .o-task.late .o-bar { background: #FF5C52; -webkit-animation: oblink 1.8s ease-in-out infinite; animation: oblink 1.8s ease-in-out infinite; }
+#o-mission .o-n { display: block; font-size: 19px; line-height: 26px; color: #EFFEFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#o-mission .o-task.prio .o-n::before { content: '◆ '; color: #FFC448; font-size: 13px; vertical-align: 2px; }
+#o-mission .o-task.done .o-n { text-decoration: line-through; color: rgba(239, 254, 255, 0.5); }
+#o-mission .o-w { display: block; font-size: 12px; line-height: 17px; font-weight: 600; letter-spacing: 2px; color: rgba(95, 230, 235, 0.6); }
+#o-mission .o-task.late .o-w { color: #FF7A70; }
+#o-mission .o-task.soon .o-w { color: #FFB45C; }
+#o-mission .o-task.doing .o-w { color: #8DB4FF; }
+#o-mission .o-task.done .o-w { color: #5BE39A; }
+@-webkit-keyframes oblink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes oblink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* MARK: - Systemstatus */
+
+#o-system .o-sys { overflow: hidden; }
+#o-system .o-svc { box-sizing: border-box; height: 25px; line-height: 25px; white-space: nowrap; }
+#o-system .o-led { display: inline-block; width: 9px; height: 9px; margin-right: 8px; vertical-align: 1px; background: #6B7A7C; }
+#o-system .o-svc.ok .o-led { background: #5BE39A; box-shadow: 0 0 8px rgba(91, 227, 154, 0.8); }
+#o-system .o-svc.warn .o-led { background: #FFA23A; box-shadow: 0 0 8px rgba(255, 162, 58, 0.8); }
+#o-system .o-svc.bad .o-led { background: #FF5C52; box-shadow: 0 0 10px rgba(255, 92, 82, 0.9); -webkit-animation: oblink 1.2s infinite; animation: oblink 1.2s infinite; }
+#o-system .o-k { display: inline-block; width: 140px; font-size: 12px; font-weight: 600; letter-spacing: 2px; color: rgba(95, 230, 235, 0.7); }
+#o-system .o-v { font-size: 14px; letter-spacing: 1px; color: #EFFEFF; }
+#o-system .o-svc.unk .o-v { color: rgba(239, 254, 255, 0.45); }
+#o-system .o-svc.bad .o-v { color: #FF7A70; }
+#o-system .o-svc.warn .o-v { color: #FFB45C; }
+#o-system .o-outage { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(95, 230, 235, 0.14); font-size: 12px; letter-spacing: 2px;
+  color: rgba(95, 230, 235, 0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#o-system .o-outage.on { color: #FF7A70; }
+#o-system[data-lvl="bad"] .head .name { background: rgba(255, 92, 82, 0.92); }
+
+/* MARK: - Produktivitet */
+
+#o-perf .o-gauges { white-space: nowrap; }
+#o-perf .o-gauge { position: relative; display: inline-block; vertical-align: top; width: 112px; margin-right: 22px; text-align: center; }
+#o-perf .o-gauge svg { display: block; }
+#o-perf .o-gauge .tick { fill: none; stroke: rgba(95, 230, 235, 0.25); stroke-width: 1; stroke-dasharray: 1 5; }
+#o-perf .o-gauge .bg { fill: none; stroke: rgba(95, 230, 235, 0.14); stroke-width: 6; }
+#o-perf .o-gauge .arc { fill: none; stroke: #5FE6EB; stroke-width: 6; -webkit-transition: stroke-dashoffset 1.2s ease; transition: stroke-dashoffset 1.2s ease; }
+#o-perf .o-gauge.none .arc { stroke: transparent; }
+#o-perf .o-gv { position: absolute; left: 0; right: 0; top: 38px; font-size: 26px; line-height: 34px; font-weight: 300; color: #EFFEFF; }
+#o-perf .o-gl { margin-top: 6px; font-size: 12px; font-weight: 600; letter-spacing: 2.5px; color: rgba(95, 230, 235, 0.7); }
+#o-perf .o-kv { margin-top: 10px; }
+#o-perf .o-kvr { padding: 3px 0; white-space: nowrap; }
+#o-perf .o-k { display: inline-block; width: 160px; font-size: 12px; font-weight: 600; letter-spacing: 2px; color: rgba(95, 230, 235, 0.7); }
+#o-perf .o-v { font-size: 20px; font-weight: 300; color: #EFFEFF; }
+body.om-eod #o-perf .o-gauge .arc { stroke: #B79CFF; }
+
+/* MARK: - Befintliga noder på Office-platserna (v4: Atmosfär, Barça, Trafik) */
+
+body.v4.office-v4.office-on .o-off:not(.onode) { display: none !important; }
+body.v4.office-v4.office-on [data-oslot="rtop"]:not(.onode) { top: 112px !important; left: 1426px !important; right: auto !important; }
+body.v4.office-v4.office-on #barca[data-oslot="rtop"] { max-height: 420px; overflow: hidden; }
+body.v4.office-v4.office-on #trafik[data-oslot="rbot"] { top: 824px !important; left: 1426px !important; right: auto !important; width: 430px; }
+body.v4.office-v4.office-on #trafik[data-oslot="lbot"] { top: 808px !important; left: 64px !important; right: auto !important; width: 430px; }
+body.v4.office-v4.office-on #wxtop[data-oslot] .hours { margin-top: 112px; }
+body.v4.office-v4.office-on .o-anim-fade[data-oslot]:not(.onode):not(.o-off) { -webkit-animation: ofade 0.8s both; animation: ofade 0.8s both; }
+body.v4.office-v4.office-on .o-anim-slide[data-oslot]:not(.onode):not(.o-off) { -webkit-animation: oslide 0.8s both; animation: oslide 0.8s both; }
+@-webkit-keyframes ofade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ofade { from { opacity: 0; } to { opacity: 1; } }
+@-webkit-keyframes oslide { from { opacity: 0; -webkit-transform: translateY(14px); } to { opacity: 1; -webkit-transform: none; } }
+@keyframes oslide { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+/* Den gamla kalenderrutan: agendan ersätter den medan Office visar sina paneler. */
+body.v4.office-v4.office-on #kalender.o-off { display: none !important; }
+
+/* MARK: - Lägena */
+
+#o-tint { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; z-index: 1; opacity: 0;
+  -webkit-transition: opacity 1.6s ease; transition: opacity 1.6s ease; }
+body.office-on.om-morning #o-tint { opacity: 1; background: radial-gradient(ellipse 70% 55% at 50% 44%, rgba(255, 176, 72, 0.10), rgba(255, 176, 72, 0) 70%); }
+body.office-on.om-eod #o-tint { opacity: 1; background: radial-gradient(ellipse 70% 55% at 50% 44%, rgba(160, 120, 255, 0.13), rgba(160, 120, 255, 0) 70%); }
+body.office-on.om-focus #o-tint { opacity: 1; background: rgba(1, 4, 6, 0.45); }
+body.office-on.om-lunch #o-tint { opacity: 1; background: radial-gradient(ellipse 60% 50% at 50% 44%, rgba(95, 230, 235, 0.05), rgba(0, 0, 0, 0) 70%); }
+
+/* Morning: agendan, prioriteringarna och vädret; resten vilar. */
+body.v4.office-v4.office-on.om-morning [data-oslot="lbot"], body.v4.office-v4.office-on.om-morning [data-oslot="rmid"],
+body.v4.office-v4.office-on.om-morning [data-oslot="rbot"] { opacity: 0.18 !important; }
+/* Lunch: arbetet tonas ned, klockan och vädret syns. */
+body.v4.office-v4.office-on.om-lunch [data-oslot="ltop"], body.v4.office-v4.office-on.om-lunch [data-oslot="lmid"],
+body.v4.office-v4.office-on.om-lunch [data-oslot="lbot"], body.v4.office-v4.office-on.om-lunch [data-oslot="rmid"] { opacity: 0.12 !important; }
+/* Deep Focus: bara fokusringen och klockan. */
+body.v4.office-v4.office-on.om-focus [data-oslot] { opacity: 0.05 !important; }
+body.office-on.om-focus #barcapill, body.office-on.om-focus #countdown { opacity: 0.15; }
+/* End of Day: systemstatusen vilar. */
+body.v4.office-v4.office-on.om-eod [data-oslot="lbot"] { opacity: 0.2 !important; }
+
+/* Mjukt byte mellan lägena. */
+body.office-shift #home { -webkit-animation: oshift 1.4s ease; animation: oshift 1.4s ease; }
+@-webkit-keyframes oshift { 0% { opacity: 1; } 35% { opacity: 0.55; } 100% { opacity: 1; } }
+@keyframes oshift { 0% { opacity: 1; } 35% { opacity: 0.55; } 100% { opacity: 1; } }
+
+/* Lägestaggen under statusraden (O.R.T.I. :: REDO) */
+#o-mode { position: absolute; left: 0; right: 0; top: 96px; text-align: center; pointer-events: none; display: none; }
+#o-mode span { display: inline-block; padding: 0 12px; height: 24px; line-height: 24px; font-size: 12px; font-weight: 600; letter-spacing: 3px;
+  color: #031012; background: rgba(95, 230, 235, 0.85); }
+#o-mode span.priv { margin-left: 8px; background: rgba(255, 196, 72, 0.92); }
+body.office-v4.office-on #o-mode, body.office-v4.office-privacy #o-mode { display: block; }
+body.om-morning #o-mode span.m { background: rgba(255, 196, 72, 0.92); }
+body.om-eod #o-mode span.m { background: rgba(183, 156, 255, 0.92); }
+body.om-lunch #o-mode span.m { background: rgba(95, 230, 235, 0.55); }
+
+/* MARK: - Deep Focus i kärnan */
+
+#o-focus { display: none; position: absolute; left: 640px; top: 148px; width: 640px; height: 640px; pointer-events: none; z-index: 4; }
+#o-focus.on { display: block; }
+#o-focus svg { position: absolute; left: 0; top: 0; }
+#o-focus .bg { fill: none; stroke: rgba(95, 230, 235, 0.10); stroke-width: 3; }
+#o-focus .arc { fill: none; stroke: #5FE6EB; stroke-width: 3; -webkit-transition: stroke-dashoffset 1s linear; transition: stroke-dashoffset 1s linear;
+  filter: drop-shadow(0 0 6px rgba(95, 230, 235, 0.7)); }
+#o-focus.paused .arc { stroke: #FFC448; }
+#o-focus .o-ftime { position: absolute; left: 0; right: 0; top: 452px; text-align: center; font-size: 44px; line-height: 52px; font-weight: 200;
+  letter-spacing: 2px; color: #EFFEFF; font-family: 'Inter', sans-serif; }
+#o-focus .o-fsub { position: absolute; left: 0; right: 0; top: 508px; text-align: center; font-size: 13px; font-weight: 600; letter-spacing: 3px;
+  color: rgba(95, 230, 235, 0.75); font-family: 'Inter', sans-serif; }
+#o-focus.paused .o-fsub { color: #FFC448; }
+
+/* Skärmsläckarna täcker allt: inget av Office syns över dem. */
+body.saver-on .onode, body.saver-on #o-focus { visibility: hidden; }

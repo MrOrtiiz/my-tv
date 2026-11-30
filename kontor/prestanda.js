@@ -1,0 +1,106 @@
+/*
+ * O.R.T.I. Office: Performance Monitor – arbetsdagens utveckling (bara jobbets TV). Tre cirkelmätare (SVG) och två
+ * värden, bara ur riktiga uppgifter:
+ *
+ *   DAGEN     arbetsdagens förlopp i procent (Office day.start–day.end, Stockholmstid)
+ *   MÖTEN     genomförda av planerade i dag (kalendern; ett möte är genomfört när dess sluttid har passerat)
+ *   UPPDRAG   slutförda i dag av slutförda + återstående (Mission Control)
+ *   FOKUS     genomförd fokustid i dag (Deep Focus, fokus.js)
+ *   KVAR      tid kvar av arbetsdagen
+ *
+ * Saknas en källa visar mätaren ett streck. I End of Day är panelen dagens resultat. ES5.
+ */
+var Prestanda = (function () {
+  'use strict';
+
+  var P = null, gauges = {}, vals = null, lastKey = '', R = 46, C = 2 * Math.PI * R;
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function el(tag, cls, parent, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function dur(min) { min = Math.max(0, Math.round(min)); return min >= 60 ? Math.floor(min / 60) + ' h ' + (min % 60) + ' min' : min + ' min'; }
+
+  function gauge(parent, id, label) {
+    var g = el('div', 'o-gauge', parent);
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 112 112');
+    svg.setAttribute('width', '112');
+    svg.setAttribute('height', '112');
+    var tick = document.createElementNS(NS, 'circle');
+    tick.setAttribute('cx', '56'); tick.setAttribute('cy', '56'); tick.setAttribute('r', '53'); tick.setAttribute('class', 'tick');
+    var bg = document.createElementNS(NS, 'circle');
+    bg.setAttribute('cx', '56'); bg.setAttribute('cy', '56'); bg.setAttribute('r', String(R)); bg.setAttribute('class', 'bg');
+    var arc = document.createElementNS(NS, 'circle');
+    arc.setAttribute('cx', '56'); arc.setAttribute('cy', '56'); arc.setAttribute('r', String(R)); arc.setAttribute('class', 'arc');
+    arc.setAttribute('stroke-dasharray', C.toFixed(1));
+    arc.setAttribute('stroke-dashoffset', C.toFixed(1));
+    arc.setAttribute('transform', 'rotate(-90 56 56)');
+    svg.appendChild(tick); svg.appendChild(bg); svg.appendChild(arc);
+    g.appendChild(svg);
+    var v = el('div', 'o-gv', g), l = el('div', 'o-gl', g, label);
+    gauges[id] = {arc: arc, v: v, l: l, g: g};
+  }
+
+  function setGauge(id, frac, text) {
+    var g = gauges[id];
+    if (!g) return;
+    g.v.textContent = text;
+    g.g.className = 'o-gauge' + (frac === null ? ' none' : '');
+    g.arc.setAttribute('stroke-dashoffset', (C * (1 - (frac === null ? 0 : Math.max(0, Math.min(1, frac))))).toFixed(1));
+  }
+
+  /** Dagens värden: allt null som saknas. */
+  function values() {
+    var r = {day: Office.dayProgress(), meet: null, tasks: null, focus: window.Fokus ? Fokus.today() : null};
+    var a = window.Agenda ? Agenda.state() : null;
+    if (a && a.list) r.meet = {done: a.done, planned: a.timed};
+    if (window.Uppdrag) { var s = Uppdrag.stats(); r.tasks = {done: s.doneToday, left: s.left}; }
+    return r;
+  }
+
+  function render() {
+    if (!P) return;
+    var v = values(), key = JSON.stringify(v && [v.day && Math.round(v.day.frac * 200), v.meet, v.tasks, v.focus && Math.floor(v.focus / 60000)]);
+    vals = v;
+    if (key === lastKey) return;
+    lastKey = key;
+    var eod = window.Lagen && Lagen.current().mode === 'eod';
+    P.tag.textContent = eod ? 'DAGENS RESULTAT' : 'PRESTANDA  ::  IDAG';
+    if (v.day) setGauge('day', v.day.frac, Math.round(v.day.frac * 100) + '%');
+    else setGauge('day', null, '–');
+    if (v.meet && v.meet.planned) setGauge('meet', v.meet.done / v.meet.planned, v.meet.done + '/' + v.meet.planned);
+    else setGauge('meet', v.meet ? 0 : null, v.meet ? '0' : '–');
+    if (v.tasks && v.tasks.done + v.tasks.left) setGauge('tasks', v.tasks.done / (v.tasks.done + v.tasks.left), v.tasks.done + '/' + (v.tasks.done + v.tasks.left));
+    else setGauge('tasks', v.tasks ? 0 : null, v.tasks ? '0' : '–');
+    P.focusV.textContent = v.focus === null ? '–' : dur(v.focus / 60000);
+    P.leftV.textContent = !v.day ? 'LEDIG DAG' : v.day.over ? 'SLUT FÖR IDAG' : dur(v.day.left);
+    P.stamp.textContent = !v.day ? '' : v.day.over ? 'AVSLUTAD' : v.day.started ? 'PÅGÅR' : 'INTE BÖRJAD';
+  }
+
+  function init() {
+    if (P || !window.OfficeView) return;
+    P = OfficeView.panel('perf', 'PRESTANDA  ::  IDAG');
+    var row = el('div', 'o-gauges', P.body);
+    gauge(row, 'day', 'DAGEN');
+    gauge(row, 'meet', 'MÖTEN');
+    gauge(row, 'tasks', 'UPPDRAG');
+    var kv = el('div', 'o-kv', P.body);
+    var a = el('div', 'o-kvr', kv); el('span', 'o-k', a, 'FOKUSTID'); P.focusV = el('span', 'o-v', a);
+    var b = el('div', 'o-kvr', kv); el('span', 'o-k', b, 'KVAR AV DAGEN'); P.leftV = el('span', 'o-v', b);
+    OfficeView.register('perf', P.root);
+    render();
+    setInterval(render, 20000);
+    Office.on('tasks', function () { render(); });
+    Office.on('focus', function () { lastKey = ''; render(); });
+    Office.on('mode', function () { lastKey = ''; render(); });
+    Office.on('settings', function () { lastKey = ''; render(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+
+  return {values: values, render: function () { lastKey = ''; render(); }};
+})();

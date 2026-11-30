@@ -75,6 +75,15 @@ var Orti = (function () {
   function pick(list, seed) { return list[Math.abs(seed || 0) % list.length]; }
   function daySeed() { var d = new Date(); return d.getDate() + d.getMonth() * 31; }
   function name() { return C.name || 'Yuri'; }
+  /** O.R.T.I. Office: integritetsläget (känsliga rubriker sägs inte, inget arbetsrelaterat till Claude). */
+  function privacy() { return !!(window.Office && Office.privacy && Office.privacy()); }
+  /** Mötespåminnelsernas steg i minuter, störst först. */
+  function officeSteps() {
+    var l = window.Office && Office.enabled && Office.enabled() ? Office.get('remind') : null;
+    l = l && l.length ? l.slice() : [10, 5];
+    l.sort(function (a, b) { return b - a; });
+    return l;
+  }
   function minutes(n) { return n === 1 ? 'en minut' : n + ' minuter'; }
   function grader(t) { var r = Math.round(t); return (r < 0 ? 'minus ' : '') + Math.abs(r) + (Math.abs(r) === 1 ? ' grad' : ' grader'); }
 
@@ -178,6 +187,12 @@ var Orti = (function () {
     if (list === null) return 'Kalendern är inte kopplad. Lägg in kalenderlänken under Inställningar, Hemskärm, Kalenderlänk.';
     if (Kalender.anyOn && !Kalender.anyOn()) return 'Ingen kalender är påslagen. Slå på dem under Inställningar, Hemskärm.';
     var now = Date.now(), all = [], left = [], i;
+    if (privacy()) {   // bara antal och nästa tid
+      var nLeft = 0, nextAt = 0;
+      for (i = 0; i < list.length; i++) if (!list[i].cancelled && !list[i].allDay && (off || list[i].end > now)) { nLeft++; if (!nextAt && list[i].start > now) nextAt = list[i].start; }
+      if (!nLeft) return 'Du har inga fler möten ' + when + '.';
+      return (off ? 'I morgon har du ' : 'Kvar i dag har du ') + (nLeft === 1 ? 'ett möte' : nLeft + ' möten') + (nextAt ? ', nästa klockan ' + hm(nextAt) : '') + '.';
+    }
     for (i = 0; i < list.length; i++) if (!list[i].cancelled) all.push(list[i]);
     for (i = 0; i < all.length; i++) if (off || all[i].allDay || all[i].end > now) left.push(all[i]);
     if (!all.length) return 'Du har inget i kalendern ' + when + '.';
@@ -194,6 +209,7 @@ var Orti = (function () {
   /** Kalendern som underlag till Claude: hela dagen med tider, platser och vad som är inställt. */
   function calendarContext() {
     if (!window.Kalender || !Kalender.day) return '';
+    if (privacy()) return 'Integritetsläget är på: kalenderns innehåll och arbetsuppgifterna lämnas inte ut. Säg bara att du inte kan visa det just nu.';
     var out = [], labels = ['i dag', 'i morgon'];
     for (var off = 0; off < 2; off++) {
       var list = Kalender.day(off);
@@ -216,7 +232,7 @@ var Orti = (function () {
 
   /** Hälsningen: tiden på dygnet, vädret, och det viktigaste i dag (match, resan hem på eftermiddagen). */
   function greeting() {
-    var h = new Date().getHours(), out = [greetingWord(h) + ', ' + name() + '.'];
+    var h = new Date().getHours(), out = [greetingWord(h) + (privacy() ? '.' : ', ' + name() + '.')];
     if (pref('weather', true) !== false) { var w = weatherLine(true); if (w) out.push(w.charAt(0).toUpperCase() + w.slice(1)); }
     if (pref('calendar', true) !== false) { var k = calendarLine(0, true); if (k) out.push(k); }
     var m = window.BarcaBox && BarcaBox.matchToday ? BarcaBox.matchToday() : null;
@@ -227,7 +243,7 @@ var Orti = (function () {
 
   // MARK: - Kö och regler
 
-  var queue = [], current = null, seq = 0, startedAt = Date.now(), status = 'redo', lastError = '';
+  var queue = [], current = null, seq = 0, startedAt = Date.now(), status = 'redo', lastError = '', voiceOkAt = 0, voiceErrAt = 0;
 
   /**
    * Säger något. opt: key (samma inte igen inom gap ms), gap, prio (högre först), auto (följer tysta timmar och media),
@@ -236,6 +252,9 @@ var Orti = (function () {
   function say(text, opt) {
     opt = opt || {};
     if (!text) return false;
+    // O.R.T.I. Office (office.js): automatiska meddelanden har en typ; läget (Lunch, Deep Focus), tysta perioder och
+    // typernas av/på avgör om de får sägas. Svar på frågor (reply) och tester har ingen typ och går igenom.
+    if (opt.kind && window.Office && Office.allowVoice && !Office.allowVoice(opt.kind)) return false;
     // Engelska: de svenska raderna (hälsningar, trafik, Barça, väder, svar utan Claude) skrivs om av Claude i O.R.T.I.:s stil.
     // Går det inte (nätet, ingen nyckel) sägs den svenska texten med den svenska rösten.
     if (lang() === 'en' && !opt.lang && aiOn()) {
@@ -243,7 +262,7 @@ var Orti = (function () {
       if (!on() && !opt.reply) return false;
       if (opt.auto && (inQuiet() || document.hidden)) return false;
       if (opt.key) remember(opt.key);
-      var o2 = {reply: opt.reply, prio: opt.prio, auto: opt.auto, force: opt.force, test: opt.test, quiet: opt.quiet};
+      var o2 = {reply: opt.reply, prio: opt.prio, auto: opt.auto, force: opt.force, test: opt.test, quiet: opt.quiet};   // typen är redan prövad
       restyle(text, function (en) { o2.lang = en ? 'en' : 'sv'; say(en || text, o2); });
       return true;
     }
@@ -340,6 +359,7 @@ var Orti = (function () {
         return;
       }
     }
+    if (err) voiceErrAt = Date.now(); else voiceOkAt = Date.now();
     current = null;
     Visual.stop();
     setStatus(err ? 'fel' : 'redo');
@@ -405,16 +425,27 @@ var Orti = (function () {
     if (!on()) return;
     var now = new Date(), h = now.getHours(), wd = now.getDay();
 
-    // Möten i kalendern: tio och fem minuter före (inte heldagar och inte inställda möten).
+    // Möten i kalendern: O.R.T.I. Office väljer stegen (15, 10, 5, 1 minut före; standard 10 och 5), annars 10 och 5.
+    // En påminnelse per steg och möte (nyckeln sparas, också över en omstart). Inte heldagar eller inställda möten.
+    // Integritetsläget: bara att ett möte börjar, ingen rubrik eller plats.
     if (pref('meeting', true) !== false && window.Kalender && Kalender.day) {
-      var today = Kalender.day(0) || [];
+      var today = Kalender.day(0) || [], steps = officeSteps();
       for (var mi = 0; mi < today.length; mi++) {
         var ev = today[mi], left = (ev.start - now.getTime()) / 60000;
-        if (ev.allDay || ev.cancelled || left <= 0 || left > 10) continue;
-        var step = left > 5 ? 10 : 5, mins = Math.max(1, Math.round(left));
-        var where = /teams/i.test(ev.where) ? ', på Teams' : ev.where ? ', i ' + ev.where.split(',')[0] : '';
-        meetingSay('Om ' + (mins === 1 ? 'en minut' : mins + ' minuter') + ' börjar ' + ev.title.trim() + where + '.',
-          {key: 'mote' + step + '-' + ev.start + '-' + ev.title, gap: 12 * 3600000, prio: 7});
+        if (ev.allDay || ev.cancelled || left <= 0 || left > steps[0]) continue;
+        for (var si = 0; si < steps.length; si++) {
+          var lower = si + 1 < steps.length ? steps[si + 1] : 0;
+          if (left > steps[si] || left <= lower) continue;
+          // En påminnelse om samma möte nyss (t.ex. efter en omstart mitt mellan två steg): inte en till direkt.
+          if (since('mote-any-' + ev.start) < 150000 && since('mote' + steps[si] + '-' + ev.start + '-' + ev.title) === Infinity) { remember('mote' + steps[si] + '-' + ev.start + '-' + ev.title); break; }
+          var mins = Math.max(1, Math.round(left)), inText = mins === 1 ? 'en minut' : mins + ' minuter';
+          var where = /teams/i.test(ev.where) ? ', på Teams' : ev.where ? ', i ' + ev.where.split(',')[0] : '';
+          // Spelar Spotify pausas musiken först (meetingSay); inte när läget ändå inte släpper fram påminnelsen.
+          if (!window.Office || !Office.allowVoice || Office.allowVoice('remind')) meetingSay(privacy() ? 'Om ' + inText + ' börjar ett möte.' : 'Om ' + inText + ' börjar ' + ev.title.trim() + where + '.',
+            {key: 'mote' + steps[si] + '-' + ev.start + '-' + ev.title, gap: 12 * 3600000, prio: 7, kind: 'remind'});
+          remember('mote-any-' + ev.start);
+          break;
+        }
       }
     }
 
@@ -423,37 +454,37 @@ var Orti = (function () {
       var m = nextMatch(), ls = live();
       if (m && !ls) {
         var left = (m.start - now.getTime()) / 60000;
-        if (left > 50 && left <= 62) say('Barça möter ' + rival(m.title) + ' om en timme, klockan ' + hm(m.start) + '.', {key: 'm60-' + m.start, gap: 7200000, auto: true, prio: 3});
-        if (left > 0 && left <= 11) say('Avspark om tio minuter. Barça mot ' + rival(m.title) + '.', {key: 'm10-' + m.start, gap: 7200000, auto: true, prio: 3});
+        if (left > 50 && left <= 62) say('Barça möter ' + rival(m.title) + ' om en timme, klockan ' + hm(m.start) + '.', {key: 'm60-' + m.start, gap: 7200000, auto: true, prio: 3, kind: 'match'});
+        if (left > 0 && left <= 11) say('Avspark om tio minuter. Barça mot ' + rival(m.title) + '.', {key: 'm10-' + m.start, gap: 7200000, auto: true, prio: 3, kind: 'match'});
       }
       if (ls && ls.state === 'in') {
         var us = ls.home.barca ? ls.home : ls.away, them = ls.home.barca ? ls.away : ls.home;
         var scoreKey = 'goal-' + ls.start + '-' + us.score;
-        if (us.score > 0 && Date.now() < ls.goalUntil) say('Mål för Barça! ' + us.score + ' mot ' + them.score + '.', {key: scoreKey, gap: 6 * 3600000, prio: 6});
+        if (us.score > 0 && Date.now() < ls.goalUntil) say('Mål för Barça! ' + us.score + ' mot ' + them.score + '.', {key: scoreKey, gap: 6 * 3600000, prio: 6, kind: 'match'});
       }
       if (ls && ls.state === 'post') {
         var u2 = ls.home.barca ? ls.home : ls.away, t2 = ls.home.barca ? ls.away : ls.home;
         var res = u2.score > t2.score ? 'Barça vann' : u2.score < t2.score ? 'Barça förlorade' : 'Det blev oavgjort';
-        say('Slutresultat: ' + res + ', ' + u2.score + ' mot ' + t2.score + ' mot ' + t2.name + '.', {key: 'end-' + ls.start, gap: 12 * 3600000, auto: true, prio: 3});
+        say('Slutresultat: ' + res + ', ' + u2.score + ' mot ' + t2.score + ' mot ' + t2.name + '.', {key: 'end-' + ls.start, gap: 12 * 3600000, auto: true, prio: 3, kind: 'match'});
       }
     }
 
     // Trafiken hem, vardagar på eftermiddagen: en gång kvart i fyra, och när det blir rött.
     var tc = trafficCfg(), t = traffic();
     if (pref('traffic', true) !== false && tc && t && (!tc.days || tc.days.indexOf(wd) >= 0)) {
-      if (h * 60 + now.getMinutes() >= 15 * 60 + 45 && h < 18) say(trafficLine(), {key: 'traffic-' + ymd(), gap: 12 * 3600000, auto: true, prio: 2});
-      if (h >= 14 && h < 18 && t.level === 'red' && lastLevel !== 'red') say('Det har blivit kö på vägen ' + (tc.label || 'hem') + '. Räkna med ' + minutes(t.min) + ', ' + t.delay + ' mer än vanligt.', {key: 'traffic-red', gap: 1800000, auto: true, prio: 2});
+      if (h * 60 + now.getMinutes() >= 15 * 60 + 45 && h < 18) say(trafficLine(), {key: 'traffic-' + ymd(), gap: 12 * 3600000, auto: true, prio: 2, kind: 'traffic'});
+      if (h >= 14 && h < 18 && t.level === 'red' && lastLevel !== 'red') say('Det har blivit kö på vägen ' + (tc.label || 'hem') + '. Räkna med ' + minutes(t.min) + ', ' + t.delay + ' mer än vanligt.', {key: 'traffic-red', gap: 1800000, auto: true, prio: 2, kind: 'traffic'});
       lastLevel = t.level;
     }
     // Trafiktjänsten svarar inte (nyckeln finns, inom trafiktiderna): en gång på två timmar.
     if (tc && window.Trafik && typeof Prefs !== 'undefined' && Prefs.tomtomKey && Prefs.tomtomKey() && !t && Date.now() - startedAt > 10 * 60000
-      && tc.hours && h >= tc.hours[0] && h < tc.hours[1]) say('Jag når inte trafiktjänsten just nu.', {key: 'err-traffic', gap: 7200000, auto: true, prio: 1});
+      && tc.hours && h >= tc.hours[0] && h < tc.hours[1]) say('Jag når inte trafiktjänsten just nu.', {key: 'err-traffic', gap: 7200000, auto: true, prio: 1, kind: 'system'});
 
     // Vädret: regn eller snö på väg (en gång på tre timmar), och väderdata som saknas.
     if (pref('weather', true) !== false) {
       var w = weather(), soon = wetSoon(w);
-      if (soon) say(soon, {key: 'wet-' + soon, gap: 3 * 3600000, auto: true, prio: 1});
-      if (!w && Date.now() - startedAt > 30 * 60000) say('Väderdata saknas just nu.', {key: 'err-weather', gap: 3 * 3600000, auto: true, prio: 1});
+      if (soon) say(soon, {key: 'wet-' + soon, gap: 3 * 3600000, auto: true, prio: 1, kind: 'weather'});
+      if (!w && Date.now() - startedAt > 30 * 60000) say('Väderdata saknas just nu.', {key: 'err-weather', gap: 3 * 3600000, auto: true, prio: 1, kind: 'system'});
     }
 
     // Ny version av hemskärmen (efter en omstart): en gång per version.
@@ -461,7 +492,7 @@ var Orti = (function () {
       var first = !mem.commit;
       mem.commit = FMTV_LOADER.commit;
       remember('commit-at');
-      if (!first) say('Systemet är uppdaterat.', {key: 'update-' + FMTV_LOADER.commit, gap: 86400000, auto: true, prio: 1});
+      if (!first) say('Systemet är uppdaterat.', {key: 'update-' + FMTV_LOADER.commit, gap: 86400000, auto: true, prio: 1, kind: 'update'});
     }
   }
   var lastLevel = '';
@@ -471,7 +502,7 @@ var Orti = (function () {
   function woke() {
     var h = new Date().getHours();
     if (pref('greet', true) === false || h < 5 || h >= 22) return;
-    say(greeting(), {key: 'greet', gap: 3 * 3600000, auto: true, prio: 4});
+    say(greeting(), {key: 'greet', gap: 3 * 3600000, auto: true, prio: 4, kind: 'greet'});
   }
   window.addEventListener('keydown', function () {
     var idle = Date.now() - lastKeyAt;
@@ -567,7 +598,8 @@ var Orti = (function () {
     arr.greeted = dayOf(pendingArrive);
     arrSave();
     pendingArrive = 0;
-    say(arriveLine(), {prio: 8});
+    remember('arrived');   // morgonens sammanfattning (briefing.js) hoppas över när han just har hälsats
+    say(arriveLine(), {prio: 8, kind: 'greet'});
   }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
@@ -600,8 +632,19 @@ var Orti = (function () {
 
   /** Det TV:n vet just nu, som underlag till svaret: riktiga data, inget påhittat. */
   function aiContext() {
-    var out = [], lines = [timeLine(), weatherLine(false), trafficLine(), matchLine(), countdownLine(), calendarContext()];
+    var out = [], lines = [timeLine(), weatherLine(false), trafficLine(), matchLine(), countdownLine(), calendarContext(), officeContext()];
     for (var i = 0; i < lines.length; i++) if (lines[i]) out.push(String(lines[i]));
+    return out.join(' ');
+  }
+
+  /** O.R.T.I. Office som underlag: läget, fokus och uppdragen som antal (aldrig rubriker). */
+  function officeContext() {
+    if (!window.Office || !Office.enabled()) return '';
+    var out = [];
+    if (window.Lagen) out.push('Arbetsläge: ' + Office.MODE_NAME[Lagen.current().mode] + '.');
+    var f = window.Fokus && Fokus.state();
+    if (f) out.push('Fokusperiod pågår, ' + Math.ceil(f.left / 60000) + ' minuter kvar' + (f.paused ? ' (pausad)' : '') + '.');
+    if (window.Uppdrag) { var s = Uppdrag.stats(); out.push('Arbetsuppgifter: ' + s.left + ' kvar, ' + s.late + ' försenade, ' + s.doneToday + ' klara i dag.'); }
     return out.join(' ');
   }
 
@@ -783,6 +826,8 @@ var Orti = (function () {
 
     function start(e, d) {
       build();
+      // O.R.T.I. Office: ljudvisualiseringen kan slås av (Office Control → Moduler); rösten hörs ändå.
+      if (window.Office && Office.enabled && Office.enabled() && !Office.mod('viz')) { caption(current ? current.text : ''); return; }
       env = e && e.length ? e : [0.6];
       t0 = Date.now();
       dur = d || env.length * 20;
@@ -1015,6 +1060,22 @@ var Orti = (function () {
 
   return {
     say: function (text) { return say(text, {prio: 5}); },
+    /** O.R.T.I. Office: ett automatiskt meddelande med typ (opt: kind, key, gap, prio); följer lägena och tysta tider. */
+    notify: function (text, opt) {
+      opt = opt || {};
+      return say(text, {kind: opt.kind || 'system', key: opt.key, gap: opt.gap, prio: opt.prio || 3, auto: true});
+    },
+    /** Millisekunder sedan nyckeln k sades senast (Infinity om aldrig). */
+    since: since,
+    /** Systemövervakningen (system.js): finns en röst, och när den senast lyckades och misslyckades. */
+    health: function () { return {voice: !!A || fishReady(true), okAt: voiceOkAt, errAt: voiceErrAt}; },
+    /** Testa rösten (mobilen). */
+    test: function () {
+      var h = new Date().getHours();
+      stop();
+      if (lang() === 'en') return say((h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', Sir. ' + NAME + ' at your service.', {prio: 9, lang: 'en', test: true});
+      return say(greetingWord(h) + '. Det här är ' + NAME + '. Alla system fungerar.', {prio: 9, test: true});
+    },
     ask: ask,
     /** O.R.T.I. Connect: läget just nu, och att ask kan svara tyst (mobilen läser upp). */
     status: function () { return status; }, quiet: true,

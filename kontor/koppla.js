@@ -90,6 +90,7 @@ var Koppla = (function () {
       var keys = [];
       for (var kk in KEYS) if (KEYS.hasOwnProperty(kk)) keys.push(kk);
       post({t: 'hi', tv: tvName(), tmdb: !!(window.Data && Data.hasKey()), orti: !!window.Orti, oq: !!(window.Orti && Orti.quiet), keys: keys,
+        office: window.Office ? 1 : 0,
         st: window.Search && Search.ensure ? Search.ensure() : undefined, status: window.Search && Search.status ? Search.status() : undefined});
       if (!was) toast('Mobilen är ansluten.');
       if (opened) draw();
@@ -126,6 +127,8 @@ var Koppla = (function () {
       Orti.tryAzure(ak, region, function (say, bad) { post({t: 'note', say: say, bad: !!bad, azure: true, ok: !bad}); });
       return;
     }
+    // O.R.T.I. Office Control (mobilen): läge, fokus, uppdrag och inställningar; svaret är TV:ns läge (officeState).
+    if (o.t === 'office') { office(o); return; }
     if (o.t === 'tmdb') {
       var key = String(o.v || '').replace(/\s+/g, '');
       if (!window.Data || !Data.checkKey || typeof Prefs === 'undefined') { post({t: 'note', say: 'Hemskärmen är inte klar än. Försök igen.', bad: true}); return; }
@@ -139,6 +142,62 @@ var Koppla = (function () {
       });
     }
   }
+
+  // MARK: - O.R.T.I. Office Control
+
+  /** Det mobilen kan ändra: varje del kontrollerar själv sina värden (Office.set har en vitlista per inställning). */
+  function office(o) {
+    if (!window.Office) { post({t: 'office', err: 'O.R.T.I. Office finns inte på ' + tvName() + '.'}); return; }
+    var a = String(o.a || ''), ok = true, note = '';
+    if (a === 'set') ok = Office.set(String(o.k || ''), o.v);
+    else if (a === 'mode') ok = !!window.Lagen && Lagen.choose(String(o.m || ''), o.perm === true);
+    else if (a === 'focus' && window.Fokus) {
+      var op = String(o.op || '');
+      ok = op === 'start' ? Fokus.start(+o.min) : op === 'pause' ? Fokus.pause() : op === 'resume' ? Fokus.resume() : op === 'stop' ? Fokus.stop() : false;
+    } else if (a === 'task' && window.Uppdrag) {
+      var f = o.f && typeof o.f === 'object' ? o.f : {}, id = String(o.id || '');
+      ok = o.op === 'add' ? !!Uppdrag.add(f) : o.op === 'edit' ? Uppdrag.edit(id, f) : o.op === 'del' ? Uppdrag.del(id)
+        : o.op === 'clear' ? (Uppdrag.clearDone(), true) : false;
+    } else if (a === 'orti' && window.Orti) {
+      var k = String(o.k || ''), v = o.v;
+      if (k === 'volume' && typeof v === 'number' && v >= 0.1 && v <= 1) Prefs.set('orti.volume', Math.round(v * 100) / 100);
+      else if (k === 'on' && typeof v === 'boolean') Prefs.set('orti.on', v);
+      else ok = false;
+    } else if (a === 'test' && window.Orti && Orti.test) Orti.test();
+    else if (a === 'brief' && window.Briefing) { note = Briefing.sayNow(String(o.type || '')) || 'Inget att säga just nu (data saknas).'; }
+    else if (a === 'backup' && window.Uppdrag) { Uppdrag.backup(); note = 'Kopian skickas till Google Sheet.'; }
+    else if (a === 'restore' && window.Uppdrag) {
+      Uppdrag.restore(true, function (err, n) { officeState(err ? 'Kopian: ' + err : n + ' uppdrag hämtade från Google Sheet.', !err); });
+      return;
+    } else if (a === 'reset') Office.reset();
+    else if (a !== 'get') ok = false;
+    officeState(note || (ok ? '' : 'Ändringen godtogs inte.'), ok);
+  }
+
+  /** TV:ns Office-läge till mobilen; uppdragen i egna meddelanden (ntfy tar 4 kB per meddelande). */
+  function officeState(note, ok) {
+    if (!window.Office) return;
+    var snap = Office.snapshot();
+    post({t: 'office', s: snap, note: note || '', ok: ok !== false, rev: Date.now()});
+    if (!window.Uppdrag) return;
+    var l = Uppdrag.compact(), parts = Math.max(1, Math.ceil(l.length / 12)), b = Uppdrag.backupInfo();
+    for (var i = 0; i < parts; i++) post({t: 'otasks', p: i, n: parts, l: l.slice(i * 12, i * 12 + 12), bk: i ? undefined : b});
+  }
+
+  // Ändringar på TV:n (schemat byter läge, fokus tar slut, ett uppdrag bockas av): till mobilen om den hörts nyligen.
+  var pushTimer = 0;
+  function pushOffice() {
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(function () { if (cfg.topic && lastAt && Date.now() - lastAt < 1800000) officeState(''); }, 800);
+  }
+  var hookTries = 0, hook = setInterval(function () {   // office.js laddas efter den här filen
+    if (++hookTries > 120) clearInterval(hook);
+    if (!window.Office) return;
+    clearInterval(hook);
+    Office.on('mode', pushOffice);
+    Office.on('focus', pushOffice);
+    Office.on('tasks', pushOffice);
+  }, 1000);
 
   // MARK: - Fönstret med QR-koden
 

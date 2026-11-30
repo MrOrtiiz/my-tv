@@ -288,6 +288,8 @@ var Kalender = (function () {
     shown: function () { return !!url() && on(); },
     /** Finns kalenderlänken på den här TV:n? */
     linked: function () { return !!url(); },
+    /** Systemövervakningen (O.R.T.I. Office): {linked, on, at (senaste lyckade hämtning), err, loading}. */
+    health: function () { return {linked: !!url(), on: on(), at: data ? data.at || 0 : 0, err: err, loading: loading}; },
     /** Är någon kalender påslagen? */
     anyOn: function () { return anyOn(); },
     /** De närmaste händelserna för andra delar (t.ex. O.R.T.I.): [{title, start, end, allDay, calendar}]. */

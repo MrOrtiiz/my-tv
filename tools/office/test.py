@@ -1,0 +1,369 @@
+"""O.R.T.I. Office v5 (kontor/): funktionstest i Chrome mot jobbets riktiga startsida (kontor/index.html med
+android/kontor.js, som Android-laddaren gör), med låtsad kalender, väder, trafik, ntfy och klocka (Stockholmstid).
+
+Kör från repots rot, med testservern igång:
+    python3 tools/orti-connect/mockserver.py "$PWD" 8800 &
+    python3 tools/office/test.py
+Skärmbilder i /tmp/office-shots/, resultat i /tmp/office-results.json."""
+import asyncio, json, os, sys, time, datetime
+from playwright.async_api import async_playwright
+
+BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8800'
+RELAY = BASE + '/ntfy/'
+SHOTS = '/tmp/office-shots/'
+CAL = 'https://script.google.com/macros/s/TEST/exec'
+R = []
+ERRORS = []
+# Det O.R.T.I. säger (texten under klockan), i ordning; Orti._sim visar det utan röst.
+SAID = '''Orti._sim(true); window.__said = []; new MutationObserver(function(){ var c = document.querySelector('#orti .orti-cap');
+  if (c && c.textContent && window.__said[window.__said.length - 1] !== c.textContent) window.__said.push(c.textContent); })
+  .observe(document.getElementById('orti'), {subtree: true, childList: true, characterData: true});'''
+
+
+def rec(name, ok, note=''):
+    R.append({'test': name, 'ok': bool(ok), 'note': str(note)[:300]})
+    print(('✓ ' if ok else '✗ ') + name + ('  — ' + str(note)[:200] if note else ''))
+
+
+def ms(y, mo, d, h, mi):
+    """Lokal tid i Stockholm (vintertid, UTC+1) som epok-ms."""
+    return int(datetime.datetime(y, mo, d, h, mi, tzinfo=datetime.timezone(datetime.timedelta(hours=1))).timestamp() * 1000)
+
+
+DAY = (2026, 12, 1)   # en tisdag
+def at(h, mi, day=DAY):
+    return ms(day[0], day[1], day[2], h, mi)
+
+
+def calendar():
+    ev = [
+        ('Morgonmöte HUL', at(8, 30), at(9, 0), 'Teams'),
+        ('Myloc-genomgång', at(9, 45), at(10, 30), 'Rum Uppsala'),
+        ('Leverantörsmöte Invacare', at(10, 45), at(11, 15), 'Microsoft Teams-möte'),
+        ('Incidentuppföljning', at(13, 0), at(14, 0), ''),
+        ('Avstämning med chef', at(14, 30), at(15, 0), ''),
+        ('Planering vecka 50', at(9, 0, (2026, 12, 2)), at(10, 0, (2026, 12, 2)), ''),
+        ('Lagerinventering', at(13, 0, (2026, 12, 2)), at(15, 0, (2026, 12, 2)), ''),
+    ]
+    events = [{'cal': 'jobb', 'title': t, 'start': s, 'end': e, 'where': w, 'allDay': False} for t, s, e, w in ev]
+    events.append({'cal': 'jobb', 'title': 'Inventering lager', 'allDay': True, 'from': '2026-12-01', 'to': '2026-12-02', 'start': at(0, 0), 'end': at(0, 0, (2026, 12, 2))})
+    return {'ok': True, 'calendars': [{'id': 'jobb', 'name': 'Jobbet', 'on': True, 'color': '#0F6CBD'}], 'events': events}
+
+
+def weather():
+    hours, temps, codes, isday = [], [], [], []
+    base = datetime.datetime(2026, 12, 1, 0, 0)
+    for i in range(72):
+        t = base + datetime.timedelta(hours=i)
+        hours.append(t.strftime('%Y-%m-%dT%H:%M')); temps.append(round(1 + (i % 24) / 6, 1)); codes.append(3 if i % 5 else 61); isday.append(1 if 8 <= t.hour < 16 else 0)
+    days = [(datetime.date(2026, 12, 1) + datetime.timedelta(days=i)).isoformat() for i in range(7)]
+    return {'utc_offset_seconds': 3600, 'current': {'temperature_2m': 1.8, 'weather_code': 3, 'is_day': 1},
+            'hourly': {'time': hours, 'temperature_2m': temps, 'weather_code': codes, 'is_day': isday},
+            'daily': {'time': days, 'temperature_2m_max': [3, 4, 2, 1, 0, 2, 3], 'temperature_2m_min': [-2, -1, -3, -4, -5, -2, 0],
+                      'sunrise': [d + 'T08:35' for d in days], 'sunset': [d + 'T14:45' for d in days], 'weather_code': [3, 61, 71, 3, 0, 2, 3]}}
+
+
+saved_tasks = {'items': None}
+
+
+async def router(route):
+    u = route.request.url
+    if u.startswith(BASE):
+        return await route.continue_()
+    if 'script.google.com' in u:
+        if route.request.method == 'POST':
+            body = json.loads(route.request.post_data or '{}')
+            saved_tasks['items'] = body.get('items')
+            return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'saved': len(body.get('items') or [])}))
+        if 'action=tasks' in u:
+            return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'items': saved_tasks['items'] or []}))
+        return await route.fulfill(status=200, content_type='application/json', body=json.dumps(calendar()))
+    if 'api.open-meteo.com' in u:
+        return await route.fulfill(status=200, content_type='application/json', body=json.dumps(weather()))
+    if 'api.tomtom.com' in u:
+        return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'routes': [{'summary': {'travelTimeInSeconds': 780, 'trafficDelayInSeconds': 60, 'lengthInMeters': 4100}}]}))
+    if 'ntfy.sh/v1/health' in u:
+        return await route.fulfill(status=200, content_type='application/json', body='{"healthy":true}')
+    if 'api.github.com/repos/MrOrtiiz/my-tv/contents/data/' in u:
+        return await route.fulfill(status=200, content_type='application/json', body=open('data/barca.json', encoding='utf-8').read())
+    if 'fonts' in u or u.endswith('.woff2'):
+        return await route.abort()
+    return await route.abort()
+
+
+def init(relay):
+    return """
+    (function(){ var c; Object.defineProperty(window, 'CONFIG', {configurable: true, get: function(){ return c; },
+      set: function(v){ v.relay = '%s'; c = v; }}); })();
+    if (!localStorage.getItem('fmtv.prefs')) localStorage.setItem('fmtv.prefs', JSON.stringify({look: 'v4', h4night: 'off',
+      tomtomKey: 'test-tomtom-key', 'kal.url': '%s', 'orti.lang': 'sv', saverAfter: 99999}));
+    """ % (relay, CAL)
+
+
+async def kontor_index(route):
+    r = await route.fetch(); body = await r.text()
+    body = body.replace('<script src="config.js"></script>', '<script src="config.js"></script><script src="../android/kontor.js"></script>')
+    await route.fulfill(response=r, body=body)
+
+
+async def main():
+    os.makedirs(SHOTS, exist_ok=True)
+    async with async_playwright() as p:
+        br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
+        ctx = await br.new_context(viewport={'width': 1920, 'height': 1080}, timezone_id='Europe/Stockholm', locale='sv-SE')
+        await ctx.route('**/*', router)
+        await ctx.route(BASE + '/kontor/index.html', kontor_index)
+        pg = await ctx.new_page()
+        pg.on('pageerror', lambda e: ERRORS.append(str(e)))
+        await pg.add_init_script(init(RELAY))
+        await pg.clock.install(time=at(10, 12) / 1000)
+        await pg.clock.resume()
+        await pg.goto(BASE + '/kontor/index.html')
+        await pg.wait_for_function('window.Briefing && window.Prestanda && window.Holo4 && Holo4.isRunning()', timeout=30000)
+        await pg.wait_for_timeout(9000)
+
+        async def ev(js, arg=None):
+            return await pg.evaluate(js, arg) if arg is not None else await pg.evaluate(js)
+
+        async def set_time(h, mi, day=DAY):
+            await pg.clock.set_system_time(at(h, mi, day) / 1000)
+            await ev('Lagen.apply(); OfficeView.place(); Agenda.render(); Prestanda.render();')
+            await pg.wait_for_timeout(1500)
+
+        async def shot(name):
+            await pg.wait_for_timeout(1200)
+            await pg.screenshot(path=SHOTS + name + '.png')
+
+        # MARK: Laddning och Command Mode
+        loaded = await ev("['Office','Lagen','Fokus','OfficeView','Agenda','Uppdrag','OfficeSystem','Prestanda','Briefing'].filter(function(k){return !window[k];})")
+        rec('Alla Office-delar laddas (i ordning, ES5)', not loaded, 'saknas: %s' % loaded)
+        cur = await ev('Lagen.current()')
+        rec('Tisdag 10:12: Command Mode enligt schemat', cur['mode'] == 'command' and cur['source'] == 'schedule', cur)
+        cls = await ev('document.body.className')
+        rec('Startsidan i Office-läge (office-on, office-v4, om-command)', all(c in cls.split() for c in ['office-on', 'office-v4', 'om-command']), cls)
+        shown = await ev('OfficeView.shown()')
+        rec('Platserna: agenda, mission, system till vänster; perf och trafik till höger', shown.get('ltop') == 'agenda' and shown.get('lmid') == 'mission'
+            and shown.get('lbot') == 'system' and shown.get('rmid') == 'perf' and shown.get('rbot') == 'traffic' and shown.get('rtop') in ('atmos', 'barca'), shown)
+        h4 = await ev("(function(){var s=document.getElementById('h4sys');return s?getComputedStyle(s).display:'saknas';})()")
+        rec("v4:s System, Cykler och Vecka vilar medan panelerna syns", h4 == 'none', h4)
+        kal = await ev("(function(){var k=document.getElementById('kalender');return k?getComputedStyle(k).display:'saknas';})()")
+        rec('Gamla kalenderrutan ersatt av agendan', kal in ('none', 'saknas'), kal)
+        clock = await ev("(function(){var c=document.getElementById('clock');var r=c.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width)];})()")
+        rec('Klockan står kvar i mitten', 600 < clock[0] < 800 and clock[2] > 300, clock)
+        overlap = await ev("""(function(){var c=document.getElementById('clock').getBoundingClientRect(), bad=[];
+          document.querySelectorAll('.onode.o-show').forEach(function(n){var r=n.getBoundingClientRect(); if(r.right>760&&r.left<1160) bad.push(n.id);}); return bad;})()""")
+        rec('Inga paneler över kärnan och ringarna (x 760–1160)', not overlap, overlap)
+
+        # MARK: Agenda
+        ag = await ev("""(function(){var a=document.getElementById('o-agenda'); return {stamp:a.querySelector('.stamp').textContent,
+          now:(a.querySelector('.o-row.now .o-n')||{}).textContent, next:(a.querySelector('.o-row.next .o-n')||{}).textContent,
+          cd:(a.querySelector('.o-row.next .o-cd')||{}).textContent, done:a.querySelectorAll('.o-row.done').length,
+          gap:(a.querySelector('.o-row.gap')||{}).textContent, allday:a.querySelectorAll('.o-row.allday').length};})()""")
+        rec('Agenda: pågående möte markerat', ag['now'] == 'Myloc-genomgång', ag)
+        rec('Agenda: nästa möte med nedräkning i realtid', ag['next'] == 'Leverantörsmöte Invacare' and ag['cd'].startswith('OM 32:'), ag['cd'])
+        rec('Agenda: heldag överst, antal kvar; allt ryms på platsen', ag['allday'] == 1 and ag['stamp'].endswith('4 KVAR')
+            and await ev("(function(){var a=document.getElementById('o-agenda');return a.scrollHeight<=parseInt(a.style.maxHeight,10)+1;})()"), ag)
+        dim = await ev("(function(){Office.set('rotate.slots.lmid', []); Office.set('rotate.slots.lbot', []); var a=document.getElementById('o-agenda'); a.style.maxHeight='900px'; Agenda.render();"
+                       "var d=a.querySelector('.o-row.done'); var r=d?getComputedStyle(d).opacity:'saknas'; Office.set('rotate.slots', Office.DEFAULTS.rotate.slots); OfficeView.place(); Agenda.render(); return r;})()")
+        rec('Agenda: genomfört möte tonas ned (när det får plats)', dim not in ('saknas', '1'), dim)
+        rec('Agenda: ledig tid mellan möten', (ag['gap'] or '').startswith('LEDIGT'), ag['gap'])
+        await pg.wait_for_timeout(2100)
+        cd2 = await ev("(document.querySelector('#o-agenda .o-row.next .o-cd')||{}).textContent")
+        rec('Agenda: nedräkningen går (uppdateras varje sekund)', cd2 != ag['cd'], '%s → %s' % (ag['cd'], cd2))
+
+        # MARK: Mission Control
+        await ev("""(function(){var n=Date.now();
+          Uppdrag.add({t:'Leverantörsavtal Invacare – svar', p:1, today:true, due:n-3600000});
+          Uppdrag.add({t:'Rapport incidenter november', p:2, due:n+2*3600000});
+          var d=Uppdrag.add({t:'Behörighetsträd Myloc', p:2}); Uppdrag.edit(d,{s:'doing'});
+          Uppdrag.add({t:'Beställ etiketter till lagret', p:3});
+          var k=Uppdrag.add({t:'Uppdatera rutin för returer', p:2}); Uppdrag.edit(k,{s:'done'});})()""")
+        await pg.wait_for_timeout(600)
+        ts = await ev("""(function(){var l=document.querySelectorAll('#o-mission .o-task'), o=[]; l.forEach(function(x){o.push(x.className.replace('o-task ',''));});
+          return {cls:o, stamp:document.querySelector('#o-mission .stamp').textContent, late:document.querySelector('#o-mission .o-c.late b')&&document.querySelector('#o-mission .o-c.late b').textContent};})()""")
+        stl = await ev("Uppdrag.list().map(function(x){return Uppdrag.status(x);})")
+        rec('Mission Control: röd försenad, orange snart, blå pågående, cyan planerad, grön klar', sorted(stl) == sorted(['late', 'soon', 'doing', 'plan', 'done']), stl)
+        rec('Mission Control: viktigast först, så många som ryms', [c.split()[0] for c in ts['cls']][:3] == ['late', 'soon', 'doing']
+            and await ev("(function(){var a=document.getElementById('o-mission');return a.scrollHeight<=parseInt(a.style.maxHeight,10)+1;})()"), ts['cls'])
+        rec('Mission Control: räknare och klara i dag', ts['stamp'] == '1 KLARA IDAG' and ts['late'] == '1', ts)
+        await pg.wait_for_timeout(5800)
+        rec('Uppdragen speglas till Google Sheet (kalenderskriptet, POST)', saved_tasks['items'] and len(saved_tasks['items']) == 5, saved_tasks['items'] and len(saved_tasks['items']))
+
+        # MARK: Systemstatus
+        await ev('OfficeSystem.check()')
+        await pg.wait_for_timeout(1500)
+        sv = await ev("OfficeSystem.services().map(function(s){return s.id+':'+s.lvl;})")
+        d = dict(x.split(':') for x in sv)
+        rec('System: nät och svarstid gröna efter en riktig kontroll', d.get('net') == 'ok' and d.get('ping') == 'ok', sv)
+        rec('System: kalender, trafik och väder ur sina senaste svar', d.get('kal') == 'ok' and d.get('trafik') == 'ok' and d.get('vader') == 'ok', sv)
+        rec('System: rösten grå (okänd) när den inte har provats – aldrig grön utan bevis', d.get('rost') == 'unk', sv)
+
+        # MARK: Produktivitet
+        pv = await ev("(function(){var g=document.querySelectorAll('#o-perf .o-gv'); return [g[0].textContent,g[1].textContent,g[2].textContent, document.querySelectorAll('#o-perf .o-v')[1].textContent];})()")
+        rec('Produktivitet: dagens förlopp 36 %, möten 1/5, uppdrag 1/5, tid kvar', pv[0] == '36%' and pv[1] == '1/5' and pv[2] == '1/5' and pv[3].startswith('5 h'), pv)
+        await shot('01-command')
+
+        # MARK: Integritetsläget
+        await ev("Office.set('mod.privacy', true); Agenda.render(); Lagen.apply();")
+        await pg.wait_for_timeout(1200)
+        pr = await ev("""[(document.querySelector('#o-agenda .o-row.next .o-n')||{}).textContent, document.querySelector('#o-mission .o-task .o-n').textContent,
+          document.getElementById('o-mode').textContent, (document.querySelector('#o-agenda .o-w')||{textContent:''}).textContent]""")
+        rec('Integritetsläge: mötesrubriker dolda ("Möte")', pr[0] == 'Möte', pr)
+        rec('Integritetsläge: uppdrag dolda ("Uppdrag 1")', pr[1] == 'Uppdrag 1', pr)
+        rec('Integritetsläge: märkt på skärmen', 'INTEGRITETSLÄGE' in pr[2], pr[2])
+        ctxt = await ev("Orti._ctx ? Orti._ctx() : ''")
+        await shot('02-integritet')
+        await ev("Office.set('mod.privacy', false); Agenda.render();")
+
+        # MARK: Röstpåminnelser
+        await ev(SAID)
+        await set_time(10, 39)
+        await pg.clock.fast_forward(31000)
+        await pg.wait_for_timeout(800)
+        cap = await ev("(document.querySelector('#orti .orti-cap')||{}).textContent")
+        rec('Påminnelse 5 min före (standard 10 och 5)', cap and 'Om 6 minuter börjar Leverantörsmöte Invacare, på Teams.' == cap or (cap or '').startswith('Om 5 minuter börjar Leverantörsmöte'), cap)
+        n_before = await ev("window.__said.filter(function(t){return t.indexOf('Om ')===0;}).length")
+        await pg.clock.fast_forward(31000)
+        await pg.wait_for_timeout(800)
+        n_after = await ev("window.__said.filter(function(t){return t.indexOf('Om ')===0;}).length")
+        rec('Ingen dubbel påminnelse när två steg möts (omstart mellan stegen)', n_before == n_after, '%s → %s' % (n_before, n_after))
+        await set_time(10, 41)
+        await pg.clock.fast_forward(31000)
+        await pg.wait_for_timeout(800)
+        n3 = await ev("window.__said.filter(function(t){return t.indexOf('Om ')===0;}).length")
+        rec('Samma steg sägs inte igen', n3 == n_after, '%s → %s' % (n_after, n3))
+        await ev("Office.set('remind', [15, 1]); Office.set('mod.privacy', true);")
+        await set_time(12, 46)
+        await pg.clock.fast_forward(31000)
+        await pg.wait_for_timeout(800)
+        cap2 = await ev("(document.querySelector('#orti .orti-cap')||{}).textContent")
+        rec('Valbara steg (15 min) och integritetsläget: bara "ett möte"', cap2 in ('Om 14 minuter börjar ett möte.', 'Om 13 minuter börjar ett möte.'), cap2)
+        await ev("Office.set('remind', [10, 5]); Office.set('mod.privacy', false);")
+
+        # MARK: Lägen enligt schemat
+        for (h, mi, want) in [(7, 30, 'morning'), (12, 20, 'lunch'), (13, 30, 'command'), (15, 20, 'eod'), (16, 30, 'std')]:
+            await set_time(h, mi)
+            m = await ev('Lagen.current().mode')
+            on = await ev("document.body.classList.contains('office-on')")
+            rec('Schema %02d:%02d → %s' % (h, mi, want), m == want and on == (want != 'std'), '%s office-on=%s' % (m, on))
+            if want in ('morning', 'lunch', 'eod'):
+                await shot('03-' + want)
+        await set_time(10, 0, (2026, 12, 5))
+        rec('Lördag → standardläge (arbetsdagar mån–fre)', await ev('Lagen.current().mode') == 'std')
+        h4b = await ev("(function(){var s=document.getElementById('h4sys');return s?getComputedStyle(s).display:'saknas';})()")
+        rec('Standardläget: v4 som förut (System-noden tillbaka)', h4b != 'none', h4b)
+
+        # Röstspärren per läge
+        await set_time(12, 20)
+        vl = await ev("[Office.allowVoice('remind'), Office.allowVoice('brief'), Office.allowVoice('traffic')]")
+        rec('Lunch: mötespåminnelser (viktiga) ja, sammanfattning nej, övrigt ja', vl == [True, False, True], vl)
+
+        # MARK: Manuellt läge och omstart
+        await set_time(10, 12)
+        await ev("Lagen.choose('lunch', false)")
+        c1 = await ev('Lagen.current()')
+        rec('Manuellt läge (tillfälligt) går före schemat', c1['mode'] == 'lunch' and c1['source'] == 'manual', c1)
+        await pg.reload()
+        await pg.wait_for_function('window.Lagen && window.Briefing', timeout=30000)
+        await pg.wait_for_timeout(3000)
+        c2 = await ev('Lagen.current()')
+        rec('Omstart: manuellt läge återställs', c2['mode'] == 'lunch' and c2['source'] == 'manual', c2)
+        await set_time(12, 5)
+        rec('Tillfälligt läge släpper vid nästa schemabyte (12:00)', await ev('Lagen.current().source') == 'schedule')
+        await ev("Lagen.choose('eod', true)")
+        await set_time(13, 30)
+        c3 = await ev('Lagen.current()')
+        rec('Permanent manuellt läge ligger kvar över schemabyten', c3['mode'] == 'eod' and c3['permanent'], c3)
+        await ev("Lagen.choose('auto')")
+        rec('Automatiskt läge tillbaka', await ev('Lagen.current().mode') == 'command')
+
+        # MARK: Deep Focus
+        await set_time(10, 12)
+        await ev('Fokus.start(25)')
+        await pg.wait_for_timeout(1500)
+        f1 = await ev("[Lagen.current().mode, document.getElementById('o-focus').className, document.querySelector('#o-focus .o-ftime').textContent, Office.allowVoice('remind'), Office.allowVoice('focus')]")
+        rec('Deep Focus: läget, ringen och tiden i kärnan', f1[0] == 'focus' and 'on' in f1[1] and f1[2].startswith('24:5'), f1)
+        rec('Deep Focus: icke-kritiska röstmeddelanden tystas', f1[3] is False and f1[4] is True, f1)
+        await shot('04-focus')
+        await ev('Fokus.pause()')
+        await pg.reload()
+        await pg.wait_for_function('window.Lagen && window.Fokus', timeout=30000)
+        await pg.wait_for_timeout(2500)
+        f2 = await ev('[Fokus.state(), Lagen.current().mode]')
+        rec('Omstart mitt i fokus: perioden och pausen finns kvar', f2[0] and f2[0]['paused'] and f2[1] == 'focus', f2)
+        await ev('Fokus.resume()')
+        await pg.clock.fast_forward(25 * 60000)
+        await pg.wait_for_timeout(1500)
+        f3 = await ev("[Fokus.active(), Lagen.current().mode, Math.round(Fokus.today()/60000)]")
+        rec('Fokus klar: tillbaka till schemat, fokustiden registrerad', f3[0] is False and f3[1] == 'command' and f3[2] >= 24, f3)
+        pv2 = await ev("Prestanda.render(); document.querySelectorAll('#o-perf .o-v')[0].textContent")
+        rec('Produktivitet: total fokustid', pv2.startswith('2') and 'min' in pv2, pv2)
+
+        # MARK: Rotation och prioritet
+        await set_time(10, 12)
+        await ev("Office.set('rotate.secs', 5)")
+        a1 = await ev('OfficeView.shown().rtop')
+        await pg.wait_for_timeout(6500)
+        a2 = await ev('OfficeView.shown().rtop')
+        rec('Rotation: övre högra platsen byter (Atmosfär ↔ Barça)', a1 != a2 and {a1, a2} == {'atmos', 'barca'}, '%s → %s' % (a1, a2))
+        await ev("Office.set('rotate.slots.ltop', ['mission', 'agenda']); Office.set('rotate.slots.lmid', [])")
+        await set_time(10, 37)
+        await ev('Agenda.render()')
+        await pg.wait_for_timeout(7000)
+        rec('Viktig händelse (möte om < 10 min) håller agendan framme', await ev('OfficeView.shown().ltop') == 'agenda')
+        await ev("Office.set('rotate.slots', Office.DEFAULTS.rotate.slots); Office.set('rotate.secs', 20)")
+        clock2 = await ev("document.getElementById('clock').getBoundingClientRect().left|0")
+        rec('Rotationen rör aldrig klockan (v4:s egen drift mot inbränning högst några px)', abs(clock2 - clock[0]) <= 8, '%s → %s' % (clock[0], clock2))
+
+        # MARK: Sammanfattningar
+        await set_time(8, 15)
+        tm = await ev("Briefing.text('morning')")
+        rec('Morgonsammanfattning ur riktiga data', tm.startswith('God morgon. Du har fem möten och en prioriterad arbetsuppgift i dag.') and 'klockan 8:30' in tm, tm)
+        await set_time(12, 5)
+        tl = await ev("Briefing.text('lunch')")
+        rec('Lunchsammanfattning', tl.startswith('Du har genomfört tre möten och slutfört') and 'Efter lunch väntar två möten' in tl, tl)
+        await set_time(15, 30)
+        te = await ev("Briefing.text('eod')")
+        rec('Dagsslut: slutförda uppgifter och morgondagens möten', te.startswith('Arbetsdagen närmar sig sitt slut.') and 'I morgon har du två planerade möten, det första klockan 9.' in te, te)
+        await ev(SAID)
+        await set_time(8, 16, (2026, 12, 2))
+        await pg.clock.fast_forward(31000)
+        await pg.wait_for_timeout(800)
+        b1 = await ev("[Orti.since('brief-morning-2026-12-02'), JSON.parse(localStorage.getItem('fmtv.office.brief')||'{}').morning]")
+        await pg.clock.fast_forward(31000)
+        said = await ev("window.__said.filter(function(t){return t.indexOf('God morgon.')===0;}).length")
+        rec('Morgonsammanfattningen sägs på sin tid, en gång per dag', b1[0] < 60000 and b1[1] == '2026-12-02' and said == 1, [b1, said])
+
+        # MARK: Sommar- och vintertid
+        dst = await ev("[Office.now(Date.UTC(2026,2,29,0,30)).h, Office.now(Date.UTC(2026,2,29,1,30)).h, Office.now(Date.UTC(2026,9,25,0,30)).h, Office.now(Date.UTC(2026,9,25,1,30)).h]")
+        rec('Stockholmstid: sommartid 29 mars och vintertid 25 oktober', dst == [1, 3, 2, 2], dst)
+
+        # MARK: Moduler av och på
+        await set_time(10, 12)
+        await ev("Office.set('mod.perf', false)")
+        await pg.wait_for_timeout(1500)
+        rec('En modul av (Produktivitet): platsen tom', await ev('OfficeView.shown().rmid') == '')
+        await ev("Office.set('mod.perf', true); Office.set('on', false)")
+        await pg.wait_for_timeout(1500)
+        off = await ev("[document.body.classList.contains('office-on'), getComputedStyle(document.getElementById('h4sys')).display]")
+        rec('O.R.T.I. Office av: startsidan exakt som förut', off[0] is False and off[1] != 'none', off)
+        await shot('05-office-av')
+        await ev("Office.set('on', true)")
+
+        # MARK: Ögonblicksbilden till mobilen
+        sz = await ev("JSON.stringify({t:'office', s: Office.snapshot(), note:'', ok:true, rev:Date.now()}).length")
+        rec('Office-läget till mobilen ryms i ett ntfy-meddelande (< 4 kB)', sz < 4000, '%d byte' % sz)
+        bad = await ev("[Office.set('rotate.slots.ltop', ['<img>']), Office.set('sys.target', 'http://x'), Office.set('remind', [7]), Office.set('mod.agenda', 'ja'), Office.set('okänd', 1)]")
+        rec('Office.set: värden utanför vitlistan nekas', bad == [False] * 5, bad)
+        okset = await ev("Office.set('rotate.slots', Office.DEFAULTS.rotate.slots)")
+        rec('Office.set: hela platslistan går att återställa', okset is True)
+        rec('Inga JavaScript-fel på TV:n', not ERRORS, ERRORS[:3])
+        await br.close()
+
+    json.dump(R, open('/tmp/office-results.json', 'w'), ensure_ascii=False, indent=1)
+    ok = sum(1 for r in R if r['ok'])
+    print('%d/%d godkända' % (ok, len(R)))
+    sys.exit(0 if ok == len(R) else 1)
+
+
+asyncio.run(main())

@@ -135,6 +135,12 @@ var Trafik = (function () {
         arrive: hm(new Date(Date.now() + s.travelTimeInSeconds * 1000)), at: hm(new Date(data.at)),
         km: (s.lengthInMeters / 1000).toFixed(1).replace('.', ',')};
     },
+    /** Systemövervakningen (O.R.T.I. Office): {key, hours (inom trafiktiderna nu), at (senaste svar), err}. */
+    health: function () {
+      var c = (window.CONFIG && CONFIG.traffic) || {}, d = new Date(), h = d.getHours();
+      var inHours = (!c.days || c.days.indexOf(d.getDay()) >= 0) && (!c.hours || (h >= c.hours[0] && h < c.hours[1]));
+      return {key: !!key(), hours: inHours, at: data ? data.at : 0, err: err};
+    },
     /** Provar en nyckel innan den sparas: done(error), med error.rejected när TomTom sa nej. */
     check: function (k, done) { ask(k, function (e) { done(e); }); }
   };

@@ -141,6 +141,8 @@ var Prefs = (function () {
     rutor: function () { var r = pick('rutor', null); return r && typeof r === 'object' ? r : {}; },
     /** O.R.T.I. (orti.js): en inställning ('orti.' + namnet), d när den inte är satt. */
     orti: function (k, d) { var x = pick('orti.' + k, d); return x === undefined || x === null ? d : x; },
+    /** O.R.T.I. Office (office.js): hela inställningsobjektet, eller null innan något har sparats. */
+    office: function () { var o = pick('office', null); return o && typeof o === 'object' ? o : null; },
     setCity: function (name, lat, lon) { v.city = name; v.latitude = lat; v.longitude = lon; save(); this.version++; },
     /** Streaming services (keys like "netflix") whose titles are left out of the picks. */
     serviceOff: function (key) { return pick('servicesOff', []).indexOf(key) >= 0; },

@@ -53,5 +53,15 @@
     css('orti.css');
     add('fish.js');   // Fish Audio-rösten (Röstleverantör), via Yuris server proxy/fish; ingen nyckel på TV:n
     add('orti.js');
+    // O.R.T.I. Office v5 (docs/orti-office.md): kärnan först, sedan lägena, fokus, panelerna och sammanfattningarna,
+    // i den ordningen (async = false: skripten körs i den ordning de läggs till).
+    css('office.css');
+    var office = ['office.js', 'lagen.js', 'fokus.js', 'rotation.js', 'agenda.js', 'uppdrag.js', 'system.js', 'prestanda.js', 'briefing.js'];
+    for (var oi = 0; oi < office.length; oi++) {
+      var os = document.createElement('script');
+      os.src = office[oi];
+      os.async = false;
+      document.body.appendChild(os);
+    }
   });
 })(window.CONFIG);

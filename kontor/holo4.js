@@ -190,9 +190,11 @@ var Holo4 = (function () {
 
   function layoutNodes() {
     var pr = typeof Prefs !== 'undefined' && Prefs.h4node;
-    nodes.sys = pr ? Prefs.h4node('sys') : true;
-    nodes.cycles = pr ? Prefs.h4node('cycles') : true;
-    nodes.week = pr ? Prefs.h4node('week') : true;
+    // O.R.T.I. Office (rotation.js): medan dess paneler står i spalterna vilar System, Cykler och Vecka.
+    var office = !!(window.OfficeView && OfficeView.hideNode && OfficeView.hideNode());
+    nodes.sys = (pr ? Prefs.h4node('sys') : true) && !office;
+    nodes.cycles = (pr ? Prefs.h4node('cycles') : true) && !office;
+    nodes.week = (pr ? Prefs.h4node('week') : true) && !office;
     var y = 112, i;
     if (sys) {
       sys.style.display = nodes.sys ? '' : 'none';
@@ -300,7 +302,7 @@ var Holo4 = (function () {
 
   /** Rutornas lägen och storlekar: ändras de (Barça byter sida) ritas ledlinjerna om. */
   function layoutKey() {
-    var ids = ['barca', 'wxtop', 'barcapill', 'countdown', 'h4sys'], s = '';
+    var ids = ['barca', 'wxtop', 'barcapill', 'countdown', 'h4sys', 'trafik', 'o-agenda', 'o-mission', 'o-system', 'o-perf'], s = '';
     for (var i = 0; i < ids.length; i++) { var b = box(ids[i]); s += b ? b.x + ',' + b.y + ',' + b.w + ',' + b.h + ';' : '-;'; }
     return s;
   }
@@ -338,6 +340,15 @@ var Holo4 = (function () {
     // Vänster: systemnoden och cykelmätarna.
     if ((b = box('h4sys'))) { s = at(R.outer, 302); addLink('h4sys', 302, [s, [s[0] - 60, b.y + 26], [b.x + b.w + 8, b.y + 26]]); }
     if (nodes.cycles) { s = at(R.outer, 264); addLink('cycles', 264, [s, [LX + LW + 70, s[1]], [LX + LW + 70, GAUGE_Y - 82], [LX + LW + 8, GAUGE_Y - 82]]); }
+    // O.R.T.I. Office: ledlinjer till panelerna som syns (rotation.js), som till systemnoden.
+    var ol = window.OfficeView && OfficeView.links ? OfficeView.links() : [], oa = {ltop: 300, lmid: 270, lbot: 240, rtop: 60, rmid: 90, rbot: 120};
+    for (var oi = 0; oi < ol.length; oi++) {
+      if (!(b = box(ol[oi].id))) continue;
+      var deg = oa[ol[oi].slot] || 270;
+      s = at(R.outer, deg);
+      if (ol[oi].side === 'left') addLink(ol[oi].id, deg, [s, [s[0] - 40, b.y + 26], [b.x + b.w + 8, b.y + 26]]);
+      else addLink(ol[oi].id, deg, [s, [s[0] + 40, b.y + 26], [b.x - 8, b.y + 26]]);
+    }
     // Nere: datataggarna för nästa match och nedräkningen.
     if ((b = box('barcapill'))) { s = at(R.gauge, 214); addLink('barcapill', 214, [s, [s[0], b.y + b.h / 2], [b.x + b.w + 8, b.y + b.h / 2]]); }
     if ((b = box('countdown'))) { s = at(R.gauge, 146); addLink('countdown', 146, [s, [s[0], b.y + b.h / 2], [b.x - 8, b.y + b.h / 2]]); }
