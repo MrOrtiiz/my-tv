@@ -324,11 +324,44 @@
 
   // MARK: - Focus
 
-  var Z = {TOP: 'top', CARDS: 'cards', SHELF: 'shelf', DRAWER: 'drawer', APPS: 'apps', SETTINGS: 'settings', EDIT: 'edit', LANG: 'lang', CITY: 'city', KEY: 'key', ABOUT: 'about', PICK: 'pick'};
+  var Z = {TOP: 'top', CARDS: 'cards', SHELF: 'shelf', DRAWER: 'drawer', APPS: 'apps', SETTINGS: 'settings', EDIT: 'edit', LANG: 'lang', CITY: 'city', KEY: 'key', ABOUT: 'about', PICK: 'pick', OFFICE: 'office'};
   /** The Barça box's place in the top row (after the tabs 0-2 and the buttons 3-6): OK plays the match (iptv.js). */
   // Barça-rutans plats i översta raden: utanför knapparnas (3, 4, …), hur många knappar det än blir (kontor/ har fler).
   var BARCA = 20;
-  function barcaShown() { return !!$('barca'); }
+  // Bara när rutan faktiskt syns (O.R.T.I. Office kan ha den på en plats som visar något annat just nu).
+  function barcaShown() { var b = $('barca'); return !!b && b.offsetWidth > 0; }
+
+  // O.R.T.I. Office (rotation.js): panelerna i spalterna går att välja med fjärrkontrollen. st.oslot är platsen
+  // (ltop, lmid, lbot, rtop, rmid, rbot); det som syns där avgör vad OK gör (officeOk).
+  var OCOL = {l: ['ltop', 'lmid', 'lbot'], r: ['rtop', 'rmid', 'rbot']};
+  function officeOn() { return !!(window.OfficeView && OfficeView.active && OfficeView.active()); }
+  function oVisible(slot) { var e = OfficeView.elementAt(slot); return !!e && e.offsetWidth > 0 && !hasClass(e, 'o-off'); }
+  function oCol(side) { var out = []; for (var i = 0; i < 3; i++) if (oVisible(OCOL[side][i])) out.push(OCOL[side][i]); return out; }
+  /** Går till en plats i spalten side: index i (−1 = sista); den andra spalten om den här är tom. */
+  function oEnter(side, i) {
+    var c = oCol(side);
+    if (!c.length) { side = side === 'l' ? 'r' : 'l'; c = oCol(side); }
+    if (!c.length) return false;
+    st.zone = Z.OFFICE;
+    st.oslot = c[i < 0 ? c.length - 1 : Math.min(i, c.length - 1)];
+    return true;
+  }
+  function oHold() {   // rotationen står still på den valda panelen
+    var id = st.zone === Z.OFFICE && window.OfficeView ? OfficeView.idAt(st.oslot) : '';
+    if (id && window.Office) Office.emit('priority', {id: id, until: Date.now() + 45000});
+  }
+  function officeOk() {
+    var id = OfficeView.idAt(st.oslot);
+    if (id === 'barca') { if (window.BarcaBox && BarcaBox.play) BarcaBox.play(toast); return; }
+    if (id === 'spotify') { if (!(window.Spotify && Spotify.toggle && Spotify.toggle())) toast('Spotify går inte att styra härifrån.'); return; }
+    if (id === 'system') { toast('Kontrollerar systemen…'); if (window.OfficeSystem) OfficeSystem.checkAndTell(); return; }
+    if (!window.Orti) return;
+    if (id === 'agenda') Orti.tell('agenda');
+    else if (id === 'atmos') Orti.tell('weather');
+    else if (id === 'traffic') Orti.tell('traffic');
+    else if (id === 'mission' && window.Uppdrag) Orti.say(Uppdrag.summary());
+    else if (id === 'perf' && window.Prestanda) Orti.say(Prestanda.summary());
+  }
 
   /**
    * The buttons at the top right, in order (they hold the top row's places 3, 4, …). CONFIG.buttons can leave some out
@@ -348,7 +381,7 @@
   var SHORTCUTS = ALL_BUTTONS.filter(function (b) { return b[0] === 'shortcuts'; })[0];   // reserv om inga knappar finns kvar
   if (!BUTTONS.length) BUTTONS = [SHORTCUTS];
   var LAST_TOP = 2 + BUTTONS.length;   // the last button's place in the top row
-  var st = {pick: 0, zone: Z.SHELF, top: 0, tab: 0, card: 0, shelf: 0, drawer: 0, grid: 0, row: 0, edit: 0, lang: 0, city: 0, key: 0};
+  var st = {pick: 0, zone: Z.SHELF, top: 0, tab: 0, card: 0, shelf: 0, drawer: 0, grid: 0, row: 0, edit: 0, lang: 0, city: 0, key: 0, oslot: ''};
   var cards = [];
 
   function sheetOpen() { return st.zone === Z.APPS || st.zone === Z.SETTINGS || st.zone === Z.EDIT || st.zone === Z.LANG || st.zone === Z.CITY || st.zone === Z.KEY || st.zone === Z.ABOUT || st.zone === Z.PICK; }
@@ -367,6 +400,12 @@
     for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.TOP && st.top === 3 + i);
     setClass($('quotes'), 'hide', st.zone === Z.TOP && st.top >= 3);
     if ($('barca')) setClass($('barca'), 'focus', st.zone === Z.TOP && st.top === BARCA);
+    if (st.zone === Z.OFFICE && (!officeOn() || !oVisible(st.oslot))) {   // läget bytte eller platsen blev tom
+      if (!(officeOn() && oEnter(st.oslot && st.oslot.charAt(0) === 'r' ? 'r' : 'l', 0))) st.zone = shelf.length ? Z.SHELF : Z.TOP;
+    }
+    var onodes = document.querySelectorAll('[data-oslot]'), ofoc = st.zone === Z.OFFICE ? OfficeView.elementAt(st.oslot) : null;
+    for (i = 0; i < onodes.length; i++) setClass(onodes[i], 'ofocus', onodes[i] === ofoc);
+    oHold();
     layoutCards();
     list = $('cards').children;
     for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.CARDS && st.card === i);
@@ -1933,6 +1972,9 @@
 
   function activate() {
     switch (st.zone) {
+      case Z.OFFICE:
+        officeOk();
+        return;
       case Z.TOP:
         if (st.top < 3) return;
         if (st.top === BARCA) { if (window.BarcaBox && BarcaBox.play) BarcaBox.play(toast); return; }
@@ -2010,6 +2052,7 @@
           if (cards.length && hasClass(body, 'picks-below')) { st.zone = Z.CARDS; st.card = Math.min(st.card, cards.length - 1); }
         }
         else if (dy < 0) {
+          if (officeOn() && oEnter(tiles[st.shelf] && centerX(tiles[st.shelf]) > 960 ? 'r' : 'l', -1)) break;
           if (cards.length && !hasClass(body, 'picks-below')) { st.zone = Z.CARDS; st.card = nearest(cardNodes, centerX(tiles[st.shelf])); }
           else { st.zone = Z.TOP; st.top = barcaShown() ? BARCA : picksShown() && !picksBelow() ? st.tab : 3; }
         }
@@ -2019,8 +2062,23 @@
         else if (dy < 0) { st.zone = Z.TOP; st.top = st.tab; }
         else if (shelf.length && !hasClass(body, 'picks-below')) { st.zone = Z.SHELF; st.shelf = nearest(tiles, centerX(cardNodes[st.card])); }
         break;
+      case Z.OFFICE:
+        var col = st.oslot.charAt(0), list = oCol(col), at = list.indexOf(st.oslot);
+        if (dy < 0) { if (at > 0) st.oslot = list[at - 1]; else { st.zone = Z.TOP; st.top = col === 'r' ? LAST_TOP : 3; } }
+        else if (dy > 0) {
+          if (at >= 0 && at < list.length - 1) st.oslot = list[at + 1];
+          else if (shelf.length) { st.zone = Z.SHELF; st.shelf = col === 'r' ? shelf.length - 1 : 0; }
+        }
+        else if (dx > 0 && col === 'l') oEnter('r', OCOL.l.indexOf(st.oslot));
+        else if (dx < 0 && col === 'r') oEnter('l', OCOL.r.indexOf(st.oslot));
+        break;
       case Z.TOP:
         var below = hasClass(body, 'picks-below');
+        if (officeOn() && st.top >= 3) {   // O.R.T.I. Office: ner från knapparna till panelerna till höger, vänster till vänster
+          if (dy > 0 && oEnter('r', 0)) break;
+          if (dx < 0 && st.top === 3 && oEnter('l', 0)) break;
+          if (st.top === BARCA && oEnter('r', 0)) break;
+        }
         if (st.top === BARCA) {
           if (dy < 0 || dx > 0) st.top = 3;
           else if (dy > 0) { if (cards.length && !below) { st.zone = Z.CARDS; st.card = 0; } else st.zone = Z.SHELF; }

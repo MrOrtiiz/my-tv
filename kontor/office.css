@@ -182,3 +182,9 @@ body.om-lunch #o-mode span.m { background: rgba(95, 230, 235, 0.55); }
 
 /* Skärmsläckarna täcker allt: inget av Office syns över dem. */
 body.saver-on .onode, body.saver-on #o-focus { visibility: hidden; }
+
+/* MARK: - Fjärrkontrollens fokus på en panel (home.js, zonen office): OK läser upp, kontrollerar eller spelar/pausar */
+
+body.v4.office-v4.office-on [data-oslot].ofocus { outline: 2px solid rgba(95, 230, 235, 0.95); outline-offset: 12px;
+  box-shadow: 0 0 0 12px rgba(95, 230, 235, 0.06), 0 0 34px 12px rgba(95, 230, 235, 0.28); }
+body.v4.office-v4.office-on .onode.ofocus .head .name { background: #DFFBFF; }

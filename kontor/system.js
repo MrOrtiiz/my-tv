@@ -149,6 +149,17 @@ var OfficeSystem = (function () {
   return {
     check: check,
     services: services,
+    /** OK på Systemstatus: kontrollerar nu och säger läget en stund efteråt. */
+    checkAndTell: function () {
+      check();
+      setTimeout(function () {
+        var l = services(), bad = [], warn = [];
+        for (var i = 0; i < l.length; i++) { if (l[i].lvl === 'bad') bad.push(NAME[l[i].id]); else if (l[i].lvl === 'warn') warn.push(NAME[l[i].id]); }
+        var s = bad.length ? 'Driftstörning: ' + bad.join(', ').toLowerCase() + '.' : warn.length ? 'Allt fungerar, men ' + warn.join(', ').toLowerCase() + ' är försämrat.'
+          : 'Alla system fungerar.' + (lastCheck && !fails ? ' Svarstid ' + ms + ' millisekunder.' : '');
+        if (window.Orti && Orti.say) Orti.say(s);
+      }, 3500);
+    },
     /** Kort sammanfattning till mobilen: {lvl, at, ms, svc: [{id, lvl, txt}]}. */
     summary: function () { return lastSummary; }
   };

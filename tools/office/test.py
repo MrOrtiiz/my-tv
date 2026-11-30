@@ -145,6 +145,24 @@ async def main():
           document.querySelectorAll('.onode.o-show').forEach(function(n){var r=n.getBoundingClientRect(); if(r.right>760&&r.left<1160) bad.push(n.id);}); return bad;})()""")
         rec('Inga paneler över kärnan och ringarna (x 760–1160)', not overlap, overlap)
 
+        # MARK: Fjärrkontrollen: panelerna går att välja
+        nav = []
+        for k in ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowDown']:
+            await pg.keyboard.press(k); await pg.wait_for_timeout(200)
+            nav.append(await ev("(function(){var f=document.querySelector('.ofocus');return f?f.id:(document.querySelector('#buttons .focus')?'knapp':'')})()"))
+        rec('Fjärrkontrollen: upp genom vänster spalt, knapparna, ner genom höger spalt', nav[:4] == ['o-system', 'o-mission', 'o-agenda', 'knapp']
+            and nav[4] in ('wxtop', 'barca') and nav[5:7] == ['o-perf', 'trafik'] and nav[7] == 'o-system' and nav[8] == '', nav)
+        hidden_focus = await ev("(function(){var b=document.getElementById('barca');return !!(b&&b.classList.contains('focus')&&!b.offsetWidth);})()")
+        rec('Ingen fokus på en dold ruta', hidden_focus is False)
+        await ev("Orti._sim(true)")
+        for k in ['ArrowUp', 'ArrowUp']:
+            await pg.keyboard.press(k); await pg.wait_for_timeout(200)
+        await ev("Orti.stop && Orti.stop()")
+        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1500)
+        okcap = await ev("(document.querySelector('#orti .orti-cap')||{}).textContent||''")
+        rec('OK på Mission Control: O.R.T.I. säger läget', 'Påminnelser' in okcap or 'arbetsuppgift' in okcap, okcap)
+        await ev("Orti._sim(false)")
+
         # MARK: Agenda
         ag = await ev("""(function(){var a=document.getElementById('o-agenda'); return {stamp:a.querySelector('.stamp').textContent,
           now:(a.querySelector('.o-row.now .o-n')||{}).textContent, next:(a.querySelector('.o-row.next .o-n')||{}).textContent,
@@ -380,4 +398,5 @@ async def main():
     sys.exit(0 if ok == len(R) else 1)
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

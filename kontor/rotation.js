@@ -160,6 +160,10 @@ var OfficeView = (function () {
       for (var s in shown) if (shown.hasOwnProperty(s) && shown[s] && panels[shown[s]]) out.push({id: 'o-' + shown[s], slot: s, side: s.charAt(0) === 'l' ? 'left' : 'right'});
       return out;
     },
+    /** Elementet som syns på en plats (home.js: fjärrkontrollens fokus), eller null. */
+    elementAt: function (slot) { var id = active() ? shown[slot] : ''; return id ? elOf(id) : null; },
+    /** Vad som syns på en plats: 'agenda', 'barca' … eller ''. */
+    idAt: function (slot) { return active() ? shown[slot] || '' : ''; },
     /** Vad som syns på varje plats (för mobilen och testerna). */
     shown: function () { var o = {}; for (var s in shown) if (shown.hasOwnProperty(s)) o[s] = shown[s]; return o; }
   };

@@ -102,5 +102,16 @@ var Prestanda = (function () {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 
-  return {values: values, render: function () { lastKey = ''; render(); }};
+  /** OK på Prestanda: dagen i ord. */
+  function summary() {
+    var v = values(), s = [];
+    if (!v.day) return 'I dag är ingen arbetsdag.';
+    s.push(v.day.over ? 'Arbetsdagen är slut.' : 'Arbetsdagen är ' + Math.round(v.day.frac * 100) + ' procent klar, ' + dur(v.day.left) + ' kvar.');
+    if (v.meet && v.meet.planned) s.push(v.meet.done + ' av ' + v.meet.planned + ' möten är genomförda.');
+    if (v.tasks) s.push(v.tasks.done + ' arbetsuppgifter slutförda i dag.');
+    if (v.focus) s.push('Fokustid ' + dur(v.focus / 60000) + '.');
+    return s.join(' ');
+  }
+
+  return {values: values, summary: summary, render: function () { lastKey = ''; render(); }};
 })();

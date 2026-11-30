@@ -279,6 +279,14 @@ var Spotify = (function () {
 
   return {
     playing: playing, hold: hold, release: release, settingRows: settingRows, supported: supported,
+    /** OK på Spotify-rutan (O.R.T.I. Office): pausar eller spelar. */
+    toggle: function () {
+      if (!A || !A.mediaControl) return false;
+      var p = playing();
+      try { A.mediaControl(p ? 'pause' : 'play'); } catch (e) { return false; }
+      setTimeout(poll, 600);
+      return true;
+    },
     /** Överkanten på rutan i scenens punkter (kalender.js stannar ovanför), 0 när den inte syns. */
     top: function () {
       if (!box) return 0;

@@ -1065,6 +1065,13 @@ var Orti = (function () {
       opt = opt || {};
       return say(text, {kind: opt.kind || 'system', key: opt.key, gap: opt.gap, prio: opt.prio || 3, auto: true});
     },
+    /** O.R.T.I. Office (OK på en panel): läser upp kalendern ('agenda'), vädret ('weather') eller trafiken ('traffic'). */
+    tell: function (what) {
+      var t = what === 'agenda' ? calendarLine(0) : what === 'traffic' ? trafficLine() || 'Jag har ingen trafikinformation just nu.'
+        : what === 'weather' ? weatherLine(false) : '';
+      if (what === 'weather') t = t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Jag har inget väder just nu.';
+      return t ? say(t, {prio: 5}) : false;
+    },
     /** Millisekunder sedan nyckeln k sades senast (Infinity om aldrig). */
     since: since,
     /** Systemövervakningen (system.js): finns en röst, och när den senast lyckades och misslyckades. */

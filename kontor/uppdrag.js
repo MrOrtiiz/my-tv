@@ -252,6 +252,19 @@ var Uppdrag = (function () {
     },
     status: status,
     stats: stats,
+    /** OK på Mission Control: vad som är kvar, i ord (integritetsläget: bara antal). */
+    summary: function () {
+      var r = stats(), l = sorted(), t = Date.now(), first = null;
+      for (var i = 0; i < l.length; i++) if (status(l[i], t) !== 'done') { first = l[i]; break; }
+      if (!db.at) return 'Jag har inte fått någon lista från Påminnelser än.';
+      if (!r.left) return 'Du har inga öppna arbetsuppgifter. ' + (r.doneToday ? 'Du har slutfört ' + r.doneToday + ' i dag.' : '');
+      var s = 'Du har ' + r.left + (r.left === 1 ? ' arbetsuppgift' : ' arbetsuppgifter') + ' kvar';
+      if (r.late) s += ', varav ' + r.late + ' försenade';
+      s += '.';
+      if (first && !Office.privacy()) s += ' Viktigast just nu: ' + first.t + '.';
+      if (r.doneToday) s += ' Slutförda i dag: ' + r.doneToday + '.';
+      return s;
+    },
     /** Påminnelser: adressen Genvägen skickar till, när listan kom senast, antal och listans namn. */
     source: function () { return {url: url(), at: db.at || 0, n: db.items.length, list: db.list || ''}; },
     /** Tester och felsökning: som ett meddelande från Genvägen. */
