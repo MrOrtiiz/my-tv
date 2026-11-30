@@ -380,6 +380,19 @@ var Orti = (function () {
     if (!on()) return;
     var now = new Date(), h = now.getHours(), wd = now.getDay();
 
+    // Möten i kalendern: tio och fem minuter före (inte heldagar och inte inställda möten).
+    if (pref('meeting', true) !== false && window.Kalender && Kalender.day) {
+      var today = Kalender.day(0) || [];
+      for (var mi = 0; mi < today.length; mi++) {
+        var ev = today[mi], left = (ev.start - now.getTime()) / 60000;
+        if (ev.allDay || ev.cancelled || left <= 0 || left > 10) continue;
+        var step = left > 5 ? 10 : 5, mins = Math.max(1, Math.round(left));
+        var where = /teams/i.test(ev.where) ? ', på Teams' : ev.where ? ', i ' + ev.where.split(',')[0] : '';
+        say('Om ' + (mins === 1 ? 'en minut' : mins + ' minuter') + ' börjar ' + ev.title.trim() + where + '.',
+          {key: 'mote' + step + '-' + ev.start + '-' + ev.title, gap: 12 * 3600000, prio: 7});
+      }
+    }
+
     // Barça: en timme och tio minuter före avspark, mål, slutresultat.
     if (pref('match', true) !== false) {
       var m = nextMatch(), ls = live();
@@ -866,6 +879,7 @@ var Orti = (function () {
     flag('Matchpåminnelser', 'match');
     flag('Trafikmeddelanden', 'traffic');
     flag('Dagens kalender i hälsningen', 'calendar');
+    flag('Påminnelse före möten', 'meeting');
     flag('Vädermeddelanden', 'weather');
     flag('Bekräftelser (appar)', 'confirm');
     flag('Tyst när media spelas', 'media');
