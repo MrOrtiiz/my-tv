@@ -145,6 +145,7 @@ var Orti = (function () {
     var lab = (trafficCfg() && trafficCfg().label) || 'hem';
     var s = 'Resan ' + lab + ' tar ' + minutes(t.min) + ' just nu';
     if (t.delay >= 2) s += ', varav ' + minutes(t.delay) + ' i kö';
+    if (t.via) s += ', snabbast via ' + t.via;
     return s + '. Åker du nu är du framme ' + t.arrive + '.';
   }
 

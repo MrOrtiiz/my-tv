@@ -133,6 +133,8 @@ var Prefs = (function () {
     holoQuality: function () { var v = pick('holoQuality', 'auto'); return /^(auto|high|medium|low)$/.test(v) ? v : 'auto'; },
     /** Trafikrutan (Hemskärm → Trafikruta), där CONFIG.traffic finns. */
     traffic: function () { return pick('traffic', true) !== false; },
+    /** Kontoret: den lilla kartan med vägen i trafikrutan. */
+    trafficMap: function () { return pick('trafficMap', true) !== false; },
     /** Kalenderrutan (kalender.js): en inställning ('kal.' + namnet: box, url, on), d när den inte är satt. */
     kal: function (k, d) { var x = pick('kal.' + k, d); return x === undefined || x === null ? d : x; },
     /** Spotify-rutan (spotify.js): en inställning ('spotify.' + namnet: box, ring, meeting), d när den inte är satt. */

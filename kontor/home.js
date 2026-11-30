@@ -1184,6 +1184,8 @@
     if (window.Trafik) {   // kontorets TV (android/kontor.js): trafikrutan och dess TomTom-nyckel
       rows.push({label: 'Trafikruta', toggle: Prefs.traffic(),
         step: function () { Prefs.set('traffic', !Prefs.traffic()); Trafik.refresh(); }});
+      rows.push({label: 'Trafikkarta (snabbaste vägen)', toggle: Prefs.trafficMap(),
+        step: function () { Prefs.set('trafficMap', !Prefs.trafficMap()); Trafik.refresh(); }});
       var tt = Prefs.tomtomKey();
       rows.push({label: 'Trafiknyckel', value: tt.length >= 4 ? '•••• ' + tt.slice(-4) : tr('Not set'), opens: true, trafikRow: true,
         step: function (d) { if (d >= 0) openKey('trafik'); }});

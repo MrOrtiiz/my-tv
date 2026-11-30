@@ -63,6 +63,26 @@ def weather():
                       'sunrise': [d + 'T08:35' for d in days], 'sunset': [d + 'T14:45' for d in days], 'weather_code': [3, 61, 71, 3, 0, 2, 3]}}
 
 
+def tomtom():
+    """Två vägar Palmbladsgatan → Ritargatan: den snabbaste via Kungsgatan med en kö, en annan via Vaksalagatan."""
+    a, b = (59.8600155, 17.7018762), (59.8731401, 17.6755244)
+    def line(mid, n=24):
+        pts = []
+        for i in range(n + 1):
+            t = i / n
+            if t < 0.5: p = (a[0] + (mid[0] - a[0]) * t * 2, a[1] + (mid[1] - a[1]) * t * 2)
+            else: p = (mid[0] + (b[0] - mid[0]) * (t - 0.5) * 2, mid[1] + (b[1] - mid[1]) * (t - 0.5) * 2)
+            pts.append({'latitude': p[0], 'longitude': p[1]})
+        return pts
+    def r(sec, mid, streets, jam):
+        ins = [{'routeOffsetInMeters': 0, 'street': streets[0]}, {'routeOffsetInMeters': 600, 'street': streets[1]}, {'routeOffsetInMeters': 3600, 'street': streets[2]}]
+        return {'summary': {'travelTimeInSeconds': sec, 'trafficDelayInSeconds': 60, 'lengthInMeters': 4100},
+                'legs': [{'points': line(mid)}], 'sections': ([{'sectionType': 'TRAFFIC', 'startPointIndex': 8, 'endPointIndex': 12, 'magnitudeOfDelay': 1}] if jam else []),
+                'guidance': {'instructions': ins}}
+    return {'routes': [r(780, (59.8605, 17.6800), ['Palmbladsgatan', 'Kungsgatan', 'Ritargatan'], True),
+                       r(1020, (59.8720, 17.6980), ['Palmbladsgatan', 'Vaksalagatan', 'Ritargatan'], False)]}
+
+
 async def router(route):
     u = route.request.url
     if u.startswith(BASE):
@@ -72,7 +92,7 @@ async def router(route):
     if 'api.open-meteo.com' in u:
         return await route.fulfill(status=200, content_type='application/json', body=json.dumps(weather()))
     if 'api.tomtom.com' in u:
-        return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'routes': [{'summary': {'travelTimeInSeconds': 780, 'trafficDelayInSeconds': 60, 'lengthInMeters': 4100}}]}))
+        return await route.fulfill(status=200, content_type='application/json', body=json.dumps(tomtom()))
     if 'ntfy.sh/v1/health' in u:
         return await route.fulfill(status=200, content_type='application/json', body='{"healthy":true}')
     if 'api.github.com/repos/MrOrtiiz/my-tv/contents/data/' in u:
@@ -144,6 +164,9 @@ async def main():
         await ev("Office.set('mod.perf', false)")
         rec('Prestanda i ringarna: av med Produktivitet', await ev('Prestanda.ring()') is None)
         await ev("Office.set('mod.perf', true)")
+        tmap = await ev("""(function(){var m=document.querySelector('#trafik svg.map'); var t=document.getElementById('trafik').textContent;
+          return [m?m.querySelectorAll('path').length:0, t.indexOf('via Kungsgatan')>=0, t.indexOf('annan väg +4 min')>=0, Trafik.state().via];})()""")
+        rec('Trafikkartan: snabbaste vägen (Kungsgatan) med kön, den andra svag, +4 min', tmap == [3, True, True, 'Kungsgatan'], tmap)
         h4 = await ev("(function(){var s=document.getElementById('h4sys');return s?getComputedStyle(s).display:'saknas';})()")
         rec("v4:s System, Cykler och Vecka vilar medan panelerna syns", h4 == 'none', h4)
         kal = await ev("(function(){var k=document.getElementById('kalender');return k?getComputedStyle(k).display:'saknas';})()")

@@ -3,6 +3,10 @@
  * Bara på jobbets TV (mappen kontor/, med CONFIG.traffic från android/kontor.js: Palmbladsgatan 8 → Ritargatan 4).
  * TomTom-nyckeln skrivs in på TV:n (Inställningar → Hemskärm → Trafiknyckel) och stannar där: den finns aldrig i repot.
  * Var 5:e minut under CONFIG.traffic.days/hours (vardagar 07–18), annars var 30:e minut. ES5.
+ *
+ * Samma anrop ger också vägen: den snabbaste just nu och upp till två andra (maxAlternatives), med köerna längs vägen
+ * (sectionType=traffic) och gatunamnen (instruktionerna). Rutan ritar dem som en liten karta bredvid restiden: den
+ * snabbaste i trafikens färg med köerna markerade, de andra svaga. Ingen kartbild hämtas – bara linjerna.
  */
 var Trafik = (function () {
   'use strict';
@@ -13,6 +17,7 @@ var Trafik = (function () {
   var data = null, err = '', timer = 0, seq = 0;
 
   function key() { return typeof Prefs !== 'undefined' && Prefs.tomtomKey ? Prefs.tomtomKey() : ''; }
+  function map() { return typeof Prefs === 'undefined' || !Prefs.trafficMap || Prefs.trafficMap(); }
   function on() { return typeof Prefs === 'undefined' || !Prefs.traffic || Prefs.traffic(); }
 
   function two(n) { return (n < 10 ? '0' : '') + n; }
@@ -35,13 +40,14 @@ var Trafik = (function () {
 
   function url(k) {
     return API + C.from[0] + ',' + C.from[1] + ':' + C.to[0] + ',' + C.to[1]
-      + '/json?traffic=true&travelMode=car&routeRepresentation=summaryOnly&key=' + encodeURIComponent(k);
+      + '/json?traffic=true&travelMode=car&routeType=fastest&maxAlternatives=2&sectionType=traffic&instructionsType=text&language=sv-SE'
+      + '&key=' + encodeURIComponent(k);
   }
 
   /** Frågar TomTom om sträckan med nyckeln k; done(error, summary). error.rejected när TomTom sa nej till nyckeln. */
   function ask(k, done) {
     var x = new XMLHttpRequest(), over = false;
-    function end(e, s) { if (!over) { over = true; done(e, s); } }
+    function end(e, s, rs) { if (!over) { over = true; done(e, s, rs); } }
     try {
       x.open('GET', url(k), true);
       x.timeout = 15000;
@@ -52,7 +58,7 @@ var Trafik = (function () {
         try { j = JSON.parse(x.responseText); } catch (e) {}
         var s = j && j.routes && j.routes[0] && j.routes[0].summary;
         if (!s) { end(new Error('inget svar om vägen')); return; }
-        end(null, s);
+        end(null, s, routes(j.routes));
       };
       x.onerror = function () { end(new Error('inget nät')); };
       x.ontimeout = function () { end(new Error('för långsamt svar')); };
@@ -60,16 +66,91 @@ var Trafik = (function () {
     } catch (e) { end(e); }
   }
 
+  /** Vägarna ur TomTom-svaret: [{pts: [[lat, lon]…], sec, jams: [[från, till, grad]], via}], snabbaste först. */
+  function routes(list) {
+    var out = [], i, k;
+    for (i = 0; i < list.length && i < 3; i++) {
+      var r = list[i], pts = [], legs = r.legs || [];
+      for (k = 0; k < legs.length; k++) {
+        var p = legs[k].points || [];
+        for (var n = 0; n < p.length; n++) if (typeof p[n].latitude === 'number') pts.push([p[n].latitude, p[n].longitude]);
+      }
+      if (pts.length < 2) continue;
+      var jams = [], sec = r.sections || [];
+      for (k = 0; k < sec.length; k++) {
+        if (sec[k].sectionType === 'TRAFFIC' && sec[k].endPointIndex > sec[k].startPointIndex)
+          jams.push([sec[k].startPointIndex, sec[k].endPointIndex, sec[k].magnitudeOfDelay || 0]);
+      }
+      out.push({pts: pts, sec: r.summary ? r.summary.travelTimeInSeconds : 0, jams: jams, via: via(r)});
+    }
+    out.sort(function (a, b) { return a.sec - b.sec; });
+    return out;
+  }
+
+  /** Gatan eller vägen man kör längst på (efter instruktionerna), t.ex. "Kungsgatan" eller "E4". */
+  function via(r) {
+    var ins = r.guidance && r.guidance.instructions, len = {}, best = '', most = 0, total = r.summary ? r.summary.lengthInMeters : 0;
+    if (!ins || !ins.length) return '';
+    for (var i = 0; i < ins.length; i++) {
+      var name = (ins[i].roadNumbers && ins[i].roadNumbers[0]) || ins[i].street || '';
+      var next = i + 1 < ins.length ? ins[i + 1].routeOffsetInMeters : total;
+      if (!name || typeof next !== 'number') continue;
+      len[name] = (len[name] || 0) + Math.max(0, next - (ins[i].routeOffsetInMeters || 0));
+      if (len[name] > most) { most = len[name]; best = name; }
+    }
+    return String(best).slice(0, 28);
+  }
+
+  var NS = 'http://www.w3.org/2000/svg', MAP_W = 118, MAP_H = 92;
+  function svg(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) if (attrs.hasOwnProperty(k)) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  /** Den lilla kartan: alla vägar i samma skala (norr uppåt), den snabbaste överst i färgen lv. */
+  function drawMap(box, rs, lv) {
+    var minLa = 90, maxLa = -90, minLo = 180, maxLo = -180, i, k;
+    for (i = 0; i < rs.length; i++) for (k = 0; k < rs[i].pts.length; k++) {
+      var q = rs[i].pts[k];
+      if (q[0] < minLa) minLa = q[0]; if (q[0] > maxLa) maxLa = q[0];
+      if (q[1] < minLo) minLo = q[1]; if (q[1] > maxLo) maxLo = q[1];
+    }
+    var cos = Math.cos((minLa + maxLa) / 2 * Math.PI / 180), w = Math.max(1e-6, (maxLo - minLo) * cos), h = Math.max(1e-6, maxLa - minLa);
+    var pad = 8, sc = Math.min((MAP_W - 2 * pad) / w, (MAP_H - 2 * pad) / h);
+    var ox = (MAP_W - w * sc) / 2, oy = (MAP_H - h * sc) / 2;
+    function xy(q) { return (ox + (q[1] - minLo) * cos * sc).toFixed(1) + ',' + (oy + (maxLa - q[0]) * sc).toFixed(1); }
+    function path(pts, from, to) { var d = []; for (var n = from; n <= to && n < pts.length; n++) d.push(xy(pts[n])); return 'M' + d.join('L'); }
+    var COL = {green: '#5FE6EB', yellow: '#FFC448', red: '#FF7A70'};
+    var m = svg('svg', {width: MAP_W, height: MAP_H, viewBox: '0 0 ' + MAP_W + ' ' + MAP_H, 'class': 'map'});
+    m.style.cssText = 'position:absolute;right:0;top:38px;overflow:visible';
+    svg('rect', {x: 0.5, y: 0.5, width: MAP_W - 1, height: MAP_H - 1, fill: 'rgba(4,14,18,0.55)', stroke: 'rgba(95,230,235,0.25)', 'stroke-width': 1}, m);
+    for (i = rs.length - 1; i >= 1; i--)
+      svg('path', {d: path(rs[i].pts, 0, rs[i].pts.length - 1), fill: 'none', stroke: 'rgba(95,230,235,0.32)', 'stroke-width': 2, 'stroke-dasharray': '3 3', 'stroke-linejoin': 'round'}, m);
+    var best = rs[0];
+    svg('path', {d: path(best.pts, 0, best.pts.length - 1), fill: 'none', stroke: COL[lv] || COL.green, 'stroke-width': 3.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}, m);
+    for (i = 0; i < best.jams.length; i++) {
+      var j = best.jams[i];
+      svg('path', {d: path(best.pts, j[0], j[1]), fill: 'none', stroke: j[2] >= 3 ? COL.red : COL.yellow, 'stroke-width': 4.5, 'stroke-linecap': 'round'}, m);
+    }
+    var a = xy(best.pts[0]).split(','), b = xy(best.pts[best.pts.length - 1]).split(',');
+    svg('circle', {cx: a[0], cy: a[1], r: 4, fill: '#031012', stroke: '#EFFEFF', 'stroke-width': 1.5}, m);
+    svg('rect', {x: b[0] - 4, y: b[1] - 4, width: 8, height: 8, fill: '#EFFEFF', transform: 'rotate(45 ' + b[0] + ' ' + b[1] + ')'}, m);
+    box.appendChild(m);
+    box.style.minHeight = (38 + MAP_H) + 'px';
+  }
+
   function load() {
     clearTimeout(timer);
     timer = setTimeout(load, (busy() ? 5 : 30) * 60000);
     if (!on() || !key()) { render(); return; }
     var mine = ++seq;
-    ask(key(), function (e, s) {
+    ask(key(), function (e, s, rs) {
       if (mine !== seq) return;
       if (e) err = e.rejected ? 'TomTom godkänner inte nyckeln. Byt den under Inställningar → Hemskärm → Trafiknyckel.'
         : 'Kunde inte hämta trafiken just nu (' + e.message + ').';
-      else { err = ''; data = {s: s, at: Date.now()}; }
+      else { err = ''; data = {s: s, at: Date.now(), rs: rs || []}; }
       render();
     });
   }
@@ -95,6 +176,7 @@ var Trafik = (function () {
     if (!box) { box = el('div', 'glass', top); box.id = 'trafik'; }
     box.className = 'glass';
     box.innerHTML = '';
+    box.style.minHeight = '';
     var head = el('div', 'head', box);
     el('span', 'dot', head);
     el('span', 'name', head, 'Trafiken ' + (C.label || 'hem'));
@@ -113,7 +195,16 @@ var Trafik = (function () {
       el('span', 'state ' + lv, row, delay >= 1 ? '+' + delay + ' min kö' : 'Fritt');
       var arrive = new Date(Date.now() + s.travelTimeInSeconds * 1000);
       var km = (s.lengthInMeters / 1000).toFixed(1).replace('.', ',');
-      el('div', 'line', box, km + ' km  ::  framme ' + hm(arrive) + (C.route ? '  ::  ' + C.route : ''));
+      var rs = data.rs || [], via0 = rs.length && rs[0].via, withMap = rs.length && map();
+      if (!withMap) el('div', 'line', box, km + ' km  ::  framme ' + hm(arrive) + (via0 ? '  ::  via ' + via0 : C.route ? '  ::  ' + C.route : ''));
+      else {
+        // Med kartan: två korta rader bredvid den – vägen och ankomsten, sedan längden och skillnaden mot nästa väg.
+        var alt = rs.length > 1 ? Math.round((rs[1].sec - rs[0].sec) / 60) : 0;
+        var l1 = el('div', 'line', box, (via0 ? 'via ' + via0 + '  ::  ' : '') + 'framme ' + hm(arrive));
+        var l2 = el('div', 'line', box, km + ' km' + (alt >= 1 ? '  ::  annan väg +' + alt + ' min' : ''));
+        l1.style.cssText = l2.style.cssText = 'padding-right:' + (MAP_W + 12) + 'px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+        try { drawMap(box, rs, lv); } catch (x) {}
+      }
       if (err) el('div', 'warn', box, err);
     }
     place(box);
@@ -133,7 +224,7 @@ var Trafik = (function () {
       var s = data.s, delay = Math.round((s.trafficDelayInSeconds || 0) / 60);
       return {min: Math.max(1, Math.round(s.travelTimeInSeconds / 60)), delay: delay, level: level(delay),
         arrive: hm(new Date(Date.now() + s.travelTimeInSeconds * 1000)), at: hm(new Date(data.at)),
-        km: (s.lengthInMeters / 1000).toFixed(1).replace('.', ',')};
+        km: (s.lengthInMeters / 1000).toFixed(1).replace('.', ','), via: data.rs && data.rs[0] ? data.rs[0].via : ''};
     },
     /** Systemövervakningen (O.R.T.I. Office): {key, hours (inom trafiktiderna nu), at (senaste svar), err}. */
     health: function () {
