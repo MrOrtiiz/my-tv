@@ -1,5 +1,5 @@
 {
- "updated": 1796035175200,
+ "updated": 1796045987923,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -64,12 +64,11 @@
  ],
  "guide": {
   "channels": 5646,
-  "programmes": 309503,
-  "barca_listings": 47,
-  "until": "2026-12-01T13:15:00+01:00"
+  "programmes": 305492,
+  "barca_listings": 38,
+  "until": "2026-12-01T14:29:59+01:00"
  },
  "barca_titles_seen": [
-  "11-30 10:00 | Fudbal – Španska liga: Deportivo – Barcelona  | 120 min",
   "11-30 19:00 | La Coruna-Barcelona  | 120 min",
   "11-30 21:00 | Piłka nożna: Liga hiszpańska - mecz: RC Deportivo La Coruna - FC Barcelona  | 125 min",
   "11-30 18:30 | FCB total  | 30 min",
@@ -88,12 +87,13 @@
   "12-01 07:30 | FCB total  | 30 min",
   "12-01 08:30 | FCB total  | 30 min",
   "12-01 10:30 | FCB total  | 30 min",
+  "12-01 11:30 | FCB total  | 30 min",
+  "12-01 12:30 | FCB total  | 30 min",
+  "12-01 13:30 | FCB total  | 30 min",
   "11-30 19:00 | La Coruna-Barcelona  | 120 min",
   "11-30 21:55 | LaLiga EA Sports: Deportivo - Barcelona  | 125 min",
   "11-30 22:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
-  "11-30 21:00 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 160 min",
-  "12-01 08:40 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 160 min",
-  "11-30 14:40 | Euroleague: Barcelona - Fenerbahce  | 105 min"
+  "11-30 21:00 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 160 min"
  ],
  "table": {
   "league": "LaLiga",
