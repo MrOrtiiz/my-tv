@@ -1182,6 +1182,20 @@
         Rutor.open(function () { openSettings(); for (var ri = 0; ri < rowsNow.length; ri++) if (rowsNow[ri].rutor) st.row = ri; updateFocus(); });
       }});
     }
+    if (window.FMTV_LOADER && FMTV_LOADER.channels) {   // jobbappen 1.9.0+: vilken kodversion appen läser (android/index.html)
+      var chName = CHANNEL_NAME[codeChannel()] || codeChannel();
+      rows.push({label: 'Kodversion', value: chName + (FMTV_LOADER.fallback && !channelWanted ? ' · säker version' : ''), step: function (d) {
+        var list = ['main', 'orti-office', 'kontor-saker'], i = list.indexOf(codeChannel());
+        channelWanted = list[(i + (d < 0 ? -1 : 1) + list.length) % list.length];
+        try {
+          if (channelWanted === 'main') localStorage.removeItem('fmtv.channel'); else localStorage.setItem('fmtv.channel', channelWanted);
+          localStorage.removeItem('fmtv.bad');
+        } catch (e) {}
+        clearTimeout(channelTimer);
+        toast('Kodversion: ' + CHANNEL_NAME[channelWanted] + '. Startar om om 4 s…');
+        channelTimer = setTimeout(function () { location.reload(); }, 4000);
+      }});
+    }
     rows.push({label: tr('Shelf'), value: '›', shelf: true, step: function (d) { if (d >= 0) openShelfEdit(); }});
     rows.push({label: tr('About this TV'), value: '›', about: true, step: function (d) { if (d >= 0) openAbout(); }});
     if (TV.canOpenSettings) rows.push({label: tr('TV Settings'), value: '›', step: function (d) { if (d >= 0) tvSettings(); }});
@@ -1195,6 +1209,12 @@
     if (window.OrtiSaver && OrtiSaver.supported()) l.push('orti', 'neural');
     return l;
   }
+
+  // Kodversion (Hemskärm, jobbappen 1.9.0+): main, testgrenen eller den sparade versionen före O.R.T.I. Office v5.
+  // Finns också i den sparade versionen (grenen kontor-saker), så att man alltid kan byta tillbaka.
+  var CHANNEL_NAME = {'main': 'Vanlig', 'orti-office': 'Test (orti-office)', 'kontor-saker': 'Sparad före v5'};
+  var channelWanted = '', channelTimer = 0;
+  function codeChannel() { return channelWanted || (window.FMTV_LOADER && FMTV_LOADER.channel) || 'main'; }
 
   function cycle(name, values, current, d) {
     var i = values.indexOf(current);
