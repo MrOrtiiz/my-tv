@@ -1,0 +1,8 @@
+# O.R.T.I. – Fish Audio-mellanservern. Deploy: se README.md. Inga nycklar här (repot är publikt).
+name = "orti-fish"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+ALLOW_PRO = "0"      # "1" tillåter den betalda modellen s2.1-pro; annars bara s2.1-pro-free
+MAX_CHARS = "600"

@@ -1136,7 +1136,7 @@
     if (window.Orti) {   // O.R.T.I. (orti.js): rösten, vad den säger av sig själv, tysta timmar, Azure-nyckeln från mobilen
       var ortiRows = Orti.settingRows(cycle, function () { closeSheets(); if (window.Koppla) Koppla.open(); },
         function () { closeSheets(); if (window.Search && Search.openClaude) setTimeout(function () { Search.openClaude(); }, 300); },
-        function () { closeSheets(); });
+        function () { closeSheets(); }, function (m) { openKey(m); });
       for (var oi = 0; oi < ortiRows.length; oi++) rows.push(ortiRows[oi]);
     }
     if (window.Trafik) {   // kontorets TV (android/kontor.js): trafikrutan och dess TomTom-nyckel
@@ -1394,16 +1394,33 @@
   // MARK: - TMDB key: typed on the TV, so builds without one (the releases) get the picks too; TMDB checks it first
 
   var keyStatus = '', keyWarn = false, keyTimer = 0, keySeq = 0, keyAsking = false;
-  /** The sheet asks for the TMDB key ('tmdb'), the IPTV list's link ('iptv', iptv.js) or the TomTom key ('trafik',
-   * trafik.js); all only on the TV. */
-  var keyMode = 'tmdb', CHECKING_IPTV = 'Kollar länken mot din IPTV…', CHECKING_TT = 'Provar nyckeln hos TomTom…';
+  /** The sheet asks for the TMDB key ('tmdb'), the IPTV list's link ('iptv', iptv.js), the TomTom key ('trafik',
+   * trafik.js), or O.R.T.I.'s Fish Audio server ('fish': address#device key) and voice ('fishvoice', fish.js); all only
+   * on the TV. Fish Audio's own key never comes here: it lives on the server (proxy/fish). */
+  var keyMode = 'tmdb', CHECKING_IPTV = 'Kollar länken mot din IPTV…', CHECKING_TT = 'Provar nyckeln hos TomTom…', CHECKING_FISH = 'Provar Fish-servern…';
+  var FISH_SHEET = {
+    fish: {title: 'Fish-server', field: 'https://orti-fish.….workers.dev#enhetsnyckel', remove: 'Ta bort servern',
+      ask: 'Ta bort Fish-servern?', has: function () { return !!Prefs.orti('fishServer', ''); },
+      steps: 'Adressen till din Cloudflare Worker (proxy/fish i repot), ett #, och enhetsnyckeln du lade i DEVICE_KEYS.\n'
+        + 'Fish Audio-nyckeln skrivs aldrig här: den ligger bara på servern (FISH_API_KEY).\n'
+        + 'Tips: knappen Mobilen gör mobilen till tangentbord, så kan du klistra in raden.'},
+    fishvoice: {title: 'Röst-ID (Fish Audio)', field: 'reference_id, 32 tecken', remove: 'Använd Fish standardröst',
+      ask: 'Använda Fish standardröst?', has: function () { return !!Prefs.orti('fishVoice', ''); },
+      steps: 'ID:t för rösten på fish.audio (sidan för rösten → Copy ID). Välj en egen eller en fri röst, inte en kopia av en skådespelare.\n'
+        + 'Modellen är alltid gratis (s2.1-pro-free) om du inte själv väljer Pro under O.R.T.I.'}
+  };
+  function fishSheet() { return FISH_SHEET[keyMode] || null; }
 
-  function keyOnTV() { return keyMode === 'iptv' ? !!Prefs.iptv() : keyMode === 'trafik' ? !!Prefs.tomtomKey() : Prefs.tmdbKeyOnTV(); }
-  function keyChecking() { return keyStatus === tr('Checking the key with TMDB…') || keyStatus === CHECKING_IPTV || keyStatus === CHECKING_TT; }
+  function keyOnTV() {
+    if (fishSheet()) return fishSheet().has();
+    return keyMode === 'iptv' ? !!Prefs.iptv() : keyMode === 'trafik' ? !!Prefs.tomtomKey() : Prefs.tmdbKeyOnTV();
+  }
+  function keyChecking() { return keyStatus === tr('Checking the key with TMDB…') || keyStatus === CHECKING_IPTV || keyStatus === CHECKING_TT || keyStatus === CHECKING_FISH; }
 
   function keyRows() { return keyAsking ? 2 : keyOnTV() ? 3 : 2; }
 
   function keySteps() {
+    if (fishSheet()) return fishSheet().steps;
     if (keyMode === 'trafik') return 'Nyckeln hämtar restiden hem med köer från TomTom. Den sparas bara på TV:n.\n'
       + 'Gratis: developer.tomtom.com → Dashboard → Keys (Routing API ska vara med).\n'
       + 'Tips: knappen Mobilen gör mobilen till tangentbord, så kan du klistra in nyckeln.';
@@ -1418,9 +1435,9 @@
   function renderKey() {
     var box = $('keypick').firstChild, old = fieldOf('keypick'), typed = old ? old.value : '', inField = typingIn('keypick');
     box.innerHTML = '';
-    var iptv = keyMode === 'iptv', tt = keyMode === 'trafik';
-    el('div', 'title', box, keyAsking ? (iptv ? 'Ta bort IPTV-länken?' : tt ? 'Ta bort trafiknyckeln?' : tr('Remove the TMDB key?'))
-      : (iptv ? 'IPTV-länk' : tt ? 'Trafiknyckel (TomTom)' : tr('TMDB key')));
+    var iptv = keyMode === 'iptv', tt = keyMode === 'trafik', fs = fishSheet();
+    el('div', 'title', box, keyAsking ? (fs ? fs.ask : iptv ? 'Ta bort IPTV-länken?' : tt ? 'Ta bort trafiknyckeln?' : tr('Remove the TMDB key?'))
+      : (fs ? fs.title : iptv ? 'IPTV-länk' : tt ? 'Trafiknyckel (TomTom)' : tr('TMDB key')));
     var list = el('div', 'list', box), holder = el('div', 'rows', list);
     list.style.height = keyRows() * 78 + 'px';
     if (keyAsking) {
@@ -1429,7 +1446,8 @@
       updateFocus();
       return;
     }
-    var keyField = iptv ? textField(holder, Z.KEY, typed, 'http://…', 'IPTV-länk')
+    var keyField = fs ? textField(holder, Z.KEY, typed, fs.field, fs.title)
+      : iptv ? textField(holder, Z.KEY, typed, 'http://…', 'IPTV-länk')
       : tt ? textField(holder, Z.KEY, typed, 'TomTom API-nyckel', 'Trafiknyckel')
       : textField(holder, Z.KEY, typed, tr('API Read Access Token or API Key'), tr('TMDB key'));
     // A v3 key is lowercase hex: the TV's keyboard mustn't capitalize it (the city's field wants capitals).
@@ -1438,7 +1456,7 @@
     var save = el('div', 'row', holder, tr('Save'));
     sym('chevron_right', el('span', 'value', save));
     hover(save, Z.KEY, 1);
-    if (keyOnTV()) hover(el('div', 'row', holder, iptv ? 'Ta bort länken' : tt ? 'Ta bort nyckeln' : tr('Remove the key')), Z.KEY, 2);
+    if (keyOnTV()) hover(el('div', 'row', holder, fs ? fs.remove : iptv ? 'Ta bort länken' : tt ? 'Ta bort nyckeln' : tr('Remove the key')), Z.KEY, 2);
     if (keyStatus) setClass(el('div', 'hint', box, keyStatus), 'warn', keyWarn);
     el('div', 'hint steps', box, keySteps());
     if (inField) openField('keypick');
@@ -1446,7 +1464,7 @@
   }
 
   function openKey(mode) {
-    keyMode = mode === 'iptv' || mode === 'trafik' ? mode : 'tmdb';
+    keyMode = mode === 'iptv' || mode === 'trafik' || FISH_SHEET[mode] ? mode : 'tmdb';
     setClass($('settings'), 'open', false);
     st.zone = Z.KEY;
     st.key = 0;
@@ -1462,7 +1480,7 @@
     keyStatus = text;
     keyWarn = !!warn;
     clearTimeout(keyTimer);
-    if (text && text !== tr('Checking the key with TMDB…') && text !== CHECKING_IPTV && text !== CHECKING_TT) keyTimer = setTimeout(function () {
+    if (text && text !== tr('Checking the key with TMDB…') && text !== CHECKING_IPTV && text !== CHECKING_TT && text !== CHECKING_FISH) keyTimer = setTimeout(function () {
       keyStatus = '';
       var line = st.zone === Z.KEY && $('keypick').querySelector('.hint:not(.steps)');
       if (line) line.parentNode.removeChild(line);
@@ -1482,6 +1500,8 @@
     if (keyChecking()) return;
     if (keyMode === 'iptv') { saveIptv(typed.replace(/\s+/g, '')); return; }
     if (keyMode === 'trafik') { saveTrafik(key); return; }
+    if (keyMode === 'fish') { saveFish(typed.replace(/\s+/g, '')); return; }
+    if (keyMode === 'fishvoice') { saveFishVoice(typed.replace(/\s+/g, '')); return; }
     if (!key) { setKeyStatus(tr("That doesn't look like a TMDB key."), true); return; }
     setKeyStatus(tr('Checking the key with TMDB…'));
     var mine = ++keySeq;   // an answer for a sheet already closed is dropped
@@ -1526,10 +1546,38 @@
     });
   }
 
+  /** O.R.T.I.:s Fish-server: adress#enhetsnyckel. Servern provas (ett tomt anrop, inget ljud) innan den sparas. */
+  function saveFish(line) {
+    var m = /^(https:\/\/[^\s#]+?)\/*#([A-Za-z0-9._~-]{16,200})$/.exec(line);
+    if (!m) { setKeyStatus('Skriv adressen (https://…), ett # och enhetsnyckeln (minst 16 tecken).', true); return; }
+    if (!window.FishVoice) { setKeyStatus('Fish-delen har inte laddats. Starta om appen.', true); return; }
+    setKeyStatus(CHECKING_FISH);
+    var mine = ++keySeq;
+    FishVoice.check(m[1], m[2], function (err) {
+      if (mine !== keySeq || st.zone !== Z.KEY) return;
+      if (err) { setKeyStatus(err, true); return; }
+      Prefs.set('orti.fishServer', m[1]);
+      Prefs.set('orti.fishKey', m[2]);
+      Prefs.set('orti.provider', 'fish');
+      if (fieldOf('keypick')) fieldOf('keypick').value = '';
+      setKeyStatus('Sparad. O.R.T.I. talar nu med Fish Audio (gratismodellen). Testa rösten under O.R.T.I.');
+    });
+  }
+
+  /** Fish Audios röst-ID (reference_id): bokstäver och siffror; Fish säger själv till om rösten inte finns. */
+  function saveFishVoice(id) {
+    if (!/^[A-Za-z0-9_-]{8,64}$/.test(id)) { setKeyStatus('Det ser inte ut som ett röst-ID (32 tecken från fish.audio).', true); return; }
+    Prefs.set('orti.fishVoice', id);
+    if (fieldOf('keypick')) fieldOf('keypick').value = '';
+    setKeyStatus('Sparat. Testa rösten under O.R.T.I.');
+  }
+
   /** Back to config.properties' key (none in the releases): the picks go. */
   function removeKey() {
     if (keyMode === 'iptv') { Prefs.set('iptv', undefined); if (window.IPTV) IPTV.forget(); closeKey(); return; }
     if (keyMode === 'trafik') { Prefs.set('tomtomKey', undefined); closeKey(); if (window.Trafik) Trafik.refresh(); return; }
+    if (keyMode === 'fish') { Prefs.set('orti.fishServer', undefined); Prefs.set('orti.fishKey', undefined); Prefs.set('orti.provider', 'standard'); closeKey(); return; }
+    if (keyMode === 'fishvoice') { Prefs.set('orti.fishVoice', undefined); closeKey(); return; }
     Prefs.set('tmdbKey', undefined);   // left out of the saved settings
     closeKey();
     Data.keyChanged();
@@ -1546,7 +1594,7 @@
     var f = fieldOf('keypick');
     if (f) f.value = '';
     openSettings();
-    for (var i = 0; i < rowsNow.length; i++) if (keyMode === 'iptv' ? rowsNow[i].iptvRow : keyMode === 'trafik' ? rowsNow[i].trafikRow : rowsNow[i].tmdb) st.row = i;
+    for (var i = 0; i < rowsNow.length; i++) if (fishSheet() ? rowsNow[i].fishRow === keyMode : keyMode === 'iptv' ? rowsNow[i].iptvRow : keyMode === 'trafik' ? rowsNow[i].trafikRow : rowsNow[i].tmdb) st.row = i;
     updateFocus();
   }
 

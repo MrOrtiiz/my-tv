@@ -5,6 +5,8 @@
  *
  *   röst      Appen (android/OrtiVoice.java, version 1.5.0+): Androids talsyntes eller Microsoft Azure (Mattias), som en
  *             ljudfil med ljudstyrkan var 20:e ms. Utan den appen: ingen röst, svaren går bara som text till mobilen.
+ *             Eller Fish Audio (fish.js, Röstleverantör: Fish Audio) via Yuris egen server (proxy/fish), som har nyckeln;
+ *             svarar den inte tar den vanliga rösten över (Automatisk fallback). Svaren skrivs av samma AI som förut.
  *   regler    En sak i taget i en kö; tysta timmar; tyst när media spelas eller en annan app syns; samma meddelande
  *             inte igen förrän dess paus har gått (sparas i localStorage, så också efter en omstart).
  *   bild      Medan han talar: vågformen runt klockan, ringarna (holo.js) pulserar med ljudet, ett svagt ljus i
@@ -44,6 +46,14 @@ var Orti = (function () {
     var a = +q.split('-')[0], b = +q.split('-')[1], h = (d || new Date()).getHours();
     return a > b ? h >= a || h < b : h >= a && h < b;
   }
+
+  /** Röstleverantören (Hemskärm → Röstleverantör): 'standard' (appens röst, Android eller Azure) eller 'fish' (fish.js). */
+  function provider() { return pref('provider', 'standard') === 'fish' ? 'fish' : 'standard'; }
+  var fishPause = 0;   // efter ett fel: den vanliga rösten en stund (429: en minut, annars tre), så att inget väntar 8 s i onödan
+  function fishReady(force) {
+    return provider() === 'fish' && !!window.FishVoice && FishVoice.configured() && (force || Date.now() >= fishPause);
+  }
+  function fishFallback() { return pref('fishFallback', true) !== false; }
 
   // MARK: - Hjälp
 
@@ -155,7 +165,8 @@ var Orti = (function () {
     if (window.FMTV_LOADER) parts.push('Version ' + FMTV_LOADER.version + '.');
     var up = Math.floor((Date.now() - startedAt) / 60000);
     parts.push('Upptid ' + (up >= 60 ? Math.floor(up / 60) + ' timmar och ' : '') + minutes(up % 60) + '.');
-    parts.push('Röst: ' + (A ? (engine() === 'azure' ? 'Azure' : 'Android') : 'saknas, appen behöver version 1.5') + '.');
+    parts.push('Röst: ' + (fishReady(true) ? 'Fish Audio' + (A ? ', med ' + (engine() === 'azure' ? 'Azure' : 'Android') + ' som reserv' : '')
+      : A ? (engine() === 'azure' ? 'Azure' : 'Android') : 'saknas, appen behöver version 1.5') + '.');
     return parts.join(' ');
   }
 
@@ -192,7 +203,7 @@ var Orti = (function () {
       if (!on() && !opt.reply) return false;
       if (opt.auto && (inQuiet() || document.hidden)) return false;
       if (opt.key) remember(opt.key);
-      var o2 = {reply: opt.reply, prio: opt.prio, auto: opt.auto, force: opt.force};
+      var o2 = {reply: opt.reply, prio: opt.prio, auto: opt.auto, force: opt.force, test: opt.test};
       restyle(text, function (en) { o2.lang = en ? 'en' : 'sv'; say(en || text, o2); });
       return true;
     }
@@ -202,7 +213,7 @@ var Orti = (function () {
     if (opt.auto && (inQuiet() || document.hidden)) return false;
     if (pref('media', true) !== false && (mediaPlaying() || (document.hidden && !opt.reply))) return false;
     if (opt.key) remember(opt.key);
-    queue.push({id: 'o' + (++seq), text: text, prio: opt.prio || 0, lang: opt.lang === 'en' ? 'en' : 'sv'});
+    queue.push({id: 'o' + (++seq), text: text, prio: opt.prio || 0, lang: opt.lang === 'en' ? 'en' : 'sv', forceFish: !!opt.test});
     queue.sort(function (a, b) { return b.prio - a.prio; });
     if (queue.length > 4) queue.length = 4;   // det som inte hann sägas är inte aktuellt längre
     pump();
@@ -214,6 +225,7 @@ var Orti = (function () {
     current = queue.shift();
     current.at = Date.now();
     caption(current.text);
+    if (!sim && !current.noFish && fishReady(current.forceFish)) { speakFish(current); return; }
     setStatus('talar');
     if (sim) { simulate(current); return; }
     if (!A) { done(current.id, 'Ingen röst: jobbappen behöver version 1.5.0.'); return; }
@@ -232,6 +244,44 @@ var Orti = (function () {
     var mine = current.id;
     setTimeout(function () { if (current && current.id === mine && !current.started) done(mine, 'Rösten svarade inte i tid.'); }, 15000);
   }
+
+  /**
+   * Fish Audio: texten (namnet blir "Sir"; servern tar bort nummer och adresser) som MP3, mening för mening.
+   * GENERERAR RÖST tills ljudet börjar, sedan TALAR med ljudkurvan ur ljudet. Fel innan något hörts: den vanliga rösten
+   * tar samma replik (om Automatisk fallback är på och appens röst finns), annars FEL.
+   */
+  function speakFish(item) {
+    var id = item.id, over = false;
+    function mine() { return !over && current && current.id === id; }
+    setStatus('genererar');
+    var watch = setTimeout(function () { if (mine() && !item.started) { FishVoice.stop(); failed('Fish Audio svarade inte i tid.', false); } }, 12000);
+    function failed(msg, started) {
+      over = true;
+      clearTimeout(watch);
+      lastError = 'Fish Audio: ' + msg;
+      fishPause = Date.now() + (/429|upptaget/.test(msg) ? 60000 : 180000);
+      if (!started && fishFallback() && A) {
+        if (since('fish-fallback') > 1800000 || item.forceFish) {
+          remember('fish-fallback');
+          if (window.FreeMyTV && FreeMyTV.toast) FreeMyTV.toast(NAME + ': ' + msg + ' Den vanliga rösten tar över.');
+        }
+        item.noFish = true;
+        current = null;
+        queue.unshift(item);
+        pump();
+        return;
+      }
+      done(id, msg);
+    }
+    FishVoice.speak(forFish(item.text, item.lang), {lang: item.lang, volume: +pref('volume', 0.9), rate: +pref('rate', 0.95)}, {
+      start: function (env, ms) { if (!mine()) return; item.started = true; clearTimeout(watch); setStatus('talar'); Visual.start(env, ms); },
+      next: function (env, ms) { if (mine()) Visual.start(env, ms); },
+      end: function () { if (!mine()) return; over = true; clearTimeout(watch); done(id); },
+      error: function (msg, started) { if (mine()) failed(msg, started); }
+    });
+  }
+  /** Det som går till Fish: som det ska låta, och Yuris namn som "Sir" (det behövs inte för att läsa upp). */
+  function forFish(s, lg) { return spoken(s, lg).split(name()).join('Sir'); }
 
   function done(id, err) {
     if (!current || current.id !== id) return;
@@ -265,6 +315,7 @@ var Orti = (function () {
 
   function stop() {
     queue = [];
+    if (window.FishVoice) FishVoice.stop();
     if (A) { try { A.ortiStop(); } catch (e) {} }
     if (current) { var id = current.id; done(id); }
   }
@@ -616,9 +667,14 @@ var Orti = (function () {
   function setStatus(s) {
     status = s;
     if (!tag) return;
-    var text = !on() ? 'AV' : !A && !sim ? 'BEHÖVER APP 1.5' : s === 'talar' ? 'TALAR' : s === 'lyssnar' ? 'LYSSNAR' : s === 'tanker' ? 'TÄNKER' : s === 'fel' ? 'FEL' : 'REDO';
+    var text = !on() ? 'AV' : !A && !sim && !fishReady(true) ? 'BEHÖVER APP 1.5' : s === 'talar' ? 'TALAR' : s === 'lyssnar' ? 'LYSSNAR'
+      : s === 'tanker' ? 'TÄNKER' : s === 'genererar' ? 'GENERERAR RÖST' : s === 'fel' ? 'FEL' : 'REDO';
     tag.lastChild.textContent = '  ::  ' + text;
     tag.className = 'orti-tag ' + (on() ? s : 'av');
+    // Skärmsläckarna O.R.T.I. och Neural (ortihud.js) visar samma läge.
+    if (window.OrtiSaver && OrtiSaver.state) {
+      try { OrtiSaver.state({redo: 'idle', lyssnar: 'listening', tanker: 'thinking', genererar: 'thinking', talar: 'speaking', fel: 'alert'}[s] || 'idle'); } catch (e) {}
+    }
     if (s === 'fel') setTimeout(function () { if (status === 'fel') setStatus('redo'); }, 8000);
   }
 
@@ -698,9 +754,10 @@ var Orti = (function () {
       g.strokeStyle = 'rgba(95, 230, 235, ' + (0.2 + 0.6 * lv).toFixed(2) + ')';
       g.stroke();
       glow.style.opacity = (0.15 + 0.6 * lv).toFixed(2);
+      if (window.OrtiSaver && OrtiSaver.level) OrtiSaver.level(lv);   // reaktorn och hjärnan pulserar med rösten
       for (var j = 0; j < rings.length; j++) rings[j].style.opacity = env.length ? (0.65 + 0.35 * lv).toFixed(2) : '';
       if (env.length || fade > 0) raf = requestAnimationFrame(frame);
-      else { g.clearRect(0, 0, 720, 720); glow.style.opacity = '0'; }
+      else { g.clearRect(0, 0, 720, 720); glow.style.opacity = '0'; if (window.OrtiSaver && OrtiSaver.level) OrtiSaver.level(0); }
     }
 
     return {start: start, stop: stop};
@@ -729,12 +786,13 @@ var Orti = (function () {
   }
 
   /** Raderna under Hemskärm (home.js lägger in dem). */
-  function settingRows(cycle, openKoppla, openClaude, closeAll) {
+  function settingRows(cycle, openKoppla, openClaude, closeAll, openKey) {
     var rows = [], dim = !on();
     rows.push({label: NAME + ' röst', toggle: on(), step: function () { Prefs.set('orti.on', !on()); setStatus('redo'); if (!on()) stop(); }});
     var lg = lang();
     rows.push({label: 'Språk', value: lg === 'en' ? 'English (Jarvis-stil)' : 'Svenska', dim: dim,
       step: function (d) { cycle('orti.lang', ['en', 'sv'], lg, d); talk = []; }});
+    fishRows(rows, cycle, openKey, dim);
     var eng = engine();
     rows.push({label: 'Röstmotor', value: eng === 'azure' ? 'Azure' : 'Android', dim: dim,
       step: function (d) { if (!azureKey()) { if (window.FreeMyTV && FreeMyTV.toast) FreeMyTV.toast('Lägg in Azure-nyckeln från mobilen först.'); return; } cycle('orti.engine', ['android', 'azure'], eng, d); }});
@@ -755,8 +813,10 @@ var Orti = (function () {
     rows.push({label: 'Testa rösten', value: '›', dim: dim, step: function (d) {
       if (d < 0) return;
       var h = new Date().getHours();
-      if (lang() === 'en') say((h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', Sir. ' + NAME + ' at your service. All systems are operational, which is more than can be said for the coffee machine.', {prio: 9, lang: 'en'});
-      else say(greetingWord(h) + ', ' + name() + '. Det här är ' + NAME + '. Alla system fungerar.', {prio: 9});
+      stop();
+      // Testet provar alltid Fish (när den är vald), också strax efter ett fel.
+      if (lang() === 'en') say((h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', Sir. ' + NAME + ' at your service. All systems are operational, which is more than can be said for the coffee machine.', {prio: 9, lang: 'en', test: true});
+      else say(greetingWord(h) + ', ' + name() + '. Det här är ' + NAME + '. Alla system fungerar.', {prio: 9, test: true});
     }});
     var flag = function (label, k) {
       rows.push({label: label, toggle: pref(k, true) !== false, dim: dim, step: function () { Prefs.set('orti.' + k, pref(k, true) === false); }});
@@ -797,6 +857,41 @@ var Orti = (function () {
     rows.push({label: 'Azure-nyckel', value: k ? '•••• ' + k.slice(-4) : 'Från mobilen', dim: dim,
       step: function (d) { if (d >= 0 && openKoppla) openKoppla(); }});
     return rows;
+  }
+
+  /**
+   * Fish Audio-raderna: leverantören, servern (adress och enhetsnyckel), röst-ID, modellen och reserven. Pro kostar
+   * pengar: den väljs bara här, med två tryck, och byts aldrig till automatiskt (fish.js skickar 'free' annars).
+   */
+  var proArmed = 0;
+  function fishRows(rows, cycle, openKey, dim) {
+    var toast = function (t) { if (window.FreeMyTV && FreeMyTV.toast) FreeMyTV.toast(t); };
+    var pv = provider(), ok = !!window.FishVoice && FishVoice.configured();
+    rows.push({label: 'Röstleverantör', value: pv === 'fish' ? 'Fish Audio' + (ok ? '' : ' (inte inställd)') : 'Standard', dim: dim,
+      step: function (d) {
+        if (pv !== 'fish' && !ok) { if (openKey) openKey('fish'); else toast('Ange Fish-servern först.'); Prefs.set('orti.provider', 'fish'); return; }
+        fishPause = 0;
+        cycle('orti.provider', ['standard', 'fish'], pv, d);
+      }});
+    if (pv !== 'fish') return;
+    var srv = String(pref('fishServer', '') || '');
+    rows.push({label: 'Fish-server', value: ok ? srv.replace(/^https:\/\//, '').split('/')[0] : 'Inte angiven', opens: true, dim: dim, fishRow: 'fish',
+      step: function (d) { if (d >= 0 && openKey) openKey('fish'); }});
+    var vid = String(pref('fishVoice', '') || '');
+    rows.push({label: 'Röst-ID (Fish)', value: vid ? vid.slice(0, 8) + '…' : 'Fish standardröst', opens: true, dim: dim, fishRow: 'fishvoice',
+      step: function (d) { if (d >= 0 && openKey) openKey('fishvoice'); }});
+    var pro = pref('fishModel', 'free') === 'pro' && pref('fishProOk', false) === true;
+    rows.push({label: 'Modell', value: pro ? 'Pro (betald)' : 'Gratis (s2.1-pro-free)', dim: dim,
+      step: function () {
+        if (pro) { Prefs.set('orti.fishProOk', false); cycle('orti.fishModel', ['free', 'pro'], 'pro', 1); return; }
+        if (Date.now() - proArmed > 6000) { proArmed = Date.now(); toast('Pro kostar pengar för varje tecken. Tryck igen inom 6 sekunder för att byta.'); return; }
+        proArmed = 0;
+        Prefs.set('orti.fishProOk', true);
+        cycle('orti.fishModel', ['free', 'pro'], 'free', 1);
+        toast('Pro är vald. Servern måste också tillåta Pro (ALLOW_PRO).');
+      }});
+    rows.push({label: 'Automatisk fallback', toggle: fishFallback(), dim: dim,
+      step: function () { Prefs.set('orti.fishFallback', !fishFallback()); }});
   }
 
   /** En Azure-nyckel från mobilen: provas med en kort mening; sparas och blir röstmotor om Azure svarar. */
@@ -847,6 +942,8 @@ var Orti = (function () {
     _native: function (o) { if (o && waiters[o.id]) waiters[o.id](o); fromNative(o); },
     /** För tester i en webbläsare: samma bild utan röst. */
     _sim: function (yes) { sim = !!yes; setStatus(status); },
+    /** För tester: läget just nu och senaste felet. */
+    _state: function () { return {status: status, current: current && {id: current.id, noFish: !!current.noFish, started: !!current.started}, queue: queue.length, lastError: lastError, fishPause: fishPause}; },
     /** För tester: ankomsten som om ntfy just levererat den (at: när), och länken. */
     _arrive: function (at) { pendingArrive = at || Date.now(); tryArrive(); return arriveUrl(); }
   };

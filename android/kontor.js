@@ -51,6 +51,7 @@
     css('holo.css');
     add('holo.js', function () { if (window.Holo) Holo.apply(); });
     css('orti.css');
+    add('fish.js');   // Fish Audio-rösten (Röstleverantör), via Yuris server proxy/fish; ingen nyckel på TV:n
     add('orti.js');
   });
 })(window.CONFIG);
