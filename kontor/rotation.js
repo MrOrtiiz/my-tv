@@ -8,7 +8,7 @@
  * gäller, om rotate.pause är på.
  *
  * Innehållet är de nya panelerna (agenda, mission, system, perf) och fyra befintliga rutor: atmos (#wxtop), barca
- * (#barca), traffic (#trafik) och spotify (#spotify, bara medan Spotify spelar; i Lunch Mode går den först). De befintliga flyttas bara med CSS (office.css) och göms med klassen o-off.
+ * (#barca), traffic (#trafik) och spotify (#spotify, bara medan Spotify spelar; egen plats i mitten till höger, tonas inte i Lunch Mode). De befintliga flyttas bara med CSS (office.css) och göms med klassen o-off.
  * En tom plats lämnar sitt utrymme: rutan ovanför växer ner till spaltens botten, och rutan under (längst ner) flyttar
  * upp till mittplatsen. OfficeView.show(id, ms) visar något en stund (Systemstatus när Yuri frågar om den).
  * Klockan och ringarna rörs aldrig. Medan Office visar sina paneler göms v4:s System, Cykler och Vecka (holo4.js frågar

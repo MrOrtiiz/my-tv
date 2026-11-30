@@ -353,8 +353,11 @@ async def main():
         await ev("var sp=document.createElement('div'); sp.id='spotify'; sp.className='glass'; sp.textContent='Spotify'; document.getElementById('top').appendChild(sp); OfficeView.place();")
         await set_time(12, 20)
         await pg.wait_for_timeout(1500)
-        spl = await ev("[OfficeView.shown().rbot, (function(){var r=document.getElementById('spotify').getBoundingClientRect();return [Math.round(r.left),Math.round(r.top)];})()]")
-        rec('Spotify spelar i Lunch Mode: musiken först, på platsen till höger (mittplatsen är tom)', spl[0] == 'spotify' and abs(spl[1][0] - 1426) <= 8 and abs(spl[1][1] - 560) <= 8, spl)
+        spl = await ev("""(function(){function b(id){var r=document.getElementById(id).getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.bottom),getComputedStyle(document.getElementById(id)).opacity];}
+          var v=OfficeView.shown(); return [v.rmid, v.rbot, b('spotify'), b('trafik'), b('wxtop')];})()""")
+        rec('Spotify spelar: tre rutor till höger – väder, Spotify i mitten, trafiken under, inget överlapp', spl[0] == 'spotify' and spl[1] == 'traffic'
+            and abs(spl[2][0] - 1426) <= 8 and abs(spl[2][1] - 560) <= 8 and abs(spl[3][1] - 824) <= 8 and spl[2][2] <= spl[3][1] and spl[4][2] <= spl[2][1], spl)
+        rec('Lunch Mode: Spotify tonas inte', float(spl[2][3]) > 0.9, spl[2][3])
         await ev("document.getElementById('spotify').remove(); OfficeView.place();")
         await set_time(10, 12)
         await pg.wait_for_timeout(1200)

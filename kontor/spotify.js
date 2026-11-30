@@ -79,11 +79,11 @@ var Spotify = (function () {
     if (!top) return;
     var show = visible();
     if (!show) {
-      if (box) { box.parentNode.removeChild(box); box = null; }
+      if (box) { box.parentNode.removeChild(box); box = null; if (window.OfficeView) OfficeView.place(); }
       if (shown) { shown = false; relayout(); }
       return;
     }
-    if (!box) { box = el('div', 'glass', top); box.id = 'spotify'; }
+    if (!box) { box = el('div', 'glass', top); box.id = 'spotify'; if (window.OfficeView) OfficeView.place(); }   // jobbets Office: på sin plats direkt
     if (!shown) { shown = true; setTimeout(relayout, 0); }
     if (st.artKey && st.artKey !== coverKey) {
       coverKey = st.artKey;

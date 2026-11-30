@@ -26,7 +26,7 @@ var Office = (function () {
   var WORK = {remind: 1, brief: 1, system: 1, focus: 1, mode: 1};   // arbetsrelaterat: pausas i Lunch Mode
 
   var DEFAULTS = {
-    v: 2,
+    v: 3,
     on: true,                          // O.R.T.I. Office över huvud taget (av: allt som förut)
     mod: {agenda: true, mission: true, viz: true, briefings: true, system: true, perf: true, rotate: true, modes: true,
       reminders: true, privacy: false},
@@ -42,7 +42,7 @@ var Office = (function () {
     focus: {def: 25},
     rotate: {secs: 20, pause: true, anim: 'fade', time: {},   // time: egen visningstid per panel (sekunder)
       // Systemstatus syns bara på fråga (OfficeView.show) och Prestanda ligger i ringarna (holo4.js); båda kan läggas på en plats.
-      slots: {ltop: ['agenda'], lmid: ['mission'], lbot: [], rtop: ['atmos', 'barca'], rmid: [], rbot: ['spotify', 'traffic']}},
+      slots: {ltop: ['agenda'], lmid: ['mission'], lbot: [], rtop: ['atmos', 'barca'], rmid: ['spotify'], rbot: ['traffic']}},
     sys: {target: 'https://ntfy.sh/v1/health', every: 60}
   };
 
@@ -73,6 +73,15 @@ var Office = (function () {
     if (sl && sl.lbot && sl.lbot.join() === 'system') sl.lbot = [];
     if (sl && sl.rmid && sl.rmid.join() === 'perf') sl.rmid = [];
     S.v = 2;
+  }
+  // v3 (2026-11-30): tre rutor till höger – Spotify i mitten (bara medan musik spelas), trafiken längst ner.
+  if (!(S.v >= 3)) {
+    var s3 = S.rotate && S.rotate.slots;
+    if (s3 && s3.rbot && s3.rbot.indexOf('spotify') >= 0 && !(s3.rmid && s3.rmid.length)) {
+      s3.rmid = ['spotify'];
+      s3.rbot = s3.rbot.filter(function (x) { return x !== 'spotify'; });
+    }
+    S.v = 3;
   }
 
   function save() {

@@ -147,7 +147,7 @@ body.v4.office-v4.office-on.om-morning [data-oslot="lbot"], body.v4.office-v4.of
 body.v4.office-v4.office-on.om-morning [data-oslot="rbot"] { opacity: 0.18 !important; }
 /* Lunch: arbetet tonas ned, klockan och vädret syns. */
 body.v4.office-v4.office-on.om-lunch [data-oslot="ltop"], body.v4.office-v4.office-on.om-lunch [data-oslot="lmid"],
-body.v4.office-v4.office-on.om-lunch [data-oslot="lbot"], body.v4.office-v4.office-on.om-lunch [data-oslot="rmid"] { opacity: 0.12 !important; }
+body.v4.office-v4.office-on.om-lunch [data-oslot="lbot"], body.v4.office-v4.office-on.om-lunch [data-oslot="rmid"]:not(#spotify) { opacity: 0.12 !important; }
 /* Deep Focus: bara fokusringen och klockan. */
 body.v4.office-v4.office-on.om-focus [data-oslot] { opacity: 0.05 !important; }
 body.office-on.om-focus #barcapill, body.office-on.om-focus #countdown { opacity: 0.15; }
