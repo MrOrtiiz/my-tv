@@ -27,4 +27,8 @@ säger Yuri det, och då görs det i alla tre mapparna (se CLAUDE.md).
   hem, Barça, väder, status) och svarar på frågor från mobilen (Prata med O.R.T.I. i `phone/fjarr.html`). Rösten kräver
   jobbappen 1.5.0 (`android/OrtiVoice.java`: Androids talsyntes eller Azure-rösten Mattias med nyckel från mobilen).
 
-Inga nycklar finns här: TMDB-nyckeln och TomTom-nyckeln (trafikrutan på jobbet) skrivs in på TV:n och stannar där.
+- Kalenderrutan (`kontor/kalender.js`, bara jobbet): det som står i dina Google-kalendrar, under trafikrutan. Kalendrarna
+  hämtas från ditt eget Apps Script (`kontor/kalender-script.gs`, instruktionen står överst i filen); länken skrivs in på
+  TV:n (Inställningar → Hemskärm → Kalenderlänk), och varje kalender har en egen knapp där.
+
+Inga nycklar finns här: TMDB-nyckeln, TomTom-nyckeln (trafikrutan på jobbet) och kalenderlänken skrivs in på TV:n och stannar där.

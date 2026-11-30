@@ -131,6 +131,8 @@ var Prefs = (function () {
     holoQuality: function () { var v = pick('holoQuality', 'auto'); return /^(auto|high|medium|low)$/.test(v) ? v : 'auto'; },
     /** Trafikrutan (Hemskärm → Trafikruta), där CONFIG.traffic finns. */
     traffic: function () { return pick('traffic', true) !== false; },
+    /** Kalenderrutan (kalender.js): en inställning ('kal.' + namnet: box, url, on), d när den inte är satt. */
+    kal: function (k, d) { var x = pick('kal.' + k, d); return x === undefined || x === null ? d : x; },
     /** O.R.T.I. (orti.js): en inställning ('orti.' + namnet), d när den inte är satt. */
     orti: function (k, d) { var x = pick('orti.' + k, d); return x === undefined || x === null ? d : x; },
     setCity: function (name, lat, lon) { v.city = name; v.latitude = lat; v.longitude = lon; save(); this.version++; },

@@ -1146,6 +1146,10 @@
       rows.push({label: 'Trafiknyckel', value: tt.length >= 4 ? '•••• ' + tt.slice(-4) : tr('Not set'), opens: true, trafikRow: true,
         step: function (d) { if (d >= 0) openKey('trafik'); }});
     }
+    if (window.Kalender) {   // kontorets TV: kalenderrutan, länken till Apps Script och en knapp per kalender
+      var kalRows = Kalender.settingRows(function () { openKey('kalender'); });
+      for (var ki = 0; ki < kalRows.length; ki++) rows.push(kalRows[ki]);
+    }
     var sv = Data.services();
     if (sv.length) {
       var someOff = false;   // only the services this TV has count
@@ -1395,9 +1399,11 @@
 
   var keyStatus = '', keyWarn = false, keyTimer = 0, keySeq = 0, keyAsking = false;
   /** The sheet asks for the TMDB key ('tmdb'), the IPTV list's link ('iptv', iptv.js), the TomTom key ('trafik',
-   * trafik.js), or O.R.T.I.'s Fish Audio server ('fish': address#device key) and voice ('fishvoice', fish.js); all only
-   * on the TV. Fish Audio's own key never comes here: it lives on the server (proxy/fish). */
-  var keyMode = 'tmdb', CHECKING_IPTV = 'Kollar länken mot din IPTV…', CHECKING_TT = 'Provar nyckeln hos TomTom…', CHECKING_FISH = 'Provar Fish-servern…';
+   * trafik.js), the calendar script's link ('kalender', kalender.js), or O.R.T.I.'s Fish Audio server ('fish':
+   * address#device key) and voice ('fishvoice', fish.js); all only on the TV. Fish Audio's own key never comes here: it
+   * lives on the server (proxy/fish). */
+  var keyMode = 'tmdb', CHECKING_IPTV = 'Kollar länken mot din IPTV…', CHECKING_TT = 'Provar nyckeln hos TomTom…', CHECKING_FISH = 'Provar Fish-servern…',
+    CHECKING_KAL = 'Hämtar dina kalendrar…';
   var FISH_SHEET = {
     fish: {title: 'Fish-server', field: 'https://orti-fish.….workers.dev#enhetsnyckel', remove: 'Ta bort servern',
       ask: 'Ta bort Fish-servern?', has: function () { return !!Prefs.orti('fishServer', ''); },
@@ -1413,14 +1419,20 @@
 
   function keyOnTV() {
     if (fishSheet()) return fishSheet().has();
-    return keyMode === 'iptv' ? !!Prefs.iptv() : keyMode === 'trafik' ? !!Prefs.tomtomKey() : Prefs.tmdbKeyOnTV();
+    return keyMode === 'iptv' ? !!Prefs.iptv() : keyMode === 'trafik' ? !!Prefs.tomtomKey()
+      : keyMode === 'kalender' ? !!Prefs.kal('url', '') : Prefs.tmdbKeyOnTV();
   }
-  function keyChecking() { return keyStatus === tr('Checking the key with TMDB…') || keyStatus === CHECKING_IPTV || keyStatus === CHECKING_TT || keyStatus === CHECKING_FISH; }
+  function keyChecking() { return keyStatus === tr('Checking the key with TMDB…') || keyStatus === CHECKING_IPTV || keyStatus === CHECKING_TT || keyStatus === CHECKING_FISH
+      || keyStatus === CHECKING_KAL; }
 
   function keyRows() { return keyAsking ? 2 : keyOnTV() ? 3 : 2; }
 
   function keySteps() {
     if (fishSheet()) return fishSheet().steps;
+    if (keyMode === 'kalender') return 'Länken till ditt kalenderskript (kontor/kalender-script.gs i repot), slutar på /exec. '
+      + 'Den sparas bara på TV:n.\n'
+      + 'script.google.com → Nytt projekt → klistra in skriptet → Driftsätt som webbapp (Kör som: Jag, Åtkomst: Alla).\n'
+      + 'Tips: knappen Mobilen gör mobilen till tangentbord, så kan du klistra in länken.';
     if (keyMode === 'trafik') return 'Nyckeln hämtar restiden hem med köer från TomTom. Den sparas bara på TV:n.\n'
       + 'Gratis: developer.tomtom.com → Dashboard → Keys (Routing API ska vara med).\n'
       + 'Tips: knappen Mobilen gör mobilen till tangentbord, så kan du klistra in nyckeln.';
@@ -1435,9 +1447,9 @@
   function renderKey() {
     var box = $('keypick').firstChild, old = fieldOf('keypick'), typed = old ? old.value : '', inField = typingIn('keypick');
     box.innerHTML = '';
-    var iptv = keyMode === 'iptv', tt = keyMode === 'trafik', fs = fishSheet();
-    el('div', 'title', box, keyAsking ? (fs ? fs.ask : iptv ? 'Ta bort IPTV-länken?' : tt ? 'Ta bort trafiknyckeln?' : tr('Remove the TMDB key?'))
-      : (fs ? fs.title : iptv ? 'IPTV-länk' : tt ? 'Trafiknyckel (TomTom)' : tr('TMDB key')));
+    var iptv = keyMode === 'iptv', tt = keyMode === 'trafik', kal = keyMode === 'kalender', fs = fishSheet();
+    el('div', 'title', box, keyAsking ? (fs ? fs.ask : iptv ? 'Ta bort IPTV-länken?' : tt ? 'Ta bort trafiknyckeln?' : kal ? 'Ta bort kalenderlänken?' : tr('Remove the TMDB key?'))
+      : (fs ? fs.title : iptv ? 'IPTV-länk' : tt ? 'Trafiknyckel (TomTom)' : kal ? 'Kalenderlänk (Google Kalender)' : tr('TMDB key')));
     var list = el('div', 'list', box), holder = el('div', 'rows', list);
     list.style.height = keyRows() * 78 + 'px';
     if (keyAsking) {
@@ -1449,6 +1461,7 @@
     var keyField = fs ? textField(holder, Z.KEY, typed, fs.field, fs.title)
       : iptv ? textField(holder, Z.KEY, typed, 'http://…', 'IPTV-länk')
       : tt ? textField(holder, Z.KEY, typed, 'TomTom API-nyckel', 'Trafiknyckel')
+      : kal ? textField(holder, Z.KEY, typed, 'https://script.google.com/macros/s/…/exec', 'Kalenderlänk')
       : textField(holder, Z.KEY, typed, tr('API Read Access Token or API Key'), tr('TMDB key'));
     // A v3 key is lowercase hex: the TV's keyboard mustn't capitalize it (the city's field wants capitals).
     keyField.setAttribute('autocapitalize', 'none');
@@ -1456,7 +1469,7 @@
     var save = el('div', 'row', holder, tr('Save'));
     sym('chevron_right', el('span', 'value', save));
     hover(save, Z.KEY, 1);
-    if (keyOnTV()) hover(el('div', 'row', holder, fs ? fs.remove : iptv ? 'Ta bort länken' : tt ? 'Ta bort nyckeln' : tr('Remove the key')), Z.KEY, 2);
+    if (keyOnTV()) hover(el('div', 'row', holder, fs ? fs.remove : iptv || kal ? 'Ta bort länken' : tt ? 'Ta bort nyckeln' : tr('Remove the key')), Z.KEY, 2);
     if (keyStatus) setClass(el('div', 'hint', box, keyStatus), 'warn', keyWarn);
     el('div', 'hint steps', box, keySteps());
     if (inField) openField('keypick');
@@ -1464,7 +1477,7 @@
   }
 
   function openKey(mode) {
-    keyMode = mode === 'iptv' || mode === 'trafik' || FISH_SHEET[mode] ? mode : 'tmdb';
+    keyMode = mode === 'iptv' || mode === 'trafik' || mode === 'kalender' || FISH_SHEET[mode] ? mode : 'tmdb';
     setClass($('settings'), 'open', false);
     st.zone = Z.KEY;
     st.key = 0;
@@ -1480,7 +1493,8 @@
     keyStatus = text;
     keyWarn = !!warn;
     clearTimeout(keyTimer);
-    if (text && text !== tr('Checking the key with TMDB…') && text !== CHECKING_IPTV && text !== CHECKING_TT && text !== CHECKING_FISH) keyTimer = setTimeout(function () {
+    if (text && text !== tr('Checking the key with TMDB…') && text !== CHECKING_IPTV && text !== CHECKING_TT && text !== CHECKING_FISH
+      && text !== CHECKING_KAL) keyTimer = setTimeout(function () {
       keyStatus = '';
       var line = st.zone === Z.KEY && $('keypick').querySelector('.hint:not(.steps)');
       if (line) line.parentNode.removeChild(line);
@@ -1502,6 +1516,7 @@
     if (keyMode === 'trafik') { saveTrafik(key); return; }
     if (keyMode === 'fish') { saveFish(typed.replace(/\s+/g, '')); return; }
     if (keyMode === 'fishvoice') { saveFishVoice(typed.replace(/\s+/g, '')); return; }
+    if (keyMode === 'kalender') { saveKalender(typed.replace(/\s+/g, '')); return; }
     if (!key) { setKeyStatus(tr("That doesn't look like a TMDB key."), true); return; }
     setKeyStatus(tr('Checking the key with TMDB…'));
     var mine = ++keySeq;   // an answer for a sheet already closed is dropped
@@ -1572,12 +1587,32 @@
     setKeyStatus('Sparat. Testa rösten under O.R.T.I.');
   }
 
+  /** The calendar script's link: it must answer with the calendars first, then it's kept on the TV only. */
+  function saveKalender(link) {
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/i.test(link)) {
+      setKeyStatus('Länken ska börja med https://script.google.com/ och sluta på /exec.', true);
+      return;
+    }
+    if (!window.Kalender) { setKeyStatus('Kalenderrutan har inte laddats. Starta om appen.', true); return; }
+    setKeyStatus(CHECKING_KAL);
+    var mine = ++keySeq;
+    Kalender.check(link, function (err, n) {
+      if (mine !== keySeq || st.zone !== Z.KEY) return;
+      if (err) { setKeyStatus('Kunde inte läsa kalendrarna: ' + err.message + '.', true); return; }
+      Prefs.set('kal.url', link);
+      if (fieldOf('keypick')) fieldOf('keypick').value = '';
+      Kalender.refresh();
+      setKeyStatus('Sparad. ' + n + (n === 1 ? ' kalender' : ' kalendrar') + ' hittades: slå på dem under Inställningar → Hemskärm.');
+    });
+  }
+
   /** Back to config.properties' key (none in the releases): the picks go. */
   function removeKey() {
     if (keyMode === 'iptv') { Prefs.set('iptv', undefined); if (window.IPTV) IPTV.forget(); closeKey(); return; }
     if (keyMode === 'trafik') { Prefs.set('tomtomKey', undefined); closeKey(); if (window.Trafik) Trafik.refresh(); return; }
     if (keyMode === 'fish') { Prefs.set('orti.fishServer', undefined); Prefs.set('orti.fishKey', undefined); Prefs.set('orti.provider', 'standard'); closeKey(); return; }
     if (keyMode === 'fishvoice') { Prefs.set('orti.fishVoice', undefined); closeKey(); return; }
+    if (keyMode === 'kalender') { Prefs.set('kal.url', undefined); if (window.Kalender) Kalender.forget(); closeKey(); return; }
     Prefs.set('tmdbKey', undefined);   // left out of the saved settings
     closeKey();
     Data.keyChanged();
@@ -1594,7 +1629,8 @@
     var f = fieldOf('keypick');
     if (f) f.value = '';
     openSettings();
-    for (var i = 0; i < rowsNow.length; i++) if (fishSheet() ? rowsNow[i].fishRow === keyMode : keyMode === 'iptv' ? rowsNow[i].iptvRow : keyMode === 'trafik' ? rowsNow[i].trafikRow : rowsNow[i].tmdb) st.row = i;
+    for (var i = 0; i < rowsNow.length; i++) if (fishSheet() ? rowsNow[i].fishRow === keyMode : keyMode === 'iptv' ? rowsNow[i].iptvRow : keyMode === 'trafik' ? rowsNow[i].trafikRow
+      : keyMode === 'kalender' ? rowsNow[i].kalRow : rowsNow[i].tmdb) st.row = i;
     updateFocus();
   }
 
