@@ -21,10 +21,13 @@ säger Yuri det, och då görs det i alla tre mapparna (se CLAUDE.md).
   TV:ns egna val ligger i `android/kompis.js` och `android/kontor.js`. GitHub Actions (`android.yml`) bygger båda när
   något i `android/` ändras; ändringar i `kompis/` och `kontor/` behöver ingen ny APK.
   Kompisens projektor läser `kompis/` först när den har fått APK 1.4.0 eller senare (äldre läser `tv/`).
+- `phone/` är mobilen: **O.R.T.I. Connect** (`index.html` + `connect.js`/`connect.css`), en app för alla TV:ar med flikarna
+  Kontroll, Sök, O.R.T.I., Sparat och System och en gemensam TV-väljare. `fjarr.html` skickar vidare dit (gamla QR-koder).
+  Se `docs/orti-connect.md`. `dance.html` är dansspelets mobilsida.
 - `source/web/` är källkoden för de filerna (från [simbasjungles/free-my-tv](https://github.com/simbasjungles/free-my-tv), MIT).
 
 - O.R.T.I. (`kontor/orti.js`, bara jobbet): rösten i kontrollrummet. Läser upp korta meddelanden (hälsning, trafiken
-  hem, Barça, väder, status) och svarar på frågor från mobilen (Prata med O.R.T.I. i `phone/fjarr.html`). Rösten kräver
+  hem, Barça, väder, status) och svarar på frågor från mobilen (fliken O.R.T.I. i O.R.T.I. Connect, `phone/index.html`). Rösten kräver
   jobbappen 1.5.0 (`android/OrtiVoice.java`: Androids talsyntes eller Azure-rösten Mattias med nyckel från mobilen).
 
 - Kalenderrutan (`kontor/kalender.js`, bara jobbet): jobbets Outlook-kalender (speglad via sin ICS-länk) och dina

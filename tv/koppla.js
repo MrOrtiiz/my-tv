@@ -1,17 +1,20 @@
 /*
- * Koppla mobilen (kompisens projektor): knappen Mobilen uppe till höger visar en QR-kod. Mobilens kamera (iPhone och
- * Android, ingen app) öppnar phone/fjarr.html, en fjärrkontroll i webbläsaren: pilar, OK, Tillbaka, skriva text i
- * TV:ns textfält och spara TMDB-nyckeln direkt. Meddelandena går genom ntfy.sh på ett hemligt ämne som bara TV:n och
- * mobilen känner till (<ämne>-tv till TV:n, <ämne>-ph till mobilen); inget sparas någon annanstans. ES5.
- * Laddas av android/kompis.js; knappen finns där CONFIG.buttons tar med 'phone'.
+ * Koppla mobilen (TV:arna hemma): knappen Mobilen uppe till höger (på The Frame, se phoneButton i home.js) visar en
+ * QR-kod och en kopplingskod. Mobilens kamera (iPhone och Android, ingen app) öppnar O.R.T.I. Connect
+ * (phone/index.html) med både sökämnet (search.js) och fjärrämnet härifrån. Kopplingskoden (8 tecken) skrivs in i appen
+ * i stället, t.ex. när appen ligger på hemskärmen: mobilen frågar på fmtv-p-<kod>-tv och TV:n svarar med ämnena på
+ * fmtv-p-<kod>-ph. Koden gäller bara medan fönstret är öppet och bara en gång.
+ * Meddelandena går genom ntfy.sh på ett hemligt ämne som bara TV:n och mobilen känner till (<ämne>-tv till TV:n,
+ * <ämne>-ph till mobilen); inget sparas någon annanstans. ES5. Laddas av tv/index.html.
  */
 var Koppla = (function () {
   'use strict';
   var STORE = 'fmtv.remote';
   var RELAY = (window.CONFIG && CONFIG.relay) || 'https://ntfy.sh/';
-  var PAGE = 'https://raw.githack.com/MrOrtiiz/my-tv/main/phone/fjarr.html';
+  // O.R.T.I. Connect: QR-koden öppnar appen (phone/index.html, fliken Kontroll) med både sökämnet och fjärrämnet.
+  var PAGE = (window.CONFIG && CONFIG.phoneUrl) || 'https://raw.githack.com/MrOrtiiz/my-tv/main/phone/index.html';
   var QRLIB = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
-  var KEYS = {left: 37, up: 38, right: 39, down: 40, ok: 13, back: 461};
+  var KEYS = {left: 37, up: 38, right: 39, down: 40, ok: 13, back: (window.TV && TV.keys && TV.keys.back) || 461};
 
   var cfg = {};
   try { cfg = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { cfg = {}; }
@@ -24,7 +27,14 @@ var Koppla = (function () {
     return out;
   }
   function topic() { if (!cfg.topic) { cfg.topic = 'fmtv-r-' + rid(24); save(); } return cfg.topic; }
-  function url() { return PAGE + '#' + topic(); }
+  function url() {
+    var st = window.Search && Search.ensure ? Search.ensure() : '';
+    return PAGE + '#' + (st ? st + '&r=' : '') + topic() + '&tab=kontroll';
+  }
+  /** Fjärrämnet, och att TV:n lyssnar på det (Sök lägger det i sin QR-kod). */
+  function ensure() { var had = !!cfg.topic; topic(); if (!had || !es) listen(); return cfg.topic; }
+  /** Till mobilen, bara när den har hörts av den senaste halvtimmen (O.R.T.I.:s läge, orti.js). */
+  function tell(o) { if (cfg.topic && lastAt && Date.now() - lastAt < 1800000) post(o); }
 
   function el(tag, cls, parent, text) {
     var e = document.createElement(tag);
@@ -72,14 +82,17 @@ var Koppla = (function () {
     (document.activeElement || document).dispatchEvent(e);
   }
 
-  function tvName() { return (window.CONFIG && CONFIG.tvName) || 'Projektorn'; }
+  function tvName() { return (window.CONFIG && CONFIG.tvName) || (window.Search && Search.tvName ? Search.tvName() : 'TV:n'); }
 
   function fromPhone(o) {
     lastAt = Date.now();
     if (o.t === 'hello') {
       var was = connected;
       connected = true;
-      post({t: 'hi', tv: tvName(), tmdb: !!(window.Data && Data.hasKey())});
+      var keys = [];
+      for (var kk in KEYS) if (KEYS.hasOwnProperty(kk)) keys.push(kk);
+      post({t: 'hi', tv: tvName(), tmdb: !!(window.Data && Data.hasKey()), orti: !!window.Orti, oq: !!(window.Orti && Orti.quiet), keys: keys,
+        st: window.Search && Search.ensure ? Search.ensure() : undefined, status: window.Search && Search.status ? Search.status() : undefined});
       if (!was) toast('Mobilen är ansluten.');
       if (opened) draw();
       return;
@@ -114,6 +127,49 @@ var Koppla = (function () {
     }
   }
 
+  // MARK: - Kopplingskoden (O.R.T.I. Connect)
+
+  var CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // utan I, L, O, 0 och 1, som är lätta att blanda ihop
+  var code = '', codeEs = null, codeAt = 0, paired = false;
+
+  function newCode() {
+    var b = null, out = '';
+    try { b = new Uint8Array(8); window.crypto.getRandomValues(b); } catch (e) { b = null; }
+    for (var i = 0; i < 8; i++) out += CODE_ABC.charAt((b ? b[i] : Math.floor(Math.random() * 256)) % CODE_ABC.length);
+    return out;
+  }
+  function codeText() { return code.slice(0, 4) + '-' + code.slice(4); }
+
+  /** Lyssnar på koden medan fönstret är öppet (högst 15 minuter). Mobilen skickar {t: 'pair'}; svaret har båda ämnena. */
+  function codeListen() {
+    codeStop();
+    if (!window.EventSource) return;
+    code = newCode(); codeAt = Date.now();
+    var mine = code;
+    codeEs = new EventSource(RELAY + 'fmtv-p-' + mine + '-tv/sse');
+    codeEs.onmessage = function (e) {
+      var m = null, o = null;
+      try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (!m || m.event !== 'message' || mine !== code) return;
+      if (m.time && Date.now() / 1000 - m.time > 120) return;
+      if (Date.now() - codeAt > 900000) { codeStop(); return; }
+      try { o = JSON.parse(m.message); } catch (x) { return; }
+      if (!o || o.t !== 'pair') return;
+      var x = new XMLHttpRequest();
+      x.open('POST', RELAY + 'fmtv-p-' + mine + '-ph?cache=no', true);
+      x.timeout = 10000;
+      x.send(JSON.stringify({t: 'paired', tv: tvName(), r: ensure(), s: window.Search && Search.ensure ? Search.ensure() : undefined}));
+      paired = true;
+      toast('Mobilen är kopplad.');
+      codeListen();   // en kod används bara en gång
+      if (opened) draw();
+    };
+  }
+  function codeStop() {
+    if (codeEs) { try { codeEs.close(); } catch (e) {} }
+    codeEs = null; code = '';
+  }
+
   // MARK: - Fönstret med QR-koden
 
   var root = null, opened = false;
@@ -140,15 +196,20 @@ var Koppla = (function () {
       try { var qr = window.qrcode(0, 'M'); qr.addData(url()); qr.make(); q.innerHTML = qr.createSvgTag({cellSize: 8, margin: 2}); } catch (e) {}
     });
     var t = el('div', 'kp-text', box);
-    el('div', 'kp-step', t, '1. Öppna kameran på mobilen (iPhone eller Android).');
-    el('div', 'kp-step', t, '2. Rikta den mot koden och tryck på länken.');
-    el('div', 'kp-step', t, '3. Styr projektorn, skriv text eller spara TMDB-nyckeln från mobilen.');
-    el('div', 'kp-state' + (connected ? ' on' : ''), t, connected ? '● Mobilen är ansluten' : '○ Väntar på mobilen…');
-    el('div', 'kp-hint', box, 'Ingen app behövs. Tillbaka stänger.');
+    el('div', 'kp-step', t, '1. Öppna kameran på mobilen och rikta den mot QR-koden.');
+    el('div', 'kp-step', t, '2. Tryck på länken: O.R.T.I. Connect öppnas och styr ' + tvName() + '.');
+    if (code) {
+      el('div', 'kp-step', t, 'Eller skriv kopplingskoden i O.R.T.I. Connect:');
+      el('div', 'kp-code', t, codeText());
+    }
+    el('div', 'kp-state' + (connected || paired ? ' on' : ''), t, paired ? '● Mobilen är kopplad' : connected ? '● Mobilen är ansluten' : '○ Väntar på mobilen…');
+    el('div', 'kp-hint', box, 'Ingen app behövs. Koden gäller bara medan fönstret är öppet. Tillbaka stänger.');
   }
 
   function open() {
     listen();
+    paired = false;
+    codeListen();
     draw();
     root.className = 'koppla open';
     opened = true;
@@ -156,6 +217,7 @@ var Koppla = (function () {
 
   function close() {
     opened = false;
+    codeStop();
     if (root) root.className = 'koppla';
   }
 
@@ -170,5 +232,5 @@ var Koppla = (function () {
   // Har mobilen kopplats förut lyssnar TV:n från start, så att fjärrkontrollen fungerar direkt.
   if (cfg.topic) setTimeout(listen, 2000);
 
-  return {open: open, close: close, isOpen: function () { return opened; }};
+  return {open: open, close: close, isOpen: function () { return opened; }, ensure: ensure, tell: tell};
 })();

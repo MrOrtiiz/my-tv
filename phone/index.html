@@ -2,421 +2,196 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B0B0D">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#020507">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Free My TV">
-<title>Free My TV · Sök</title>
+<meta name="apple-mobile-web-app-title" content="O.R.T.I.">
+<meta name="referrer" content="no-referrer">
+<title>O.R.T.I. Connect · Free My TV</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/orti-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/orti-192.png">
+<link rel="stylesheet" href="connect.css?v=1.0.0">
 <!--
-  The phone side of Free My TV's search (tv/search.js): opened from the QR code on the TV, which puts the TV's secret
-  topic after the #. What's said here goes to the TV through ntfy.sh (topic-tv); the TV answers with the titles it found
-  and where each one is (topic-ph), and a tap here opens it on the TV. Nothing is kept anywhere but this phone and the TV.
-  Every TV scanned is kept here (fmtv.tvs): chips pick the one to search on, and "Samma inställningar på alla TV:ar"
-  fetches one TV's settings (getprefs) and sends them to the others (setprefs, kept 12 hours by ntfy for a TV that's off).
+  O.R.T.I. Connect – Free My TV – Mobile Control Center. En app i mobilen för alla Free My TV-TV:ar: fjärrkontroll,
+  sök, O.R.T.I., Titta senare och inställningar, med en gemensam TV-väljare. Ersätter den gamla söksidan (samma adress) och
+  tar över fjärrkontrollen (phone/fjarr.html skickar hit). Meddelandena går genom ntfy.sh som förut:
+   - Sök-kanalen  fmtv-<24>   (tv/search.js)  : <ämne>-tv till TV:n, <ämne>-ph till mobilen
+   - Fjärrkanalen fmtv-r-<24> (tv/koppla.js)  : samma upplägg
+  En TV kan ha båda; mobilen håller ihop dem (connect.js, Devices). Inget sparas utanför mobilen och TV:n.
+  Adressens # : #fmtv-AAA (gammal QR från Sök), #fmtv-r-BBB (gammal QR från Mobilen), #fmtv-AAA&r=fmtv-r-BBB (ny QR, en kod),
+  &tab=kontroll|sok|orti|sparat|system. ?relay= byter ntfy-server (tester).
 -->
-<style>
-  :root { color-scheme: dark; --bg: #0B0B0D; --card: #1C1C1E; --line: rgba(255,255,255,0.1); --dim: rgba(235,235,245,0.6); --accent: #FFD60A; }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; background: var(--bg); color: #fff; font: 17px/1.4 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
-    padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); }
-  h1 { font-size: 30px; margin: 6px 0 2px; letter-spacing: -0.02em; }
-  .state { font-size: 14px; color: var(--dim); }
-  .state b { color: #30D158; font-weight: 600; }
-  .state.off b { color: #FF453A; }
-  .mic { display: block; margin: 28px auto 12px; width: 132px; height: 132px; border-radius: 50%; border: 0; background: #fff; color: #0B0B0D;
-    box-shadow: 0 16px 40px rgba(0,0,0,0.5); font-size: 0; position: relative; }
-  .mic svg { width: 56px; height: 56px; }
-  .mic.on { background: #FF453A; color: #fff; animation: pulse 1.2s infinite; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,69,58,0.55); } 100% { box-shadow: 0 0 0 28px rgba(255,69,58,0); } }
-  .heard { text-align: center; min-height: 26px; font-size: 19px; color: var(--dim); margin-bottom: 10px; }
-  .langs { display: flex; justify-content: center; gap: 8px; margin-bottom: 18px; }
-  .langs button { border: 0; border-radius: 16px; padding: 6px 14px; font-size: 14px; font-weight: 600; background: var(--card); color: var(--dim); }
-  .langs button.on { background: #fff; color: #0B0B0D; }
-  form { display: flex; gap: 8px; }
-  input { flex: 1; min-width: 0; border: 0; border-radius: 14px; padding: 14px 16px; font-size: 17px; background: var(--card); color: #fff; outline: 0; }
-  form button, .btn { border: 0; border-radius: 14px; padding: 0 18px; font-size: 16px; font-weight: 600; background: #fff; color: #0B0B0D; }
-  .say { margin: 20px 2px 8px; font-size: 17px; color: var(--accent); min-height: 24px; }
-  .say.plain { color: var(--dim); }
-  .res { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
-  .res img, .res .ph { width: 74px; height: 111px; border-radius: 10px; object-fit: cover; background: var(--card); flex: none; }
-  .res .t { font-weight: 700; font-size: 18px; }
-  .res .m { font-size: 14px; color: var(--dim); margin-bottom: 8px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
-  .chips button { border: 0; border-radius: 15px; padding: 7px 12px; font-size: 14px; font-weight: 600; background: #2C2C2E; color: #fff; }
-  .chips button:active { background: #fff; color: #0B0B0D; }
-  .chips button.save { background: rgba(255, 214, 10, 0.18); color: #FFD60A; }
-  .wide.later { color: #FFD60A; }
-  .empty { text-align: center; color: var(--dim); margin-top: 40px; }
-  details { margin-top: 34px; border-top: 1px solid var(--line); padding-top: 14px; color: var(--dim); font-size: 15px; }
-  summary { font-weight: 600; color: #fff; font-size: 16px; }
-  details p { margin: 10px 0; }
-  details form { margin-top: 8px; }
-  .tvs { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 0; }
-  .tvs button { border: 0; border-radius: 15px; padding: 6px 13px; font-size: 14px; font-weight: 600; background: var(--card); color: var(--dim); }
-  .tvs button.on { background: #fff; color: #0B0B0D; }
-  .sync { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 14px; font-size: 15px; color: var(--dim); }
-  .sync h2 { color: #fff; font-size: 19px; margin: 0 0 6px; }
-  .sync p { margin: 8px 0; }
-  .tvrow { display: flex; align-items: center; gap: 12px; padding: 11px 2px; border-top: 1px solid var(--line); color: #fff; font-size: 16px; }
-  .tvrow input { width: 22px; height: 22px; flex: none; accent-color: #30D158; }
-  .tvrow .n { flex: 1; min-width: 0; }
-  .tvrow .s { display: block; font-size: 13px; color: var(--dim); }
-  .tvrow .dot { width: 9px; height: 9px; border-radius: 50%; background: #48484A; flex: none; }
-  .tvrow .dot.on { background: #30D158; }
-  .tvrow .ren { border: 0; background: none; color: var(--dim); font-size: 14px; padding: 4px; }
-  .wide { display: block; width: 100%; height: 48px; margin-top: 10px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 600; background: #2C2C2E; color: #fff; }
-  .wide.go { background: #fff; color: #0B0B0D; }
-  .wide:disabled { opacity: 0.4; }
-  .snap { margin: 10px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--card); color: #fff; font-size: 14px; }
-  .snap .s { color: var(--dim); }
-  .pair { text-align: center; margin-top: 80px; color: var(--dim); }
-  .pair h2 { color: #fff; }
-</style>
 </head>
 <body>
-<h1>Vad vill du se?</h1>
-<div class="state" id="state">Ansluter till TV:n…</div>
-<div class="tvs" id="tvs" hidden></div>
+<div id="room"></div>
+<div id="offline" hidden>OFFLINE · INGEN KONTAKT MED NÄTET</div>
 
-<div id="app">
-  <button class="mic" id="mic" aria-label="Prata">
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-3.07A7 7 0 0 0 19 11h-2z"/></svg>
+<div id="boot" aria-hidden="true">
+  <div class="bw">
+    <svg viewBox="0 0 140 140"><circle class="r1" cx="70" cy="70" r="66" stroke-width="1" opacity="0.5"/><circle class="r2" cx="70" cy="70" r="50" stroke-width="1.5" stroke-dasharray="3 6"/><circle class="r3" cx="70" cy="70" r="30" stroke-width="2"/></svg>
+    <div class="wm"><span class="mk">O.R.T.I.</span>CONNECT</div>
+  </div>
+</div>
+
+<header id="top">
+  <div class="toprow">
+    <div class="brand">
+      <div class="wm"><span class="mk">O.R.T.I.</span>CONNECT</div>
+      <div class="sub">Free My TV – Mobile Control Center</div>
+    </div>
+    <button class="iconbtn" id="gear" aria-label="System och inställningar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <button class="tvpick" id="tvpick" aria-haspopup="dialog">
+    <span class="dot" id="tvdot"></span>
+    <span class="meta"><span class="nm" id="tvname">Ingen TV vald</span><span class="st" id="tvstate">Parkoppla en TV för att börja</span></span>
+    <span class="grp" id="tvgrp" hidden></span>
+    <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
   </button>
-  <div class="heard" id="heard">Tryck och säg en film, en serie eller vad du är sugen på</div>
-  <div class="langs" id="langs">
-    <button data-l="sv-SE">Svenska</button><button data-l="es-ES">Español</button><button data-l="en-US">English</button>
-  </div>
-  <form id="ask"><input id="q" placeholder="…eller skriv här" autocomplete="off" enterkeyhint="search"><button>Sök</button></form>
-  <button class="wide later" id="later">☆ Titta senare</button>
-  <div class="say plain" id="say"></div>
-  <div id="list"></div>
+</header>
 
-  <div class="sync" id="sync">
-    <h2>Samma inställningar på alla TV:ar</h2>
-    <p>Hämta inställningarna från en TV (TMDB-nyckel, IPTV-länk, Claude, Plex, Stremio och hemskärmen) och skicka dem till de andra.
-      Koppla varje TV en gång: Sök → Koppla mobilen på TV:n, och skanna QR-koden.</p>
-    <div id="tvlist"></div>
-    <button class="wide" id="fetch">Hämta från TV:n</button>
-    <div class="snap" id="snap" hidden></div>
-    <button class="wide go" id="push" disabled>Skicka till de valda TV:arna</button>
-  </div>
+<main>
+  <!-- 1. Kontroll -->
+  <section class="tab" id="tab-kontroll" data-tab="kontroll" aria-label="Kontroll">
+    <div class="wrap">
+      <div class="live" id="live" hidden></div>
+      <div id="ctlMissing" class="panel missing" hidden>
+        <h3>Fjärrkontrollen är inte kopplad</h3>
+        <p id="ctlMissingText"></p>
+        <div id="ctlPair" style="text-align:left"></div>
+      </div>
+      <div class="ctl-split" id="ctl">
+        <div>
+          <div class="modebar">
+            <div class="seg" id="ctlMode"><button data-m="pad" class="on">Fjärr</button><button data-m="touch">Touchpad</button></div>
+          </div>
+          <div class="padwrap" id="padwrap">
+            <svg class="rings" viewBox="0 0 300 300" aria-hidden="true">
+              <circle class="r" cx="150" cy="150" r="148" stroke-width="1"/>
+              <g class="spin"><circle class="r r2" cx="150" cy="150" r="138" stroke-width="1.5"/></g>
+              <g class="spin rev"><circle class="r r3" cx="150" cy="150" r="126" stroke-width="1"/></g>
+              <circle class="r" cx="150" cy="150" r="100" stroke-width="1" opacity="0.6"/>
+              <g id="ticks"></g>
+              <path class="arc" id="arc-up" d="M 99 21 A 138 138 0 0 1 201 21"/>
+              <path class="arc" id="arc-right" d="M 279 99 A 138 138 0 0 1 279 201"/>
+              <path class="arc" id="arc-down" d="M 201 279 A 138 138 0 0 1 99 279"/>
+              <path class="arc" id="arc-left" d="M 21 201 A 138 138 0 0 1 21 99"/>
+            </svg>
+            <div class="pad" id="pad">
+              <button class="dir up" data-k="up" aria-label="Upp"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+              <button class="dir left" data-k="left" aria-label="Vänster"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <button class="dir right" data-k="right" aria-label="Höger"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+              <button class="dir down" data-k="down" aria-label="Ner"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+              <button class="ok" data-k="ok">OK</button>
+            </div>
+          </div>
+          <div class="touch" id="touch" hidden><div class="lbl">SVEP FÖR ATT STYRA<br>TRYCK FÖR OK</div></div>
+        </div>
+        <div>
+          <div class="keys" id="keys">
+            <button class="key" data-k="back"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Tillbaka</button>
+            <button class="key" data-k="home" data-cap="home" hidden><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Hem</button>
+            <button class="key" data-k="play" data-cap="play" hidden><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>Spela</button>
+            <button class="key" data-k="pause" data-cap="pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>Pausa</button>
+            <button class="key" data-k="playpause" data-cap="playpause" hidden><svg viewBox="0 0 24 24"><path d="M5 5l9 7-9 7z"/><path d="M17 5v14M20 5v14"/></svg>Spela/Paus</button>
+            <button class="key" data-k="volup" data-cap="volup" hidden><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 8a5 5 0 0 1 0 8M20 5a9 9 0 0 1 0 14"/></svg>Volym +</button>
+            <button class="key" data-k="voldown" data-cap="voldown" hidden><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 10a3 3 0 0 1 0 4"/></svg>Volym −</button>
+            <button class="key" data-k="mute" data-cap="mute" hidden><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>Ljud av</button>
+            <button class="key" data-k="power" data-cap="power" hidden><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>Ström</button>
+            <button class="key" id="kbdBtn"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>Tangentbord</button>
+          </div>
+          <div class="panel" id="kbd" hidden style="margin-top:14px">
+            <div class="tag"><span class="b">Skriv på TV:n</span></div>
+            <p class="hint">Öppna ett textfält på TV:n med OK, skriv här och tryck <b>Skicka</b>. Texten ersätter det som står i fältet.</p>
+            <form class="field" id="textForm"><input id="text" autocomplete="off" autocapitalize="off" enterkeyhint="send" placeholder="Text till TV:n"><button class="btn pri">Skicka</button></form>
+            <div class="btnrow" style="margin-top:8px"><button class="btn" id="textClear">Rensa på TV:n</button><button class="btn" id="textSearch">Sök med texten</button></div>
+            <div class="note" id="textNote"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <details>
-    <summary>Inställningar</summary>
-    <p><b>IPTV-länk.</b> Din M3U-länk eller Xtream-inloggning. Klistra in den här så provas den och sparas på TV:n du har valt ovan
-      (Free My TV behöver vara öppen där). Den sparas inte i mobilen.</p>
-    <form id="iptvform"><input id="iptv" placeholder="http://…/get.php?username=…" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Skicka</button></form>
-    <p><b>Claude-nyckel.</b> Med en egen nyckel från console.anthropic.com förstår sökningen fria önskemål ("något roligt med Adam Sandler").
-      Nyckeln skickas direkt till TV:n och sparas bara där.</p>
-    <form id="keyform"><input id="key" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Skicka</button></form>
-    <p><b>Spel (Google Drive).</b> Adressen till ditt Drive-skript för Spel-appen (slutar på /exec).</p>
-    <form id="gamesform"><input id="games" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Skicka</button></form>
-    <p>Plex kopplar du på TV:n: Sök → Koppla Plex, och skriv sedan koden på plex.tv/link.</p>
-    <p>Free My TV behöver vara öppen på TV:n för att ta emot det du säger.</p>
-  </details>
-</div>
+  <!-- 2. Sök -->
+  <section class="tab" id="tab-sok" data-tab="sok" aria-label="Sök">
+    <div class="wrap">
+      <div id="sokMissing" class="panel missing" hidden><h3>Sök är inte kopplad</h3><p id="sokMissingText"></p></div>
+      <div id="sokApp">
+        <form class="searchbar" id="ask">
+          <input class="inp" id="q" placeholder="Film, serie eller vad du är sugen på" autocomplete="off" enterkeyhint="search">
+          <button type="button" class="micbtn" id="sokMic" aria-label="Prata"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-3.07A7 7 0 0 0 19 11h-2z"/></svg></button>
+        </form>
+        <div class="heard" id="sokHeard"></div>
+        <div class="chips" id="langs" style="margin-top:8px">
+          <button class="chip" data-l="sv-SE">Svenska</button><button class="chip" data-l="es-ES">Español</button><button class="chip" data-l="en-US">English</button>
+        </div>
+        <div class="recent" id="recentWrap" hidden><div class="tag" style="margin-top:14px"><span class="b">Senaste sökningar</span></div><div class="chips" id="recent"></div></div>
+        <div class="say plain" id="say"></div>
+        <div class="seg" id="sokFilter" hidden style="margin-top:6px"><button data-f="all" class="on">Alla</button><button data-f="movie">Filmer</button><button data-f="tv">Serier</button></div>
+        <div class="results" id="list"></div>
+      </div>
+    </div>
+  </section>
 
-<div class="pair" id="pair" hidden>
-  <h2>Inte kopplad än</h2>
-  <p>Öppna Free My TV på TV:n, välj Sök och sedan Koppla mobilen, och skanna QR-koden.</p>
-</div>
+  <!-- 3. O.R.T.I. -->
+  <section class="tab" id="tab-orti" data-tab="orti" aria-label="O.R.T.I.">
+    <div class="wrap">
+      <div class="corewrap"><canvas id="core" aria-hidden="true"></canvas></div>
+      <div class="corestate" id="coreState">STANDBY</div>
+      <div class="coresub" id="coreSub"></div>
+      <div id="ortiMissing" class="panel missing" hidden><h3>O.R.T.I. finns inte på den här TV:n</h3><p id="ortiMissingText"></p><div class="btnrow" id="ortiJump"></div></div>
+      <div id="ortiApp">
+        <button class="mic-big" id="ortiMic"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-3.07A7 7 0 0 0 19 11h-2z"/></svg><span>Prata med O.R.T.I.</span></button>
+        <div class="heard" id="ortiHeard" style="text-align:center"></div>
+        <form class="field" id="ortiForm" style="margin-top:10px"><input id="ortiQ" autocomplete="off" enterkeyhint="send" placeholder="…eller skriv en fråga"><button class="btn pri">Fråga</button></form>
+        <div class="row" style="border:0;margin-top:6px">
+          <div class="lab">Svaret hörs på<span class="s" id="ttsHint"></span></div>
+          <div class="seg" id="ttsTarget" style="width:170px"><button data-t="tv" class="on">TV:n</button><button data-t="phone">Mobilen</button></div>
+        </div>
+        <div class="btnrow"><button class="btn" id="ortiStop"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>Stoppa uppläsningen</button></div>
+        <div class="chips" id="ortiLangs" style="margin-top:10px;justify-content:center">
+          <button class="chip" data-l="sv-SE">Svenska</button><button class="chip" data-l="en-GB">English</button><button class="chip" data-l="es-ES">Español</button>
+        </div>
+        <div class="log" id="ortiLog"></div>
+      </div>
+    </div>
+  </section>
 
-<script>
-(function () {
-  'use strict';
-  var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
-  RELAY = RELAY ? decodeURIComponent(RELAY) : 'https://ntfy.sh/';
-  var $ = function (id) { return document.getElementById(id); };
-  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
-  function keep(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  <!-- 4. Sparat -->
+  <section class="tab" id="tab-sparat" data-tab="sparat" aria-label="Sparat">
+    <div class="wrap">
+      <div id="savMissing" class="panel missing" hidden><h3>Titta senare finns på TV:n</h3><p id="savMissingText"></p></div>
+      <div id="savApp">
+        <div class="field"><input class="inp" id="savQ" placeholder="Sök bland sparat" autocomplete="off" enterkeyhint="search"><button class="btn" id="savFetch">Hämta</button></div>
+        <div class="seg" id="savFilter" style="margin-top:10px"><button data-f="all" class="on">Alla</button><button data-f="movie">Filmer</button><button data-f="tv">Serier</button></div>
+        <div class="say plain" id="savSay"></div>
+        <div class="detail panel" id="savDetail" hidden></div>
+        <div class="grid" id="savGrid"></div>
+      </div>
+    </div>
+  </section>
 
-  // Every TV this phone was paired with: [{topic, name, own}] (own: a name given here). The one in use is in the #.
-  var OK_TOPIC = /^fmtv-[A-Za-z0-9]{10,}$/;
-  var tvs = load('fmtv.tvs', []);
-  var topic = (location.hash || '').replace(/^#/, '');
-  var before = '';
-  try { before = localStorage.getItem('fmtv.topic') || ''; } catch (e) {}
-  if (!tvs.length && OK_TOPIC.test(before)) tvs.push({topic: before, name: 'TV'});   // paired before there was a list
-  if (!OK_TOPIC.test(topic)) topic = before;
-  if (OK_TOPIC.test(topic) && !tvs.some(function (t) { return t.topic === topic; })) tvs.push({topic: topic, name: 'TV ' + (tvs.length + 1)});
-  keep('fmtv.tvs', tvs);
-  if (!OK_TOPIC.test(topic)) { $('app').hidden = true; $('pair').hidden = false; $('state').textContent = ''; return; }
-  try { localStorage.setItem('fmtv.topic', topic); } catch (e) {}
-  if (location.hash !== '#' + topic) history.replaceState(null, '', '#' + topic);
+  <!-- 5. System -->
+  <section class="tab" id="tab-system" data-tab="system" aria-label="System">
+    <div class="wrap" id="sys"></div>
+  </section>
+</main>
 
-  function tvOf(t) { for (var i = 0; i < tvs.length; i++) if (tvs[i].topic === t) return tvs[i]; return null; }
-  function nameOf(t) { var x = tvOf(t); return x ? x.name : 'TV:n'; }
+<nav id="nav" aria-label="Flikar">
+  <button data-tab="kontroll" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Kontroll</span></button>
+  <button data-tab="sok"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Sök</span></button>
+  <button data-tab="orti" class="core" aria-label="O.R.T.I."><span class="disc"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" opacity="0.45"/><g class="spin"><circle cx="30" cy="30" r="21" stroke-dasharray="2 4"/></g><g class="spin rev"><circle cx="30" cy="30" r="15" stroke-dasharray="14 6"/></g><circle cx="30" cy="30" r="6" fill="currentColor" stroke="none" opacity="0.85" style="color:rgb(var(--acc2))"/></svg></span></button>
+  <button data-tab="sparat"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Sparat</span></button>
+  <button data-tab="system"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg><span>System</span></button>
+</nav>
 
-  function post(to, body, nocache) {
-    return fetch(RELAY + to + '-tv' + (nocache ? '?cache=no' : ''), {method: 'POST', body: body});
-  }
-  /** To a TV (the one in use unless told): in parts when it's longer than ntfy takes in one message. */
-  function send(o, nocache, to) {
-    to = to || topic;
-    var body = JSON.stringify(o);
-    var done = body.length <= 3800 ? post(to, body, nocache) : (function () {
-      var id = Math.random().toString(36).slice(2, 10), n = Math.ceil(body.length / 3000), chain = Promise.resolve();
-      for (var i = 0; i < n; i++) (function (i) {
-        chain = chain.then(function () { return post(to, JSON.stringify({t: 'part', id: id, i: i, n: n, d: body.slice(i * 3000, (i + 1) * 3000)}), nocache); });
-      })(i);
-      return chain;
-    })();
-    return done.catch(function () { if (to === topic) state('Kunde inte nå TV:n just nu', true); throw new Error('send'); });
-  }
-  function state(text, bad) { var s = $('state'); s.className = 'state' + (bad ? ' off' : ''); s.innerHTML = text; }
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Välj TV"><div class="grab"></div><div id="sheetBody"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
-  var parts = {};
-  function joinPart(o) {
-    if (!o.id || !(o.n > 0) || o.n > 20) return null;
-    var p = parts[o.id] || (parts[o.id] = []);
-    p[o.i] = String(o.d || '');
-    for (var i = 0; i < o.n; i++) if (p[i] === undefined) return null;
-    delete parts[o.id];
-    try { return JSON.parse(p.join('')); } catch (e) { return null; }
-  }
-
-  // What the TVs say back: all of them on one connection (topicA-ph,topicB-ph).
-  var seen = {}, tvSeen = false, results = [];
-  var es = new EventSource(RELAY + tvs.map(function (t) { return t.topic + '-ph'; }).join(',') + '/sse');
-  es.onopen = function () { if (!tvSeen) state('Väntar på ' + nameOf(topic) + '…'); };
-  es.onerror = function () { state('Tappade kontakten, försöker igen…', true); };
-  es.onmessage = function (e) {
-    var m, o;
-    try { m = JSON.parse(e.data); o = JSON.parse(m.message); } catch (x) { return; }
-    if (o && o.t === 'part') o = joinPart(o);
-    if (!o || !o.t) return;
-    var from = String(m.topic || '').replace(/-ph$/, ''), tv = tvOf(from);
-    if (!tv) return;
-    seen[from] = true;
-    if (o.tv && !tv.own && tv.name !== o.tv) { tv.name = o.tv; keep('fmtv.tvs', tvs); }
-    drawTvs();
-    if (o.t === 'prefs') { gotSnap(from, o.s); return; }
-    if (o.saved) { savedOn.push(o.say); drawSnap(sentText); }
-    if (from !== topic) return;   // the rest is about the search on the TV in use
-    tvSeen = true;
-    state('<b>●</b> Ansluten till ' + nameOf(topic));
-    if (o.t === 'note') { if (!o.saved) say(o.say, false); }
-    else if (o.t === 'busy') { say(o.say || 'Letar…', false); }
-    else if (o.t === 'res') { results = o.items || []; say(o.say || (results.length ? '' : 'Hittade inget.'), true); draw(); }
-  };
-  setTimeout(function () { tvs.forEach(function (t) { send({t: 'hello'}, true, t.topic).catch(function () {}); }); }, 800);
-  setTimeout(function () { if (!tvSeen) state(nameOf(topic) + ' svarar inte. Är Free My TV öppen?', true); }, 9000);
-
-  // The TV in use (chips when there are more than one).
-  function use(t) {
-    if (t === topic) return;
-    topic = t; tvSeen = !!seen[t]; results = []; draw(); say('', false);
-    try { localStorage.setItem('fmtv.topic', topic); } catch (e) {}
-    history.replaceState(null, '', '#' + topic);
-    state(seen[t] ? '<b>●</b> Ansluten till ' + nameOf(t) : 'Väntar på ' + nameOf(t) + '…');
-    send({t: 'hello'}, true).catch(function () {});
-    drawTvs();
-  }
-
-  // MARK: The same settings on all the TVs
-  var snap = load('fmtv.snap', null), chosen = load('fmtv.sendTo', {});
-  var savedOn = [], sentText = '';
-  function sync(text) { var b = $('snap'); b.hidden = false; drawSnap(text); }
-
-  function drawTvs() {
-    var bar = $('tvs');
-    bar.hidden = tvs.length < 2;
-    bar.innerHTML = '';
-    tvs.forEach(function (t) {
-      var b = document.createElement('button');
-      b.textContent = t.name; b.className = t.topic === topic ? 'on' : '';
-      b.onclick = function () { use(t.topic); };
-      bar.appendChild(b);
-    });
-    var list = $('tvlist');
-    list.innerHTML = '';
-    tvs.forEach(function (t) {
-      var row = document.createElement('label'); row.className = 'tvrow';
-      var c = document.createElement('input'); c.type = 'checkbox';
-      var source = snap && snap.topic === t.topic;
-      c.checked = !source && chosen[t.topic] !== false;
-      c.disabled = !!source;
-      c.onchange = function () { chosen[t.topic] = c.checked; keep('fmtv.sendTo', chosen); drawSnap(); };
-      row.appendChild(c);
-      var n = document.createElement('span'); n.className = 'n'; n.textContent = t.name;
-      var sub = document.createElement('span'); sub.className = 's';
-      sub.textContent = source ? 'Inställningarna kommer härifrån' : (t.topic === topic ? 'Den du söker på' : '');
-      n.appendChild(sub);
-      row.appendChild(n);
-      var d = document.createElement('span'); d.className = 'dot' + (seen[t.topic] ? ' on' : ''); d.title = seen[t.topic] ? 'Free My TV är öppen' : 'Inte hörd av';
-      row.appendChild(d);
-      var r = document.createElement('button'); r.className = 'ren'; r.textContent = 'Byt namn';
-      r.onclick = function (e) {
-        e.preventDefault();
-        var v = prompt('Namn på TV:n', t.name);
-        if (v && v.trim()) { t.name = v.trim(); t.own = true; keep('fmtv.tvs', tvs); drawTvs(); drawSnap(); }
-      };
-      row.appendChild(r);
-      list.appendChild(row);
-    });
-    $('fetch').textContent = 'Hämta från ' + nameOf(topic);
-  }
-
-  function targets() { return tvs.filter(function (t) { return (!snap || t.topic !== snap.topic) && chosen[t.topic] !== false; }); }
-
-  function drawSnap(text) {
-    var b = $('snap');
-    $('push').disabled = !snap || !targets().length;
-    if (!snap && !text) { b.hidden = true; return; }
-    b.hidden = false;
-    b.innerHTML = '';
-    if (snap) {
-      var s = snap.s, p = s.prefs || {}, have = [];
-      if (p.tmdbKey) have.push('TMDB-nyckel');
-      if (p.iptv) have.push('IPTV-länk');
-      if (s.claude) have.push('Claude');
-      if (s.plex) have.push('Plex');
-      if (s.stremio) have.push('Stremio');
-      have.push('hemskärmen' + (p.shelf ? ' med ' + p.shelf.length + ' favoritappar' : ''));
-      var when = new Date(s.at), d = document.createElement('div');
-      d.textContent = 'Från ' + nameOf(snap.topic) + ', hämtad ' + when.toLocaleString('sv-SE', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) + ': ' + have.join(', ') + '.';
-      b.appendChild(d);
-    }
-    if (text) { var t = document.createElement('div'); t.className = 's'; t.style.marginTop = '6px'; t.textContent = text; b.appendChild(t); }
-    savedOn.forEach(function (line) { var k = document.createElement('div'); k.style.marginTop = '6px'; k.textContent = '✓ ' + line; b.appendChild(k); });
-  }
-
-  var asked = null;
-  function gotSnap(from, s) {
-    if (!s || s.v !== 1) return;
-    if (asked !== from) return;   // only an answer to "Hämta"
-    asked = null; savedOn = []; sentText = '';
-    snap = {topic: from, s: s};
-    keep('fmtv.snap', snap);
-    drawTvs();
-    drawSnap('Välj TV:arna och tryck Skicka.');
-  }
-
-  $('fetch').onclick = function () {
-    asked = topic;
-    sync('Frågar ' + nameOf(topic) + '…');
-    send({t: 'getprefs'}, true).catch(function () {});
-    setTimeout(function () { if (asked === topic) { asked = null; drawSnap(nameOf(topic) + ' svarade inte. Free My TV behöver vara öppen där.'); } }, 10000);
-  };
-
-  $('push').onclick = function () {
-    var to = targets();
-    if (!snap || !to.length) return;
-    var s = JSON.parse(JSON.stringify(snap.s));
-    s.at = Date.now();   // a new sending: also taken by a TV that took these settings before
-    s.from = nameOf(snap.topic);
-    $('push').disabled = true;
-    savedOn = []; sentText = '';
-    drawSnap('Skickar…');
-    Promise.all(to.map(function (t) {
-      return send({t: 'setprefs', s: s}, false, t.topic).then(function () { return t.name; }, function () { return null; });
-    })).then(function (names) {
-      var ok = names.filter(Boolean);
-      drawSnap(sentText = ok.length ? 'Skickat till ' + ok.join(' och ') + '. En TV med Free My TV öppen tar dem direkt och startar om; '
-        + 'en som är avstängd får dem när Free My TV startar (inom 12 timmar).' : 'Det gick inte att skicka. Har mobilen internet?');
-    });
-  };
-
-  drawTvs();
-  drawSnap();
-
-  function say(text, claude) { var s = $('say'); s.textContent = text || ''; s.className = 'say' + (claude ? '' : ' plain'); }
-
-  function draw() {
-    var list = $('list');
-    list.innerHTML = '';
-    results.forEach(function (r, i) {
-      var row = document.createElement('div'); row.className = 'res';
-      var img;
-      if (r.p) { img = document.createElement('img'); img.src = 'https://image.tmdb.org/t/p/w185' + r.p; img.alt = ''; }
-      else { img = document.createElement('div'); img.className = 'ph'; }
-      row.appendChild(img);
-      var b = document.createElement('div');
-      var t = document.createElement('div'); t.className = 't'; t.textContent = r.n; b.appendChild(t);
-      var m = document.createElement('div'); m.className = 'm'; m.textContent = (r.y || '') + (r.k === 'tv' ? ' · Serie' : ' · Film'); b.appendChild(m);
-      var chips = document.createElement('div'); chips.className = 'chips';
-      (r.s || []).forEach(function (label, j) {
-        var c = document.createElement('button'); c.textContent = label;
-        if (/^[☆★]/.test(label)) c.className = 'save';
-        c.onclick = function () { send({t: 'open', r: i, s: j}); say(/^☆/.test(label) ? 'Sparar i Titta senare…' : /^★/.test(label) ? 'Tar bort från Titta senare…' : 'Öppnar ' + label.split(' · ')[0] + ' på TV:n…', false); };
-        chips.appendChild(c);
-      });
-      if (!(r.s || []).length) { var w = document.createElement('div'); w.className = 'm'; w.textContent = 'Letar var den finns…'; chips.appendChild(w); }
-      b.appendChild(chips);
-      row.appendChild(b);
-      list.appendChild(row);
-    });
-  }
-
-  function ask(text) {
-    text = (text || '').trim();
-    if (!text) return;
-    results = []; draw();
-    say('Skickar till TV:n…', false);
-    send({t: 'ask', q: text});
-  }
-  $('ask').onsubmit = function (e) { e.preventDefault(); var q = $('q'); ask(q.value); q.blur(); };
-  $('later').onclick = function () { send({t: 'later'}); say('Hämtar Titta senare på TV:n…', false); };
-  $('keyform').onsubmit = function (e) {
-    e.preventDefault();
-    var k = $('key').value.replace(/\s+/g, '');
-    if (!/^sk-ant-/.test(k)) { say('Det ser inte ut som en Claude-nyckel.', false); return; }
-    send({t: 'key', claude: k}, true);
-    $('key').value = '';
-    say('Nyckeln skickades till TV:n…', false);
-  };
-
-  $('iptvform').onsubmit = function (e) {
-    e.preventDefault();
-    var u = $('iptv').value.replace(/\s+/g, '');
-    if (!/^https?:\/\/[^\s\/]+/i.test(u)) { say('Länken ska börja med http:// eller https://.', false); return; }
-    send({t: 'iptv', link: u}, true).catch(function () {});
-    $('iptv').value = '';
-    say('IPTV-länken skickades till ' + nameOf(topic) + '…', false);
-  };
-
-  $('gamesform').onsubmit = function (e) {
-    e.preventDefault();
-    var u = $('games').value.trim();
-    if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(u)) { say('Adressen ska börja med https://script.google.com/ och sluta på /exec.', false); return; }
-    send({t: 'games', url: u}, true);
-    $('games').value = '';
-    say('Spellänken skickades till TV:n…', false);
-  };
-
-  // Speech: the phone's own recognition, in the language picked (kept).
-  var lang = 'sv-SE';
-  try { lang = localStorage.getItem('fmtv.lang') || 'sv-SE'; } catch (e) {}
-  function drawLangs() { Array.prototype.forEach.call($('langs').children, function (b) { b.className = b.getAttribute('data-l') === lang ? 'on' : ''; }); }
-  Array.prototype.forEach.call($('langs').children, function (b) {
-    b.onclick = function () { lang = b.getAttribute('data-l'); try { localStorage.setItem('fmtv.lang', lang); } catch (e) {} drawLangs(); };
-  });
-  drawLangs();
-
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, heard = '';
-  if (!SR) {
-    $('mic').onclick = function () { $('q').focus(); };
-    $('heard').textContent = 'Använd mikrofonen på tangentbordet och tryck Sök';
-  } else {
-    $('mic').onclick = function () {
-      if (rec) { rec.stop(); return; }
-      rec = new SR();
-      rec.lang = lang; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
-      heard = '';
-      $('mic').className = 'mic on';
-      $('heard').textContent = 'Lyssnar…';
-      rec.onresult = function (e) {
-        var s = '';
-        for (var i = 0; i < e.results.length; i++) s += e.results[i][0].transcript;
-        heard = s; $('heard').textContent = '"' + s + '"';
-      };
-      rec.onerror = function (e) { $('heard').textContent = e.error === 'not-allowed' ? 'Mikrofonen är inte tillåten för sidan' : 'Hörde inget, försök igen'; };
-      rec.onend = function () { $('mic').className = 'mic'; rec = null; if (heard) { $('q').value = heard; ask(heard); } };
-      rec.start();
-    };
-  }
-})();
-</script>
+<script src="connect.js?v=1.0.0"></script>
 </body>
 </html>

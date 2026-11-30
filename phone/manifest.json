@@ -1,0 +1,16 @@
+{
+  "name": "O.R.T.I. Connect",
+  "short_name": "O.R.T.I.",
+  "description": "Free My TV – Mobile Control Center",
+  "lang": "sv",
+  "dir": "ltr",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#020507",
+  "theme_color": "#020507",
+  "icons": [
+    {"src": "icons/orti-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/orti-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/orti-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
