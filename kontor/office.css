@@ -118,6 +118,7 @@ body.v4.office-v4.office-on [data-oslot="rtop"]:not(.onode) { top: 112px !import
 body.v4.office-v4.office-on #barca[data-oslot="rtop"] { max-height: 420px; overflow: hidden; }
 body.v4.office-v4.office-on #trafik[data-oslot="rbot"] { top: 824px !important; left: 1426px !important; right: auto !important; width: 430px; }
 body.v4.office-v4.office-on #trafik[data-oslot="lbot"] { top: 808px !important; left: 64px !important; right: auto !important; width: 430px; }
+body.v4.office-v4.office-on #spotify[data-oslot="rbot"] { top: 824px !important; left: 1426px !important; right: auto !important; bottom: auto !important; width: 430px; }
 body.v4.office-v4.office-on #wxtop[data-oslot] .hours { margin-top: 112px; }
 body.v4.office-v4.office-on .o-anim-fade[data-oslot]:not(.onode):not(.o-off) { -webkit-animation: ofade 0.8s both; animation: ofade 0.8s both; }
 body.v4.office-v4.office-on .o-anim-slide[data-oslot]:not(.onode):not(.o-off) { -webkit-animation: oslide 0.8s both; animation: oslide 0.8s both; }

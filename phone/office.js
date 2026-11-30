@@ -21,7 +21,7 @@ var OfficeControl = (function () {
     ['reminders', 'Mötespåminnelser']];
   var KINDS = [['remind', 'Mötespåminnelser'], ['brief', 'Sammanfattningar'], ['system', 'Systemnotiser'], ['focus', 'Fokus klar'],
     ['greet', 'Hälsningar'], ['match', 'Barça'], ['traffic', 'Trafik'], ['weather', 'Väder'], ['update', 'Uppdateringar']];
-  var PANELS = [['agenda', 'Agenda'], ['mission', 'Mission'], ['system', 'System'], ['perf', 'Prestanda'], ['atmos', 'Väder'], ['barca', 'Barça'], ['traffic', 'Trafik']];
+  var PANELS = [['agenda', 'Agenda'], ['mission', 'Mission'], ['system', 'System'], ['perf', 'Prestanda'], ['atmos', 'Väder'], ['barca', 'Barça'], ['traffic', 'Trafik'], ['spotify', 'Spotify']];
   var SLOTS = [['ltop', 'Vänster övre'], ['lmid', 'Vänster mitten'], ['lbot', 'Vänster nedre'], ['rtop', 'Höger övre'], ['rmid', 'Höger mitten'], ['rbot', 'Höger nedre']];
   var DAYS = [[1, 'Mån'], [2, 'Tis'], [3, 'Ons'], [4, 'Tor'], [5, 'Fre'], [6, 'Lör'], [0, 'Sön']];
 
@@ -266,7 +266,7 @@ var OfficeControl = (function () {
       s.onclick = function () { s.classList.toggle('on'); set('brief.' + t[0] + '.on', s.classList.contains('on')); };
     });
     el('div', 'osubh', b, 'MÖTESPÅMINNELSER (MINUTER FÖRE)');
-    var rc = el('div', 'chips', b);
+    var rc = el('div', 'chips oremind', b);
     [15, 10, 5, 1].forEach(function (m) {
       var on = S.remind.indexOf(m) >= 0, c = el('button', 'chip' + (on ? ' on' : ''), rc, m + ' min');
       c.onclick = function () { var l = S.remind.slice(), i = l.indexOf(m); if (i >= 0) l.splice(i, 1); else l.push(m); set('remind', l); };

@@ -41,7 +41,7 @@ var Office = (function () {
       traffic: true, weather: true, update: true, mode: false}, lunchImportant: true},
     focus: {def: 25},
     rotate: {secs: 20, pause: true, anim: 'fade', time: {},   // time: egen visningstid per panel (sekunder)
-      slots: {ltop: ['agenda'], lmid: ['mission'], lbot: ['system'], rtop: ['atmos', 'barca'], rmid: ['perf'], rbot: ['traffic']}},
+      slots: {ltop: ['agenda'], lmid: ['mission'], lbot: ['system'], rtop: ['atmos', 'barca'], rmid: ['perf'], rbot: ['spotify', 'traffic']}},
     sys: {target: 'https://ntfy.sh/v1/health', every: 60}
   };
 
@@ -96,7 +96,7 @@ var Office = (function () {
     if (/^(day\.(start|end)|brief\.\w+\.at)$/.test(path)) return !isNaN(hhmm(value));
     if (path === 'afterEnd') return value === 'std' || value === 'eod';
     if (path === 'rotate.anim') return value === 'fade' || value === 'slide' || value === 'none';
-    if (/^rotate\.time\.(agenda|mission|system|perf|atmos|barca|traffic)$/.test(path)) return value === 0 || (typeof value === 'number' && value >= 5 && value <= 600);
+    if (/^rotate\.time\.(agenda|mission|system|perf|atmos|barca|traffic|spotify)$/.test(path)) return value === 0 || (typeof value === 'number' && value >= 5 && value <= 600);
     if (path === 'rotate.secs') return typeof value === 'number' && value >= 5 && value <= 600;
     if (path === 'focus.def') return typeof value === 'number' && value >= 5 && value <= 240;
     if (path === 'sys.every') return typeof value === 'number' && value >= 15 && value <= 900;
@@ -108,7 +108,7 @@ var Office = (function () {
     for (var i = 0; i < p.length; i++) { if (o === undefined || o === null) return undefined; o = o[p[i]]; }
     return o;
   }
-  var PANELS = ['agenda', 'mission', 'system', 'perf', 'atmos', 'barca', 'traffic'];
+  var PANELS = ['agenda', 'mission', 'system', 'perf', 'atmos', 'barca', 'traffic', 'spotify'];
   function slotOk(l) {
     if (!(l instanceof Array) || l.length > 7) return false;
     for (var i = 0; i < l.length; i++) if (PANELS.indexOf(l[i]) < 0) return false;

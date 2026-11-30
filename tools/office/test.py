@@ -312,6 +312,16 @@ async def main():
         await pg.wait_for_timeout(7000)
         rec('Viktig händelse (möte om < 10 min) håller agendan framme', await ev('OfficeView.shown().ltop') == 'agenda')
         await ev("Office.set('rotate.slots', Office.DEFAULTS.rotate.slots); Office.set('rotate.secs', 20)")
+        # Spotify-rutan (spotify.js, bara medan musik spelas): nere till höger, först i Lunch Mode
+        await ev("var sp=document.createElement('div'); sp.id='spotify'; sp.className='glass'; sp.textContent='Spotify'; document.getElementById('top').appendChild(sp); OfficeView.place();")
+        await set_time(12, 20)
+        await pg.wait_for_timeout(1500)
+        spl = await ev("[OfficeView.shown().rbot, (function(){var r=document.getElementById('spotify').getBoundingClientRect();return [Math.round(r.left),Math.round(r.top)];})()]")
+        rec('Spotify spelar i Lunch Mode: musiken först, på platsen nere till höger', spl[0] == 'spotify' and abs(spl[1][0] - 1426) <= 8 and abs(spl[1][1] - 824) <= 8, spl)
+        await ev("document.getElementById('spotify').remove(); OfficeView.place();")
+        await set_time(10, 12)
+        await pg.wait_for_timeout(1200)
+        rec('Ingen musik: trafiken på platsen igen', await ev('OfficeView.shown().rbot') == 'traffic')
         clock2 = await ev("document.getElementById('clock').getBoundingClientRect().left|0")
         rec('Rotationen rör aldrig klockan (v4:s egen drift mot inbränning högst några px)', abs(clock2 - clock[0]) <= 8, '%s → %s' % (clock[0], clock2))
 

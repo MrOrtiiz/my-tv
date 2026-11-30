@@ -17,7 +17,7 @@
  */
 (function () {
   'use strict';
-  var REPO = 'MrOrtiiz/my-tv', VERSION = '1.8.0';
+  var REPO = 'MrOrtiiz/my-tv', VERSION = '1.9.0';
   // Vilken TV: 'kompis' (kompisens projektor) eller 'kontor' (Yuris TV på jobbet); android/build.sh sätter den.
   // Varje TV har en egen mapp i repot (kompis/, kontor/): en ändring där syns bara på den TV:n.
   var PROFILE = 'kompis';
@@ -26,7 +26,7 @@
   var SKIP = ['dance.js', 'rush.js', 'dance.css', 'rush.css'];
 
   /*
-   * Kodkanal och säkerhetsnät (bara jobbets TV, PROFILE 'kontor', från 1.7.0):
+   * Kodkanal och säkerhetsnät (bara jobbets TV, PROFILE 'kontor', från 1.9.0):
    *  - fmtv.channel   vilken gren appen läser: tomt = main (vanligt), 'orti-office' (test före publicering) eller
    *                   'kontor-saker' (den sparade versionen före O.R.T.I. Office v5). Väljs på TV:n (Hemskärm →
    *                   Kodversion) eller med adb: am start -n io.freemytv.kontor/io.freemytv.projektor.MainActivity --es ref <gren>

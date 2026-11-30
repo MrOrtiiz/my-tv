@@ -1198,7 +1198,7 @@
         step: function (d) { if (d < 0 || !window.Fokus) return; if (Fokus.active()) Fokus.stop(); else Fokus.start(Office.get('focus.def')); }});
       rows.push({label: 'Integritetsläge', toggle: Office.privacy(), dim: notOff, step: function () { Office.set('mod.privacy', !Office.privacy()); }});
     }
-    if (window.FMTV_LOADER && FMTV_LOADER.channels) {   // jobbappen 1.7.0+: vilken kodversion appen läser (android/index.html)
+    if (window.FMTV_LOADER && FMTV_LOADER.channels) {   // jobbappen 1.9.0+: vilken kodversion appen läser (android/index.html)
       var chName = CHANNEL_NAME[codeChannel()] || codeChannel();
       rows.push({label: 'Kodversion', value: chName + (FMTV_LOADER.fallback && !channelWanted ? ' · säker version' : ''), step: function (d) {
         var list = ['main', 'orti-office', 'kontor-saker'], i = list.indexOf(codeChannel());
@@ -1226,7 +1226,7 @@
     return l;
   }
 
-  // Kodversion (Hemskärm, jobbappen 1.7.0+): main, testgrenen eller den sparade versionen före O.R.T.I. Office v5.
+  // Kodversion (Hemskärm, jobbappen 1.9.0+): main, testgrenen eller den sparade versionen före O.R.T.I. Office v5.
   var CHANNEL_NAME = {'main': 'Vanlig', 'orti-office': 'Test (orti-office)', 'kontor-saker': 'Sparad före v5'};
   var channelWanted = '', channelTimer = 0;
   function codeChannel() { return channelWanted || (window.FMTV_LOADER && FMTV_LOADER.channel) || 'main'; }

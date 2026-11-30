@@ -39,4 +39,10 @@ säger Yuri det, och då görs det i alla tre mapparna (se CLAUDE.md).
   Barça-rutan och vädret kan stå på Auto, i vänstra eller högra spalten och byta ordning; en flyttad ruta går runt det
   som redan står i spalten, och kalendern visar färre möten när luckan är liten.
 
+- O.R.T.I. Office v5 (`kontor/office.js` med flera, bara jobbet): arbetslägen efter schemat (Morning Briefing, Command
+  Mode, Lunch Mode, Deep Focus, End of Day), agenda, Mission Control (arbetsuppgifter), systemövervakning,
+  produktivitet, röstsammanfattningar och integritetsläge. Styrs från mobilen (O.R.T.I. Connect → O.R.T.I. → Office
+  Control). Se [docs/orti-office.md](docs/orti-office.md). Säkerhetskopia och återställning (jobbappen 1.9.0: kodkanal
+  och automatisk återgång till senast fungerande version): [docs/aterstallning.md](docs/aterstallning.md).
+
 Inga nycklar finns här: TMDB-nyckeln, TomTom-nyckeln (trafikrutan på jobbet) och kalenderlänken skrivs in på TV:n och stannar där.

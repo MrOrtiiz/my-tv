@@ -7,8 +7,8 @@
  * 'priority', t.ex. ett möte om mindre än tio minuter) visar sitt innehåll direkt och håller kvar det så länge den
  * gäller, om rotate.pause är på.
  *
- * Innehållet är de nya panelerna (agenda, mission, system, perf) och tre av v4:s befintliga noder: atmos (#wxtop),
- * barca (#barca) och traffic (#trafik). De befintliga flyttas bara med CSS (office.css) och göms med klassen o-off.
+ * Innehållet är de nya panelerna (agenda, mission, system, perf) och fyra befintliga rutor: atmos (#wxtop), barca
+ * (#barca), traffic (#trafik) och spotify (#spotify, bara medan Spotify spelar; i Lunch Mode går den först). De befintliga flyttas bara med CSS (office.css) och göms med klassen o-off.
  * Klockan och ringarna rörs aldrig. Medan Office visar sina paneler göms v4:s System, Cykler och Vecka (holo4.js frågar
  * OfficeView.hideNode) och den gamla kalenderrutan (agendan ersätter den). ES5.
  */
@@ -20,9 +20,9 @@ var OfficeView = (function () {
     ltop: {x: 64, y: 112, h: 360}, lmid: {x: 64, y: 500, h: 280}, lbot: {x: 64, y: 808, h: 232},
     rtop: {x: 1426, y: 112, h: 420}, rmid: {x: 1426, y: 560, h: 236}, rbot: {x: 1426, y: 824, h: 216}
   };
-  var EXISTING = {atmos: 'wxtop', barca: 'barca', traffic: 'trafik'};
+  var EXISTING = {atmos: 'wxtop', barca: 'barca', traffic: 'trafik', spotify: 'spotify'};
   var NAMES = {agenda: 'Agenda', mission: 'Mission Control', system: 'Systemstatus', perf: 'Produktivitet',
-    atmos: 'Atmosfär (väder)', barca: 'Barça', traffic: 'Trafik hem'};
+    atmos: 'Atmosfär (väder)', barca: 'Barça', traffic: 'Trafik hem', spotify: 'Spotify'};
   var panels = {};      // id → {el, has()}
   var shown = {};       // plats → id som syns
   var idx = {};         // plats → index i listan
@@ -69,6 +69,7 @@ var OfficeView = (function () {
     if (id === 'barca') return typeof Prefs === 'undefined' || !Prefs.barca || Prefs.barca();
     if (id === 'atmos') return typeof Prefs === 'undefined' || Prefs.weather();
     if (id === 'traffic') return !!window.Trafik && (typeof Prefs === 'undefined' || Prefs.traffic());
+    if (id === 'spotify') return true;   // rutan finns bara medan Spotify spelar (spotify.js)
     return true;
   }
 
@@ -78,9 +79,10 @@ var OfficeView = (function () {
     return out;
   }
 
-  /** Den viktigaste händelsen som gäller för något i listan, eller ''. */
+  /** Den viktigaste händelsen som gäller för något i listan, eller ''. I Lunch Mode går musiken först. */
   function urgent(l) {
     var t = Date.now();
+    if (l.indexOf('spotify') >= 0 && window.Lagen && Lagen.current().mode === 'lunch') return 'spotify';
     for (var i = 0; i < l.length; i++) if (prio[l[i]] && prio[l[i]] > t) return l[i];
     return '';
   }

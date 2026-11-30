@@ -1,6 +1,6 @@
 # Jobbets TV: säkerhetskopia och återställning
 
-Gäller Free My TV Kontor (jobbets TV, Xiaomi-stickan) från appversion **1.7.0**. Äldre appar läser alltid `main`.
+Gäller Free My TV Kontor (jobbets TV, Xiaomi-stickan) från appversion **1.9.0**. Äldre appar läser alltid `main`.
 
 ## Vad som finns
 
@@ -8,7 +8,7 @@ Gäller Free My TV Kontor (jobbets TV, Xiaomi-stickan) från appversion **1.7.0*
 |---|---|---|
 | `main` | den vanliga versionen | alltid, om inget annat är valt |
 | `orti-office` | O.R.T.I. Office v5 under utveckling | Kodversion = Test, för att prova på stickan innan något publiceras |
-| `kontor-saker` | kontorets kod 2026-11-30 09:21 (commit 173d560), före O.R.T.I. Office v5 | om något i v5 skulle bli fel |
+| `kontor-saker` | senaste fungerande version före O.R.T.I. Office v5: `main` 2026-11-30 med Spotify-rutan (commit e52e160) | om något i v5 skulle bli fel |
 
 `kontor-saker` ändras inte. (Taggar går inte att skapa från Claudes miljö, därför en gren.)
 
@@ -43,7 +43,7 @@ git checkout kontor-saker -- kontor/ android/kontor.js
 git commit -m "Jobbet: tillbaka till versionen före O.R.T.I. Office v5"
 ```
 
-## Installera appen 1.7.0 (en gång)
+## Installera appen 1.9.0 (en gång)
 
 Som vanligt, med `install -r` så att inställningarna finns kvar (avinstallera aldrig: appen har Androids
 säkerhetskopiering avstängd, så allt som sparats på stickan försvinner då):
