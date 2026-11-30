@@ -1,5 +1,5 @@
 {
- "updated": 1796013358382,
+ "updated": 1796025246726,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -52,8 +52,8 @@
  ],
  "guide": {
   "channels": 5646,
-  "programmes": 315425,
-  "barca_listings": 28,
+  "programmes": 312443,
+  "barca_listings": 24,
   "until": "2026-12-01T02:45:00+01:00"
  },
  "barca_titles_seen": [
@@ -69,19 +69,19 @@
   "12-01 00:10 | MotoGP HL '26: Valencia MotoGP  | 5 min",
   "11-30 08:00 | LaLiga EA Sports: Valencia - Osasuna  | 120 min",
   "11-30 11:10 | Euroleague: Valencia - Panathinaikos  | 105 min",
-  "11-30 06:30 | Moto GP Valencia: Moto 3 - UTRKA  | 60 min",
-  "11-30 07:30 | Moto GP Valencia: Moto 2 - UTRKA  | 60 min",
   "11-30 08:30 | Moto GP Valencia: Moto GP - UTRKA  | 75 min",
   "11-30 15:50 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 66 min",
   "11-30 16:56 | Moto 3 2026 - Motul Grand Prix Of Valencia - Corrida  | 67 min",
   "11-30 15:50 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 66 min",
   "11-30 16:56 | Moto 3 2026 - Motul Grand Prix Of Valencia - Corrida  | 67 min",
   "11-30 08:00 | LaLiga EA Sports: Valencia - Osasuna  | 120 min",
+  "12-01 08:30 | MOTOGP MINI VALENCIA  | 20 min",
   "11-30 13:00 | Valencia CF - CA Osasuna (137)  | 110 min",
   "11-30 18:30 | Valencia CF - CA Osasuna (137)  | 110 min",
   "11-30 08:00 | LaLiga EA Sports: Valencia - Osasuna  | 120 min",
   "11-30 10:20 | Grand Prix von Valencia  | 40 min",
-  "11-30 11:00 | Grand Prix von Valencia  | 60 min"
+  "11-30 11:00 | Grand Prix von Valencia  | 60 min",
+  "11-30 12:00 | Grand Prix von Valencia  | 15 min"
  ],
  "table": {
   "league": "LaLiga",
