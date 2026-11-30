@@ -382,3 +382,26 @@ details.sum[open] summary::before { content: '▾ '; }
 body.calm *, body.calm *::before, body.calm *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 body.calm .spin { animation: none !important; }
 body.paused .spin, body.paused .dot { animation-play-state: paused !important; }
+
+/* MARK: - Skanna QR-koden (Scan i connect.js): kamerabilden i helskärm med en sökruta som på TV:ns noder */
+.scanbtn { min-height: 56px; font-size: 16px; }
+.scanbtn svg { width: 24px; height: 24px; }
+.scan { position: fixed; inset: 0; z-index: 70; background: #000; opacity: 0; transition: opacity 0.22s var(--ease); }
+.scan.on { opacity: 1; }
+.scan video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scan .finder { position: absolute; left: 50%; top: 44%; width: min(72vw, 58vh, 320px); aspect-ratio: 1; transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 100vmax rgba(2, 5, 7, 0.55); border-radius: 6px; }
+.scan .finder i { position: absolute; width: 34px; height: 34px; border: 0 solid rgb(var(--acc)); filter: drop-shadow(0 0 6px rgba(var(--acc), 0.9)); }
+.scan .finder .tl { left: -2px; top: -2px; border-left-width: 3px; border-top-width: 3px; }
+.scan .finder .tr { right: -2px; top: -2px; border-right-width: 3px; border-top-width: 3px; }
+.scan .finder .bl { left: -2px; bottom: -2px; border-left-width: 3px; border-bottom-width: 3px; }
+.scan .finder .br { right: -2px; bottom: -2px; border-right-width: 3px; border-bottom-width: 3px; }
+.scan .finder .line { position: absolute; left: 8%; right: 8%; top: 10%; height: 2px; background: rgb(var(--acc)); box-shadow: 0 0 12px rgba(var(--acc), 0.9);
+  animation: scanline 2.2s ease-in-out infinite alternate; }
+@keyframes scanline { to { top: 90%; } }
+.scan .stop { position: absolute; left: 0; right: 0; top: 0; padding: calc(var(--safe-t) + 14px) 18px 10px; display: flex; justify-content: center; }
+.scan .sbot { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px calc(18px + var(--safe-r)) calc(18px + var(--safe-b)) calc(18px + var(--safe-l));
+  background: linear-gradient(transparent, rgba(2, 5, 7, 0.92) 30%); }
+.scan .smsg { min-height: 44px; margin-bottom: 12px; text-align: center; font-size: 15px; color: var(--text); }
+.scan .smsg.bad { color: #FFB4AE; }
+.scan .btnrow .btn { background: rgba(6, 22, 26, 0.85); }

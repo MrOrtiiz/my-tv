@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.0.0', BUILD = '2026-11-30';
+  var VERSION = '1.1.0', BUILD = '2026-11-30';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   RELAY = RELAY ? decodeURIComponent(RELAY) : 'https://ntfy.sh/';
   if (!/\/$/.test(RELAY)) RELAY += '/';
@@ -279,6 +279,11 @@
     },
     /** Ett litet formulär för koden (Kontroll utan TV, TV-väljaren, System → Lägg till enhet). */
     form: function (parent, after) {
+      var sc = el('button', 'btn pri wide scanbtn', parent);
+      sc.type = 'button';
+      sc.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Skanna QR-koden på TV:n</span>';
+      sc.onclick = function () { Scan.open(after); };
+      el('div', 'hint', parent, 'eller skriv kopplingskoden som står under QR-koden:').style.margin = '10px 0 6px';
       var f = el('form', 'field', parent), i = el('input', 'inp', f);
       i.placeholder = 'Kopplingskod, t.ex. K7QM-4XPA'; i.autocomplete = 'off'; i.autocapitalize = 'characters'; i.spellcheck = false; i.maxLength = 80;
       i.setAttribute('enterkeyhint', 'go');
@@ -315,8 +320,123 @@
       Theme.current = ''; Theme.apply();
       Conn.hello(d);
       Motion.haptic(20);
-      UI.toast('Kopplad till ' + d.name + '.');
+      UI.toast(d.own || !/^TV( \d+)?$/.test(d.name) ? 'Kopplad till ' + d.name + '.' : 'Kopplad. Ansluter till TV:n…');
       UI.render();
+    }
+  };
+
+
+  // MARK: - Scan (QR-koden på TV:n, med mobilens kamera i appen)
+  //
+  // Kameran öppnas bara när knappen trycks och stängs när koden är läst, vid Avbryt eller när appen går i bakgrunden.
+  // Bilden lämnar aldrig mobilen. Läsaren: webbläsarens egen (BarcodeDetector, t.ex. Chrome på Android), annars jsQR
+  // (phone/vendor/jsQR.min.js, Apache 2.0), som laddas först här.
+
+  var Scan = {
+    box: null, video: null, canvas: null, stream: null, timer: 0, det: null, after: null, lib: null,
+    open: function (after) {
+      Scan.after = after || null;
+      Sheet.close();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        UI.toast('Kameran går inte att öppna här. Skriv kopplingskoden i stället.', true); return;
+      }
+      Scan.build();
+      Scan.msg('Startar kameran…');
+      navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}, audio: false}).then(function (st) {
+        if (!Scan.box) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+        Scan.stream = st;
+        Scan.video.srcObject = st;
+        var pl = Scan.video.play(); if (pl && pl.catch) pl.catch(function () {});
+        Scan.msg('Rikta kameran mot QR-koden på TV:n.');
+        Scan.reader().then(function () { Scan.loop(); }, function () { Scan.msg('QR-läsaren gick inte att ladda. Skriv kopplingskoden i stället.', true); });
+      }, function (e) {
+        var n = e && e.name;
+        Scan.msg(n === 'NotAllowedError' || n === 'SecurityError'
+          ? 'Kameran är inte tillåten. iPhone: tryck på aA i adressfältet → Webbplatsinställningar → Kamera → Tillåt, och försök igen. Eller skriv kopplingskoden.'
+          : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'Hittade ingen kamera på mobilen.' : 'Kameran gick inte att starta (' + (n || 'okänt fel') + ').', true);
+      });
+    },
+    build: function () {
+      Scan.close(true);
+      var b = Scan.box = el('div', 'scan', document.body);
+      b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Skanna QR-koden');
+      var v = Scan.video = el('video', '', b);
+      v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.setAttribute('autoplay', ''); v.muted = true;
+      var f = el('div', 'finder', b);
+      ['tl', 'tr', 'bl', 'br'].forEach(function (c) { el('i', c, f); });
+      el('div', 'line', f);
+      var top = el('div', 'stop', b);
+      var wm = el('div', 'wm', top); el('span', 'mk', wm, 'O.R.T.I.'); wm.appendChild(document.createTextNode('SKANNA'));
+      var bot = el('div', 'sbot', b);
+      el('div', 'smsg', bot).id = 'scanMsg';
+      var row = el('div', 'btnrow', bot);
+      var c = el('button', 'btn', row, 'Avbryt'); c.onclick = function () { Scan.close(); };
+      var k = el('button', 'btn', row, 'Skriv kod i stället'); k.onclick = function () { Scan.close(); UI.show(Devices.cur() ? 'system' : 'kontroll'); if (Devices.cur()) System.focus('add'); };
+      Scan.canvas = document.createElement('canvas');
+      requestAnimationFrame(function () { if (Scan.box) Scan.box.classList.add('on'); });
+    },
+    msg: function (t, bad) { var m = $('scanMsg'); if (!m) return; m.textContent = t; m.className = 'smsg' + (bad ? ' bad' : ''); },
+    /** Webbläsarens egen QR-läsare om den finns, annars jsQR. */
+    reader: function () {
+      if (Scan.det || window.jsQR) return Promise.resolve();
+      var native = window.BarcodeDetector && BarcodeDetector.getSupportedFormats
+        ? BarcodeDetector.getSupportedFormats().then(function (f) { if (f.indexOf('qr_code') >= 0) Scan.det = new BarcodeDetector({formats: ['qr_code']}); }, function () {})
+        : Promise.resolve();
+      return native.then(function () {
+        if (Scan.det) return;
+        return Scan.lib || (Scan.lib = new Promise(function (ok, no) {
+          var sc = document.createElement('script');
+          sc.src = 'vendor/jsQR.min.js?v=1.4.0';
+          sc.onload = function () { window.jsQR ? ok() : no(); };
+          sc.onerror = function () { Scan.lib = null; no(); };
+          document.head.appendChild(sc);
+        }));
+      });
+    },
+    loop: function () {
+      if (!Scan.box) return;
+      var v = Scan.video;
+      var next = function () { if (Scan.box) Scan.timer = setTimeout(Scan.loop, 160); };
+      if (!v || v.readyState < 2 || !v.videoWidth) { next(); return; }
+      if (Scan.det) {
+        Scan.det.detect(v).then(function (codes) { if (codes && codes[0] && Scan.found(codes[0].rawValue)) return; next(); }, next);
+        return;
+      }
+      var w = v.videoWidth, h = v.videoHeight, k = Math.min(1, 800 / Math.max(w, h));
+      var cw = Math.round(w * k), chh = Math.round(h * k), c = Scan.canvas;
+      if (c.width !== cw) c.width = cw;
+      if (c.height !== chh) c.height = chh;
+      var g = c.getContext('2d', {willReadFrequently: true});
+      g.drawImage(v, 0, 0, cw, chh);
+      var r = null;
+      try { r = window.jsQR(g.getImageData(0, 0, cw, chh).data, cw, chh, {inversionAttempts: 'attemptBoth'}); } catch (e) {}
+      if (r && r.data && Scan.found(r.data)) return;
+      next();
+    },
+    /** En läst kod: kopplar om det är en Free My TV-kod, annars fortsätter läsningen. */
+    found: function (text) {
+      var x = Link.fromText(text);
+      if (!x.s && !x.r && !x.k) { Scan.msg('Det där är inte QR-koden från Free My TV. Rikta mot koden i fönstret Mobilen.', true); return false; }
+      if (x.k) Link.unpack(x.k);
+      var d = x.s || x.r ? Devices.adopt(x.s, x.r) : Devices.cur();
+      Scan.msg('Läst!');
+      Motion.haptic(30);
+      var after = Scan.after;
+      setTimeout(function () {
+        Scan.close();
+        if (d) Pair.done(d);
+        if (after) after(d);
+        var tb = {fjarr: 'kontroll'}[x.tab] || x.tab;
+        if (TABS.indexOf(tb) >= 0) UI.show(tb, true);
+      }, 250);
+      return true;
+    },
+    close: function (quiet) {
+      clearTimeout(Scan.timer);
+      if (Scan.stream) Scan.stream.getTracks().forEach(function (t) { t.stop(); });
+      Scan.stream = null;
+      if (Scan.box) { var b = Scan.box; Scan.box = null; if (quiet) b.remove(); else { b.classList.remove('on'); setTimeout(function () { b.remove(); }, 250); } }
+      Scan.video = null;
     }
   };
 
@@ -781,10 +901,12 @@
       var pf = $('ctlPair');
       if (!d) {
         $('ctlMissing').hidden = false;
-        $('ctlMissingText').textContent = 'Ingen TV är kopplad än. Tryck på Mobilen på TV:n och skanna QR-koden, eller skriv kopplingskoden här.';
+        $('ctlMissing').querySelector('h3').textContent = 'Koppla en TV';
+        $('ctlMissingText').textContent = 'Tryck på Mobilen på TV:n (eller Sök → Koppla mobilen) så visas en QR-kod. Skanna den här:';
         if (!pf.firstChild) Pair.form(pf);
       } else if (pf.firstChild && !pf.contains(document.activeElement)) pf.innerHTML = '';
       else if (!ok) {
+        $('ctlMissing').querySelector('h3').textContent = 'Fjärrkontrollen är inte kopplad';
         $('ctlMissingText').textContent = d.name + ' är kopplad för sök men inte för fjärrkontroll. På jobbets TV och kompisens projektor: tryck på '
           + 'knappen Mobilen och skanna koden; den läggs till på samma TV. När TV-uppdateringen till O.R.T.I. Connect är ute räcker en QR-kod.';
       }
@@ -1633,6 +1755,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.1.0 (2026-11-30): Skanna QR-koden på TV:n direkt i appen (kameraknappen uppe till vänster om kugghjulet, och i Lägg till enhet). Kopplingskoden från fönstret Mobilen på The Frame.',
     '1.0.0 (2026-11-30): O.R.T.I. Connect. Söksidan och fjärrkontrollen i en app med fem flikar och en gemensam TV-väljare; TV-grupper, favoriter och standard-TV; cirkulär fjärr, touchpad och tangentbord; O.R.T.I.-kärnan med lägen och mikrofonnivå; Titta senare som affischer; TV-inställningar, integrationer och diagnostik; temat följer TV:n; installerbar på hemskärmen. Nycklar skickas utan att ntfy.sh sparar dem.'
   ];
   function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
@@ -1659,6 +1782,7 @@
 
   $('nav').onclick = function (e) { var b = e.target.closest && e.target.closest('button[data-tab]'); if (b) UI.show(b.getAttribute('data-tab')); };
   $('gear').onclick = function () { UI.show('system'); };
+  $('scanBtn').onclick = function () { Scan.open(); };
   $('tvpick').onclick = Sheet.open;
   $('scrim').onclick = Sheet.close;
   Remote.bind(); Search.bind(); Orti.bind(); Saved.bind();
@@ -1676,7 +1800,7 @@
   window.addEventListener('offline', function () { Conn.state = 'offline'; UI.render(); });
   document.addEventListener('visibilitychange', function () {
     document.body.classList.toggle('paused', document.hidden);
-    if (document.hidden) { Remote.stopRepeat(); if (Orti.rec) Orti.rec.stop(); return; }
+    if (document.hidden) { Remote.stopRepeat(); if (Orti.rec) Orti.rec.stop(); Scan.close(true); return; }
     // Tillbaka i appen: iOS stänger ofta anslutningen i bakgrunden.
     if (!Conn.es || Conn.es.readyState === 2) Conn.open(true);
     Conn.helloCurrent();
@@ -1698,5 +1822,5 @@
   else setTimeout(function () { boot.className = 'gone'; }, 1100);
 
   // För tester i webbläsaren
-  window.ORTIConnect = {S: S, Devices: Devices, Conn: Conn, Link: Link, UI: UI, Theme: Theme, Orti: Orti, version: VERSION};
+  window.ORTIConnect = {S: S, Devices: Devices, Conn: Conn, Link: Link, UI: UI, Theme: Theme, Orti: Orti, Scan: Scan, version: VERSION};
 })();

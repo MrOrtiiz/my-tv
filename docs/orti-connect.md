@@ -227,3 +227,31 @@ Huvudsviten `tools/orti-connect/test.py` (nya TV-koden) och `compat.py` (TV-kode
 | Inga JavaScript-fel i mobilen | Godkänt |  |
 | Andra TV:ar hemma (inte The Frame): ingen ny knapp | Godkänt |  |
 | Knappen på riktig The Frame (modellnamnet) | Blockerat | Testat med `CONFIG.phoneButton`; modellkontrollen är samma som `tvName()` i search.js |
+
+## 13. Skanna QR-koden i appen (1.1.0, 2026-11-30)
+
+- Kameraknappen i toppanelen (bredvid kugghjulet) och den stora knappen **Skanna QR-koden på TV:n** (Kontroll utan TV, TV-väljaren,
+  System → Lägg till enhet) öppnar kameran i appen. Det behövs särskilt när appen ligger på hemskärmen, eftersom iPhonens kamera-app då
+  öppnar Safari i stället för appen.
+- Läsaren: webbläsarens egen (`BarcodeDetector`, t.ex. Chrome på Android), annars jsQR 1.4.0 (`phone/vendor/jsQR.min.js`, Apache 2.0,
+  `jsQR-LICENSE.txt`), som laddas först när kameran öppnas (130 kB). Kamerabilden lämnar aldrig mobilen. Kameran stängs när koden är läst,
+  vid Avbryt och när appen går i bakgrunden.
+- En QR-kod som inte kommer från Free My TV kopplar inget; läsningen fortsätter med ett besked. Nekad kamera: appen förklarar hur
+  kameran tillåts (iPhone: aA → Webbplatsinställningar → Kamera), och kopplingskoden finns kvar.
+- Test (`tools/orti-connect/scantest.py` + `mkqr.js`: Chrome med låtsad kamera som visar TV:ns QR-kod):
+
+| Test | Resultat | Notering |
+|---|---|---|
+| Kameraknappen finns i toppanelen | Godkänt |  |
+| Stora knappen "Skanna QR-koden på TV:n" när ingen TV är kopplad | Godkänt |  |
+| QR-koden läses med kameran: TV:n läggs till med sök och fjärr | Godkänt | läsare: jsQR |
+| Kameran stängs när koden är läst | Godkänt |  |
+| TV:n svarar: ansluten | Godkänt | dot connected |
+| Fjärrkontrollen styr TV:n efter skanningen | Godkänt | [13] |
+| Kameraknappen i toppanelen öppnar kameran | Godkänt |  |
+| Inga JavaScript-fel | Godkänt |  |
+| En annan QR-kod: inget kopplas, tydligt besked, kameran fortsätter | Godkänt | Det där är inte QR-koden från Free My TV. Rikta mot koden i fönstret Mobilen. |
+| Nekad kamera: förklarar hur kameran tillåts, och kopplingskoden finns kvar | Godkänt | Kameran är inte tillåten. iPhone: tryck på aA i adressfältet → Webbplatsinställningar → Ka |
+| Kamera på riktig iPhone/Android | Blockerat | Ingen fysisk telefon i testmiljön; testat med jsQR (Safari-vägen), inte BarcodeDetector |
+
+Branchen `orti-connect` saknar 1.1.0; slå ihop `main` in i den innan `kontor/` och `kompis/` publiceras.

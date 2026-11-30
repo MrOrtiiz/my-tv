@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/orti-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/orti-192.png">
-<link rel="stylesheet" href="connect.css?v=1.0.0">
+<link rel="stylesheet" href="connect.css?v=1.1.0">
 <!--
   O.R.T.I. Connect – Free My TV – Mobile Control Center. En app i mobilen för alla Free My TV-TV:ar: fjärrkontroll,
   sök, O.R.T.I., Titta senare och inställningar, med en gemensam TV-väljare. Ersätter den gamla söksidan (samma adress) och
@@ -43,6 +43,7 @@
       <div class="wm"><span class="mk">O.R.T.I.</span>CONNECT</div>
       <div class="sub">Free My TV – Mobile Control Center</div>
     </div>
+    <button class="iconbtn" id="scanBtn" aria-label="Skanna QR-koden på TV:n"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     <button class="iconbtn" id="gear" aria-label="System och inställningar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <button class="tvpick" id="tvpick" aria-haspopup="dialog">
@@ -192,6 +193,6 @@
 <div class="sheet" id="sheet" role="dialog" aria-label="Välj TV"><div class="grab"></div><div id="sheetBody"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="connect.js?v=1.0.0"></script>
+<script src="connect.js?v=1.1.0"></script>
 </body>
 </html>
