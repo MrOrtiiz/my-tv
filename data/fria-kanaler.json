@@ -1,5 +1,5 @@
 {
- "updated": 1795929857899,
+ "updated": 1796016959141,
  "source": "iptv-org (github.com/iptv-org/iptv)",
  "groups": [
   {
@@ -866,11 +866,6 @@
      "url": "https://ztnr.rtve.es/ztnr/5466990.m3u8"
     },
     {
-     "name": "CMM TV HD",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/CMMedia.svg/960px-CMMedia.svg.png",
-     "url": "https://cdnapisec.kaltura.com/p/2288691/sp/228869100/playManifest/entryId/1_gnz6ity9/protocol/https/format/applehttp/flavorIds/1_a9gxgxzy,1_v71ryg4b,1_vbfvtjw6,1_obo1bqsx,1_3shk3s5d/a.m3u8"
-    },
-    {
      "name": "Condavision",
      "logo": "https://i.imgur.com/dlrazec.png",
      "url": "https://5f71743aa95e4.streamlock.net:1936/Condavision/endirecto/playlist.m3u8"
@@ -1359,6 +1354,11 @@
      "name": "TVOMIX",
      "logo": "https://ugc.production.linktr.ee/7ef61237-c46d-456b-afe3-a42ef49a979e_Mejorado2.png",
      "url": "https://cloud.tvomix.com/TVOMIX/index.m3u8"
+    },
+    {
+     "name": "TVReus",
+     "logo": "https://i.imgur.com/Ee0C8UH.jpg",
+     "url": "https://eu1.servers10.com:8081/8166/index.m3u8"
     }
    ]
   },
@@ -1931,11 +1931,6 @@
      "url": "https://5caf24a595d94.streamlock.net:1937/pvyugfkzkc/pvyugfkzkc/playlist.m3u8"
     },
     {
-     "name": "Cartoon Network CEE",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png",
-     "url": "http://193.33.39.108:9007/play/a00l"
-    },
-    {
      "name": "Cartoon Network CEE Bulgary",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png",
      "url": "http://213.91.179.28:8000/play/a08g"
@@ -1969,11 +1964,6 @@
      "name": "Cartoon Network Western Europe Portugal",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png",
      "url": "https://vavoorender-vuzs.onrender.com/manifest.m3u8?url=https://vavoo.to/vavoo-iptv/play/2672740913728a31b548ec"
-    },
-    {
-     "name": "Cartoonito CEE",
-     "logo": "https://i.imgur.com/9MrzLb1.png",
-     "url": "http://193.33.39.108:9019/play/a00t"
     },
     {
      "name": "Cartoonito CEE Bulgary",
@@ -2024,11 +2014,6 @@
      "name": "Crime + Investigation CEE",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Crime_%2B_Investigation_Logo_10.2019.svg",
      "url": "http://88.212.7.14/live/test_cai_hevc/playlist.m3u8"
-    },
-    {
-     "name": "DAZN 3 Portugal",
-     "logo": "https://i.imgur.com/2rXsq2m.png",
-     "url": "http://23.237.104.106:8080/DAZN_3/index.m3u8"
     },
     {
      "name": "DAZN F1",
@@ -2146,11 +2131,6 @@
      "url": "https://amg01753-narrativeuk-amg01753c2-lg-gb-1832.playouts.now.amagi.tv/playlist/amg01753-narrativeuk-greatchristmas-lggb/playlist.m3u8"
     },
     {
-     "name": "Hala London",
-     "logo": "https://i.imgur.com/bM4VZDH.png",
-     "url": "https://halalondon-live.ercdn.net/halalondon/halalondon.m3u8"
-    },
-    {
      "name": "Hellenic TV",
      "logo": "https://i.imgur.com/NE7ddhC.png",
      "url": "https://l5.cloudskep.com/hellenictv/htv/playlist.m3u8"
@@ -2164,6 +2144,11 @@
      "name": "Horse & Country TV",
      "logo": "https://i.imgur.com/1x6zYZr.png",
      "url": "https://hnc-free-viewlift.amagi.tv/HNC_AUSTRALIA.m3u8"
+    },
+    {
+     "name": "Iqra Bangla",
+     "logo": "https://i.imgur.com/BZBZAeC.png",
+     "url": "https://tvsen3.aynaott.com/EuEy5mBW/index.m3u8"
     },
     {
      "name": "Iran International",
@@ -2184,6 +2169,21 @@
      "name": "Kanshi TV",
      "logo": "https://i.imgur.com/w6uXMrK.png",
      "url": "https://live.kanshitv.co.uk/mobile/kanshitvkey.m3u8"
+    },
+    {
+     "name": "Magnavision TV",
+     "logo": "https://i.imgur.com/mUHixbi.png",
+     "url": "https://manatv.akamaized.net/120723/smil:magnavision.smil/playlist.m3u8"
+    },
+    {
+     "name": "Master Chefs Academy TV",
+     "logo": "https://platform-iuoamc.uk/storage/tv/branding/mca-tv-official-logo.png",
+     "url": "https://platform-iuoamc.uk/iptv/mca-tv/index.m3u8"
+    },
+    {
+     "name": "Moonbug Kids",
+     "logo": "https://i.imgur.com/vZHtxQb.png",
+     "url": "https://mumbai-edge.smartplaytv.in/Moonbug/index.m3u8"
     }
    ]
   }
