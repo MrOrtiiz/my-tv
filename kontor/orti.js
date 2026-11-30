@@ -174,6 +174,7 @@ var Orti = (function () {
   function calendarLine(off, quiet) {
     var list = window.Kalender && Kalender.day ? Kalender.day(off) : null, when = off ? 'i morgon' : 'i dag';
     if (quiet && (list === null || (Kalender.anyOn && !Kalender.anyOn()))) return '';   // i hälsningen: inget tjat om kopplingen
+    if (list === null && Kalender.linked && Kalender.linked()) return 'Kalenderrutan är avstängd på startsidan, så jag läser inte upp den.';
     if (list === null) return 'Kalendern är inte kopplad. Lägg in kalenderlänken under Inställningar, Hemskärm, Kalenderlänk.';
     if (Kalender.anyOn && !Kalender.anyOn()) return 'Ingen kalender är påslagen. Slå på dem under Inställningar, Hemskärm.';
     var now = Date.now(), all = [], left = [], i;
@@ -196,7 +197,7 @@ var Orti = (function () {
     var out = [], labels = ['i dag', 'i morgon'];
     for (var off = 0; off < 2; off++) {
       var list = Kalender.day(off);
-      if (list === null) return 'Kalendern är inte kopplad.';
+      if (list === null) return Kalender.linked && Kalender.linked() ? 'Kalenderrutan är avstängd: läs inte upp kalendern.' : 'Kalendern är inte kopplad.';
       var items = [];
       for (var i = 0; i < list.length && i < 15; i++) {
         var e = list[i];

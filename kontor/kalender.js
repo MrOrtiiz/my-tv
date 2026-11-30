@@ -84,10 +84,11 @@ var Kalender = (function () {
     return out;
   }
 
-  /** Allt i de påslagna kalendrarna en dag (0 = i dag, 1 = i morgon), också det som redan är över. null när kalendern
-   * inte är kopplad, [] när dagen är tom eller ingen kalender är påslagen. */
+  /** Allt i de påslagna kalendrarna en dag (0 = i dag, 1 = i morgon), också det som redan är över: samma kalendrar som
+   * syns i rutan på startsidan. null när kalendern inte är kopplad eller rutan är avstängd, [] när dagen är tom eller
+   * ingen kalender är påslagen. */
   function day(off) {
-    if (!url() || !data) return null;
+    if (!url() || !data || !on()) return null;
     var n = new Date(), d0 = new Date(n.getFullYear(), n.getMonth(), n.getDate() + (off || 0)).getTime();
     var d1 = new Date(n.getFullYear(), n.getMonth(), n.getDate() + (off || 0) + 1).getTime(), out = [];
     for (var i = 0; i < data.events.length; i++) {
@@ -281,6 +282,10 @@ var Kalender = (function () {
     forget: function () { data = null; err = ''; try { localStorage.removeItem(STORE); } catch (e) {} render(); },
     /** En hel dag för O.R.T.I. (orti.js): day(0) i dag, day(1) i morgon; null när kalendern inte är kopplad. */
     day: day,
+    /** Syns kalenderrutan på startsidan (kopplad och inte avstängd)? */
+    shown: function () { return !!url() && on(); },
+    /** Finns kalenderlänken på den här TV:n? */
+    linked: function () { return !!url(); },
     /** Är någon kalender påslagen? */
     anyOn: function () { return anyOn(); },
     /** De närmaste händelserna för andra delar (t.ex. O.R.T.I.): [{title, start, end, allDay, calendar}]. */
