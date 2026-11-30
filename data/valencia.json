@@ -1,5 +1,5 @@
 {
- "updated": 1795989746564,
+ "updated": 1796002795907,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -52,36 +52,36 @@
  ],
  "guide": {
   "channels": 5646,
-  "programmes": 313898,
-  "barca_listings": 36,
-  "until": "2026-11-30T20:20:00+01:00"
+  "programmes": 317101,
+  "barca_listings": 34,
+  "until": "2026-12-01T02:45:00+01:00"
  },
  "barca_titles_seen": [
+  "12-01 00:00 | Košarka – Španska liga: San Pablo Burgos – Valencia  | 120 min",
   "11-30 02:00 | Fudbal – Španska liga: Valencia – Osasuna  | 120 min",
   "11-30 08:00 | Fudbal – Španska liga: Valencia – Osasuna  | 120 min",
-  "11-29 22:45 | Moto GP Valencia: Moto GP - UTRKA  | 75 min",
   "11-30 11:40 | Španjolska liga: Valencia - Osasuna  | 110 min",
   "11-30 17:40 | Moto GP Valencia: Moto GP - UTRKA  | 80 min",
   "11-30 01:15 | Futboll: LA Liga Valencia - Osasuna  | 135 min",
   "11-30 02:50 | Moto2: GP Valencia: Gara  | 60 min",
   "11-30 03:05 | Moto2: GP Valencia: Gara  | 60 min",
-  "11-29 23:10 | MotoGP HL '26: Valencia Moto3  | 5 min",
-  "11-29 23:15 | MotoGP HL '26: Valencia Moto2  | 5 min",
-  "11-29 23:20 | MotoGP HL '26: Valencia MotoGP  | 5 min",
-  "11-29 23:35 | MotoGP HL '26: Valencia Moto3  | 5 min",
-  "11-29 23:40 | MotoGP HL '26: Valencia Moto2  | 5 min",
-  "11-29 23:45 | MotoGP HL '26: Valencia MotoGP  | 5 min",
   "11-30 03:00 | MotoGP HL '26: Valencia Moto2  | 5 min",
   "11-30 03:05 | MotoGP HL '26: Valencia MotoGP  | 5 min",
   "11-30 09:00 | MotoGP '26: Valencia Moto3  | 60 min",
   "11-30 10:00 | MotoGP '26: Valencia Moto2  | 60 min",
   "11-30 11:00 | MotoGP '26: Valencia MotoGP  | 60 min",
+  "12-01 00:00 | MotoGP HL '26: Valencia Moto3  | 5 min",
+  "12-01 00:05 | MotoGP HL '26: Valencia Moto2  | 5 min",
+  "12-01 00:10 | MotoGP HL '26: Valencia MotoGP  | 5 min",
   "11-30 08:00 | LaLiga EA Sports: Valencia - Osasuna  | 120 min",
   "11-30 11:10 | Euroleague: Valencia - Panathinaikos  | 105 min",
   "11-30 06:30 | Moto GP Valencia: Moto 3 - UTRKA  | 60 min",
   "11-30 07:30 | Moto GP Valencia: Moto 2 - UTRKA  | 60 min",
   "11-30 08:30 | Moto GP Valencia: Moto GP - UTRKA  | 75 min",
-  "11-30 00:05 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 53 min"
+  "11-30 15:50 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 66 min",
+  "11-30 16:56 | Moto 3 2026 - Motul Grand Prix Of Valencia - Corrida  | 67 min",
+  "11-30 15:50 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 66 min",
+  "11-30 16:56 | Moto 3 2026 - Motul Grand Prix Of Valencia - Corrida  | 67 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -128,16 +128,26 @@
    },
    {
     "rank": 5,
-    "team": "Real Sociedad",
-    "short": "Real Sociedad",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/89.png",
+    "team": "Sevilla",
+    "short": "Sevilla",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/243.png",
     "points": 22,
-    "played": 13,
+    "played": 14,
     "gd": 0,
     "barca": false
    },
    {
     "rank": 6,
+    "team": "Real Sociedad",
+    "short": "Real Sociedad",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/89.png",
+    "points": 22,
+    "played": 14,
+    "gd": -2,
+    "barca": false
+   },
+   {
+    "rank": 7,
     "team": "Racing Santander",
     "short": "Racing",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/87.png",
@@ -147,7 +157,7 @@
     "barca": false
    },
    {
-    "rank": 7,
+    "rank": 8,
     "team": "Athletic Club",
     "short": "Athletic",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/93.png",
@@ -157,23 +167,13 @@
     "barca": false
    },
    {
-    "rank": 8,
+    "rank": 9,
     "team": "Alavés",
     "short": "Alavés",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/96.png",
     "points": 19,
     "played": 14,
     "gd": 1,
-    "barca": false
-   },
-   {
-    "rank": 9,
-    "team": "Sevilla",
-    "short": "Sevilla",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/243.png",
-    "points": 19,
-    "played": 13,
-    "gd": -2,
     "barca": false
    },
    {
