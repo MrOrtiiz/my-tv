@@ -180,6 +180,8 @@ var Kalender = (function () {
   function fit(box, y, shown, total) {
     var evs = box.querySelectorAll('.ev');
     var bottom = (window.Rutor && Rutor.limit && Rutor.limit('kalender')) || 1040;   // flyttad: luckan i spalten
+    var sp = window.Spotify && Spotify.top ? Spotify.top() : 0;   // Spotify-rutan nere till höger (spotify.js)
+    if (sp > y + 60 && sp - 24 < bottom) bottom = sp - 24;
     while (evs.length > 1 && y + box.offsetHeight > bottom) {
       var last = evs[evs.length - 1], prev = last.previousSibling;
       last.parentNode.removeChild(last);

@@ -70,6 +70,9 @@ public class MainActivity extends Activity {
 
     private FrameLayout root;
     private WebView web;
+    private MediaBridge media;   // Kontor: Spotify (kontor/spotify.js)
+
+    private MediaBridge media() { if (media == null) media = new MediaBridge(this); return media; }
     private SharedPreferences prefs;
     private OrtiVoice orti;
 
@@ -206,6 +209,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         if (web != null) { web.onPause(); web.pauseTimers(); }   // inget som rör sig bakom Netflix (1 GB minne)
+        if (media != null) media.stop();   // ljudmätaren bara när Kontor syns (spotify.js startar den igen)
     }
 
     @Override
@@ -224,6 +228,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (orti != null) orti.shutdown();
+        if (media != null) media.stop();
         if (web != null) { root.removeView(web); web.destroy(); web = null; }
         super.onDestroy();
     }
@@ -378,6 +383,13 @@ public class MainActivity extends Activity {
     // MARK: - Bryggan (window.FMTVAndroid i tv/tv.js)
 
     private class Bridge {
+        /** Kontor (kontor/spotify.js): det Spotify spelar, omslaget, spela/pausa/nästa och musikens ljudnivå. */
+        @JavascriptInterface public String mediaState() { return media().state(); }
+        @JavascriptInterface public String mediaCover() { return media().cover(); }
+        @JavascriptInterface public boolean mediaControl(String action) { return media().control(action); }
+        @JavascriptInterface public String musicMeter(boolean on) { return media().meter(on); }
+        @JavascriptInterface public String musicLevels() { return media().levels(); }
+
         /** Kontor: håll skärmen vaken medan appen syns (FLAG_KEEP_SCREEN_ON), så att stickans skärmsläckare (Ambient mode)
          *  och viloläge inte startar ovanpå Kontors egen skärmsläckare. Flaggan gäller bara när fönstret syns. */
         @JavascriptInterface

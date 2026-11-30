@@ -41,6 +41,8 @@ sed "s|android:label=\"Free My TV\"|android:label=\"$LABEL\"|" android/AndroidMa
 # IPTV-appen är ingen startskärm: utan HOME-filtret (raderna mellan markeringarna i AndroidManifest.xml).
 # Inte heller Hem-tjänsten (HomeKeyService), som bara hör till hemskärmen.
 if [ "$PROFILE" = iptv ]; then sed -i '/<!-- HOME-BÖRJAR -->/,/<!-- HOME-SLUTAR -->/d; /<!-- HEMTJANST-BÖRJAR -->/,/<!-- HEMTJANST-SLUTAR -->/d' "$OUT/AndroidManifest.xml"; fi
+# Spotify-delen (mediasessionen och ljudmätaren, MediaBridge.java) bara i Kontor-appen: inga extra behörigheter i de andra.
+if [ "$PROFILE" != kontor ]; then sed -i '/<!-- MEDIA-BEHORIGHET-BÖRJAR -->/,/<!-- MEDIA-BEHORIGHET-SLUTAR -->/d; /<!-- MEDIA-TJANST-BÖRJAR -->/,/<!-- MEDIA-TJANST-SLUTAR -->/d' "$OUT/AndroidManifest.xml"; fi
 
 "$BT/aapt2" compile --dir android/res -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$AJ" --manifest "$OUT/AndroidManifest.xml" -A "$OUT/assets" \

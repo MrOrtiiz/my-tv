@@ -1153,6 +1153,10 @@
       var kalRows = Kalender.settingRows(function () { openKey('kalender'); });
       for (var ki = 0; ki < kalRows.length; ki++) rows.push(kalRows[ki]);
     }
+    if (window.Spotify) {   // kontorets TV: Spotify-rutan, ringen som följer musiken, paus för möten (spotify.js)
+      var spRows = Spotify.settingRows();
+      for (var si = 0; si < spRows.length; si++) rows.push(spRows[si]);
+    }
     var sv = Data.services();
     if (sv.length) {
       var someOff = false;   // only the services this TV has count

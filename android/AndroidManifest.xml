@@ -5,6 +5,11 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Kontor: ringen följer Spotify (Visualizer på ljudutgången, MediaBridge.java). Bara i Kontor-appen (android/build.sh). -->
+    <!-- MEDIA-BEHORIGHET-BÖRJAR -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- MEDIA-BEHORIGHET-SLUTAR -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
@@ -85,5 +90,19 @@
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/home_key_service" />
         </service>
         <!-- HEMTJANST-SLUTAR -->
+
+        <!-- Kontor: Spotifys mediasession (titel, omslag, paus vid möten). Läser inga notiser; slås på med adb
+             (cmd notification allow_listener). Bara i Kontor-appen (android/build.sh tar bort den för de andra). -->
+        <!-- MEDIA-TJANST-BÖRJAR -->
+        <service
+            android:name=".MediaListener"
+            android:label="Free My TV Kontor – Spotify"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+        <!-- MEDIA-TJANST-SLUTAR -->
     </application>
 </manifest>

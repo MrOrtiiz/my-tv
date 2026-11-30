@@ -343,6 +343,8 @@ var Orti = (function () {
     Visual.stop();
     setStatus(err ? 'fel' : 'redo');
     setTimeout(pump, 500);
+    // Musiken som pausades för en påminnelse fortsätter när O.R.T.I. har sagt allt som står i kön.
+    if (musicHeld) setTimeout(function () { if (!current && !queue.length) releaseMusic(); }, 900);
   }
 
   /** Händelser från appen (OrtiVoice.java): start med längd och ljudkurva, slut, fel. */
@@ -377,6 +379,27 @@ var Orti = (function () {
 
   function ymd() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 
+  /** Mötespåminnelsen: spelar Spotify (spotify.js) pausas musiken först, och den fortsätter när O.R.T.I. har sagt sitt
+   *  (done() nedan). Påminnelsen sägs då en kort stund efter pausen, så att musiken hinner tystna. */
+  var musicHeld = false;
+  function meetingSay(text, opt) {
+    if (opt.key && since(opt.key) < (opt.gap || 3600000)) return;
+    if (!on() || document.hidden || !(window.Spotify && Spotify.playing && Spotify.playing()) || !Spotify.hold('orti')) { say(text, opt); return; }
+    musicHeld = true;
+    setTimeout(function () { if (!say(text, opt)) releaseMusic(); }, 700);
+    // Säkerhet: blev det inget sagt (den engelska omskrivningen hann aldrig klart, eller allt föll bort) fortsätter
+    // musiken ändå när O.R.T.I. har varit tyst en stund.
+    setTimeout(function check() {
+      if (!musicHeld) return;
+      if (!current && !queue.length) releaseMusic(); else setTimeout(check, 2000);
+    }, 12000);
+  }
+  function releaseMusic() {
+    if (!musicHeld) return;
+    musicHeld = false;
+    if (window.Spotify && Spotify.release) Spotify.release('orti');
+  }
+
   function tick() {
     if (!on()) return;
     var now = new Date(), h = now.getHours(), wd = now.getDay();
@@ -389,7 +412,7 @@ var Orti = (function () {
         if (ev.allDay || ev.cancelled || left <= 0 || left > 10) continue;
         var step = left > 5 ? 10 : 5, mins = Math.max(1, Math.round(left));
         var where = /teams/i.test(ev.where) ? ', på Teams' : ev.where ? ', i ' + ev.where.split(',')[0] : '';
-        say('Om ' + (mins === 1 ? 'en minut' : mins + ' minuter') + ' börjar ' + ev.title.trim() + where + '.',
+        meetingSay('Om ' + (mins === 1 ? 'en minut' : mins + ' minuter') + ' börjar ' + ev.title.trim() + where + '.',
           {key: 'mote' + step + '-' + ev.start + '-' + ev.title, gap: 12 * 3600000, prio: 7});
       }
     }
