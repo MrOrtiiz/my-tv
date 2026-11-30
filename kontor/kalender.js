@@ -7,7 +7,7 @@
 var Kalender = (function () {
   'use strict';
   var C = (window.CONFIG && CONFIG.calendar) || {};
-  var SHOW = C.show || 5, DAYS = C.days || 7, EVERY = 10 * 60000, STORE = 'fmtv.kalender';
+  var SHOW = C.show || 5, DAYS = C.days || 7, EVERY = 5 * 60000, STORE = 'fmtv.kalender';
   var data = null, err = '', timer = 0, seq = 0, loading = false;
   var WD = ['sön', 'mån', 'tis', 'ons', 'tors', 'fre', 'lör'];
   var MON = ['jan', 'feb', 'mars', 'apr', 'maj', 'juni', 'juli', 'aug', 'sep', 'okt', 'nov', 'dec'];
@@ -19,9 +19,15 @@ var Kalender = (function () {
   function setPref(k, v) { if (typeof Prefs !== 'undefined') Prefs.set('kal.' + k, v); }
   function url() { return String(pref('url', '') || '').trim(); }
   function on() { return pref('box', true) !== false; }
-  /** Kalendrarna som är påslagna: {id: true}. Alla är av tills de slås på. */
+  /** Knapparna som har tryckts: {id: true/false}. En kalender som ingen knapp har rört är av, utom de som skriptet
+   * säger ska vara på från början (jobbets Outlook-kalender). */
   function picked() { var p = pref('on', null); return p && typeof p === 'object' ? p : {}; }
-  function isOn(id) { return picked()[id] === true; }
+  function isOn(id) {
+    var p = picked()[id];
+    if (p === true || p === false) return p;
+    var c = cal(id);
+    return !!(c && c.on);
+  }
   function anyOn() {
     for (var i = 0; data && i < data.calendars.length; i++) if (isOn(data.calendars[i].id)) return true;
     return false;
@@ -98,7 +104,7 @@ var Kalender = (function () {
   }
 
   function keep(j) {
-    data = {calendars: j.calendars, events: j.events || [], at: Date.now()};
+    data = {calendars: j.calendars, events: j.events || [], errors: j.errors || [], at: Date.now()};
     try { localStorage.setItem(STORE, JSON.stringify(data)); } catch (e) {}
   }
 
@@ -198,6 +204,7 @@ var Kalender = (function () {
         shown++;
       }
       if (err) el('div', 'warn', box, err);
+      else if (data.errors && data.errors.length) el('div', 'warn', box, 'Kunde inte läsa ' + data.errors.join('; ') + '.');
     }
     fit(box, place(box), shown, list.length);
   }
@@ -221,7 +228,7 @@ var Kalender = (function () {
           step: function () {
             var p = {}, cur = picked();
             for (var k in cur) if (cur.hasOwnProperty(k)) p[k] = cur[k];
-            if (isOn(c.id)) delete p[c.id]; else p[c.id] = true;
+            p[c.id] = !isOn(c.id);
             setPref('on', p);
             render();
           }});

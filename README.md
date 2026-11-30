@@ -27,7 +27,8 @@ säger Yuri det, och då görs det i alla tre mapparna (se CLAUDE.md).
   hem, Barça, väder, status) och svarar på frågor från mobilen (Prata med O.R.T.I. i `phone/fjarr.html`). Rösten kräver
   jobbappen 1.5.0 (`android/OrtiVoice.java`: Androids talsyntes eller Azure-rösten Mattias med nyckel från mobilen).
 
-- Kalenderrutan (`kontor/kalender.js`, bara jobbet): det som står i dina Google-kalendrar, under trafikrutan. Kalendrarna
+- Kalenderrutan (`kontor/kalender.js`, bara jobbet): jobbets Outlook-kalender (speglad via sin ICS-länk) och dina
+  Google-kalendrar. Kalendrarna
   hämtas från ditt eget Apps Script (`kontor/kalender-script.gs`, instruktionen står överst i filen); länken skrivs in på
   TV:n (Inställningar → Hemskärm → Kalenderlänk), och varje kalender har en egen knapp där.
 
