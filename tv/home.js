@@ -1157,6 +1157,10 @@
       rows.push({label: 'Visa Barça nu', value: '', opens: true,
         step: function (d) { if (d >= 0) { closeSheets(); setTimeout(function () { showOrti('barca'); }, 400); } }});
     }
+    if (window.Kalender) {   // kalenderrutan: länken till kalenderskriptet och en knapp per kalender (jobbet, familjen …)
+      var kalRows = Kalender.settingRows(function () { openKey('kalender'); });
+      for (var ki = 0; ki < kalRows.length; ki++) rows.push(kalRows[ki]);
+    }
     var sv = Data.services();
     if (sv.length) {
       var someOff = false;   // only the services this TV has count
@@ -1405,15 +1409,19 @@
   // MARK: - TMDB key: typed on the TV, so builds without one (the releases) get the picks too; TMDB checks it first
 
   var keyStatus = '', keyWarn = false, keyTimer = 0, keySeq = 0, keyAsking = false;
-  /** The sheet asks for the TMDB key ('tmdb') or the IPTV list's link ('iptv', iptv.js); both only on the TV. */
-  var keyMode = 'tmdb', CHECKING_IPTV = 'Kollar länken mot din IPTV…';
+  /** The sheet asks for the TMDB key ('tmdb'), the IPTV list's link ('iptv', iptv.js) or the calendar script's link
+   * ('kalender', kalender.js); all only on the TV. */
+  var keyMode = 'tmdb', CHECKING_IPTV = 'Kollar länken mot din IPTV…', CHECKING_KAL = 'Hämtar dina kalendrar…';
 
-  function keyOnTV() { return keyMode === 'iptv' ? !!Prefs.iptv() : Prefs.tmdbKeyOnTV(); }
-  function keyChecking() { return keyStatus === tr('Checking the key with TMDB…') || keyStatus === CHECKING_IPTV; }
+  function keyOnTV() { return keyMode === 'iptv' ? !!Prefs.iptv() : keyMode === 'kalender' ? !!Prefs.kal('url', '') : Prefs.tmdbKeyOnTV(); }
+  function keyChecking() { return keyStatus === tr('Checking the key with TMDB…') || keyStatus === CHECKING_IPTV || keyStatus === CHECKING_KAL; }
 
   function keyRows() { return keyAsking ? 2 : keyOnTV() ? 3 : 2; }
 
   function keySteps() {
+    if (keyMode === 'kalender') return 'Samma länk som på jobbets TV: ditt kalenderskript (kontor/kalender-script.gs), '
+      + 'slutar på /exec. Den sparas bara på den här TV:n.\n'
+      + 'Tips: knappen Mobilen gör mobilen till tangentbord, så kan du klistra in länken.';
     if (keyMode === 'iptv') return 'Din M3U-länk eller Xtream-inloggning (samma länk som i GitHub-hemligheten EPG_URL). '
       + 'Den sparas bara på TV:n och används för att spela Barças matcher från Barça-rutan.\n'
       + 'Tips: i SmartThings-appen på mobilen kan du klistra in länken i TV:ns tangentbord.';
@@ -1425,8 +1433,9 @@
   function renderKey() {
     var box = $('keypick').firstChild, old = fieldOf('keypick'), typed = old ? old.value : '', inField = typingIn('keypick');
     box.innerHTML = '';
-    var iptv = keyMode === 'iptv';
-    el('div', 'title', box, keyAsking ? (iptv ? 'Ta bort IPTV-länken?' : tr('Remove the TMDB key?')) : (iptv ? 'IPTV-länk' : tr('TMDB key')));
+    var iptv = keyMode === 'iptv', kal = keyMode === 'kalender';
+    el('div', 'title', box, keyAsking ? (iptv ? 'Ta bort IPTV-länken?' : kal ? 'Ta bort kalenderlänken?' : tr('Remove the TMDB key?'))
+      : (iptv ? 'IPTV-länk' : kal ? 'Kalenderlänk' : tr('TMDB key')));
     var list = el('div', 'list', box), holder = el('div', 'rows', list);
     list.style.height = keyRows() * 78 + 'px';
     if (keyAsking) {
@@ -1436,6 +1445,7 @@
       return;
     }
     var keyField = iptv ? textField(holder, Z.KEY, typed, 'http://…', 'IPTV-länk')
+      : kal ? textField(holder, Z.KEY, typed, 'https://script.google.com/macros/s/…/exec', 'Kalenderlänk')
       : textField(holder, Z.KEY, typed, tr('API Read Access Token or API Key'), tr('TMDB key'));
     // A v3 key is lowercase hex: the TV's keyboard mustn't capitalize it (the city's field wants capitals).
     keyField.setAttribute('autocapitalize', 'none');
@@ -1443,7 +1453,7 @@
     var save = el('div', 'row', holder, tr('Save'));
     sym('chevron_right', el('span', 'value', save));
     hover(save, Z.KEY, 1);
-    if (keyOnTV()) hover(el('div', 'row', holder, iptv ? 'Ta bort länken' : tr('Remove the key')), Z.KEY, 2);
+    if (keyOnTV()) hover(el('div', 'row', holder, iptv || kal ? 'Ta bort länken' : tr('Remove the key')), Z.KEY, 2);
     if (keyStatus) setClass(el('div', 'hint', box, keyStatus), 'warn', keyWarn);
     el('div', 'hint steps', box, keySteps());
     if (inField) openField('keypick');
@@ -1451,7 +1461,7 @@
   }
 
   function openKey(mode) {
-    keyMode = mode === 'iptv' ? 'iptv' : 'tmdb';
+    keyMode = mode === 'iptv' || mode === 'kalender' ? mode : 'tmdb';
     setClass($('settings'), 'open', false);
     st.zone = Z.KEY;
     st.key = 0;
@@ -1467,7 +1477,7 @@
     keyStatus = text;
     keyWarn = !!warn;
     clearTimeout(keyTimer);
-    if (text && text !== tr('Checking the key with TMDB…') && text !== CHECKING_IPTV) keyTimer = setTimeout(function () {
+    if (text && text !== tr('Checking the key with TMDB…') && text !== CHECKING_IPTV && text !== CHECKING_KAL) keyTimer = setTimeout(function () {
       keyStatus = '';
       var line = st.zone === Z.KEY && $('keypick').querySelector('.hint:not(.steps)');
       if (line) line.parentNode.removeChild(line);
@@ -1486,6 +1496,7 @@
     if (!typed.replace(/\s+/g, '')) { st.key = 0; openField('keypick'); updateFocus(); return; }
     if (keyChecking()) return;
     if (keyMode === 'iptv') { saveIptv(typed.replace(/\s+/g, '')); return; }
+    if (keyMode === 'kalender') { saveKalender(typed.replace(/\s+/g, '')); return; }
     if (!key) { setKeyStatus(tr("That doesn't look like a TMDB key."), true); return; }
     setKeyStatus(tr('Checking the key with TMDB…'));
     var mine = ++keySeq;   // an answer for a sheet already closed is dropped
@@ -1514,9 +1525,29 @@
     });
   }
 
+  /** The calendar script's link: it must answer with the calendars first, then it's kept on the TV only. */
+  function saveKalender(link) {
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/i.test(link)) {
+      setKeyStatus('Länken ska börja med https://script.google.com/ och sluta på /exec.', true);
+      return;
+    }
+    if (!window.Kalender) { setKeyStatus('Kalenderrutan har inte laddats. Starta om appen.', true); return; }
+    setKeyStatus(CHECKING_KAL);
+    var mine = ++keySeq;
+    Kalender.check(link, function (err, n) {
+      if (mine !== keySeq || st.zone !== Z.KEY) return;
+      if (err) { setKeyStatus('Kunde inte läsa kalendrarna: ' + err.message + '.', true); return; }
+      Prefs.set('kal.url', link);
+      if (fieldOf('keypick')) fieldOf('keypick').value = '';
+      Kalender.refresh();
+      setKeyStatus('Sparad. ' + n + (n === 1 ? ' kalender' : ' kalendrar') + ' hittades: slå på och av dem under Inställningar → Hemskärm.');
+    });
+  }
+
   /** Back to config.properties' key (none in the releases): the picks go. */
   function removeKey() {
     if (keyMode === 'iptv') { Prefs.set('iptv', undefined); if (window.IPTV) IPTV.forget(); closeKey(); return; }
+    if (keyMode === 'kalender') { Prefs.set('kal.url', undefined); if (window.Kalender) Kalender.forget(); closeKey(); return; }
     Prefs.set('tmdbKey', undefined);   // left out of the saved settings
     closeKey();
     Data.keyChanged();
@@ -1533,7 +1564,7 @@
     var f = fieldOf('keypick');
     if (f) f.value = '';
     openSettings();
-    for (var i = 0; i < rowsNow.length; i++) if (keyMode === 'iptv' ? rowsNow[i].iptvRow : rowsNow[i].tmdb) st.row = i;
+    for (var i = 0; i < rowsNow.length; i++) if (keyMode === 'iptv' ? rowsNow[i].iptvRow : keyMode === 'kalender' ? rowsNow[i].kalRow : rowsNow[i].tmdb) st.row = i;
     updateFocus();
   }
 

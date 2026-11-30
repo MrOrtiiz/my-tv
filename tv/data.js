@@ -115,6 +115,8 @@ var Prefs = (function () {
     tmdbKeyOnTV: function () { return v.tmdbKey !== undefined; },
     /** The IPTV list's link (an M3U link or an Xtream login), typed on the TV (Home Settings → IPTV-länk); only here. */
     iptv: function () { return String(pick('iptv', '') || '').trim(); },
+    /** Kalenderrutan (kalender.js): en inställning ('kal.' + namnet: box, url, on), d när den inte är satt. */
+    kal: function (k, d) { var x = pick('kal.' + k, d); return x === undefined || x === null ? d : x; },
     /** Utseendet (Hemskärm → Utseende): 'standard', 'v3' (Kontrollrum v3, holo.js) eller 'v4' (Kontrollrum v4, holo4.js). */
     look: function () {
       var v = pick('look', CONFIG.look || 'standard');
