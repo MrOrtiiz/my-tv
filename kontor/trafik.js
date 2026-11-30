@@ -79,6 +79,7 @@ var Trafik = (function () {
 
   /** Rutans plats till höger: under Barça-rutan (och dess knapp) när den också står till höger, annars under knapparna. */
   function place(box) {
+    if (window.Rutor && Rutor.handles('trafik')) return;   // flyttad under Hemskärm → Rutor
     var y = 216, barca = document.getElementById('barca'), pill = document.getElementById('barcapill');
     if (barca && barca.offsetHeight && barca.offsetLeft > 960) {
       y = barca.offsetTop + barca.offsetHeight + 24;

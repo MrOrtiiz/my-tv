@@ -1591,6 +1591,13 @@ var Holo4 = (function () {
   setTimeout(apply, hasClass(document.body, 'v4-pre') ? 150 : 600);
 
   return {apply: apply, refresh: refresh, setQuality: setQuality, saver: saver, isRunning: function () { return running; },
+    /** Det Cykler och Vecka tar upp i vänstra kolumnen, [överkant, underkant] (för Rutor, rutor.js). */
+    leftZones: function () {
+      var z = [];
+      if (nodes.cycles) z.push([GAUGE_Y - 110, GAUGE_Y + GAUGE_R + 46]);
+      if (nodes.week) z.push([WEEK_Y - 84, WEEK_Y + 56]);
+      return z;
+    },
     /** En nod slogs av eller på, eller nattläget ändrades (Hemskärm): allt läses och ritas om. */
     relayout: function () { modelKey = ''; if (running) refresh(); else apply(); },
     /** Skärmsläckarna (home.js): motorn vilar medan en av dem täcker startsidan. */

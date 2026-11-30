@@ -32,4 +32,8 @@ säger Yuri det, och då görs det i alla tre mapparna (se CLAUDE.md).
   hämtas från ditt eget Apps Script (`kontor/kalender-script.gs`, instruktionen står överst i filen); länken skrivs in på
   TV:n (Inställningar → Hemskärm → Kalenderlänk), och varje kalender har en egen knapp där.
 
+- Rutor (`rutor.js` i `kontor/` och `tv/`): Inställningar → Hemskärm → Rutor, som Favoritappar. Kalendern, trafiken,
+  Barça-rutan och vädret kan stå på Auto, i vänstra eller högra spalten och byta ordning; en flyttad ruta går runt det
+  som redan står i spalten, och kalendern visar färre möten när luckan är liten.
+
 Inga nycklar finns här: TMDB-nyckeln, TomTom-nyckeln (trafikrutan på jobbet) och kalenderlänken skrivs in på TV:n och stannar där.

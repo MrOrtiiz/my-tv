@@ -133,6 +133,8 @@ var Prefs = (function () {
     traffic: function () { return pick('traffic', true) !== false; },
     /** Kalenderrutan (kalender.js): en inställning ('kal.' + namnet: box, url, on), d när den inte är satt. */
     kal: function (k, d) { var x = pick('kal.' + k, d); return x === undefined || x === null ? d : x; },
+    /** Var rutorna står (rutor.js, Hemskärm → Rutor): {side: {nyckel: 'left'|'right'}, order: [nycklar]}. */
+    rutor: function () { var r = pick('rutor', null); return r && typeof r === 'object' ? r : {}; },
     /** O.R.T.I. (orti.js): en inställning ('orti.' + namnet), d när den inte är satt. */
     orti: function (k, d) { var x = pick('orti.' + k, d); return x === undefined || x === null ? d : x; },
     setCity: function (name, lat, lon) { v.city = name; v.latitude = lat; v.longitude = lon; save(); this.version++; },

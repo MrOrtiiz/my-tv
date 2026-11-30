@@ -117,6 +117,8 @@ var Prefs = (function () {
     iptv: function () { return String(pick('iptv', '') || '').trim(); },
     /** Kalenderrutan (kalender.js): en inställning ('kal.' + namnet: box, url, on), d när den inte är satt. */
     kal: function (k, d) { var x = pick('kal.' + k, d); return x === undefined || x === null ? d : x; },
+    /** Var rutorna står (rutor.js, Hemskärm → Rutor): {side: {nyckel: 'left'|'right'}, order: [nycklar]}. */
+    rutor: function () { var r = pick('rutor', null); return r && typeof r === 'object' ? r : {}; },
     /** Utseendet (Hemskärm → Utseende): 'standard', 'v3' (Kontrollrum v3, holo.js) eller 'v4' (Kontrollrum v4, holo4.js). */
     look: function () {
       var v = pick('look', CONFIG.look || 'standard');

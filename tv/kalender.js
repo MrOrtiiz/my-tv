@@ -138,6 +138,7 @@ var Kalender = (function () {
   /** Rutans plats: i högerspalten, under den lägsta av Barça-rutan och väderrutan som står där, i samma bredd. Annars
    * under knapparna till höger. */
   function place(box) {
+    if (window.Rutor && Rutor.handles('kalender')) return box.offsetTop;   // flyttad under Hemskärm → Rutor
     var st = document.getElementById('stage') || document.body, s = st.getBoundingClientRect(), k = s.width / 1920 || 1;
     var anchor = null, ids = ['barca', 'barcapill', 'wxtop'];
     for (var i = 0; i < ids.length; i++) {
@@ -160,7 +161,8 @@ var Kalender = (function () {
   /** Får inte rutan plats ner till skärmens nederkant tas de sista händelserna bort, och "+ N till" visar hur många. */
   function fit(box, y, shown, total) {
     var evs = box.querySelectorAll('.ev');
-    while (evs.length > 1 && y + box.offsetHeight > 1040) {
+    var bottom = (window.Rutor && Rutor.limit && Rutor.limit('kalender')) || 1040;   // flyttad: luckan i spalten
+    while (evs.length > 1 && y + box.offsetHeight > bottom) {
       var last = evs[evs.length - 1], prev = last.previousSibling;
       last.parentNode.removeChild(last);
       if (prev && prev.className === 'day') prev.parentNode.removeChild(prev);
@@ -252,6 +254,7 @@ var Kalender = (function () {
 
   return {
     refresh: load,
+    render: render,
     settingRows: settingRows,
     /** Provar en länk innan den sparas: done(error, antal kalendrar). Svaret sparas direkt så knapparna syns. */
     check: function (u, done) {
