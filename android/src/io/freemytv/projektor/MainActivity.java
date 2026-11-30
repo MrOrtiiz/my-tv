@@ -21,6 +21,7 @@ import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
@@ -377,6 +378,18 @@ public class MainActivity extends Activity {
     // MARK: - Bryggan (window.FMTVAndroid i tv/tv.js)
 
     private class Bridge {
+        /** Kontor: håll skärmen vaken medan appen syns (FLAG_KEEP_SCREEN_ON), så att stickans skärmsläckare (Ambient mode)
+         *  och viloläge inte startar ovanpå Kontors egen skärmsläckare. Flaggan gäller bara när fönstret syns. */
+        @JavascriptInterface
+        public void keepScreenOn(final boolean on) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
+            });
+        }
+
         /** Apparna: [{id: paket, title}], Android TV-apparna (leanback) först, sedan de vanliga. */
         @JavascriptInterface
         public String apps() {

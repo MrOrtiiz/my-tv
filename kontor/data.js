@@ -90,6 +90,8 @@ var Prefs = (function () {
     },
     /** Minuter utan knapptryck innan skärmsläckaren visas (Hemskärm → Skärmsläckare efter). */
     saverAfter: function () { var v = +pick('saverAfter', 5); return v > 0 ? v : 5; },
+    /** Stickans skärmsläckare: always = Kontor håller skärmen vaken, day = bara vardagar 07–19, system = stickans egna. */
+    keepAwake: function () { var v = pick('keepAwake', 'always'); return v === 'day' || v === 'system' ? v : 'always'; },
     /** O.R.T.I.-skärmsläckarens val (ortihud.js): quality, panels, speed, bright, night. */
     o3: function (k, d) { var x = pick('o3.' + k, d); return x === undefined || x === null ? d : x; },
     /** Dimming over the picture, for a dark room: 'off', 'low', 'medium', 'high' or 'auto' (medium at night). */

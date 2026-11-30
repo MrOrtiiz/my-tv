@@ -1046,6 +1046,9 @@
         step: function (d) { cycle('saver', saverList(), saverMode(), d); }},
       {label: 'Skärmsläckare efter', value: Prefs.saverAfter() + ' min',
         step: function (d) { cycle('saverAfter', [2, 5, 10, 15, 30], Prefs.saverAfter(), d); }},
+      {label: 'Stickans skärmsläckare', value: {always: 'Aldrig, O.R.T.I. håller skärmen vaken', day: 'Bara kvällar och helger', system: 'Som stickan är inställd'}[Prefs.keepAwake()]
+          + (canKeepAwake() ? '' : ' (kräver appen 1.7)'),
+        step: function (d) { cycle('keepAwake', ['always', 'day', 'system'], Prefs.keepAwake(), d); keepAwake(); }},
       {label: tr('Holidays'), toggle: Prefs.holidays(),
         step: function () { Prefs.set('holidays', !Prefs.holidays()); if (window.Festive) Festive.update(); renderClock(); }},
       {label: tr('iOS look'), toggle: Prefs.ios(),
@@ -2104,6 +2107,34 @@
 
   var saverOn = false, idleAt = Date.now(), saverIndex = 0, saverTimer = 0, saverPick = null, ortiOn = false;
   /** Hur länge utan knapptryck innan skärmsläckaren visas (Hemskärm → Skärmsläckare efter; 5 min som standard). */
+  // MARK: - Stickans skärmsläckare
+  //
+  // Kontor räknas som aktivitet: så länge Kontor syns (också med Kontors egen skärmsläckare, O.R.T.I.) säger appen åt
+  // Android att hålla skärmen vaken (FMTVAndroid.keepScreenOn, appen 1.7.0). Då startar inte stickans Ambient mode eller
+  // viloläge. När en annan app syns gäller stickans vanliga inställningar. Hemskärm → Stickans skärmsläckare.
+
+  var awakeNow = null, wakeSentinel = null;
+  function canKeepAwake() { return !!(window.FMTVAndroid && FMTVAndroid.keepScreenOn); }
+  function keepAwake() {
+    var m = Prefs.keepAwake(), now = new Date(), wd = now.getDay(), h = now.getHours();
+    var on = m === 'always' || (m === 'day' && wd >= 1 && wd <= 5 && h >= 7 && h < 19);
+    if (canKeepAwake()) {
+      if (on === awakeNow) return;
+      awakeNow = on;
+      try { FMTVAndroid.keepScreenOn(on); } catch (e) {}
+      return;
+    }
+    // Äldre app: webbläsarens Screen Wake Lock, där WebView har den (annars händer inget)
+    try {
+      if (on && !wakeSentinel && !document.hidden && navigator.wakeLock && navigator.wakeLock.request) {
+        navigator.wakeLock.request('screen').then(function (s) { wakeSentinel = s; s.addEventListener('release', function () { wakeSentinel = null; }); }, function () {});
+      } else if (!on && wakeSentinel) { wakeSentinel.release(); wakeSentinel = null; }
+    } catch (e) {}
+  }
+  keepAwake();
+  setInterval(keepAwake, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { awakeNow = null; keepAwake(); } });
+
   function saverAfter() { return Prefs.saverAfter() * 60000; }
 
   /** "photos" (the picks' photos, as it always was) or "clock": what the screen shows when nobody touches it. */
