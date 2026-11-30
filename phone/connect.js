@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.1.0', BUILD = '2026-11-30';
+  var VERSION = '1.2.0', BUILD = '2026-11-30';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   RELAY = RELAY ? decodeURIComponent(RELAY) : 'https://ntfy.sh/';
   if (!/\/$/.test(RELAY)) RELAY += '/';
@@ -579,6 +579,7 @@
           if (typeof o.tmdb === 'boolean') d.caps.tmdb = o.tmdb;
           d.caps.orti = !!o.orti;
           d.caps.oq = !!o.oq;
+          d.caps.office = o.office === 1;   // O.R.T.I. Office (jobbets TV, kontor/office.js)
           lv.keys = Array.isArray(o.keys) ? o.keys.filter(function (k) { return typeof k === 'string'; }).slice(0, 30) : null;
           d.caps.keys = lv.keys;
           if (ST.test(o.st || '')) Router.link(d, o.st, '');
@@ -586,6 +587,7 @@
         if (o.t === 'note') Remote.note(d, o);
         if (o.t === 'orti') Orti.answer(d, o);
         if (o.t === 'ostate') { lv.ostate = clip(o.s, 12); Orti.tvState(d); }
+        if (o.t === 'office' || o.t === 'otasks') OfficeHook.fromTv(d, o);
       }
       if (!d.grpOwn) { var g = (lv.status && Devices.grpName(lv.status.grp)) ? lv.status.grp : Devices.guessGrp(d); if (g) d.grp = g; }
       save();
@@ -662,6 +664,48 @@
   };
   if (Motion.mq && Motion.mq.addEventListener) Motion.mq.addEventListener('change', function () { Motion.apply(); Orti.kick(); });
 
+  // MARK: - O.R.T.I. Office Control (bara jobbets TV)
+
+  /**
+   * Office Control (phone/office.js) laddas först när den valda TV:n är i gruppen KONTOR och säger att den har
+   * O.R.T.I. Office (hi: office 1). TV:arna hemma och kompisens projektor kör alltså ingen ny kod.
+   */
+  var OfficeHook = {
+    loading: false, pending: [],
+    want: function (d) { d = d || Devices.cur(); return !!(d && d.caps.office && d.grp === 'kontor'); },
+    ensure: function () {
+      if (window.OfficeControl || OfficeHook.loading || !OfficeHook.want()) return;
+      OfficeHook.loading = true;
+      var l = document.createElement('link');
+      l.rel = 'stylesheet'; l.href = 'office.css?v=' + VERSION;
+      document.head.appendChild(l);
+      var sc = document.createElement('script');
+      sc.src = 'office.js?v=' + VERSION;
+      sc.onload = function () {
+        if (!window.OfficeControl) return;
+        OfficeControl.init(window.ORTIConnect);
+        var p = OfficeHook.pending; OfficeHook.pending = [];
+        p.forEach(function (x) { OfficeControl.fromTv(x[0], x[1]); });
+        OfficeHook.sync();
+      };
+      sc.onerror = function () { OfficeHook.loading = false; Diag.log('Office Control gick inte att ladda.'); };
+      document.body.appendChild(sc);
+    },
+    fromTv: function (d, o) {
+      if (window.OfficeControl) OfficeControl.fromTv(d, o);
+      else if (OfficeHook.want(d)) { if (OfficeHook.pending.length < 12) OfficeHook.pending.push([d, o]); OfficeHook.ensure(); }
+    },
+    /** Visar eller döljer sektionen efter vald TV och flik. */
+    sync: function () {
+      var box = $('officeCtl');
+      if (!box) return;
+      var on = UI.tab === 'orti' && OfficeHook.want();
+      box.hidden = !on;
+      if (on) { OfficeHook.ensure(); if (window.OfficeControl) OfficeControl.show(Devices.cur()); }
+      else if (window.OfficeControl) OfficeControl.hide();
+    }
+  };
+
   // MARK: - UI
 
   var UI = {
@@ -694,7 +738,7 @@
       var g = d && Devices.grpName(d.grp);
       $('tvgrp').hidden = !g; $('tvgrp').textContent = g || '';
       $('offline').hidden = navigator.onLine;
-      Remote.render(); Search.render(); Orti.render(); Saved.render(); UI.live();
+      Remote.render(); Search.render(); Orti.render(); Saved.render(); UI.live(); OfficeHook.sync();
       if (UI.tab === 'system') System.drawDevices();
     },
     /** Livestatusen: bara det TV:n faktiskt rapporterar. */
@@ -1822,5 +1866,6 @@
   else setTimeout(function () { boot.className = 'gone'; }, 1100);
 
   // För tester i webbläsaren
-  window.ORTIConnect = {S: S, Devices: Devices, Conn: Conn, Link: Link, UI: UI, Theme: Theme, Orti: Orti, Scan: Scan, version: VERSION};
+  window.ORTIConnect = {S: S, Devices: Devices, Conn: Conn, Link: Link, UI: UI, Theme: Theme, Orti: Orti, Scan: Scan, version: VERSION,
+    el: el, tag: tag, clip: clip, OfficeHook: OfficeHook};
 })();

@@ -1,0 +1,65 @@
+/* O.R.T.I. Office Control (phone/office.js): bara för jobbets TV. Bygger på connect.css (panel, row, switch, chip, btn). */
+
+#officeCtl { margin-top: 22px; text-align: left; }
+#officeCtl .ohead { margin: 0 0 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+#officeCtl .otitle { font-size: 13px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: rgb(var(--acc)); }
+#officeCtl .osub { font-size: 13px; color: var(--dim); margin-top: 2px; }
+#officeCtl details.panel > summary { list-style: none; cursor: pointer; }
+#officeCtl details.panel > summary::-webkit-details-marker { display: none; }
+#officeCtl details.panel > summary .tag { margin: 0; }
+#officeCtl details.panel[open] > summary { margin-bottom: 8px; }
+#officeCtl .obody { padding-top: 2px; }
+#officeCtl .osubh { margin: 14px 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.18em; color: rgb(var(--acc)); }
+#officeCtl .hint { font-size: 13px; color: var(--dim); }
+
+#officeCtl .ogrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+#officeCtl .ocell { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(var(--acc), 0.05); }
+#officeCtl .ocell .ok { font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+#officeCtl .ocell .ov { font-size: 15px; font-weight: 600; color: var(--text); margin-top: 3px; }
+#officeCtl .ocell.good .ov, #officeCtl .ocell.l-ok .ov { color: rgb(var(--ok)); }
+#officeCtl .ocell.bad .ov, #officeCtl .ocell.l-bad .ov { color: rgb(var(--err)); }
+#officeCtl .ocell.l-warn .ov { color: rgb(var(--amber)); }
+#officeCtl .ocell.m-morning { border-color: rgba(var(--amber), 0.5); }
+#officeCtl .ocell.m-eod { border-color: rgba(183, 156, 255, 0.6); }
+#officeCtl .ocell.m-focus, #officeCtl .ocell.m-command { border-color: rgba(var(--acc), 0.6); }
+#officeCtl .oact { margin: 4px 0 6px; }
+#officeCtl .obig { font-size: 26px; font-weight: 300; margin: 4px 0 12px; color: var(--text); }
+
+#officeCtl .otimes { display: flex; align-items: center; gap: 6px; }
+#officeCtl .otime { flex: none; width: 104px; height: 40px; padding: 0 8px; border-radius: 10px; font-size: 14px; }
+#officeCtl .oblock .sel { max-width: 40%; }
+#officeCtl .iconx { width: 36px; height: 36px; flex: none; border: 1px solid rgba(var(--err), 0.4); border-radius: 10px; background: transparent; color: rgb(var(--err)); font-size: 18px; }
+#officeCtl .odays { margin: 6px 0 2px; }
+#officeCtl .ovol { flex: 1; max-width: 55%; accent-color: rgb(var(--acc)); }
+
+#officeCtl .otask-form .inp { width: 100%; box-sizing: border-box; }
+#officeCtl .orow2 { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+#officeCtl .orow2 .seg { flex: 1; }
+#officeCtl .orow2 .inp { flex: 1; height: 44px; }
+#officeCtl .otoday { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text); white-space: nowrap; }
+#officeCtl .otask-form .btnrow { margin-top: 10px; }
+#officeCtl .otasks { margin-top: 12px; }
+#officeCtl .otask { padding: 10px 0; border-top: 1px solid var(--line); }
+#officeCtl .otl { position: relative; padding-left: 14px; }
+#officeCtl .obar { position: absolute; left: 0; top: 2px; bottom: 2px; width: 4px; border-radius: 2px; background: #5FE6EB; }
+#officeCtl .s-doing .obar { background: #4E8BFF; }
+#officeCtl .s-done .obar { background: #5BE39A; }
+#officeCtl .s-soon .obar { background: #FFA23A; }
+#officeCtl .s-late .obar { background: #FF5C52; }
+#officeCtl .onm { font-size: 15.5px; font-weight: 600; color: var(--text); }
+#officeCtl .onm.prio::before { content: '◆ '; color: rgb(var(--amber)); font-size: 12px; }
+#officeCtl .s-done .onm { text-decoration: line-through; color: var(--dim); }
+#officeCtl .omt { font-size: 12.5px; color: var(--dim); margin-top: 2px; }
+#officeCtl .s-late .omt { color: rgb(var(--err)); }
+#officeCtl .s-soon .omt { color: rgb(var(--amber)); }
+#officeCtl .oact2 { margin-top: 8px; padding-left: 14px; }
+#officeCtl .oact2 .chip { min-height: 32px; font-size: 12.5px; }
+
+#officeCtl .osvc { display: grid; gap: 4px; }
+#officeCtl .osv { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+#officeCtl .oled { width: 9px; height: 9px; flex: none; background: var(--faint); }
+#officeCtl .osv.l-ok .oled { background: rgb(var(--ok)); }
+#officeCtl .osv.l-warn .oled { background: rgb(var(--amber)); }
+#officeCtl .osv.l-bad .oled { background: rgb(var(--err)); }
+#officeCtl .ok2 { width: 72px; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--dim); }
+#officeCtl .ov2 { color: var(--text); }

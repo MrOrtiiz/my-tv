@@ -102,7 +102,7 @@ var OfficeView = (function () {
         var k = l.indexOf(shown[s]);
         if (u) k = l.indexOf(u);
         else if (k < 0) k = 0;
-        else if (turn && rot && l.length > 1 && Date.now() - (lastTurn[s] || 0) >= secs) { k = (k + 1) % l.length; lastTurn[s] = Date.now(); }
+        else if (turn && rot && l.length > 1 && Date.now() - (lastTurn[s] || 0) >= ((+(Office.get('rotate.time') || {})[l[k]] || 0) * 1000 || secs)) { k = (k + 1) % l.length; lastTurn[s] = Date.now(); }
         if (shown[s] !== l[k]) lastTurn[s] = Date.now();
         shown[s] = l[k];
         // Allt i platsens lista hör hit (också det som väntar på sin tur), så att det inte står kvar någon annanstans.
