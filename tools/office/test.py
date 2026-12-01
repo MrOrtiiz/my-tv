@@ -248,6 +248,21 @@ async def main():
             and await ev("(function(){var a=document.getElementById('o-mission');return a.scrollHeight<=parseInt(a.style.maxHeight,10)+1;})()"), ts['cls'])
         rec('Mission Control: räknare, klara i dag och när listan kom (låtsasklockan ligger ett dygn före ntfy: inaktuell)', (ts['stamp'].startswith('PÅMINNELSER ') or ts['stamp'].startswith('INAKTUELL ')) and ts['stamp'].endswith('1 KLARA') and ts['late'] == '1', ts)
         rec('Ingen egen lista att ändra på TV:n (bara Påminnelser)', await ev("typeof Uppdrag.add === 'undefined' && typeof Uppdrag.edit === 'undefined'"))
+        # Neural Intelligence (skärmsläckaren) visar Office under arbetsdagen
+        if await ev("OrtiSaver.supported() && OrtiSaver.show('neural')"):
+            await pg.wait_for_timeout(1500)
+            nt = await ev("""(function(){var h=document.querySelector('#ortisaver .o3-hud'); var t=h.textContent;
+              return [document.querySelector('#ortisaver .n3-state').textContent, t.indexOf('DAGENS AGENDA')>=0, t.indexOf('Myloc')>=0, t.indexOf('MISSION CONTROL')>=0,
+                t.indexOf('ARBETSDAG')>=0, t.indexOf('KOMMANDE DAGAR')<0, document.querySelectorAll('#ortisaver .n3-tasks tr').length];})()""")
+            rec('Neural Intelligence: arbetsläget, mätarna, dagens agenda och Mission Control', nt[0].startswith('COMMAND MODE') and all(nt[1:6]) and nt[6] == 3, nt)
+            await ev("Office.set('mod.privacy', true); OrtiSaver.hide(); OrtiSaver.show('neural')")
+            await pg.wait_for_timeout(1500)
+            pv = await ev("(function(){var t=document.querySelector('#ortisaver .o3-hud').textContent;return [t.indexOf('Myloc')<0, t.indexOf('Möte')>=0, t.indexOf('Uppdrag 1')>=0];})()")
+            rec('Neural Intelligence i integritetsläget: inga titlar', all(pv), pv)
+            await ev("Office.set('mod.privacy', false); OrtiSaver.hide()")
+            await pg.wait_for_timeout(1500)
+        else:
+            rec('Neural Intelligence: ingen WebGL i testet (hoppas över)', True)
 
         # MARK: Systemstatus
         await ev('OfficeSystem.check()')

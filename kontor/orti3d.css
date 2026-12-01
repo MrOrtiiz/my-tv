@@ -109,6 +109,14 @@
 #ortisaver.o3-neural .n3-right .o3-table { margin-left: auto; }
 #ortisaver.o3-neural .n3-right .o3-table td.c { color: rgba(255, 170, 215, 0.8); }
 #ortisaver.o3-neural .n3-right .o3-kv span { margin: 0 0 9px; }
+/* Jobbet (O.R.T.I. Office): dagens agenda och Mission Control till höger */
+#ortisaver.o3-neural .n3-agenda tr.done td { opacity: 0.4; }
+#ortisaver.o3-neural .n3-agenda tr.now td.v { color: #FFFFFF; font-weight: 400; }
+#ortisaver.o3-neural .n3-agenda tr.now td.c { color: #FFFFFF; }
+#ortisaver.o3-neural .n3-tasks tr.late td.c { color: #FF7A70; }
+#ortisaver.o3-neural .n3-tasks tr.soon td.c { color: #FFC448; }
+#ortisaver.o3-neural .n3-tasks td.v { font-size: 16px; }
+#ortisaver.o3-neural .n3-tasks + .o3-kv { margin-top: 10px; }
 
 /* O.R.T.I. – Barça (ortibarca.js): blått, granatrött och guld, emblemet i mitten, paneler på sidorna */
 #ortisaver.o3-barca { color: #F4F1E8; }

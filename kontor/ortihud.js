@@ -7,6 +7,11 @@
  * med "Visa O.R.T.I. nu". Allt som visas är riktiga värden från appen: tiden, vädret (nu, timmar, dagar, solen),
  * veckan och dygnet. Siffrorna längs kanterna är utsmyckning och utger sig inte för att vara mätvärden.
  *
+ * Jobbet (O.R.T.I. Office, office.js): under arbetsdagen visar Neural Intelligence arbetsläget i statusraden, mätarna
+ * ARBETSDAG / MÖTEN / UPPDRAG i stället för dygnet, veckan och dagsljuset, och till höger DAGENS AGENDA och MISSION
+ * CONTROL i stället för kommande dagar och solen (integritetsläget: bara "Möte" och "Uppdrag n"). Efter arbetsdagen
+ * och när Office är av är allt som förut.
+ *
  * Lägen (OrtiSaver.state): idle, listening, thinking, speaking, success, alert. Hemma finns ingen röst, så de som
  * används nu är idle, success (när vädret har uppdaterats) och alert (utan internet). OrtiSaver.level(0–1) tar
  * ljudnivån för speaking, när en röst finns.
@@ -143,6 +148,8 @@ var OrtiSaver = (function () {
     els.sun = block(1530, 846, 300, 'SOLEN', els.panels);
     els.days.parentNode.className += ' n3-right';
     els.sun.parentNode.className += ' n3-right';
+    els.daysT = els.days.parentNode.firstChild;
+    els.sunT = els.sun.parentNode.firstChild;
     els.coord = el('div', 'o3-edge o3-coord', hud);
     els.ref = el('div', 'o3-edge o3-ref', hud, 'ANALYTICAL · CREATIVE · SYNC');
   }
@@ -164,9 +171,84 @@ var OrtiSaver = (function () {
     return n;
   }
 
-  /** Mätarna (riktiga värden): dygnet, veckan och dagsljuset som har gått. */
+  // MARK: - Jobbet (O.R.T.I. Office)
+
+  /** Arbetsläget när Office gäller just nu (arbetsdag, inte standardläge), annars ''. */
+  function office() {
+    if (!window.Office || !window.Lagen || !Office.enabled() || !document.body) return '';
+    if ((' ' + document.body.className + ' ').indexOf(' office-on ') < 0) return '';
+    var m = Lagen.current().mode;
+    return m && m !== 'std' ? m : '';
+  }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function cut(t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+
+  /** Statusraden: arbetsläget framför O.R.T.I.:s läge. */
+  function stateText(name) {
+    var t = (mode === 'neural' ? NEURAL_NAME : STATE_NAME)[name] || '', m = mode === 'neural' ? office() : '';
+    if (!m) return t;
+    var lab = Office.MODE_NAME[m].toUpperCase();
+    if (m === 'focus' && window.Fokus && Fokus.active()) { var f = Fokus.state(); if (f && f.left) lab += ' ' + Math.ceil(f.left / 60000) + ' MIN'; }
+    return lab + (t && t !== 'STANDBY MODE' ? '  ·  ' + t : '');
+  }
+
+  /** Höger sida under arbetsdagen: dagens agenda och Mission Control. Sant om Office visas. */
+  function renderOffice() {
+    if (mode !== 'neural' || !els.days) return false;
+    var m = office(), priv = m && Office.privacy(), html, i, n;
+    setClass(layer, 'n3-office', !!m);
+    // Agendan och uppdragen behöver bredare rader än vädret: blocken till höger växer åt vänster
+    els.days.parentNode.style.left = els.sun.parentNode.style.left = (m ? 1390 : 1530) + 'px';
+    els.days.parentNode.style.width = els.sun.parentNode.style.width = (m ? 440 : 300) + 'px';
+    if (els.state) els.state.textContent = stateText(stateNow);
+    if (!m) {
+      if (els.daysT.textContent !== 'KOMMANDE DAGAR') { els.daysT.textContent = 'KOMMANDE DAGAR'; els.sunT.textContent = 'SOLEN'; renderWeather(); }
+      return false;
+    }
+    var now = Date.now();
+    // Dagens agenda: det som pågår och kommer (fylls på bakåt med de senaste klara), högst fem
+    els.daysT.textContent = 'DAGENS AGENDA';
+    var st = window.Agenda ? Agenda.state() : null, l = st && st.list ? st.list : [], timed = [], pick = [];
+    for (i = 0; i < l.length; i++) if (!l[i].allDay && l[i].start && l[i].end) timed.push(l[i]);
+    for (i = 0; i < timed.length && pick.length < 5; i++) if (timed[i].end > now) pick.push(timed[i]);
+    for (i = timed.length - 1; i >= 0 && pick.length < 5; i--) if (timed[i].end <= now) pick.unshift(timed[i]);
+    html = '<table class="o3-table rows n3-agenda">';
+    for (i = 0, n = 0; i < pick.length; i++) {
+      var e = pick[i], what = e.end <= now ? 'KLAR' : e.start <= now ? 'PÅGÅR' : e.start - now < 3600000 ? 'OM ' + Math.max(1, Math.round((e.start - now) / 60000)) + ' MIN' : '';
+      html += '<tr class="' + (e.end <= now ? 'done' : e.start <= now ? 'now' : '') + '"><td class="k">' + hm(e.start) + '</td><td class="c">' + what +
+        '</td><td class="v">' + esc(priv ? 'Möte' : cut(e.title || 'Namnlöst', 22)) + '</td></tr>';
+    }
+    if (!pick.length) html += '<tr><td class="k"></td><td class="c"></td><td class="v">' + (st && st.list ? 'INGA MÖTEN IDAG' : 'KALENDERN SAKNAS') + '</td></tr>';
+    els.days.innerHTML = html + '</table>';
+    // Mission Control: de tre viktigaste öppna, och hur många som är kvar
+    els.sunT.textContent = 'MISSION CONTROL';
+    if (!window.Uppdrag) { els.sun.innerHTML = ''; return true; }
+    var tl = Uppdrag.compact(), r = Uppdrag.stats(), LAB = {late: 'FÖRSENAD', soon: 'SNART', doing: 'PÅGÅR', plan: ''};
+    html = '<table class="o3-table rows n3-tasks">';
+    for (i = 0, n = 0; i < tl.length && n < 3; i++) {
+      var x = tl[i], s2 = Uppdrag.status({s: x[3], due: x[4]}, now);
+      if (s2 === 'done') continue;
+      n++;
+      html += '<tr class="' + s2 + '"><td class="c">' + (LAB[s2] || '') + '</td><td class="v">' + esc(priv ? 'Uppdrag ' + n : cut(x[1], 26)) + '</td></tr>';
+    }
+    if (!n) html += '<tr><td class="c"></td><td class="v">' + (Uppdrag.source && !Uppdrag.source().at ? 'VÄNTAR PÅ PÅMINNELSER' : 'INGA ÖPPNA UPPDRAG') + '</td></tr>';
+    els.sun.innerHTML = html + '</table><div class="o3-kv col"><span>KVAR <b>' + r.left + '</b>' + (r.late ? '  ·  FÖRSENADE <b>' + r.late + '</b>' : '') +
+      '  ·  KLARA IDAG <b>' + r.doneToday + '</b></span></div>';
+    return true;
+  }
+
+  /** Mätarna (riktiga värden): dygnet, veckan och dagsljuset som har gått – på jobbet arbetsdagen, mötena och uppdragen. */
   function renderGauges(d) {
     if (!els.gDay) return;
+    if (office() && window.Prestanda) {
+      var v = Prestanda.values(), dv = v.day ? v.day.frac : 0;
+      var mv = v.meet && v.meet.planned ? v.meet.done / v.meet.planned : 0, tt = v.tasks ? v.tasks.done + v.tasks.left : 0, tv = tt ? v.tasks.done / tt : 0;
+      els.gDay.innerHTML = '<b>' + Math.round(dv * 100) + '<i>%</i></b><span>ARBETSDAG</span>';
+      els.gWeek.innerHTML = '<b>' + (v.meet ? v.meet.done + '<i>/' + v.meet.planned + '</i>' : '–') + '</b><span>MÖTEN</span>';
+      els.gSun.innerHTML = '<b>' + (v.tasks ? v.tasks.done + '<i>/' + tt + '</i>' : '–') + '</b><span>UPPDRAG</span>';
+      ana.vals = [dv, mv, tv];
+      return;
+    }
     var mins = d.getHours() * 60 + d.getMinutes(), wd = (d.getDay() + 6) % 7;
     var day = mins / 1440, wk = (wd + day) / 7, w = Prefs.weather() ? Data.weather : null, sun = null;
     if (w && w.sunrise && w.sunset) sun = Math.max(0, Math.min(1, (d.getTime() - w.sunrise) / (w.sunset - w.sunrise)));
@@ -298,13 +380,13 @@ var OrtiSaver = (function () {
     var w = Prefs.weather() ? Data.weather : null, i, html;
     if (!w || isNaN(w.temp)) {
       els.now.innerHTML = '<div class="o3-muted">INGET VÄDER ÄN</div>';
-      els.days.innerHTML = els.sun.innerHTML = '';
+      if (!(mode === 'neural' && office())) els.days.innerHTML = els.sun.innerHTML = '';
       if (els.hours) els.hours.innerHTML = els.temps.innerHTML = '';
       return;
     }
     els.now.innerHTML = '<div class="o3-temp">' + deg(w.temp) + '</div><div class="o3-cond">' + cond(w.code, w.isDay) + '</div>' +
       (!isNaN(w.max) ? '<div class="o3-small">MAX ' + deg(w.max) + ' · MIN ' + deg(w.min) + '</div>' : '');
-    if (mode === 'neural') { renderDays(w); renderSun(w); return; }
+    if (mode === 'neural') { if (!office()) { renderDays(w); renderSun(w); } return; }
     html = '<table class="o3-table"><tr>';
     var hs = (w.hours || []).slice(0, 6);
     for (i = 0; i < hs.length; i++) html += '<td class="k">' + hm(hs[i].at) + '</td>';
@@ -355,6 +437,7 @@ var OrtiSaver = (function () {
     renderClock();
     renderWeather();
     renderEdges();
+    renderOffice();
   }
 
   // MARK: - Lägen, natt och förflyttning
@@ -364,7 +447,7 @@ var OrtiSaver = (function () {
     if (!STATE_NAME[name] && !(mode === 'barca' && BARCA_NAME[name] !== undefined)) return;
     stateNow = name;
     if (scene) scene.setState(name);
-    if (els.state) els.state.textContent = (mode === 'neural' ? NEURAL_NAME : STATE_NAME)[name];
+    if (els.state) els.state.textContent = stateText(name);
     if (scene && mode === 'barca') scene.setState(name);
     if (layer) layer.setAttribute('data-state', name);
   }
@@ -385,6 +468,7 @@ var OrtiSaver = (function () {
   function tick() {
     if (!on) return;
     if (mode !== 'barca') renderClock();
+    renderOffice();
     drift();
     var night = isNight();
     setClass(layer, 'o3-night', night);

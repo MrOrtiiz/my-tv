@@ -16,6 +16,7 @@ Hemma (`tv/`) och kompisens projektor (`kompis/`) är orörda. Utvecklas på gre
 | `kontor/uppdrag.js` | Mission Control: arbetsuppgifterna från Påminnelser (iPhonens Genväg → TV:ns ntfy-ämne), färger, prioriteringar; bara läsning |
 | `kontor/system.js` | Systemövervakning: nät, svarstid mot kontrollpunkten, kalender, trafik, väder, röst; grått tills det är verifierat. Panelen har ingen plats: den visas 90 s när Yuri frågar O.R.T.I. om system/status (svaret är lokalt, inget till Claude) och 10 min vid en driftstörning |
 | `kontor/prestanda.js` | Performance Monitor: `ring()` ger arbetsdagen till kärnan, där `holo4.js` ritar den i mätarringens nedre båge (150°–210°): förloppet med visare, dagens möten som streck, och under bågen ARBETSDAG %, MÖTEN, UPPDRAG och FOKUS. Panelen (SVG-mätare) finns kvar och kan läggas på en plats |
+| `kontor/ortihud.js` | Skärmsläckaren Neural Intelligence visar Office under arbetsdagen: arbetsläget i statusraden, mätarna ARBETSDAG / MÖTEN / UPPDRAG, och till höger DAGENS AGENDA och MISSION CONTROL (integritetsläget: inga titlar) |
 | `kontor/briefing.js` | Morgon-, lunch- och dagsslutssammanfattningar ur riktiga data, en gång per arbetsdag |
 | `kontor/office.css` | Panelerna i v4:s stil, platserna, lägena, fokusringen |
 | `phone/office.js`, `office.css` | O.R.T.I. Office Control i O.R.T.I. Connect (fliken O.R.T.I.) |
