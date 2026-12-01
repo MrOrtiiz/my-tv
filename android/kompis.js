@@ -7,6 +7,8 @@
  */
 (function (c) {
   if (!c) return;
+  // Reläet mellan TV:n och mobilen (proxy/relay), samma i alla grupper och i phone/connect.js.
+  c.relay = 'https://orti-relay.ynafcop90.workers.dev/';
   c.defaultShelf = ['YouTube', 'Netflix', 'Prime Video', 'Disney+', 'HBO Max', 'SVT Play', 'TV4 Play', 'Viaplay',
     'SkyShowtime', 'Apple TV', 'Plex', 'Spotify', 'Kodi', 'Stremio'];
   c.picksOn = true;          // filmtipsen (behöver en TMDB-nyckel: Genvägar → Hemskärm → TMDB-nyckel)

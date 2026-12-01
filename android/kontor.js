@@ -7,6 +7,8 @@
  */
 (function (c) {
   if (!c) return;
+  // Reläet mellan TV:n och mobilen (proxy/relay), samma i alla grupper och i phone/connect.js.
+  c.relay = 'https://orti-relay.ynafcop90.workers.dev/';
   c.defaultShelf = ['YouTube', 'Spotify', 'SVT Play', 'Netflix', 'Prime Video', 'Disney+', 'HBO Max', 'TV4 Play', 'Plex', 'Stremio'];
   c.picksOn = false;
   c.theme = 'dark';          // Kontrollrum-stilen är mörk dygnet runt

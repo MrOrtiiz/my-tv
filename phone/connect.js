@@ -23,7 +23,7 @@
   var VERSION = '1.3.2', BUILD = '2026-12-01';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
-  var DEFAULT_RELAY = 'https://ntfy.sh/';
+  var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
   RELAY = RELAY ? decodeURIComponent(RELAY) : DEFAULT_RELAY;
   if (!/\/$/.test(RELAY)) RELAY += '/';
   var ST = /^fmtv-[A-Za-z0-9]{10,}$/;          // sök-kanalen (tv/search.js)
