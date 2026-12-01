@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.5.1', BUILD = '2026-12-01';
+  var VERSION = '1.6.0', BUILD = '2026-12-01';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
   var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
@@ -1843,6 +1843,7 @@
       var p = System.panel('diag', 'Diagnostik', host), d = Devices.cur(), dl = el('dl', 'kv', p);
       function kv(k, v) { el('dt', '', dl, k); el('dd', '', dl, v); }
       kv('Appversion', VERSION + ' (' + BUILD + ')');
+      kv('Koden', window.ORTI_LOADER ? (ORTI_LOADER.commit === 'lokal' ? 'Lokal kopia (GitHub gick inte att nå)' : 'Senaste från GitHub · ' + ORTI_LOADER.commit) : 'Gammal hemskärmsapp: öppna appen igen');
       kv('Nätet', navigator.onLine ? 'Online' : 'Offline');
       kv('ntfy-anslutning', {open: 'Öppen', connecting: 'Ansluter', reconnecting: 'Återansluter', offline: 'Offline', idle: 'Ingen TV', error: 'Fel'}[Conn.state] || Conn.state);
       kv('Relä', relayName(RELAY) + (RELAYS.length > 1 ? ' (reserv: ' + RELAYS.slice(1).map(relayName).join(', ') + ')' : ''));
@@ -1900,6 +1901,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.6.0 (2026-12-01): Appen uppdaterar sig själv: hemskärmsappen hämtar alltid senaste versionen när den öppnas, så du behöver aldrig lägga till den igen och kopplingarna ligger kvar. System → Diagnostik → Koden visar vilken version som laddades.',
     '1.5.1 (2026-12-01): ntfy.sh som reserv: når en TV inte den egna servern (The Frame) går kopplingen, fjärren och sök via ntfy.sh i stället. System → Diagnostik visar vilket relä varje TV går via.',
     '1.5.0 (2026-12-01): Home Assistant kopplas till TV:arna hemma (System → Integrationer), och de nya skärmsläckarna O.R.T.I. – Kärnan och Command Center går att välja.',
     '1.4.0 (2026-12-01): O.R.T.I.:s nya identitet: emblemet (atomen) som appikon och i appen, och paletten isblått, stålblått och champagneguld.',

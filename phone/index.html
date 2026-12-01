@@ -14,188 +14,72 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/orti-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/orti-192.png">
-<link rel="stylesheet" href="connect.css?v=1.5.1">
+<style>html,body{margin:0;background:#02060D;color:#C4E4F2;font:15px -apple-system,system-ui,sans-serif}
+#ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;opacity:.6;letter-spacing:.3em}</style>
 <!--
-  O.R.T.I. Connect – Free My TV – Mobile Control Center. En app i mobilen för alla Free My TV-TV:ar: fjärrkontroll,
-  sök, O.R.T.I., Titta senare och inställningar, med en gemensam TV-väljare. Ersätter den gamla söksidan (samma adress) och
-  tar över fjärrkontrollen (phone/fjarr.html skickar hit). Meddelandena går genom ntfy.sh som förut:
-   - Sök-kanalen  fmtv-<24>   (tv/search.js)  : <ämne>-tv till TV:n, <ämne>-ph till mobilen
-   - Fjärrkanalen fmtv-r-<24> (tv/koppla.js)  : samma upplägg
-  En TV kan ha båda; mobilen håller ihop dem (connect.js, Devices). Inget sparas utanför mobilen och TV:n.
-  Adressens # : #fmtv-AAA (gammal QR från Sök), #fmtv-r-BBB (gammal QR från Mobilen), #fmtv-AAA&r=fmtv-r-BBB (ny QR, en kod),
-  &tab=kontroll|sok|orti|sparat|system. ?relay= byter ntfy-server (tester).
+  O.R.T.I. Connect – laddaren. Den här sidan ändras nästan aldrig. Den är adressen på hemskärmen och i TV:arnas QR-koder,
+  och den hämtar själva appen (phone/app.html med connect.js m.fl.) från jsDelivr på den senaste commiten i main, som
+  TV:arnas laddare (lg/index.html). Varje uppdatering når alltså mobilen vid nästa start, utan att appen läggs till på
+  nytt, och kopplingarna (localStorage här på raw.githack.com) ligger kvar.
+  Går GitHub inte att fråga: senaste commit som fungerade (fmtv.phone.sha). Annars, och utanför githack (tester på
+  localhost) eller med ?local=1: app.html bredvid den här sidan. Adressens ?…#… följer med till appen oförändrad.
 -->
 </head>
 <body>
-<div id="room"></div>
-<div id="offline" hidden>OFFLINE · INGEN KONTAKT MED NÄTET</div>
+<div id="ld">O.R.T.I.</div>
+<script>
+(function () {
+  var REPO = 'MrOrtiiz/my-tv', KEY = 'fmtv.phone.sha';
+  var here = location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '');
+  var remote = /(^|\.)githack\.com$/.test(location.hostname) && !/[?&]local=1/.test(location.search);
 
-<div id="boot" aria-hidden="true">
-  <div class="bw">
-    <div class="bmark"><svg viewBox="0 0 140 140"><circle class="r1" cx="70" cy="70" r="66" stroke-width="1" opacity="0.5"/><circle class="r2" cx="70" cy="70" r="50" stroke-width="1.5" stroke-dasharray="3 6"/></svg><img src="icons/orti-emblem.png" alt=""></div>
-    <div class="wm"><span class="mk">O.R.T.I.</span>CONNECT</div>
-  </div>
-</div>
+  function stored() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function store(sha) { try { localStorage.setItem(KEY, sha); } catch (e) {} }
+  function get(url, timeout, headers, done) {
+    var x = new XMLHttpRequest(), over = false;
+    function end(text) { if (over) return; over = true; done(text); }
+    try {
+      x.open('GET', url, true);
+      x.timeout = timeout;
+      for (var h in headers) if (headers.hasOwnProperty(h)) x.setRequestHeader(h, headers[h]);
+      x.onreadystatechange = function () { if (x.readyState === 4) end(x.status === 200 ? x.responseText : null); };
+      x.ontimeout = x.onerror = function () { end(null); };
+      x.send();
+    } catch (e) { end(null); }
+  }
+  function show(html, base, commit) {
+    var info = '<base href="' + base + '"><script>window.ORTI_LOADER = {commit: "' + commit + '"};<\/script>';
+    html = html.replace(/<head>/i, '<head>' + info)
+      // manifestet och ikonen från den här adressen, så att "Lägg till på hemskärmen" pekar hit
+      .replace('href="manifest.json"', 'href="' + here + 'manifest.json"');
+    document.open();
+    document.write(html);
+    document.close();
+  }
+  function local() {
+    get(here + 'app.html', 15000, {}, function (html) {
+      if (html) { show(html, here, 'lokal'); return; }
+      document.getElementById('ld').textContent = 'Kunde inte ladda O.R.T.I. Connect. Kontrollera nätet och öppna appen igen.';
+    });
+  }
+  function open(sha, otherwise) {
+    var base = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + sha + '/phone/';
+    get(base + 'app.html', 10000, {}, function (html) {
+      if (!html || html.indexOf('connect.js') < 0) { otherwise(); return; }
+      store(sha);
+      show(html, base, sha.slice(0, 7));
+    });
+  }
 
-<header id="top">
-  <div class="toprow">
-    <div class="brand">
-      <div class="wm"><img class="em" src="icons/orti-emblem.png" alt=""><span class="mk">O.R.T.I.</span>CONNECT</div>
-      <div class="sub">Free My TV – Mobile Control Center</div>
-    </div>
-    <button class="iconbtn" id="scanBtn" aria-label="Skanna QR-koden på TV:n"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-    <button class="iconbtn" id="gear" aria-label="System och inställningar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-  </div>
-  <button class="tvpick" id="tvpick" aria-haspopup="dialog">
-    <span class="dot" id="tvdot"></span>
-    <span class="meta"><span class="nm" id="tvname">Ingen TV vald</span><span class="st" id="tvstate">Parkoppla en TV för att börja</span></span>
-    <span class="grp" id="tvgrp" hidden></span>
-    <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-  </button>
-</header>
-
-<main>
-  <!-- 1. Kontroll -->
-  <section class="tab" id="tab-kontroll" data-tab="kontroll" aria-label="Kontroll">
-    <div class="wrap">
-      <div class="live" id="live" hidden></div>
-      <div id="ctlMissing" class="panel missing" hidden>
-        <h3>Fjärrkontrollen är inte kopplad</h3>
-        <p id="ctlMissingText"></p>
-        <div id="ctlPair" style="text-align:left"></div>
-      </div>
-      <div class="ctl-split" id="ctl">
-        <div>
-          <div class="modebar">
-            <div class="seg" id="ctlMode"><button data-m="pad" class="on">Fjärr</button><button data-m="touch">Touchpad</button></div>
-          </div>
-          <div class="padwrap" id="padwrap">
-            <svg class="rings" viewBox="0 0 300 300" aria-hidden="true">
-              <circle class="r" cx="150" cy="150" r="148" stroke-width="1"/>
-              <g class="spin"><circle class="r r2" cx="150" cy="150" r="138" stroke-width="1.5"/></g>
-              <g class="spin rev"><circle class="r r3" cx="150" cy="150" r="126" stroke-width="1"/></g>
-              <circle class="r" cx="150" cy="150" r="100" stroke-width="1" opacity="0.6"/>
-              <g id="ticks"></g>
-              <path class="arc" id="arc-up" d="M 99 21 A 138 138 0 0 1 201 21"/>
-              <path class="arc" id="arc-right" d="M 279 99 A 138 138 0 0 1 279 201"/>
-              <path class="arc" id="arc-down" d="M 201 279 A 138 138 0 0 1 99 279"/>
-              <path class="arc" id="arc-left" d="M 21 201 A 138 138 0 0 1 21 99"/>
-            </svg>
-            <div class="pad" id="pad">
-              <button class="dir up" data-k="up" aria-label="Upp"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
-              <button class="dir left" data-k="left" aria-label="Vänster"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-              <button class="dir right" data-k="right" aria-label="Höger"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-              <button class="dir down" data-k="down" aria-label="Ner"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
-              <button class="ok" data-k="ok">OK</button>
-            </div>
-          </div>
-          <div class="touch" id="touch" hidden><div class="lbl">SVEP FÖR ATT STYRA<br>TRYCK FÖR OK</div></div>
-        </div>
-        <div>
-          <div class="keys" id="keys">
-            <button class="key" data-k="back"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Tillbaka</button>
-            <button class="key" data-k="home" data-cap="home" hidden><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Hem</button>
-            <button class="key" data-k="play" data-cap="play" hidden><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>Spela</button>
-            <button class="key" data-k="pause" data-cap="pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>Pausa</button>
-            <button class="key" data-k="playpause" data-cap="playpause" hidden><svg viewBox="0 0 24 24"><path d="M5 5l9 7-9 7z"/><path d="M17 5v14M20 5v14"/></svg>Spela/Paus</button>
-            <button class="key" data-k="volup" data-cap="volup" hidden><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 8a5 5 0 0 1 0 8M20 5a9 9 0 0 1 0 14"/></svg>Volym +</button>
-            <button class="key" data-k="voldown" data-cap="voldown" hidden><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 10a3 3 0 0 1 0 4"/></svg>Volym −</button>
-            <button class="key" data-k="mute" data-cap="mute" hidden><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>Ljud av</button>
-            <button class="key" data-k="power" data-cap="power" hidden><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>Ström</button>
-            <button class="key" id="kbdBtn"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>Tangentbord</button>
-          </div>
-          <div class="keyhelp deskonly">Tangentbordet: <b>← ↑ → ↓</b> styr · <b>Enter</b> OK · <b>⌫</b> / <b>Esc</b> Tillbaka<br><b>⌘1–5</b> byter flik · <b>/</b> söker</div>
-          <div class="panel" id="kbd" hidden style="margin-top:14px">
-            <div class="tag"><span class="b">Skriv på TV:n</span></div>
-            <p class="hint">Öppna ett textfält på TV:n med OK, skriv här och tryck <b>Skicka</b>. Texten ersätter det som står i fältet.</p>
-            <form class="field" id="textForm"><input id="text" autocomplete="off" autocapitalize="off" enterkeyhint="send" placeholder="Text till TV:n"><button class="btn pri">Skicka</button></form>
-            <div class="btnrow" style="margin-top:8px"><button class="btn" id="textClear">Rensa på TV:n</button><button class="btn" id="textSearch">Sök med texten</button></div>
-            <div class="note" id="textNote"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. Sök -->
-  <section class="tab" id="tab-sok" data-tab="sok" aria-label="Sök">
-    <div class="wrap">
-      <div id="sokMissing" class="panel missing" hidden><h3>Sök är inte kopplad</h3><p id="sokMissingText"></p></div>
-      <div id="sokApp">
-        <form class="searchbar" id="ask">
-          <input class="inp" id="q" placeholder="Film, serie eller vad du är sugen på" autocomplete="off" enterkeyhint="search">
-          <button type="button" class="micbtn" id="sokMic" aria-label="Prata"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-3.07A7 7 0 0 0 19 11h-2z"/></svg></button>
-        </form>
-        <div class="heard" id="sokHeard"></div>
-        <div class="chips" id="langs" style="margin-top:8px">
-          <button class="chip" data-l="sv-SE">Svenska</button><button class="chip" data-l="es-ES">Español</button><button class="chip" data-l="en-US">English</button>
-        </div>
-        <div class="recent" id="recentWrap" hidden><div class="tag" style="margin-top:14px"><span class="b">Senaste sökningar</span></div><div class="chips" id="recent"></div></div>
-        <div class="say plain" id="say"></div>
-        <div class="seg" id="sokFilter" hidden style="margin-top:6px"><button data-f="all" class="on">Alla</button><button data-f="movie">Filmer</button><button data-f="tv">Serier</button></div>
-        <div class="results" id="list"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. O.R.T.I. -->
-  <section class="tab" id="tab-orti" data-tab="orti" aria-label="O.R.T.I.">
-    <div class="wrap">
-      <div class="corewrap"><canvas id="core" aria-hidden="true"></canvas></div>
-      <div class="corestate" id="coreState">STANDBY</div>
-      <div class="coresub" id="coreSub"></div>
-      <div id="ortiMissing" class="panel missing" hidden><h3>O.R.T.I. finns inte på den här TV:n</h3><p id="ortiMissingText"></p><div class="btnrow" id="ortiJump"></div></div>
-      <div id="ortiApp">
-        <button class="mic-big" id="ortiMic"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-3.07A7 7 0 0 0 19 11h-2z"/></svg><span>Prata med O.R.T.I.</span></button>
-        <div class="heard" id="ortiHeard" style="text-align:center"></div>
-        <form class="field" id="ortiForm" style="margin-top:10px"><input id="ortiQ" autocomplete="off" enterkeyhint="send" placeholder="…eller skriv en fråga"><button class="btn pri">Fråga</button></form>
-        <div class="row" style="border:0;margin-top:6px">
-          <div class="lab">Svaret hörs på<span class="s" id="ttsHint"></span></div>
-          <div class="seg" id="ttsTarget" style="width:170px"><button data-t="tv" class="on">TV:n</button><button data-t="phone">Mobilen</button></div>
-        </div>
-        <div class="btnrow"><button class="btn" id="ortiStop"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>Stoppa uppläsningen</button></div>
-        <div class="chips" id="ortiLangs" style="margin-top:10px;justify-content:center">
-          <button class="chip" data-l="sv-SE">Svenska</button><button class="chip" data-l="en-GB">English</button><button class="chip" data-l="es-ES">Español</button>
-        </div>
-        <div class="log" id="ortiLog"></div>
-      </div>
-      <!-- O.R.T.I. Office Control: bara jobbets TV (phone/office.js laddas då) -->
-      <div id="officeCtl" hidden></div>
-    </div>
-  </section>
-
-  <!-- 4. Sparat -->
-  <section class="tab" id="tab-sparat" data-tab="sparat" aria-label="Sparat">
-    <div class="wrap">
-      <div id="savMissing" class="panel missing" hidden><h3>Titta senare finns på TV:n</h3><p id="savMissingText"></p></div>
-      <div id="savApp">
-        <div class="field"><input class="inp" id="savQ" placeholder="Sök bland sparat" autocomplete="off" enterkeyhint="search"><button class="btn" id="savFetch">Hämta</button></div>
-        <div class="seg" id="savFilter" style="margin-top:10px"><button data-f="all" class="on">Alla</button><button data-f="movie">Filmer</button><button data-f="tv">Serier</button></div>
-        <div class="say plain" id="savSay"></div>
-        <div class="detail panel" id="savDetail" hidden></div>
-        <div class="grid" id="savGrid"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. System -->
-  <section class="tab" id="tab-system" data-tab="system" aria-label="System">
-    <div class="wrap" id="sys"></div>
-  </section>
-</main>
-
-<nav id="nav" aria-label="Flikar">
-  <button data-tab="kontroll" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Kontroll</span></button>
-  <button data-tab="sok"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Sök</span></button>
-  <button data-tab="orti" class="core" aria-label="O.R.T.I."><span class="disc"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" opacity="0.45"/><g class="spin"><circle cx="30" cy="30" r="21" stroke-dasharray="2 4"/></g><g class="spin rev"><circle cx="30" cy="30" r="15" stroke-dasharray="14 6"/></g><circle cx="30" cy="30" r="6" fill="currentColor" stroke="none" opacity="0.85" style="color:rgb(var(--acc2))"/></svg></span><span class="lbl">O.R.T.I.</span></button>
-  <button data-tab="sparat"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Sparat</span></button>
-  <button data-tab="system"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg><span>System</span></button>
-</nav>
-
-<div class="scrim" id="scrim"></div>
-<div class="sheet" id="sheet" role="dialog" aria-label="Välj TV"><div class="grab"></div><div id="sheetBody"></div></div>
-<div id="toast" role="status" aria-live="polite"></div>
-
-<script src="connect.js?v=1.5.1"></script>
+  if (!remote) { local(); return; }
+  var last = stored();
+  get('https://api.github.com/repos/' + REPO + '/commits/main', 5000, {Accept: 'application/vnd.github.sha'}, function (sha) {
+    sha = sha && /^[0-9a-f]{40}$/.test(sha.trim()) ? sha.trim() : '';
+    if (sha) open(sha, function () { if (last && last !== sha) open(last, local); else local(); });
+    else if (last) open(last, local);
+    else local();
+  });
+})();
+</script>
 </body>
 </html>
