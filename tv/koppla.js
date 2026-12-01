@@ -128,9 +128,13 @@ var Koppla = (function () {
   }
 
   // MARK: - Kopplingskoden (O.R.T.I. Connect)
+  //
+  // 8 tecken (utan I, L, O, 0 och 1) som skrivs in i O.R.T.I. Connect i stället för att skanna QR-koden. TV:n lyssnar på
+  // fmtv-p-<kod>-tv bara medan fönstret Mobilen eller Sök → Koppla mobilen visar koden (högst 15 minuter), svarar en gång
+  // med sina ämnen på fmtv-p-<kod>-ph (cache=no) och byter sedan kod.
 
-  var CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // utan I, L, O, 0 och 1, som är lätta att blanda ihop
-  var code = '', codeEs = null, codeAt = 0, paired = false;
+  var CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  var code = '', codeEs = null, codeAt = 0, paired = false, owners = {};
 
   function newCode() {
     var b = null, out = '';
@@ -138,9 +142,17 @@ var Koppla = (function () {
     for (var i = 0; i < 8; i++) out += CODE_ABC.charAt((b ? b[i] : Math.floor(Math.random() * 256)) % CODE_ABC.length);
     return out;
   }
-  function codeText() { return code.slice(0, 4) + '-' + code.slice(4); }
+  function codeText() { return code ? code.slice(0, 4) + '-' + code.slice(4) : ''; }
+  /** Sökämnet (search.js) när det finns, så att mobilen får både sök och fjärr. */
+  function searchTopic() {
+    if (window.Search && Search.ensure) return Search.ensure();
+    try { var s = JSON.parse(localStorage.getItem('fmtv.search') || '{}'); return /^fmtv-[A-Za-z0-9]{10,}$/.test(s.topic || '') ? s.topic : undefined; } catch (e) { return undefined; }
+  }
+  function remoteTopic() { var had = !!cfg.topic; topic(); if (!had || !es) listen(); return cfg.topic; }
+  function notify() {
+    for (var k in owners) if (owners.hasOwnProperty(k) && typeof owners[k] === 'function') { try { owners[k](); } catch (e) {} }
+  }
 
-  /** Lyssnar på koden medan fönstret är öppet (högst 15 minuter). Mobilen skickar {t: 'pair'}; svaret har båda ämnena. */
   function codeListen() {
     codeStop();
     if (!window.EventSource) return;
@@ -152,22 +164,29 @@ var Koppla = (function () {
       try { m = JSON.parse(e.data); } catch (x) { return; }
       if (!m || m.event !== 'message' || mine !== code) return;
       if (m.time && Date.now() / 1000 - m.time > 120) return;
-      if (Date.now() - codeAt > 900000) { codeStop(); return; }
+      if (Date.now() - codeAt > 900000) { codeStop(); notify(); return; }
       try { o = JSON.parse(m.message); } catch (x) { return; }
       if (!o || o.t !== 'pair') return;
       var x = new XMLHttpRequest();
       x.open('POST', RELAY + 'fmtv-p-' + mine + '-ph?cache=no', true);
       x.timeout = 10000;
-      x.send(JSON.stringify({t: 'paired', tv: tvName(), r: ensure(), s: window.Search && Search.ensure ? Search.ensure() : undefined}));
+      x.send(JSON.stringify({t: 'paired', tv: tvName(), r: remoteTopic(), s: searchTopic()}));
       paired = true;
       toast('Mobilen är kopplad.');
       codeListen();   // en kod används bara en gång
-      if (opened) draw();
+      notify();
     };
   }
   function codeStop() {
     if (codeEs) { try { codeEs.close(); } catch (e) {} }
     codeEs = null; code = '';
+  }
+  /** Koden medan ett fönster visar den: who = 'koppla' eller 'search', onChange ritar om det fönstret. */
+  function pairStart(who, onChange) { owners[who] = onChange || true; if (!codeEs) codeListen(); return codeText(); }
+  function pairStop(who) {
+    delete owners[who];
+    for (var k in owners) if (owners.hasOwnProperty(k)) return;
+    codeStop();
   }
 
   // MARK: - Fönstret med QR-koden
@@ -209,7 +228,7 @@ var Koppla = (function () {
   function open() {
     listen();
     paired = false;
-    codeListen();
+    pairStart('koppla', function () { if (opened) draw(); });
     draw();
     root.className = 'koppla open';
     opened = true;
@@ -217,7 +236,7 @@ var Koppla = (function () {
 
   function close() {
     opened = false;
-    codeStop();
+    pairStop('koppla');
     if (root) root.className = 'koppla';
   }
 
@@ -232,5 +251,7 @@ var Koppla = (function () {
   // Har mobilen kopplats förut lyssnar TV:n från start, så att fjärrkontrollen fungerar direkt.
   if (cfg.topic) setTimeout(listen, 2000);
 
-  return {open: open, close: close, isOpen: function () { return opened; }, ensure: ensure, tell: tell};
+  return {open: open, close: close, isOpen: function () { return opened; }, ensure: ensure, tell: tell,
+    /** Kopplingskoden (O.R.T.I. Connect): search.js visar den också under Sök → Koppla mobilen. */
+    pairStart: pairStart, pairStop: pairStop};
 })();

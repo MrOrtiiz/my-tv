@@ -235,6 +235,68 @@ var Koppla = (function () {
     document.head.appendChild(s);
   }
 
+  // MARK: - Kopplingskoden (O.R.T.I. Connect)
+  //
+  // 8 tecken (utan I, L, O, 0 och 1) som skrivs in i O.R.T.I. Connect i stället för att skanna QR-koden. TV:n lyssnar på
+  // fmtv-p-<kod>-tv bara medan fönstret Mobilen eller Sök → Koppla mobilen visar koden (högst 15 minuter), svarar en gång
+  // med sina ämnen på fmtv-p-<kod>-ph (cache=no) och byter sedan kod.
+
+  var CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  var code = '', codeEs = null, codeAt = 0, paired = false, owners = {};
+
+  function newCode() {
+    var b = null, out = '';
+    try { b = new Uint8Array(8); window.crypto.getRandomValues(b); } catch (e) { b = null; }
+    for (var i = 0; i < 8; i++) out += CODE_ABC.charAt((b ? b[i] : Math.floor(Math.random() * 256)) % CODE_ABC.length);
+    return out;
+  }
+  function codeText() { return code ? code.slice(0, 4) + '-' + code.slice(4) : ''; }
+  /** Sökämnet (search.js) när det finns, så att mobilen får både sök och fjärr. */
+  function searchTopic() {
+    if (window.Search && Search.ensure) return Search.ensure();
+    try { var s = JSON.parse(localStorage.getItem('fmtv.search') || '{}'); return /^fmtv-[A-Za-z0-9]{10,}$/.test(s.topic || '') ? s.topic : undefined; } catch (e) { return undefined; }
+  }
+  function remoteTopic() { var had = !!cfg.topic; topic(); if (!had || !es) listen(); return cfg.topic; }
+  function notify() {
+    for (var k in owners) if (owners.hasOwnProperty(k) && typeof owners[k] === 'function') { try { owners[k](); } catch (e) {} }
+  }
+
+  function codeListen() {
+    codeStop();
+    if (!window.EventSource) return;
+    code = newCode(); codeAt = Date.now();
+    var mine = code;
+    codeEs = new EventSource(RELAY + 'fmtv-p-' + mine + '-tv/sse');
+    codeEs.onmessage = function (e) {
+      var m = null, o = null;
+      try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (!m || m.event !== 'message' || mine !== code) return;
+      if (m.time && Date.now() / 1000 - m.time > 120) return;
+      if (Date.now() - codeAt > 900000) { codeStop(); notify(); return; }
+      try { o = JSON.parse(m.message); } catch (x) { return; }
+      if (!o || o.t !== 'pair') return;
+      var x = new XMLHttpRequest();
+      x.open('POST', RELAY + 'fmtv-p-' + mine + '-ph?cache=no', true);
+      x.timeout = 10000;
+      x.send(JSON.stringify({t: 'paired', tv: tvName(), r: remoteTopic(), s: searchTopic()}));
+      paired = true;
+      toast('Mobilen är kopplad.');
+      codeListen();   // en kod används bara en gång
+      notify();
+    };
+  }
+  function codeStop() {
+    if (codeEs) { try { codeEs.close(); } catch (e) {} }
+    codeEs = null; code = '';
+  }
+  /** Koden medan ett fönster visar den: who = 'koppla' eller 'search', onChange ritar om det fönstret. */
+  function pairStart(who, onChange) { owners[who] = onChange || true; if (!codeEs) codeListen(); return codeText(); }
+  function pairStop(who) {
+    delete owners[who];
+    for (var k in owners) if (owners.hasOwnProperty(k)) return;
+    codeStop();
+  }
+
   function draw() {
     if (!root) {
       root = el('div', 'koppla', document.getElementById('stage') || document.body);
@@ -249,15 +311,20 @@ var Koppla = (function () {
       try { var qr = window.qrcode(0, 'M'); qr.addData(url()); qr.make(); q.innerHTML = qr.createSvgTag({cellSize: 8, margin: 2}); } catch (e) {}
     });
     var t = el('div', 'kp-text', box);
-    el('div', 'kp-step', t, '1. Öppna kameran på mobilen (iPhone eller Android).');
-    el('div', 'kp-step', t, '2. Rikta den mot koden och tryck på länken.');
-    el('div', 'kp-step', t, '3. Styr projektorn, skriv text eller spara TMDB-nyckeln från mobilen.');
-    el('div', 'kp-state' + (connected ? ' on' : ''), t, connected ? '● Mobilen är ansluten' : '○ Väntar på mobilen…');
-    el('div', 'kp-hint', box, 'Ingen app behövs. Tillbaka stänger.');
+    el('div', 'kp-step', t, '1. Öppna kameran på mobilen och rikta den mot QR-koden.');
+    el('div', 'kp-step', t, '2. Tryck på länken: O.R.T.I. Connect öppnas och styr ' + tvName() + '.');
+    if (code) {
+      el('div', 'kp-step', t, 'Eller skriv kopplingskoden i O.R.T.I. Connect:');
+      el('div', 'kp-code', t, codeText());
+    }
+    el('div', 'kp-state' + (connected || paired ? ' on' : ''), t, paired ? '● Mobilen är kopplad' : connected ? '● Mobilen är ansluten' : '○ Väntar på mobilen…');
+    el('div', 'kp-hint', box, 'Ingen app behövs. Koden gäller bara medan fönstret är öppet. Tillbaka stänger.');
   }
 
   function open() {
     listen();
+    paired = false;
+    pairStart('koppla', function () { if (opened) draw(); });
     draw();
     root.className = 'koppla open';
     opened = true;
@@ -265,6 +332,7 @@ var Koppla = (function () {
 
   function close() {
     opened = false;
+    pairStop('koppla');
     if (root) root.className = 'koppla';
   }
 
@@ -279,5 +347,7 @@ var Koppla = (function () {
   // Har mobilen kopplats förut lyssnar TV:n från start, så att fjärrkontrollen fungerar direkt.
   if (cfg.topic) setTimeout(listen, 2000);
 
-  return {open: open, close: close, isOpen: function () { return opened; }, ensure: ensure, tell: tell};
+  return {open: open, close: close, isOpen: function () { return opened; }, ensure: ensure, tell: tell,
+    /** Kopplingskoden (O.R.T.I. Connect): search.js visar den också under Sök → Koppla mobilen. */
+    pairStart: pairStart, pairStop: pairStop};
 })();

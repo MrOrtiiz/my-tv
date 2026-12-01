@@ -896,6 +896,7 @@ var Search = (function () {
   function close() {
     if (!opened) return;
     opened = false;
+    if (window.Koppla && Koppla.pairStop) Koppla.pairStop('search');
     panel = null;
     plexStop();
     var f = field();
@@ -911,6 +912,8 @@ var Search = (function () {
 
   function draw() {
     if (!box || !opened) return;
+    // Kopplingskoden (koppla.js) bara medan Koppla mobilen visas
+    if (!(panel && panel.kind === 'phone') && window.Koppla && Koppla.pairStop) Koppla.pairStop('search');
     var typed = field() ? field().value : asked, focusField = field() && document.activeElement === field();
     box.innerHTML = '';
     var sheet = el('div', 's-sheet', box);
@@ -1010,6 +1013,11 @@ var Search = (function () {
         if (!ok) { q.textContent = 'QR-koden gick inte att ladda.'; return; }
         try { var qr = window.qrcode(0, 'M'); qr.addData(phoneUrl()); qr.make(); q.innerHTML = qr.createSvgTag({cellSize: 7, margin: 3}); } catch (e) { q.textContent = ''; }
       });
+      var pcode = window.Koppla && Koppla.pairStart ? Koppla.pairStart('search', function () { if (opened && panel && panel.kind === 'phone') draw(); }) : '';
+      if (pcode) {
+        el('div', 'ptext', b, 'Eller skriv kopplingskoden i O.R.T.I. Connect:');
+        el('div', 'code pair', b, pcode);
+      }
       el('div', 'ptext', b, 'Skanna med mobilens kamera och lägg sidan på hemskärmen. Tryck på mikrofonen och säg vad du vill se: svaren visas på TV:n och i mobilen, och ett tryck i mobilen startar det här.');
       el('div', 'ptext small', b, phoneConnected ? 'Mobilen är ansluten.' : 'Free My TV behöver vara öppen på TV:n. Meddelandena går via ntfy.sh på ett hemligt ämne.');
       el('div', 'pbtn' + (panel.at === 1 ? ' focus' : ''), b, 'Ny kod (kopplar bort mobilen)');
