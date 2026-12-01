@@ -68,4 +68,4 @@ async def main():
             await c.close()
         await br.close()
     json.dump(R, open('/tmp/codeall.json', 'w'), ensure_ascii=False, indent=1)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())

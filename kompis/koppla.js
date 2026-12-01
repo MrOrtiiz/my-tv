@@ -133,7 +133,7 @@ var Koppla = (function () {
   // med sina ämnen på fmtv-p-<kod>-ph (cache=no) och byter sedan kod.
 
   var CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  var code = '', codeEs = null, codeAt = 0, paired = false, owners = {};
+  var code = '', codeEs = null, codeAt = 0, paired = false, owners = {}, codeBusy = false;
 
   function newCode() {
     var b = null, out = '';
@@ -174,14 +174,27 @@ var Koppla = (function () {
       if (Date.now() - codeAt > 900000) { codeStop(); notify(); return; }
       try { o = JSON.parse(m.message); } catch (x) { return; }
       if (!o || o.t !== 'pair') return;
+      if (codeBusy) return;   // mobilen frågar igen var fjärde sekund
+      codeBusy = true;
       var x = new XMLHttpRequest();
       x.open('POST', RELAY + 'fmtv-p-' + mine + '-ph?cache=no', true);
       x.timeout = 10000;
+      x.onload = function () {
+        codeBusy = false;
+        if (x.status >= 200 && x.status < 300) {
+          if (mine !== code) return;
+          paired = true;
+          toast('Mobilen är kopplad.');
+          codeListen();   // en kod används bara en gång
+          notify();
+          return;
+        }
+        // 429: ntfy.sh:s gratiskvot (250 meddelanden per dag och nät) är slut. Koden gäller fortfarande.
+        toast(x.status === 429 ? 'ntfy.sh tar inte emot fler meddelanden från det här nätet just nu (gratiskvoten). Skanna QR-koden i stället.'
+          : 'Kunde inte svara mobilen (ntfy.sh svarade ' + x.status + '). Skanna QR-koden i stället.');
+      };
+      x.onerror = x.ontimeout = function () { codeBusy = false; toast('Kunde inte svara mobilen. Skanna QR-koden i stället.'); };
       x.send(JSON.stringify({t: 'paired', tv: tvName(), r: remoteTopic(), s: searchTopic()}));
-      paired = true;
-      toast('Mobilen är kopplad.');
-      codeListen();   // en kod används bara en gång
-      notify();
     };
   }
   function codeStop() {
