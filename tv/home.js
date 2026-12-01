@@ -2104,6 +2104,22 @@
     setClass(layer, 'prep', false);
   }
 
+  // Barça-dagen (Barça-läge på matchdag, på som standard): skärmsläckaren som startar på matchdagen är Barças. Visas en
+  // annan skärmsläckare redan när matchdagen börjar (startad dagen före, t.ex. vid midnatt, eller innan dagens match
+  // fanns i barca.json) byts den till Barças. En skärmsläckare som valts eller startat samma dag rörs inte.
+  var shownDay = '';
+  function ymdNow() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function barcaDay() { return !!(window.OrtiBarca && window.OrtiSaver && Prefs.o3('barca.auto', true) !== false && OrtiBarca.matchDay()); }
+  function barcaSwap() {
+    if (!(saverOn || ambientOn || ortiOn || extraOn) || shownDay === ymdNow() || !barcaDay()) return;
+    if (ortiOn && OrtiSaver.mode && OrtiSaver.mode() === 'barca') { shownDay = ymdNow(); return; }
+    if (saverOn) hideSaver();
+    if (ambientOn) hideAmbient();
+    if (extraOn) hideExtra();
+    if (ortiOn) hideOrti();
+    showOrti('barca');
+  }
+
   /** Kontrollrummet vilar först när skärmsläckaren täcker hela startsidan (då syns inte att ringarna stannar). */
   function restLater() {
     clearTimeout(restTimer);
@@ -2122,6 +2138,7 @@
   }
 
   function showSaver() {
+    shownDay = ymdNow();
     var photos = saverPhotos();
     saverOn = true;
     saverPick = null;
@@ -2209,6 +2226,7 @@
   var ambientOn = false, ambientTimer = 0;
 
   function showAmbient() {
+    shownDay = ymdNow();
     if (ambientOn) return;
     var a = $('ambient');
     a.innerHTML = '';
@@ -2251,6 +2269,7 @@
   /** O.R.T.I.-skärmsläckarna (ortihud.js): 'orti' eller 'neural' (Neural Intelligence); utan WebGL blir det klockan. */
   function showOrti(which) {
     if (ortiOn || saverOn || ambientOn) return;
+    shownDay = ymdNow();
     which = which === 'neural' || which === 'orti' || which === 'barca' ? which : saverMode() === 'neural' || saverMode() === 'barca' ? saverMode() : 'orti';
     if (!window.OrtiSaver || !OrtiSaver.show(which)) { showAmbient(); return; }
     ortiOn = true;
@@ -2266,6 +2285,7 @@
   function extraSaver(which) { return which === 'atom' ? window.AtomSaver : which === 'hem' ? window.HomeCC : null; }
   function showExtra(which) {
     if (ortiOn || saverOn || ambientOn || extraOn) return;
+    shownDay = ymdNow();
     var m = extraSaver(which);
     if (!m || !m.show()) { showAmbient(); return; }
     extraOn = which;
@@ -2428,6 +2448,7 @@
       var sm = window.OrtiBarca && Prefs.o3('barca.auto', true) !== false && OrtiBarca.matchDay() ? 'barca' : saverMode();
       if (sm === 'orti' || sm === 'neural' || sm === 'barca') showOrti(sm); else if (sm === 'atom' || sm === 'hem') showExtra(sm); else if (saverMode() === 'clock') showAmbient(); else showSaver();
     }
+    barcaSwap();
     if (saverOn) tickSaverClock($('saver').querySelector('.clock'));
     if (ambientOn) tickAmbient();
   }, 30000);
@@ -2435,7 +2456,7 @@
   // For the browser preview and tests.
   window.FreeMyTV = {state: st, move: move, activate: activate, back: back, showSaver: showSaver, hideSaver: hideSaver, toast: toast,
     trailer: playTrailer, poke: function () { poke(false); }, openSettings: function () { openSettings(); },
-    showAmbient: showAmbient, hideAmbient: hideAmbient, showOrti: showOrti, hideOrti: hideOrti, showExtra: showExtra, hideExtra: hideExtra, applyDim: applyDim,
+    showAmbient: showAmbient, hideAmbient: hideAmbient, showOrti: showOrti, barcaSwap: barcaSwap, hideOrti: hideOrti, showExtra: showExtra, hideExtra: hideExtra, applyDim: applyDim,
     /** Ett annat utseende (holo4.js): favoriterna läggs om (dockan i v4) och fokus ritas om. */
     relayout: function () { if (shelf.length) renderShelf(); updateFocus(); }};
 })();
