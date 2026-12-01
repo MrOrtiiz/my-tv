@@ -31,8 +31,8 @@
   // standardutseendet inte syns först. Kommer v4 inte igång (fil som inte laddas) visas startsidan ändå efter 8 s.
   try {
     var fmtvPrefs = JSON.parse(localStorage.getItem('fmtv.prefs') || '{}') || {};
-    if (fmtvPrefs.look === 'v4' && fmtvPrefs.picksOn !== true) {
-      document.documentElement.style.background = '#020507';
+    if ((fmtvPrefs.look || 'v4') === 'v4' && fmtvPrefs.picksOn !== true) {   // v4 är standard hemma (config.js)
+      document.documentElement.style.background = '#02060D';
       document.body.className += (document.body.className ? ' ' : '') + 'v4-pre';
       setTimeout(function () { document.body.className = document.body.className.replace(/(^|\s)v4-pre(\s|$)/g, ' '); }, 8000);
     }

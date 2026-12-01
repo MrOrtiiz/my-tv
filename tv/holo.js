@@ -1,6 +1,6 @@
 /*
- * Kontrollrum v3 – Holographic Interface hemma (Inställningar → Hemskärm → Utseende; av som standard, så projektorn
- * och barnens LG ser ut som vanligt). Samma motor som jobbets (kontor/holo.js), utan trafikmätaren (ingen trafikruta
+ * Kontrollrum v3 – Holographic Interface hemma (Inställningar → Hemskärm → Utseende; av som standard: hemma
+ * gäller v4, config.js). Samma motor som jobbets (kontor/holo.js), utan trafikmätaren (ingen trafikruta
  * hemma), med en egen statusrad överst. Bara utan filmtips (iOS-layouten utan picks), annars som vanligt.
  *
  * En grafikmotor bakom startsidans vanliga rutor. Rutorna (Barça, trafiken, vädret, nedräkningen, apparna, knapparna)

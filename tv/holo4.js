@@ -1,5 +1,5 @@
 /*
- * Kontrollrum v4 – holografiskt kontrollrum hemma (Inställningar → Hemskärm → Utseende; av som standard). v3 (holo.js)
+ * Kontrollrum v4 – holografiskt kontrollrum hemma (Inställningar → Hemskärm → Utseende; standard på alla TV:ar hemma, config.js). v3 (holo.js)
  * finns kvar som eget val. Bara i layouten utan filmtips, annars som vanligt.
  *
  * Samma rutor, data och fjärrkontroll som annars; holo4.css klär om dem och flyttar dem till ett kontrollrum:

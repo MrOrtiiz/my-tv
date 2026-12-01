@@ -44,7 +44,11 @@ if [ "$PROFILE" = iptv ]; then sed -i '/<!-- HOME-BÖRJAR -->/,/<!-- HOME-SLUTAR
 # Spotify-delen (mediasessionen och ljudmätaren, MediaBridge.java) bara i Kontor-appen: inga extra behörigheter i de andra.
 if [ "$PROFILE" != kontor ]; then sed -i '/<!-- MEDIA-BEHORIGHET-BÖRJAR -->/,/<!-- MEDIA-BEHORIGHET-SLUTAR -->/d; /<!-- MEDIA-TJANST-BÖRJAR -->/,/<!-- MEDIA-TJANST-SLUTAR -->/d' "$OUT/AndroidManifest.xml"; fi
 
-"$BT/aapt2" compile --dir android/res -o "$OUT/res.zip"
+# Ikonerna: Kontor-appen har O.R.T.I.:s emblem (android/res-orti, docs/identitet.md); kompisens projektor och IPTV-appen
+# behåller Free My TV-ikonen (android/res).
+cp -R android/res "$OUT/res"
+if [ "$PROFILE" = kontor ]; then cp -R android/res-orti/. "$OUT/res/"; fi
+"$BT/aapt2" compile --dir "$OUT/res" -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$AJ" --manifest "$OUT/AndroidManifest.xml" -A "$OUT/assets" \
   --rename-manifest-package "$PKG" \
   --java "$OUT/gen" --min-sdk-version 24 --target-sdk-version 34 \

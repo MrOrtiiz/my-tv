@@ -2,3 +2,6 @@
 window.CONFIG = {"tmdbKey": "", "tmdbRegion": "SE", "latitude": "59.8586", "longitude": "17.6389", "city": "Uppsala", "language": "sv", "currency": "SEK", "temperature": "C", "theme": "auto", "showCrypto": false, "hideAnimation": false, "hideApps": [], "shelfApps": [], "defaultShelf": ["Netflix", "YouTube", "Prime Video", "Disney+", "HBO Max", "Apple TV", "Spotify", "FreeMyIPTV", "FreeMyGame", "IPTV AirPlayer", "Plex", "SkyShowtime", "SVT Play", "Viaplay", "SF Anytime", "Stremio", "TV4 Play"], "drawerFirst": false, "openPicksIn": "apps", "picksOn": false, "forecast": "days"};
 // Reläet mellan TV:n och mobilen (proxy/relay), samma i alla grupper och i phone/connect.js.
 window.CONFIG.relay = 'https://orti-relay.ynafcop90.workers.dev/';
+// Kontrollrum v4 (holo4.js) med O.R.T.I.:s identitet är standard på alla TV:ar hemma: The Frame, Freestyle-projektorn
+// och barnens LG (Yuris val 2026-12-01). Kan bytas per TV under Hemskärm → Utseende.
+window.CONFIG.look = 'v4';

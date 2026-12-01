@@ -1090,7 +1090,7 @@
     var iptvLink = Prefs.iptv(), iptvHost = /^https?:\/\/([^\/:?#]+)/i.exec(iptvLink);
     rows.push({label: 'IPTV-länk', value: iptvLink ? (iptvHost ? iptvHost[1] : '••••') : tr('Not set'), opens: true, iptvRow: true,
       step: function (d) { if (d >= 0) openKey('iptv'); }});
-    if (window.Holo || window.Holo4) {   // Kontrollrum v3 (holo.js) och v4 (holo4.js): bara utan filmtips; av som standard
+    if (window.Holo || window.Holo4) {   // Kontrollrum v3 (holo.js) och v4 (holo4.js): bara utan filmtips; v4 är standard (config.js)
       var looks = ['standard'], lookName = {standard: 'Standard', v3: 'Kontrollrum v3', v4: 'Kontrollrum v4'};
       if (window.Holo) looks.push('v3');
       if (window.Holo4) looks.push('v4');

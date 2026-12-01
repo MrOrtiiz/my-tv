@@ -31,7 +31,7 @@
   try {
     var fmtvPrefs = JSON.parse(localStorage.getItem('fmtv.prefs') || '{}') || {};
     if (fmtvPrefs.look === 'v4' && fmtvPrefs.picksOn !== true) {
-      document.documentElement.style.background = '#020507';
+      document.documentElement.style.background = '#02060D';
       document.body.className += (document.body.className ? ' ' : '') + 'v4-pre';
       setTimeout(function () { document.body.className = document.body.className.replace(/(^|\s)v4-pre(\s|$)/g, ' '); }, 8000);
     }
