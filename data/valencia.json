@@ -1,5 +1,5 @@
 {
- "updated": 1796102429753,
+ "updated": 1796114698683,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -52,36 +52,36 @@
  ],
  "guide": {
   "channels": 5658,
-  "programmes": 287862,
-  "barca_listings": 31,
-  "until": "2026-12-02T05:15:00+01:00"
+  "programmes": 283955,
+  "barca_listings": 34,
+  "until": "2026-12-02T13:20:00+01:00"
  },
  "barca_titles_seen": [
   "12-02 00:00 | Košarka – Španska liga: Valencia – Coruna  | 120 min",
+  "12-02 09:00 | Piłka nożna: Liga hiszpańska - mecz: Valencia CF - CA Osasuna  | 140 min",
   "12-01 18:15 | Moto GP Valencia: Moto 3 - UTRKA  | 60 min",
   "12-01 19:15 | Moto GP Valencia: Moto 2 - UTRKA  | 60 min",
   "12-01 20:15 | Moto GP Valencia: Moto GP - UTRKA  | 75 min",
   "12-01 10:00 | UŽIVO: Moto GP: Valencia - TESTOVI  | 120 min",
+  "12-02 08:00 | Moto 3 2026 - Motul Grand Prix Of Valencia - Corrida  | 65 min",
+  "12-02 09:05 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 65 min",
+  "12-02 08:00 | Moto 3 2026 - Motul Grand Prix Of Valencia - Corrida  | 65 min",
+  "12-02 09:05 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 65 min",
+  "12-02 08:00 | Moto 3 2026 - Motul Grand Prix Of Valencia - Corrida  | 65 min",
+  "12-02 09:05 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 65 min",
   "12-02 00:40 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 67 min",
   "12-02 01:47 | Moto 3 2026 - Motul Grand Prix Of Valencia - Corrida  | 68 min",
   "12-02 00:40 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 67 min",
   "12-02 01:47 | Moto 3 2026 - Motul Grand Prix Of Valencia - Corrida  | 68 min",
   "12-01 23:25 | Verdi: Un Ballo In Maschera - Palau De Les Arts, Valencia  | 146 min",
-  "12-01 08:30 | MOTOGP MINI VALENCIA  | 20 min",
+  "12-02 09:30 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 230 min",
+  "12-02 09:30 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 230 min",
   "12-01 14:00 | MOTOGP MINIS x 3 VALENCIA  | 20 min",
   "12-01 18:30 | MOTORSPORT MOTOGP VALENCIA RACE  | 60 min",
   "12-01 19:30 | MOTOGP AFTER THE FLAG VALENCIA  | 30 min",
   "12-01 09:00 | Valencia CF - CA Osasuna (137)  | 110 min",
   "12-01 23:10 | Race Review Valencia - Die Highlights der MotoGP  | 65 min",
-  "12-01 23:10 | Race Review Valencia - Die Highlights der MotoGP  | 65 min",
-  "12-01 13:15 | Valencia vs Osasuna - Spanish LaLiga 2026/2027 - Week 14  | 120 min",
-  "12-01 09:10 | Moto 2 - Valencia GP - Qualifying  | 48 min",
-  "12-01 09:58 | Moto 2 - Valencia GP - Main Race  | 66 min",
-  "12-01 11:04 | Moto 3  - Valencia GP - Qualifying  | 46 min",
-  "12-01 11:50 | Moto 3  - Valencia GP - Main Race  | 60 min",
-  "12-01 21:07 | Moto GP - Valencia GP - Qualifying  | 53 min",
-  "12-02 01:05 | Moto GP - Valencia GP - Qualifying  | 45 min",
-  "12-02 01:50 | Moto GP - Valencia GP - Sprint Race  | 60 min"
+  "12-01 23:10 | Race Review Valencia - Die Highlights der MotoGP  | 65 min"
  ],
  "table": {
   "league": "LaLiga",
