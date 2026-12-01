@@ -7,6 +7,7 @@ const P = new URLSearchParams(location.search);
 const S = +(P.get('size') || 2048);
 const ICON = P.get('icon') === '1';
 const SEED = +(P.get('seed') || 7);
+const LAYER = P.get('layer') || 'full';   // full | bg | hud | orbits | core | fil (lager för skärmsläckaren Kärnan, tv/atom.js)
 const K = S / 1000;               // pixels per unit (design space 1000 x 1000)
 const LW = ICON ? 2.6 : 1;        // line weight multiplier
 
@@ -230,6 +231,23 @@ function nucleus(){
   const [p0,p0x]=layer(); p0x.imageSmoothingQuality='high'; p0x.drawImage(pc,500-U,500-U,2*U,2*U);
   bloom(p0,[[0,.75],[4,.45],[16,.28]]);
 
+  if (LAYER === 'full') filaments();
+
+  // bright core – always unobstructed (drawn last)
+  const [c0,cx]=layer();
+  for(const [r,a,col] of [[70,.22,COL.gold],[34,.35,COL.gold],[14,.7,COL.white],[6,1,COL.white]]){
+    const q=cx.createRadialGradient(500,500,0,500,500,r); q.addColorStop(0,rgba(col,a)); q.addColorStop(1,rgba(col,0));
+    cx.fillStyle=q; cx.fillRect(500-r,500-r,2*r,2*r);
+  }
+  bloom(c0,[[0,1],[10,.35]]);
+  // sparks around the core
+  const [s0,sx]=layer();
+  for(let i=0;i<(ICON?20:160);i++){const a=R()*Math.PI*2, r=20+Math.pow(R(),.7)*150;
+    sx.fillStyle=rgba(R()<.6?COL.white:COL.gold,.2+R()*.6); sx.beginPath(); sx.arc(500+Math.cos(a)*r,500+Math.sin(a)*r,(.3+Math.pow(R(),3)*1.4)*(ICON?2:1),0,7); sx.fill();}
+  bloom(s0,[[0,1],[3,.5]]);
+}
+
+function filaments(){
   // quantum energy filaments
   const [f0,fx]=layer();
   const nf=ICON?40:170;
@@ -249,18 +267,6 @@ function nucleus(){
   }
   bloom(f0,[[0,1],[2,.8],[8,.3]]);
 
-  // bright core – always unobstructed (drawn last)
-  const [c0,cx]=layer();
-  for(const [r,a,col] of [[70,.22,COL.gold],[34,.35,COL.gold],[14,.7,COL.white],[6,1,COL.white]]){
-    const q=cx.createRadialGradient(500,500,0,500,500,r); q.addColorStop(0,rgba(col,a)); q.addColorStop(1,rgba(col,0));
-    cx.fillStyle=q; cx.fillRect(500-r,500-r,2*r,2*r);
-  }
-  bloom(c0,[[0,1],[10,.35]]);
-  // sparks around the core
-  const [s0,sx]=layer();
-  for(let i=0;i<(ICON?20:160);i++){const a=R()*Math.PI*2, r=20+Math.pow(R(),.7)*150;
-    sx.fillStyle=rgba(R()<.6?COL.white:COL.gold,.2+R()*.6); sx.beginPath(); sx.arc(500+Math.cos(a)*r,500+Math.sin(a)*r,(.3+Math.pow(R(),3)*1.4)*(ICON?2:1),0,7); sx.fill();}
-  bloom(s0,[[0,1],[3,.5]]);
 }
 
 // ---------- 7. grade: global bloom + vignette ----------
@@ -272,6 +278,11 @@ function grade(){
   M.fillStyle=v; M.fillRect(0,0,S,S);
 }
 
-background(); stars(); hud(); orbits(); nucleus(); electrons(); grade();
+if (LAYER === 'full') { background(); stars(); hud(); orbits(); nucleus(); electrons(); grade(); }
+else if (LAYER === 'bg') { background(); stars(); }
+else if (LAYER === 'hud') hud();
+else if (LAYER === 'orbits') orbits();
+else if (LAYER === 'core') nucleus();
+else if (LAYER === 'fil') filaments();
 window.DONE=true;
 </script></body></html>

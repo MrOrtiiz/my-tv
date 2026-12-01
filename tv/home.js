@@ -1045,7 +1045,7 @@
         step: function (d) { cycle('theme', ['auto', 'light', 'dark'], theme, d); checkNight(); }},
       {label: tr('Dim'), value: dimName(),
         step: function (d) { cycle('dim', ['off', 'low', 'medium', 'high', 'auto'], Prefs.dim(), d); applyDim(); }},
-      {label: tr('Screensaver'), value: saverMode() === 'clock' ? tr('Clock') : saverMode() === 'orti' ? 'O.R.T.I.' : saverMode() === 'neural' ? 'O.R.T.I. – Neural Intelligence' : saverMode() === 'barca' ? 'O.R.T.I. – Barça' : tr('Photos'),
+      {label: tr('Screensaver'), value: saverMode() === 'atom' ? 'O.R.T.I. – Kärnan' : saverMode() === 'hem' ? 'O.R.T.I. – Command Center' : saverMode() === 'clock' ? tr('Clock') : saverMode() === 'orti' ? 'O.R.T.I.' : saverMode() === 'neural' ? 'O.R.T.I. – Neural Intelligence' : saverMode() === 'barca' ? 'O.R.T.I. – Barça' : tr('Photos'),
         step: function (d) { cycle('saver', saverList(), saverMode(), d); }},
       {label: 'Skärmsläckare efter', value: Prefs.saverAfter() + ' min',
         step: function (d) { cycle('saverAfter', [2, 5, 10, 15, 30], Prefs.saverAfter(), d); }},
@@ -1136,6 +1136,16 @@
       rows.push({label: 'Visa Neural Intelligence nu', value: '', opens: true,
         step: function (d) { if (d >= 0) { closeSheets(); setTimeout(function () { showOrti('neural'); }, 400); } }});
     }
+    // Kärnan (atom.js) och Command Center Hemma (hemcc.js, Home Assistant via hass.js)
+    if (window.AtomSaver) rows.push({label: 'Visa O.R.T.I. – Kärnan nu', value: '', opens: true,
+      step: function (d) { if (d >= 0) { closeSheets(); setTimeout(function () { showExtra('atom'); }, 400); } }});
+    if (window.HomeCC) {
+      rows.push({label: 'Visa Command Center nu', value: '', opens: true,
+        step: function (d) { if (d >= 0) { closeSheets(); setTimeout(function () { showExtra('hem'); }, 400); } }});
+      var hst = window.Hass ? Hass.status() : 'off';
+      rows.push({label: 'Home Assistant', value: hst === 'ok' ? 'Ansluten' : hst === 'auth' ? 'Fel token' : hst === 'error' ? 'Ingen kontakt'
+        : hst === 'connecting' ? 'Ansluter' : window.Hass && Hass.configured() ? 'Kopplad' : 'Koppla i mobilen', dim: true, step: function () {}});
+    }
     if (window.OrtiSaver && window.OrtiBarca) {   // O.R.T.I. – Barça (ortibarca.js): egna val; kvalitet, hastighet, ljus och natt delas med O.R.T.I.
       var bk = function (k, d0) { return Prefs.o3('barca.' + k, d0); };
       var notB = saverMode() !== 'barca' && bk('auto', true) === false;
@@ -1204,6 +1214,8 @@
     var l = ['photos', 'clock'];
     if (window.OrtiSaver && OrtiSaver.supported()) l.push('orti', 'neural');
     if (window.OrtiSaver && window.OrtiBarca) l.push('barca');
+    if (window.AtomSaver) l.push('atom');   // O.R.T.I. – Kärnan (atom.js, ingen WebGL)
+    if (window.HomeCC) l.push('hem');       // O.R.T.I. – Command Center Hemma (hemcc.js)
     return l;
   }
 
@@ -2041,7 +2053,7 @@
     try { localStorage.setItem('fmtv.night', night ? 'true' : 'false'); } catch (e) {}   // for index.html, next start
   }
 
-  var saverOn = false, idleAt = Date.now(), saverIndex = 0, saverTimer = 0, saverPick = null, ortiOn = false;
+  var saverOn = false, idleAt = Date.now(), saverIndex = 0, saverTimer = 0, saverPick = null, ortiOn = false, extraOn = '';
   /** Hur länge utan knapptryck innan skärmsläckaren visas (Hemskärm → Skärmsläckare efter; 5 min som standard). */
   function saverAfter() { return Prefs.saverAfter() * 60000; }
 
@@ -2096,7 +2108,7 @@
   function restLater() {
     clearTimeout(restTimer);
     restTimer = setTimeout(function () {
-      if (!saverOn && !ambientOn && !ortiOn) return;
+      if (!saverOn && !ambientOn && !ortiOn && !extraOn) return;
       if (window.Holo) Holo.pause(true);
       if (window.Holo4) Holo4.pause(true);
     }, 1500);
@@ -2250,9 +2262,26 @@
     OrtiSaver.hide();
   }
 
+  /** Kärnan (atom.js) och Command Center Hemma (hemcc.js): 'atom' eller 'hem'; saknas modulen blir det klockan. */
+  function extraSaver(which) { return which === 'atom' ? window.AtomSaver : which === 'hem' ? window.HomeCC : null; }
+  function showExtra(which) {
+    if (ortiOn || saverOn || ambientOn || extraOn) return;
+    var m = extraSaver(which);
+    if (!m || !m.show()) { showAmbient(); return; }
+    extraOn = which;
+    restLater();
+  }
+  function hideExtra() {
+    if (!extraOn) return;
+    var m = extraSaver(extraOn);
+    extraOn = '';
+    if (m) m.hide();
+  }
+
   function poke(ok) {
     idleAt = Date.now();
     if (ortiOn) { hideOrti(); wakeEngines(); return true; }
+    if (extraOn) { hideExtra(); wakeEngines(); return true; }
     if (ambientOn) { hideAmbient(); wakeEngines(); return true; }
     if (!saverOn) { wakeEngines(true); return false; }
     var target = ok && Prefs.saverWatch() ? pickTarget(saverPick) : null;
@@ -2392,12 +2421,12 @@
     Data.refresh();
     applyDim();   // automatic: medium from 22:00, off again at 07:00
     if ((window.IPTV && IPTV.playing()) || (window.Search && Search.isOpen()) || (window.Dance && Dance.isOpen()) || (window.Rush && Rush.isOpen()) || (window.Marvel && Marvel.isOpen()) || (window.Koppla && Koppla.isOpen()) || (window.Rutor && Rutor.isOpen()) || (window.Kanaler && Kanaler.isOpen())) idleAt = Date.now();   // no screensaver over a match, a search or a game
-    if (!document.hidden && !saverOn && !ambientOn && !ortiOn && !sheetOpen() && Date.now() - idleAt > saverAfter()) {
+    if (!document.hidden && !saverOn && !ambientOn && !ortiOn && !extraOn && !sheetOpen() && Date.now() - idleAt > saverAfter()) {
       // kontrollrummet vilar när toningen är klar
       // Barça-läget på matchdag (på som standard): Barça-skärmsläckaren bara den dagen, det sparade valet ändras inte.
       // Skärmsläckaren visas bara när startsidan syns och ingen har tryckt på 5 min, så en film eller ett spel avbryts aldrig.
       var sm = window.OrtiBarca && Prefs.o3('barca.auto', true) !== false && OrtiBarca.matchDay() ? 'barca' : saverMode();
-      if (sm === 'orti' || sm === 'neural' || sm === 'barca') showOrti(sm); else if (saverMode() === 'clock') showAmbient(); else showSaver();
+      if (sm === 'orti' || sm === 'neural' || sm === 'barca') showOrti(sm); else if (sm === 'atom' || sm === 'hem') showExtra(sm); else if (saverMode() === 'clock') showAmbient(); else showSaver();
     }
     if (saverOn) tickSaverClock($('saver').querySelector('.clock'));
     if (ambientOn) tickAmbient();
@@ -2406,7 +2435,7 @@
   // For the browser preview and tests.
   window.FreeMyTV = {state: st, move: move, activate: activate, back: back, showSaver: showSaver, hideSaver: hideSaver, toast: toast,
     trailer: playTrailer, poke: function () { poke(false); }, openSettings: function () { openSettings(); },
-    showAmbient: showAmbient, hideAmbient: hideAmbient, showOrti: showOrti, hideOrti: hideOrti, applyDim: applyDim,
+    showAmbient: showAmbient, hideAmbient: hideAmbient, showOrti: showOrti, hideOrti: hideOrti, showExtra: showExtra, hideExtra: hideExtra, applyDim: applyDim,
     /** Ett annat utseende (holo4.js): favoriterna läggs om (dockan i v4) och fokus ritas om. */
     relayout: function () { if (shelf.length) renderShelf(); updateFocus(); }};
 })();

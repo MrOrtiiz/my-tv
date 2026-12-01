@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.4.0', BUILD = '2026-12-01';
+  var VERSION = '1.5.0', BUILD = '2026-12-01';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
   var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
@@ -394,7 +394,7 @@
         if (Scan.det) return;
         return Scan.lib || (Scan.lib = new Promise(function (ok, no) {
           var sc = document.createElement('script');
-          sc.src = 'vendor/jsQR.min.js?v=1.4.0';
+          sc.src = 'vendor/jsQR.min.js?v=1.5.0';
           sc.onload = function () { window.jsQR ? ok() : no(); };
           sc.onerror = function () { Scan.lib = null; no(); };
           document.head.appendChild(sc);
@@ -585,6 +585,7 @@
         // Fjärrkanalen
         if (o.t === 'hi') {
           if (typeof o.tmdb === 'boolean') d.caps.tmdb = o.tmdb;
+          d.caps.hass = typeof o.hass === 'string' ? o.hass : undefined;   // Home Assistant (bara TV:ar med tv/hass.js)
           d.caps.orti = !!o.orti;
           d.caps.oq = !!o.oq;
           d.caps.office = o.office === 1;   // O.R.T.I. Office (jobbets TV, kontor/office.js)
@@ -934,6 +935,7 @@
       if (d !== Devices.cur()) return;
       var say = clip(o.say, 200), bad = !!o.bad;
       if (o.azure) { System.note('azureNote', say, bad); return; }
+      if (o.hass) { System.note('hassNote', say, bad); if (!bad) d.caps.hass = 'connecting'; return; }
       if (o.fish) { System.note('fishNote', say, bad); if (o.ok && !bad && /inställt|sparat/.test(say)) d.caps.fish = true; return; }
       if (o.tmdb || /TMDB|nyckel/i.test(say)) { System.note('tmdbNote', say, bad); if (o.tmdb) d.caps.tmdb = true; return; }
       var n = $('textNote'); n.className = 'note' + (bad ? ' bad' : ' good'); n.textContent = say;
@@ -1727,6 +1729,26 @@
         if (!/^sk-ant-/.test(v)) { System.note(id, 'Det ser inte ut som en Claude-nyckel.', true); return false; }
         System.note(id, 'Nyckeln skickades till ' + d.name + '. Svaret syns under Sök.'); Conn.send(d, 's', {t: 'key', claude: v}, {nocache: true}).catch(function () {}); return true;
       }, 'Skicka Claude-nyckel');
+      // Home Assistant (Command Center Hemma): adressen och en långlivad åtkomsttoken, skickas bara till TV:n
+      if (d.r && d.caps.hass !== undefined) {
+        var hs = d.caps.hass, hsTxt = hs === 'ok' ? 'Ansluten' : hs === 'auth' ? 'Fel token' : hs === 'error' ? 'Ingen kontakt' : hs === 'connecting' ? 'Ansluter' : 'Inte kopplad';
+        stat('Home Assistant', 'Husets läge i Command Center', hsTxt);
+        var hdet = el('details', 'sum', p); el('summary', '', hdet, 'Koppla Home Assistant');
+        el('p', 'hint', hdet, 'Adressen till Home Assistant i hemnätet och en långlivad åtkomsttoken (Home Assistant → din profil → Säkerhet → Långlivade åtkomsttokens).');
+        var hf = el('form', 'field', hdet), hu = el('input', 'inp', hf), ht = el('input', 'inp', hf);
+        hu.placeholder = 'http://192.168.86.21:8123'; ht.placeholder = 'Token (eyJ…)'; ht.type = 'password';
+        [hu, ht].forEach(function (i) { i.autocomplete = 'off'; i.autocapitalize = 'off'; i.spellcheck = false; });
+        el('button', 'btn pri', hf, 'Skicka'); el('div', 'note', hdet).id = 'hassNote';
+        hf.onsubmit = function (e) {
+          e.preventDefault();
+          var u = hu.value.replace(/\s+/g, ''), t = ht.value.replace(/\s+/g, '');
+          if (!/^https?:\/\/[^\/\s]+/i.test(u)) { System.note('hassNote', 'Adressen ska börja med http://', true); return; }
+          if (!t && hs === 'off') { System.note('hassNote', 'Token saknas.', true); return; }
+          System.note('hassNote', 'Skickar till ' + d.name + '…');
+          Conn.send(d, 'r', {t: 'hass', url: u, token: t}, {nocache: true}).catch(function () {});
+          ht.value = '';
+        };
+      }
       stat('Plex', 'Kopplas på TV:n: Sök → Koppla Plex, sedan plex.tv/link', d.s ? (d.caps.plex === true ? 'Kopplad' : d.caps.plex === false ? 'Inte kopplad' : 'Okänt') : 'Okänt');
       stat('Stremio', 'Kopplas på TV:n med en kod på link.stremio.com', 'På TV:n');
       stat('Google Drive – Spel', 'Drive-skriptet för Spel-appen', 'Ställs in på TV:n');
@@ -1815,7 +1837,7 @@
   var TVPREFS = [
     {k: 'look', n: 'Utseende', o: [['standard', 'Standard'], ['v3', 'Kontrollrum v3'], ['v4', 'Kontrollrum v4']]},
     {k: 'h4night', n: 'Nattläge i v4', s: '22–07, svagare och lugnare', o: [['auto', 'Auto 22–07'], ['off', 'Av']]},
-    {k: 'saver', n: 'Skärmsläckare', o: [['photos', 'Bilder'], ['clock', 'Klocka'], ['orti', 'O.R.T.I.'], ['neural', 'O.R.T.I. – Neural Intelligence'], ['barca', 'O.R.T.I. – Barça'], ['hud', 'Kontrollrum']]},
+    {k: 'saver', n: 'Skärmsläckare', o: [['photos', 'Bilder'], ['clock', 'Klocka'], ['orti', 'O.R.T.I.'], ['neural', 'O.R.T.I. – Neural Intelligence'], ['barca', 'O.R.T.I. – Barça'], ['hud', 'Kontrollrum'], ['atom', 'O.R.T.I. – Kärnan'], ['hem', 'O.R.T.I. – Command Center']]},
     {k: 'saverAfter', n: 'Skärmsläckare efter', o: [[2, '2 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']]},
     {k: 'o3.panels', n: 'Informationspaneler', s: 'I O.R.T.I.-skärmsläckaren', o: [[true, 'På'], [false, 'Av']]},
     {k: 'holidays', n: 'Automatiska teman', s: 'Högtider och temadagar (festive.js)', o: [[true, 'På'], [false, 'Av']]},
@@ -1825,6 +1847,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.5.0 (2026-12-01): Home Assistant kopplas till TV:arna hemma (System → Integrationer), och de nya skärmsläckarna O.R.T.I. – Kärnan och Command Center går att välja.',
     '1.4.0 (2026-12-01): O.R.T.I.:s nya identitet: emblemet (atomen) som appikon och i appen, och paletten isblått, stålblått och champagneguld.',
     '1.3.3 (2026-12-01): Använder din egen meddelandeserver (orti-relay) i stället för ntfy.sh, även på mobiler som sparat förra versionen.',
     '1.3.2 (2026-12-01): Kopplingskoden säger till när ntfy.sh:s gratiskvot är slut på nätet.',

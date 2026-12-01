@@ -91,7 +91,7 @@ var Koppla = (function () {
       connected = true;
       var keys = [];
       for (var kk in KEYS) if (KEYS.hasOwnProperty(kk)) keys.push(kk);
-      post({t: 'hi', tv: tvName(), tmdb: !!(window.Data && Data.hasKey()), orti: !!window.Orti, oq: !!(window.Orti && Orti.quiet), keys: keys,
+      post({t: 'hi', tv: tvName(), tmdb: !!(window.Data && Data.hasKey()), hass: window.Hass ? Hass.status() : undefined, orti: !!window.Orti, oq: !!(window.Orti && Orti.quiet), keys: keys,
         st: window.Search && Search.ensure ? Search.ensure() : undefined, status: window.Search && Search.status ? Search.status() : undefined});
       if (!was) toast('Mobilen är ansluten.');
       if (opened) draw();
@@ -111,6 +111,17 @@ var Koppla = (function () {
       } else {
         post({t: 'note', say: 'Inget textfält är öppet på ' + tvName() + '. Öppna fältet med OK först.', bad: true});
       }
+      return;
+    }
+    if (o.t === 'hass') {   // Home Assistant (hass.js): adress och token från O.R.T.I. Connect, sparas bara här
+      var hu = String(o.url || '').replace(/\s+/g, '').replace(/\/+$/, ''), ht = String(o.token || '').replace(/\s+/g, '');
+      if (!window.Hass || typeof Prefs === 'undefined' || !Prefs.hass) { post({t: 'note', say: 'Den här TV:n har inget Command Center för Home Assistant.', bad: true, hass: 1}); return; }
+      if (!/^https?:\/\/[^\/\s]+/i.test(hu)) { post({t: 'note', say: 'Adressen ska börja med http:// (t.ex. http://192.168.86.21:8123).', bad: true, hass: 1}); return; }
+      Prefs.set('hass.url', hu);
+      if (ht) Prefs.set('hass.token', ht);
+      Hass.reconnect();
+      post({t: 'note', say: 'Home Assistant är sparad på ' + tvName() + '. Command Center ansluter när den visas.', hass: 1});
+      toast('Home Assistant är kopplad.');
       return;
     }
     if (o.t === 'tmdb') {

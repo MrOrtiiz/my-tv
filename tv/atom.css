@@ -1,0 +1,34 @@
+/* O.R.T.I. – Kärnan (atom.js): atomen stort mitt i bilden. Lagren i tv/atom/ (tools/identitet/emblem.html). */
+#atomsaver { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 6; overflow: hidden; cursor: none;
+  background: #02060D; color: #D6EBF5; font-family: Inter, 'SamsungOne', 'Helvetica Neue', Arial, sans-serif;
+  opacity: 0; visibility: hidden; -webkit-transition: opacity 1.2s, visibility 0s 1.2s; transition: opacity 1.2s, visibility 0s 1.2s; }
+#atomsaver.on { opacity: 1; visibility: visible; -webkit-transition-delay: 0s; transition-delay: 0s; }
+#atomsaver .a-bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#atomsaver .a-stage { position: absolute; left: 460px; top: 40px; width: 1000px; height: 1000px;
+  -webkit-transition: -webkit-transform 15s linear; transition: transform 15s linear; }
+#atomsaver .a-stage img, #atomsaver .a-stage canvas { position: absolute; left: 0; top: 0; width: 1000px; height: 1000px; }
+#atomsaver .a-orbits, #atomsaver .a-fil, #atomsaver .a-core, #atomsaver .a-el { mix-blend-mode: screen; }
+
+/* Det som rör sig: bara transform och opacitet (billigt för TV:arna) */
+@-webkit-keyframes aspin { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
+@keyframes aspin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@-webkit-keyframes aback { from { -webkit-transform: rotate(360deg); } to { -webkit-transform: rotate(0deg); } }
+@keyframes aback { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@-webkit-keyframes abreath { 0%, 100% { opacity: 0.86; -webkit-transform: scale(0.985); } 50% { opacity: 1; -webkit-transform: scale(1.02); } }
+@keyframes abreath { 0%, 100% { opacity: 0.86; transform: scale(0.985); } 50% { opacity: 1; transform: scale(1.02); } }
+#atomsaver.on .a-hud { -webkit-animation: aspin 360s linear infinite; animation: aspin 360s linear infinite; }
+#atomsaver.on .a-fil { -webkit-animation: aback 70s linear infinite; animation: aback 70s linear infinite; }
+#atomsaver.on .a-core { -webkit-animation: abreath 7s ease-in-out infinite; animation: abreath 7s ease-in-out infinite; }
+
+/* Värdena i hörnen, svaga så att atomen är det man ser */
+#atomsaver .a-left { position: absolute; left: 96px; top: 84px; }
+#atomsaver .a-time { font-size: 110px; line-height: 110px; font-weight: 100; letter-spacing: 2px; color: #EEF6FA; }
+#atomsaver .a-date { margin-top: 16px; font-size: 20px; font-weight: 600; letter-spacing: 6px; color: #C4E4F2; }
+#atomsaver .a-week { margin-top: 10px; font-size: 13px; font-weight: 600; letter-spacing: 4px; color: #487C9C; }
+#atomsaver .a-right { position: absolute; right: 96px; top: 84px; text-align: right; }
+#atomsaver .a-temp { font-size: 76px; line-height: 80px; font-weight: 100; color: #EEF6FA; }
+#atomsaver .a-cond { margin-top: 12px; font-size: 18px; font-weight: 600; letter-spacing: 5px; color: #C4E4F2; }
+#atomsaver .a-range { margin-top: 10px; font-size: 13px; font-weight: 600; letter-spacing: 3px; color: #487C9C; }
+#atomsaver .a-sun, #atomsaver .a-match { position: absolute; bottom: 72px; font-size: 13px; font-weight: 600; letter-spacing: 3px; }
+#atomsaver .a-sun { left: 96px; color: #487C9C; }
+#atomsaver .a-match { right: 96px; color: #D9A441; }

@@ -1261,7 +1261,7 @@ var Search = (function () {
   }, 4000);
 
   // Det mobilen får ändra (System → TV-inställningar): en lista med tillåtna värden, inga nycklar.
-  var TV_PREFS = {look: ['standard', 'v3', 'v4'], h4night: ['auto', 'off'], saver: ['photos', 'clock', 'orti', 'neural', 'barca', 'hud'],
+  var TV_PREFS = {look: ['standard', 'v3', 'v4'], h4night: ['auto', 'off'], saver: ['photos', 'clock', 'orti', 'neural', 'barca', 'hud', 'atom', 'hem'],
     saverAfter: [2, 5, 10, 15, 30], 'o3.panels': [true, false], holidays: [true, false], theme: ['auto', 'light', 'dark'],
     dim: ['off', 'low', 'medium', 'high', 'auto'], weatherBg: [true, false], barca: [true, false]};
   function tvPrefs() {
@@ -1278,6 +1278,8 @@ var Search = (function () {
     if (window.OrtiSaver && OrtiSaver.supported && OrtiSaver.supported()) savers.push('orti', 'neural');
     if (window.OrtiSaver && window.OrtiBarca) savers.push('barca');
     if (window.Hud) savers.push('hud');
+    if (window.AtomSaver) savers.push('atom');   // O.R.T.I. – Kärnan (atom.js)
+    if (window.HomeCC) savers.push('hem');       // O.R.T.I. – Command Center Hemma (hemcc.js)
     return {saver: savers, v4: !!window.Holo4, h4: !!window.Holo4, o3: !!window.OrtiSaver};
   }
   function setTvPref(k, v) {

@@ -1,0 +1,27 @@
+/* O.R.T.I. – Command Center Hemma (hemcc.js): husets kontrollpanel som skärmsläckare, samma form som jobbets (kontor/kommando.css). */
+#homecc { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 6; overflow: hidden; color: #EBF5FA;
+  font-family: Inter, 'SamsungOne', 'Helvetica Neue', Arial, sans-serif;
+  background: #050D17; background: radial-gradient(ellipse at 55% 45%, #0B1D2F 0%, #06121E 55%, #02060D 100%);
+  opacity: 0; visibility: hidden; -webkit-transition: opacity 1.2s, visibility 0s 1.2s; transition: opacity 1.2s, visibility 0s 1.2s; }
+#homecc.on { opacity: 1; visibility: visible; -webkit-transition-delay: 0s; transition-delay: 0s; }
+#homecc .h-shift { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+  -webkit-transition: -webkit-transform 20s linear; transition: transform 20s linear; }
+#homecc .h-main { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+/* Chippet: punkterna och bågarna roterar åt var sitt håll, kärnan står still */
+#homecc .h-chip { position: absolute; width: 0; height: 0; }
+#homecc .h-ring { position: absolute; left: 0; top: 0; }
+@-webkit-keyframes hspin { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
+@keyframes hspin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@-webkit-keyframes hback { from { -webkit-transform: rotate(360deg); } to { -webkit-transform: rotate(0deg); } }
+@keyframes hback { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+#homecc.on .h-ring.dots { -webkit-animation: hspin 120s linear infinite; animation: hspin 120s linear infinite; }
+#homecc.on .h-ring.arcs { -webkit-animation: hback 40s linear infinite; animation: hback 40s linear infinite; }
+
+/* Klockan uppe till höger */
+#homecc .h-clock { position: absolute; height: 300px; text-align: right; box-sizing: border-box; padding: 34px 36px 0 0; }
+#homecc .h-time { font-size: 150px; line-height: 150px; font-weight: 100; letter-spacing: 2px; color: #F1F8FC;
+  text-shadow: 0 0 24px rgba(170, 206, 224, 0.35); white-space: nowrap; }
+#homecc .h-time em { font-style: normal; font-size: 34px; font-weight: 200; margin-left: 10px; color: rgba(170, 206, 224, 0.7); letter-spacing: 1px; }
+#homecc .h-date { margin-top: 18px; font-size: 22px; font-weight: 600; letter-spacing: 6px; color: #AACEE0; }
+#homecc .h-week { margin-top: 12px; font-size: 13px; font-weight: 600; letter-spacing: 3px; color: #4C7F9E; }

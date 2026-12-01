@@ -48,4 +48,7 @@ säger Yuri det, och då görs det i alla tre mapparna (se CLAUDE.md).
 - O.R.T.I.:s visuella identitet (atomen som emblem, paletten isblått, stålblått, champagneguld och midnatt) gäller alla
   O.R.T.I.-delar och appikonerna: [docs/identitet.md](docs/identitet.md).
 
+- Hemma: skärmsläckarna **O.R.T.I. – Kärnan** (atomen) och **O.R.T.I. – Command Center** (huset, med Home Assistant):
+  [docs/hemma.md](docs/hemma.md).
+
 Inga nycklar finns här: TMDB-nyckeln, TomTom-nyckeln (trafikrutan på jobbet) och kalenderlänken skrivs in på TV:n och stannar där.

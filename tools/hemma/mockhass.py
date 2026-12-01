@@ -1,0 +1,76 @@
+"""Låtsad Home Assistant (WebSocket-API:t som tv/hass.js använder), för att prova Command Center Hemma i Chrome.
+
+    python3 tools/hemma/mockhass.py 8124          # ws://localhost:8124/api/websocket, token "test"
+
+auth_required → auth (token "test" godtas, annat ger auth_invalid) → get_states (ett påhittat hus) och
+subscribe_events. Var 5:e sekund tänds eller släcks hallampan, så att man ser att rutorna uppdateras direkt."""
+import asyncio, json, sys, random
+import websockets
+
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8124
+
+
+def st(eid, state, **attr):
+    return {'entity_id': eid, 'state': state, 'attributes': attr, 'last_changed': '', 'last_updated': ''}
+
+
+STATES = [
+    st('person.yuri', 'home', friendly_name='Yuri'), st('person.fru', 'home', friendly_name='Fru'), st('person.lily', 'not_home', friendly_name='Lily'),
+    st('light.vardagsrum', 'on', friendly_name='Vardagsrum', brightness=204), st('light.kok', 'on', friendly_name='Köket', brightness=255),
+    st('light.hall', 'off', friendly_name='Hallen'), st('light.sovrum', 'off', friendly_name='Sovrummet'),
+    st('light.lilys_rum', 'on', friendly_name='Lilys rum', brightness=64), st('light.altan', 'off', friendly_name='Altanen'),
+    st('sensor.vardagsrum_temperatur', '21.4', friendly_name='Vardagsrum temperatur', device_class='temperature', unit_of_measurement='°C'),
+    st('sensor.sovrum_temperatur', '19.2', friendly_name='Sovrummet', device_class='temperature', unit_of_measurement='°C'),
+    st('sensor.lilys_rum_temperatur', '20.8', friendly_name='Lilys rum', device_class='temperature', unit_of_measurement='°C'),
+    st('sensor.badrum_temperatur', '23.1', friendly_name='Badrummet', device_class='temperature', unit_of_measurement='°C'),
+    st('sensor.forrad_temperatur', '8.5', friendly_name='Förrådet', device_class='temperature', unit_of_measurement='°C'),
+    st('binary_sensor.balkongdorr', 'on', friendly_name='Balkongdörren', device_class='door'),
+    st('binary_sensor.kokfonster', 'off', friendly_name='Köksfönstret', device_class='window'),
+    st('lock.ytterdorr', 'locked', friendly_name='Ytterdörren'), st('lock.forrad', 'unlocked', friendly_name='Förrådet'),
+    st('alarm_control_panel.hem', 'armed_home', friendly_name='Larm'),
+    st('media_player.the_frame', 'playing', friendly_name='The Frame', media_title='Barcelona – Atlético Madrid', app_name='IPTV'),
+    st('media_player.kok_hogtalare', 'paused', friendly_name='Köket (högtalare)', media_title='Despacito', media_artist='Luis Fonsi'),
+]
+
+
+async def handler(ws):
+    await ws.send(json.dumps({'type': 'auth_required', 'ha_version': '2026.11.0'}))
+    m = json.loads(await ws.recv())
+    if m.get('access_token') != 'test':
+        await ws.send(json.dumps({'type': 'auth_invalid', 'message': 'Invalid access token'}))
+        return
+    await ws.send(json.dumps({'type': 'auth_ok', 'ha_version': '2026.11.0'}))
+    sub = None
+
+    async def flicker():
+        hall = STATES[5]
+        while True:
+            await asyncio.sleep(5)
+            if sub is None:
+                continue
+            hall['state'] = 'off' if hall['state'] == 'on' else 'on'
+            if hall['state'] == 'on':
+                hall['attributes']['brightness'] = random.choice([80, 160, 255])
+            await ws.send(json.dumps({'id': sub, 'type': 'event', 'event': {'event_type': 'state_changed',
+                                      'data': {'entity_id': hall['entity_id'], 'old_state': None, 'new_state': hall}}}))
+    task = asyncio.ensure_future(flicker())
+    try:
+        async for raw in ws:
+            m = json.loads(raw)
+            if m.get('type') == 'get_states':
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': STATES}))
+            elif m.get('type') == 'subscribe_events':
+                sub = m['id']
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
+            else:
+                await ws.send(json.dumps({'id': m.get('id'), 'type': 'result', 'success': True, 'result': None}))
+    finally:
+        task.cancel()
+
+
+async def main():
+    async with websockets.serve(handler, 'localhost', PORT):
+        print('låtsad Home Assistant på ws://localhost:%d/api/websocket' % PORT, flush=True)
+        await asyncio.Future()
+
+asyncio.run(main())

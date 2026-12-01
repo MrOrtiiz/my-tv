@@ -85,6 +85,8 @@ var Prefs = (function () {
     saver: function () {
       var v = pick('saver', 'photos');
       if (v === 'clock') return 'clock';
+      if (v === 'atom' && window.AtomSaver) return 'atom';   // O.R.T.I. – Kärnan (atom.js)
+      if (v === 'hem' && window.HomeCC) return 'hem';       // O.R.T.I. – Command Center Hemma (hemcc.js)
       if (v === 'barca' && window.OrtiSaver && window.OrtiBarca) return 'barca';   // har en enklare version utan WebGL
       return (v === 'orti' || v === 'neural') && window.OrtiSaver && OrtiSaver.supported() ? v : 'photos';
     },
@@ -116,6 +118,8 @@ var Prefs = (function () {
     /** The IPTV list's link (an M3U link or an Xtream login), typed on the TV (Home Settings → IPTV-länk); only here. */
     iptv: function () { return String(pick('iptv', '') || '').trim(); },
     /** Kalenderrutan (kalender.js): en inställning ('kal.' + namnet: box, url, on), d när den inte är satt. */
+    /** Home Assistant (hass.js): 'url' eller 'token', skickade från mobilen och sparade bara på TV:n. */
+    hass: function (k, d) { var x = pick('hass.' + k, d); return x === undefined || x === null ? d : x; },
     kal: function (k, d) { var x = pick('kal.' + k, d); return x === undefined || x === null ? d : x; },
     /** Var rutorna står (rutor.js, Hemskärm → Rutor): {side: {nyckel: 'left'|'right'}, order: [nycklar]}. */
     rutor: function () { var r = pick('rutor', null); return r && typeof r === 'object' ? r : {}; },
