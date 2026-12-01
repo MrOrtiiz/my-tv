@@ -2,14 +2,14 @@ import os
 """Kopplingskoden på alla TV:ar: fönstret Mobilen och Sök → Koppla mobilen i tv/, kontor/ och kompis/."""
 import asyncio, json, urllib.parse
 from playwright.async_api import async_playwright
-BASE = 'http://localhost:8800'; RELAY = BASE + '/ntfy/'
+BASE = 'http://localhost:8800'; RELAY = os.environ.get('RELAY') or BASE + '/ntfy/'
 QRJS = open('/tmp/node_modules/qrcode-generator/qrcode.js').read()
 R = []
 def rec(n, ok, note=''):
     R.append({'test': n, 'result': 'Godkänt' if ok else 'Underkänt', 'note': note}); print(('✓ ' if ok else '✗ ') + n + ('  — ' + note if note else ''))
 async def route(r):
     if 'qrcode-generator' in r.request.url: return await r.fulfill(status=200, content_type='application/javascript', body=QRJS)
-    return await (r.continue_() if r.request.url.startswith(BASE) else r.abort())
+    return await (r.continue_() if r.request.url.startswith(BASE) or r.request.url.startswith(RELAY) else r.abort())
 import sys
 GROUPS = [('tv', 'The Frame (hemma)', None), ('kontor', 'Jobbets TV', '../android/kontor.js'), ('kompis', 'Kompisens projektor', '../android/kompis.js')]
 async def pair(br, code):
@@ -22,7 +22,7 @@ async def pair(br, code):
     return devs
 async def main():
     async with async_playwright() as p:
-        br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=swiftshader'])
+        br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=swiftshader', '--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests'])
         for folder, name, extra in [g for g in GROUPS if len(sys.argv) < 2 or g[0] in sys.argv[1:]]:
             c = await br.new_context(viewport={'width': 1920, 'height': 1080}); await c.route('**/*', route)
             if extra:
@@ -36,7 +36,7 @@ async def main():
             if os.environ.get('SKEW'):   # TV:ns klocka går fel (minuter)
                 await tv.add_init_script("(function(){var k=%d*60000,D=Date,n=D.now;Date.now=function(){return n()+k;};})();" % int(os.environ['SKEW']))
             await tv.add_init_script("""(function(){ var c; Object.defineProperty(window,'CONFIG',{configurable:true,get:function(){return c;},
-              set:function(v){ v.relay='%s'; v.phoneUrl='%s/phone/index.html'; c=v; }});
+              set:function(v){ Object.defineProperty(v,'relay',{get:function(){return '%s';},set:function(){},enumerable:true,configurable:true}); v.phoneUrl='%s/phone/index.html'; c=v; }});
               localStorage.setItem('fmtv.search', JSON.stringify({topic:'fmtv-%sSearchTopic01'})); })();""" % (RELAY, BASE, folder.capitalize()))
             await tv.goto(BASE + '/%s/index.html' % folder)
             try:

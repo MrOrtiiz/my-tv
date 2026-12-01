@@ -12,7 +12,7 @@ async def route(r):
 def tv_init(frame):
     # Som The Frame: en Tizen-modell med LS03 (tizen.systeminfo), eller CONFIG.phoneButton för att tvinga fram knappen
     return """(function(){ var c; Object.defineProperty(window,'CONFIG',{configurable:true,get:function(){return c;},
-      set:function(v){ v.relay='%s'; v.phoneUrl='%s/phone/index.html'; %s c=v; }});
+      set:function(v){ Object.defineProperty(v,'relay',{get:function(){return '%s';},set:function(){},enumerable:true,configurable:true}); v.phoneUrl='%s/phone/index.html'; %s c=v; }});
       window.__keys=[]; window.addEventListener('keydown',function(e){window.__keys.push(e.keyCode);},true);})();""" % (RELAY, BASE, 'v.phoneButton=true;' if frame else '')
 async def main():
     async with async_playwright() as p:

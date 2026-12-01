@@ -7,7 +7,7 @@ async def q429(r):
     return await C.route(r)
 async def main():
     async with async_playwright() as p:
-        br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=swiftshader'])
+        br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=swiftshader', '--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests'])
         for folder, name, extra in C.GROUPS:
             c = await br.new_context(viewport={'width': 1920, 'height': 1080}); await c.route('**/*', C.route)
             await c.route('**/ntfy/fmtv-p-*-ph*', q429)   # TV:ns svar stoppas
@@ -20,7 +20,7 @@ async def main():
                 await c.route(C.BASE + '/%s/index.html' % folder, make(extra))
             tv = await c.new_page(); errs = []; tv.on('pageerror', lambda e: errs.append(str(e)))
             await tv.add_init_script("""(function(){ var c; Object.defineProperty(window,'CONFIG',{configurable:true,get:function(){return c;},
-              set:function(v){ v.relay='%s'; v.phoneUrl='%s/phone/index.html'; c=v; }});
+              set:function(v){ Object.defineProperty(v,'relay',{get:function(){return '%s';},set:function(){},enumerable:true,configurable:true}); v.phoneUrl='%s/phone/index.html'; c=v; }});
               localStorage.setItem('fmtv.search', JSON.stringify({topic:'fmtv-%sSearchTopic01'})); })();""" % (C.RELAY, C.BASE, folder.capitalize()))
             await tv.goto(C.BASE + '/%s/index.html' % folder)
             await tv.wait_for_function("window.Koppla && window.Search && Koppla.pairStart && window.FreeMyTV", timeout=30000)

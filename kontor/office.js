@@ -43,7 +43,7 @@ var Office = (function () {
     rotate: {secs: 20, pause: true, anim: 'fade', time: {},   // time: egen visningstid per panel (sekunder)
       // Systemstatus syns bara på fråga (OfficeView.show) och Prestanda ligger i ringarna (holo4.js); båda kan läggas på en plats.
       slots: {ltop: ['agenda'], lmid: ['mission'], lbot: [], rtop: ['atmos', 'barca'], rmid: ['spotify'], rbot: ['traffic']}},
-    sys: {target: 'https://ntfy.sh/v1/health', every: 60}
+    sys: {target: (window.CONFIG && /^https:\/\//.test(CONFIG.relay || '') ? CONFIG.relay : 'https://ntfy.sh/') + 'v1/health', every: 60}   // reläets hälsosida
   };
 
   // MARK: - Hjälp
