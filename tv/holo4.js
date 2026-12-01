@@ -1509,8 +1509,8 @@ var Holo4 = (function () {
     logo = el('img', 'logo', bar);   // v5: atomen före namnet (syns bara i body.v5, holo4.css)
     logo.src = 'orti-emblem.png'; logo.alt = '';
     el('span', 'tag', bar, 'O.R.T.I.');
-    var core = el('img', '', top);   // v5: atomen ovanför datumet i rummets mitt
-    core.id = 'h4logo'; core.src = 'orti-emblem.png'; core.alt = '';
+    var mark = el('img', '', top);   // v5: atomen ovanför datumet i rummets mitt
+    mark.id = 'h4logo'; mark.src = 'orti-emblem.png'; mark.alt = '';
     el('span', 'l', bar, "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE");
     el('span', 'r', bar);
     return true;
