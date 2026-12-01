@@ -1,5 +1,5 @@
 {
- "updated": 1796090972516,
+ "updated": 1796102429753,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -51,10 +51,10 @@
   "thesportsdb: LookupError"
  ],
  "guide": {
-  "channels": 5648,
-  "programmes": 294074,
-  "barca_listings": 26,
-  "until": "2026-12-02T04:15:00+01:00"
+  "channels": 5658,
+  "programmes": 287862,
+  "barca_listings": 31,
+  "until": "2026-12-02T05:15:00+01:00"
  },
  "barca_titles_seen": [
   "12-02 00:00 | Košarka – Španska liga: Valencia – Coruna  | 120 min",
