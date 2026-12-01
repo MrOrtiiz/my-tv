@@ -1,5 +1,5 @@
 {
- "updated": 1796016959141,
+ "updated": 1796107131044,
  "source": "iptv-org (github.com/iptv-org/iptv)",
  "groups": [
   {
@@ -676,6 +676,11 @@
      "url": "https://directes-tv-int.3catdirectes.cat/live-origin/canal324-hls/master.m3u8"
     },
     {
+     "name": "7 TeleValencia",
+     "logo": "https://i.imgur.com/ILfXDRs.png",
+     "url": "https://play.cdn.enetres.net/9E9557EFCEBB43A89CEC8FBD3C500247022/028/playlist.m3u8"
+    },
+    {
      "name": "7TV",
      "logo": "https://i.imgur.com/rnzMR9R.png",
      "url": "https://especial7tv.gestec-video.com/hls/7TVSEVILLA.m3u8"
@@ -724,16 +729,6 @@
      "name": "Atlantico Television",
      "logo": "https://i.imgur.com/JB5QkAw.png",
      "url": "https://live.atlanticotelevision.com/hls/hi/index.m3u8"
-    },
-    {
-     "name": "AXN",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/960px-AXN_logo_%282015%29.svg.png",
-     "url": "https://vuvuu-geil-m3u8.yaskar661.workers.dev/?url=https%3A%2F%2Fgeil.to%2Flive%2Fplay%2F4238619703"
-    },
-    {
-     "name": "AXN CEE Romania HD (576i)",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/960px-AXN_logo_%282015%29.svg.png",
-     "url": "https://rundle.tv/proxy5.php?src=https://cronos.mangora1.cfd/axy/usergend3h5jkc9rnd.m3u8"
     },
     {
      "name": "Bom Cine",
@@ -834,11 +829,6 @@
      "name": "Canal Sur Noticias",
      "logo": "https://i.imgur.com/A3JscwS.png",
      "url": "https://cdnlive.codev8.net/rtvalive/smil:channel42.smil/playlist.m3u8"
-    },
-    {
-     "name": "CanalCosta",
-     "logo": "https://i.imgur.com/ap4FmYb.png",
-     "url": "https://5f71743aa95e4.streamlock.net:1936/CanalcostaTV/endirecto/playlist.m3u8"
     },
     {
      "name": "Cetelmón TV",
@@ -1359,6 +1349,16 @@
      "name": "TVReus",
      "logo": "https://i.imgur.com/Ee0C8UH.jpg",
      "url": "https://eu1.servers10.com:8081/8166/index.m3u8"
+    },
+    {
+     "name": "Une Vinalopó",
+     "logo": "https://i.imgur.com/WpGR7RQ.png",
+     "url": "https://streamingtvi.gestec-video.com/hls/unesd.m3u8"
+    },
+    {
+     "name": "Univers TV",
+     "logo": "https://i.imgur.com/EW2bfix.png",
+     "url": "https://cloud2.streaminglivehd.com:1936/universfaller/universfaller/playlist.m3u8"
     }
    ]
   },
@@ -1951,11 +1951,6 @@
      "url": "https://rundle.tv/proxy5.php?src=https://saruman1.tharen001.cfd/cartun/usergenrx2xfzol0q.m3u8"
     },
     {
-     "name": "Cartoon Network CEE Russia",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png",
-     "url": "http://s7.merlive.am/CartoonNetwork/index.m3u8"
-    },
-    {
      "name": "Cartoon Network CEE Ukraine",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png",
      "url": "http://45.132.87.69:8080/cartoon_network/index.m3u8"
@@ -2014,11 +2009,6 @@
      "name": "Crime + Investigation CEE",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Crime_%2B_Investigation_Logo_10.2019.svg",
      "url": "http://88.212.7.14/live/test_cai_hevc/playlist.m3u8"
-    },
-    {
-     "name": "DAZN F1",
-     "logo": "https://i.imgur.com/yFCr5XX.png",
-     "url": "http://45.134.141.161:2200/ARG/Formula_1_HD/index.m3u8"
     },
     {
      "name": "Deen TV",
@@ -2111,6 +2101,11 @@
      "url": "https://s2.tvdatta.com:3307/hybrid/play.m3u8"
     },
     {
+     "name": "Garshom TV",
+     "logo": "https://i.imgur.com/KnbwUyb.png",
+     "url": "https://j78dp856lq5r-hls-live.5centscdn.com/garshom/a3c0896531ed91d3470e8328ceeea5c9.sdp/playlist.m3u8"
+    },
+    {
      "name": "GB News",
      "logo": "https://upload.wikimedia.org/wikipedia/en/thumb/3/35/GB_News_Logo.svg/960px-GB_News_Logo.svg.png",
      "url": "https://amg01076-lightning-amg01076c7-lg-gb-2019.playouts.now.amagi.tv/playlist/amg01076-lightning-gbnews-lggb/playlist.m3u8"
@@ -2184,6 +2179,11 @@
      "name": "Moonbug Kids",
      "logo": "https://i.imgur.com/vZHtxQb.png",
      "url": "https://mumbai-edge.smartplaytv.in/Moonbug/index.m3u8"
+    },
+    {
+     "name": "Mr Bean Live Action",
+     "logo": "https://d2yv6y0n3qsl5c.cloudfront.net/MBEANP/MrBeanLiveAction-LG_LOGO_800x200.png",
+     "url": "https://amg00627-amg00627c40-rakuten-uk-5725.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanpopupcc-rakutenuk/playlist.m3u8"
     }
    ]
   }
