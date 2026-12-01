@@ -1,7 +1,8 @@
 """Reserven: TV:n och mobilen lyssnar på både den egna servern och ntfy.sh. A) Den egna servern går inte att nå
 (som The Frame 2026-12-01): koppling, fjärr och sök går via reserven. B) Båda fungerar: svaren går via den egna servern.
-Kräver två mockserver.py: 8800 (repot + reserven) och 8801 (den egna servern i fall B)."""
-import asyncio, json, urllib.parse
+GROUP=kontor kör samma prov mot jobbets TV. Kräver två mockserver.py: 8800 (repot + reserven) och 8801 (den egna servern i fall B)."""
+import asyncio, json, os, urllib.parse
+GROUP = os.environ.get('GROUP', 'tv')   # tv (hemma) eller kontor (jobbet)
 from playwright.async_api import async_playwright
 BASE = 'http://localhost:8800'; BACKUP = BASE + '/ntfy/'; DEAD = 'http://127.0.0.1:9/'; OWN = 'http://localhost:8801/ntfy/'
 R = []
@@ -19,10 +20,16 @@ def tv_init(primary):
       window.__keys=[]; window.addEventListener('keydown',function(e){window.__keys.push(e.keyCode);},true);})();""" % (primary, BACKUP, BASE)
 async def case(br, name, primary):
     tc = await br.new_context(viewport={'width': 1920, 'height': 1080}); await tc.route('**/*', route)
+    if GROUP == 'kontor':   # som jobbappen: android/kontor.js efter config.js
+        async def idx(rt, req=None):
+            r = await rt.fetch(); body = (await r.text()).replace('<script src="config.js"></script>', '<script src="config.js"></script><script src="../android/kontor.js"></script>')
+            await rt.fulfill(response=r, body=body)
+        await tc.route(BASE + '/kontor/index.html', idx)
     tv = await tc.new_page(); tv.on('pageerror', lambda e: print('TV', e))
     await tv.add_init_script(tv_init(primary))
     await tv.add_init_script("localStorage.setItem('fmtv.prefs', JSON.stringify({look:'v4', h4night:'off', holidays:false}));")
-    await tv.goto(BASE + '/tv/index.html'); await tv.wait_for_timeout(7000)
+    await tv.goto(BASE + '/' + GROUP + '/index.html')
+    await tv.wait_for_function("window.Koppla && window.Search && Koppla.pairStart", timeout=30000); await tv.wait_for_timeout(3000)
     await tv.evaluate("Koppla.open()"); await tv.wait_for_timeout(1500)
     code = (await tv.text_content('.kp-code') or '').strip()
     pc = await br.new_context(viewport={'width': 440, 'height': 956}, is_mobile=True, has_touch=True); await pc.route('**/*', route)
@@ -52,9 +59,9 @@ async def case(br, name, primary):
     await tc.close(); await pc.close()
 async def main():
     async with async_playwright() as p:
-        br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=swiftshader'])
-        await case(br, 'A (egna servern nås inte)', DEAD)
-        await case(br, 'B (båda fungerar)', OWN)
+        br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=swiftshader', '--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests'])
+        await case(br, GROUP + ' A (egna servern nås inte)', DEAD)
+        await case(br, GROUP + ' B (båda fungerar)', OWN)
         await br.close()
     json.dump(R, open('/tmp/fallback.json', 'w'), ensure_ascii=False, indent=1)
     print(sum(1 for r in R if r['result'] == 'Godkänt'), 'av', len(R))
