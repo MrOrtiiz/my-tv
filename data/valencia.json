@@ -1,5 +1,5 @@
 {
- "updated": 1796114698683,
+ "updated": 1796124517455,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -52,8 +52,8 @@
  ],
  "guide": {
   "channels": 5658,
-  "programmes": 283955,
-  "barca_listings": 34,
+  "programmes": 279087,
+  "barca_listings": 30,
   "until": "2026-12-02T13:20:00+01:00"
  },
  "barca_titles_seen": [
@@ -62,13 +62,15 @@
   "12-01 18:15 | Moto GP Valencia: Moto 3 - UTRKA  | 60 min",
   "12-01 19:15 | Moto GP Valencia: Moto 2 - UTRKA  | 60 min",
   "12-01 20:15 | Moto GP Valencia: Moto GP - UTRKA  | 75 min",
-  "12-01 10:00 | UŽIVO: Moto GP: Valencia - TESTOVI  | 120 min",
   "12-02 08:00 | Moto 3 2026 - Motul Grand Prix Of Valencia - Corrida  | 65 min",
   "12-02 09:05 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 65 min",
+  "12-02 10:10 | Moto Gp 2026 - Motul Grand Prix Of Valencia - Corrida  | 75 min",
   "12-02 08:00 | Moto 3 2026 - Motul Grand Prix Of Valencia - Corrida  | 65 min",
   "12-02 09:05 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 65 min",
+  "12-02 10:10 | Moto Gp 2026 - Motul Grand Prix Of Valencia - Corrida  | 75 min",
   "12-02 08:00 | Moto 3 2026 - Motul Grand Prix Of Valencia - Corrida  | 65 min",
   "12-02 09:05 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 65 min",
+  "12-02 10:10 | Moto Gp 2026 - Motul Grand Prix Of Valencia - Corrida  | 75 min",
   "12-02 00:40 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 67 min",
   "12-02 01:47 | Moto 3 2026 - Motul Grand Prix Of Valencia - Corrida  | 68 min",
   "12-02 00:40 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 67 min",
@@ -79,8 +81,6 @@
   "12-01 14:00 | MOTOGP MINIS x 3 VALENCIA  | 20 min",
   "12-01 18:30 | MOTORSPORT MOTOGP VALENCIA RACE  | 60 min",
   "12-01 19:30 | MOTOGP AFTER THE FLAG VALENCIA  | 30 min",
-  "12-01 09:00 | Valencia CF - CA Osasuna (137)  | 110 min",
-  "12-01 23:10 | Race Review Valencia - Die Highlights der MotoGP  | 65 min",
   "12-01 23:10 | Race Review Valencia - Die Highlights der MotoGP  | 65 min"
  ],
  "table": {
