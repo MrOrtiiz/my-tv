@@ -1,5 +1,5 @@
 {
- "updated": 1796135033710,
+ "updated": 1796144698241,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -52,8 +52,8 @@
  ],
  "guide": {
   "channels": 5658,
-  "programmes": 285504,
-  "barca_listings": 28,
+  "programmes": 285533,
+  "barca_listings": 25,
   "until": "2026-12-02T17:30:00+01:00"
  },
  "barca_titles_seen": [
