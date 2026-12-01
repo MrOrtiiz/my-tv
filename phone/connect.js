@@ -20,12 +20,18 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.5.0', BUILD = '2026-12-01';
+  var VERSION = '1.5.1', BUILD = '2026-12-01';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
   var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
   RELAY = RELAY ? decodeURIComponent(RELAY) : DEFAULT_RELAY;
   if (!/\/$/.test(RELAY)) RELAY += '/';
+  // Reserven: ntfy.sh. Mobilen lyssnar på båda och skickar till det relä TV:n senast svarade på (d.rl), så en TV som
+  // inte når den egna servern (The Frame, 2026-12-01) fungerar ändå. Med ?relay= används bara det reläet, om inte ?backup= anges (tester).
+  var BACKUP_RELAY = (/[?&]backup=([^&#]+)/.exec(location.search) || [])[1];
+  BACKUP_RELAY = BACKUP_RELAY ? decodeURIComponent(BACKUP_RELAY) : /[?&]relay=/.test(location.search) ? '' : 'https://ntfy.sh/';
+  var RELAYS = !BACKUP_RELAY || BACKUP_RELAY === RELAY ? [RELAY] : [RELAY, BACKUP_RELAY];
+  function relayName(r) { return String(r || '').replace(/^https?:\/\//, '').replace(/\/$/, ''); }
   var ST = /^fmtv-[A-Za-z0-9]{10,}$/;          // sök-kanalen (tv/search.js)
   var RT = /^fmtv-r-[A-Za-z0-9]{24}$/;         // fjärrkanalen (tv/koppla.js)
   var GROUPS = [['hemma', 'HEMMA'], ['kontor', 'KONTOR'], ['kompis', 'KOMPIS'], ['ovrigt', 'ÖVRIGT']];
@@ -263,27 +269,39 @@
       var timer = setTimeout(function () { end('TV:n svarade inte. Står koden kvar på TV:n och visar TV:n ett meddelande om ntfy.sh? Då är gratiskvoten slut på TV:ns nät: skanna QR-koden i stället.'); }, 20000), again = null;
       function ask() {
         if (over) return;
-        fetch(RELAY + 'fmtv-p-' + c + '-tv?cache=no', {method: 'POST', body: JSON.stringify({t: 'pair'}), cache: 'no-store', referrerPolicy: 'no-referrer'})
-          .then(function (r) { if (r.status === 429) end('ntfy.sh tar inte emot fler meddelanden från nätet mobilen är på just nu (gratiskvoten, 250 per dag). Byt mellan wifi och mobildata och försök igen.'); })
-          .catch(function () { if (!navigator.onLine) end('Mobilen är offline.'); });
+        var busy = 0;
+        RELAYS.forEach(function (rl) {
+          fetch(rl + 'fmtv-p-' + c + '-tv?cache=no', {method: 'POST', body: JSON.stringify({t: 'pair'}), cache: 'no-store', referrerPolicy: 'no-referrer'})
+            .then(function (r) { if (r.status === 429 && ++busy === RELAYS.length) end('ntfy.sh tar inte emot fler meddelanden från nätet mobilen är på just nu (gratiskvoten, 250 per dag). Byt mellan wifi och mobildata och försök igen.'); })
+            .catch(function () { if (!navigator.onLine) end('Mobilen är offline.'); });
+        });
       }
-      try { es = new EventSource(RELAY + 'fmtv-p-' + c + '-ph/sse'); } catch (e) { end('Kunde inte ansluta.'); return; }
-      es.onopen = function () {
-        if (sent) return;
-        sent = true;
-        // Frågar igen var fjärde sekund: TV:n svarar bara en gång och byter sedan kod, så extra frågor gör inget.
-        ask(); again = setInterval(ask, 4000);
-      };
-      es.onmessage = function (e) {
+      var ess = [];
+      es = {close: function () { ess.forEach(function (x) { try { x.close(); } catch (e) {} }); }};
+      RELAYS.forEach(function (rl) {
+        var x;
+        try { x = new EventSource(rl + 'fmtv-p-' + c + '-ph/sse'); } catch (e) { return; }
+        ess.push(x);
+        x.onopen = function () {
+          if (sent) return;
+          sent = true;
+          // Frågar igen var fjärde sekund: TV:n svarar bara en gång och byter sedan kod, så extra frågor gör inget.
+          ask(); again = setInterval(ask, 4000);
+        };
+        x.onmessage = function (e) { got(e, rl); };
+      });
+      if (!ess.length) { end('Kunde inte ansluta.'); return; }
+      function got(e, rl) {
         var m, o;
         try { m = JSON.parse(e.data); o = JSON.parse(m.message); } catch (x) { return; }
         if (!m || m.event !== 'message' || !o || o.t !== 'paired') return;
         var st = ST.test(o.s || '') ? o.s : '', rt = RT.test(o.r || '') ? o.r : '';
         if (!st && !rt) { end('TV:ns svar gick inte att läsa.'); return; }
         var d = Devices.adopt(st, rt);
+        d.rl = rl;
         if (typeof o.tv === 'string' && o.tv && !d.own) d.name = clip(o.tv, 40);
         end(null, d);
-      };
+      }
     },
     /** Ett litet formulär för koden (Kontroll utan TV, TV-väljaren, System → Lägg till enhet). */
     form: function (parent, after) {
@@ -451,7 +469,16 @@
   // MARK: - Conn
 
   var Conn = {
-    es: null, key: '', state: 'idle', retry: 0, parts: {},
+    es: null, extra: [], key: '', state: 'idle', retry: 0, parts: {},
+    /** Reläet för TV:n d: det den senast svarade på, annars det egna. */
+    relayFor: function (d) { return d && d.rl && RELAYS.indexOf(d.rl) >= 0 ? d.rl : RELAY; },
+    /** Anslutningens läge för det relä TV:n d går via (reserven har inget eget läge: öppen eller återansluter). */
+    stateFor: function (d) {
+      var rl = Conn.relayFor(d), i = RELAYS.indexOf(rl);
+      if (i <= 0) return Conn.state;
+      var x = Conn.extra[i - 1];
+      return x && x.readyState === 1 ? 'open' : x ? 'reconnecting' : Conn.state;
+    },
     topics: function () {
       var t = [];
       S.devices.forEach(function (d) { if (d.s) t.push(d.s + '-ph'); if (d.r) t.push(d.r + '-ph'); });
@@ -483,9 +510,25 @@
           setTimeout(function () { if (Conn.es === es) Conn.open(true); }, 1000 * Math.pow(2, Conn.retry));
         }
       };
-      es.onmessage = function (e) { Conn.receive(e.data); };
+      es.onmessage = function (e) { Conn.receive(e.data, RELAY); };
+      // Reserven (ntfy.sh): för TV:ar som inte når den egna servern. Öppnar igen av sig själv; inget eget läge.
+      RELAYS.slice(1).forEach(function (rl) {
+        var x;
+        try { x = new EventSource(rl + key + '/sse'); } catch (e) { Diag.log('EventSource ' + relayName(rl) + ': ' + e.message); Conn.extra.push(null); return; }
+        Conn.extra.push(x);
+        x.onopen = function () { UI.render(); Conn.helloVia(rl); };
+        x.onmessage = function (e) { Conn.receive(e.data, rl); };
+        x.onerror = function () {
+          if (x.readyState !== 2 || Conn.extra.indexOf(x) < 0) return;
+          setTimeout(function () { if (Conn.extra.indexOf(x) >= 0 && Conn.key) Conn.open(true); }, 30000);
+        };
+      });
     },
-    close: function () { if (Conn.es) { try { Conn.es.close(); } catch (e) {} } Conn.es = null; Conn.key = ''; },
+    close: function () {
+      if (Conn.es) { try { Conn.es.close(); } catch (e) {} }
+      Conn.extra.forEach(function (x) { try { if (x) x.close(); } catch (e) {} });
+      Conn.es = null; Conn.extra = []; Conn.key = '';
+    },
     join: function (o) {
       if (!o.id || !(o.n > 0) || o.n > 20 || !(o.i >= 0 && o.i < o.n)) return null;
       var p = Conn.parts[o.id] || (Conn.parts[o.id] = {at: now(), d: []});
@@ -494,7 +537,7 @@
       delete Conn.parts[o.id];
       try { return JSON.parse(p.d.join('')); } catch (e) { return null; }
     },
-    receive: function (data) {
+    receive: function (data, rl) {
       var m, o;
       try { m = JSON.parse(data); } catch (e) { return; }
       if (!m || m.event !== 'message' || typeof m.message !== 'string' || m.message.length > 8000) return;
@@ -504,6 +547,7 @@
       var topic = String(m.topic || '').replace(/-ph$/, ''), d = Devices.byTopic(topic);
       if (!d) return;   // bara TV:ar som är parkopplade här
       var ch = d.s === topic ? 's' : 'r', lv = Devices.live(d);
+      if (rl && d.rl !== rl) { d.rl = rl; save(); }
       lv.rep[ch] = now();
       d.last[ch] = now();
       Router.handle(d, ch, o);
@@ -514,7 +558,7 @@
       opt = opt || {};
       var topic = d && d[ch];
       if (!topic) return Promise.reject(new Error('ingen kanal'));
-      var url = RELAY + topic + '-tv' + (opt.nocache ? '?cache=no' : ''), body = JSON.stringify(o);
+      var url = (opt.relay || Conn.relayFor(d)) + topic + '-tv' + (opt.nocache ? '?cache=no' : ''), body = JSON.stringify(o);
       function post(b) { return fetch(url, {method: 'POST', body: b, cache: 'no-store', referrerPolicy: 'no-referrer'}).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r; }); }
       var done;
       if (body.length <= 3800) done = post(body);
@@ -524,6 +568,7 @@
         done = chain;
       }
       return done.then(function (r) { d.sentAt = now(); return r; }, function (e) {
+        if (opt.quiet) throw e;   // hello på ett av flera reläer: ett annat kan gå fram
         Diag.log('Skicka till ' + d.name + ' (' + (ch === 's' ? 'sök' : 'fjärr') + '): ' + e.message);
         if (d === Devices.cur()) UI.toast(navigator.onLine ? 'Kunde inte nå ' + d.name + '.' : 'Mobilen är offline.', true);
         throw e;
@@ -535,12 +580,20 @@
       ['s', 'r'].forEach(function (ch) {
         if (!d[ch]) return;
         lv.hel[ch] = now();
-        Conn.send(d, ch, {t: 'hello'}, {nocache: true}).catch(function () {});
+        // På alla reläer: TV:n svarar på det den når, och d.rl följer svaret (Conn.receive).
+        RELAYS.forEach(function (rl) { Conn.send(d, ch, {t: 'hello'}, {nocache: true, relay: rl, quiet: true}).catch(function () {}); });
       });
       setTimeout(UI.render, 9200);
       UI.render();
     },
     helloCurrent: function () { Conn.hello(Devices.cur()); },
+    /** Reserven öppnade: fråga TV:ar som inte svarat än (bara den kanalen, så ntfy.sh får få meddelanden). */
+    helloVia: function (rl) {
+      S.devices.forEach(function (d) {
+        if (Conn.devState(d) === 'connected') return;
+        ['s', 'r'].forEach(function (ch) { if (d[ch]) Conn.send(d, ch, {t: 'hello'}, {nocache: true, relay: rl, quiet: true}).catch(function () {}); });
+      });
+    },
     /** Kanalens läge: ok (svarade på senaste hello), wait (väntar), fail (inget svar), none (finns inte). */
     chState: function (d, ch) {
       if (!d || !d[ch]) return 'none';
@@ -553,10 +606,10 @@
     devState: function (d) {
       if (!d) return 'offline';
       if (!navigator.onLine) return 'offline';
-      var a = Conn.chState(d, 's'), b = Conn.chState(d, 'r');
-      if (a === 'ok' || b === 'ok') return Conn.state === 'reconnecting' ? 'reconnecting' : 'connected';
-      if (Conn.state === 'reconnecting') return 'reconnecting';
-      if (a === 'wait' || b === 'wait' || Conn.state === 'connecting') return 'connecting';
+      var a = Conn.chState(d, 's'), b = Conn.chState(d, 'r'), st = Conn.stateFor(d);
+      if (a === 'ok' || b === 'ok') return st === 'reconnecting' ? 'reconnecting' : 'connected';
+      if (st === 'reconnecting') return 'reconnecting';
+      if (a === 'wait' || b === 'wait' || st === 'connecting') return 'connecting';
       return 'error';
     }
   };
@@ -1792,10 +1845,10 @@
       kv('Appversion', VERSION + ' (' + BUILD + ')');
       kv('Nätet', navigator.onLine ? 'Online' : 'Offline');
       kv('ntfy-anslutning', {open: 'Öppen', connecting: 'Ansluter', reconnecting: 'Återansluter', offline: 'Offline', idle: 'Ingen TV', error: 'Fel'}[Conn.state] || Conn.state);
-      kv('Relä', RELAY.replace(/^https?:\/\//, '').replace(/\/$/, ''));
+      kv('Relä', relayName(RELAY) + (RELAYS.length > 1 ? ' (reserv: ' + RELAYS.slice(1).map(relayName).join(', ') + ')' : ''));
       kv('Hemskärmsläge', standalone() ? 'Ja (installerad)' : 'Nej (webbläsare)');
       S.devices.forEach(function (x) {
-        kv(x.name, STATE_TEXT[Conn.devState(x)] + ' · sök ' + (x.s ? ago(x.last.s) : '–') + ' · fjärr ' + (x.r ? ago(x.last.r) : '–'));
+        kv(x.name, STATE_TEXT[Conn.devState(x)] + ' · via ' + relayName(Conn.relayFor(x)) + ' · sök ' + (x.s ? ago(x.last.s) : '–') + ' · fjärr ' + (x.r ? ago(x.last.r) : '–'));
       });
       if (d) kv('Senast skickat till ' + d.name, ago(d.sentAt));
       var row = el('div', 'btnrow', p); row.style.marginTop = '10px';
@@ -1847,6 +1900,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.5.1 (2026-12-01): ntfy.sh som reserv: når en TV inte den egna servern (The Frame) går kopplingen, fjärren och sök via ntfy.sh i stället. System → Diagnostik visar vilket relä varje TV går via.',
     '1.5.0 (2026-12-01): Home Assistant kopplas till TV:arna hemma (System → Integrationer), och de nya skärmsläckarna O.R.T.I. – Kärnan och Command Center går att välja.',
     '1.4.0 (2026-12-01): O.R.T.I.:s nya identitet: emblemet (atomen) som appikon och i appen, och paletten isblått, stålblått och champagneguld.',
     '1.3.3 (2026-12-01): Använder din egen meddelandeserver (orti-relay) i stället för ntfy.sh, även på mobiler som sparat förra versionen.',

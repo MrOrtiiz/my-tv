@@ -19,6 +19,8 @@ var Search = (function () {
   'use strict';
   var STORE = 'fmtv.search', TMDB = 'https://api.tmdb.org/3';
   var RELAY = (window.CONFIG && CONFIG.relay) || 'https://ntfy.sh/';   // the phone's relay (another ntfy server can be set in config)
+  // The backup (ntfy.sh): listened to as well; replies go via RELAY while the TV reaches it, else where the phone was heard.
+  var BACKUP = (window.CONFIG && CONFIG.relayBackup) || 'https://ntfy.sh/';
   var PHONE = (window.CONFIG && CONFIG.phoneUrl) || 'https://raw.githack.com/MrOrtiiz/my-tv/main/phone/index.html';
   var QRLIB = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
   var MODEL = 'claude-haiku-5-5';
@@ -1186,28 +1188,39 @@ var Search = (function () {
 
   // MARK: - The phone, through ntfy.sh
 
-  var es = null, phoneConnected = false, lastId = cfg.lastId || '';
+  var es = null, ess = [], from = RELAY, phoneConnected = false, lastId = cfg.lastId || '';
+  function relays() { return BACKUP && BACKUP !== RELAY ? [RELAY, BACKUP] : [RELAY]; }
+  function via() { return ess[0] && ess[0].readyState === 1 ? RELAY : from; }
 
   function topic() { if (!cfg.topic) { cfg.topic = 'fmtv-' + rid(24); save(); } return cfg.topic; }
 
   function listen() {
     if (!cfg.topic || !window.EventSource) return;
-    if (es) { try { es.close(); } catch (e) {} es = null; }
-    var url = RELAY + cfg.topic + '-tv/sse' + (lastId ? '?since=' + encodeURIComponent(lastId) : '?since=2m');
-    es = new EventSource(url);
-    es.onmessage = function (e) {
+    for (var j = 0; j < ess.length; j++) { try { ess[j].close(); } catch (e) {} }
+    ess = [];
+    var list = relays();
+    for (var i = 0; i < list.length; i++) ess.push(listenOn(list[i], i));
+    es = ess[0];
+  }
+  function listenOn(rl, i) {
+    // lastId only on RELAY: message ids differ between the relays
+    var url = rl + cfg.topic + '-tv/sse' + (i === 0 && lastId ? '?since=' + encodeURIComponent(lastId) : '?since=2m');
+    var x = new EventSource(url);
+    x.onmessage = function (e) {
       var m = null, o = null;
-      try { m = JSON.parse(e.data); } catch (x) { return; }
+      try { m = JSON.parse(e.data); } catch (y) { return; }
       if (!m || m.event !== 'message') return;
-      if (m.id) { lastId = m.id; cfg.lastId = m.id; save(); }
+      if (m.id && i === 0) { lastId = m.id; cfg.lastId = m.id; save(); }
       var old = m.time && Date.now() / 1000 - m.time > 180;
-      try { o = JSON.parse(m.message); } catch (x) { return; }
+      try { o = JSON.parse(m.message); } catch (y) { return; }
       if (o && o.t === 'part') { o = joinPart(o); if (!o) return; }
       // Left from a while ago: not acted on now. Settings sent to all the TVs are, though: ntfy keeps them 12 hours,
       // so a TV that was off gets them when Free My TV starts.
       if (old && !(o && o.t === 'setprefs')) return;
+      if (!old) from = rl;
       fromPhone(o);
     };
+    return x;
   }
 
   // ntfy takes 4096 bytes a message: anything longer goes in parts ({t: 'part', id, i, n, d}), put together here.
@@ -1223,7 +1236,7 @@ var Search = (function () {
 
   function tellPhone(o) {
     if (!cfg.topic) return;
-    var body = JSON.stringify(o), url = RELAY + cfg.topic + '-ph?cache=no';
+    var body = JSON.stringify(o), url = via() + cfg.topic + '-ph?cache=no';
     if (body.length > 12000 && o.t === 'res') body = JSON.stringify({t: o.t, q: o.q, say: o.say, items: (o.items || []).slice(0, 8)});
     if (body.length <= 3800) { http('POST', url, {}, body, 10000, function () {}); return; }
     var id = rid(8), n = Math.ceil(body.length / 3000), i = 0;
@@ -1406,6 +1419,6 @@ var Search = (function () {
     /** O.R.T.I. Connect: sökämnet (koppla.js QR-kod) och livestatusen. */
     ensure: ensureTopic, status: phoneStatus, tvName: tvName,
     // For the browser preview and tests.
-    _cfg: cfg, _fromPhone: fromPhone, _run: function (src, t) { run(src, t); }, _stremio: stremio, _relay: function (r) { RELAY = r; listen(); }, _norm: norm, _bare: bare, _results: function () { return results; }
+    _cfg: cfg, _fromPhone: fromPhone, _run: function (src, t) { run(src, t); }, _stremio: stremio, _relay: function (r) { RELAY = r; from = r; BACKUP = ''; listen(); }, _norm: norm, _bare: bare, _results: function () { return results; }
   };
 })();

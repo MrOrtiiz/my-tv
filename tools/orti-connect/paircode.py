@@ -54,7 +54,7 @@ async def main():
         # Den gamla koden fungerar inte längre (fönstret stängt)
         pc2 = await br.new_context(**iphone); await pc2.route('**/*', route)
         p2 = await pc2.new_page(); await p2.goto(BASE + '/phone/index.html?relay=' + urllib.parse.quote(RELAY, safe='')); await p2.wait_for_timeout(1200)
-        await p2.fill('#ctlPair input', code); await p2.click('#ctlPair form .btn'); await p2.wait_for_timeout(16500)
+        await p2.fill('#ctlPair input', code); await p2.click('#ctlPair form .btn'); await p2.wait_for_timeout(21000)
         note = await p2.text_content('#ctlPair .note'); n2 = await p2.evaluate("ORTIConnect.S.devices.length")
         rec('Säkerhet: en använd kod (fönstret stängt) kopplar inte', n2 == 0 and 'svarade inte' in note, note)
         await p2.fill('#ctlPair input', 'ABC-123'); await p2.click('#ctlPair form .btn'); await p2.wait_for_timeout(400)

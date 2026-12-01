@@ -11,6 +11,9 @@ var Koppla = (function () {
   'use strict';
   var STORE = 'fmtv.remote';
   var RELAY = (window.CONFIG && CONFIG.relay) || 'https://ntfy.sh/';
+  // Reserven (ntfy.sh): TV:n lyssnar på båda och svarar på den egna servern när den når den, annars där mobilen hördes.
+  var BACKUP = (window.CONFIG && CONFIG.relayBackup) || 'https://ntfy.sh/';
+  var RELAYS = BACKUP && BACKUP !== RELAY ? [RELAY, BACKUP] : [RELAY];
   // O.R.T.I. Connect: QR-koden öppnar appen (phone/index.html, fliken Kontroll) med både sökämnet och fjärrämnet.
   var PAGE = (window.CONFIG && CONFIG.phoneUrl) || 'https://raw.githack.com/MrOrtiiz/my-tv/main/phone/index.html';
   var QRLIB = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
@@ -48,12 +51,14 @@ var Koppla = (function () {
 
   // MARK: - ntfy
 
-  var es = null, connected = false, lastAt = 0;
+  var es = null, ess = [], from = RELAY, connected = false, lastAt = 0;
+  /** Svaret går via den egna servern när TV:n har kontakt med den, annars via reläet mobilen senast hördes på. */
+  function via() { return ess[0] && ess[0].readyState === 1 ? RELAY : from; }
 
   function post(o) {
     try {
       var x = new XMLHttpRequest();
-      x.open('POST', RELAY + topic() + '-ph?cache=no', true);
+      x.open('POST', via() + topic() + '-ph?cache=no', true);
       x.timeout = 10000;
       x.send(JSON.stringify(o));
     } catch (e) {}
@@ -61,17 +66,25 @@ var Koppla = (function () {
 
   function listen() {
     if (!window.EventSource) return;
-    if (es) { try { es.close(); } catch (e) {} }
-    es = new EventSource(RELAY + topic() + '-tv/sse?since=' + (cfg.lastId ? encodeURIComponent(cfg.lastId) : '1m'));
-    es.onmessage = function (e) {
+    for (var j = 0; j < ess.length; j++) { try { ess[j].close(); } catch (e) {} }
+    ess = [];
+    for (var i = 0; i < RELAYS.length; i++) ess.push(listenOn(RELAYS[i], i));
+    es = ess[0];
+  }
+  function listenOn(rl, i) {
+    // lastId gäller bara på den egna servern (id:n skiljer sig mellan reläerna)
+    var since = i === 0 && cfg.lastId ? encodeURIComponent(cfg.lastId) : '1m';
+    var x = new EventSource(rl + topic() + '-tv/sse?since=' + since);
+    x.onmessage = function (e) {
       var m = null, o = null;
-      try { m = JSON.parse(e.data); } catch (x) { return; }
+      try { m = JSON.parse(e.data); } catch (y) { return; }
       if (!m || m.event !== 'message') return;
-      if (m.id) { cfg.lastId = m.id; save(); }
+      if (m.id && i === 0) { cfg.lastId = m.id; save(); }
       if (m.time && Date.now() / 1000 - m.time > 120) return;   // gammalt: inte nu
-      try { o = JSON.parse(m.message); } catch (x) { return; }
-      if (o) fromPhone(o);
+      try { o = JSON.parse(m.message); } catch (y) { return; }
+      if (o) { from = rl; fromPhone(o); }
     };
+    return x;
   }
 
   function press(code) {
@@ -146,6 +159,11 @@ var Koppla = (function () {
 
   var CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   var code = '', codeEs = null, codeAt = 0, paired = false, owners = {}, codeBusy = false;
+  /** Kopplingskoden: en lyssnare per relä, stängs ihop. */
+  function codeGroup() {
+    var list = [];
+    return {list: list, close: function () { for (var i = 0; i < list.length; i++) { try { list[i].close(); } catch (e) {} } }};
+  }
 
   function newCode() {
     var b = null, out = '';
@@ -171,43 +189,51 @@ var Koppla = (function () {
     relisten(code);
   }
   function relisten(mine) {
-    codeEs = new EventSource(RELAY + 'fmtv-p-' + mine + '-tv/sse');
+    var grp = codeGroup();
+    codeEs = grp;
+    for (var i = 0; i < RELAYS.length; i++) grp.list.push(codeOn(RELAYS[i], i, mine, grp));
+  }
+  function codeOn(rl, i, mine, grp) {
+    var x = new EventSource(rl + 'fmtv-p-' + mine + '-tv/sse');
     // Stängd anslutning (t.ex. nätet tappades): lyssna igen på samma kod. ntfy skickar bara nya meddelanden,
     // så TV:ns klocka behövs inte (den går ofta fel på projektorer och sticks).
-    codeEs.onerror = function () {
-      var me = codeEs;
-      if (!me || me.readyState !== 2) return;
-      setTimeout(function () { if (codeEs === me && code === mine) { codeEs = null; code = mine; relisten(mine); } }, 3000);
+    x.onerror = function () {
+      if (x.readyState !== 2) return;
+      setTimeout(function () { if (codeEs === grp && code === mine && grp.list[i] === x) grp.list[i] = codeOn(rl, i, mine, grp); }, 3000);
     };
-    codeEs.onmessage = function (e) {
+    x.onmessage = function (e) {
       var m = null, o = null;
-      try { m = JSON.parse(e.data); } catch (x) { return; }
+      try { m = JSON.parse(e.data); } catch (y) { return; }
       if (!m || m.event !== 'message' || mine !== code) return;
       if (Date.now() - codeAt > 900000) { codeStop(); notify(); return; }
-      try { o = JSON.parse(m.message); } catch (x) { return; }
+      try { o = JSON.parse(m.message); } catch (y) { return; }
       if (!o || o.t !== 'pair') return;
-      if (codeBusy) return;   // mobilen frågar igen var fjärde sekund
+      if (codeBusy) return;   // mobilen frågar igen var fjärde sekund (på alla reläer)
       codeBusy = true;
-      var x = new XMLHttpRequest();
-      x.open('POST', RELAY + 'fmtv-p-' + mine + '-ph?cache=no', true);
-      x.timeout = 10000;
-      x.onload = function () {
+      // Svaret: via den egna servern om TV:n har kontakt med den, annars via reläet frågan kom på.
+      var back = grp.list[0] && grp.list[0].readyState === 1 ? RELAY : rl;
+      var r = new XMLHttpRequest();
+      r.open('POST', back + 'fmtv-p-' + mine + '-ph?cache=no', true);
+      r.timeout = 10000;
+      r.onload = function () {
         codeBusy = false;
-        if (x.status >= 200 && x.status < 300) {
+        if (r.status >= 200 && r.status < 300) {
           if (mine !== code) return;
           paired = true;
+          from = back;
           toast('Mobilen är kopplad.');
           codeListen();   // en kod används bara en gång
           notify();
           return;
         }
         // 429: ntfy.sh:s gratiskvot (250 meddelanden per dag och nät) är slut. Koden gäller fortfarande.
-        toast(x.status === 429 ? 'ntfy.sh tar inte emot fler meddelanden från det här nätet just nu (gratiskvoten). Skanna QR-koden i stället.'
-          : 'Kunde inte svara mobilen (ntfy.sh svarade ' + x.status + '). Skanna QR-koden i stället.');
+        toast(r.status === 429 ? 'ntfy.sh tar inte emot fler meddelanden från det här nätet just nu (gratiskvoten). Skanna QR-koden i stället.'
+          : 'Kunde inte svara mobilen (servern svarade ' + r.status + '). Skanna QR-koden i stället.');
       };
-      x.onerror = x.ontimeout = function () { codeBusy = false; toast('Kunde inte svara mobilen. Skanna QR-koden i stället.'); };
-      x.send(JSON.stringify({t: 'paired', tv: tvName(), r: remoteTopic(), s: searchTopic()}));
+      r.onerror = r.ontimeout = function () { codeBusy = false; toast('Kunde inte svara mobilen. Skanna QR-koden i stället.'); };
+      r.send(JSON.stringify({t: 'paired', tv: tvName(), r: remoteTopic(), s: searchTopic()}));
     };
+    return x;
   }
   function codeStop() {
     if (codeEs) { try { codeEs.close(); } catch (e) {} }
