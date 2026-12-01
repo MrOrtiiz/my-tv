@@ -109,6 +109,22 @@
 #ortisaver.o3-neural .n3-right .o3-table { margin-left: auto; }
 #ortisaver.o3-neural .n3-right .o3-table td.c { color: rgba(255, 170, 215, 0.8); }
 #ortisaver.o3-neural .n3-right .o3-kv span { margin: 0 0 9px; }
+/* Nätet och signalen (NEURALT NÄT, SIGNAL): riktiga värden ovanför animationerna */
+#ortisaver.o3-neural .n3-net, #ortisaver.o3-neural .n3-sig { position: relative; z-index: 1; }
+#ortisaver.o3-neural .n3-row { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: baseline; -webkit-align-items: baseline; align-items: baseline; white-space: nowrap; }
+#ortisaver.o3-neural .n3-ssid { font-size: 20px; font-weight: 300; color: #EAF6FF; letter-spacing: 0.5px; }
+#ortisaver.o3-neural .n3-st { margin-left: 14px; font-size: 11px; font-weight: 600; letter-spacing: 2px; padding: 1px 8px; box-shadow: inset 0 0 0 1px currentColor; color: #5FE6EB; }
+#ortisaver.o3-neural .n3-st.warn, #ortisaver.o3-neural .n3-word.warn { color: #FFC448; }
+#ortisaver.o3-neural .n3-st.bad { color: #FF7A70; }
+#ortisaver.o3-neural .n3-sub { margin-top: 4px; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; color: #607B8A; white-space: nowrap; overflow: hidden; }
+#ortisaver.o3-neural .n3-dbm { font-size: 20px; font-weight: 300; color: #EAF6FF; }
+#ortisaver.o3-neural .n3-dbm em { font-style: normal; font-size: 12px; color: #607B8A; letter-spacing: 1px; }
+#ortisaver.o3-neural .n3-word { margin-left: 14px; font-size: 12px; font-weight: 600; letter-spacing: 2px; color: #5FE6EB; }
+#ortisaver.o3-neural .n3-sig .n3-row > .n3-word:first-child { margin-left: 0; color: #607B8A; }
+#ortisaver.o3-neural .n3-bars { margin-left: 12px; }
+#ortisaver.o3-neural .n3-bars i { display: inline-block; width: 4px; margin-right: 3px; vertical-align: baseline; background: rgba(96, 123, 138, 0.35); }
+#ortisaver.o3-neural .n3-bars i.on { background: #5FE6EB; }
+
 /* Jobbet (O.R.T.I. Office): dagens agenda och Mission Control till höger */
 #ortisaver.o3-neural .n3-agenda tr.done td { opacity: 0.4; }
 #ortisaver.o3-neural .n3-agenda tr.now td.v { color: #FFFFFF; font-weight: 400; }

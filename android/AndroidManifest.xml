@@ -9,6 +9,10 @@
     <!-- MEDIA-BEHORIGHET-BÖRJAR -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Neural Intelligence: Wi-Fi-signalen och nätets namn (namnet kräver platsbehörigheten: pm grant, se docs/orti-office.md). -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- MEDIA-BEHORIGHET-SLUTAR -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />

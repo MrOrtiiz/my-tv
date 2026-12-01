@@ -14,7 +14,11 @@ import android.graphics.drawable.Drawable;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.net.Uri;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -499,6 +503,41 @@ public class MainActivity extends Activity {
                 o.put("version", version);
                 o.put("ip", ip());
             } catch (Exception e) { }
+            return o.toString();
+        }
+
+        /**
+         * Nätet just nu (kontorets Neural Intelligence): {type: wifi|ethernet|other|none, ssid, rssi (dBm), level (0–4),
+         * mhz, mbps, loc (platsbehörigheten finns: Android visar bara nätets namn med den)}. Kräver ACCESS_WIFI_STATE.
+         */
+        @JavascriptInterface
+        public String network() {
+            JSONObject o = new JSONObject();
+            try {
+                ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+                NetworkInfo ni = cm != null ? cm.getActiveNetworkInfo() : null;
+                String type = ni == null || !ni.isConnected() ? "none" : ni.getType() == ConnectivityManager.TYPE_WIFI ? "wifi"
+                    : ni.getType() == ConnectivityManager.TYPE_ETHERNET ? "ethernet" : "other";
+                o.put("type", type);
+                o.put("ip", ip());
+                if ("wifi".equals(type)) {
+                    WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                    WifiInfo wi = wm != null ? wm.getConnectionInfo() : null;
+                    if (wi != null) {
+                        String ssid = wi.getSSID() == null ? "" : wi.getSSID();
+                        if (ssid.length() > 1 && ssid.startsWith("\"") && ssid.endsWith("\"")) ssid = ssid.substring(1, ssid.length() - 1);
+                        if ("<unknown ssid>".equals(ssid) || "0x".equals(ssid)) ssid = "";
+                        o.put("ssid", ssid);
+                        o.put("rssi", wi.getRssi());
+                        o.put("level", WifiManager.calculateSignalLevel(wi.getRssi(), 5));
+                        o.put("mhz", wi.getFrequency());
+                        o.put("mbps", wi.getLinkSpeed());
+                    }
+                }
+                o.put("loc", Build.VERSION.SDK_INT < 23 || checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED);
+            } catch (Throwable e) {
+                try { o.put("error", String.valueOf(e.getMessage())); } catch (Exception x) { }
+            }
             return o.toString();
         }
 

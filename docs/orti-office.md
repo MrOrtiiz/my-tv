@@ -64,6 +64,22 @@ En rad per påminnelse: `titel ¦ förfallodatum (ISO 8601) ¦ prioritet ¦ flag
 gärna `ORTI¦Jobb`. Flaggad = dagens prioritering, `#pågår` i titeln = pågående. Automation: Wi-Fi Imperial Command +
 några tider om dagen. Stegen står i mobilappen.
 
+## Wifi och signal i Neural Intelligence (appen 1.10)
+
+NEURALT NÄT visar nätets namn, status (ANSLUTEN / SVAG SIGNAL / LÅNGSAMT / INGET INTERNET / FRÅNKOPPLAD), band,
+hastighet, svarstid och IP; SIGNAL visar dBm, ett ord och fem staplar, och signalen de senaste sex minuterna som en
+linje bland vågorna. Uppgifterna kommer från `FMTVAndroid.network()` (MainActivity.java, ACCESS_WIFI_STATE).
+
+Android visar nätets namn bara med platsbehörigheten och platstjänsten på. En gång, med adb:
+
+```
+adb -s IP:PORT install -r FreeMyTV-kontor.apk
+adb -s IP:PORT shell pm grant io.freemytv.kontor android.permission.ACCESS_FINE_LOCATION
+adb -s IP:PORT shell cmd location set-location-enabled true    # Android 11; äldre: settings put secure location_mode 3
+```
+
+Utan den står "WIFI · NAMNET DOLT", allt annat fungerar.
+
 ## Förberett för O.R.T.I. Core (Mac mini)
 
 Allt går genom `Office.on/emit`; `Office.setTransport({send})` och `Office.receive(ev, data)` är kopplingen en central

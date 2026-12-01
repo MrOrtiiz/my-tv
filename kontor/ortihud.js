@@ -12,6 +12,11 @@
  * CONTROL i stället för kommande dagar och solen (integritetsläget: bara "Möte" och "Uppdrag n"). Efter arbetsdagen
  * och när Office är av är allt som förut.
  *
+ * NEURALT NÄT och SIGNAL visar nätet på riktigt (appen 1.10, FMTVAndroid.network()): vilket wifi, bandet, hastigheten,
+ * svarstiden (system.js) och om internet svarar; signalstyrkan i dBm med de senaste minuterna som en linje under
+ * vågorna, som är lugna och höga vid stark signal och låga och oroliga vid svag. Nätets namn kräver platsbehörigheten
+ * (pm grant); utan den står "NAMNET DOLT". Animationerna är desamma som förut.
+ *
  * Lägen (OrtiSaver.state): idle, listening, thinking, speaking, success, alert. Hemma finns ingen röst, så de som
  * används nu är idle, success (när vädret har uppdaterats) och alert (utan internet). OrtiSaver.level(0–1) tar
  * ljudnivån för speaking, när en röst finns.
@@ -141,8 +146,10 @@ var OrtiSaver = (function () {
     els.gDay = el('div', 'n3-gauge', els.panels); els.gDay.style.left = '92px'; els.gDay.style.top = '470px';
     els.gWeek = el('div', 'n3-gauge', els.panels); els.gWeek.style.left = '252px'; els.gWeek.style.top = '470px';
     els.gSun = el('div', 'n3-gauge', els.panels); els.gSun.style.left = '412px'; els.gSun.style.top = '470px';
-    block(92, 660, 470, 'NEURALT NÄT', els.panels);
-    block(92, 846, 470, 'SIGNAL', els.panels);
+    els.net = block(92, 660, 470, 'NEURALT NÄT', els.panels);
+    els.sig = block(92, 846, 470, 'SIGNAL', els.panels);
+    els.net.className += ' n3-net';
+    els.sig.className += ' n3-sig';
     // Höger: få, lugna rader (stänket får ytan)
     els.days = block(1530, 322, 300, 'KOMMANDE DAGAR', els.panels);
     els.sun = block(1530, 846, 300, 'SOLEN', els.panels);
@@ -237,6 +244,68 @@ var OrtiSaver = (function () {
     return true;
   }
 
+  // MARK: - Nätet (wifi och signal)
+
+  var net = null, netHist = [], netTimer = 0;
+  var NET_WORD = ['MYCKET SVAG', 'SVAG', 'OK', 'BRA', 'UTMÄRKT'];
+
+  /** Läser nätet från appen (null utan appen 1.10) och sparar signalen för linjen (högst 6 minuter). */
+  function readNet() {
+    var b = window.FMTVAndroid, j = null;
+    try { if (b && typeof b.network === 'function') j = JSON.parse(b.network()); } catch (e) { j = null; }
+    net = j;
+    if (j && j.type === 'wifi' && typeof j.rssi === 'number' && j.rssi > -127 && j.rssi < 0) {
+      netHist.push(j.rssi);
+      if (netHist.length > 72) netHist.shift();
+    }
+    renderNet();
+  }
+
+  function ping() {
+    if (!window.OfficeSystem || !OfficeSystem.services) return null;
+    var l = OfficeSystem.services();
+    for (var i = 0; i < l.length; i++) if (l[i].id === 'ping') return l[i];
+    return null;
+  }
+
+  /** Nätets status: {lvl: ok|warn|bad|unk, txt}. */
+  function netStatus() {
+    var p = ping(), off = navigator.onLine === false || (net && net.type === 'none');
+    if (off) return {lvl: 'bad', txt: 'FRÅNKOPPLAD'};
+    if (p && p.lvl === 'bad') return {lvl: 'bad', txt: 'INGET INTERNET'};
+    if (net && net.type === 'wifi' && net.level <= 1) return {lvl: 'warn', txt: 'SVAG SIGNAL'};
+    if (p && p.lvl === 'warn') return {lvl: 'warn', txt: 'LÅNGSAMT'};
+    return {lvl: 'ok', txt: 'ANSLUTEN'};
+  }
+
+  function renderNet() {
+    if (!els.net || !els.sig) return;
+    var st = netStatus(), p = ping(), parts = [], name, html;
+    if (!net) name = navigator.onLine === false ? 'INGET NÄT' : 'NÄTET';
+    else if (net.type === 'ethernet') name = 'ETHERNET (KABEL)';
+    else if (net.type === 'wifi') name = net.ssid || (net.loc ? 'WIFI' : 'WIFI · NAMNET DOLT');
+    else if (net.type === 'none') name = 'INGET NÄT';
+    else name = 'MOBILT / ANNAT';
+    if (net && net.type === 'wifi') {
+      if (net.mhz) parts.push(net.mhz >= 5925 ? '6 GHZ' : net.mhz >= 4900 ? '5 GHZ' : '2,4 GHZ');
+      if (net.mbps > 0) parts.push(net.mbps + ' MBIT/S');
+    }
+    if (p && p.lvl !== 'unk' && /MS$/.test(p.txt)) parts.push('PING ' + p.txt);
+    if (net && net.ip) parts.push(net.ip);
+    if (!net) parts.push('UPPDATERA APPEN TILL 1.10 FÖR WIFI');
+    html = '<div class="n3-row"><span class="n3-ssid">' + esc(cut(name, 26)) + '</span><span class="n3-st ' + st.lvl + '">' + st.txt + '</span></div>' +
+      '<div class="n3-sub">' + parts.join('  ·  ') + '</div>';
+    if (els.net.innerHTML !== html) els.net.innerHTML = html;
+    // Signalen: dBm, ordet och fem staplar; utan wifi bara läget
+    if (net && net.type === 'wifi' && typeof net.rssi === 'number') {
+      var lv = Math.max(0, Math.min(4, net.level | 0)), bars = '';
+      for (var i = 0; i < 5; i++) bars += '<i class="' + (i <= lv ? 'on' : '') + '" style="height:' + (5 + i * 3) + 'px"></i>';
+      html = '<div class="n3-row"><span class="n3-dbm">' + net.rssi + '<em> dBm</em></span><span class="n3-word ' + (lv <= 1 ? 'warn' : 'ok') + '">' + NET_WORD[lv] +
+        '</span><span class="n3-bars">' + bars + '</span></div>';
+    } else html = '<div class="n3-row"><span class="n3-word">' + (net && net.type === 'ethernet' ? 'KABEL · INGEN RADIOSIGNAL' : net ? 'INGEN WIFI-SIGNAL' : 'SIGNALEN SAKNAS') + '</span></div>';
+    if (els.sig.innerHTML !== html) els.sig.innerHTML = html;
+  }
+
   /** Mätarna (riktiga värden): dygnet, veckan och dagsljuset som har gått – på jobbet arbetsdagen, mötena och uppdragen. */
   function renderGauges(d) {
     if (!els.gDay) return;
@@ -283,38 +352,53 @@ var OrtiSaver = (function () {
       g.strokeStyle = 'rgba(0, 207, 255, 0.35)';
       g.beginPath(); g.arc(cx, cy, R - 9, rot * 1.7, rot * 1.7 + 0.9); g.stroke();
     }
-    // Nätverket (y 250–380): noder i lager, kanter mellan lagren, pulser som vandrar åt höger
-    var N = ana.nodes, oy = 250;
+    // Nätverket (y 305–390, under wifi-raderna): noder i lager, kanter mellan lagren, pulser som vandrar åt höger. Färgen
+    // följer nätet: turkos ansluten, bärnsten svag/långsam, röd och stilla utan nät.
+    var N = ana.nodes, oy = 305, ns = mode === 'neural' ? netStatus().lvl : 'ok', NC = ns === 'bad' ? '255, 100, 90' : ns === 'warn' ? '232, 185, 78' : '0, 207, 255';
+    var nsp = ns === 'bad' ? 0.15 : sp;
+    function ny(n) { return 12 + (n.y - 22) * 0.55; }
     for (i = 0; i < N.length; i++) for (j = 0; j < N.length; j++) {
       if (N[j].l !== N[i].l + 1) continue;
-      var w = 0.5 + 0.5 * Math.sin(t * 0.6 * sp + N[i].ph + N[j].ph);
-      g.strokeStyle = 'rgba(0, 207, 255, ' + (0.05 + w * 0.14) + ')'; g.lineWidth = 1;
-      g.beginPath(); g.moveTo(N[i].x, oy + N[i].y); g.lineTo(N[j].x, oy + N[j].y); g.stroke();
-      var u = (t * 0.35 * sp + N[i].ph * 0.3 + N[j].ph * 0.2) % 1;
-      if (w > 0.82) {
+      var w = 0.5 + 0.5 * Math.sin(t * 0.6 * nsp + N[i].ph + N[j].ph);
+      g.strokeStyle = 'rgba(' + NC + ', ' + (0.05 + w * 0.14) + ')'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(N[i].x, oy + ny(N[i])); g.lineTo(N[j].x, oy + ny(N[j])); g.stroke();
+      var u = (t * 0.35 * nsp + N[i].ph * 0.3 + N[j].ph * 0.2) % 1;
+      if (w > 0.82 && ns !== 'bad') {
         g.fillStyle = 'rgba(220, 245, 255, ' + (0.9 * Math.sin(u * Math.PI)) + ')';
-        g.fillRect(N[i].x + (N[j].x - N[i].x) * u - 1.5, oy + N[i].y + (N[j].y - N[i].y) * u - 1.5, 3, 3);
+        g.fillRect(N[i].x + (N[j].x - N[i].x) * u - 1.5, oy + ny(N[i]) + (ny(N[j]) - ny(N[i])) * u - 1.5, 3, 3);
       }
     }
     for (i = 0; i < N.length; i++) {
-      var on2 = 0.5 + 0.5 * Math.sin(t * 0.9 * sp + N[i].ph);
-      g.fillStyle = 'rgba(0, 0, 0, 1)'; g.strokeStyle = 'rgba(0, 207, 255, ' + (0.45 + on2 * 0.5) + ')'; g.lineWidth = 1.5;
-      g.beginPath(); g.arc(N[i].x, oy + N[i].y, 4, 0, Math.PI * 2); g.fill(); g.stroke();
-      if (on2 > 0.85) { g.fillStyle = 'rgba(220, 245, 255, 0.9)'; g.beginPath(); g.arc(N[i].x, oy + N[i].y, 1.8, 0, Math.PI * 2); g.fill(); }
+      var on2 = 0.5 + 0.5 * Math.sin(t * 0.9 * nsp + N[i].ph);
+      g.fillStyle = 'rgba(0, 0, 0, 1)'; g.strokeStyle = 'rgba(' + NC + ', ' + (0.45 + on2 * 0.5) + ')'; g.lineWidth = 1.5;
+      g.beginPath(); g.arc(N[i].x, oy + ny(N[i]), 3.5, 0, Math.PI * 2); g.fill(); g.stroke();
+      if (on2 > 0.85) { g.fillStyle = 'rgba(220, 245, 255, 0.9)'; g.beginPath(); g.arc(N[i].x, oy + ny(N[i]), 1.6, 0, Math.PI * 2); g.fill(); }
     }
-    // Signalen (y 440–540): tre vågor som rullar, och ett rutnät
-    oy = 490;
+    // Signalen (y 460–540, under dBm-raden): tre vågor som rullar och ett rutnät. Vågorna följer wifi-signalen: höga och
+    // lugna vid stark signal, låga och oroliga vid svag. Linjen är signalen de senaste minuterna (−90 nere, −30 uppe).
+    oy = 500;
+    var lvl = net && net.type === 'wifi' && typeof net.level === 'number' ? net.level : -1;
+    var sAmp = lvl < 0 ? 1 : 0.35 + 0.65 * lvl / 4, jit = lvl < 0 ? 0 : (4 - lvl) * 1.6;
     g.strokeStyle = 'rgba(0, 157, 255, 0.12)'; g.lineWidth = 1;
-    for (i = 0; i <= 10; i++) { g.beginPath(); g.moveTo(i * 47, oy - 40); g.lineTo(i * 47, oy + 40); g.stroke(); }
+    for (i = 0; i <= 10; i++) { g.beginPath(); g.moveTo(i * 47, oy - 36); g.lineTo(i * 47, oy + 36); g.stroke(); }
     g.beginPath(); g.moveTo(0, oy); g.lineTo(470, oy); g.stroke();
-    var amp = 1 + (stateNow === 'speaking' ? speakLevel * 2.5 : 0);
+    var amp = sAmp * (1 + (stateNow === 'speaking' ? speakLevel * 2.5 : 0));
     var waves = [[0.045, 1.3, 22, 'rgba(0, 207, 255, 0.9)'], [0.021, -0.8, 14, 'rgba(220, 234, 242, 0.45)'], [0.09, 2.1, 7, 'rgba(0, 157, 255, 0.55)']];
     for (j = 0; j < waves.length; j++) {
       g.strokeStyle = waves[j][3]; g.lineWidth = j ? 1 : 1.5; g.beginPath();
       for (i = 0; i <= 470; i += 4) {
         var env = Math.sin(i / 470 * Math.PI);
         var y = oy + Math.sin(i * waves[j][0] + t * waves[j][1] * sp) * waves[j][2] * env * amp * (0.75 + 0.25 * Math.sin(t * 0.4 + j));
+        if (jit) y += Math.sin(i * 0.9 + t * 7 + j * 2) * jit * env;
         if (i) g.lineTo(i, y); else g.moveTo(i, y);
+      }
+      g.stroke();
+    }
+    if (netHist.length > 1) {
+      g.strokeStyle = lvl >= 0 && lvl <= 1 ? 'rgba(232, 185, 78, 0.85)' : 'rgba(232, 185, 78, 0.6)'; g.lineWidth = 1.2; g.beginPath();
+      for (i = 0; i < netHist.length; i++) {
+        var hx = 470 - (netHist.length - 1 - i) * (470 / 71), hy = oy + 34 - Math.max(0, Math.min(1, (netHist[i] + 90) / 60)) * 68;
+        if (i) g.lineTo(hx, hy); else g.moveTo(hx, hy);
       }
       g.stroke();
     }
@@ -554,6 +638,8 @@ var OrtiSaver = (function () {
     clearInterval(dataTimer);
     dataTimer = setInterval(function () { if (on && mode !== 'barca') { renderWeather(); renderEdges(); } }, 60000);
     if (ana) { drawAna(); anaLoop(); }
+    clearInterval(netTimer);
+    if (mode === 'neural') { readNet(); netTimer = setInterval(readNet, 5000); }
     return true;
   }
 
@@ -561,7 +647,7 @@ var OrtiSaver = (function () {
   function hide() {
     if (!on) return;
     on = false;
-    clearInterval(timer); clearInterval(dataTimer); clearInterval(anaTimer); clearInterval(barcaTimer);
+    clearInterval(timer); clearInterval(dataTimer); clearInterval(anaTimer); clearInterval(barcaTimer); clearInterval(netTimer);
     if (mode === 'barca' && window.Festive && Festive.into) Festive.into(null);
     setClass(layer, 'on', false);
     setClass(layer, 'prep', false);
@@ -583,6 +669,8 @@ var OrtiSaver = (function () {
     show: show, hide: hide, isOn: function () { return on; }, supported: supported,
     state: setState,
     level: function (v) { speakLevel = Math.max(0, Math.min(1, v || 0)); if (scene) scene.level(v); },
+    /** Nätet som Neural Intelligence visar (test): {net, hist, status}. */
+    network: function () { return {net: net, hist: netHist.slice(), status: netStatus()}; },
     /** Vilken som visas nu: 'orti', 'neural' eller 'barca'. */
     mode: function () { return mode; },
     /** Inställningarna ändrades (Hemskärm): gäller nästa gång, kvaliteten direkt om den visas. */

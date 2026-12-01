@@ -249,11 +249,21 @@ async def main():
         rec('Mission Control: räknare, klara i dag och när listan kom (låtsasklockan ligger ett dygn före ntfy: inaktuell)', (ts['stamp'].startswith('PÅMINNELSER ') or ts['stamp'].startswith('INAKTUELL ')) and ts['stamp'].endswith('1 KLARA') and ts['late'] == '1', ts)
         rec('Ingen egen lista att ändra på TV:n (bara Påminnelser)', await ev("typeof Uppdrag.add === 'undefined' && typeof Uppdrag.edit === 'undefined'"))
         # Neural Intelligence (skärmsläckaren) visar Office under arbetsdagen
+        await ev("""window.FMTVAndroid = window.FMTVAndroid || {}; FMTVAndroid.network = function () { return JSON.stringify({type: 'wifi', ssid: 'HUL-Personal',
+          rssi: window.__rssi || -52, level: window.__lvl === undefined ? 4 : window.__lvl, mhz: 5180, mbps: 433, ip: '10.20.31.44', loc: true}); };""")
         if await ev("OrtiSaver.supported() && OrtiSaver.show('neural')"):
             await pg.wait_for_timeout(1500)
             nt = await ev("""(function(){var h=document.querySelector('#ortisaver .o3-hud'); var t=h.textContent;
               return [document.querySelector('#ortisaver .n3-state').textContent, t.indexOf('DAGENS AGENDA')>=0, t.indexOf('Myloc')>=0, t.indexOf('MISSION CONTROL')>=0,
                 t.indexOf('ARBETSDAG')>=0, t.indexOf('KOMMANDE DAGAR')<0, document.querySelectorAll('#ortisaver .n3-tasks tr').length];})()""")
+            nw = await ev("""(function(){var n=document.querySelector('#ortisaver .n3-net').textContent, g=document.querySelector('#ortisaver .n3-sig').textContent;
+              return [n.indexOf('HUL-Personal')>=0, n.indexOf('ANSLUTEN')>=0, n.indexOf('5 GHZ')>=0, n.indexOf('433 MBIT/S')>=0, g.indexOf('-52')>=0, g.indexOf('UTMÄRKT')>=0];})()""")
+            rec('Neural Intelligence: wifi-namnet, status, band och hastighet under NÄT; dBm och styrka under SIGNAL', all(nw), nw)
+            await ev("window.__rssi = -84; window.__lvl = 1; OrtiSaver.hide(); OrtiSaver.show('neural')")
+            await pg.wait_for_timeout(1200)
+            weak = await ev("[document.querySelector('#ortisaver .n3-st').textContent, document.querySelector('#ortisaver .n3-sig').textContent, OrtiSaver.network().hist.length]")
+            rec('Neural Intelligence: svag signal blir gul (SVAG SIGNAL)', weak[0] == 'SVAG SIGNAL' and 'SVAG' in weak[1] and weak[2] >= 2, weak)
+            await ev("window.__rssi = -52; window.__lvl = 4")
             rec('Neural Intelligence: arbetsläget, mätarna, dagens agenda och Mission Control', nt[0].startswith('COMMAND MODE') and all(nt[1:6]) and nt[6] == 3, nt)
             await ev("Office.set('mod.privacy', true); OrtiSaver.hide(); OrtiSaver.show('neural')")
             await pg.wait_for_timeout(1500)
