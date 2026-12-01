@@ -85,10 +85,12 @@ var Prefs = (function () {
      *  'orti' / 'neural' (O.R.T.I.-skärmsläckarna från hemma, ortihud.js; kräver WebGL, annars bilderna). */
     saver: function () {
       var s = pick('saver', CONFIG.saver || 'photos');
-      if (s === 'clock' || (s === 'hud' && window.Hud)) return s;
+      if (s === 'clock' || (s === 'hud' && window.Hud) || (s === 'command' && window.CommandSaver)) return s;
       return (s === 'orti' || s === 'neural') && window.OrtiSaver && OrtiSaver.supported() ? s : 'photos';
     },
     /** Minuter utan knapptryck innan skärmsläckaren visas (Hemskärm → Skärmsläckare efter). */
+    /** Kontoret: Command Center (kommando.js) som skärmsläckare under arbetsdagen, oavsett vald skärmsläckare. */
+    cmdWork: function () { return pick('cmdWork', true) !== false; },
     saverAfter: function () { var v = +pick('saverAfter', 5); return v > 0 ? v : 5; },
     /** Stickans skärmsläckare: always = Kontor håller skärmen vaken, day = bara vardagar 07–19, system = stickans egna. */
     keepAwake: function () { var v = pick('keepAwake', 'always'); return v === 'day' || v === 'system' ? v : 'always'; },

@@ -64,6 +64,16 @@ En rad per påminnelse: `titel ¦ förfallodatum (ISO 8601) ¦ prioritet ¦ flag
 gärna `ORTI¦Jobb`. Flaggad = dagens prioritering, `#pågår` i titeln = pågående. Automation: Wi-Fi Imperial Command +
 några tider om dagen. Stegen står i mobilappen.
 
+## Command Center (skärmsläckaren för arbetsdagen)
+
+`kontor/kommando.js` + `kommando.css`, inspirerad av en bild Yuri valde (mörk glaspanel, is-blå mätare och diagram,
+ett AI-chip i en ring). Under arbetsdagen (ett Office-läge gäller) visas den i stället för den valda skärmsläckaren
+(Hemskärm → Command Center under arbetstid, på som standard); den kan också väljas som skärmsläckare och visas direkt
+(Visa Command Center nu). Rutorna: chippet med läget, sex mätare (arbetsdag, möten, uppdrag, fokus, wifi, svarstid),
+klockan; dagens agenda på tidsaxeln, temperaturen 12 h, nätet med signalen senaste 10 min; mötesbelastningen per
+tio minuter, restiden hem i dag (sparas lokalt, `fmtv.cmd.traffic`) och uppdragen per status. Integritetsläget: inga
+titlar. Ingen WebGL; bara chippets ringar roterar.
+
 ## Wifi och signal i Neural Intelligence (appen 1.10)
 
 NEURALT NÄT visar nätets namn, status (ANSLUTEN / SVAG SIGNAL / LÅNGSAMT / INGET INTERNET / FRÅNKOPPLAD), band,

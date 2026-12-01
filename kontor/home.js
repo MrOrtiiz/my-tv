@@ -1081,8 +1081,12 @@
         step: function (d) { cycle('theme', ['auto', 'light', 'dark'], theme, d); checkNight(); }},
       {label: tr('Dim'), value: dimName(),
         step: function (d) { cycle('dim', ['off', 'low', 'medium', 'high', 'auto'], Prefs.dim(), d); applyDim(); }},
-      {label: tr('Screensaver'), value: {clock: tr('Clock'), hud: 'Kontrollrum', orti: 'O.R.T.I.', neural: 'O.R.T.I. – Neural Intelligence'}[saverMode()] || tr('Photos'),
+      {label: tr('Screensaver'), value: {clock: tr('Clock'), hud: 'Kontrollrum', orti: 'O.R.T.I.', neural: 'O.R.T.I. – Neural Intelligence', command: 'O.R.T.I. – Command Center'}[saverMode()] || tr('Photos'),
         step: function (d) { cycle('saver', saverList(), saverMode(), d); }},
+      window.CommandSaver ? {label: 'Command Center under arbetstid', toggle: Prefs.cmdWork(),
+        step: function () { Prefs.set('cmdWork', !Prefs.cmdWork()); }} : null,
+      window.CommandSaver ? {label: 'Visa Command Center nu', value: '', opens: true,
+        step: function (d) { if (d >= 0) { closeSheets(); setTimeout(function () { if (window.CommandSaver) { CommandSaver.show(); restLater(); } }, 400); } }} : null,
       {label: 'Skärmsläckare efter', value: Prefs.saverAfter() + ' min',
         step: function (d) { cycle('saverAfter', [2, 5, 10, 15, 30], Prefs.saverAfter(), d); }},
       {label: 'Stickans skärmsläckare', value: {always: 'Aldrig, O.R.T.I. håller skärmen vaken', day: 'Bara kvällar och helger', system: 'Som stickan är inställd'}[Prefs.keepAwake()]
@@ -1113,6 +1117,7 @@
       {label: tr('Quotes widget'), toggle: Prefs.quotes(),
         step: function () { Prefs.set('quotes', !Prefs.quotes()); Data.settingsChanged(); }}
     ];
+    rows = rows.filter(function (r) { return !!r; });   // rader som bara finns på jobbets TV (null annars)
     var names = ['Bitcoin', 'Ethereum', 'Solana', tr('Dollar')];
     var count = Data.currency === 'BRL' ? 4 : 3;
     for (var i = 0; i < count; i++) {
@@ -1271,6 +1276,7 @@
   function saverList() {
     var l = ['photos', 'clock'];
     if (window.Hud) l.push('hud');   // jobbets Kontrollrum (hud.js)
+    if (window.CommandSaver) l.push('command');   // O.R.T.I. – Command Center (kommando.js)
     if (window.OrtiSaver && OrtiSaver.supported()) l.push('orti', 'neural');
     return l;
   }
@@ -2247,6 +2253,14 @@
   /** "photos" (the picks' photos, as it always was) or "clock": what the screen shows when nobody touches it. */
   function saverMode() { return Prefs.saver(); }
 
+  /** Kontrollrum (hud.js) eller Command Center (kommando.js) visas. */
+  function hudOn() { return !!((window.Hud && Hud.isOn()) || (window.CommandSaver && CommandSaver.isOn())); }
+  /** Command Center: under arbetsdagen (ett Office-läge gäller) i stället för den valda skärmsläckaren, eller när den är vald. */
+  function commandNow() {
+    if (!window.CommandSaver) return false;
+    return saverMode() === 'command' || (Prefs.cmdWork() && CommandSaver.workday());
+  }
+
   /** Dim, as the person picked it: off, low, medium, high, or automatic (medium from 22:00 to 07:00). */
   function dimName() {
     var v = Prefs.dim();
@@ -2295,7 +2309,7 @@
   function restLater() {
     clearTimeout(restTimer);
     restTimer = setTimeout(function () {
-      if (!saverOn && !ambientOn && !ortiOn && !(window.Hud && Hud.isOn())) return;
+      if (!saverOn && !ambientOn && !ortiOn && !hudOn()) return;
       if (window.Holo) Holo.pause(true);
       if (window.Holo4) Holo4.pause(true);
     }, 1500);
@@ -2453,6 +2467,7 @@
     idleAt = Date.now();
     if (ortiOn) { hideOrti(); wakeEngines(); return true; }
     if (window.Hud && Hud.isOn()) { Hud.hide(); wakeEngines(); return true; }
+    if (window.CommandSaver && CommandSaver.isOn()) { CommandSaver.hide(); wakeEngines(); return true; }
     if (ambientOn) { hideAmbient(); wakeEngines(); return true; }
     if (!saverOn) { wakeEngines(true); return false; }
     var target = ok && Prefs.saverWatch() ? pickTarget(saverPick) : null;
@@ -2592,11 +2607,12 @@
     Data.refresh();
     applyDim();   // automatic: medium from 22:00, off again at 07:00
     if ((window.IPTV && IPTV.playing()) || (window.Search && Search.isOpen()) || (window.Dance && Dance.isOpen()) || (window.Rush && Rush.isOpen()) || (window.Marvel && Marvel.isOpen()) || (window.Koppla && Koppla.isOpen()) || (window.Rutor && Rutor.isOpen()) || (window.Kanaler && Kanaler.isOpen())) idleAt = Date.now();   // no screensaver over a match, a search or a game
-    if (!document.hidden && !saverOn && !ambientOn && !ortiOn && !(window.Hud && Hud.isOn()) && !sheetOpen() && Date.now() - idleAt > saverAfter()) {
+    if (!document.hidden && !saverOn && !ambientOn && !ortiOn && !hudOn() && !sheetOpen() && Date.now() - idleAt > saverAfter()) {
       // Skärmsläckaren visas bara när startsidan syns och ingen har tryckt på den valda tiden, så en film aldrig avbryts.
       // Kontrollrummet (v3/v4) vilar när toningen är klar.
       var sm = saverMode();
-      if (sm === 'orti' || sm === 'neural') showOrti(sm);
+      if (commandNow()) { CommandSaver.show(); restLater(); }
+      else if (sm === 'orti' || sm === 'neural') showOrti(sm);
       else if (sm === 'hud') { Hud.show(); restLater(); }
       else if (sm === 'clock') showAmbient(); else showSaver();
     }
@@ -2609,6 +2625,7 @@
     trailer: playTrailer, poke: function () { poke(false); }, openSettings: function () { openSettings(); },
     showAmbient: showAmbient, hideAmbient: hideAmbient, showOrti: showOrti, hideOrti: hideOrti, applyDim: applyDim,
     showHud: function () { if (window.Hud) Hud.show(); },
+    showCommand: function () { if (window.CommandSaver) { CommandSaver.show(); restLater(); } },
     /** Ett annat utseende (holo4.js): favoriterna läggs om (dockan i v4) och fokus ritas om. */
     relayout: function () { if (shelf.length) renderShelf(); updateFocus(); }};
 })();

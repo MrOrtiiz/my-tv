@@ -1,0 +1,27 @@
+/* O.R.T.I. – Command Center (kommando.js): skärmsläckaren för arbetsdagen. Under #dim, så att Dämpa fungerar även här. */
+#cmdsaver { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 5; overflow: hidden; color: #EAF6FF;
+  font-family: Inter, 'SamsungOne', 'Helvetica Neue', Arial, sans-serif;
+  background: #03080E; background: radial-gradient(ellipse at 55% 45%, #0C1C2B 0%, #060E17 55%, #02060A 100%);
+  opacity: 0; visibility: hidden; -webkit-transition: opacity 1.2s, visibility 0s 1.2s; transition: opacity 1.2s, visibility 0s 1.2s; }
+#cmdsaver.on { opacity: 1; visibility: visible; -webkit-transition-delay: 0s; transition-delay: 0s; }
+#cmdsaver .c-shift { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+  -webkit-transition: -webkit-transform 20s linear; transition: transform 20s linear; }
+#cmdsaver .c-main { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+/* Chippet: punkterna och bågarna roterar åt var sitt håll, kärnan står still */
+#cmdsaver .c-chip { position: absolute; width: 0; height: 0; }
+#cmdsaver .c-ring { position: absolute; left: 0; top: 0; }
+@-webkit-keyframes cspin { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
+@keyframes cspin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@-webkit-keyframes cback { from { -webkit-transform: rotate(360deg); } to { -webkit-transform: rotate(0deg); } }
+@keyframes cback { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+#cmdsaver.on .c-ring.dots { -webkit-animation: cspin 120s linear infinite; animation: cspin 120s linear infinite; }
+#cmdsaver.on .c-ring.arcs { -webkit-animation: cback 40s linear infinite; animation: cback 40s linear infinite; }
+
+/* Klockan uppe till höger */
+#cmdsaver .c-clock { position: absolute; height: 300px; text-align: right; box-sizing: border-box; padding: 34px 36px 0 0; }
+#cmdsaver .c-time { font-size: 150px; line-height: 150px; font-weight: 100; letter-spacing: 2px; color: #F2FBFF;
+  text-shadow: 0 0 24px rgba(127, 216, 255, 0.35); white-space: nowrap; }
+#cmdsaver .c-time em { font-style: normal; font-size: 34px; font-weight: 200; margin-left: 10px; color: rgba(127, 216, 255, 0.7); letter-spacing: 1px; }
+#cmdsaver .c-date { margin-top: 18px; font-size: 22px; font-weight: 600; letter-spacing: 6px; color: #7FD8FF; }
+#cmdsaver .c-week { margin-top: 12px; font-size: 13px; font-weight: 600; letter-spacing: 3px; color: #607B8A; }

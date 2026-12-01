@@ -273,6 +273,13 @@ async def main():
             await pg.wait_for_timeout(1500)
         else:
             rec('Neural Intelligence: ingen WebGL i testet (hoppas över)', True)
+        # Command Center (kommando.js): skärmsläckaren för arbetsdagen
+        cc = await ev("""(function(){ var ok = CommandSaver.show(); var r = document.getElementById('cmdsaver');
+          return [ok, CommandSaver.isOn(), CommandSaver.workday(), Prefs.cmdWork(), r.className, r.querySelector('.c-time').textContent.length,
+            r.querySelector('.c-week').textContent]; })()""")
+        rec('Command Center: visas under arbetsdagen med klockan och läget', cc[0] and cc[1] and cc[2] and cc[3] and cc[4] == 'on' and cc[5] == 7 and 'COMMAND MODE' in cc[6], cc)
+        await ev("CommandSaver.hide()")
+        rec('Command Center: döljs igen', await ev("!CommandSaver.isOn() && document.getElementById('cmdsaver').className === ''"))
 
         # MARK: Systemstatus
         await ev('OfficeSystem.check()')

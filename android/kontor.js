@@ -46,6 +46,7 @@
     // Kontrollrum: skärmsläckaren och samma stil på hela startsidan (kontor/hudtheme.css, ringarna bakom).
     document.body.className += ' hud';
     css('hud.css');
+    css('kommando.css');
     css('hudtheme.css');
     add('hud.js', function () { if (window.Hud) Hud.decorate(); });
     css('holo.css');
@@ -56,7 +57,7 @@
     // O.R.T.I. Office v5 (docs/orti-office.md): kärnan först, sedan lägena, fokus, panelerna och sammanfattningarna,
     // i den ordningen (async = false: skripten körs i den ordning de läggs till).
     css('office.css');
-    var office = ['office.js', 'lagen.js', 'fokus.js', 'rotation.js', 'agenda.js', 'uppdrag.js', 'system.js', 'prestanda.js', 'briefing.js'];
+    var office = ['office.js', 'lagen.js', 'fokus.js', 'rotation.js', 'agenda.js', 'uppdrag.js', 'system.js', 'prestanda.js', 'briefing.js', 'kommando.js'];
     for (var oi = 0; oi < office.length; oi++) {
       var os = document.createElement('script');
       os.src = office[oi];

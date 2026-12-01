@@ -1261,7 +1261,7 @@ var Search = (function () {
   }, 4000);
 
   // Det mobilen får ändra (System → TV-inställningar): en lista med tillåtna värden, inga nycklar.
-  var TV_PREFS = {look: ['standard', 'v3', 'v4'], h4night: ['auto', 'off'], saver: ['photos', 'clock', 'orti', 'neural', 'barca', 'hud'],
+  var TV_PREFS = {look: ['standard', 'v3', 'v4'], h4night: ['auto', 'off'], saver: ['photos', 'clock', 'orti', 'neural', 'barca', 'hud', 'command'],
     saverAfter: [2, 5, 10, 15, 30], 'o3.panels': [true, false], holidays: [true, false], theme: ['auto', 'light', 'dark'],
     dim: ['off', 'low', 'medium', 'high', 'auto'], weatherBg: [true, false], barca: [true, false]};
   function tvPrefs() {

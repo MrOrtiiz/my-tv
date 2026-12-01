@@ -568,7 +568,7 @@ var Holo = (function () {
   }
 
   document.addEventListener('visibilitychange', apply);
-  setInterval(function () { if (running) refresh(); else if (enabled() && !paused && !document.hidden && !(window.Hud && Hud.isOn())) apply(); }, 5000);
+  setInterval(function () { if (running) refresh(); else if (enabled() && !paused && !document.hidden && !(window.Hud && Hud.isOn()) && !(window.CommandSaver && CommandSaver.isOn())) apply(); }, 5000);
   setInterval(function () { if (running) { refresh(); renderSys(); } }, 60000);
   setTimeout(apply, 600);
 

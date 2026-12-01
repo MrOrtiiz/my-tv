@@ -1,0 +1,486 @@
+/*
+ * O.R.T.I. – Command Center: skärmsläckaren för arbetsdagen på jobbets TV (kontor/). En mörk glaspanel med tunna
+ * hörnvinklar, ett rutnät av mätare och diagram i is-blått, och O.R.T.I.-chippet i en ring uppe till vänster – inspirerat
+ * av en bild Yuri valde (2026-12-01). Allt som visas är riktiga värden:
+ *   rad 1: chippet med läget, sex mätare (arbetsdagen, möten, uppdrag, fokus, wifi, svarstid), klockan
+ *   rad 2: dagens agenda som staplar på dagens tidsaxel, temperaturen 12 timmar framåt, wifi-signalen senaste minuterna
+ *   rad 3: mötesbelastningen i tiominutersstaplar, restiden hem i dag, uppdragen per status (cirkel) och de viktigaste
+ * Integritetsläget: inga titlar ("Möte", "Uppdrag n"). Under arbetstid visas den i stället för den valda skärmsläckaren
+ * (Hemskärm → Command Center under arbetstid); den kan också väljas som skärmsläckare.
+ *
+ * Diagrammen ritas på en canvas var 20:e sekund, klockan varje sekund i en egen ruta, och bara ringarna kring chippet
+ * roterar (CSS). Allt glider några pixlar på tio minuter mot inbränning. ES5.
+ */
+var CommandSaver = (function () {
+  'use strict';
+
+  var W = 1920, H = 1080, ICE = '127, 216, 255', DIM = '96, 140, 170', AMBER = '255, 196, 72', RED = '255, 122, 112';
+  var FONT = "Inter, 'SamsungOne', 'Helvetica Neue', Arial, sans-serif";
+  var DAYS = ['SÖNDAG', 'MÅNDAG', 'TISDAG', 'ONSDAG', 'TORSDAG', 'FREDAG', 'LÖRDAG'];
+  var MONTHS = ['JANUARI', 'FEBRUARI', 'MARS', 'APRIL', 'MAJ', 'JUNI', 'JULI', 'AUGUSTI', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DECEMBER'];
+  var root = null, shift = null, g = null, els = {}, on = false, timer = 0, clockTimer = 0, netTimer = 0;
+  var net = null, rssi = [], TKEY = 'fmtv.cmd.traffic';
+
+  // Rutorna: [x, y, w, h]
+  var BOX = {
+    chip: [80, 84, 320, 300], gauges: [440, 84, 760, 300], clock: [1240, 84, 600, 300],
+    agenda: [80, 420, 620, 290], temp: [740, 420, 460, 290], wifi: [1240, 420, 600, 290],
+    load: [80, 746, 620, 260], traffic: [740, 746, 460, 260], tasks: [1240, 746, 600, 260]
+  };
+
+  function el(tag, cls, parent, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function hm(ms) { var d = new Date(ms); return two(d.getHours()) + ':' + two(d.getMinutes()); }
+  function rgba(c, a) { return 'rgba(' + c + ', ' + a + ')'; }
+  function clamp(v) { return Math.max(0, Math.min(1, v)); }
+  function cut(t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+  function priv() { return !!(window.Office && Office.privacy && Office.privacy()); }
+
+  // MARK: - Data
+
+  /** Arbetsläget nu ('' utanför arbetsdagen eller utan Office). */
+  function mode() {
+    if (!window.Office || !window.Lagen || !Office.enabled()) return '';
+    var m = Lagen.current().mode;
+    return m && m !== 'std' ? m : '';
+  }
+
+  function readNet() {
+    var b = window.FMTVAndroid, j = null;
+    try { if (b && typeof b.network === 'function') j = JSON.parse(b.network()); } catch (e) { j = null; }
+    net = j;
+    if (j && j.type === 'wifi' && typeof j.rssi === 'number' && j.rssi > -127 && j.rssi < 0) {
+      rssi.push(j.rssi);
+      if (rssi.length > 120) rssi.shift();
+    }
+  }
+
+  function ping() {
+    if (!window.OfficeSystem || !OfficeSystem.services) return null;
+    var l = OfficeSystem.services();
+    for (var i = 0; i < l.length; i++) if (l[i].id === 'ping') return l[i];
+    return null;
+  }
+
+  /** Restiden hem i dag: sparas när trafikrutan har ett nytt svar (en punkt per svar, högst 160). */
+  function trafficLog() {
+    var d = new Date(), ymd = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()), o = null;
+    try { o = JSON.parse(localStorage.getItem(TKEY) || 'null'); } catch (e) { o = null; }
+    if (!o || o.d !== ymd) o = {d: ymd, s: []};
+    var st = window.Trafik && Trafik.state ? Trafik.state() : null;
+    if (st) {
+      var last = o.s.length ? o.s[o.s.length - 1] : null, at = st.at;
+      if (!last || last[2] !== at) {
+        o.s.push([Date.now(), st.min, at, st.delay]);
+        if (o.s.length > 160) o.s.shift();
+        try { localStorage.setItem(TKEY, JSON.stringify(o)); } catch (e) {}
+      }
+    }
+    return {s: o.s, now: st};
+  }
+
+  function dayBounds() {
+    var p = function (x) { var m = /^(\d{1,2}):(\d\d)$/.exec(String(x || '')); return m ? +m[1] * 60 + +m[2] : NaN; };
+    var a = window.Office ? p(Office.get('day.start')) : NaN, b = window.Office ? p(Office.get('day.end')) : NaN;
+    if (isNaN(a) || isNaN(b) || b <= a) { a = 7 * 60; b = 16 * 60; }
+    var d = new Date(); d.setHours(0, 0, 0, 0);
+    return {a: a, b: b, t0: d.getTime() + a * 60000, t1: d.getTime() + b * 60000};
+  }
+
+  function meetings() {
+    var st = window.Agenda ? Agenda.state() : null, l = st && st.list ? st.list : [], out = [];
+    for (var i = 0; i < l.length; i++) if (!l[i].allDay && l[i].start && l[i].end) out.push(l[i]);
+    return {list: out, linked: !!(st && st.list)};
+  }
+
+  // MARK: - Ritverktyg
+
+  function font(size, weight) { g.font = (weight || 400) + ' ' + size + 'px ' + FONT; }
+  function txt(s, x, y, size, color, align, weight, spacing) {
+    font(size, weight);
+    g.fillStyle = color; g.textBaseline = 'alphabetic';
+    if (!spacing) { g.textAlign = align || 'left'; g.fillText(s, x, y); return; }
+    var w = 0, i;
+    for (i = 0; i < s.length; i++) w += g.measureText(s.charAt(i)).width + spacing;
+    var cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+    g.textAlign = 'left';
+    for (i = 0; i < s.length; i++) { g.fillText(s.charAt(i), cx, y); cx += g.measureText(s.charAt(i)).width + spacing; }
+  }
+  function line(x1, y1, x2, y2, color, w) { g.strokeStyle = color; g.lineWidth = w || 1; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+
+  /** En ruta: tunn ram, hörnvinklar, rubrik med en kort list. */
+  function frame(b, title, tag) {
+    var x = b[0], y = b[1], w = b[2], h = b[3], k = 16;
+    g.fillStyle = 'rgba(10, 26, 40, 0.38)'; g.fillRect(x, y, w, h);
+    g.strokeStyle = rgba(ICE, 0.14); g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    g.strokeStyle = rgba(ICE, 0.75); g.lineWidth = 1.5; g.beginPath();
+    g.moveTo(x, y + k); g.lineTo(x, y); g.lineTo(x + k, y);
+    g.moveTo(x + w - k, y); g.lineTo(x + w, y); g.lineTo(x + w, y + k);
+    g.moveTo(x + w, y + h - k); g.lineTo(x + w, y + h); g.lineTo(x + w - k, y + h);
+    g.moveTo(x + k, y + h); g.lineTo(x, y + h); g.lineTo(x, y + h - k);
+    g.stroke();
+    if (title) {
+      g.fillStyle = rgba(ICE, 0.85); g.fillRect(x + 18, y + 20, 3, 14);
+      txt(title, x + 30, y + 33, 13, rgba(ICE, 0.92), 'left', 600, 2.5);
+      if (tag) txt(tag, x + w - 18, y + 33, 12, rgba(DIM, 1), 'right', 600, 1.5);
+    }
+  }
+
+  function grid(x, y, w, h, cols, rows) {
+    var i;
+    for (i = 0; i <= cols; i++) line(x + w * i / cols + 0.5, y, x + w * i / cols + 0.5, y + h, rgba(ICE, 0.06));
+    for (i = 0; i <= rows; i++) line(x, y + h * i / rows + 0.5, x + w, y + h * i / rows + 0.5, rgba(ICE, i === rows ? 0.22 : 0.06));
+  }
+
+  /** Ytdiagram: värden 0–1 över bredden, fylld med en toning ner mot botten. */
+  function area(x, y, w, h, vals, color) {
+    if (vals.length < 2) return;
+    var i, gr = g.createLinearGradient(0, y, 0, y + h);
+    gr.addColorStop(0, rgba(color, 0.42)); gr.addColorStop(1, rgba(color, 0.02));
+    g.beginPath(); g.moveTo(x, y + h);
+    for (i = 0; i < vals.length; i++) g.lineTo(x + w * i / (vals.length - 1), y + h - clamp(vals[i]) * h);
+    g.lineTo(x + w, y + h); g.closePath(); g.fillStyle = gr; g.fill();
+    g.beginPath();
+    for (i = 0; i < vals.length; i++) { var px = x + w * i / (vals.length - 1), py = y + h - clamp(vals[i]) * h; if (i) g.lineTo(px, py); else g.moveTo(px, py); }
+    g.strokeStyle = rgba(color, 0.95); g.lineWidth = 1.6; g.stroke();
+  }
+
+  /** En rund mätare: ring, fylld båge, skala, värde och etikett. */
+  function gauge(cx, cy, r, frac, value, unit, label, color) {
+    g.strokeStyle = rgba(ICE, 0.12); g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+    if (frac !== null) {
+      g.strokeStyle = rgba(color || ICE, 0.95); g.lineWidth = 6; g.beginPath();
+      g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + clamp(frac) * Math.PI * 2); g.stroke();
+    }
+    for (var i = 0; i < 40; i++) {
+      var a = i / 40 * Math.PI * 2, big = i % 5 === 0, r1 = r + 9, r2 = r + (big ? 15 : 12);
+      line(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1, cx + Math.cos(a) * r2, cy + Math.sin(a) * r2, rgba(ICE, big ? 0.35 : 0.13));
+    }
+    font(26, 300);
+    var vw = g.measureText(value).width;
+    font(12, 500);
+    var uw = unit ? g.measureText(unit).width + 2 : 0;
+    txt(value, cx - (vw + uw) / 2, cy + 9, 26, '#EAF6FF', 'left', 300);
+    if (unit) txt(unit, cx - (vw + uw) / 2 + vw + 2, cy + 9, 12, rgba(DIM, 1), 'left', 500);
+    txt(label, cx, cy + r + 36, 11, rgba(ICE, 0.75), 'center', 600, 2);
+  }
+
+  // MARK: - Rutorna
+
+  function drawGauges() {
+    var b = BOX.gauges, v = window.Prestanda ? Prestanda.values() : {day: null, meet: null, tasks: null, focus: null};
+    frame(b, 'SYSTEMMÄTARE', 'IDAG');
+    var cy = b[1] + 140, r = 44, step = b[2] / 6, x0 = b[0] + step / 2, p = ping(), tt = v.tasks ? v.tasks.done + v.tasks.left : 0;
+    gauge(x0, cy, r, v.day ? v.day.frac : null, v.day ? String(Math.round(v.day.frac * 100)) : '–', v.day ? '%' : '', 'ARBETSDAG');
+    gauge(x0 + step, cy, r, v.meet && v.meet.planned ? v.meet.done / v.meet.planned : v.meet ? 0 : null, v.meet ? String(v.meet.done) : '–', v.meet ? '/' + v.meet.planned : '', 'MÖTEN');
+    gauge(x0 + step * 2, cy, r, tt ? v.tasks.done / tt : v.tasks ? 0 : null, v.tasks ? String(v.tasks.done) : '–', v.tasks ? '/' + tt : '', 'UPPDRAG');
+    var fm = v.focus ? Math.round(v.focus / 60000) : 0;
+    gauge(x0 + step * 3, cy, r, v.focus === null ? null : fm / 120, v.focus === null ? '–' : String(fm), v.focus === null ? '' : 'min', 'FOKUS');
+    var lv = net && net.type === 'wifi' && typeof net.level === 'number' ? net.level : -1;
+    gauge(x0 + step * 4, cy, r, lv < 0 ? null : (lv + 1) / 5, lv < 0 ? (net && net.type === 'ethernet' ? 'KABEL' : '–') : String(net.rssi), lv < 0 ? '' : 'dBm', 'WIFI', lv >= 0 && lv <= 1 ? AMBER : ICE);
+    var pm = p && /^(\d+) MS$/.exec(p.txt), pv = pm ? +pm[1] : null;
+    gauge(x0 + step * 5, cy, r, pv === null ? null : 1 - clamp(pv / 600), pv === null ? (p && p.lvl === 'bad' ? 'NEJ' : '–') : String(pv), pv === null ? '' : 'ms', 'SVARSTID',
+      p && p.lvl === 'bad' ? RED : p && p.lvl === 'warn' ? AMBER : ICE);
+  }
+
+  function drawAgenda() {
+    var b = BOX.agenda, d = dayBounds(), m = meetings(), now = Date.now(), i;
+    frame(b, 'DAGENS AGENDA', d.a / 60 + '–' + d.b / 60);
+    var x = b[0] + 232, y = b[1] + 56, w = b[2] - 254, rowH = 34, rows = Math.min(6, m.list.length);
+    grid(x, y, w, Math.max(rowH, rows * rowH), Math.round((d.b - d.a) / 60), Math.max(1, rows));
+    for (i = 0; i <= (d.b - d.a) / 60; i++) txt(two(d.a / 60 + i), x + w * i * 60 / (d.b - d.a), y + Math.max(rowH, rows * rowH) + 18, 10, rgba(DIM, 1), 'center', 600);
+    if (!rows) txt(m.linked ? 'INGA MÖTEN IDAG' : 'KALENDERN ÄR INTE KOPPLAD', x + w / 2, y + 22, 13, rgba(DIM, 1), 'center', 600, 1.5);
+    for (i = 0; i < rows; i++) {
+      var e = m.list[i], ry = y + i * rowH, done = e.end <= now, cur = e.start <= now && !done;
+      var a = clamp((e.start - d.t0) / (d.t1 - d.t0)), z = clamp((e.end - d.t0) / (d.t1 - d.t0));
+      txt(hm(e.start), b[0] + 20, ry + 22, 13, rgba(cur ? '234, 246, 255' : ICE, done ? 0.4 : 0.85), 'left', 600, 1);
+      txt(priv() ? 'Möte' : cut(e.title || 'Namnlöst', 17), b[0] + 72, ry + 22, 13, cur ? '#FFFFFF' : rgba('234, 246, 255', done ? 0.4 : 0.8), 'left', 400);
+      var bx = x + a * w, bw = Math.max(4, (z - a) * w), gr = g.createLinearGradient(bx, 0, bx + bw, 0);
+      gr.addColorStop(0, rgba(cur ? '234, 246, 255' : ICE, done ? 0.25 : 0.9)); gr.addColorStop(1, rgba(ICE, done ? 0.1 : 0.35));
+      g.fillStyle = gr; g.fillRect(bx, ry + 10, bw, 14);
+    }
+    var nx = x + clamp((now - d.t0) / (d.t1 - d.t0)) * w;
+    if (now > d.t0 && now < d.t1) { line(nx + 0.5, y - 6, nx + 0.5, y + Math.max(rowH, rows * rowH) + 4, rgba('234, 246, 255', 0.9), 1.5); txt('NU', nx, y - 10, 10, '#EAF6FF', 'center', 700, 1); }
+  }
+
+  function drawTemp() {
+    var b = BOX.temp, w = window.Prefs && Prefs.weather() && window.Data ? Data.weather : null, hs = w ? (w.hours12 || w.hours || []).slice(0, 12) : [], i;
+    frame(b, 'TEMPERATUR', '12 H');
+    var x = b[0] + 24, y = b[1] + 80, cw = b[2] - 48, ch = b[3] - 130;
+    grid(x, y, cw, ch, 6, 4);
+    if (hs.length < 2) { txt('INGET VÄDER ÄN', x + cw / 2, y + ch / 2, 13, rgba(DIM, 1), 'center', 600, 1.5); return; }
+    var lo = 99, hi = -99, vals = [];
+    for (i = 0; i < hs.length; i++) { lo = Math.min(lo, hs[i].temp); hi = Math.max(hi, hs[i].temp); }
+    var span = Math.max(4, hi - lo), base = lo - span * 0.25;
+    for (i = 0; i < hs.length; i++) vals.push((hs[i].temp - base) / (span * 1.5));
+    area(x, y, cw, ch, vals, ICE);
+    for (i = 0; i < hs.length; i += 3) txt(two(new Date(hs[i].at).getHours()), x + cw * i / (hs.length - 1), y + ch + 18, 10, rgba(DIM, 1), 'center', 600);
+    var deg = function (v) { return window.Data && Data.degrees ? Data.degrees(v) : Math.round(v) + '°'; };
+    txt(deg(w.temp), b[0] + b[2] - 24, b[1] + 70, 30, '#EAF6FF', 'right', 200);
+    txt('LÄGST ' + deg(lo) + '  ·  HÖGST ' + deg(hi), x, b[1] + 66, 11, rgba(DIM, 1), 'left', 600, 1.5);
+  }
+
+  function drawWifi() {
+    var b = BOX.wifi, x = b[0] + 24, y = b[1] + 96, cw = b[2] - 48, ch = b[3] - 140, i, st = 'ANSLUTEN', col = ICE, p = ping();
+    var name = !net ? 'NÄTET' : net.type === 'ethernet' ? 'ETHERNET' : net.type === 'wifi' ? (net.ssid || 'WIFI') : net.type === 'none' ? 'INGET NÄT' : 'ANNAT NÄT';
+    if (navigator.onLine === false || (net && net.type === 'none')) { st = 'FRÅNKOPPLAD'; col = RED; }
+    else if (p && p.lvl === 'bad') { st = 'INGET INTERNET'; col = RED; }
+    else if (net && net.type === 'wifi' && net.level <= 1) { st = 'SVAG SIGNAL'; col = AMBER; }
+    frame(b, 'NÄTVERK', st);
+    txt(cut(name, 24), b[0] + 24, b[1] + 72, 22, '#EAF6FF', 'left', 300);
+    var parts = [];
+    if (net && net.mhz) parts.push(net.mhz >= 5925 ? '6 GHZ' : net.mhz >= 4900 ? '5 GHZ' : '2,4 GHZ');
+    if (net && net.mbps > 0) parts.push(net.mbps + ' MBIT/S');
+    if (!net) parts.push('APPEN 1.10 BEHÖVS');
+    txt(parts.join('  ·  '), b[0] + b[2] - 24, b[1] + 72, 11, rgba(DIM, 1), 'right', 600, 1.5);
+    grid(x, y, cw, ch, 12, 4);
+    if (rssi.length < 2) { txt('SIGNALEN SAMLAS IN', x + cw / 2, y + ch / 2, 13, rgba(DIM, 1), 'center', 600, 1.5); return; }
+    var vals = [];
+    for (i = 0; i < rssi.length; i++) vals.push((rssi[i] + 95) / 65);
+    area(x + cw * (1 - (rssi.length - 1) / 119), y, cw * (rssi.length - 1) / 119, ch, vals, col);
+    txt('−30', x - 4, y + 4, 9, rgba(DIM, 1), 'right', 600); txt('−95', x - 4, y + ch, 9, rgba(DIM, 1), 'right', 600);
+    txt('SIGNAL  ·  SENASTE 10 MIN', x, y + ch + 18, 10, rgba(DIM, 1), 'left', 600, 1.5);
+  }
+
+  /** Mötesbelastningen: en stapel per tio minuter över arbetsdagen, hög när ett möte pågår. */
+  function drawLoad() {
+    var b = BOX.load, d = dayBounds(), m = meetings().list, now = Date.now(), i, j, n = Math.round((d.b - d.a) / 10), occs = [], busy = 0;
+    for (i = 0; i < n; i++) {
+      var s0 = d.t0 + i * 600000, s1 = s0 + 600000, occ = 0;
+      for (j = 0; j < m.length; j++) { var o = Math.min(s1, m[j].end) - Math.max(s0, m[j].start); if (o > 0) occ += o / 600000; }
+      occs.push(clamp(occ));
+      busy += clamp(occ) * 10;
+    }
+    frame(b, 'MÖTESBELASTNING', Math.floor(busy / 60) + ' H ' + two(Math.round(busy % 60)) + ' MIN I MÖTEN');
+    var x = b[0] + 24, y = b[1] + 60, cw = b[2] - 48, ch = b[3] - 100, bw = cw / n;
+    grid(x, y, cw, ch, Math.round((d.b - d.a) / 60), 4);
+    for (i = 0; i < n; i++) {
+      var t0 = d.t0 + i * 600000, past = t0 + 600000 <= now, curr = t0 <= now && now < t0 + 600000;
+      var hgt = (0.06 + 0.94 * occs[i]) * ch;
+      g.fillStyle = curr ? 'rgba(234, 246, 255, 0.95)' : rgba(ICE, past ? 0.75 : 0.3);
+      g.fillRect(x + i * bw + 1, y + ch - hgt, Math.max(1.5, bw - 3), hgt);
+    }
+    for (i = 0; i <= (d.b - d.a) / 60; i += 1) txt(two(d.a / 60 + i), x + cw * i * 60 / (d.b - d.a), y + ch + 18, 10, rgba(DIM, 1), 'center', 600);
+  }
+
+  function drawTraffic() {
+    var b = BOX.traffic, l = trafficLog(), s = l.s, st = l.now, i;
+    frame(b, 'RESTID HEM', st ? (st.via ? 'VIA ' + cut(st.via, 14).toUpperCase() : 'IDAG') : '');
+    var x = b[0] + 24, y = b[1] + 84, cw = b[2] - 48, ch = b[3] - 124;
+    if (st) {
+      txt(st.min + '', b[0] + 24, b[1] + 72, 30, st.level === 'red' ? 'rgb(' + RED + ')' : st.level === 'yellow' ? 'rgb(' + AMBER + ')' : '#EAF6FF', 'left', 200);
+      font(30, 200);
+      var mw = g.measureText(st.min + '').width;
+      txt('MIN  ·  FRAMME ' + st.arrive + (st.delay >= 1 ? '  ·  +' + st.delay + ' KÖ' : ''), b[0] + 30 + mw, b[1] + 70, 11, rgba(DIM, 1), 'left', 600, 1.5);
+    }
+    grid(x, y, cw, ch, 6, 3);
+    if (s.length < 2) { txt(st ? 'FLER PUNKTER UNDER DAGEN' : 'INGEN TRAFIK ÄN', x + cw / 2, y + ch / 2 + 4, 12, rgba(DIM, 1), 'center', 600, 1.5); return; }
+    var lo = 999, hi = 0, vals = [];
+    for (i = 0; i < s.length; i++) { lo = Math.min(lo, s[i][1]); hi = Math.max(hi, s[i][1]); }
+    var span = Math.max(4, hi - lo);
+    for (i = 0; i < s.length; i++) vals.push(0.15 + 0.75 * (s[i][1] - lo) / span);
+    area(x, y, cw, ch, vals, st && st.level === 'red' ? RED : st && st.level === 'yellow' ? AMBER : ICE);
+    txt(hm(s[0][0]), x, y + ch + 16, 10, rgba(DIM, 1), 'left', 600);
+    txt(hm(s[s.length - 1][0]), x + cw, y + ch + 16, 10, rgba(DIM, 1), 'right', 600);
+    txt(lo + '–' + hi + ' MIN', x + cw / 2, y + ch + 16, 10, rgba(DIM, 1), 'center', 600, 1);
+  }
+
+  /** Uppdragen: cirkel per status och de tre viktigaste. */
+  function drawTasks() {
+    var b = BOX.tasks, i;
+    if (!window.Uppdrag) { frame(b, 'MISSION CONTROL', ''); return; }
+    var r = Uppdrag.stats(), tl = Uppdrag.compact(), now = Date.now(), c = {late: 0, soon: 0, doing: 0, plan: 0}, top = [];
+    for (i = 0; i < tl.length; i++) {
+      var s = Uppdrag.status({s: tl[i][3], due: tl[i][4]}, now);
+      if (s === 'done') continue;
+      c[s]++;
+      if (top.length < 4) top.push([s, tl[i][1]]);
+    }
+    frame(b, 'MISSION CONTROL', r.left + ' KVAR');
+    var cx = b[0] + 110, cy = b[1] + 150, R = 70, parts = [['late', RED, 'FÖRSENADE'], ['soon', AMBER, 'SNART'], ['doing', '234, 246, 255', 'PÅGÅR'], ['plan', ICE, 'PLANERADE']];
+    var total = c.late + c.soon + c.doing + c.plan + r.doneToday, a = -Math.PI / 2;
+    g.fillStyle = rgba(ICE, 0.08); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
+    if (total) {
+      var segs = parts.concat([['done', DIM, 'KLARA']]);
+      for (i = 0; i < segs.length; i++) {
+        var n = segs[i][0] === 'done' ? r.doneToday : c[segs[i][0]];
+        if (!n) continue;
+        var e = a + n / total * Math.PI * 2;
+        g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a, e); g.closePath();
+        g.fillStyle = rgba(segs[i][1], segs[i][0] === 'plan' ? 0.55 : 0.8); g.fill();
+        g.strokeStyle = 'rgba(6, 12, 20, 1)'; g.lineWidth = 2; g.stroke();
+        a = e;
+      }
+    }
+    g.fillStyle = 'rgba(6, 14, 22, 1)'; g.beginPath(); g.arc(cx, cy, R * 0.55, 0, Math.PI * 2); g.fill();
+    txt(String(r.left), cx, cy + 10, 28, '#EAF6FF', 'center', 300);
+    // Förklaringen och de viktigaste
+    var lx = b[0] + 214, ly = b[1] + 74;
+    var px = lx;
+    for (i = 0; i < parts.length; i++) {
+      var lab = parts[i][2] + ' ' + c[parts[i][0]];
+      g.fillStyle = rgba(parts[i][1], 0.9); g.fillRect(px, ly - 9, 8, 8);
+      txt(lab, px + 13, ly, 10, rgba(DIM, 1), 'left', 600, 0.5);
+      font(10, 600);
+      px += 13 + g.measureText(lab).width + lab.length * 0.5 + 16;
+    }
+    if (!top.length) txt(window.Uppdrag.source && !Uppdrag.source().at ? 'VÄNTAR PÅ PÅMINNELSER' : 'INGA ÖPPNA UPPDRAG', lx, ly + 50, 14, rgba(DIM, 1), 'left', 600, 1.5);
+    for (i = 0; i < top.length; i++) {
+      var ty = ly + 38 + i * 34, col = top[i][0] === 'late' ? RED : top[i][0] === 'soon' ? AMBER : top[i][0] === 'doing' ? '234, 246, 255' : ICE;
+      g.fillStyle = rgba(col, 0.9); g.fillRect(lx, ty - 14, 3, 18);
+      txt(priv() ? 'Uppdrag ' + (i + 1) : cut(top[i][1], 30), lx + 14, ty, 16, '#EAF6FF', 'left', 300);
+    }
+    txt('KLARA IDAG ' + r.doneToday + (r.late ? '  ·  FÖRSENADE ' + r.late : ''), b[0] + b[2] - 24, b[1] + b[3] - 18, 10, rgba(DIM, 1), 'right', 600, 1.5);
+  }
+
+  function drawChipFrame() {
+    var b = BOX.chip;
+    frame(b, '', '');
+    var m = mode();
+    txt('O.R.T.I.', b[0] + b[2] / 2, b[1] + b[3] - 46, 16, '#EAF6FF', 'center', 300, 6);
+    txt(m ? Office.MODE_NAME[m].toUpperCase() : 'STANDARDLÄGE', b[0] + b[2] / 2, b[1] + b[3] - 22, 11, rgba(ICE, 0.9), 'center', 600, 3);
+  }
+
+  function drawClockFrame() { frame(BOX.clock, '', ''); }
+
+  /** Allt utom klockans siffror och de roterande ringarna. */
+  function draw() {
+    if (!g) return;
+    g.clearRect(0, 0, W, H);
+    // Panelens yttre ram och en svag skanning i bakgrunden
+    g.strokeStyle = rgba(ICE, 0.18); g.lineWidth = 1; g.strokeRect(48.5, 48.5, W - 97, H - 97);
+    line(48, 48, 300, 48, rgba(ICE, 0.8), 2); line(W - 300, H - 48, W - 48, H - 48, rgba(ICE, 0.8), 2);
+    for (var i = 0; i < 48; i++) { g.fillStyle = rgba(ICE, 0.08 + (i % 4) * 0.05); g.fillRect(760 + i * 8, H - 40, 5, 2); }
+    drawChipFrame(); drawGauges(); drawClockFrame();
+    drawAgenda(); drawTemp(); drawWifi();
+    drawLoad(); drawTraffic(); drawTasks();
+  }
+
+  // MARK: - Chippet (ritas en gång; ringarna roterar med CSS)
+
+  function chipLayer(parent, cls, size, paint) {
+    var c = el('canvas', 'c-ring ' + cls, parent);
+    c.width = c.height = size;
+    c.style.width = c.style.height = size + 'px';
+    c.style.marginLeft = c.style.marginTop = -size / 2 + 'px';
+    var x = c.getContext('2d');
+    x.translate(size / 2, size / 2);
+    paint(x);
+    return c;
+  }
+
+  function buildChip(parent) {
+    var wrap = el('div', 'c-chip', parent);
+    wrap.style.left = BOX.chip[0] + BOX.chip[2] / 2 + 'px';
+    wrap.style.top = BOX.chip[1] + 118 + 'px';
+    chipLayer(wrap, 'dots', 220, function (x) {
+      for (var i = 0; i < 72; i++) {
+        var a = i / 72 * Math.PI * 2;
+        x.fillStyle = rgba(ICE, i % 6 ? 0.25 : 0.7);
+        x.beginPath(); x.arc(Math.cos(a) * 100, Math.sin(a) * 100, i % 6 ? 1.2 : 2, 0, Math.PI * 2); x.fill();
+      }
+    });
+    chipLayer(wrap, 'arcs', 220, function (x) {
+      x.strokeStyle = rgba(ICE, 0.85); x.lineWidth = 3;
+      var segs = [[0.1, 0.9], [1.4, 2.1], [2.6, 3.9], [4.4, 4.9], [5.3, 6.0]];
+      for (var i = 0; i < segs.length; i++) { x.beginPath(); x.arc(0, 0, 88, segs[i][0], segs[i][1]); x.stroke(); }
+      x.strokeStyle = rgba(ICE, 0.3); x.lineWidth = 1;
+      x.beginPath(); x.arc(0, 0, 80, 0, Math.PI * 2); x.stroke();
+    });
+    chipLayer(wrap, 'core', 160, function (x) {
+      var s = 56, i;
+      x.strokeStyle = rgba(ICE, 0.9); x.lineWidth = 1.5;
+      for (i = 0; i < 6; i++) {   // stiften
+        var o = -s / 2 + 8 + i * (s - 16) / 5;
+        x.beginPath(); x.moveTo(o, -s / 2); x.lineTo(o, -s / 2 - 10); x.moveTo(o, s / 2); x.lineTo(o, s / 2 + 10);
+        x.moveTo(-s / 2, o); x.lineTo(-s / 2 - 10, o); x.moveTo(s / 2, o); x.lineTo(s / 2 + 10, o); x.stroke();
+      }
+      x.fillStyle = 'rgba(8, 22, 34, 1)'; x.fillRect(-s / 2, -s / 2, s, s);
+      x.strokeRect(-s / 2, -s / 2, s, s);
+      x.strokeStyle = rgba(ICE, 0.35); x.strokeRect(-s / 2 + 5, -s / 2 + 5, s - 10, s - 10);
+      x.fillStyle = '#EAF6FF'; x.font = '600 19px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText('ORTI', 0, 1);
+    });
+  }
+
+  // MARK: - Klockan
+
+  function tickClock() {
+    if (!on) return;
+    var d = new Date();
+    els.time.textContent = two(d.getHours()) + ':' + two(d.getMinutes());
+    els.sec.textContent = two(d.getSeconds());
+    els.date.textContent = DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+  }
+
+  // MARK: - Visa och dölj
+
+  function build() {
+    root = el('div', '', document.body);
+    root.id = 'cmdsaver';
+    shift = el('div', 'c-shift', root);
+    var c = el('canvas', 'c-main', shift);
+    c.width = W; c.height = H;
+    g = c.getContext('2d');
+    buildChip(shift);
+    var ck = el('div', 'c-clock', shift);
+    ck.style.left = BOX.clock[0] + 'px'; ck.style.top = BOX.clock[1] + 'px'; ck.style.width = BOX.clock[2] + 'px';
+    var row = el('div', 'c-time', ck);
+    els.time = el('span', '', row);
+    els.sec = el('em', '', row);
+    els.date = el('div', 'c-date', ck);
+    els.week = el('div', 'c-week', ck);
+  }
+
+  function week(d) {
+    var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
+  }
+
+  function update() {
+    if (!on) return;
+    var d = new Date(), m = mode();
+    els.week.textContent = 'VECKA ' + week(d) + (m ? '  ·  ' + Office.MODE_NAME[m].toUpperCase() : '') + (priv() ? '  ·  INTEGRITETSLÄGE' : '');
+    draw();
+    // Mot inbränning: ±10 × 6 px på tio minuter
+    var ph = 2 * Math.PI * (Date.now() / 1000 % 600) / 600;
+    shift.style.webkitTransform = shift.style.transform = 'translate(' + Math.round(10 * Math.sin(ph)) + 'px,' + Math.round(6 * Math.sin(2 * ph + 0.7)) + 'px)';
+  }
+
+  function show() {
+    if (on) return true;
+    if (!root) build();
+    on = true;
+    readNet();
+    tickClock();
+    update();
+    root.className = 'on';
+    clearInterval(timer); clearInterval(clockTimer); clearInterval(netTimer);
+    timer = setInterval(update, 20000);
+    clockTimer = setInterval(tickClock, 1000);
+    netTimer = setInterval(readNet, 5000);
+    return true;
+  }
+
+  function hide() {
+    if (!on) return;
+    on = false;
+    clearInterval(timer); clearInterval(clockTimer); clearInterval(netTimer);
+    root.className = '';
+  }
+
+  return {
+    show: show, hide: hide, isOn: function () { return on; },
+    /** Sant under arbetsdagen (ett Office-läge gäller), när Command Center ska ersätta den valda skärmsläckaren. */
+    workday: function () { return !!mode(); },
+    /** Ritar om direkt (test). */
+    redraw: function () { if (on) update(); }
+  };
+})();
