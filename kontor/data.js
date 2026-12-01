@@ -122,10 +122,10 @@ var Prefs = (function () {
     /** TomTom-nyckeln för trafikrutan (trafik.js), inskriven på TV:n (Hemskärm → Trafiknyckel); bara här. */
     tomtomKey: function () { return String(pick('tomtomKey', '') || '').trim(); },
     /** Utseendet på jobbets TV (Hemskärm → Utseende): 'v2' (Kontrollrum v2), 'v3' (Holographic Interface, holo.js) eller
-     *  'v4' (Kontrollrum v4 från hemma, holo4.js). */
+     *  'v4' (Kontrollrum v4 från hemma, holo4.js) eller 'v5' (v4 med O.R.T.I.:s atom i mitten, holo4.js). */
     look: function () {
       var v = pick('look', CONFIG.look || 'v2');
-      return v === 'v3' && window.Holo ? 'v3' : v === 'v4' && window.Holo4 ? 'v4' : 'v2';
+      return v === 'v3' && window.Holo ? 'v3' : (v === 'v4' || v === 'v5') && window.Holo4 ? v : 'v2';
     },
     /** Kontrollrum v4: noderna System ('sys'), Cykler ('cycles') och Vecka ('week'), på som standard. */
     h4node: function (k) { return pick('h4' + k, true) !== false; },

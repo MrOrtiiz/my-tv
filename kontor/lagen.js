@@ -109,7 +109,7 @@ var Lagen = (function () {
     if (!b) return cur;
     drawTag(cur);
     var key = cur.mode + '|' + cur.source + '|' + (cur.manual || '') + '|' + (cur.permanent ? 1 : 0);
-    var v4 = typeof Prefs !== 'undefined' && Prefs.look && Prefs.look() === 'v4';
+    var v4 = typeof Prefs !== 'undefined' && Prefs.look && /^v[45]$/.test(Prefs.look());   // v5 är v4 med atomen
     var on = Office.enabled() && cur.mode !== 'std';
     setClass(b, 'office-v4', v4);
     if (last !== key) {

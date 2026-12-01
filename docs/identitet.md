@@ -2,12 +2,11 @@
 
 Gäller hela O.R.T.I. från 2026-12-01 (Yuris beslut: "på alla förutom kompis"): Kontrollrum v3/v4 hemma och på jobbet,
 skärmsläckarna (O.R.T.I., Neural, Kontrollrum, Command Center), O.R.T.I. Office, kopplingsfönstret hemma och på jobbet,
-O.R.T.I. Connect och appikonerna (Kontor-appen, barnens LG, mobilappen). **Kontrollrum v5** (v4 med loggan, atomen, uppe
-till vänster och ovanför datumet; samma funktioner) är standard på alla TV:ar hemma (The Frame, Freestyle-projektorn,
-barnens LG; `tv/config.js`). v4 finns kvar som val. **Kompisens projektor (`kompis/`, FreeMyTV-projektor.apk)
-är undantagen** och har kvar Free My TV:s utseende och ikon; IPTV-appen behåller också sin ikon (två likadana atomer på
-stickan vore förvirrande). Hela beskrivningen och originalprompten finns i projektet
-(`claude/orti-identitet.md`).
+O.R.T.I. Connect och appikonerna (Kontor-appen, barnens LG, mobilappen). **Kontrollrum v5** (samma rum och funktioner som
+v4; mitt i ringarna står atomen, levande, i stället för klockan; tiden står som en tagg vid nu-punkten på dygnsringen och
+datumet i dagens fält på veckoringen; loggan också uppe till vänster; ingen ute/sol-text vid knapparna) är standard hemma
+(`tv/config.js`) och på jobbet (`android/kontor.js`, där atomen också följer O.R.T.I.:s röst via `Holo4.level`). v4 finns
+kvar som val.
 
 **Symbolen är atomen**: champagneguld kärna i mitten, exakt fyra banor (vertikal, horisontell, två diagonala), exakt två
 isblå elektroner diagonalt mittemot varandra, en J.A.R.V.I.S.-inspirerad HUD runt om. Ingen text i emblemet.

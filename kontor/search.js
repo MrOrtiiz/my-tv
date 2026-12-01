@@ -1256,7 +1256,7 @@ var Search = (function () {
   var phoneAt = 0, lastState = '';
   function phoneStatus() {
     var b = document.body, c = ' ' + b.className + ' ', m = /(^|\s)fest-([\w-]+)/.exec(b.className), st = {grp: GROUP};
-    st.look = c.indexOf(' v4 ') >= 0 ? 'v4' : (typeof Prefs !== 'undefined' && Prefs.look ? Prefs.look() : '');
+    st.look = c.indexOf(' v5 ') >= 0 ? 'v5' : c.indexOf(' v4 ') >= 0 ? 'v4' : (typeof Prefs !== 'undefined' && Prefs.look ? Prefs.look() : '');
     if (m) { st.fest = m[2]; st.fa = b.style.getPropertyValue('--fa') || undefined; st.fb = b.style.getPropertyValue('--fb') || undefined; }
     st.night = c.indexOf(' h4-night ') >= 0;
     var saver = document.querySelector('#saver.on, #hud.on, #ambient.on, #ortisaver.on');
@@ -1274,7 +1274,7 @@ var Search = (function () {
   }, 4000);
 
   // Det mobilen får ändra (System → TV-inställningar): en lista med tillåtna värden, inga nycklar.
-  var TV_PREFS = {look: ['standard', 'v3', 'v4'], h4night: ['auto', 'off'], saver: ['photos', 'clock', 'orti', 'neural', 'barca', 'hud', 'command'],
+  var TV_PREFS = {look: ['standard', 'v3', 'v4', 'v5'], h4night: ['auto', 'off'], saver: ['photos', 'clock', 'orti', 'neural', 'barca', 'hud', 'command'],
     saverAfter: [2, 5, 10, 15, 30], 'o3.panels': [true, false], holidays: [true, false], theme: ['auto', 'light', 'dark'],
     dim: ['off', 'low', 'medium', 'high', 'auto'], weatherBg: [true, false], barca: [true, false]};
   function tvPrefs() {

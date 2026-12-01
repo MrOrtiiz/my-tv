@@ -28,6 +28,12 @@ var Holo4 = (function () {
   // som lyser. holo4barca.css gör samma byte i rutorna.
   var PALETTE = {std: [TEAL, DIM, ICE, AMBER], barca: ['96, 150, 255', '150, 30, 80', '255, 246, 226', '255, 198, 41']}, palette = 'std';
   var DAYS = ['SÖN', 'MÅN', 'TIS', 'ONS', 'TOR', 'FRE', 'LÖR'];
+  var MON3 = ['JAN', 'FEB', 'MARS', 'APR', 'MAJ', 'JUNI', 'JULI', 'AUG', 'SEP', 'OKT', 'NOV', 'DEC'];
+  // Kontrollrum v5 (body.v5, Yuris val 2026-12-01): O.R.T.I.:s logga, atomen, levande i mitten i stället för klockan;
+  // tiden står på dygnsringen och datumet på veckoringen. Lagren är skärmsläckaren Kärnans (atom/, tools/identitet).
+  var v5 = false, atom = null, atomWrap = null, atomCore = null, actx = null, atomSprite = null;
+  var ATOM = 480, ARX = 262 * ATOM / 1000, ARY = 80 * ATOM / 1000, AROT = 135 * Math.PI / 180;
+  var atomLevel = 0, atomShown = -1, atomPhase = 0, atomLast = 0;
   var LX = 64, LW = 430;                 // vänstra kolumnen
   var R = {sec: 176, week: 204, day: 246, gauge: 314, outer: 372};
   var GAUGE_Y = 548, GAUGE_R = 54, WEEK_Y = 742;
@@ -58,7 +64,7 @@ var Holo4 = (function () {
     if (on && !hasClass(e, c)) e.className = (e.className + ' ' + c).replace(/^\s+/, '');
     else if (!on && hasClass(e, c)) e.className = (' ' + e.className + ' ').replace(' ' + c + ' ', ' ').replace(/^\s+|\s+$/g, '');
   }
-  function enabled() { return typeof Prefs !== 'undefined' && Prefs.look && Prefs.look() === 'v4' && hasClass(document.body, 'no-picks'); }
+  function enabled() { return typeof Prefs !== 'undefined' && Prefs.look && /^v[45]$/.test(Prefs.look()) && hasClass(document.body, 'no-picks'); }
   function deg(v) { return typeof Data !== 'undefined' && Data.degrees ? Data.degrees(v) : Math.round(v) + '°'; }
   function pct(f) { return (f * 100).toFixed(1).replace('.', ',') + ' %'; }
 
@@ -268,7 +274,7 @@ var Holo4 = (function () {
       if (url && crestEl.getAttribute('src') !== url) crestEl.src = url;
       crestEl.style.display = url ? '' : 'none';
     }
-    if (bar && bar.childNodes[1]) bar.childNodes[1].textContent = mode.barca ? 'BARÇA INTELLIGENCE  ·  MATCHDAG  ·  MÉS QUE UN CLUB' : "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE";
+    if (bar && bar.querySelector('.l')) bar.querySelector('.l').textContent = mode.barca ? 'BARÇA INTELLIGENCE  ·  MATCHDAG  ·  MÉS QUE UN CLUB' : "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE";
   }
 
   function short(t) { return String(t || '').replace(/^FC /, ''); }
@@ -456,7 +462,10 @@ var Holo4 = (function () {
       var wd = (i + 1) % 7, from = i * (360 / 7) + 1.6, to = (i + 1) * (360 / 7) - 1.6, now = wd === model.day;
       arc(g, R.week, from, to, now ? 7 : 3, rgba(now ? TEAL : DIM, now ? 0.95 : 0.7));
       p = at(R.week + 17, (from + to) / 2);
-      text(g, DAYS[wd], p[0], p[1], 12, rgba(TEAL, now ? 1 : 0.5), 'center', 600, 1.5);
+      if (v5 && now) {   // v5: dagens fält bär datumet, som tiden står på dygnsringen
+        var td = new Date();
+        text(g, DAYS[wd] + ' ' + td.getDate() + ' ' + MON3[td.getMonth()], p[0], p[1], 14, rgba(ICE, 1), 'center', 600, 2);
+      } else text(g, DAYS[wd], p[0], p[1], 12, rgba(TEAL, now ? 1 : 0.5), 'center', 600, 1.5);
     }
 
     // Dygnsringen: 24 timmar, dagsljuset i bärnsten, det som gått av dygnet, nu-punkten.
@@ -856,9 +865,75 @@ var Holo4 = (function () {
       needleLabel(g, md, (dl ? dl + ' D ' : '') + hl + ' H', AMBER, -1);
     }
     drawWork(g, t);
+    if (v5) {   // v5: klockan som en tagg vid nu-punkten på dygnsringen (00 överst, medurs)
+      var hh = d.getHours(), mm = d.getMinutes(), lp = at(R.day + 28, (hh * 60 + mm) / 1440 * 360), s5 = two(hh) + ':' + two(mm);
+      g.font = '300 28px Inter, Helvetica Neue, Arial, sans-serif';
+      var w5 = g.measureText(s5).width + 28;
+      g.fillStyle = 'rgba(4, 12, 22, 0.9)'; g.fillRect(lp[0] - w5 / 2, lp[1] - 21, w5, 42);
+      g.fillStyle = rgba(TEAL, 0.95); g.fillRect(lp[0] - w5 / 2, lp[1] - 21, 2, 42);
+      g.strokeStyle = rgba(TEAL, 0.25); g.lineWidth = 1; g.strokeRect(lp[0] - w5 / 2 + 0.5, lp[1] - 20.5, w5 - 1, 41);
+      text(g, s5, lp[0] + 1, lp[1] + 10, 28, rgba(ICE, 1), 'center', 300, 1);
+    }
     g.restore();
     lastSec = sec;
     return moving;
+  }
+
+  // MARK: - v5: atomen i mitten
+
+  function buildAtom() {
+    atom = el('div', '', document.getElementById('top'));
+    atom.id = 'h4atom';
+    atomWrap = el('div', 'a5-wrap', atom);
+    var names = ['orbits', 'fil', 'core'];
+    for (var i = 0; i < names.length; i++) {
+      var im = el('img', 'a5-' + names[i], atomWrap);
+      im.src = 'atom/' + names[i] + '.webp'; im.alt = '';
+      if (names[i] === 'core') atomCore = im;
+    }
+    var c = el('canvas', 'a5-el', atomWrap);
+    c.width = c.height = ATOM;
+    actx = c.getContext('2d');
+    atomSprite = new Image();
+    atomSprite.src = 'atom/electron.png';
+  }
+
+  function atomAt(a) {
+    var x = Math.cos(a) * ARX, y = Math.sin(a) * ARY, h = ATOM / 2;
+    return [h + x * Math.cos(AROT) - y * Math.sin(AROT), h + x * Math.sin(AROT) + y * Math.cos(AROT)];
+  }
+
+  /** Elektronerna (två, diagonalt mittemot varandra på samma bana) och rösten: ett varv på 26 s, fortare och större när
+   *  O.R.T.I. talar (Holo4.level från orti.js), lugnare på natten. */
+  function drawAtom(t) {
+    var dt = atomLast ? Math.min(0.25, (t - atomLast) / 1000) : 0;
+    atomLast = t;
+    atomPhase -= dt * (Math.PI * 2 / 26) * (1 + 1.6 * atomLevel) / (mode.night ? 2 : 1);
+    var g = actx, k, j;
+    g.clearRect(0, 0, ATOM, ATOM);
+    g.globalCompositeOperation = 'lighter';
+    for (k = 0; k < 2; k++) {
+      var a0 = atomPhase + Math.PI * 0.75 + k * Math.PI;
+      for (j = 14; j >= 1; j--) {
+        var tp = atomAt(a0 + j * 0.03);
+        g.fillStyle = rgba(TEAL, ((1 - j / 15) * 0.35).toFixed(3));
+        g.beginPath(); g.arc(tp[0], tp[1], 1.6 * (1 - j / 18) + 0.3, 0, Math.PI * 2); g.fill();
+      }
+      var q0 = atomAt(a0), front = 0.75 + 0.25 * Math.sin(a0 + 0.6), sz = (30 + 14 * atomLevel) * front;
+      if (atomSprite.complete && atomSprite.naturalWidth) {
+        g.globalAlpha = 0.6 + 0.4 * front;
+        g.drawImage(atomSprite, q0[0] - sz / 2, q0[1] - sz / 2, sz, sz);
+        g.globalAlpha = 1;
+      }
+    }
+    g.globalCompositeOperation = 'source-over';
+    var lv = Math.round(atomLevel * 20) / 20;
+    if (lv !== atomShown) {   // rösten: hela atomen växer lite och kärnan lyser upp
+      atomShown = lv;
+      atomWrap.style.webkitTransform = atomWrap.style.transform = lv ? 'scale(' + (1 + 0.07 * lv).toFixed(3) + ')' : '';
+      atomCore.style.opacity = lv ? Math.min(1, 0.9 + 0.3 * lv).toFixed(2) : '';
+      atomCore.style.webkitFilter = atomCore.style.filter = lv ? 'brightness(' + (1 + 0.6 * lv).toFixed(2) + ')' : '';
+    }
   }
 
   // MARK: - Pulser, dockans svep och siktet: små element som flyttas
@@ -936,6 +1011,7 @@ var Holo4 = (function () {
     // Kärnan: en gång i sekunden, och varje bildruta medan en visare glider.
     var sec = new Date(t).getSeconds();
     if (sec !== lastSec || needleMoving) needleMoving = drawCoreDyn(t, dt || 0.03);
+    if (v5 && actx && (!still || turn || atomLevel > 0)) drawAtom(t);   // v5: elektronerna (låg grafik: tio gånger i sekunden)
 
     // Pulser längs ledlinjerna: ut till noderna, och tillbaka när en nod fått nya värden.
     if (boot >= 1 && links.length && pulses.length < pulseEls.length && Math.random() < dt * (mode.night ? 0.25 : 0.8)) pulses.push({link: Math.floor(Math.random() * links.length), t: 0});
@@ -1040,7 +1116,7 @@ var Holo4 = (function () {
     if (!bar) return;
     var r = model.temp !== undefined ? 'UTE ' + deg(model.temp) : '';
     if (model.riseAt) r += (r ? '  ::  ' : '') + 'SOL ' + hm(model.riseAt) + '–' + hm(model.setAt);
-    bar.childNodes[2].textContent = r;
+    bar.querySelector('.r').textContent = r;
   }
 
   function renderSys() {
@@ -1568,12 +1644,15 @@ var Holo4 = (function () {
     matchEl.id = 'h4match';
     el('span', 'tag', matchEl); el('div', 'main', matchEl); el('div', 'sub', matchEl);
     goalEl = el('div', '', top, 'MÅL');
+    buildAtom();
     goalEl.id = 'h4goal';
     nightEl = el('div', 'layer', document.getElementById('stage'));
     nightEl.id = 'h4night';
     bar = el('div', '', top);
     bar.id = 'h4bar';
     // Namnet uppe till vänster (Yuris val 2026-11-28; tidigare KONTROLLRUM och stad, vecka, dag)
+    var logo = el('img', 'logo', bar);   // v5: atomen före namnet (syns bara i body.v5, holo4.css)
+    logo.src = 'orti-emblem.png'; logo.alt = '';
     el('span', 'tag', bar, 'O.R.T.I.');
     el('span', 'l', bar, "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE");
     el('span', 'r', bar);
@@ -1631,6 +1710,9 @@ var Holo4 = (function () {
   function apply() {
     var on = enabled();
     setClass(document.body, 'v4', on);
+    var nv5 = on && Prefs.look() === 'v5';   // v5: samma rum, med atomen i mitten och tiden och datumet på ringarna
+    setClass(document.body, 'v5', nv5);
+    if (nv5 !== v5) { v5 = nv5; modelKey = ''; lastSec = -1; atomLast = 0; if (running) refresh(); }
     if (on && hasClass(document.body, 'hud')) { hadHud = true; setClass(document.body, 'hud', false); }
     else if (!on && hadHud) { hadHud = false; setClass(document.body, 'hud', true); }
     if (on !== wasOn) {
@@ -1655,6 +1737,8 @@ var Holo4 = (function () {
   setTimeout(apply, hasClass(document.body, 'v4-pre') ? 150 : 600);
 
   return {apply: apply, refresh: refresh, setQuality: setQuality, saver: saver, isRunning: function () { return running; },
+    /** O.R.T.I. talar (kontor/orti.js, ljudnivån 0–1): atomen i v5 pulserar och elektronerna går fortare. */
+    level: function (lv) { atomLevel = Math.max(0, Math.min(1, +lv || 0)); },
     /** Det Cykler och Vecka tar upp i vänstra kolumnen, [överkant, underkant] (för Rutor, rutor.js). */
     leftZones: function () {
       var z = [];

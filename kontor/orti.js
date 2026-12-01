@@ -889,9 +889,10 @@ var Orti = (function () {
       g.stroke();
       glow.style.opacity = (0.15 + 0.6 * lv).toFixed(2);
       if (window.OrtiSaver && OrtiSaver.level) OrtiSaver.level(lv);   // reaktorn och hjärnan pulserar med rösten
+      if (window.Holo4 && Holo4.level) Holo4.level(lv);              // Kontrollrum v5: atomen i mitten pulserar med rösten
       for (var j = 0; j < rings.length; j++) rings[j].style.opacity = env.length ? (0.65 + 0.35 * lv).toFixed(2) : '';
       if (env.length || fade > 0) raf = requestAnimationFrame(frame);
-      else { g.clearRect(0, 0, 720, 720); glow.style.opacity = '0'; if (window.OrtiSaver && OrtiSaver.level) OrtiSaver.level(0); }
+      else { g.clearRect(0, 0, 720, 720); glow.style.opacity = '0'; if (window.OrtiSaver && OrtiSaver.level) OrtiSaver.level(0); if (window.Holo4 && Holo4.level) Holo4.level(0); }
     }
 
     return {start: start, stop: stop};

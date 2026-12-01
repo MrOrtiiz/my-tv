@@ -324,3 +324,30 @@ body.v4 .cell.focus .face { box-shadow: 0 0 0 2px #ACD0E1, 0 14px 30px rgba(2, 6
 body.v4 .cell .label { color: rgba(228, 241, 248, 0.7); }
 /* Datumraden i kärnan på en rad också med högtid eller matchdag i den (festive.js), så att klockan står still. */
 body.v4.ios.no-picks #clock .date, body.v4.ios.no-picks.night #clock .date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 780px; line-height: 24px; letter-spacing: 4px; }
+
+/* Kontrollrum v5 (Yuris val 2026-12-01): samma rum som v4. O.R.T.I.:s logga, atomen, levande i mitten i stället för
+   klockan (lagren i atom/, samma som skärmsläckaren Kärnan); tiden står på dygnsringen och datumet på veckoringen
+   (holo4.js), loggan också före namnet uppe till vänster. Ute och sol uppe vid knapparna visas inte (finns i Atmosfär). */
+#h4bar .logo, #h4atom { display: none; }
+body.v5 #h4bar .logo { display: inline-block; width: 58px; height: 58px; margin: -15px 6px -15px -14px; vertical-align: top; }
+body.v5 #h4bar .r { display: none; }
+body.v5 #clock, body.v5.ios.no-picks #clock { visibility: hidden; }
+body.v5 .r4-spokes { display: none; }
+body.v5 #h4atom { display: block; position: absolute; left: 720px; top: 228px; width: 480px; height: 480px; pointer-events: none; }
+#h4atom .a5-wrap { position: absolute; left: 0; top: 0; width: 480px; height: 480px; -webkit-transition: -webkit-transform 0.12s; transition: transform 0.12s; }
+#h4atom img, #h4atom canvas { position: absolute; left: 0; top: 0; width: 480px; height: 480px; }
+#h4atom .a5-orbits, #h4atom .a5-fil, #h4atom .a5-core, #h4atom .a5-el { mix-blend-mode: screen; }
+@-webkit-keyframes a5spin { from { -webkit-transform: rotate(360deg); } to { -webkit-transform: rotate(0deg); } }
+@keyframes a5spin { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@-webkit-keyframes a5breath { 0%, 100% { opacity: 0.86; -webkit-transform: scale(0.985); } 50% { opacity: 1; -webkit-transform: scale(1.025); } }
+@keyframes a5breath { 0%, 100% { opacity: 0.86; transform: scale(0.985); } 50% { opacity: 1; transform: scale(1.025); } }
+body.v5 #h4atom .a5-fil { -webkit-animation: a5spin 70s linear infinite; animation: a5spin 70s linear infinite; }
+body.v5 #h4atom .a5-core { -webkit-animation: a5breath 7s ease-in-out infinite; animation: a5breath 7s ease-in-out infinite; }
+body.v5.h4-night #h4atom .a5-fil { -webkit-animation-duration: 140s; animation-duration: 140s; }
+body.v5.h4-night #h4atom .a5-core { -webkit-animation-duration: 12s; animation-duration: 12s; }
+/* Rummets egna rörelser: startsekvensen, uppvakningen och målet (som klockan förut) */
+body.v5.h4-boot #h4atom { -webkit-animation: h4fade 0.9s 0.4s both; animation: h4fade 0.9s 0.4s both; }
+body.v5.h4-goal #h4atom { opacity: 0; }
+body.v5.h4-wake #h4atom .a5-wrap { -webkit-animation: a5wake 1.2s ease-out both; animation: a5wake 1.2s ease-out both; }
+@-webkit-keyframes a5wake { from { opacity: 0; -webkit-transform: scale(0.82); } to { opacity: 1; -webkit-transform: scale(1); } }
+@keyframes a5wake { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: scale(1); } }
