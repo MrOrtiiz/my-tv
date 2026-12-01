@@ -1,5 +1,5 @@
 {
- "updated": 1796144680878,
+ "updated": 1796156451531,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -9,10 +9,28 @@
    "rival_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png",
    "start": 1796243400000,
    "stop": 1796250600000,
-   "live": false,
-   "channels": [],
-   "channel_ids": [],
-   "channel_langs": [],
+   "live": true,
+   "channels": [
+    "SuperSport La Liga",
+    "ESPN Deportes US",
+    "beIN SPORTS 1 EN FHD",
+    "VIP beIN SPORTS 1 FHD",
+    "Prima Sport 4K/UHD RO [Only On 4K Devices]"
+   ],
+   "channel_ids": [
+    "supersportlaliga.za",
+    "espndeportes.us",
+    "beinsports1en.qa",
+    "beinsports1.qa",
+    "prima4k.ro"
+   ],
+   "channel_langs": [
+    "en",
+    "en",
+    "en",
+    "xx",
+    "xx"
+   ],
    "more": 0
   },
   {
@@ -64,15 +82,14 @@
  ],
  "guide": {
   "channels": 5658,
-  "programmes": 285533,
-  "barca_listings": 24,
-  "until": "2026-12-02T16:59:59+01:00"
+  "programmes": 281423,
+  "barca_listings": 27,
+  "until": "2026-12-03T00:00:00+01:00"
  },
  "barca_titles_seen": [
   "12-02 11:00 | Košarka – Euroleague: Barcelona – Fenerbahce  | 120 min",
   "12-02 04:00 | Fudbal – Liga šampiona: Sabah – Barcelona  | 120 min",
   "12-02 08:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
-  "12-01 17:45 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 180 min",
   "12-02 13:50 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 135 min",
   "12-02 11:00 | LIGA PRVAKA: SABAH - BARCELONA, nogomet  | 120 min",
   "12-02 13:00 | UEFA Champions League 26/27 - Sabah x Barcelona  | 120 min",
@@ -84,16 +101,17 @@
   "12-01 23:00 | Deportivo A Coruña - FC Barcelona (138)  | 110 min",
   "12-02 11:00 | Espanyol Barcelona - Getafe CF (141)  | 120 min",
   "12-02 08:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
-  "12-01 17:15 | Deportivo La Coruna vs Barcelona  - Spanish LaLiga 2026/2027 - Week 14  | 120 min",
   "12-02 04:30 | Sabah vs Barcelona - UEFA Champions League MD5  | 30 min",
-  "12-01 19:30 | Deportivo La Coruna vs Barcelona  - Spanish LaLiga 2026/2027 - Week 14  | 15 min",
   "12-02 07:20 | Deportivo La Coruna vs Barcelona  - Spanish LaLiga 2026/2027 - Week 14  | 30 min",
   "12-02 10:40 | Deportivo La Coruna vs Barcelona  - Spanish LaLiga 2026/2027 - Week 14  | 10 min",
-  "12-01 19:30 | Deportivo La Coruna vs Barcelona  - Spanish LaLiga 2026/2027 - Week 14  | 15 min",
+  "12-02 21:00 | Barcelona vs Atlético de Madrid - Spanish LaLiga 2026/2027 - Week 23  | 180 min",
   "12-02 07:20 | Deportivo La Coruna vs Barcelona  - Spanish LaLiga 2026/2027 - Week 14  | 30 min",
   "12-02 10:40 | Deportivo La Coruna vs Barcelona  - Spanish LaLiga 2026/2027 - Week 14  | 10 min",
+  "12-02 21:00 | Barcelona vs Atlético de Madrid - Spanish LaLiga 2026/2027 - Week 23  | 180 min",
   "12-02 04:30 | Sabah vs Barcelona - UEFA Champions League MD5  | 30 min",
-  "12-01 17:15 | Deportivo La Coruna vs Barcelona  - Spanish LaLiga 2026/2027 - Week 14  | 120 min"
+  "12-02 04:30 | Sabah vs Barcelona - UEFA Champions League MD5  | 30 min",
+  "12-02 07:20 | Deportivo La Coruna vs Barcelona  - Spanish LaLiga 2026/2027 - Week 14  | 30 min",
+  "12-02 10:40 | Deportivo La Coruna vs Barcelona  - Spanish LaLiga 2026/2027 - Week 14  | 10 min"
  ],
  "table": {
   "league": "LaLiga",
