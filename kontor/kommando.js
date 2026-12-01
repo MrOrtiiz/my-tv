@@ -4,7 +4,7 @@
  * av en bild Yuri valde (2026-12-01). Allt som visas är riktiga värden:
  *   rad 1: chippet med läget, sex mätare (arbetsdagen, möten, uppdrag, fokus, wifi, svarstid), klockan
  *   rad 2: dagens agenda som staplar på dagens tidsaxel, temperaturen 12 timmar framåt, wifi-signalen senaste minuterna
- *   rad 3: mötesbelastningen i tiominutersstaplar, restiden hem i dag, uppdragen per status (cirkel) och de viktigaste
+ *   rad 3: mötesbelastningen i tiominutersstaplar, restiden hem i dag och prognosen framåt, uppdragen per status (cirkel) och de viktigaste
  * Integritetsläget: inga titlar ("Möte", "Uppdrag n"). Under arbetstid visas den i stället för den valda skärmsläckaren
  * (Hemskärm → Command Center under arbetstid); den kan också väljas som skärmsläckare.
  *
@@ -19,7 +19,7 @@ var CommandSaver = (function () {
   var DAYS = ['SÖNDAG', 'MÅNDAG', 'TISDAG', 'ONSDAG', 'TORSDAG', 'FREDAG', 'LÖRDAG'];
   var MONTHS = ['JANUARI', 'FEBRUARI', 'MARS', 'APRIL', 'MAJ', 'JUNI', 'JULI', 'AUGUSTI', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DECEMBER'];
   var root = null, shift = null, g = null, els = {}, on = false, timer = 0, clockTimer = 0, netTimer = 0;
-  var net = null, rssi = [], TKEY = 'fmtv.cmd.traffic';
+  var net = null, rssi = [];
 
   // Rutorna: [x, y, w, h]
   var BOX = {
@@ -66,23 +66,6 @@ var CommandSaver = (function () {
     var l = OfficeSystem.services();
     for (var i = 0; i < l.length; i++) if (l[i].id === 'ping') return l[i];
     return null;
-  }
-
-  /** Restiden hem i dag: sparas när trafikrutan har ett nytt svar (en punkt per svar, högst 160). */
-  function trafficLog() {
-    var d = new Date(), ymd = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()), o = null;
-    try { o = JSON.parse(localStorage.getItem(TKEY) || 'null'); } catch (e) { o = null; }
-    if (!o || o.d !== ymd) o = {d: ymd, s: []};
-    var st = window.Trafik && Trafik.state ? Trafik.state() : null;
-    if (st) {
-      var last = o.s.length ? o.s[o.s.length - 1] : null, at = st.at;
-      if (!last || last[2] !== at) {
-        o.s.push([Date.now(), st.min, at, st.delay]);
-        if (o.s.length > 160) o.s.shift();
-        try { localStorage.setItem(TKEY, JSON.stringify(o)); } catch (e) {}
-      }
-    }
-    return {s: o.s, now: st};
   }
 
   function dayBounds() {
@@ -269,26 +252,67 @@ var CommandSaver = (function () {
     for (i = 0; i <= (d.b - d.a) / 60; i += 1) txt(two(d.a / 60 + i), x + cw * i * 60 / (d.b - d.a), y + ch + 18, 10, rgba(DIM, 1), 'center', 600);
   }
 
+  /**
+   * Restiden hem: dagens svar från TomTom som en yta (trafik.js sparar dem) och prognosen framåt som en streckad linje,
+   * med en NU-linje emellan. Tidsaxeln går från arbetsdagens början (eller första punkten) till sista prognosen.
+   */
   function drawTraffic() {
-    var b = BOX.traffic, l = trafficLog(), s = l.s, st = l.now, i;
+    var b = BOX.traffic, st = window.Trafik && Trafik.state ? Trafik.state() : null, hi = window.Trafik && Trafik.history ? Trafik.history() : {past: [], ahead: []};
+    var past = hi.past, ahead = hi.ahead, now = Date.now(), i;
+    var col = st && st.level === 'red' ? RED : st && st.level === 'yellow' ? AMBER : ICE;
     frame(b, 'RESTID HEM', st ? (st.via ? 'VIA ' + cut(st.via, 14).toUpperCase() : 'IDAG') : '');
-    var x = b[0] + 24, y = b[1] + 84, cw = b[2] - 48, ch = b[3] - 124;
+    var x = b[0] + 24, y = b[1] + 96, cw = b[2] - 48, ch = b[3] - 136;
     if (st) {
-      txt(st.min + '', b[0] + 24, b[1] + 72, 30, st.level === 'red' ? 'rgb(' + RED + ')' : st.level === 'yellow' ? 'rgb(' + AMBER + ')' : '#EAF6FF', 'left', 200);
+      txt(st.min + '', b[0] + 24, b[1] + 74, 30, st.level === 'red' ? 'rgb(' + RED + ')' : st.level === 'yellow' ? 'rgb(' + AMBER + ')' : '#EAF6FF', 'left', 200);
       font(30, 200);
       var mw = g.measureText(st.min + '').width;
-      txt('MIN  ·  FRAMME ' + st.arrive + (st.delay >= 1 ? '  ·  +' + st.delay + ' KÖ' : ''), b[0] + 30 + mw, b[1] + 70, 11, rgba(DIM, 1), 'left', 600, 1.5);
+      txt('MIN  ·  FRAMME ' + st.arrive + (st.delay >= 1 ? '  ·  +' + st.delay + ' KÖ' : ''), b[0] + 30 + mw, b[1] + 72, 11, rgba(DIM, 1), 'left', 600, 1.5);
     }
     grid(x, y, cw, ch, 6, 3);
-    if (s.length < 2) { txt(st ? 'FLER PUNKTER UNDER DAGEN' : 'INGEN TRAFIK ÄN', x + cw / 2, y + ch / 2 + 4, 12, rgba(DIM, 1), 'center', 600, 1.5); return; }
-    var lo = 999, hi = 0, vals = [];
-    for (i = 0; i < s.length; i++) { lo = Math.min(lo, s[i][1]); hi = Math.max(hi, s[i][1]); }
-    var span = Math.max(4, hi - lo);
-    for (i = 0; i < s.length; i++) vals.push(0.15 + 0.75 * (s[i][1] - lo) / span);
-    area(x, y, cw, ch, vals, st && st.level === 'red' ? RED : st && st.level === 'yellow' ? AMBER : ICE);
-    txt(hm(s[0][0]), x, y + ch + 16, 10, rgba(DIM, 1), 'left', 600);
-    txt(hm(s[s.length - 1][0]), x + cw, y + ch + 16, 10, rgba(DIM, 1), 'right', 600);
-    txt(lo + '–' + hi + ' MIN', x + cw / 2, y + ch + 16, 10, rgba(DIM, 1), 'center', 600, 1);
+    if (past.length + ahead.length < 2) { txt(st ? 'PROGNOSEN HÄMTAS' : 'INGEN TRAFIK ÄN', x + cw / 2, y + ch / 2 + 4, 12, rgba(DIM, 1), 'center', 600, 1.5); return; }
+    var d = dayBounds(), t0 = Math.min(d.t0, past.length ? past[0][0] : now), t1 = Math.max(now + 3600000, ahead.length ? ahead[ahead.length - 1][0] : 0);
+    var lo = 999, top = 0, all = past.concat(ahead);
+    for (i = 0; i < all.length; i++) { lo = Math.min(lo, all[i][1]); top = Math.max(top, all[i][1]); }
+    var span = Math.max(4, top - lo), base = Math.max(0, lo - span * 0.4), rng = top + span * 0.25 - base;
+    function px(t) { return x + (t - t0) / (t1 - t0) * cw; }
+    function py(v) { return y + ch - (v - base) / rng * ch; }
+    // Hittills i dag: yta
+    if (past.length >= 2) {
+      var gr = g.createLinearGradient(0, y, 0, y + ch);
+      gr.addColorStop(0, rgba(col, 0.42)); gr.addColorStop(1, rgba(col, 0.02));
+      g.beginPath(); g.moveTo(px(past[0][0]), y + ch);
+      for (i = 0; i < past.length; i++) g.lineTo(px(past[i][0]), py(past[i][1]));
+      g.lineTo(px(past[past.length - 1][0]), y + ch); g.closePath(); g.fillStyle = gr; g.fill();
+      g.beginPath();
+      for (i = 0; i < past.length; i++) { if (i) g.lineTo(px(past[i][0]), py(past[i][1])); else g.moveTo(px(past[i][0]), py(past[i][1])); }
+      g.strokeStyle = rgba(col, 0.95); g.lineWidth = 1.6; g.stroke();
+    }
+    // Prognosen: streckad, från senaste svaret
+    if (ahead.length) {
+      g.beginPath();
+      var p0 = past.length ? past[past.length - 1] : (st ? [now, st.min] : ahead[0]);
+      g.moveTo(px(p0[0]), py(p0[1]));
+      for (i = 0; i < ahead.length; i++) g.lineTo(px(ahead[i][0]), py(ahead[i][1]));
+      if (g.setLineDash) g.setLineDash([5, 5]);
+      g.strokeStyle = rgba(ICE, 0.75); g.lineWidth = 1.4; g.stroke();
+      if (g.setLineDash) g.setLineDash([]);
+      for (i = 0; i < ahead.length; i++) { g.fillStyle = rgba(ICE, 0.9); g.beginPath(); g.arc(px(ahead[i][0]), py(ahead[i][1]), 2.5, 0, Math.PI * 2); g.fill(); }
+      var best = ahead[0];
+      for (i = 1; i < ahead.length; i++) if (ahead[i][1] < best[1]) best = ahead[i];
+      txt('BÄST ' + hm(best[0]) + ' · ' + best[1] + ' MIN', x + cw, y - 8, 10, rgba(ICE, 0.8), 'right', 600, 1);
+    }
+    // NU
+    var nx = px(now);
+    line(nx + 0.5, y - 2, nx + 0.5, y + ch, rgba('234, 246, 255', 0.85), 1.2);
+    if (st) { g.fillStyle = '#EAF6FF'; g.beginPath(); g.arc(nx, py(st.min), 3.5, 0, Math.PI * 2); g.fill(); }
+    // Tidsaxeln: varannan eller var tredje timme
+    var h0 = new Date(t0); h0.setMinutes(0, 0, 0);
+    var stepH = (t1 - t0) / 3600000 > 8 ? 3 : 2;
+    for (var t = h0.getTime() + 3600000; t < t1; t += 3600000) {
+      if (new Date(t).getHours() % stepH) continue;
+      txt(two(new Date(t).getHours()), px(t), y + ch + 16, 10, rgba(DIM, 1), 'center', 600);
+    }
+    txt(lo + '–' + top + ' MIN', x, y - 8, 10, rgba(DIM, 1), 'left', 600, 1);
   }
 
   /** Uppdragen: cirkel per status och de tre viktigaste. */

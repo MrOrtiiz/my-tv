@@ -71,7 +71,8 @@ ett AI-chip i en ring). Under arbetsdagen (ett Office-läge gäller) visas den i
 (Hemskärm → Command Center under arbetstid, på som standard); den kan också väljas som skärmsläckare och visas direkt
 (Visa Command Center nu). Rutorna: chippet med läget, sex mätare (arbetsdag, möten, uppdrag, fokus, wifi, svarstid),
 klockan; dagens agenda på tidsaxeln, temperaturen 12 h, nätet med signalen senaste 10 min; mötesbelastningen per
-tio minuter, restiden hem i dag (sparas lokalt, `fmtv.cmd.traffic`) och uppdragen per status. Integritetsläget: inga
+tio minuter, restiden hem i dag (trafik.js sparar varje svar, `fmtv.traffic.day`) med TomToms prognos 30–180 min framåt
+(departAt, fem små anrop var 30:e minut under trafiktiderna) och uppdragen per status. Integritetsläget: inga
 titlar. Ingen WebGL; bara chippets ringar roterar.
 
 ## Wifi och signal i Neural Intelligence (appen 1.10)

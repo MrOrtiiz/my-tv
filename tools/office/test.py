@@ -93,6 +93,12 @@ async def router(route):
         return await route.fulfill(status=200, content_type='application/json', body=json.dumps(calendar()))
     if 'api.open-meteo.com' in u:
         return await route.fulfill(status=200, content_type='application/json', body=json.dumps(weather()))
+    if 'api.tomtom.com' in u and 'departAt=' in u:
+        from urllib.parse import unquote
+        dep = unquote(u.split('departAt=')[1].split('&')[0])
+        hh = int(dep[11:13]) if len(dep) >= 13 else 12
+        sec = 780 + (420 if hh in (15, 16) else 180 if hh == 14 else 0)
+        return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'routes': [{'summary': {'travelTimeInSeconds': sec, 'trafficDelayInSeconds': 0, 'lengthInMeters': 4100}}]}))
     if 'api.tomtom.com' in u:
         return await route.fulfill(status=200, content_type='application/json', body=json.dumps(tomtom()))
     if 'api.github.com/repos/MrOrtiiz/my-tv/contents/data/' in u:
@@ -167,6 +173,9 @@ async def main():
         tmap = await ev("""(function(){var m=document.querySelector('#trafik svg.map'); var t=document.getElementById('trafik').textContent;
           return [m?m.querySelectorAll('path').length:0, t.indexOf('via Kungsgatan')>=0, t.indexOf('annan väg +4 min')>=0, Trafik.state().via];})()""")
         rec('Trafikkartan: snabbaste vägen (Kungsgatan) med kön, den andra svag, +4 min', tmap == [3, True, True, 'Kungsgatan'], tmap)
+        await pg.wait_for_function("Trafik.history().ahead.length >= 5", timeout=15000)
+        th = await ev("(function(){var h=Trafik.history();return [h.past.length, h.ahead.length, h.ahead.map(function(x){return x[1];})];})()")
+        rec('Restid hem: dagens svar sparas och prognosen 30–180 min hämtas (fem frågor)', th[0] >= 1 and th[1] == 5, th)
         h4 = await ev("(function(){var s=document.getElementById('h4sys');return s?getComputedStyle(s).display:'saknas';})()")
         rec("v4:s System, Cykler och Vecka vilar medan panelerna syns", h4 == 'none', h4)
         kal = await ev("(function(){var k=document.getElementById('kalender');return k?getComputedStyle(k).display:'saknas';})()")

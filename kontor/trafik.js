@@ -7,6 +7,10 @@
  * Samma anrop ger också vägen: den snabbaste just nu och upp till två andra (maxAlternatives), med köerna längs vägen
  * (sectionType=traffic) och gatunamnen (instruktionerna). Rutan ritar dem som en liten karta bredvid restiden: den
  * snabbaste i trafikens färg med köerna markerade, de andra svaga. Ingen kartbild hämtas – bara linjerna.
+ *
+ * Dagens restider sparas (fmtv.traffic.day, en punkt per svar), och under trafiktiderna frågar rutan var 30:e minut
+ * också hur lång resan blir om 30, 60, 90, 120 och 180 minuter (departAt, TomToms prognos, bara summan: fem små
+ * anrop). Command Center (kommando.js) ritar dem: restiden hittills i dag och prognosen framåt.
  */
 var Trafik = (function () {
   'use strict';
@@ -14,7 +18,48 @@ var Trafik = (function () {
   if (!C) return null;
 
   var API = 'https://api.tomtom.com/routing/1/calculateRoute/';
-  var data = null, err = '', timer = 0, seq = 0;
+  var data = null, err = '', timer = 0, seq = 0, ahead = [], aheadAt = 0, DAYKEY = 'fmtv.traffic.day';
+
+  function ymd(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  /** Dagens restider: {d, s: [[tid, minuter, kö i minuter]]}. */
+  function day() {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(DAYKEY) || 'null'); } catch (e) { o = null; }
+    return o && o.d === ymd(new Date()) && o.s ? o : {d: ymd(new Date()), s: []};
+  }
+  function logDay(s) {
+    var o = day();
+    o.s.push([Date.now(), Math.max(1, Math.round(s.travelTimeInSeconds / 60)), Math.round((s.trafficDelayInSeconds || 0) / 60)]);
+    if (o.s.length > 220) o.s.shift();
+    try { localStorage.setItem(DAYKEY, JSON.stringify(o)); } catch (e) {}
+  }
+
+  /** Prognosen: restiden om 30–180 minuter (departAt i stickans lokala tid), en fråga i taget. */
+  function loadAhead(k) {
+    var offs = [30, 60, 90, 120, 180], got = [], i = 0, base = Date.now();
+    aheadAt = base;
+    function next() {
+      if (i >= offs.length) { ahead = got; render(); return; }
+      var t = new Date(base + offs[i++] * 60000);
+      var at = t.getFullYear() + '-' + two(t.getMonth() + 1) + '-' + two(t.getDate()) + 'T' + two(t.getHours()) + ':' + two(t.getMinutes()) + ':00';
+      var x = new XMLHttpRequest();
+      try {
+        x.open('GET', API + C.from[0] + ',' + C.from[1] + ':' + C.to[0] + ',' + C.to[1] + '/json?traffic=true&travelMode=car&routeType=fastest'
+          + '&routeRepresentation=summaryOnly&departAt=' + encodeURIComponent(at) + '&key=' + encodeURIComponent(k), true);
+        x.timeout = 15000;
+        x.onload = function () {
+          var j = null;
+          try { j = JSON.parse(x.responseText); } catch (e) {}
+          var s = x.status === 200 && j && j.routes && j.routes[0] && j.routes[0].summary;
+          if (s) got.push([t.getTime(), Math.max(1, Math.round(s.travelTimeInSeconds / 60))]);
+          setTimeout(next, 400);
+        };
+        x.onerror = x.ontimeout = function () { setTimeout(next, 400); };
+        x.send();
+      } catch (e) { setTimeout(next, 400); }
+    }
+    next();
+  }
 
   function key() { return typeof Prefs !== 'undefined' && Prefs.tomtomKey ? Prefs.tomtomKey() : ''; }
   function map() { return typeof Prefs === 'undefined' || !Prefs.trafficMap || Prefs.trafficMap(); }
@@ -150,7 +195,11 @@ var Trafik = (function () {
       if (mine !== seq) return;
       if (e) err = e.rejected ? 'TomTom godkänner inte nyckeln. Byt den under Inställningar → Hemskärm → Trafiknyckel.'
         : 'Kunde inte hämta trafiken just nu (' + e.message + ').';
-      else { err = ''; data = {s: s, at: Date.now(), rs: rs || []}; }
+      else {
+        err = ''; data = {s: s, at: Date.now(), rs: rs || []};
+        logDay(s);
+        if (busy() && Date.now() - aheadAt > 29 * 60000) loadAhead(key());
+      }
       render();
     });
   }
@@ -232,6 +281,8 @@ var Trafik = (function () {
       var inHours = (!c.days || c.days.indexOf(d.getDay()) >= 0) && (!c.hours || (h >= c.hours[0] && h < c.hours[1]));
       return {key: !!key(), hours: inHours, at: data ? data.at : 0, err: err};
     },
+    /** Dagens restider och prognosen (Command Center): {past: [[tid, min, kö]], ahead: [[tid, min]]}. */
+    history: function () { return {past: day().s.slice(), ahead: ahead.slice()}; },
     /** Provar en nyckel innan den sparas: done(error), med error.rejected när TomTom sa nej. */
     check: function (k, done) { ask(k, function (e) { done(e); }); }
   };
