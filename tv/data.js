@@ -123,10 +123,11 @@ var Prefs = (function () {
     kal: function (k, d) { var x = pick('kal.' + k, d); return x === undefined || x === null ? d : x; },
     /** Var rutorna står (rutor.js, Hemskärm → Rutor): {side: {nyckel: 'left'|'right'}, order: [nycklar]}. */
     rutor: function () { var r = pick('rutor', null); return r && typeof r === 'object' ? r : {}; },
-    /** Utseendet (Hemskärm → Utseende): 'standard', 'v3' (Kontrollrum v3, holo.js) eller 'v4' (Kontrollrum v4, holo4.js). */
+    /** Utseendet (Hemskärm → Utseende): 'standard', 'v3' (Kontrollrum v3, holo.js), 'v4' (Kontrollrum v4, holo4.js) eller 'v5'
+     *  (Kontrollrum v5: samma som v4 med O.R.T.I.:s logga, atomen; holo4.js). */
     look: function () {
       var v = pick('look', CONFIG.look || 'standard');
-      return v === 'v3' && window.Holo ? 'v3' : v === 'v4' && window.Holo4 ? 'v4' : 'standard';
+      return v === 'v3' && window.Holo ? 'v3' : (v === 'v4' || v === 'v5') && window.Holo4 ? v : 'standard';
     },
     /** Kontrollrum v4: noderna System ('sys'), Cykler ('cycles') och Vecka ('week'), på som standard. */
     h4node: function (k) { return pick('h4' + k, true) !== false; },

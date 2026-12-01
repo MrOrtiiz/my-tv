@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.6.0', BUILD = '2026-12-01';
+  var VERSION = '1.6.1', BUILD = '2026-12-01';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
   var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
@@ -848,7 +848,7 @@
   };
   var VIEW_TEXT = {home: 'Hemskärmen', search: 'Sök', play: 'Uppspelning', saver: 'Skärmsläckare', game: 'Spel', app: 'En app'};
   var SAVER_TEXT = {photos: 'Bilder', clock: 'Klocka', orti: 'O.R.T.I.', neural: 'O.R.T.I. – Neural', barca: 'O.R.T.I. – Barça', hud: 'Kontrollrum'};
-  var LOOK_TEXT = {v4: 'Kontrollrum v4', v3: 'Kontrollrum v3', standard: 'Standard'};
+  var LOOK_TEXT = {v5: 'Kontrollrum v5', v4: 'Kontrollrum v4', v3: 'Kontrollrum v3', standard: 'Standard'};
   var ORTI_TEXT = {redo: 'Redo', lyssnar: 'Lyssnar', tanker: 'Tänker', genererar: 'Genererar röst', talar: 'Talar', fel: 'Fel'};
 
   // MARK: - Sheet (TV-väljaren)
@@ -1889,7 +1889,7 @@
     }
   };
   var TVPREFS = [
-    {k: 'look', n: 'Utseende', o: [['standard', 'Standard'], ['v3', 'Kontrollrum v3'], ['v4', 'Kontrollrum v4']]},
+    {k: 'look', n: 'Utseende', o: [['standard', 'Standard'], ['v3', 'Kontrollrum v3'], ['v4', 'Kontrollrum v4'], ['v5', 'Kontrollrum v5']]},
     {k: 'h4night', n: 'Nattläge i v4', s: '22–07, svagare och lugnare', o: [['auto', 'Auto 22–07'], ['off', 'Av']]},
     {k: 'saver', n: 'Skärmsläckare', o: [['photos', 'Bilder'], ['clock', 'Klocka'], ['orti', 'O.R.T.I.'], ['neural', 'O.R.T.I. – Neural Intelligence'], ['barca', 'O.R.T.I. – Barça'], ['hud', 'Kontrollrum'], ['atom', 'O.R.T.I. – Kärnan'], ['hem', 'O.R.T.I. – Command Center']]},
     {k: 'saverAfter', n: 'Skärmsläckare efter', o: [[2, '2 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']]},
@@ -1901,6 +1901,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.6.1 (2026-12-01): Utseendet Kontrollrum v5 (v4 med O.R.T.I.:s logga, atomen) går att välja för TV:arna hemma.',
     '1.6.0 (2026-12-01): Appen uppdaterar sig själv: hemskärmsappen hämtar alltid senaste versionen när den öppnas, så du behöver aldrig lägga till den igen och kopplingarna ligger kvar. System → Diagnostik → Koden visar vilken version som laddades.',
     '1.5.1 (2026-12-01): ntfy.sh som reserv: når en TV inte den egna servern (The Frame) går kopplingen, fjärren och sök via ntfy.sh i stället. System → Diagnostik visar vilket relä varje TV går via.',
     '1.5.0 (2026-12-01): Home Assistant kopplas till TV:arna hemma (System → Integrationer), och de nya skärmsläckarna O.R.T.I. – Kärnan och Command Center går att välja.',

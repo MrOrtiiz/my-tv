@@ -29,7 +29,7 @@ var Holo4 = (function () {
   var GAUGE_Y = 548, GAUGE_R = 54, WEEK_Y = 742;
   var TEMP_LO = -20, TEMP_HI = 30;       // utemätarens skala, °C
 
-  var root = null, stat = null, sctx = null, sys = null, bar = null, sysFps = null, wasOn = null;
+  var root = null, stat = null, sctx = null, sys = null, bar = null, logo = null, sysFps = null, wasOn = null;
   var running = false, paused = false, raf = 0, lastFrame = 0, bootAt = 0, startedAt = Date.now(), wakeNext = false, wakeTimer = 0;
   var model = {}, modelKey = '', links = [], pulses = [], slots = [];
   var needle = {temp: null, match: null};
@@ -54,7 +54,7 @@ var Holo4 = (function () {
     if (on && !hasClass(e, c)) e.className = (e.className + ' ' + c).replace(/^\s+/, '');
     else if (!on && hasClass(e, c)) e.className = (' ' + e.className + ' ').replace(' ' + c + ' ', ' ').replace(/^\s+|\s+$/g, '');
   }
-  function enabled() { return typeof Prefs !== 'undefined' && Prefs.look && Prefs.look() === 'v4' && hasClass(document.body, 'no-picks'); }
+  function enabled() { return typeof Prefs !== 'undefined' && Prefs.look && /^v[45]$/.test(Prefs.look()) && hasClass(document.body, 'no-picks'); }
   function deg(v) { return typeof Data !== 'undefined' && Data.degrees ? Data.degrees(v) : Math.round(v) + '°'; }
   function pct(f) { return (f * 100).toFixed(1).replace('.', ',') + ' %'; }
 
@@ -262,7 +262,7 @@ var Holo4 = (function () {
       if (url && crestEl.getAttribute('src') !== url) crestEl.src = url;
       crestEl.style.display = url ? '' : 'none';
     }
-    if (bar && bar.childNodes[1]) bar.childNodes[1].textContent = mode.barca ? 'BARÇA INTELLIGENCE  ·  MATCHDAG  ·  MÉS QUE UN CLUB' : "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE";
+    if (bar && bar.querySelector('.l')) bar.querySelector('.l').textContent = mode.barca ? 'BARÇA INTELLIGENCE  ·  MATCHDAG  ·  MÉS QUE UN CLUB' : "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE";
   }
 
   function short(t) { return String(t || '').replace(/^FC /, ''); }
@@ -972,7 +972,7 @@ var Holo4 = (function () {
     if (!bar) return;
     var r = model.temp !== undefined ? 'UTE ' + deg(model.temp) : '';
     if (model.riseAt) r += (r ? '  ::  ' : '') + 'SOL ' + hm(model.riseAt) + '–' + hm(model.setAt);
-    bar.childNodes[2].textContent = r;
+    bar.querySelector('.r').textContent = r;
   }
 
   function renderSys() {
@@ -1506,7 +1506,11 @@ var Holo4 = (function () {
     bar = el('div', '', top);
     bar.id = 'h4bar';
     // Namnet uppe till vänster (Yuris val 2026-11-28; tidigare KONTROLLRUM och stad, vecka, dag)
+    logo = el('img', 'logo', bar);   // v5: atomen före namnet (syns bara i body.v5, holo4.css)
+    logo.src = 'orti-emblem.png'; logo.alt = '';
     el('span', 'tag', bar, 'O.R.T.I.');
+    var core = el('img', '', top);   // v5: atomen ovanför datumet i rummets mitt
+    core.id = 'h4logo'; core.src = 'orti-emblem.png'; core.alt = '';
     el('span', 'l', bar, "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE");
     el('span', 'r', bar);
     return true;
@@ -1562,6 +1566,7 @@ var Holo4 = (function () {
   function apply() {
     var on = enabled();
     setClass(document.body, 'v4', on);
+    setClass(document.body, 'v5', on && Prefs.look() === 'v5');   // v5: samma rum, med O.R.T.I.:s logga (atomen)
     if (on !== wasOn) {
       var first = wasOn === null;
       wasOn = on;

@@ -586,7 +586,7 @@
     var k = Math.min(1, GRID_ROOM / (rows * 168)), d = Math.round(104 * k), cell = Math.round(176 * Math.max(k, 0.85)), rowH = Math.round(168 * k);
     var top0 = 1040 - rows * rowH + 6;
     // Kontrollrum v4 (holo4.js): alla favoriter i en rad, i dockan längst ner (upp/ner går då direkt till raden ovanför).
-    if (Prefs.look && Prefs.look() === 'v4') {
+    if (Prefs.look && /^v[45]$/.test(Prefs.look())) {
       rows = 1; cell = Math.min(116, Math.floor(1460 / Math.max(1, n))); d = Math.min(78, cell - 26); rowH = 0; top0 = 936;
     }
     setClass(body, 'grid-dense', k < 1);
@@ -1090,10 +1090,10 @@
     var iptvLink = Prefs.iptv(), iptvHost = /^https?:\/\/([^\/:?#]+)/i.exec(iptvLink);
     rows.push({label: 'IPTV-länk', value: iptvLink ? (iptvHost ? iptvHost[1] : '••••') : tr('Not set'), opens: true, iptvRow: true,
       step: function (d) { if (d >= 0) openKey('iptv'); }});
-    if (window.Holo || window.Holo4) {   // Kontrollrum v3 (holo.js) och v4 (holo4.js): bara utan filmtips; v4 är standard (config.js)
-      var looks = ['standard'], lookName = {standard: 'Standard', v3: 'Kontrollrum v3', v4: 'Kontrollrum v4'};
+    if (window.Holo || window.Holo4) {   // Kontrollrum v3 (holo.js), v4 och v5 (holo4.js): bara utan filmtips; v5 är standard (config.js)
+      var looks = ['standard'], lookName = {standard: 'Standard', v3: 'Kontrollrum v3', v4: 'Kontrollrum v4', v5: 'Kontrollrum v5'};
       if (window.Holo) looks.push('v3');
-      if (window.Holo4) looks.push('v4');
+      if (window.Holo4) looks.push('v4', 'v5');   // v5 = v4 med O.R.T.I.:s logga
       var lookApply = function () { if (window.Holo) Holo.apply(); if (window.Holo4) Holo4.apply(); };
       rows.push({label: 'Utseende', value: lookName[Prefs.look()],
         step: function (d) { cycle('look', looks, Prefs.look(), d); lookApply(); }});
@@ -1102,7 +1102,7 @@
         step: function (d) { cycle('holoQuality', ['auto', 'high', 'medium', 'low'], Prefs.holoQuality(), d); lookApply(); }});
     }
     if (window.Holo4) {   // Kontrollrum v4: noderna av och på som Barça-rutan, och nattläget
-      var notV4 = Prefs.look() !== 'v4';
+      var notV4 = !/^v[45]$/.test(Prefs.look());
       var nodeRow = function (label, key) {
         rows.push({label: label, toggle: Prefs.h4node(key), dim: notV4,
           step: function () { Prefs.set('h4' + key, !Prefs.h4node(key)); Holo4.relayout(); }});

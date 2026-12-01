@@ -324,3 +324,13 @@ body.v4 .cell.focus .face { box-shadow: 0 0 0 2px #ACD0E1, 0 14px 30px rgba(2, 6
 body.v4 .cell .label { color: rgba(228, 241, 248, 0.7); }
 /* Datumraden i kärnan på en rad också med högtid eller matchdag i den (festive.js), så att klockan står still. */
 body.v4.ios.no-picks #clock .date, body.v4.ios.no-picks.night #clock .date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 780px; line-height: 24px; letter-spacing: 4px; }
+
+/* Kontrollrum v5 (Yuris val 2026-12-01): samma rum som v4, med O.R.T.I.:s logga, atomen (orti-emblem.png,
+   docs/identitet.md): före namnet uppe till vänster och ovanför datumet i rummets mitt. */
+#h4bar .logo, #h4logo { display: none; }
+body.v5 #h4bar .logo { display: inline-block; width: 58px; height: 58px; margin: -15px 6px -15px -14px; vertical-align: top; }
+body.v5 #h4logo { display: block; position: absolute; left: 902px; top: 262px; width: 116px; height: 116px; pointer-events: none;
+  -webkit-animation: h5breath 7s ease-in-out infinite; animation: h5breath 7s ease-in-out infinite; }
+body.v5.h4-goal #h4logo { opacity: 0; }
+@-webkit-keyframes h5breath { 0%, 100% { opacity: 0.82; } 50% { opacity: 1; } }
+@keyframes h5breath { 0%, 100% { opacity: 0.82; } 50% { opacity: 1; } }
