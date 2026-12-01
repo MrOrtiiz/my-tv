@@ -116,6 +116,11 @@ var Holo4 = (function () {
 
   /** En nodtagg som rutornas rubriker (holo4.css): fyllt band med etiketten, en tunn linje vidare. */
   function tag(g, label, x, y, w) {
+    if (v5) {   // v5 (som förhandsvisningen): rubriken i dämpat guld utan band, en tunn linje under
+      text(g, label, x, y + 13.5, 15, 'rgb(205, 179, 140)', 'left', 500, 1.5);
+      line(g, x, y + 25.5, x + w, y + 25.5, 1, 'rgba(52, 67, 76, 1)');
+      return;
+    }
     g.font = '600 14px Inter, Helvetica Neue, Arial, sans-serif';
     var tw = 0;
     for (var i = 0; i < label.length; i++) tw += g.measureText(label.charAt(i)).width + 2.5;
@@ -841,7 +846,7 @@ var Holo4 = (function () {
     g.clearRect(0, 0, CORE_W, CORE_H);
     g.translate(CORE_W / 2 - CX, CORE_H / 2 - CY);
     var d = new Date(t), sec = d.getSeconds();
-    for (var s = 0; s < 60; s++) {
+    for (var s = 0; s < 60 && !v5; s++) {   // v5: segmentringen runt atomen står där (holo4 drawHud)
       var cur = s === sec;
       arc(g, R.sec, s * 6 + 0.9, s * 6 + 5.1, cur ? 8 : 4, rgba(cur ? ICE : mode.match ? AMBER : TEAL, cur ? 1 : s < sec ? 0.5 : 0.1));
     }
@@ -886,9 +891,10 @@ var Holo4 = (function () {
   // kärnan andas/pulserar med pulsen, ringens segment och markörer följer läget (vila, lyssnar, tänker, pratar, fel).
   // Färgerna är identitetens: stålblått och isblått i ringarna, dämpat champagneguld i kärnan och när han lyssnar.
 
-  var HUD = 360, HC = HUD / 2, hud = null, hctx = null, hudStatic = null, atomGlow = null, atomFil = null, atomOrb = null;
+  var HUD = 480, HC = HUD / 2, hud = null, hctx = null, hudStatic = null, atomGlow = null, atomFil = null, atomOrb = null;
   var karnaLast = 0, kf = null, atomCss = {};
-  var STEEL = '72, 124, 156', GOLD = '217, 164, 65', SEG = 60;
+  // Förhandsvisningens dämpade toner (orti-animation.html): champagneguld och mjukt stålblått.
+  var STEEL = '72, 124, 156', GOLD = '199, 164, 110', SBLUE = '112, 164, 191', SEG = 24;
 
   function buildAtom() {
     atom = el('div', '', document.getElementById('top'));
@@ -919,83 +925,119 @@ var Holo4 = (function () {
     return [h + x * Math.cos(AROT) - y * Math.sin(AROT), h + x * Math.sin(AROT) + y * Math.cos(AROT)];
   }
 
-  /** HUD-ringarnas fasta delar: skalan, den tunna ringen, fyra klamrar och korta förbindelselinjer på diagonalerna. */
+  /** HUD-ringarnas fasta delar (som förhandsvisningen): tunna cirklar, en fin skala med var åttonde streck längre, och
+   *  fyra guldnoder på diagonalerna med korta förbindelselinjer ut mot ringarna. */
   function paintHudStatic() {
     hudStatic = document.createElement('canvas');
     hudStatic.width = hudStatic.height = HUD;
     var g = hudStatic.getContext('2d'), k;
     g.translate(HC - CX, HC - CY);
-    for (k = 0; k < 72; k++) tick(g, 132, k % 6 ? 136 : 139, k * 5, 1, rgba(STEEL, k % 6 ? 0.22 : 0.45));
-    arc(g, 146, 0, 360, 1, rgba(STEEL, 0.28));
+    arc(g, 178, 0, 360, 0.8, rgba(SBLUE, 0.15));
+    arc(g, 155, 0, 360, 0.8, rgba(SBLUE, 0.15));
+    arc(g, 136, 0, 360, 0.8, rgba(SBLUE, 0.15));
+    for (k = 0; k < 96; k++) tick(g, 170, k % 8 ? 173 : 176, k * 3.75, 0.8, rgba(SBLUE, k % 8 ? 0.14 : 0.3));
     for (k = 0; k < 4; k++) {
-      var c0 = 45 + k * 90;
-      arc(g, 153, c0 - 13, c0 + 13, 1.5, rgba(TEAL, 0.32));
-      tick(g, 150, 156, c0 - 13, 1, rgba(TEAL, 0.4));
-      tick(g, 150, 156, c0 + 13, 1, rgba(TEAL, 0.4));
-      tick(g, 167, 174, c0, 1, rgba(TEAL, 0.35));   // förbindelselinjen ut mot sekundringen
+      var dg = 45 + k * 90, np = at(184, dg), sx = k === 0 || k === 1 ? 1 : -1, sy = k === 0 || k === 3 ? -1 : 1;
+      var gl = g.createRadialGradient(np[0], np[1], 0, np[0], np[1], 8);
+      gl.addColorStop(0, rgba(GOLD, 0.14)); gl.addColorStop(1, rgba(GOLD, 0));
+      g.fillStyle = gl; g.fillRect(np[0] - 8, np[1] - 8, 16, 16);
+      g.fillStyle = rgba(GOLD, 0.6);
+      g.beginPath(); g.arc(np[0], np[1], 1.8, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = rgba(GOLD, 0.3); g.lineWidth = 0.7;
+      g.beginPath(); g.moveTo(np[0], np[1]); g.lineTo(np[0] + sx * 16, np[1]); g.lineTo(np[0] + sx * 28, np[1] + sy * 10); g.stroke();
     }
   }
 
   /** Vinkeln (grader, 0 uppåt, medurs) från kärnan till en punkt i atomens 480-rutor. */
   function atomDeg(p) { var d = Math.atan2(p[1] - ATOM / 2, p[0] - ATOM / 2) * 180 / Math.PI + 90; return (d + 360) % 360; }
 
-  /** Ringen och markörerna efter läget. f = OrtiKarna.frame(). Segmentringen (r 158) är fyra paneler om tolv block
-   *  med luckor på diagonalerna, där klamrarna sitter; den vrids långsamt med fasen. */
+  /** Ringarna, markörerna och ljudvågen efter läget; f = OrtiKarna.frame(). Allt läser samma utjämnade nivåer. */
   function drawHud(f, eDeg) {
-    var g = hctx, w = f.w, k, i;
+    var g = hctx, w = f.w, k, i, lvl = w.speaking * f.voice + w.listening * f.mic;
     if (!hudStatic) paintHudStatic();
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, HUD, HUD);
     g.drawImage(hudStatic, 0, 0);
     g.translate(HC - CX, HC - CY);
     g.lineCap = 'butt';
-    var rot = f.calm ? 0 : -(f.phase * 180 / Math.PI) * 0.12, lit = 0, n = 0;
-    if (f.calm) lit = Math.round(48 * (w.listening * (0.15 + 0.85 * f.mic) + w.speaking * (0.15 + 0.85 * f.voice) + w.thinking * 0.5));
-    for (var qd = 0; qd < 4; qd++) {
-      for (var b = 0; b < 12; b++, n++) {
-        var d0 = 45 + qd * 90 + 9 + b * 6 + rot, mid = ((d0 + 2.4) % 360 + 360) % 360;
-        var aBlue = 0.2 + 0.12 * f.pulse * w.idle, aGold = 0;
-        if (f.calm) {   // minskad rörelse: tända block, symmetriskt från toppen, ingen våg
-          var on = (n < lit / 2 || 48 - n <= lit / 2);
-          if (on) { if (w.listening > 0.5) aGold = 0.6; else aBlue = 0.6; }
-        } else {
-          // Lyssnar: guldet följer mikrofonens nivå, krusningen går runt ringen (historiken, nyast närmast toppen)
-          if (w.listening > 0.01) { var hv = f.hist[Math.min(f.hist.length - 1, n < 24 ? n : 47 - n)] || 0; aGold += w.listening * (0.18 + 0.75 * hv); aBlue *= 1 - 0.6 * w.listening; }
-          // Tänker: två svep som följer elektronerna, med en svans bakåt
-          if (w.thinking > 0.01) {
-            for (i = 0; i < 2; i++) { var back = ((eDeg[i] - mid) % 360 + 360) % 360; if (back < 140) aBlue += w.thinking * 0.7 * Math.exp(-back / 45); }
-          }
-          // Pratar: rösten, med en lugn våg runt ringen; pauser i talet ger svaga, stilla block
-          if (w.speaking > 0.01) { var sv = f.voice * (0.55 + 0.45 * Math.sin(n * 0.9 + f.phase * 5)); aBlue += w.speaking * (0.06 + 0.62 * sv); if (sv > 0.55) aGold += w.speaking * 0.3 * (sv - 0.55); }
-        }
-        if (w.error > 0.01 && n % 3 === 0) aGold += w.error * 0.35;
-        var wd = 6 + 2 * w.speaking * f.voice;
-        if (aBlue > 0.02) arc(g, 158, d0, d0 + 4.8, wd, rgba(TEAL, Math.min(0.85, aBlue).toFixed(3)));
-        if (aGold > 0.02) arc(g, 158, d0, d0 + 4.8, wd, rgba(GOLD, Math.min(0.8, aGold).toFixed(3)));
+    // Segmentringen: 24 block, vart sjätte i guld; vrids med kärnans klocka (karna.js). Lägena lägger ljus ovanpå:
+    // lyssnar = guld som krusar med mikrofonen, tänker = svep som följer elektronerna, talar = blocken följer rösten.
+    var rot = f.ring * 180 / Math.PI, lit = f.calm ? Math.round(SEG * (w.listening * (0.15 + 0.85 * f.mic) + w.speaking * (0.15 + 0.85 * f.voice) + w.thinking * 0.5)) : 0;
+    for (k = 0; k < SEG; k++) {
+      var d0 = k * 15 + rot, mid = ((d0 + 5) % 360 + 360) % 360, gold = k % 6 === 0;
+      var a = gold ? 0.5 : 0.24, boost = 0;
+      if (f.calm) { if (k < lit / 2 || SEG - k <= lit / 2) boost = 0.3; }
+      else {
+        if (w.listening > 0.01) boost += w.listening * 0.45 * (f.hist[k < 12 ? k : 23 - k] || 0);
+        if (w.thinking > 0.01) for (i = 0; i < 2; i++) { var back = ((eDeg[i] - mid) % 360 + 360) % 360; if (back < 120) boost += w.thinking * 0.4 * Math.exp(-back / 40); }
+        if (w.speaking > 0.01) boost += w.speaking * 0.4 * f.voice * (0.55 + 0.45 * Math.sin(k * 0.9 + f.phase * 5));
       }
+      if (w.error > 0.01 && !gold) a *= 1 - 0.5 * w.error;
+      var col = gold || (w.listening > 0.5 && boost > 0.08) ? GOLD : SBLUE;
+      arc(g, 164, d0, d0 + 10.3, 6, rgba(col, Math.min(0.72, a + boost).toFixed(3)));
     }
-    // Tänker: en jämn bearbetningsbåge på den tunna ringen (r 146), ett varv på 2,2 s
-    if (w.thinking > 0.01 && !f.calm) {
-      var sw = (f.phase * 180 / Math.PI * 4.5) % 360;
-      for (i = 0; i < 6; i++) arc(g, 146, sw - i * 7, sw - i * 7 + 6, 2, rgba(ICE, (w.thinking * (0.6 - i * 0.09)).toFixed(3)));
+    // De fyra inre bågarna (r 146), moturs: två i guld, två i blått
+    for (k = 0; k < 4; k++) {
+      var b0 = k * 90 + f.arcs * 180 / Math.PI;
+      arc(g, 146, b0, b0 + 32, 2, rgba(k % 2 ? GOLD : SBLUE, (0.35 + 0.08 * f.act).toFixed(3)));
     }
-    // Ljudmarkörer: korta radiella streck innanför ringen, efter talet eller mikrofonen (bara då)
-    var amp = w.speaking * f.voice + w.listening * f.mic;
-    if (amp > 0.02 && !f.calm) {
-      for (k = 0; k < 48; k++) {
-        var lvk = w.speaking * f.voice * (0.5 + 0.5 * Math.sin(k * 1.3 + f.phase * 7)) + w.listening * (f.hist[k < 24 ? k : 47 - k] || 0);
-        if (lvk < 0.03) continue;
-        tick(g, 139, 140 + 12 * lvk, k * 7.5, 2, rgba(w.listening > w.speaking ? GOLD : TEAL, (0.25 + 0.55 * lvk).toFixed(3)));
-      }
-    }
-    // Rörliga markörer: fyra små romber på den tunna ringen, de två första vid elektronerna
+    // Rörliga punkter: två på den inre cirkeln vid elektronerna
     if (!f.calm) {
-      for (i = 0; i < 4; i++) {
-        var md = i < 2 ? eDeg[i] : eDeg[i - 2] + 90, mp = at(146, md);
-        g.fillStyle = rgba(i < 2 ? ICE : TEAL, i < 2 ? (0.4 + 0.35 * f.pulse).toFixed(3) : '0.35');
-        g.beginPath(); g.moveTo(mp[0], mp[1] - 4); g.lineTo(mp[0] + 4, mp[1]); g.lineTo(mp[0], mp[1] + 4); g.lineTo(mp[0] - 4, mp[1]); g.closePath(); g.fill();
+      for (i = 0; i < 2; i++) {
+        var mp = at(136, eDeg[i]);
+        g.fillStyle = rgba(i ? SBLUE : GOLD, (0.5 + 0.2 * f.pulse).toFixed(3));
+        g.beginPath(); g.arc(mp[0], mp[1], 2, 0, Math.PI * 2); g.fill();
       }
     }
+    // Ljudvågen under ringarna: 35 staplar, nyast i mitten och äldre utåt (aktivitetens historik, var 40:e ms), en låg
+    // grundlinje i vila och när den tänker. Höjden följer bara riktiga nivåer (rösten som spelas, mikrofonen).
+    var wy = CY + 190, n = 35;
+    g.lineCap = 'round';
+    for (k = 0; k < n; k++) {
+      var off = Math.abs(k - 17), env = Math.sin((k + 1) / (n + 1) * Math.PI), hv = f.calm ? lvl : (f.hist[Math.min(f.hist.length - 1, off)] || 0);
+      var hgt = 2 + 14 * hv * env;
+      g.strokeStyle = rgba(SBLUE, (0.32 + 0.3 * hv).toFixed(3));
+      g.lineWidth = 1.8;
+      g.beginPath(); g.moveTo(CX + (k - 17) * 4, wy - hgt / 2); g.lineTo(CX + (k - 17) * 4, wy + hgt / 2); g.stroke();
+    }
+  }
+
+  // MARK: - v5: avfasade ramar runt panelerna (som förhandsvisningen)
+  //
+  // Ramarna ligger i rummets bakre lager (#holo4) och följer panelernas verkliga plats och synlighet en gång i sekunden
+  // (och strax efter att fokus flyttat), så att de stämmer också när panelerna roterar eller växer. Panelerna själva
+  // rörs inte; deras text får gott om luft innanför ramen. Cykler och Vecka ritas på canvas och får ramar efter sina zoner.
+
+  var FRAME_IDS = ['o-agenda', 'o-mission', 'o-system', 'o-perf', 'h4sys', 'kalender', 'wxtop', 'barca', 'trafik', 'spotify'];
+  var frameEls = {}, framesAt = 0;
+  function frameFor(key) {
+    var f = frameEls[key];
+    if (!f) { f = frameEls[key] = el('div', 'h4-frame', null); el('div', 'in', f); root.insertBefore(f, root.firstChild); }
+    return f;
+  }
+  function placeFrame(f, x, y, w, h, op) {
+    if (!(w > 40 && h > 30) || op < 0.05) { if (f.style.display !== 'none') f.style.display = 'none'; return; }
+    f.style.display = 'block';
+    f.style.left = Math.round(x - 14) + 'px'; f.style.top = Math.round(y - 12) + 'px';
+    f.style.width = Math.round(w + 28) + 'px'; f.style.height = Math.round(h + 24) + 'px';
+    f.style.opacity = op >= 0.99 ? '' : op.toFixed(2);
+  }
+  function updateFrames() {
+    var i, k;
+    if (!v5) { for (k in frameEls) if (frameEls.hasOwnProperty(k)) frameEls[k].style.display = 'none'; return; }
+    for (i = 0; i < FRAME_IDS.length; i++) {
+      var e = document.getElementById(FRAME_IDS[i]), f = frameFor(FRAME_IDS[i]), b = null, op = 0;
+      if (e && e.offsetWidth && e.offsetHeight) {
+        var cs = window.getComputedStyle(e);
+        op = cs.display === 'none' || cs.visibility === 'hidden' ? 0 : +cs.opacity;
+        if (op > 0.05) b = rect(e);
+      }
+      if (b && b.x > 900 && b.x < 1100) b = null;   // inget i mittkolumnen (kärnan, favoriterna)
+      if (b) placeFrame(f, b.x, b.y, b.w, b.h, op); else placeFrame(f, 0, 0, 0, 0, 0);
+    }
+    var zc = frameFor('cycles'), zw = frameFor('week');
+    if (nodes.cycles) placeFrame(zc, LX, GAUGE_Y - 110, LW, 110 + GAUGE_R + 46, 1); else placeFrame(zc, 0, 0, 0, 0, 0);
+    if (nodes.week) placeFrame(zw, LX, WEEK_Y - 84, LW, 140, 1); else placeFrame(zw, 0, 0, 0, 0, 0);
   }
 
   /** Sätter en stil bara när den ändrats märkbart (färre omräkningar på TV-stickan). */
@@ -1164,6 +1206,7 @@ var Holo4 = (function () {
     sweepEl.style.display = q.sweep ? '' : 'none';
 
     updateReticle(t);
+    if (t - framesAt > 1000 || (retFor && t - retAt < 700 && t - framesAt > 150)) { framesAt = t; updateFrames(); }
     perfNote(Date.now() - t0, now);
   }
 
@@ -1838,7 +1881,7 @@ var Holo4 = (function () {
     setClass(document.body, 'v4', on);
     var nv5 = on && Prefs.look() === 'v5';   // v5: samma rum, med atomen i mitten och tiden och datumet på ringarna
     setClass(document.body, 'v5', nv5);
-    if (nv5 !== v5) { v5 = nv5; modelKey = ''; lastSec = -1; atomLast = 0; karnaLast = 0; atomCss = {}; if (running) refresh(); }
+    if (nv5 !== v5) { v5 = nv5; modelKey = ''; lastSec = -1; atomLast = 0; karnaLast = 0; atomCss = {}; if (root) updateFrames(); if (running) refresh(); }
     if (on && hasClass(document.body, 'hud')) { hadHud = true; setClass(document.body, 'hud', false); }
     else if (!on && hadHud) { hadHud = false; setClass(document.body, 'hud', true); }
     if (on !== wasOn) {

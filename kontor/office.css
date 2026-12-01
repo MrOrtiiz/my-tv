@@ -192,3 +192,6 @@ body.saver-on .onode, body.saver-on #o-focus { visibility: hidden; }
 body.v4.office-v4.office-on [data-oslot].ofocus { outline: 2px solid rgba(172, 208, 225, 0.95); outline-offset: 12px;
   box-shadow: 0 0 0 12px rgba(172, 208, 225, 0.06), 0 0 34px 12px rgba(172, 208, 225, 0.28); }
 body.v4.office-v4.office-on .onode.ofocus .head .name { background: #ECF6FB; }
+/* Kontrollrum v5: lägestaggen i samma dämpade stil som statusen (stålblå kant, ingen fyllning). */
+body.v5 #o-mode span { background: rgba(9, 20, 29, 0.9) !important; color: #B6CBD3; box-shadow: inset 0 0 0 1px rgba(83, 97, 106, 0.9); }
+body.v5.om-morning #o-mode span.m, body.v5 #o-mode span.priv { color: #CDB38C; }

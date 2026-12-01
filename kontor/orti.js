@@ -287,7 +287,8 @@ var Orti = (function () {
     current.at = Date.now();
     caption(current.text);
     if (!sim && !current.noFish && fishReady(current.forceFish)) { speakFish(current); return; }
-    setStatus('talar');
+    // TALAR först när ljudet faktiskt börjar spela (appens start-händelse); tills dess skapas rösten.
+    setStatus('genererar');
     if (sim) { simulate(current); return; }
     if (!A) { done(current.id, 'Ingen röst: jobbappen behöver version 1.5.0.'); return; }
     var e = engine(), lg = current.lang, o = {id: current.id, engine: e, lang: lg, volume: +pref('volume', 0.9), rate: +pref('rate', 0.95), pitch: 0.9};
@@ -372,7 +373,7 @@ var Orti = (function () {
   /** Händelser från appen (OrtiVoice.java): start med längd och ljudkurva, slut, fel. */
   function fromNative(o) {
     if (!o || !current || o.id !== current.id) return;
-    if (o.ev === 'start') { current.started = true; Visual.start(o.env || [], o.dur || 0); }
+    if (o.ev === 'start') { current.started = true; setStatus('talar'); Visual.start(o.env || [], o.dur || 0); }
     else if (o.ev === 'end') done(o.id);
     else if (o.ev === 'error') done(o.id, o.msg || 'Okänt fel.');
   }
@@ -420,45 +421,47 @@ var Orti = (function () {
       if (!mic.on) {
         mic.on = true;
         mic.id = id;
-        if (current || queue.length || pending.length) stop();   // han börjar prata: O.R.T.I. tystnar (avbrutet svar)
         if (window.OrtiKarna) OrtiKarna.mic.on();
       }
       mic.at = Date.now();
-      setStatus('lyssnar');
+      render();   // talar O.R.T.I. följer kärnan fortfarande talet; annars LYSSNAR
       clearInterval(mic.watch);
-      mic.watch = setInterval(function () { if (mic.on && Date.now() - mic.at > 3000) micEnd(false); }, 500);
+      mic.watch = setInterval(function () { if (mic.on && Date.now() - mic.at > 3000) micEnd(); }, 500);
     } else if (s === 'lv' && mic.on) {
       mic.at = Date.now();
       if (window.OrtiKarna && o.l && o.l.length) OrtiKarna.mic.levels(o.l);
-    } else if (s === 'off') micEnd(o.q === 1);
+    } else if (s === 'off') micEnd();
   }
-  /** Mikrofonen av. next: en fråga är på väg (TÄNKER tills den kommer, högst 10 s); annars REDO. */
-  function micEnd(next) {
+  /** Mikrofonen av (stoppad, tappad eller klar). Tystnad betyder inte att O.R.T.I. tänker: TÄNKER börjar först när
+   *  frågan kommer fram (ask). */
+  function micEnd() {
     clearInterval(mic.watch); mic.watch = 0;
     if (!mic.on) return;
     mic.on = false;
     mic.ended = mic.id;
     if (window.OrtiKarna) OrtiKarna.mic.off();
     setTimeout(pump, 300);   // det som väntade medan han pratade
-    if (current) return;
-    if (next) {
-      setStatus('tanker');
-      var g0 = gen;
-      setTimeout(function () { if (g0 === gen && !current && !pending.length && status === 'tanker') setStatus('redo'); }, 10000);
-    } else settle();
+    settle();
+    render();
   }
 
+
   // Förhandsvisning i en webbläsare (tester): ingen röst, men samma bild, med en ljudkurva ur texten.
-  var sim = false;
+  var sim = false, simDelay = 0;
   function simulate(item) {
     var env = [], s = item.text;
     for (var i = 0; i < s.length * 3; i++) {
       var ch = s.charAt(Math.floor(i / 3)), vowel = /[aeiouyåäö]/i.test(ch), gap = /[ .,]/.test(ch);
       env.push(gap ? 0.08 : vowel ? 0.7 + 0.3 * Math.sin(i) : 0.35 + 0.2 * Math.cos(i * 1.7));
     }
-    item.started = true;
-    Visual.start(env, env.length * 20);
-    setTimeout(function () { done(item.id); }, env.length * 20);
+    // simDelay (tester): uppspelningen börjar en stund efter svaret, som när rösten först ska skapas.
+    setTimeout(function () {
+      if (!current || current.id !== item.id) return;
+      item.started = true;
+      setStatus('talar');
+      Visual.start(env, env.length * 20);
+      setTimeout(function () { done(item.id); }, env.length * 20);
+    }, simDelay);
   }
 
   // MARK: - Det O.R.T.I. säger av sig själv (var 30:e sekund, och när någon kommer tillbaka till TV:n)
@@ -586,9 +589,8 @@ var Orti = (function () {
     var s = ' ' + raw.replace(/[^a-z0-9åäöéüç]+/g, ' ').trim() + ' ';
     function has(words) { for (var i = 0; i < words.length; i++) if (s.indexOf(' ' + words[i]) >= 0) return true; return false; }
     var r = function (text, lg) { say(text, {reply: reply, prio: 5, lang: lg, quiet: quiet}); };
-    // Frågan har kommit: mikrofonen (om den användes) är klar och O.R.T.I. bearbetar den. LYSSNAR visas bara medan
-    // mobilens mikrofon faktiskt är på (micEvent nedan), inte för att en fråga kom.
-    micEnd(true);
+    // Frågan har kommit: O.R.T.I. bearbetar den. LYSSNAR visas bara medan mobilens mikrofon faktiskt är på (micEvent);
+    // mikrofonen stängs av mobilens "av" (eller efter 3 s tystnad från mobilen), inte av att en fråga eller Stoppa kom.
     if (!current) { setStatus('tanker'); setTimeout(settle, 0); }
     if (!raw || /^(hej|hallå|tjena|god (morgon|dag|kväll|eftermiddag))[\s!.,]*$/.test(raw)) return r(greeting());
     if (has(['tyst', 'sluta', 'stopp', 'stop ', 'avbryt'])) { stop(); if (reply) reply('Okej.'); return; }
@@ -846,7 +848,7 @@ var Orti = (function () {
 
   // MARK: - Bild: vågformen, ringarna, ljuset, texten och statusen
 
-  var root = null, canvas = null, g = null, cap = null, tag = null, glow = null, tagState = null, lamps = null, lampNote = null;
+  var root = null, canvas = null, g = null, cap = null, tag = null, glow = null, tagState = null, tagSay = null, lamps = null, lampNote = null;
 
   function build() {
     if (root) return;
@@ -862,13 +864,14 @@ var Orti = (function () {
     el('span', 'dot', tag);
     el('span', 'name', tag, NAME);
     tagState = el('span', 'state', tag);
+    tagSay = el('span', 'say', tag);
     // Kontrollrum v5 (orti.css, body.v5): lägena som fyra lampor i rad; bara den som gäller lyser. Det som inte är ett
     // läge (AV, BEHÖVER APP, GENERERAR RÖST, FEL) står som text efter lamporna.
     lamps = el('span', 'lamps', tag);
-    var ln = [['redo', 'VILA'], ['lyssnar', 'LYSSNAR'], ['tanker', 'TÄNKER'], ['talar', 'TALAR']];
+    var ln = [['redo', 'Vila'], ['lyssnar', 'Lyssnar'], ['tanker', 'Tänker'], ['talar', 'Talar']];
     for (var li = 0; li < ln.length; li++) el('span', 'lamp ' + ln[li][0], lamps, ln[li][1]);
     lampNote = el('span', 'note', tag);
-    setStatus(status);
+    render();
     // Skärmsläckarna har sin rubrik uppe i mitten: där flyttas statusen upp till höger (orti.css, #orti.saver).
     setInterval(function () {
       setClass(root, 'saver', !!document.querySelector('#hud.on, #saver.on, #ambient.on, #ortisaver.on'));
@@ -876,24 +879,35 @@ var Orti = (function () {
     }, 500);
   }
 
+  /** O.R.T.I.:s eget läge (redo, tanker, genererar, talar, fel). Det som visas räknas fram i render(). */
   function setStatus(s) {
     status = s;
-    if (!tag) { if (window.OrtiKarna) OrtiKarna.status(on() ? s : 'av'); return; }
-    var text = !on() ? 'AV' : !A && !sim && !fishReady(true) ? 'BEHÖVER APP 1.5' : s === 'talar' ? 'TALAR' : s === 'lyssnar' ? 'LYSSNAR'
-      : s === 'tanker' ? 'TÄNKER' : s === 'genererar' ? 'GENERERAR RÖST' : s === 'fel' ? 'FEL' : 'REDO';
-    tagState.textContent = '  ::  ' + text;
-    tag.className = 'orti-tag ' + (on() ? s : 'av');
-    // v5-lamporna: genererar räknas som TÄNKER (ljudet skapas); fel och avstängt tänder ingen lampa.
-    var lit = !on() ? '' : s === 'genererar' ? 'tanker' : s, kids = lamps.childNodes;
-    for (var k = 0; k < kids.length; k++) kids[k].className = 'lamp ' + kids[k].className.split(' ')[1] + (kids[k].className.split(' ')[1] === lit ? ' on' : '');
-    lampNote.textContent = text === 'TALAR' || text === 'LYSSNAR' || text === 'TÄNKER' || text === 'REDO' ? '' : text;
+    render();
+    if (s === 'fel') setTimeout(function () { if (status === 'fel') setStatus('redo'); }, 8000);
+  }
+
+  /** Det som visas: talet som faktiskt spelas går först (också med mobilens mikrofon öppen), sedan mikrofonen, sedan
+   *  O.R.T.I.:s eget läge. Samma läge till kärnan (karna.js), mobilen och skärmsläckarna. */
+  var SAY = {redo: 'i vila', lyssnar: 'lyssnar', tanker: 'tänker', genererar: 'tänker', talar: 'talar', fel: '– fel'};
+  function render() {
+    var s = status === 'talar' ? 'talar' : mic.on ? 'lyssnar' : status;
     if (window.OrtiKarna) OrtiKarna.status(on() ? s : 'av');
     if (window.Koppla && Koppla.tell) Koppla.tell({t: 'ostate', s: s});   // O.R.T.I. Connect: samma läge i mobilen
     // Skärmsläckarna O.R.T.I. och Neural (ortihud.js) visar samma läge.
     if (window.OrtiSaver && OrtiSaver.state) {
       try { OrtiSaver.state({redo: 'idle', lyssnar: 'listening', tanker: 'thinking', genererar: 'thinking', talar: 'speaking', fel: 'alert'}[s] || 'idle'); } catch (e) {}
     }
-    if (s === 'fel') setTimeout(function () { if (status === 'fel') setStatus('redo'); }, 8000);
+    if (!tag) return;
+    var text = !on() ? 'AV' : !A && !sim && !fishReady(true) ? 'BEHÖVER APP 1.5' : s === 'talar' ? 'TALAR' : s === 'lyssnar' ? 'LYSSNAR'
+      : s === 'tanker' ? 'TÄNKER' : s === 'genererar' ? 'GENERERAR RÖST' : s === 'fel' ? 'FEL' : 'REDO';
+    tagState.textContent = '  ::  ' + text;
+    tag.className = 'orti-tag ' + (on() ? s : 'av');
+    // v5: meningen ("O.R.T.I. talar") och lamporna; genererar räknas som tänker (rösten skapas); fel och avstängt
+    // tänder ingen lampa och står som text efter lamporna.
+    tagSay.textContent = NAME + ' ' + (!on() ? '– rösten av' : SAY[s] || 'i vila');
+    var lit = !on() ? '' : s === 'genererar' ? 'tanker' : s, kids = lamps.childNodes;
+    for (var k = 0; k < kids.length; k++) kids[k].className = 'lamp ' + kids[k].className.split(' ')[1] + (kids[k].className.split(' ')[1] === lit ? ' on' : '');
+    lampNote.textContent = text === 'TALAR' || text === 'LYSSNAR' || text === 'TÄNKER' || text === 'REDO' || text === 'AV' || text === 'FEL' ? '' : text;
   }
 
   var capTimer = 0;
@@ -917,6 +931,9 @@ var Orti = (function () {
     return [960, 470];
   }
 
+  /** Kontrollrum v5 syns och ritar (holo4.js): då står kärnan för hela bilden av rösten. */
+  function v5live() { return /(^|\s)v5(\s|$)/.test(document.body.className) && window.Holo4 && Holo4.isRunning && Holo4.isRunning(); }
+
   var Visual = (function () {
     var env = [], t0 = 0, dur = 0, raf = 0, level = 0, rings = [], fade = 0;
 
@@ -924,6 +941,10 @@ var Orti = (function () {
       build();
       // O.R.T.I. Office: ljudvisualiseringen kan slås av (Office Control → Moduler); rösten hörs ändå.
       if (window.Office && Office.enabled && Office.enabled() && !Office.mod('viz')) { caption(current ? current.text : ''); return; }
+      // Kärnan i v5 (karna.js) läser samma kurva i takt med uppspelningen: bara riktiga kurvor ur ljudet (inte en
+      // reservkurva ur texten), och ingen egen bildloop här medan v5 ritar (holo4.js har den enda loopen).
+      if (window.OrtiKarna) OrtiKarna.voiceEnv(e && e.length && !e.text ? e : null);
+      if (v5live()) { caption(current ? current.text : ''); setClass(document.body, 'orti-talk', true); return; }
       env = e && e.length ? e : [0.6];
       t0 = Date.now();
       dur = d || env.length * 20;
@@ -940,6 +961,7 @@ var Orti = (function () {
     }
 
     function stop() {
+      if (window.OrtiKarna) OrtiKarna.voiceEnv(null);
       env = [];
       setClass(document.body, 'orti-talk', false);
       capTimer = setTimeout(function () { capOn(false); }, 2500);
@@ -978,7 +1000,6 @@ var Orti = (function () {
       glow.style.opacity = (0.15 + 0.6 * lv).toFixed(2);
       if (window.OrtiSaver && OrtiSaver.level) OrtiSaver.level(lv);   // reaktorn och hjärnan pulserar med rösten
       if (window.Holo4 && Holo4.level) Holo4.level(lv);              // Kontrollrum v5: atomen i mitten pulserar med rösten
-      if (window.OrtiKarna) OrtiKarna.voice(lv);                     // v5: kärnan, banorna och ljudmarkörerna (karna.js)
       for (var j = 0; j < rings.length; j++) rings[j].style.opacity = env.length ? (0.65 + 0.35 * lv).toFixed(2) : '';
       if (env.length || fade > 0) raf = requestAnimationFrame(frame);
       else { g.clearRect(0, 0, 720, 720); glow.style.opacity = '0'; if (window.OrtiSaver && OrtiSaver.level) OrtiSaver.level(0); if (window.Holo4 && Holo4.level) Holo4.level(0); }
@@ -1204,7 +1225,7 @@ var Orti = (function () {
     /** Händelser från appen (OrtiVoice.java). */
     _native: function (o) { if (o && waiters[o.id]) waiters[o.id](o); fromNative(o); },
     /** För tester i en webbläsare: samma bild utan röst. */
-    _sim: function (yes) { sim = !!yes; setStatus(status); },
+    _sim: function (yes, delay) { sim = !!yes; simDelay = Math.max(0, +delay || 0); setStatus(status); },
     /** För tester: läget just nu och senaste felet. */
     _state: function () { return {status: status, current: current && {id: current.id, noFish: !!current.noFish, started: !!current.started}, queue: queue.length, lastError: lastError, fishPause: fishPause}; },
     /** För tester: ankomsten som om ntfy just levererat den (at: när), och länken. */

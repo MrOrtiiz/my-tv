@@ -352,3 +352,38 @@ body.v5.h4-goal #h4atom { opacity: 0; }
 body.v5.h4-wake #h4atom .a5-wrap { -webkit-animation: a5wake 1.2s ease-out both; animation: a5wake 1.2s ease-out both; }
 @-webkit-keyframes a5wake { from { opacity: 0; -webkit-transform: scale(0.82); } to { opacity: 1; -webkit-transform: scale(1); } }
 @keyframes a5wake { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: scale(1); } }
+/* v5 levande (karna.js, 2026-12-01): HUD-ringen runt atomen och kärnans mjuka glöd ritas/styrs av holo4.js efter
+   O.R.T.I.:s tillstånd (vila, lyssnar, tänker, pratar). Den streckade inre ringen ersätts av HUD-ringen. Glöden är
+   ett svagt, diffust champagneguld; kärnan får inget ljushetsfilter (bränns aldrig vit). */
+body.v5 .r4-inner { display: none; }
+#h4atom .a5-hud { position: absolute; left: 0; top: 0; width: 480px; height: 480px; }
+#h4atom .a5-glow { position: absolute; left: 70px; top: 70px; width: 340px; height: 340px; border-radius: 50%; opacity: 0.2; mix-blend-mode: screen;
+  background: -webkit-radial-gradient(center, circle, rgba(217, 164, 65, 0.42) 0%, rgba(217, 164, 65, 0.16) 34%, rgba(217, 164, 65, 0) 70%);
+  background: radial-gradient(circle at center, rgba(217, 164, 65, 0.42) 0%, rgba(217, 164, 65, 0.16) 34%, rgba(217, 164, 65, 0) 70%); }
+body.v5 #h4atom.live .a5-fil, body.v5 #h4atom.live .a5-core { -webkit-animation: none; animation: none; }
+body.v5 #h4atom.live .a5-wrap { -webkit-transition: none; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  body.v5 #h4atom .a5-fil, body.v5 #h4atom .a5-core, body.v5.h4-wake #h4atom .a5-wrap { -webkit-animation: none; animation: none; }
+}
+/* v5 som förhandsvisningen (orti-animation.html, 2026-12-02): avfasade ramar runt panelerna (holo4.js placerar dem),
+   rubrikerna i dämpat guld utan fyllt band, tunn linje under, tre små guldpunkter uppe till höger. Inga starkare
+   färger: bakgrunden är mörk marinblå, linjerna dämpat stålgrå. */
+.h4-frame { display: none; position: absolute; pointer-events: none; background: rgba(83, 97, 106, 0.85);
+  -webkit-clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+  -webkit-transition: opacity 0.7s; transition: opacity 0.7s; }
+.h4-frame .in { position: absolute; left: 1px; top: 1px; right: 1px; bottom: 1px;
+  background: -webkit-linear-gradient(315deg, rgba(16, 32, 42, 0.92), rgba(9, 20, 29, 0.92)); background: linear-gradient(135deg, rgba(16, 32, 42, 0.92), rgba(9, 20, 29, 0.92));
+  -webkit-clip-path: polygon(11.6px 0, calc(100% - 11.6px) 0, 100% 11.6px, 100% calc(100% - 11.6px), calc(100% - 11.6px) 100%, 11.6px 100%, 0 calc(100% - 11.6px), 0 11.6px);
+  clip-path: polygon(11.6px 0, calc(100% - 11.6px) 0, 100% 11.6px, 100% calc(100% - 11.6px), calc(100% - 11.6px) 100%, 11.6px 100%, 0 calc(100% - 11.6px), 0 11.6px); }
+.h4-frame::after { content: '\00B7  \00B7  \00B7'; position: absolute; right: 16px; top: -3px; font-size: 14px; letter-spacing: 1px; color: rgba(162, 142, 113, 0.9); }
+body.v5 .onode .head .name, body.v5 #barca .head .name, body.v5 #trafik .name, body.v5 #spotify .name, body.v5 #h4sys .tag {
+  background: none; padding: 0; color: #CDB38C; font-weight: 500; letter-spacing: 1.5px; font-size: 15px; }
+body.v5.ios.no-picks #wxtop::before, body.v5.ios #wxtop::before, body.v5.ios.night #wxtop::before, body.v5 #wxtop::before {
+  background: none !important; padding: 0; color: #CDB38C; font-weight: 500; letter-spacing: 1.5px; font-size: 15px; }
+body.v5 .onode .head, body.v5 #barca .head, body.v5 #trafik .head, body.v5 #h4sys .head { border-bottom-color: rgba(52, 67, 76, 1); }
+body.v5 #wxtop::after { background: rgba(52, 67, 76, 1); }
+/* v5: sammanfattningarna under kärnan som förhandsvisningen: etiketten i dämpat guld utan fyllning, texten ljus. */
+body.v5 #barcapill::before, body.v5 #countdown::before { background: none; box-shadow: none; padding: 0; color: #C3A778; font-weight: 500; letter-spacing: 1.5px; }
+body.v5 #barcapill, body.v5.night #barcapill, body.v5.ios #barcapill,
+body.v5 #countdown, body.v5.ios.no-picks #countdown, body.v5.fest.ios.no-picks #countdown, body.v5.ios.no-picks:not(.night) #countdown { background: none; }

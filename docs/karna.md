@@ -1,7 +1,10 @@
-# O.R.T.I.:s kärna i Kontrollrum v5 (jobbets TV)
+# O.R.T.I.:s kärna i Kontrollrum v5
 
-Från 2026-12-01. Bara `kontor/` (och mikrofonen i O.R.T.I. Connect, `phone/connect.js`). Layouten är v5 som förut:
-agenda och uppdrag till vänster, atomen i mitten, Barça/atmosfär och trafik till höger, favoriter längst ned.
+Från 2026-12-01, utseendet efter Yuris förhandsvisning `orti-animation.html` från 2026-12-02. Jobbet (`kontor/`, med
+rösten och mobilens mikrofon) och hemma (`tv/`: samma utseende, men hemma finns ingen O.R.T.I.-röst eller mikrofon, så
+kärnan står i vila där). Kompisens projektor (`kompis/`) är inte ändrad. Layouten är v5 som förut: agenda och uppdrag
+(hemma: system, cykler, vecka) till vänster, atomen i mitten, Barça/atmosfär och trafik (hemma: kalendern) till höger,
+sammanfattningarna under kärnan och favoriterna längst ned.
 
 ## Delarna
 
@@ -18,9 +21,9 @@ agenda och uppdrag till vänster, atomen i mitten, Barça/atmosfär och trafik t
 
 | Läge | Startar | Slutar |
 |---|---|---|
-| Lyssnar | mobilens mikrofon slås på (`omic on`) | mikrofonen av (`omic off`), frågan kommer, eller inget från mobilen på 3 s |
-| Tänker | Claude bearbetar (`aiAsk`, `restyle`), Fish skapar ljudet, eller mikrofonen gick av med en fråga på väg | svaret börjar talas, avbrott, fel; högst 10 s utan fråga |
-| Pratar | rösten spelas (`talar`); nivån ur ljudet var 20:e ms (OrtiVoice.java eller Fish/Web Audio) | talet slut eller avbrott |
+| Lyssnar | mobilens mikrofon slås på (`omic on`) | mikrofonen av (`omic off`) eller inget från mobilen på 3 s |
+| Tänker | frågan har kommit fram och Claude bearbetar (`aiAsk`, `restyle`), eller rösten skapas (Fish, appens talsyntes) | ljudet börjar spela, avbrott, fel |
+| Talar | ljudet spelar faktiskt (appens start-händelse, Fish-ljudets start); nivån ur ljudets kurva var 20:e ms | talet slut eller avbrott |
 | Fel | rösten misslyckades (`fel`) | efter 8 s, eller nästa händelse |
 | Vila | inget av ovan (0,25 s fördröjning, så att korta mellanlägen inte blinkar) | |
 
@@ -29,11 +32,30 @@ paket var 0,6 s (högst 100 meddelanden i minuten; reläet tar 120). Bara nivåe
 samma takt med en liten buffert, så rörelsen ligger ungefär en halv sekund efter rösten. Utan mätare i mobilen (P.noMeter)
 visar TV:n LYSSNAR utan nivå.
 
-Avbrott: mikrofonen på medan O.R.T.I. talar eller tänker tystar den direkt (`stop()`); "tyst"/Stoppa medan Claude tänker
-gör att svaret som kommer efteråt aldrig sägs (`gen`, anropen avbryts). Ett sent mikrofonpaket efter "av" (samma `id`)
-ignoreras. Medan mikrofonen är på väntar automatiska meddelanden i kön.
+Prioritet: talet som spelas går före mikrofonen (mikrofonen öppen under talet: kärnan följer talet; talet slut med
+mikrofonen på: LYSSNAR), mikrofonen före O.R.T.I.:s eget läge. Ett svar som kommit som text är inte TALAR; tystnad i
+mikrofonen är inte TÄNKER. "tyst"/Stoppa gör att talet slutar och att ett svar som kommer efteråt aldrig sägs (`gen`,
+anropen avbryts); kärnan går till det läge som då gäller. Ett sent mikrofonpaket efter "av" (samma `id`) ignoreras.
+Medan mikrofonen är på väntar nya meddelanden i kön.
 
-## Utseendet
+Ljudkällorna återanvänds: talets kurva är den rösten redan har (OrtiVoice.java räknar den ur WAV-filen, Fish ur det
+avkodade ljudet); mobilen skickar nivån ur sin befintliga mätare (samma AnalyserNode, ingen extra mikrofonström). En
+reservkurva ur texten (Fish utan Web Audio) används inte av kärnan. I v5 har orti.js ingen egen bildloop medan talet
+pågår: holo4.js har den enda.
+
+## Utseendet (som förhandsvisningen)
+
+- Segmentringen (r 164): 24 block, vart sjätte i dämpat guld, vrids långsamt (snabbare och jämnt när den tänker).
+  Fyra inre bågar (r 146, två guld, två blå) vrids åt andra hållet. Fin skala och tunna cirklar, fyra guldnoder på
+  diagonalerna med korta förbindelselinjer. Två punkter följer elektronerna.
+- Ljudvågen under ringarna: 35 staplar, nyast i mitten; platt i vila och när den tänker, följer talet eller mikrofonen.
+- Panelerna har avfasade ramar (holo4.js lägger dem efter panelernas verkliga plats en gång i sekunden) och rubriker i
+  dämpat guld utan fyllt band. Statusen: "O.R.T.I. i vila / lyssnar / tänker / talar" och lägena Vila, Lyssnar, Tänker,
+  Talar smått efter. Sekundringen syns inte i v5 (segmentringen står där); tiden står kvar på dygnsringen.
+- Utvecklingsläget (`#karnadev` i adressen): knappar Riktiga/Vila/Lyssnar/Tänker/Talar/Pausa med påhittade nivåer,
+  märkt "UTVECKLINGSLÄGE – simulerad aktivitet". Finns inte i det vanliga gränssnittet.
+
+### Från första versionen (2026-12-01)
 
 - Segmentringen (r 158): fyra paneler om tolv block med luckor på diagonalerna, vrids långsamt med fasen.
   Vila: svagt stålblått. Lyssnar: guldet följer mikrofonen och krusar runt ringen. Tänker: två isblå svep som följer
@@ -51,8 +73,9 @@ ignoreras. Medan mikrofonen är på väntar automatiska meddelanden i kön.
 
 ## Test
 
-`python3 tools/orti-connect/mockserver.py "$PWD" 8800 &`, sedan `tools/office/test.py` (83/83), `tools/office/phone_test.py`
-(16/16) och `tools/orti-connect/test.py` (56 godkända). Flödet vila → lyssnar → tänker → pratar → vila med avbrott
+`python3 tools/orti-connect/mockserver.py "$PWD" 8800 &`, sedan `tools/office/karna_test.py` (29/29),
+`tools/office/karna_mic_test.py` (9/9), `tools/office/test.py` (83/83), `tools/office/phone_test.py` (16/16),
+`tools/office/loader_test.py` (13/13) och `tools/orti-connect/test.py` (56/56). Flödet vila → lyssnar → tänker → pratar → vila med avbrott
 provades i Chrome 2026-12-01 genom reläet (låtsad ntfy), med Chromes låtsade mikrofon i mobilen och `Orti._sim` för
 talet (samma bild som rösten, ljudkurvan ur texten). **Inte provat på stickan än**: bildfrekvensen med HUD-ringen och
 den riktiga röstens nivå där.

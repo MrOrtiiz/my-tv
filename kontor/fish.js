@@ -196,7 +196,7 @@ var FishVoice = (function () {
       a.volume = Math.max(0.05, Math.min(1, +j.o.volume || 0.9));
       j.el = a;
       a.onended = function () { if (job === j) finish(j); };
-      a.onplaying = function () { if (!j.started) { j.started = true; var s = text.join(' '); if (j.ev.start) j.ev.start(textEnvelope(s), (a.duration || s.length * 0.07) * 1000); } };
+      a.onplaying = function () { if (!j.started) { j.started = true; var s = text.join(' '); var te = textEnvelope(s); te.text = true; if (j.ev.start) j.ev.start(te, (a.duration || s.length * 0.07) * 1000); } };   // te.text: ingen riktig ljudkurva (kärnan i v5 använder den inte)
       a.play();
       j.playing = j.parts.length - 1;
     };

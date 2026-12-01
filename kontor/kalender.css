@@ -80,3 +80,6 @@ body.v4 #kalender .none, body.v4.night #kalender .none, body.v4 #kalender .kmore
   font-size: 15px; letter-spacing: 1px; line-height: 22px; color: rgba(172, 208, 225, 0.65); white-space: normal; }
 body.v4 #kalender .warn { color: #FF7A70; font-size: 14px; }
 body.v4.h4-boot #kalender { -webkit-animation: h4slide 0.6s 1.2s both; animation: h4slide 0.6s 1.2s both; }
+/* Kontrollrum v5 (holo4.css): rubriken i dämpat guld utan band, som de andra panelerna. */
+body.v5.v4 #kalender .name { background: none; padding: 0; color: #CDB38C; font-weight: 500; letter-spacing: 1.5px; font-size: 15px; }
+body.v5.v4 #kalender .head { border-bottom-color: rgba(52, 67, 76, 1); }

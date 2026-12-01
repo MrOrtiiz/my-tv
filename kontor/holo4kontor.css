@@ -27,3 +27,6 @@ body.v4 #trafik.red .time { color: #FF7A70; }
 body.v4 #trafik .line, body.v4.night #trafik .line, body.v4 #trafik .none, body.v4.night #trafik .none {
   margin-top: 4px; font-size: 15px; letter-spacing: 1px; line-height: 22px; color: rgba(172, 208, 225, 0.65); white-space: normal; }
 body.v4 #trafik .warn { color: #FF7A70; font-size: 14px; }
+/* v5 (holo4.css): rubriken i dämpat guld utan band, som de andra panelerna. */
+body.v5.v4 #trafik .name { background: none; padding: 0; color: #CDB38C; font-weight: 500; letter-spacing: 1.5px; font-size: 15px; }
+body.v5.v4 #trafik .head { border-bottom-color: rgba(52, 67, 76, 1); }
