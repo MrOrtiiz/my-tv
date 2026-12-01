@@ -11,12 +11,12 @@
 var OrtiScene = (function () {
   'use strict';
 
-  // MARK: - Färger (briefens palett, 0–1)
+  // MARK: - Färger (O.R.T.I.:s palett, claude/orti-identitet.md; 0–1)
 
   function hex(h) { return [parseInt(h.substr(1, 2), 16) / 255, parseInt(h.substr(3, 2), 16) / 255, parseInt(h.substr(5, 2), 16) / 255]; }
   var C = {
-    deep: hex('#061A35'), holo: hex('#1677D2'), blue: hex('#009DFF'), cyan: hex('#00CFFF'), core: hex('#B9F5FF'),
-    white: hex('#DCEAF2'), gold: hex('#E8B94E'), warm: hex('#FFF1A0'), red: hex('#FF4141'),
+    deep: hex('#0C2033'), holo: hex('#487C9C'), blue: hex('#6FA0BE'), cyan: hex('#C4E4F2'), core: hex('#FFF1CF'),
+    white: hex('#E6F2F8'), gold: hex('#D9A441'), warm: hex('#FFF1CF'), red: hex('#FF4141'),
     // O.R.T.I. – Barça: blått, granatrött och guld (ljusare än klubbens tryckfärger, eftersom ljuset läggs ihop)
     blau: hex('#2F7BFF'), grana: hex('#E0105E'), oro: hex('#FFC629')
   };
@@ -391,7 +391,7 @@ var OrtiScene = (function () {
 
   // Stänkets huvudriktningar (x, y, z, färg)
   var SPLASH_DIRS = [[1, 0.55, 0.1, 0], [1, 0.1, 0.3, 3], [1, -0.4, 0, 2], [0.8, 0.9, -0.2, 4], [1, -0.8, 0.2, 6], [1, 0.25, -0.3, 5], [0.6, -0.1, 0.5, 1], [0.9, 0.6, 0.4, 7]];
-  var SPLASH = [[1, 0.2, 0.6], [1, 0.4, 0.78], [0, 0.85, 1], [1, 0.86, 0.12], [1, 0.5, 0.1], [0.45, 1, 0.3], [0.58, 0.32, 1], [0.1, 0.55, 1]];
+  var SPLASH = [[0.85, 0.64, 0.25], [1, 0.95, 0.81], [0.77, 0.89, 0.95], [0.85, 0.64, 0.25], [0.95, 0.78, 0.45], [0.77, 0.89, 0.95], [0.28, 0.49, 0.61], [0.44, 0.63, 0.75]];   // guld, varmvitt, isblått, stålblått
 
   /** Vecken: sinusvågor som vrids in i varandra ger slingrande åsar och fåror (-1–1, fåran vid 0). */
   function fold(x, y, z) {
@@ -777,8 +777,8 @@ var OrtiScene = (function () {
         chainPts.push([BR[0] - 0.85 + u * 1.7, BR[1] + 0.35 + Math.sin(u * Math.PI) * 0.5, BR[2] + 0.55]);
       }
       halos = [[add(BR, [-0.85, 0.1, 0.2]), 1.3, C.holo, 0.16, 0], [add(BR, [-0.85, 0.15, 0.3]), 0.5, C.white, 0.12, 1],
-        [add(BR, [0.85, 0.1, 0.2]), 1.3, [0.75, 0.2, 0.7], 0.14, 1], [add(BR, [0.85, 0.15, 0.3]), 0.5, [1, 0.6, 0.3], 0.1, 1],
-        [add(SO, [1.2, 0, 0]), 1.6, [0.9, 0.3, 0.6], 0.07, 0], [add(SO, [2.2, 0.2, 0]), 1.4, [0.1, 0.6, 1], 0.06, 0]];
+        [add(BR, [0.85, 0.1, 0.2]), 1.3, C.gold, 0.14, 1], [add(BR, [0.85, 0.15, 0.3]), 0.5, C.warm, 0.1, 1],
+        [add(SO, [1.2, 0, 0]), 1.6, C.gold, 0.07, 0], [add(SO, [2.2, 0.2, 0]), 1.4, C.cyan, 0.06, 0]];
     }
 
     /** Reaktorn (sfären, kärnorna, röret, guldkärnan, skivorna); kvar som val i koden. */
@@ -804,8 +804,8 @@ var OrtiScene = (function () {
         chainPts.push([-1.1 + u * 2.2, 0.55 + Math.sin(u * Math.PI) * 0.35, 0.9]);
       }
       halos = [[[-0.9, 0.05, 0.2], 1.25, C.holo, 0.15, 0], [[-0.9, 0.1, 0.3], 0.45, C.white, 0.1, 1],
-        [[0.9, 0.05, 0.2], 1.25, [0.75, 0.2, 0.7], 0.13, 1], [[0.9, 0.1, 0.3], 0.45, [1, 0.6, 0.3], 0.09, 1],
-        [add(SO, [1.4, 0.1, 0]), 1.5, [0.9, 0.3, 0.6], 0.06, 0], [add(SO, [2.4, 0.3, 0]), 1.3, [0.1, 0.6, 1], 0.05, 0],
+        [[0.9, 0.05, 0.2], 1.25, C.gold, 0.13, 1], [[0.9, 0.1, 0.3], 0.45, C.warm, 0.09, 1],
+        [add(SO, [1.4, 0.1, 0]), 1.5, C.gold, 0.06, 0], [add(SO, [2.4, 0.3, 0]), 1.3, C.cyan, 0.05, 0],
         [add(SL, [-1.6, 0, 0]), 1.6, C.blue, 0.05, 0]];
     }
 

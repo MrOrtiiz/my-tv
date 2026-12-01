@@ -326,6 +326,7 @@ var Koppla = (function () {
     root.innerHTML = '';
     var box = el('div', 'kp-box', root);
     el('div', 'kp-title', box, 'Koppla mobilen');
+    el('img', 'kp-mark', box).src = 'orti-emblem.png';   // O.R.T.I.:s emblem (claude/orti-identitet.md)
     var q = el('div', 'kp-qr', box);
     loadQr(function (ok) {
       if (!ok) { q.textContent = 'QR-koden gick inte att ladda.'; return; }

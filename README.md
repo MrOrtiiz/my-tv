@@ -45,4 +45,7 @@ säger Yuri det, och då görs det i alla tre mapparna (se CLAUDE.md).
   Control). Se [docs/orti-office.md](docs/orti-office.md). Säkerhetskopia och återställning (jobbappen 1.9.0: kodkanal
   och automatisk återgång till senast fungerande version): [docs/aterstallning.md](docs/aterstallning.md).
 
+- O.R.T.I.:s visuella identitet (atomen som emblem, paletten isblått, stålblått, champagneguld och midnatt) gäller alla
+  O.R.T.I.-delar och appikonerna: [docs/identitet.md](docs/identitet.md).
+
 Inga nycklar finns här: TMDB-nyckeln, TomTom-nyckeln (trafikrutan på jobbet) och kalenderlänken skrivs in på TV:n och stannar där.

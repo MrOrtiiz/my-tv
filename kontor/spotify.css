@@ -1,21 +1,21 @@
 /* Spotify-rutan (spotify.js): det Spotify spelar på stickan, nere till höger på startsidan, och ringen runt klockan
  * som följer musiken. Bara på jobbets TV. Platsen nere till höger, så att Kalendern ovanför kan stanna ovanför den. */
-#spotify { position: absolute; right: 80px; bottom: 60px; width: 540px; padding: 20px 28px 22px; border-radius: 30px; color: #1D1D1F;
+#spotify { position: absolute; right: 80px; bottom: 60px; width: 540px; padding: 20px 28px 22px; border-radius: 30px; color: #0C2033;
   box-sizing: border-box; }
-#spotify .head { font-size: 22px; font-weight: 600; color: #6E6E73; white-space: nowrap; margin-bottom: 12px; }
-#spotify .head .dot { display: inline-block; width: 14px; height: 14px; border-radius: 7px; margin-right: 14px; vertical-align: 1px; background: #1DB954; }
+#spotify .head { font-size: 22px; font-weight: 600; color: #60717F; white-space: nowrap; margin-bottom: 12px; }
+#spotify .head .dot { display: inline-block; width: 14px; height: 14px; border-radius: 7px; margin-right: 14px; vertical-align: 1px; background: #6A98B4; }
 #spotify .stamp { float: right; font-size: 17px; font-weight: 500; opacity: 0.7; margin-top: 4px; }
 #spotify .body { position: relative; height: 112px; }
-#spotify .art { position: absolute; left: 0; top: 0; width: 112px; height: 112px; border-radius: 10px; overflow: hidden; background: rgba(0, 0, 0, 0.25); }
+#spotify .art { position: absolute; left: 0; top: 0; width: 112px; height: 112px; border-radius: 10px; overflow: hidden; background: rgba(2, 6, 13, 0.25); }
 #spotify .art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 #spotify .info { position: absolute; left: 132px; right: 46px; top: 4px; }
 #spotify .title { font-size: 24px; font-weight: 600; line-height: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#spotify .artist { font-size: 19px; line-height: 26px; color: #6E6E73; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#spotify .bar { position: relative; height: 4px; margin-top: 14px; border-radius: 2px; background: rgba(110, 110, 115, 0.3); overflow: hidden; }
-#spotify .fill { position: absolute; left: 0; top: 0; bottom: 0; background: #1DB954; }
-#spotify .times { margin-top: 6px; font-size: 15px; font-weight: 500; color: #6E6E73; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
+#spotify .artist { font-size: 19px; line-height: 26px; color: #60717F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#spotify .bar { position: relative; height: 4px; margin-top: 14px; border-radius: 2px; background: rgba(96, 113, 127, 0.3); overflow: hidden; }
+#spotify .fill { position: absolute; left: 0; top: 0; bottom: 0; background: #6A98B4; }
+#spotify .times { margin-top: 6px; font-size: 15px; font-weight: 500; color: #60717F; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
 #spotify .eq { position: absolute; right: 0; bottom: 4px; width: 34px; height: 32px; }
-#spotify .eq i { position: absolute; bottom: 0; width: 4px; height: 4px; border-radius: 1px; background: #1DB954; opacity: 0; -webkit-transition: height 0.08s; transition: height 0.08s; }
+#spotify .eq i { position: absolute; bottom: 0; width: 4px; height: 4px; border-radius: 1px; background: #6A98B4; opacity: 0; -webkit-transition: height 0.08s; transition: height 0.08s; }
 #spotify .eq i:nth-child(1) { left: 0; } #spotify .eq i:nth-child(2) { left: 7px; } #spotify .eq i:nth-child(3) { left: 14px; }
 #spotify .eq i:nth-child(4) { left: 21px; } #spotify .eq i:nth-child(5) { left: 28px; }
 #spotify.live .eq i { opacity: 1; }
@@ -25,34 +25,34 @@
 
 /* Kontrollrum v2 (hud) och v3 (holo): rak ram */
 .hud #spotify, .v3 #spotify { border-radius: 4px; }
-.hud #spotify .head, .v3 #spotify .head { font-size: 15px; letter-spacing: 4px; text-transform: uppercase; color: rgba(150, 220, 255, 0.75); }
-.v3 #spotify { background: rgba(4, 14, 17, 0.94); color: #EAFDFF; }
-.v3 #spotify .artist, .v3 #spotify .times { color: #9BF3F6; }
+.hud #spotify .head, .v3 #spotify .head { font-size: 15px; letter-spacing: 4px; text-transform: uppercase; color: rgba(179, 214, 230, 0.75); }
+.v3 #spotify { background: rgba(6, 17, 29, 0.94); color: #F1F8FC; }
+.v3 #spotify .artist, .v3 #spotify .times { color: #C8E6F3; }
 
 /* Kontrollrum v4 (holo4.js): en nod som Trafiken nere till vänster, spegelvänd i högra spalten */
-body.v4 #spotify { right: 65px; bottom: auto; top: 862px; width: 430px; padding: 0; border-radius: 0; color: #DFFBFF; background: none; box-shadow: none;
+body.v4 #spotify { right: 65px; bottom: auto; top: 862px; width: 430px; padding: 0; border-radius: 0; color: #ECF6FB; background: none; box-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none; }
 body.v4 #spotify::before { display: none; }
 body.v4 #spotify .head { position: relative; height: 26px; line-height: 26px; margin-bottom: 10px; white-space: nowrap;
-  border-bottom: 1px solid rgba(95, 230, 235, 0.22); }
+  border-bottom: 1px solid rgba(172, 208, 225, 0.22); }
 body.v4 #spotify .head .dot { display: none; }
-body.v4 #spotify .name { display: inline-block; vertical-align: top; height: 26px; padding: 0 12px; background: rgba(95, 230, 235, 0.92);
-  color: #031012; font-size: 13px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
+body.v4 #spotify .name { display: inline-block; vertical-align: top; height: 26px; padding: 0 12px; background: rgba(172, 208, 225, 0.92);
+  color: #07121E; font-size: 13px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
 body.v4 #spotify .stamp { float: none; position: absolute; right: 0; top: 0; margin: 0; opacity: 1; font-size: 13px; font-weight: 600;
-  letter-spacing: 2px; text-transform: uppercase; color: #5FE6EB; }
-body.v4 #spotify.paused .stamp { color: #FFC448; }
-body.v4 #spotify .body { height: 96px; padding-left: 14px; border-left: 1px solid rgba(95, 230, 235, 0.22); }
-body.v4 #spotify .art { left: 14px; width: 96px; height: 96px; border-radius: 0; box-shadow: 0 0 0 1px rgba(95, 230, 235, 0.35); }
+  letter-spacing: 2px; text-transform: uppercase; color: #ACD0E1; }
+body.v4 #spotify.paused .stamp { color: #DAA746; }
+body.v4 #spotify .body { height: 96px; padding-left: 14px; border-left: 1px solid rgba(172, 208, 225, 0.22); }
+body.v4 #spotify .art { left: 14px; width: 96px; height: 96px; border-radius: 0; box-shadow: 0 0 0 1px rgba(172, 208, 225, 0.35); }
 body.v4 #spotify .info { left: 126px; top: 2px; }
-body.v4 #spotify .title { font-size: 21px; line-height: 27px; font-weight: 400; color: #EFFEFF; }
-body.v4 #spotify .artist { font-size: 14px; line-height: 22px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #9BF3F6; }
-body.v4 #spotify .bar { height: 2px; margin-top: 12px; border-radius: 0; background: rgba(95, 230, 235, 0.18); }
-body.v4 #spotify .fill { background: #5FE6EB; box-shadow: 0 0 8px rgba(95, 230, 235, 0.8); }
-body.v4 #spotify .times { font-size: 13px; letter-spacing: 2px; color: rgba(223, 251, 255, 0.6); }
-body.v4 #spotify .eq i { background: #5FE6EB; box-shadow: 0 0 6px rgba(95, 230, 235, 0.7); border-radius: 0; }
+body.v4 #spotify .title { font-size: 21px; line-height: 27px; font-weight: 400; color: #F3F9FD; }
+body.v4 #spotify .artist { font-size: 14px; line-height: 22px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C8E6F3; }
+body.v4 #spotify .bar { height: 2px; margin-top: 12px; border-radius: 0; background: rgba(172, 208, 225, 0.18); }
+body.v4 #spotify .fill { background: #ACD0E1; box-shadow: 0 0 8px rgba(172, 208, 225, 0.8); }
+body.v4 #spotify .times { font-size: 13px; letter-spacing: 2px; color: rgba(236, 246, 251, 0.6); }
+body.v4 #spotify .eq i { background: #ACD0E1; box-shadow: 0 0 6px rgba(172, 208, 225, 0.7); border-radius: 0; }
 
 /* Ringen runt klockan som följer musiken (ritas av spotify.js, under O.R.T.I.:s vågform) */
 .spotify-ring { position: absolute; width: 720px; height: 720px; pointer-events: none; z-index: 1; }
 .spotify-glow { position: absolute; width: 600px; height: 600px; border-radius: 50%; pointer-events: none; z-index: 0; opacity: 0;
-  background: radial-gradient(circle, rgba(95, 230, 235, 0.22) 0%, rgba(95, 230, 235, 0.06) 45%, rgba(95, 230, 235, 0) 70%);
+  background: radial-gradient(circle, rgba(172, 208, 225, 0.22) 0%, rgba(172, 208, 225, 0.06) 45%, rgba(172, 208, 225, 0) 70%);
   -webkit-transition: opacity 0.12s; transition: opacity 0.12s; }

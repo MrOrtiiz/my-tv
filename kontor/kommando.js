@@ -1,6 +1,6 @@
 /*
  * O.R.T.I. – Command Center: skärmsläckaren för arbetsdagen på jobbets TV (kontor/). En mörk glaspanel med tunna
- * hörnvinklar, ett rutnät av mätare och diagram i is-blått, och O.R.T.I.-chippet i en ring uppe till vänster – inspirerat
+ * hörnvinklar, ett rutnät av mätare och diagram i is-blått, och O.R.T.I.:s emblem (atomen) i en ring uppe till vänster – inspirerat
  * av en bild Yuri valde (2026-12-01). Allt som visas är riktiga värden:
  *   rad 1: chippet med läget, sex mätare (arbetsdagen, möten, uppdrag, fokus, wifi, svarstid), klockan
  *   rad 2: dagens agenda som staplar på dagens tidsaxel, temperaturen 12 timmar framåt, wifi-signalen senaste minuterna
@@ -14,7 +14,7 @@
 var CommandSaver = (function () {
   'use strict';
 
-  var W = 1920, H = 1080, ICE = '127, 216, 255', DIM = '96, 140, 170', AMBER = '255, 196, 72', RED = '255, 122, 112';
+  var W = 1920, H = 1080, ICE = '170, 206, 224', DIM = '92, 141, 170', AMBER = '218, 167, 70', RED = '255, 122, 112';
   var FONT = "Inter, 'SamsungOne', 'Helvetica Neue', Arial, sans-serif";
   var DAYS = ['SÖNDAG', 'MÅNDAG', 'TISDAG', 'ONSDAG', 'TORSDAG', 'FREDAG', 'LÖRDAG'];
   var MONTHS = ['JANUARI', 'FEBRUARI', 'MARS', 'APRIL', 'MAJ', 'JUNI', 'JULI', 'AUGUSTI', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DECEMBER'];
@@ -100,7 +100,7 @@ var CommandSaver = (function () {
   /** En ruta: tunn ram, hörnvinklar, rubrik med en kort list. */
   function frame(b, title, tag) {
     var x = b[0], y = b[1], w = b[2], h = b[3], k = 16;
-    g.fillStyle = 'rgba(10, 26, 40, 0.38)'; g.fillRect(x, y, w, h);
+    g.fillStyle = 'rgba(10, 27, 44, 0.38)'; g.fillRect(x, y, w, h);
     g.strokeStyle = rgba(ICE, 0.14); g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
     g.strokeStyle = rgba(ICE, 0.75); g.lineWidth = 1.5; g.beginPath();
     g.moveTo(x, y + k); g.lineTo(x, y); g.lineTo(x + k, y);
@@ -149,7 +149,7 @@ var CommandSaver = (function () {
     var vw = g.measureText(value).width;
     font(12, 500);
     var uw = unit ? g.measureText(unit).width + 2 : 0;
-    txt(value, cx - (vw + uw) / 2, cy + 9, 26, '#EAF6FF', 'left', 300);
+    txt(value, cx - (vw + uw) / 2, cy + 9, 26, '#EBF5FA', 'left', 300);
     if (unit) txt(unit, cx - (vw + uw) / 2 + vw + 2, cy + 9, 12, rgba(DIM, 1), 'left', 500);
     txt(label, cx, cy + r + 36, 11, rgba(ICE, 0.75), 'center', 600, 2);
   }
@@ -182,14 +182,14 @@ var CommandSaver = (function () {
     for (i = 0; i < rows; i++) {
       var e = m.list[i], ry = y + i * rowH, done = e.end <= now, cur = e.start <= now && !done;
       var a = clamp((e.start - d.t0) / (d.t1 - d.t0)), z = clamp((e.end - d.t0) / (d.t1 - d.t0));
-      txt(hm(e.start), b[0] + 20, ry + 22, 13, rgba(cur ? '234, 246, 255' : ICE, done ? 0.4 : 0.85), 'left', 600, 1);
-      txt(priv() ? 'Möte' : cut(e.title || 'Namnlöst', 17), b[0] + 72, ry + 22, 13, cur ? '#FFFFFF' : rgba('234, 246, 255', done ? 0.4 : 0.8), 'left', 400);
+      txt(hm(e.start), b[0] + 20, ry + 22, 13, rgba(cur ? '235, 245, 250' : ICE, done ? 0.4 : 0.85), 'left', 600, 1);
+      txt(priv() ? 'Möte' : cut(e.title || 'Namnlöst', 17), b[0] + 72, ry + 22, 13, cur ? '#FFFFFF' : rgba('235, 245, 250', done ? 0.4 : 0.8), 'left', 400);
       var bx = x + a * w, bw = Math.max(4, (z - a) * w), gr = g.createLinearGradient(bx, 0, bx + bw, 0);
-      gr.addColorStop(0, rgba(cur ? '234, 246, 255' : ICE, done ? 0.25 : 0.9)); gr.addColorStop(1, rgba(ICE, done ? 0.1 : 0.35));
+      gr.addColorStop(0, rgba(cur ? '235, 245, 250' : ICE, done ? 0.25 : 0.9)); gr.addColorStop(1, rgba(ICE, done ? 0.1 : 0.35));
       g.fillStyle = gr; g.fillRect(bx, ry + 10, bw, 14);
     }
     var nx = x + clamp((now - d.t0) / (d.t1 - d.t0)) * w;
-    if (now > d.t0 && now < d.t1) { line(nx + 0.5, y - 6, nx + 0.5, y + Math.max(rowH, rows * rowH) + 4, rgba('234, 246, 255', 0.9), 1.5); txt('NU', nx, y - 10, 10, '#EAF6FF', 'center', 700, 1); }
+    if (now > d.t0 && now < d.t1) { line(nx + 0.5, y - 6, nx + 0.5, y + Math.max(rowH, rows * rowH) + 4, rgba('235, 245, 250', 0.9), 1.5); txt('NU', nx, y - 10, 10, '#EBF5FA', 'center', 700, 1); }
   }
 
   function drawTemp() {
@@ -205,7 +205,7 @@ var CommandSaver = (function () {
     area(x, y, cw, ch, vals, ICE);
     for (i = 0; i < hs.length; i += 3) txt(two(new Date(hs[i].at).getHours()), x + cw * i / (hs.length - 1), y + ch + 18, 10, rgba(DIM, 1), 'center', 600);
     var deg = function (v) { return window.Data && Data.degrees ? Data.degrees(v) : Math.round(v) + '°'; };
-    txt(deg(w.temp), b[0] + b[2] - 24, b[1] + 70, 30, '#EAF6FF', 'right', 200);
+    txt(deg(w.temp), b[0] + b[2] - 24, b[1] + 70, 30, '#EBF5FA', 'right', 200);
     txt('LÄGST ' + deg(lo) + '  ·  HÖGST ' + deg(hi), x, b[1] + 66, 11, rgba(DIM, 1), 'left', 600, 1.5);
   }
 
@@ -216,7 +216,7 @@ var CommandSaver = (function () {
     else if (p && p.lvl === 'bad') { st = 'INGET INTERNET'; col = RED; }
     else if (net && net.type === 'wifi' && net.level <= 1) { st = 'SVAG SIGNAL'; col = AMBER; }
     frame(b, 'NÄTVERK', st);
-    txt(cut(name, 24), b[0] + 24, b[1] + 72, 22, '#EAF6FF', 'left', 300);
+    txt(cut(name, 24), b[0] + 24, b[1] + 72, 22, '#EBF5FA', 'left', 300);
     var parts = [];
     if (net && net.mhz) parts.push(net.mhz >= 5925 ? '6 GHZ' : net.mhz >= 4900 ? '5 GHZ' : '2,4 GHZ');
     if (net && net.mbps > 0) parts.push(net.mbps + ' MBIT/S');
@@ -246,7 +246,7 @@ var CommandSaver = (function () {
     for (i = 0; i < n; i++) {
       var t0 = d.t0 + i * 600000, past = t0 + 600000 <= now, curr = t0 <= now && now < t0 + 600000;
       var hgt = (0.06 + 0.94 * occs[i]) * ch;
-      g.fillStyle = curr ? 'rgba(234, 246, 255, 0.95)' : rgba(ICE, past ? 0.75 : 0.3);
+      g.fillStyle = curr ? 'rgba(235, 245, 250, 0.95)' : rgba(ICE, past ? 0.75 : 0.3);
       g.fillRect(x + i * bw + 1, y + ch - hgt, Math.max(1.5, bw - 3), hgt);
     }
     for (i = 0; i <= (d.b - d.a) / 60; i += 1) txt(two(d.a / 60 + i), x + cw * i * 60 / (d.b - d.a), y + ch + 18, 10, rgba(DIM, 1), 'center', 600);
@@ -263,7 +263,7 @@ var CommandSaver = (function () {
     frame(b, 'RESTID HEM', st ? (st.via ? 'VIA ' + cut(st.via, 14).toUpperCase() : 'IDAG') : '');
     var x = b[0] + 24, y = b[1] + 96, cw = b[2] - 48, ch = b[3] - 136;
     if (st) {
-      txt(st.min + '', b[0] + 24, b[1] + 74, 30, st.level === 'red' ? 'rgb(' + RED + ')' : st.level === 'yellow' ? 'rgb(' + AMBER + ')' : '#EAF6FF', 'left', 200);
+      txt(st.min + '', b[0] + 24, b[1] + 74, 30, st.level === 'red' ? 'rgb(' + RED + ')' : st.level === 'yellow' ? 'rgb(' + AMBER + ')' : '#EBF5FA', 'left', 200);
       font(30, 200);
       var mw = g.measureText(st.min + '').width;
       txt('MIN  ·  FRAMME ' + st.arrive + (st.delay >= 1 ? '  ·  +' + st.delay + ' KÖ' : ''), b[0] + 30 + mw, b[1] + 72, 11, rgba(DIM, 1), 'left', 600, 1.5);
@@ -303,8 +303,8 @@ var CommandSaver = (function () {
     }
     // NU
     var nx = px(now);
-    line(nx + 0.5, y - 2, nx + 0.5, y + ch, rgba('234, 246, 255', 0.85), 1.2);
-    if (st) { g.fillStyle = '#EAF6FF'; g.beginPath(); g.arc(nx, py(st.min), 3.5, 0, Math.PI * 2); g.fill(); }
+    line(nx + 0.5, y - 2, nx + 0.5, y + ch, rgba('235, 245, 250', 0.85), 1.2);
+    if (st) { g.fillStyle = '#EBF5FA'; g.beginPath(); g.arc(nx, py(st.min), 3.5, 0, Math.PI * 2); g.fill(); }
     // Tidsaxeln: varannan eller var tredje timme
     var h0 = new Date(t0); h0.setMinutes(0, 0, 0);
     var stepH = (t1 - t0) / 3600000 > 8 ? 3 : 2;
@@ -327,7 +327,7 @@ var CommandSaver = (function () {
       if (top.length < 4) top.push([s, tl[i][1]]);
     }
     frame(b, 'MISSION CONTROL', r.left + ' KVAR');
-    var cx = b[0] + 110, cy = b[1] + 150, R = 70, parts = [['late', RED, 'FÖRSENADE'], ['soon', AMBER, 'SNART'], ['doing', '234, 246, 255', 'PÅGÅR'], ['plan', ICE, 'PLANERADE']];
+    var cx = b[0] + 110, cy = b[1] + 150, R = 70, parts = [['late', RED, 'FÖRSENADE'], ['soon', AMBER, 'SNART'], ['doing', '235, 245, 250', 'PÅGÅR'], ['plan', ICE, 'PLANERADE']];
     var total = c.late + c.soon + c.doing + c.plan + r.doneToday, a = -Math.PI / 2;
     g.fillStyle = rgba(ICE, 0.08); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
     if (total) {
@@ -338,12 +338,12 @@ var CommandSaver = (function () {
         var e = a + n / total * Math.PI * 2;
         g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a, e); g.closePath();
         g.fillStyle = rgba(segs[i][1], segs[i][0] === 'plan' ? 0.55 : 0.8); g.fill();
-        g.strokeStyle = 'rgba(6, 12, 20, 1)'; g.lineWidth = 2; g.stroke();
+        g.strokeStyle = 'rgba(6, 16, 28, 1)'; g.lineWidth = 2; g.stroke();
         a = e;
       }
     }
-    g.fillStyle = 'rgba(6, 14, 22, 1)'; g.beginPath(); g.arc(cx, cy, R * 0.55, 0, Math.PI * 2); g.fill();
-    txt(String(r.left), cx, cy + 10, 28, '#EAF6FF', 'center', 300);
+    g.fillStyle = 'rgba(6, 17, 30, 1)'; g.beginPath(); g.arc(cx, cy, R * 0.55, 0, Math.PI * 2); g.fill();
+    txt(String(r.left), cx, cy + 10, 28, '#EBF5FA', 'center', 300);
     // Förklaringen och de viktigaste
     var lx = b[0] + 214, ly = b[1] + 74;
     var px = lx;
@@ -356,9 +356,9 @@ var CommandSaver = (function () {
     }
     if (!top.length) txt(window.Uppdrag.source && !Uppdrag.source().at ? 'VÄNTAR PÅ PÅMINNELSER' : 'INGA ÖPPNA UPPDRAG', lx, ly + 50, 14, rgba(DIM, 1), 'left', 600, 1.5);
     for (i = 0; i < top.length; i++) {
-      var ty = ly + 38 + i * 34, col = top[i][0] === 'late' ? RED : top[i][0] === 'soon' ? AMBER : top[i][0] === 'doing' ? '234, 246, 255' : ICE;
+      var ty = ly + 38 + i * 34, col = top[i][0] === 'late' ? RED : top[i][0] === 'soon' ? AMBER : top[i][0] === 'doing' ? '235, 245, 250' : ICE;
       g.fillStyle = rgba(col, 0.9); g.fillRect(lx, ty - 14, 3, 18);
-      txt(priv() ? 'Uppdrag ' + (i + 1) : cut(top[i][1], 30), lx + 14, ty, 16, '#EAF6FF', 'left', 300);
+      txt(priv() ? 'Uppdrag ' + (i + 1) : cut(top[i][1], 30), lx + 14, ty, 16, '#EBF5FA', 'left', 300);
     }
     txt('KLARA IDAG ' + r.doneToday + (r.late ? '  ·  FÖRSENADE ' + r.late : ''), b[0] + b[2] - 24, b[1] + b[3] - 18, 10, rgba(DIM, 1), 'right', 600, 1.5);
   }
@@ -367,7 +367,7 @@ var CommandSaver = (function () {
     var b = BOX.chip;
     frame(b, '', '');
     var m = mode();
-    txt('O.R.T.I.', b[0] + b[2] / 2, b[1] + b[3] - 46, 16, '#EAF6FF', 'center', 300, 6);
+    txt('O.R.T.I.', b[0] + b[2] / 2, b[1] + b[3] - 46, 16, '#EBF5FA', 'center', 300, 6);
     txt(m ? Office.MODE_NAME[m].toUpperCase() : 'STANDARDLÄGE', b[0] + b[2] / 2, b[1] + b[3] - 22, 11, rgba(ICE, 0.9), 'center', 600, 3);
   }
 
@@ -417,20 +417,11 @@ var CommandSaver = (function () {
       x.strokeStyle = rgba(ICE, 0.3); x.lineWidth = 1;
       x.beginPath(); x.arc(0, 0, 80, 0, Math.PI * 2); x.stroke();
     });
-    chipLayer(wrap, 'core', 160, function (x) {
-      var s = 56, i;
-      x.strokeStyle = rgba(ICE, 0.9); x.lineWidth = 1.5;
-      for (i = 0; i < 6; i++) {   // stiften
-        var o = -s / 2 + 8 + i * (s - 16) / 5;
-        x.beginPath(); x.moveTo(o, -s / 2); x.lineTo(o, -s / 2 - 10); x.moveTo(o, s / 2); x.lineTo(o, s / 2 + 10);
-        x.moveTo(-s / 2, o); x.lineTo(-s / 2 - 10, o); x.moveTo(s / 2, o); x.lineTo(s / 2 + 10, o); x.stroke();
-      }
-      x.fillStyle = 'rgba(8, 22, 34, 1)'; x.fillRect(-s / 2, -s / 2, s, s);
-      x.strokeRect(-s / 2, -s / 2, s, s);
-      x.strokeStyle = rgba(ICE, 0.35); x.strokeRect(-s / 2 + 5, -s / 2 + 5, s - 10, s - 10);
-      x.fillStyle = '#EAF6FF'; x.font = '600 19px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillText('ORTI', 0, 1);
-    });
+    // Mitten: O.R.T.I.:s emblem, atomen (claude/orti-identitet.md), i stället för det tidigare mikrochippet
+    var mark = el('img', 'c-ring core', wrap);
+    mark.src = 'orti-emblem.png';
+    mark.style.width = mark.style.height = '164px';
+    mark.style.marginLeft = mark.style.marginTop = '-82px';
   }
 
   // MARK: - Klockan

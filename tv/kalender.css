@@ -27,56 +27,56 @@
 
 /* Kontrollrum v2 (hud.css, hudtheme.css) */
 .hud #kalender { border-radius: 6px; }
-.hud #kalender .head { font-size: 16px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: rgba(150, 220, 255, 0.75); }
-.hud #kalender .head .dot { background: #78D6FF; box-shadow: 0 0 10px rgba(120, 214, 255, 0.6); }
+.hud #kalender .head { font-size: 16px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: rgba(179, 214, 230, 0.75); }
+.hud #kalender .head .dot { background: #A7CBDE; box-shadow: 0 0 10px rgba(167, 203, 222, 0.6); }
 .hud #kalender .stamp { letter-spacing: 2px; text-transform: uppercase; font-weight: 500; font-size: 14px; }
-.hud #kalender .when, .hud.night #kalender .when { color: #8FE3FF; font-weight: 500; letter-spacing: 1px; }
-.hud #kalender .ev.now .when { color: #7CF29A; }
-.hud #kalender .day, .hud.night #kalender .day { color: rgba(150, 220, 255, 0.55); letter-spacing: 3px; font-size: 14px; font-weight: 600; }
-.hud #kalender .what { color: #EAF6FF; font-weight: 400; }
+.hud #kalender .when, .hud.night #kalender .when { color: #B7D9E9; font-weight: 500; letter-spacing: 1px; }
+.hud #kalender .ev.now .when { color: #B6D9E9; }
+.hud #kalender .day, .hud.night #kalender .day { color: rgba(179, 214, 230, 0.55); letter-spacing: 3px; font-size: 14px; font-weight: 600; }
+.hud #kalender .what { color: #EBF5FA; font-weight: 400; }
 .hud #kalender .none, .hud #kalender .kmore, .hud.night #kalender .none, .hud.night #kalender .kmore {
-  color: rgba(150, 220, 255, 0.7); text-transform: uppercase; letter-spacing: 2px; font-size: 17px; }
+  color: rgba(179, 214, 230, 0.7); text-transform: uppercase; letter-spacing: 2px; font-size: 17px; }
 
 /* Kontrollrum v3 – Holographic (holo.css): rak ram, fyllt etikettband överst */
-.v3 #kalender, .v3.ios #kalender, .v3.night #kalender { border-radius: 2px; z-index: 2; background: rgba(4, 14, 17, 0.94); }
-.v3 #kalender .head { margin: -20px -28px 12px; padding: 0 16px; height: 34px; line-height: 34px; background: #5FE6EB; color: #031012;
+.v3 #kalender, .v3.ios #kalender, .v3.night #kalender { border-radius: 2px; z-index: 2; background: rgba(6, 17, 29, 0.94); }
+.v3 #kalender .head { margin: -20px -28px 12px; padding: 0 16px; height: 34px; line-height: 34px; background: #ACD0E1; color: #07121E;
   font-size: 14px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; white-space: nowrap; }
 .v3 #kalender .head .dot { display: none; }
-.v3 #kalender .head .name { color: #031012; }
-.v3 #kalender .stamp { float: right; margin-top: 0; color: rgba(3, 16, 18, 0.7); opacity: 1; font-size: 12px; letter-spacing: 2px; }
+.v3 #kalender .head .name { color: #07121E; }
+.v3 #kalender .stamp { float: right; margin-top: 0; color: rgba(7, 18, 30, 0.7); opacity: 1; font-size: 12px; letter-spacing: 2px; }
 .v3 #kalender .ev { font-size: 19px; line-height: 28px; }
-.v3 #kalender .when, .v3.night #kalender .when { color: #9BF3F6; font-size: 15px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; }
-.v3 #kalender .ev.now .when { color: #5AE68C; }
-.v3 #kalender .day, .v3.night #kalender .day { color: rgba(95, 230, 235, 0.6); font-size: 13px; letter-spacing: 3px; font-weight: 700;
-  border-bottom: 1px dashed rgba(95, 230, 235, 0.2); padding-bottom: 2px; margin-bottom: 4px; }
+.v3 #kalender .when, .v3.night #kalender .when { color: #C8E6F3; font-size: 15px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; }
+.v3 #kalender .ev.now .when { color: #A3C8DB; }
+.v3 #kalender .day, .v3.night #kalender .day { color: rgba(172, 208, 225, 0.6); font-size: 13px; letter-spacing: 3px; font-weight: 700;
+  border-bottom: 1px dashed rgba(172, 208, 225, 0.2); padding-bottom: 2px; margin-bottom: 4px; }
 .v3 #kalender .when { width: 130px; }
-.v3 #kalender .what { color: #EAFDFF; font-weight: 400; }
+.v3 #kalender .what { color: #F1F8FC; font-weight: 400; }
 .v3 #kalender .none, .v3 #kalender .kmore, .v3.night #kalender .none, .v3.night #kalender .kmore {
-  color: rgba(95, 230, 235, 0.7); font-size: 16px; letter-spacing: 2px; text-transform: uppercase; }
+  color: rgba(172, 208, 225, 0.7); font-size: 16px; letter-spacing: 2px; text-transform: uppercase; }
 .v3.holo-boot #kalender { -webkit-animation: holoslide 0.7s 1.3s both; animation: holoslide 0.7s 1.3s both; }
 
 /* Kontrollrum v4 (holo4.js): en nod utan kort, etikett i ett band och en tunn linje till vänster */
-body.v4 #kalender { padding: 0; border-radius: 0; color: #DFFBFF; background: none; box-shadow: none;
+body.v4 #kalender { padding: 0; border-radius: 0; color: #ECF6FB; background: none; box-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-transition: none; transition: none; }
 body.v4 #kalender::before { display: none; }
 body.v4 #kalender .head { position: relative; height: 26px; line-height: 26px; margin-bottom: 10px; white-space: nowrap;
-  border-bottom: 1px solid rgba(95, 230, 235, 0.35); color: rgba(95, 230, 235, 0.7); font-size: 13px; letter-spacing: 2px; }
+  border-bottom: 1px solid rgba(172, 208, 225, 0.35); color: rgba(172, 208, 225, 0.7); font-size: 13px; letter-spacing: 2px; }
 body.v4 #kalender .head .dot { display: none; }
-body.v4 #kalender .name { display: inline-block; vertical-align: top; height: 26px; padding: 0 12px; background: rgba(95, 230, 235, 0.92);
-  color: #031012; font-size: 14px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; }
+body.v4 #kalender .name { display: inline-block; vertical-align: top; height: 26px; padding: 0 12px; background: rgba(172, 208, 225, 0.92);
+  color: #07121E; font-size: 14px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; }
 body.v4 #kalender .stamp { float: none; position: absolute; right: 0; top: 0; margin: 0; opacity: 1; font-size: 13px; font-weight: 600;
-  letter-spacing: 2px; text-transform: uppercase; color: rgba(95, 230, 235, 0.65); }
+  letter-spacing: 2px; text-transform: uppercase; color: rgba(172, 208, 225, 0.65); }
 body.v4 #kalender .ev, body.v4 #kalender .none, body.v4 #kalender .kmore, body.v4 #kalender .warn {
-  margin-top: 0; padding: 3px 0 3px 36px; border-left: 1px solid rgba(95, 230, 235, 0.22); }
+  margin-top: 0; padding: 3px 0 3px 36px; border-left: 1px solid rgba(172, 208, 225, 0.22); }
 body.v4 #kalender .ev { font-size: 17px; line-height: 24px; }
-body.v4 #kalender .day, body.v4.night #kalender .day { margin-top: 0; padding: 8px 0 2px 14px; border-left: 1px solid rgba(95, 230, 235, 0.22);
-  font-size: 12px; letter-spacing: 3px; font-weight: 700; color: rgba(95, 230, 235, 0.55); }
+body.v4 #kalender .day, body.v4.night #kalender .day { margin-top: 0; padding: 8px 0 2px 14px; border-left: 1px solid rgba(172, 208, 225, 0.22);
+  font-size: 12px; letter-spacing: 3px; font-weight: 700; color: rgba(172, 208, 225, 0.55); }
 body.v4 #kalender .cdot { left: 14px; top: 11px; width: 8px; height: 8px; border-radius: 0; }
-body.v4 #kalender .when, body.v4.night #kalender .when { width: 118px; color: #9BF3F6; font-size: 13px; font-weight: 600; letter-spacing: 2px;
+body.v4 #kalender .when, body.v4.night #kalender .when { width: 118px; color: #C8E6F3; font-size: 13px; font-weight: 600; letter-spacing: 2px;
   text-transform: uppercase; }
-body.v4 #kalender .ev.now .when { color: #5FE6EB; }
-body.v4 #kalender .what { color: #EFFEFF; font-weight: 300; }
+body.v4 #kalender .ev.now .when { color: #ACD0E1; }
+body.v4 #kalender .what { color: #F3F9FD; font-weight: 300; }
 body.v4 #kalender .none, body.v4.night #kalender .none, body.v4 #kalender .kmore, body.v4.night #kalender .kmore {
-  font-size: 15px; letter-spacing: 1px; line-height: 22px; color: rgba(95, 230, 235, 0.65); white-space: normal; }
+  font-size: 15px; letter-spacing: 1px; line-height: 22px; color: rgba(172, 208, 225, 0.65); white-space: normal; }
 body.v4 #kalender .warn { color: #FF7A70; font-size: 14px; }
 body.v4.h4-boot #kalender { -webkit-animation: h4slide 0.6s 1.2s both; animation: h4slide 0.6s 1.2s both; }

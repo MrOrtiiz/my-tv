@@ -167,12 +167,12 @@ var Trafik = (function () {
     var ox = (MAP_W - w * sc) / 2, oy = (MAP_H - h * sc) / 2;
     function xy(q) { return (ox + (q[1] - minLo) * cos * sc).toFixed(1) + ',' + (oy + (maxLa - q[0]) * sc).toFixed(1); }
     function path(pts, from, to) { var d = []; for (var n = from; n <= to && n < pts.length; n++) d.push(xy(pts[n])); return 'M' + d.join('L'); }
-    var COL = {green: '#5FE6EB', yellow: '#FFC448', red: '#FF7A70'};
+    var COL = {green: '#ACD0E1', yellow: '#DAA746', red: '#FF7A70'};
     var m = svg('svg', {width: MAP_W, height: MAP_H, viewBox: '0 0 ' + MAP_W + ' ' + MAP_H, 'class': 'map'});
     m.style.cssText = 'position:absolute;right:0;top:38px;overflow:visible';
-    svg('rect', {x: 0.5, y: 0.5, width: MAP_W - 1, height: MAP_H - 1, fill: 'rgba(4,14,18,0.55)', stroke: 'rgba(95,230,235,0.25)', 'stroke-width': 1}, m);
+    svg('rect', {x: 0.5, y: 0.5, width: MAP_W - 1, height: MAP_H - 1, fill: 'rgba(6,17,29,0.55)', stroke: 'rgba(172,208,225,0.25)', 'stroke-width': 1}, m);
     for (i = rs.length - 1; i >= 1; i--)
-      svg('path', {d: path(rs[i].pts, 0, rs[i].pts.length - 1), fill: 'none', stroke: 'rgba(95,230,235,0.32)', 'stroke-width': 2, 'stroke-dasharray': '3 3', 'stroke-linejoin': 'round'}, m);
+      svg('path', {d: path(rs[i].pts, 0, rs[i].pts.length - 1), fill: 'none', stroke: 'rgba(172,208,225,0.32)', 'stroke-width': 2, 'stroke-dasharray': '3 3', 'stroke-linejoin': 'round'}, m);
     var best = rs[0];
     svg('path', {d: path(best.pts, 0, best.pts.length - 1), fill: 'none', stroke: COL[lv] || COL.green, 'stroke-width': 3.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}, m);
     for (i = 0; i < best.jams.length; i++) {
@@ -180,8 +180,8 @@ var Trafik = (function () {
       svg('path', {d: path(best.pts, j[0], j[1]), fill: 'none', stroke: j[2] >= 3 ? COL.red : COL.yellow, 'stroke-width': 4.5, 'stroke-linecap': 'round'}, m);
     }
     var a = xy(best.pts[0]).split(','), b = xy(best.pts[best.pts.length - 1]).split(',');
-    svg('circle', {cx: a[0], cy: a[1], r: 4, fill: '#031012', stroke: '#EFFEFF', 'stroke-width': 1.5}, m);
-    svg('rect', {x: b[0] - 4, y: b[1] - 4, width: 8, height: 8, fill: '#EFFEFF', transform: 'rotate(45 ' + b[0] + ' ' + b[1] + ')'}, m);
+    svg('circle', {cx: a[0], cy: a[1], r: 4, fill: '#07121E', stroke: '#F3F9FD', 'stroke-width': 1.5}, m);
+    svg('rect', {x: b[0] - 4, y: b[1] - 4, width: 8, height: 8, fill: '#F3F9FD', transform: 'rotate(45 ' + b[0] + ' ' + b[1] + ')'}, m);
     box.appendChild(m);
     box.style.minHeight = (38 + MAP_H) + 'px';
   }

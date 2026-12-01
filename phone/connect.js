@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.3.2', BUILD = '2026-12-01';
+  var VERSION = '1.4.0', BUILD = '2026-12-01';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
   var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
@@ -627,9 +627,9 @@
   // MARK: - Theme
 
   var THEMES = {
-    standard: {name: 'O.R.T.I. Standard', acc: '95,230,235', acc2: '223,251,255'},
+    standard: {name: 'O.R.T.I. Standard', acc: '172,208,225', acc2: '236,246,251'},
     barca: {name: 'O.R.T.I. Barça', acc: '220,30,80', acc2: '255,236,170'},
-    night: {name: 'Nattläge', acc: '72,178,184', acc2: '226,232,222'}
+    night: {name: 'Nattläge', acc: '119,164,189', acc2: '211,234,245'}
   };
   // Dagens färger på TV:n (festive.js) har egna namn; de som inte finns här tas från TV:ns --fa/--fb direkt.
   var FEST_NAMES = {barca: 'Barça', valencia: 'Valencia', christmas: 'Jul', newyear: 'Nyår', lucia: 'Lucia', advent: 'Advent', candles: 'Ljus',
@@ -642,7 +642,7 @@
       var d = Devices.cur(), st = d && (Devices.live(d).status || d.lastStatus);
       if (P.themeSync && st) {
         if (st.night) return {key: 'night', t: THEMES.night, from: 'TV:ns nattläge'};
-        if (st.fest && st.fa) return {key: 'fest-' + st.fest, t: {name: FEST_NAMES[st.fest] || st.fest, acc: st.fa, acc2: '223,251,255'}, from: 'TV:ns tema'};
+        if (st.fest && st.fa) return {key: 'fest-' + st.fest, t: {name: FEST_NAMES[st.fest] || st.fest, acc: st.fa, acc2: '236,246,251'}, from: 'TV:ns tema'};
         return {key: 'standard', t: THEMES.standard, from: 'TV:ns standard'};
       }
       var k = THEMES[P.theme] ? P.theme : 'standard';
@@ -1347,8 +1347,8 @@
       if (!W) return;
       var cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 * 0.96, L = Orti.level, dpr = Orti.dpr || 1;
       var cs = getComputedStyle(document.documentElement);
-      var acc = (cs.getPropertyValue('--acc') || '95,230,235').trim(), ice = (cs.getPropertyValue('--acc2') || '223,251,255').trim();
-      var col = Orti.state === 'alert' ? '239,68,68' : Orti.state === 'listening' ? '255,196,72' : acc;
+      var acc = (cs.getPropertyValue('--acc') || '172,208,225').trim(), ice = (cs.getPropertyValue('--acc2') || '236,246,251').trim();
+      var col = Orti.state === 'alert' ? '239,68,68' : Orti.state === 'listening' ? '218,167,70' : acc;
       function rgba(c2, a) { return 'rgba(' + c2 + ',' + a + ')'; }
       g.clearRect(0, 0, W, H);
       g.lineCap = 'round';
@@ -1386,7 +1386,7 @@
       gr.addColorStop(0, rgba(ice, 0.95)); gr.addColorStop(0.25, rgba(col, 0.7)); gr.addColorStop(0.6, rgba(col, 0.15)); gr.addColorStop(1, rgba(col, 0));
       g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, rr * 1.6, 0, Math.PI * 2); g.fill();
       g.strokeStyle = rgba(col, 0.9); g.lineWidth = 1.5 * dpr; g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2); g.stroke();
-      g.fillStyle = 'rgba(3,16,18,0.9)'; g.font = '600 ' + Math.round(R * 0.095) + 'px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = 'rgba(7,18,30,0.9)'; g.font = '600 ' + Math.round(R * 0.095) + 'px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText('O.R.T.I.', cx, cy);
     }
   };
@@ -1825,6 +1825,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.4.0 (2026-12-01): O.R.T.I.:s nya identitet: emblemet (atomen) som appikon och i appen, och paletten isblått, stålblått och champagneguld.',
     '1.3.2 (2026-12-01): Kopplingskoden säger till när ntfy.sh:s gratiskvot är slut på nätet.',
     '1.3.1 (2026-12-01): Kopplingskoden frågar TV:n igen var fjärde sekund, så en TV som just tappat nätet hinner svara.',
     '1.3.0 (2026-12-01): Datorläge för Mac (och surfplatta på bredden): menyn till vänster, flikarna bredvid varandra, sökresultaten i två spalter, styr TV:n med Macens piltangenter, Enter och ⌫/Esc, ⌘1–5 byter flik. Lägg till i Dock från Safari.',

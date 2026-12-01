@@ -66,7 +66,7 @@ var OrtiSaver = (function () {
     var frame = el('canvas', 'o3-frame', layer);
     frame.width = 1920; frame.height = 1080;
     hud = el('div', 'o3-hud', layer);
-    drawFrame(frame.getContext('2d'), mode !== 'orti', mode === 'barca' ? '232, 190, 80' : '0, 207, 255');
+    drawFrame(frame.getContext('2d'), mode !== 'orti', mode === 'barca' ? '209, 158, 63' : '131, 174, 197');
     if (mode === 'neural') buildNeural(); else if (mode === 'barca') OrtiBarca.build(hud); else buildHud();
     built = mode;
   }
@@ -87,8 +87,8 @@ var OrtiSaver = (function () {
     for (i = 0; i < 64; i++) { g.fillStyle = 'rgba(' + rgb + ', ' + (0.12 + (i % 4) * 0.06) + ')'; g.fillRect(120 + i * 10, H - 31, 6, 2); g.fillRect(1180 + i * 10, H - 31, 6, 2); }
     var rings = neural ? [] : [[W - 120, 540], [120, 540]];
     for (i = 0; i < rings.length; i++) {
-      g.beginPath(); g.arc(rings[i][0], rings[i][1], 16, 0, Math.PI * 2); g.lineWidth = 1.5; g.strokeStyle = 'rgba(0, 207, 255, 0.4)'; g.stroke();
-      g.beginPath(); g.arc(rings[i][0], rings[i][1], 22, -0.6, 1.4); g.lineWidth = 1; g.strokeStyle = 'rgba(220, 234, 242, 0.35)'; g.stroke();
+      g.beginPath(); g.arc(rings[i][0], rings[i][1], 16, 0, Math.PI * 2); g.lineWidth = 1.5; g.strokeStyle = 'rgba(131, 174, 197, 0.4)'; g.stroke();
+      g.beginPath(); g.arc(rings[i][0], rings[i][1], 22, -0.6, 1.4); g.lineWidth = 1; g.strokeStyle = 'rgba(214, 235, 245, 0.35)'; g.stroke();
     }
   }
 
@@ -338,23 +338,23 @@ var OrtiSaver = (function () {
     // Mätarna: ring med värdet, roterande skala utanför
     for (i = 0; i < 3; i++) {
       var cx = 64 + i * 160, cy = 84, R = 54;
-      g.lineWidth = 1; g.strokeStyle = 'rgba(0, 157, 255, 0.18)';
+      g.lineWidth = 1; g.strokeStyle = 'rgba(90, 139, 168, 0.18)';
       g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
-      g.lineWidth = 3; g.strokeStyle = i === 2 ? 'rgba(232, 185, 78, 0.95)' : 'rgba(0, 207, 255, 0.95)';
+      g.lineWidth = 3; g.strokeStyle = i === 2 ? 'rgba(205, 155, 61, 0.95)' : 'rgba(131, 174, 197, 0.95)';
       g.beginPath(); g.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + vals[i] * Math.PI * 2); g.stroke();
       var rot = t * 0.25 * (i % 2 ? -1 : 1) * sp;
       g.lineWidth = 1;
       for (j = 0; j < 48; j++) {
         var a = rot + j / 48 * Math.PI * 2, big = j % 6 === 0, r1 = R + 7, r2 = R + (big ? 14 : 10);
-        g.strokeStyle = 'rgba(220, 234, 242, ' + (big ? 0.4 : 0.14) + ')';
+        g.strokeStyle = 'rgba(214, 235, 245, ' + (big ? 0.4 : 0.14) + ')';
         g.beginPath(); g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); g.stroke();
       }
-      g.strokeStyle = 'rgba(0, 207, 255, 0.35)';
+      g.strokeStyle = 'rgba(131, 174, 197, 0.35)';
       g.beginPath(); g.arc(cx, cy, R - 9, rot * 1.7, rot * 1.7 + 0.9); g.stroke();
     }
     // Nätverket (y 305–390, under wifi-raderna): noder i lager, kanter mellan lagren, pulser som vandrar åt höger. Färgen
     // följer nätet: turkos ansluten, bärnsten svag/långsam, röd och stilla utan nät.
-    var N = ana.nodes, oy = 305, ns = mode === 'neural' ? netStatus().lvl : 'ok', NC = ns === 'bad' ? '255, 100, 90' : ns === 'warn' ? '232, 185, 78' : '0, 207, 255';
+    var N = ana.nodes, oy = 305, ns = mode === 'neural' ? netStatus().lvl : 'ok', NC = ns === 'bad' ? '255, 100, 90' : ns === 'warn' ? '205, 155, 61' : '131, 174, 197';
     var nsp = ns === 'bad' ? 0.15 : sp;
     function ny(n) { return 12 + (n.y - 22) * 0.55; }
     for (i = 0; i < N.length; i++) for (j = 0; j < N.length; j++) {
@@ -364,26 +364,26 @@ var OrtiSaver = (function () {
       g.beginPath(); g.moveTo(N[i].x, oy + ny(N[i])); g.lineTo(N[j].x, oy + ny(N[j])); g.stroke();
       var u = (t * 0.35 * nsp + N[i].ph * 0.3 + N[j].ph * 0.2) % 1;
       if (w > 0.82 && ns !== 'bad') {
-        g.fillStyle = 'rgba(220, 245, 255, ' + (0.9 * Math.sin(u * Math.PI)) + ')';
+        g.fillStyle = 'rgba(231, 242, 248, ' + (0.9 * Math.sin(u * Math.PI)) + ')';
         g.fillRect(N[i].x + (N[j].x - N[i].x) * u - 1.5, oy + ny(N[i]) + (ny(N[j]) - ny(N[i])) * u - 1.5, 3, 3);
       }
     }
     for (i = 0; i < N.length; i++) {
       var on2 = 0.5 + 0.5 * Math.sin(t * 0.9 * nsp + N[i].ph);
-      g.fillStyle = 'rgba(0, 0, 0, 1)'; g.strokeStyle = 'rgba(' + NC + ', ' + (0.45 + on2 * 0.5) + ')'; g.lineWidth = 1.5;
+      g.fillStyle = 'rgba(2, 6, 13, 1)'; g.strokeStyle = 'rgba(' + NC + ', ' + (0.45 + on2 * 0.5) + ')'; g.lineWidth = 1.5;
       g.beginPath(); g.arc(N[i].x, oy + ny(N[i]), 3.5, 0, Math.PI * 2); g.fill(); g.stroke();
-      if (on2 > 0.85) { g.fillStyle = 'rgba(220, 245, 255, 0.9)'; g.beginPath(); g.arc(N[i].x, oy + ny(N[i]), 1.6, 0, Math.PI * 2); g.fill(); }
+      if (on2 > 0.85) { g.fillStyle = 'rgba(231, 242, 248, 0.9)'; g.beginPath(); g.arc(N[i].x, oy + ny(N[i]), 1.6, 0, Math.PI * 2); g.fill(); }
     }
     // Signalen (y 460–540, under dBm-raden): tre vågor som rullar och ett rutnät. Vågorna följer wifi-signalen: höga och
     // lugna vid stark signal, låga och oroliga vid svag. Linjen är signalen de senaste minuterna (−90 nere, −30 uppe).
     oy = 500;
     var lvl = net && net.type === 'wifi' && typeof net.level === 'number' ? net.level : -1;
     var sAmp = lvl < 0 ? 1 : 0.35 + 0.65 * lvl / 4, jit = lvl < 0 ? 0 : (4 - lvl) * 1.6;
-    g.strokeStyle = 'rgba(0, 157, 255, 0.12)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(90, 139, 168, 0.12)'; g.lineWidth = 1;
     for (i = 0; i <= 10; i++) { g.beginPath(); g.moveTo(i * 47, oy - 36); g.lineTo(i * 47, oy + 36); g.stroke(); }
     g.beginPath(); g.moveTo(0, oy); g.lineTo(470, oy); g.stroke();
     var amp = sAmp * (1 + (stateNow === 'speaking' ? speakLevel * 2.5 : 0));
-    var waves = [[0.045, 1.3, 22, 'rgba(0, 207, 255, 0.9)'], [0.021, -0.8, 14, 'rgba(220, 234, 242, 0.45)'], [0.09, 2.1, 7, 'rgba(0, 157, 255, 0.55)']];
+    var waves = [[0.045, 1.3, 22, 'rgba(131, 174, 197, 0.9)'], [0.021, -0.8, 14, 'rgba(214, 235, 245, 0.45)'], [0.09, 2.1, 7, 'rgba(90, 139, 168, 0.55)']];
     for (j = 0; j < waves.length; j++) {
       g.strokeStyle = waves[j][3]; g.lineWidth = j ? 1 : 1.5; g.beginPath();
       for (i = 0; i <= 470; i += 4) {
@@ -395,7 +395,7 @@ var OrtiSaver = (function () {
       g.stroke();
     }
     if (netHist.length > 1) {
-      g.strokeStyle = lvl >= 0 && lvl <= 1 ? 'rgba(232, 185, 78, 0.85)' : 'rgba(232, 185, 78, 0.6)'; g.lineWidth = 1.2; g.beginPath();
+      g.strokeStyle = lvl >= 0 && lvl <= 1 ? 'rgba(205, 155, 61, 0.85)' : 'rgba(205, 155, 61, 0.6)'; g.lineWidth = 1.2; g.beginPath();
       for (i = 0; i < netHist.length; i++) {
         var hx = 470 - (netHist.length - 1 - i) * (470 / 71), hy = oy + 34 - Math.max(0, Math.min(1, (netHist[i] + 90) / 60)) * 68;
         if (i) g.lineTo(hx, hy); else g.moveTo(hx, hy);
@@ -405,9 +405,9 @@ var OrtiSaver = (function () {
     // Den svepande linjen över hela kolumnen
     var sy = (t * 40 * sp) % 760 - 60;
     var gr = g.createLinearGradient(0, sy - 30, 0, sy);
-    gr.addColorStop(0, 'rgba(0, 207, 255, 0)'); gr.addColorStop(1, 'rgba(0, 207, 255, 0.035)');
+    gr.addColorStop(0, 'rgba(131, 174, 197, 0)'); gr.addColorStop(1, 'rgba(131, 174, 197, 0.035)');
     g.fillStyle = gr; g.fillRect(0, sy - 30, 470, 30);
-    g.fillStyle = 'rgba(0, 207, 255, 0.18)'; g.fillRect(0, sy, 470, 1);
+    g.fillStyle = 'rgba(131, 174, 197, 0.18)'; g.fillRect(0, sy, 470, 1);
   }
 
   function anaLoop() {

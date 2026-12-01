@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#02060D}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+// O.R.T.I. emblem – procedural render. Params via URL: size, icon (1 = thicker lines for small sizes), seed
+const P = new URLSearchParams(location.search);
+const S = +(P.get('size') || 2048);
+const ICON = P.get('icon') === '1';
+const SEED = +(P.get('seed') || 7);
+const K = S / 1000;               // pixels per unit (design space 1000 x 1000)
+const LW = ICON ? 2.6 : 1;        // line weight multiplier
+
+const COL = {
+  black:[2,6,13], navy:[12,32,51], steel:[72,124,156], ice:[196,228,242],
+  gold:[217,164,65], white:[255,241,207], silver:[200,212,222]
+};
+const rgba = (c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const mix = (a,b,t)=>[a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
+
+// ---------- RNG + noise ----------
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R = mulberry32(SEED);
+const perm = new Uint8Array(512); {const p=[...Array(256).keys()];for(let i=255;i>0;i--){const j=(R()*(i+1))|0;[p[i],p[j]]=[p[j],p[i]]}for(let i=0;i<512;i++)perm[i]=p[i&255]}
+const G=[[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]];
+function noise(x,y){const X=Math.floor(x)&255,Y=Math.floor(y)&255;x-=Math.floor(x);y-=Math.floor(y);
+  const f=t=>t*t*t*(t*(t*6-15)+10);const u=f(x),v=f(y);
+  const g=(h,a,b)=>{const q=G[h&7];return q[0]*a+q[1]*b};
+  const aa=perm[X+perm[Y]],ab=perm[X+perm[Y+1]],ba=perm[X+1+perm[Y]],bb=perm[X+1+perm[Y+1]];
+  const l1=g(aa,x,y)+(g(ba,x-1,y)-g(aa,x,y))*u, l2=g(ab,x,y-1)+(g(bb,x-1,y-1)-g(ab,x,y-1))*u;
+  return l1+(l2-l1)*v;}
+function fbm(x,y,o=5){let s=0,a=.5,f=1;for(let i=0;i<o;i++){s+=a*noise(x*f,y*f);f*=2.03;a*=.5}return s}
+
+// ---------- canvases ----------
+const main = document.getElementById('c'); main.width=main.height=S;
+const M = main.getContext('2d');
+function layer(){const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.setTransform(K,0,0,K,0,0);return [c,x]}
+function bloom(src, radii){ // add blurred copies of a layer to main (additive)
+  M.save(); M.setTransform(1,0,0,1,0,0); M.globalCompositeOperation='lighter';
+  for(const [r,a] of radii){ M.filter=r>0?`blur(${r*K}px)`:'none'; M.globalAlpha=a; M.drawImage(src,0,0); }
+  M.restore(); M.filter='none';
+}
+
+// ---------- 1. background + nebula ----------
+function background(){
+  M.fillStyle=rgba(COL.black,1); M.fillRect(0,0,S,S);
+  const N=420, nc=document.createElement('canvas'); nc.width=nc.height=N; const nx=nc.getContext('2d');
+  const img=nx.createImageData(N,N), d=img.data;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const x=i/N, y=j/N, dx=x-.5, dy=y-.5, r=Math.sqrt(dx*dx+dy*dy);
+    const wx=fbm(x*3+11,y*3+3,4), wy=fbm(x*3-7,y*3+19,4);
+    let b=fbm(x*2.2+wx*1.4, y*2.2+wy*1.4, 6)*.5+.5;           // blue nebula
+    let g=fbm(x*3.1-wy*1.2+40, y*3.1+wx*1.2-20, 6)*.5+.5;      // gold clouds
+    b=Math.pow(Math.max(0,b-.38)/.62,1.8); g=Math.pow(Math.max(0,g-.5)/.5,2.4);
+    const halo=Math.exp(-r*r/.045);                              // light from the core
+    const vign=Math.max(0,1-Math.pow(r/.72,2.2));
+    let c=mix(COL.black,COL.navy,Math.min(1,b*1.7*vign+halo*.6));
+    c=mix(c,COL.steel,Math.min(1,b*.30*vign+halo*.12));
+    c=mix(c,COL.gold,Math.min(1,g*.55*vign*(0.55+halo)+halo*.10));
+    const k=(j*N+i)*4; d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2];d[k+3]=255;
+  }
+  nx.putImageData(img,0,0);
+  M.save(); M.imageSmoothingQuality='high'; M.filter=`blur(${3*K}px)`; M.drawImage(nc,0,0,S,S); M.restore(); M.filter='none';
+}
+
+// ---------- 2. stardust ----------
+function stars(){
+  const [c,x]=layer();
+  const n = ICON? 260 : 2600;
+  for(let i=0;i<n;i++){
+    const px=R()*1000, py=R()*1000, r=Math.hypot(px-500,py-500);
+    const s=Math.pow(R(),5)*(ICON?2.2:1.6)+.25, a=(.15+R()*.6)*(r<230?.5:1);
+    const col = R()<.12?COL.gold:(R()<.5?COL.ice:COL.white);
+    x.fillStyle=rgba(col,a); x.beginPath(); x.arc(px,py,s,0,7); x.fill();
+  }
+  // a few luminous particles with halos
+  for(let i=0;i<(ICON?6:22);i++){
+    let px,py; do{px=R()*1000;py=R()*1000}while(Math.hypot(px-500,py-500)<330);
+    const g=x.createRadialGradient(px,py,0,px,py,3+R()*4);
+    const col=R()<.3?COL.gold:COL.ice;
+    g.addColorStop(0,rgba(col,.5)); g.addColorStop(1,rgba(col,0));
+    x.fillStyle=g; x.fillRect(px-10,py-10,20,20);
+  }
+  bloom(c,[[0,1],[2,.6]]);
+}
+
+// ---------- 3. holographic HUD ----------
+function arc(x,r,a0,a1,w,col,al){x.strokeStyle=rgba(col,al);x.lineWidth=w*LW;x.beginPath();x.arc(500,500,r,a0,a1);x.stroke()}
+function hud(){
+  const [c,x]=layer();
+  const D=Math.PI/180;
+  // concentric rings
+  const rings = ICON
+    ? [[300,.9,COL.steel,.55],[352,1,COL.ice,.35],[408,1.1,COL.steel,.6],[420,.8,COL.ice,.35]]
+    : [[292,.5,COL.steel,.35],[300,.8,COL.steel,.55],[330,.4,COL.ice,.25],[352,.7,COL.ice,.38],
+       [376,.4,COL.steel,.4],[398,.5,COL.steel,.45],[408,.9,COL.steel,.6],[420,.6,COL.ice,.35],[428,.3,COL.steel,.3]];
+  for(const [r,w,col,a] of rings) arc(x,r,0,Math.PI*2,w,col,a);
+  // fine radial measurement marks (no numbers)
+  if(!ICON){
+    for(let i=0;i<360;i++){const a=i*D, l=i%10===0?11:(i%5===0?7:3.5), al=i%10===0?.6:.32;
+      x.strokeStyle=rgba(i%90===0?COL.gold:COL.ice,al); x.lineWidth=(i%10===0?.8:.45);
+      x.beginPath(); x.moveTo(500+Math.cos(a)*(398-l),500+Math.sin(a)*(398-l)); x.lineTo(500+Math.cos(a)*398,500+Math.sin(a)*398); x.stroke();}
+    for(let i=0;i<120;i++){const a=i*3*D; x.strokeStyle=rgba(COL.steel,.45); x.lineWidth=.5;
+      x.beginPath(); x.moveTo(500+Math.cos(a)*300,500+Math.sin(a)*300); x.lineTo(500+Math.cos(a)*(i%5?305:311),500+Math.sin(a)*(i%5?305:311)); x.stroke();}
+  } else {
+    for(let i=0;i<72;i++){const a=i*5*D, l=i%18===0?16:(i%2?0:8); if(!l)continue;
+      x.strokeStyle=rgba(i%18===0?COL.gold:COL.ice,.5); x.lineWidth=1.6;
+      x.beginPath(); x.moveTo(500+Math.cos(a)*(398-l),500+Math.sin(a)*(398-l)); x.lineTo(500+Math.cos(a)*398,500+Math.sin(a)*398); x.stroke();}
+  }
+  // segmented translucent panels (annular sectors), 4-fold symmetric, centred on the diagonals
+  function sector(r0,r1,a0,a1,fa,sa,col){
+    x.beginPath(); x.arc(500,500,r1,a0,a1); x.arc(500,500,r0,a1,a0,true); x.closePath();
+    x.fillStyle=rgba(col,fa); x.fill(); x.strokeStyle=rgba(col,sa); x.lineWidth=.6*LW; x.stroke();
+  }
+  for(let q=0;q<4;q++){
+    const base=(45+q*90)*D;
+    // outer band: three segments per diagonal
+    for(let s=-1;s<=1;s++){ const mid=base+s*9.5*D; sector(380,394,mid-4.2*D,mid+4.2*D, s?0.07:0.13, s?0.35:0.55, s?COL.steel:COL.ice); }
+    // inner band: long thin panel with subdivisions
+    sector(334,346,base-22*D,base+22*D,.05,.3,COL.steel);
+    if(!ICON) for(let k=-10;k<=10;k++){const a=base+k*2*D; x.strokeStyle=rgba(COL.ice,.22); x.lineWidth=.4;
+      x.beginPath(); x.moveTo(500+Math.cos(a)*334,500+Math.sin(a)*334); x.lineTo(500+Math.cos(a)*346,500+Math.sin(a)*346); x.stroke();}
+    // champagne-gold accent arcs on the cardinal axes
+    const card=q*90*D;
+    arc(x,352,card-7*D,card+7*D,1.6,COL.gold,.75);
+    arc(x,416,card-14*D,card-3*D,1.1,COL.gold,.45); arc(x,416,card+3*D,card+14*D,1.1,COL.gold,.45);
+    // blue arcs between
+    arc(x,322,base-30*D,base-12*D,1,COL.ice,.4); arc(x,322,base+12*D,base+30*D,1,COL.ice,.4);
+  }
+  // dashed inner ring
+  if(!ICON){x.setLineDash([2,6]); arc(x,312,0,Math.PI*2,.6,COL.ice,.35); x.setLineDash([]);}
+  // discrete illuminated indicators
+  for(let q=0;q<4;q++){
+    const a=q*90*D, px=500+Math.cos(a)*408, py=500+Math.sin(a)*408;
+    x.fillStyle=rgba(COL.ice,.95); x.beginPath(); x.arc(px,py,2.4*LW,0,7); x.fill();
+    const b=(45+q*90)*D;
+    for(const off of [-1,1]){const ax=b+off*16*D; x.fillStyle=rgba(COL.gold,.85); x.beginPath(); x.arc(500+Math.cos(ax)*387,500+Math.sin(ax)*387,1.6*LW,0,7); x.fill();}
+    if(!ICON) for(let k=0;k<5;k++){const ax=a+(k-2)*1.6*D; x.fillStyle=rgba(COL.ice,k===2?.9:.4); x.fillRect(500+Math.cos(ax)*364-1,500+Math.sin(ax)*364-1,2,2);}
+  }
+  bloom(c,[[0,1],[3,.7],[12,.35]]);
+}
+
+// ---------- 4. orbits ----------
+const RX=262, RY=80;
+const ORB=[0,90,45,135].map(d=>d*Math.PI/180);   // horizontal, vertical, two diagonals
+function ept(rot,t,rx=RX,ry=RY){const x=Math.cos(t)*rx,y=Math.sin(t)*ry;return [500+x*Math.cos(rot)-y*Math.sin(rot),500+x*Math.sin(rot)+y*Math.cos(rot)]}
+function orbitColor(t,ph){ // flowing blue -> silver -> gold
+  const u=(Math.sin(t*2+ph)*.5+.5), v=(Math.sin(t*1+ph*1.7+1)*.5+.5);
+  let c=mix(COL.steel,COL.silver,u); c=mix(c,COL.gold,Math.pow(v,1.8)*.9); return c;
+}
+function orbits(){
+  const [c,x]=layer();
+  ORB.forEach((rot,oi)=>{
+    const ph=oi*1.3;
+    const strands = ICON ? [[0,0,1.9,1]] : [[0,0,1.45,1],[2.2,1.2,.35,.5],[-2,-1.1,.35,.45],[4.5,2.6,.22,.25],[-4.2,-2.4,.22,.22]];
+    for(const [drx,dry,w,al] of strands){
+      const n=2400, ch=8;                                   // draw in polyline chunks: seamless joints
+      for(let i=0;i<n;i+=ch){
+        const tm=(i+ch/2)/n*Math.PI*2;
+        const depth=.55+.45*Math.sin(tm+ph*.3);               // front/back for depth
+        const flow=.75+.25*Math.sin(tm*6+ph*3+drx);            // energy flowing along the path
+        x.strokeStyle=rgba(orbitColor(tm,ph+drx*.2),al*depth*flow);
+        x.lineWidth=w*LW*(.7+.5*depth);
+        x.beginPath();
+        for(let k=0;k<=ch;k++){const p=ept(rot,(i+k)/n*Math.PI*2,RX+drx,RY+dry); k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]);}
+        x.stroke();
+      }
+    }
+  });
+  bloom(c,[[0,1],[2.5,1],[9,.6],[26,.3]]);
+  // particles drifting along the orbits
+  const [pc,px]=layer();
+  for(let i=0;i<(ICON?60:700);i++){
+    const rot=ORB[(R()*4)|0], t=R()*Math.PI*2, p=ept(rot,t,RX+(R()-.5)*14,RY+(R()-.5)*8);
+    px.fillStyle=rgba(R()<.3?COL.gold:COL.ice,.25+R()*.5); px.beginPath(); px.arc(p[0],p[1],(.3+Math.pow(R(),4)*1.6)*(ICON?2:1),0,7); px.fill();
+  }
+  bloom(pc,[[0,1],[3,.5]]);
+}
+
+// ---------- 5. electrons (two, ice blue, diagonally opposite) ----------
+function electrons(){
+  const [c,x]=layer();
+  const rot=ORB[3];                       // 135° orbit: upper-left <-> lower-right
+  for(const t0 of [Math.PI, 0]){
+    // trail
+    for(let i=0;i<140;i++){const t=t0-i*.006, p=ept(rot,t), a=Math.pow(1-i/140,2);
+      x.fillStyle=rgba(COL.ice,.35*a); x.beginPath(); x.arc(p[0],p[1],(2.6*(1-i/140)+.4)*LW,0,7); x.fill();}
+    const [ex,ey]=ept(rot,t0);
+    for(const [r,a,col] of [[46,.18,COL.steel],[22,.45,COL.ice],[9,.9,COL.ice],[4,1,COL.white]]){
+      const g=x.createRadialGradient(ex,ey,0,ex,ey,r*(ICON?1.3:1)); g.addColorStop(0,rgba(col,a)); g.addColorStop(1,rgba(col,0));
+      x.fillStyle=g; x.fillRect(ex-60,ey-60,120,120);
+    }
+    // tiny cross-shaped glint, restrained
+    x.strokeStyle=rgba(COL.ice,.35); x.lineWidth=.6*LW;
+    x.beginPath(); x.moveTo(ex-26,ey); x.lineTo(ex+26,ey); x.moveTo(ex,ey-26); x.lineTo(ex,ey+26); x.stroke();
+  }
+  bloom(c,[[0,1],[6,.6]]);
+}
+
+// ---------- 6. nucleus: plasma clouds + quantum filaments + core ----------
+function nucleus(){
+  // soft volumetric glow
+  const [g0,gx]=layer();
+  let g=gx.createRadialGradient(500,500,0,500,500,250);
+  g.addColorStop(0,rgba(COL.gold,.22)); g.addColorStop(.4,rgba(COL.gold,.10)); g.addColorStop(1,rgba(COL.gold,0));
+  gx.fillStyle=g; gx.fillRect(0,0,1000,1000);
+  bloom(g0,[[0,1]]);
+
+  // plasma field (domain-warped noise, masked radially)
+  const N=640, U=170;                       // N px covers 2U units
+  const pc=document.createElement('canvas'); pc.width=pc.height=N; const px=pc.getContext('2d');
+  const img=px.createImageData(N,N), d=img.data;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const ux=(i/N*2-1), uy=(j/N*2-1), r=Math.sqrt(ux*ux+uy*uy);
+    if(r>1){continue}
+    const ang=Math.atan2(uy,ux);
+    const wx=fbm(ux*2.2+5,uy*2.2,4), wy=fbm(ux*2.2,uy*2.2-9,4);
+    let v=fbm(ux*3.2+wx*1.6, uy*3.2+wy*1.6, 6);
+    let swirl=Math.sin(ang*3+r*9+v*5)*.5+.5;          // tendrils
+    let fall=Math.exp(-r*r*4.2);
+    let e=Math.max(0,(v*.5+.55))*fall + Math.pow(swirl,6)*fall*.5;
+    e=Math.pow(Math.min(1,e*1.25),1.4);
+    let col=mix(COL.gold,COL.white,Math.pow(Math.min(1,e),4.5)*.8);
+    // faint ice-blue wisps at the outer plasma
+    const blue=Math.max(0,fbm(ux*4-20,uy*4+13,4))*Math.exp(-Math.pow((r-.55)/.2,2))*.55;
+    col=mix(col,COL.ice,Math.min(1,blue));
+    const a=Math.min(1,e*.62+blue*.25);
+    const k=(j*N+i)*4; d[k]=col[0];d[k+1]=col[1];d[k+2]=col[2];d[k+3]=a*255;
+  }
+  px.putImageData(img,0,0);
+  const [p0,p0x]=layer(); p0x.imageSmoothingQuality='high'; p0x.drawImage(pc,500-U,500-U,2*U,2*U);
+  bloom(p0,[[0,.75],[4,.45],[16,.28]]);
+
+  // quantum energy filaments
+  const [f0,fx]=layer();
+  const nf=ICON?40:170;
+  for(let i=0;i<nf;i++){
+    let a=R()*Math.PI*2, r=26+R()*40, len=40+R()*120, step=1.2;
+    const spin=(R()<.5?-1:1)*(.006+R()*.012), seed=R()*100;
+    const col=R()<.12?COL.ice:(R()<.75?COL.gold:COL.white);
+    const al=.04+R()*.17, w=(.25+R()*.7)*(ICON?2:1);
+    fx.beginPath(); let p=[500+Math.cos(a)*r,500+Math.sin(a)*r]; fx.moveTo(p[0],p[1]);
+    for(let s=0;s<len;s+=step){
+      const n=noise(p[0]*.025+seed,p[1]*.025-seed);
+      a+=spin*step*3+n*.06; r+=step*(.35+.3*n);
+      p=[500+Math.cos(a)*r,500+Math.sin(a)*r]; fx.lineTo(p[0],p[1]);
+      if(r>150)break;
+    }
+    fx.strokeStyle=rgba(col,al); fx.lineWidth=w; fx.stroke();
+  }
+  bloom(f0,[[0,1],[2,.8],[8,.3]]);
+
+  // bright core – always unobstructed (drawn last)
+  const [c0,cx]=layer();
+  for(const [r,a,col] of [[70,.22,COL.gold],[34,.35,COL.gold],[14,.7,COL.white],[6,1,COL.white]]){
+    const q=cx.createRadialGradient(500,500,0,500,500,r); q.addColorStop(0,rgba(col,a)); q.addColorStop(1,rgba(col,0));
+    cx.fillStyle=q; cx.fillRect(500-r,500-r,2*r,2*r);
+  }
+  bloom(c0,[[0,1],[10,.35]]);
+  // sparks around the core
+  const [s0,sx]=layer();
+  for(let i=0;i<(ICON?20:160);i++){const a=R()*Math.PI*2, r=20+Math.pow(R(),.7)*150;
+    sx.fillStyle=rgba(R()<.6?COL.white:COL.gold,.2+R()*.6); sx.beginPath(); sx.arc(500+Math.cos(a)*r,500+Math.sin(a)*r,(.3+Math.pow(R(),3)*1.4)*(ICON?2:1),0,7); sx.fill();}
+  bloom(s0,[[0,1],[3,.5]]);
+}
+
+// ---------- 7. grade: global bloom + vignette ----------
+function grade(){
+  const tmp=document.createElement('canvas'); tmp.width=tmp.height=S; tmp.getContext('2d').drawImage(main,0,0);
+  M.save(); M.globalCompositeOperation='lighter'; M.filter=`blur(${40*K}px)`; M.globalAlpha=.18; M.drawImage(tmp,0,0); M.restore(); M.filter='none';
+  const v=M.createRadialGradient(S/2,S/2,S*.33,S/2,S/2,S*.72);
+  v.addColorStop(0,'rgba(2,6,13,0)'); v.addColorStop(1,'rgba(2,6,13,.85)');
+  M.fillStyle=v; M.fillRect(0,0,S,S);
+}
+
+background(); stars(); hud(); orbits(); nucleus(); electrons(); grade();
+window.DONE=true;
+</script></body></html>

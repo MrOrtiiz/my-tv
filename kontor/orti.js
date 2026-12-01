@@ -874,7 +874,7 @@ var Orti = (function () {
         var back = env.length ? env[Math.max(0, Math.min(env.length - 1, i - (k % 12)))] || 0 : 0;
         var len = 4 + (0.35 * lv + 0.65 * back * fade) * (22 + 26 * Math.abs(Math.sin(k * 0.7 + t / 400)));
         var ang = (k / n) * Math.PI * 2 - Math.PI / 2, ca = Math.cos(ang), sa = Math.sin(ang);
-        g.strokeStyle = 'rgba(223, 251, 255, ' + (0.35 + 0.65 * lv).toFixed(2) + ')';
+        g.strokeStyle = 'rgba(236, 246, 251, ' + (0.35 + 0.65 * lv).toFixed(2) + ')';
         g.lineWidth = 3;
         g.beginPath();
         g.moveTo(360 + ca * r0, 360 + sa * r0);
@@ -885,7 +885,7 @@ var Orti = (function () {
       g.beginPath();
       g.arc(360, 360, r0 - 12, 0, Math.PI * 2);
       g.lineWidth = 1.5 + 5 * lv;
-      g.strokeStyle = 'rgba(95, 230, 235, ' + (0.2 + 0.6 * lv).toFixed(2) + ')';
+      g.strokeStyle = 'rgba(172, 208, 225, ' + (0.2 + 0.6 * lv).toFixed(2) + ')';
       g.stroke();
       glow.style.opacity = (0.15 + 0.6 * lv).toFixed(2);
       if (window.OrtiSaver && OrtiSaver.level) OrtiSaver.level(lv);   // reaktorn och hjärnan pulserar med rösten

@@ -7,9 +7,9 @@
 var Hud = (function () {
   'use strict';
   var root = null, shift = null, on = false, timer = 0;
-  var CYAN = '120, 214, 255', DAYS = ['söndag', 'måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'lördag'],
+  var CYAN = '167, 203, 222', DAYS = ['söndag', 'måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'lördag'],
     MONTHS = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
-  var LEVEL = {green: '52, 199, 89', yellow: '255, 201, 64', red: '255, 69, 58'};
+  var LEVEL = {green: '124, 167, 192', yellow: '221, 172, 80', red: '255, 69, 58'};
 
   function el(tag, cls, parent, text) {
     var e = document.createElement(tag);
@@ -64,13 +64,13 @@ var Hud = (function () {
         for (j = i + 1; j < pts.length; j++) {
           var dx = pts[i][0] - pts[j][0], dy = pts[i][1] - pts[j][1];
           if (dx * dx + dy * dy < 2600) {
-            g.strokeStyle = 'rgba(200, 225, 255, 0.16)';
+            g.strokeStyle = 'rgba(196, 228, 242, 0.16)';
             g.beginPath(); g.moveTo(pts[i][0], pts[i][1]); g.lineTo(pts[j][0], pts[j][1]); g.stroke();
           }
         }
       }
       for (i = 0; i < pts.length; i++) {
-        g.fillStyle = 'rgba(220, 235, 255, ' + (0.35 + pts[i][2] * 0.5) + ')';
+        g.fillStyle = 'rgba(217, 237, 246, ' + (0.35 + pts[i][2] * 0.5) + ')';
         g.beginPath(); g.arc(pts[i][0], pts[i][1], 1 + pts[i][2] * 1.6, 0, Math.PI * 2); g.fill();
       }
     });
@@ -102,9 +102,9 @@ var Hud = (function () {
     // Det breda bandet: tre fjärdedelar av ett varv, i fält.
     layer('band', 1000, function (g) {
       glow(g, 0.55, 26);
-      arc(g, 345, -40, 220, 34, 'rgba(96, 170, 240, 0.55)');
+      arc(g, 345, -40, 220, 34, 'rgba(123, 167, 191, 0.55)');
       glow(g, 0, 0);
-      g.strokeStyle = 'rgba(10, 20, 34, 0.9)';
+      g.strokeStyle = 'rgba(8, 23, 38, 0.9)';
       g.lineWidth = 2;
       for (var d = -40; d <= 220; d += 13) {
         var a = rad(d);
@@ -112,14 +112,14 @@ var Hud = (function () {
       }
       for (var k = 0; k < 5; k++) {
         var b = rad(-20 + k * 7);
-        g.fillStyle = 'rgba(255, 210, 90, 0.95)';
+        g.fillStyle = 'rgba(228, 187, 107, 0.95)';
         g.beginPath(); g.arc(Math.cos(b) * 305, Math.sin(b) * 305, 4, 0, Math.PI * 2); g.fill();
       }
     });
 
     // Inre ringen med prickfältet.
     layer('inner', 1000, function (g) {
-      g.fillStyle = 'rgba(190, 215, 255, 0.10)';
+      g.fillStyle = 'rgba(185, 219, 234, 0.10)';
       for (var y = -262; y <= 262; y += 11) {
         for (var x = -262; x <= 262; x += 11) if (x * x + y * y < 262 * 262 && Math.random() < 0.55) g.fillRect(x, y, 1.6, 1.6);
       }
