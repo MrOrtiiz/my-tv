@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.2.1', BUILD = '2026-11-30';
+  var VERSION = '1.3.0', BUILD = '2026-12-01';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   RELAY = RELAY ? decodeURIComponent(RELAY) : 'https://ntfy.sh/';
   if (!/\/$/.test(RELAY)) RELAY += '/';
@@ -1794,8 +1794,8 @@
       var det = el('details', 'sum', p); el('summary', '', det, 'Ändringslogg');
       CHANGELOG.forEach(function (c) { el('p', 'hint', det, c); });
       var inst = el('details', 'sum', p); inst.id = 'sys-install'; el('summary', '', inst, 'Installera på hemskärmen');
-      el('p', 'hint', inst, 'iPhone (Safari): tryck Dela → Lägg till på hemskärmen. Android (Chrome): menyn ⋮ → Installera app / Lägg till på startskärmen.');
-      el('p', 'hint', inst, 'På iPhone har appen på hemskärmen egen lagring. Tryck först på knappen nedan, så följer alla dina TV:ar med i adressen, och lägg sedan till sidan direkt.');
+      el('p', 'hint', inst, 'iPhone (Safari): tryck Dela → Lägg till på hemskärmen. Android (Chrome): menyn ⋮ → Installera app / Lägg till på startskärmen. Mac (Safari): Arkiv → Lägg till i Dock; Mac (Chrome): installationsikonen i adressfältet.');
+      el('p', 'hint', inst, 'Appen på hemskärmen eller i Dock har egen lagring. Tryck först på knappen nedan, så följer alla dina TV:ar med i adressen, och lägg sedan till sidan direkt.');
       var b = el('button', 'btn wide', inst, 'Förbered: ta med alla TV:ar');
       b.onclick = function () {
         try { history.replaceState(null, '', location.pathname + location.search + Link.hashFor(Devices.cur()) + '&k=' + Link.pack()); } catch (e) {}
@@ -1817,6 +1817,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.3.0 (2026-12-01): Datorläge för Mac (och surfplatta på bredden): menyn till vänster, flikarna bredvid varandra, sökresultaten i två spalter, styr TV:n med Macens piltangenter, Enter och ⌫/Esc, ⌘1–5 byter flik. Lägg till i Dock från Safari.',
     '1.2.1 (2026-11-30): Fish Audio under System → Integrationer för jobbets TV: skicka serverraden och röst-ID:t, TV:n provar servern och säger en testreplik.',
     '1.1.0 (2026-11-30): Skanna QR-koden på TV:n direkt i appen (kameraknappen uppe till vänster om kugghjulet, och i Lägg till enhet). Kopplingskoden från fönstret Mobilen på The Frame.',
     '1.0.0 (2026-11-30): O.R.T.I. Connect. Söksidan och fjärrkontrollen i en app med fem flikar och en gemensam TV-väljare; TV-grupper, favoriter och standard-TV; cirkulär fjärr, touchpad och tangentbord; O.R.T.I.-kärnan med lägen och mikrofonnivå; Titta senare som affischer; TV-inställningar, integrationer och diagnostik; temat följer TV:n; installerbar på hemskärmen. Nycklar skickas utan att ntfy.sh sparar dem.'
@@ -1825,10 +1826,16 @@
 
   // MARK: - Layout: toppanelens höjd, tangentbordet
 
+  // Datorläget (Mac, surfplatta på bredden, ≥ 960 punkter): toppanelen och flikarna blir en meny till vänster (connect.css).
+  var DESK = window.matchMedia ? matchMedia('(min-width: 960px)') : null;
+  function desk() { return !!(DESK && DESK.matches); }
   function layout() {
     var h = $('top').getBoundingClientRect().height;
-    document.querySelector('main').style.top = h + 'px';
+    document.querySelector('main').style.top = desk() ? '' : h + 'px';
+    document.documentElement.style.setProperty('--navtop', Math.round(h) + 'px');
+    document.body.classList.toggle('desk', desk());
   }
+  if (DESK && DESK.addEventListener) DESK.addEventListener('change', layout);
   if (window.ResizeObserver) new ResizeObserver(layout).observe($('top'));
   window.addEventListener('resize', layout);
   if (window.visualViewport) {
@@ -1840,6 +1847,29 @@
       $('nav').style.display = open ? 'none' : '';
     });
   }
+
+  // MARK: - Tangentbordet (Mac och andra datorer): styr den valda TV:n utan att klicka
+
+  var KEYMAP = {ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'ok', Backspace: 'back', Escape: 'back'};
+  var lastKeyAt = 0;
+  document.addEventListener('keydown', function (e) {
+    var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && /^[1-5]$/.test(e.key)) { e.preventDefault(); UI.show(TABS[+e.key - 1]); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;   // Macens egna kortkommandon (⌘R, ⌘W …) får vara
+    if (typing) { if (e.key === 'Escape') t.blur(); return; }
+    if (document.querySelector('.scan')) { if (e.key === 'Escape') Scan.close(); return; }
+    if ($('sheet').classList.contains('on')) { if (e.key === 'Escape') Sheet.close(); return; }
+    if (e.key === '/') { e.preventDefault(); UI.show('sok'); setTimeout(function () { $('q').focus(); }, 50); return; }
+    if (UI.tab !== 'kontroll') return;
+    var d = Devices.cur(), k = KEYMAP[e.key];
+    if (e.key === ' ' && Remote.has(d, 'playpause')) k = 'playpause';
+    if (!k || !Remote.canRemote(d)) return;
+    e.preventDefault();   // också Enter på en knapp med fokus: tangenten går till TV:n, inte till knappen
+    var now = Date.now();
+    if (e.repeat && now - lastKeyAt < 180) return;   // håll inne en pil: ungefär fem steg i sekunden
+    lastKeyAt = now;
+    Remote.key(k);
+  });
 
   // MARK: - Start
 

@@ -405,3 +405,56 @@ body.paused .spin, body.paused .dot { animation-play-state: paused !important; }
 .scan .smsg { min-height: 44px; margin-bottom: 12px; text-align: center; font-size: 15px; color: var(--text); }
 .scan .smsg.bad { color: #FFB4AE; }
 .scan .btnrow .btn { background: rgba(6, 22, 26, 0.85); }
+
+/* MARK: - Datorläget (Mac, surfplatta på bredden): menyn till vänster, innehållet bredvid
+ * connect.js lägger klassen desk på body och --navtop (toppanelens höjd) så att flikarna börjar under TV-väljaren. */
+.deskonly, #nav .core .lbl { display: none; }
+@media (min-width: 960px) {
+  :root { --side: 292px; }
+  #top { right: auto; width: var(--side); padding: calc(var(--safe-t) + 20px) 18px 12px; border-bottom: 0; border-right: 1px solid var(--line);
+    background: rgba(2, 5, 7, 0.82); }
+  /* Rubriken på en egen rad, undertiteln och knapparna (kamera, kugghjul) under den */
+  #top .toprow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'wm wm wm' 'sub scan gear'; gap: 10px 8px; align-items: center; }
+  #top .brand { display: contents; }
+  #top .wm { grid-area: wm; font-size: 13px; }
+  #top .sub { grid-area: sub; white-space: normal; margin-top: 0; }
+  #scanBtn { grid-area: scan; } #gear { grid-area: gear; }
+  .tvpick { margin-top: 14px; }
+  #nav { top: var(--navtop, 150px); right: auto; bottom: 0; width: var(--side); height: auto; padding: 10px 14px 24px; flex-direction: column;
+    align-items: stretch; justify-content: flex-start; gap: 4px; border-top: 0; border-right: 1px solid var(--line); background: rgba(2, 5, 7, 0.82); }
+  #nav button { flex: none; flex-direction: row; justify-content: flex-start; gap: 14px; height: 48px; padding: 0 14px; border-radius: 10px;
+    font-size: 12.5px; letter-spacing: 0.16em; }
+  #nav button:hover { background: rgba(var(--acc), 0.07); color: var(--text); }
+  #nav button.on { background: rgba(var(--acc), 0.12); }
+  #nav button.on::before { left: 0; right: auto; top: 12px; bottom: 12px; width: 3px; height: auto; }
+  #nav .core { margin-top: 0; order: -1; height: 56px; margin-bottom: 6px; }
+  #nav .core .disc { width: 38px; height: 38px; box-shadow: var(--glow); }
+  #nav .core .disc svg { width: 34px; height: 34px; }
+  #nav .core .lbl { display: inline; }
+  #nav .core.on::before { display: block; }
+  main { left: var(--side); top: 0 !important; bottom: 0 !important; }
+  .tab { padding: 32px 44px 48px; }
+  .wrap { max-width: 1120px; }
+  #sys { max-width: 880px; }
+  .ctl-split { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: center; min-height: calc(100vh - 140px); }
+  .padwrap { width: min(34vw, 420px, 62vh); }
+  .touch { height: min(56vh, 420px); }
+  .deskonly { display: block; }
+  .keyhelp { margin: 14px 2px 0; font-size: 12.5px; color: var(--faint); line-height: 1.6; }
+  .keyhelp b { color: var(--dim); font-weight: 600; }
+  .results { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
+  .corewrap { width: min(46vh, 440px); }
+  #ortiApp, #ortiMissing { max-width: 720px; margin-left: auto; margin-right: auto; }
+  /* Muspekaren: samma ljus som vid tryck */
+  .btn:hover, .chip:hover, .key:hover, .iconbtn:hover, .pick:hover, .tvpick:hover { border-color: rgba(var(--acc), 0.75); }
+  .card:hover { border-color: rgba(var(--acc), 0.6); }
+  /* TV-väljaren som ett fönster i mitten i stället för ett ark nerifrån */
+  .sheet { left: calc(50% + var(--side) / 2 - 270px); right: auto; width: 540px; bottom: auto; top: 10vh; max-height: 78vh; border: 1px solid var(--line2);
+    border-radius: 16px; opacity: 0; visibility: hidden; transform: translateY(16px);
+    transition: transform 0.25s var(--ease), opacity 0.2s, visibility 0s linear 0.25s; }
+  .sheet.on { opacity: 1; visibility: visible; transform: none; transition: transform 0.25s var(--ease), opacity 0.2s; }
+  .sheet .grab { display: none; }
+  #toast { left: calc(50% + var(--side) / 2); bottom: 28px; }
+  #offline { left: var(--side); }
+}
