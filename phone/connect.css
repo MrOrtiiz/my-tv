@@ -1,7 +1,7 @@
 /*
  * O.R.T.I. Connect (phone/index.html): mobilens kontrollcentral till Free My TV.
- * Designvariablerna är TV:ns egna från Kontrollrum v4 (tv/holo4.js, tv/holo4.css): turkos 95,230,235, is 223,251,255,
- * bärnsten 255,196,72, mörk botten. Typsnittet är Inter från tv/fonts. Temat (connect.js, Theme) byter --acc och --acc2
+ * Färgerna är O.R.T.I.:s palett (claude/orti-identitet.md, tools/identitet/recolor.py), samma som Kontrollrum v4
+ * (tv/holo4.js): isblått, stålblått, champagneguld, midnattssvart botten. Typsnittet är Inter från tv/fonts. Temat (connect.js, Theme) byter --acc och --acc2
  * när TV:n byter dagens färger (festive.js: --fa, --fb), så att samma variabler gäller överallt.
  */
 
@@ -10,16 +10,16 @@
 :root {
   color-scheme: dark;
   /* TV:ns v4-palett (rgb-tripletter, så att genomskinligheten kan väljas där de används) */
-  --acc: 95, 230, 235;      /* TEAL i holo4.js */
-  --acc2: 223, 251, 255;    /* ICE */
-  --dimc: 38, 110, 120;     /* DIM */
-  --amber: 255, 196, 72;    /* AMBER */
-  --ok: 74, 222, 128;
-  --warn: 245, 158, 11;
+  --acc: 172, 208, 225;      /* TEAL i holo4.js */
+  --acc2: 236, 246, 251;    /* ICE */
+  --dimc: 58, 103, 132;     /* DIM */
+  --amber: 218, 167, 70;    /* AMBER */
+  --ok: 151, 191, 211;
+  --warn: 181, 136, 54;
   --err: 239, 68, 68;
-  --bg0: #020507;
-  --bg1: #06161A;
-  --bg2: #0B1E24;
+  --bg0: #02060D;
+  --bg1: #081726;
+  --bg2: #0B1E2F;
   --text: rgb(var(--acc2));
   --dim: rgba(var(--acc2), 0.58);
   --faint: rgba(var(--acc2), 0.34);
@@ -36,7 +36,7 @@
 }
 body.no-glow { --glow: none; }
 /* Nattläget som i v4 (holo4.css, #h4night): samma färger, dämpade och varmare, lugnare rörelse */
-body[data-theme="night"] #room::after { content: ''; position: absolute; inset: 0; background: rgba(20, 8, 0, 0.42); }
+body[data-theme="night"] #room::after { content: ''; position: absolute; inset: 0; background: rgba(5, 15, 26, 0.42); }
 body[data-theme="night"] .spin { animation-duration: 160s; }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -49,11 +49,11 @@ body {
 }
 /* Rummet: samma mörka yta och svaga ljus i mitten som v4 på TV:n */
 #room { position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 38%, rgba(11, 30, 36, 0.9) 0%, rgba(6, 18, 23, 0.94) 40%, rgba(3, 8, 11, 0.98) 78%, #020507 100%); }
+  background: radial-gradient(ellipse at 50% 38%, rgba(11, 30, 47, 0.9) 0%, rgba(7, 20, 34, 0.94) 40%, rgba(4, 12, 22, 0.98) 78%, #02060D 100%); }
 #room::before { content: ''; position: absolute; inset: 0; opacity: 0.5;
   background-image: linear-gradient(rgba(var(--acc), 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--acc), 0.035) 1px, transparent 1px);
-  background-size: 28px 28px; mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%); }
+  background-size: 28px 28px; mask-image: radial-gradient(ellipse at 50% 40%, #02060D 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #02060D 20%, transparent 75%); }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 input, select, textarea { -webkit-user-select: text; user-select: text; }
@@ -64,22 +64,23 @@ input, select, textarea { -webkit-user-select: text; user-select: text; }
 
 #top { position: fixed; z-index: 20; left: 0; right: 0; top: 0;
   padding: calc(var(--safe-t) + 8px) calc(14px + var(--safe-r)) 8px calc(14px + var(--safe-l));
-  background: linear-gradient(rgba(2, 5, 7, 0.96), rgba(2, 5, 7, 0.82)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  background: linear-gradient(rgba(2, 6, 13, 0.96), rgba(2, 6, 13, 0.82)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line); }
 .toprow { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .brand { flex: 1; min-width: 0; }
 .wm { display: flex; align-items: center; gap: 10px; font-weight: 500; letter-spacing: 0.26em; font-size: 13px; white-space: nowrap; color: rgb(var(--acc)); }
 /* TV:ns O.R.T.I.-märke: ett fyllt turkost band med mörk text (#h4bar .tag i tv/holo4.css) */
-.mk { display: inline-block; padding: 2px 9px; background: rgba(var(--acc), 0.92); color: #031012; font-weight: 600; letter-spacing: 0.2em; font-size: 14px; }
+.mk { display: inline-block; padding: 2px 9px; background: rgba(var(--acc), 0.92); color: #07121E; font-weight: 600; letter-spacing: 0.2em; font-size: 14px; }
+.wm .em { width: 30px; height: 30px; margin: -8px -2px -8px -6px; flex: none; }   /* O.R.T.I.:s emblem (atomen) */
 .sub { font-size: 10.5px; letter-spacing: 0.08em; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
-.iconbtn { width: 44px; height: 44px; flex: none; border: 1px solid var(--line); border-radius: 12px; background: rgba(6, 22, 26, 0.6);
+.iconbtn { width: 44px; height: 44px; flex: none; border: 1px solid var(--line); border-radius: 12px; background: rgba(8, 23, 38, 0.6);
   display: grid; place-items: center; }
 .iconbtn svg { width: 22px; height: 22px; stroke: rgb(var(--acc)); fill: none; stroke-width: 1.6; }
 .iconbtn:active { background: rgba(var(--acc), 0.16); }
 
 /* TV-väljaren: gemensam för alla flikar */
 .tvpick { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; min-height: 46px; padding: 6px 12px;
-  border: 1px solid var(--line2); border-radius: 14px; background: rgba(6, 22, 26, 0.72); text-align: left; }
+  border: 1px solid var(--line2); border-radius: 14px; background: rgba(8, 23, 38, 0.72); text-align: left; }
 .tvpick:active { background: rgba(var(--acc), 0.12); }
 .tvpick .meta { flex: 1; min-width: 0; }
 .tvpick .nm, .tvpick .st { display: block; }
@@ -107,13 +108,13 @@ main { position: fixed; left: 0; right: 0; top: var(--top-real, calc(var(--safe-
 
 /* Paneler: tunna kanter, hörnmarkeringar och en tagg som rubrik, som datanoderna i v4 */
 .panel { position: relative; margin: 0 0 14px; padding: 14px; border: 1px solid var(--line); border-radius: 6px;
-  background: linear-gradient(180deg, rgba(6, 22, 26, 0.72), rgba(4, 14, 17, 0.6)); }
+  background: linear-gradient(180deg, rgba(8, 23, 38, 0.72), rgba(6, 17, 29, 0.6)); }
 .panel::before, .panel::after { content: ''; position: absolute; width: 10px; height: 10px; border: 0 solid rgba(var(--acc), 0.7); pointer-events: none; }
 .panel::before { left: -1px; top: -1px; border-left-width: 1.5px; border-top-width: 1.5px; }
 .panel::after { right: -1px; bottom: -1px; border-right-width: 1.5px; border-bottom-width: 1.5px; }
 .tag { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: rgb(var(--acc)); }
 /* Rubriken som på TV:ns noder: ett fyllt band, sedan en tunn linje */
-.tag .b { display: inline-block; padding: 3px 9px; background: rgba(var(--acc), 0.92); color: #031012; }
+.tag .b { display: inline-block; padding: 3px 9px; background: rgba(var(--acc), 0.92); color: #07121E; }
 .tag::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line2), transparent); }
 .tag .n { color: var(--faint); font-weight: 500; letter-spacing: 0.1em; }
 .hint { font-size: 13.5px; color: var(--dim); margin: 6px 0 10px; }
@@ -125,13 +126,13 @@ main { position: fixed; left: 0; right: 0; top: var(--top-real, calc(var(--safe-
 /* Fält och knappar */
 .field { display: flex; gap: 8px; }
 .field input, .inp { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border: 1px solid var(--line2); border-radius: 12px; outline: 0;
-  background: rgba(2, 8, 10, 0.75); color: var(--text); font-size: 16px; }
+  background: rgba(4, 12, 22, 0.75); color: var(--text); font-size: 16px; }
 .field input:focus, .inp:focus { border-color: rgba(var(--acc), 0.8); box-shadow: 0 0 0 3px rgba(var(--acc), 0.14); }
 .field input::placeholder, .inp::placeholder { color: var(--faint); }
 .btn { min-height: 48px; padding: 0 16px; border: 1px solid var(--line2); border-radius: 12px; background: rgba(var(--acc), 0.1); color: var(--text);
   font-weight: 600; font-size: 15px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .btn:active { background: rgba(var(--acc), 0.24); }
-.btn.pri { background: rgb(var(--acc)); border-color: transparent; color: #031012; }
+.btn.pri { background: rgb(var(--acc)); border-color: transparent; color: #07121E; }
 .btn.pri:active { filter: brightness(0.88); }
 .btn.ghost { background: transparent; }
 .btn.danger { color: rgb(var(--err)); border-color: rgba(var(--err), 0.4); background: rgba(var(--err), 0.08); }
@@ -140,7 +141,7 @@ main { position: fixed; left: 0; right: 0; top: var(--top-real, calc(var(--safe-
 .btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
 .btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
 .btnrow .btn { flex: 1 1 0; }
-.seg { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: rgba(2, 8, 10, 0.7); }
+.seg { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: rgba(4, 12, 22, 0.7); }
 .seg button { flex: 1; min-height: 38px; border: 0; border-radius: 9px; background: transparent; color: var(--dim); font-size: 14px; font-weight: 600; }
 .seg button.on { background: rgba(var(--acc), 0.18); color: var(--text); box-shadow: inset 0 0 0 1px rgba(var(--acc), 0.5); }
 .chips { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -157,7 +158,7 @@ main { position: fixed; left: 0; right: 0; top: var(--top-real, calc(var(--safe-
 /* MARK: - Livestatus */
 
 .live { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 9px 12px; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 6px;
-  background: rgba(4, 14, 17, 0.6); font-size: 12px; color: var(--dim); }
+  background: rgba(6, 17, 29, 0.6); font-size: 12px; color: var(--dim); }
 .live span b { color: var(--text); font-weight: 600; }
 .live .lbl { font-size: 10px; letter-spacing: 0.18em; color: rgb(var(--acc)); width: 100%; }
 
@@ -183,13 +184,13 @@ main { position: fixed; left: 0; right: 0; top: var(--top-real, calc(var(--safe-
 .pad .up { left: 33.5%; top: 2%; } .pad .down { left: 33.5%; bottom: 2%; }
 .pad .left { left: 2%; top: 33.5%; } .pad .right { right: 2%; top: 33.5%; }
 .pad .ok { position: absolute; left: 31%; top: 31%; width: 38%; height: 38%; border-radius: 50%; border: 1px solid rgba(var(--acc), 0.7);
-  background: radial-gradient(circle, rgba(var(--acc), 0.2) 0%, rgba(6, 22, 26, 0.95) 70%); color: rgb(var(--acc2));
+  background: radial-gradient(circle, rgba(var(--acc), 0.2) 0%, rgba(8, 23, 38, 0.95) 70%); color: rgb(var(--acc2));
   font-weight: 600; letter-spacing: 0.22em; font-size: 17px; box-shadow: var(--glow), inset 0 0 24px rgba(var(--acc), 0.25); }
-.pad .ok.on { background: radial-gradient(circle, rgba(var(--acc), 0.55) 0%, rgba(6, 22, 26, 0.95) 75%); transform: scale(0.96); }
+.pad .ok.on { background: radial-gradient(circle, rgba(var(--acc), 0.55) 0%, rgba(8, 23, 38, 0.95) 75%); transform: scale(0.96); }
 .padwrap.dis { opacity: 0.35; pointer-events: none; }
 /* Touchpad-läget */
 .touch { position: relative; height: min(46vh, 340px); margin: 12px 0 16px; border: 1px solid var(--line2); border-radius: 14px; touch-action: none;
-  background: radial-gradient(circle at 50% 50%, rgba(var(--acc), 0.08), rgba(2, 8, 10, 0.75) 70%); display: grid; place-items: center; overflow: hidden; }
+  background: radial-gradient(circle at 50% 50%, rgba(var(--acc), 0.08), rgba(4, 12, 22, 0.75) 70%); display: grid; place-items: center; overflow: hidden; }
 .touch .lbl { color: var(--faint); font-size: 13px; letter-spacing: 0.14em; text-align: center; pointer-events: none; }
 .touch .ripple { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 2px solid rgb(var(--acc)); pointer-events: none;
   animation: ripple 0.5s ease-out forwards; }
@@ -197,7 +198,7 @@ main { position: fixed; left: 0; right: 0; top: var(--top-real, calc(var(--safe-
 @keyframes ripple { from { transform: scale(0.4); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
 @keyframes fadeup { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-20px); } }
 .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.key { min-height: 54px; border: 1px solid var(--line2); border-radius: 12px; background: rgba(6, 22, 26, 0.7); display: flex; flex-direction: column;
+.key { min-height: 54px; border: 1px solid var(--line2); border-radius: 12px; background: rgba(8, 23, 38, 0.7); display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: var(--dim); }
 .key svg { width: 22px; height: 22px; stroke: rgb(var(--acc2)); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .key:active, .key.on { background: rgba(var(--acc), 0.2); border-color: rgba(var(--acc), 0.8); color: var(--text); }
@@ -267,8 +268,8 @@ main { position: fixed; left: 0; right: 0; top: var(--top-real, calc(var(--safe-
 .row:first-of-type { border-top: 0; }
 .row .lab { flex: 1; min-width: 0; }
 .row .lab .s { display: block; font-size: 12.5px; color: var(--dim); }
-.row select, .sel { height: 40px; max-width: 52%; padding: 0 10px; border: 1px solid var(--line2); border-radius: 10px; background: rgba(2, 8, 10, 0.8); color: var(--text); font-size: 14px; }
-.switch { position: relative; width: 50px; height: 30px; flex: none; border-radius: 15px; border: 1px solid var(--line2); background: rgba(2, 8, 10, 0.8); padding: 0; }
+.row select, .sel { height: 40px; max-width: 52%; padding: 0 10px; border: 1px solid var(--line2); border-radius: 10px; background: rgba(4, 12, 22, 0.8); color: var(--text); font-size: 14px; }
+.switch { position: relative; width: 50px; height: 30px; flex: none; border-radius: 15px; border: 1px solid var(--line2); background: rgba(4, 12, 22, 0.8); padding: 0; }
 .switch::after { content: ''; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--faint); transition: transform 0.2s var(--ease), background 0.2s; }
 .switch.on { background: rgba(var(--acc), 0.3); border-color: rgba(var(--acc), 0.8); }
 .switch.on::after { transform: translateX(20px); background: rgb(var(--acc)); }
@@ -288,7 +289,7 @@ main { position: fixed; left: 0; right: 0; top: var(--top-real, calc(var(--safe-
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 13px; }
 .kv dt { color: var(--dim); } .kv dd { margin: 0; text-align: right; word-break: break-word; }
 .errlog { font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dim); max-height: 180px; overflow: auto; white-space: pre-wrap;
-  background: rgba(2, 8, 10, 0.8); border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin-top: 8px; }
+  background: rgba(4, 12, 22, 0.8); border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin-top: 8px; }
 details.sum { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 8px; }
 details.sum summary { font-weight: 600; font-size: 14px; list-style: none; cursor: pointer; }
 details.sum summary::-webkit-details-marker { display: none; }
@@ -300,13 +301,13 @@ details.sum[open] summary::before { content: '▾ '; }
 .tvrow { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-top: 1px solid var(--line); font-size: 15px; }
 .tvrow input { width: 22px; height: 22px; accent-color: rgb(var(--acc)); }
 .tvrow .n { flex: 1; }
-.snap { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(2, 8, 10, 0.8); border: 1px solid var(--line); font-size: 13.5px; }
+.snap { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(4, 12, 22, 0.8); border: 1px solid var(--line); font-size: 13.5px; }
 
 /* MARK: - Navigationen längst ner */
 
 #nav { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; height: calc(var(--nav-h) + var(--safe-b));
   padding: 0 calc(6px + var(--safe-r)) var(--safe-b) calc(6px + var(--safe-l)); display: flex; align-items: stretch;
-  background: linear-gradient(rgba(2, 5, 7, 0.85), rgba(2, 5, 7, 0.98)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  background: linear-gradient(rgba(2, 6, 13, 0.85), rgba(2, 6, 13, 0.98)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-top: 1px solid var(--line); }
 #nav button { flex: 1; min-width: 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); position: relative; }
@@ -317,7 +318,7 @@ details.sum[open] summary::before { content: '▾ '; }
 /* O.R.T.I. i mitten: en rund kärna som på TV:n */
 #nav .core { margin-top: -22px; }
 #nav .core .disc { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; position: relative;
-  background: radial-gradient(circle, rgba(var(--acc), 0.35) 0%, rgba(6, 22, 26, 0.98) 62%); border: 1px solid rgba(var(--acc), 0.7);
+  background: radial-gradient(circle, rgba(var(--acc), 0.35) 0%, rgba(8, 23, 38, 0.98) 62%); border: 1px solid rgba(var(--acc), 0.7);
   box-shadow: 0 0 0 5px var(--bg0), var(--glow); }
 #nav .core .disc svg { width: 54px; height: 54px; stroke: rgb(var(--acc)); stroke-width: 1.2; }
 #nav .core.on::before { display: none; }
@@ -326,16 +327,16 @@ details.sum[open] summary::before { content: '▾ '; }
 
 /* MARK: - Arket med TV:arna */
 
-.scrim { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.55); opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s linear 0.2s; }
+.scrim { position: fixed; inset: 0; z-index: 40; background: rgba(2, 6, 13, 0.55); opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s linear 0.2s; }
 .scrim.on { opacity: 1; visibility: visible; transition: opacity 0.2s; }
 .sheet { position: fixed; z-index: 41; left: 0; right: 0; bottom: 0; max-height: 82vh; overflow-y: auto; padding: 10px calc(16px + var(--safe-r)) calc(18px + var(--safe-b)) calc(16px + var(--safe-l));
-  background: linear-gradient(180deg, #071A1F, #03090B); border-top: 1px solid var(--line2); border-radius: 18px 18px 0 0;
+  background: linear-gradient(180deg, #0A1A2A, #050D17); border-top: 1px solid var(--line2); border-radius: 18px 18px 0 0;
   transform: translateY(105%); transition: transform 0.3s var(--ease); }
 .sheet.on { transform: none; }
 .sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line2); margin: 0 auto 12px; }
 .sheet h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.24em; color: rgb(var(--acc)); margin: 14px 0 6px; }
 .pick { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 8px 10px; margin: 6px 0; border: 1px solid var(--line); border-radius: 12px;
-  background: rgba(6, 22, 26, 0.6); text-align: left; }
+  background: rgba(8, 23, 38, 0.6); text-align: left; }
 .pick.on { border-color: rgba(var(--acc), 0.85); box-shadow: inset 0 0 0 1px rgba(var(--acc), 0.4); }
 .pick .meta { flex: 1; min-width: 0; }
 .pick .nm { font-weight: 600; }
@@ -344,7 +345,7 @@ details.sum[open] summary::before { content: '▾ '; }
 
 /* Toast */
 #toast { position: fixed; z-index: 60; left: 50%; bottom: calc(var(--nav-h) + var(--safe-b) + 14px); transform: translate(-50%, 20px); max-width: 86vw;
-  padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(6, 22, 26, 0.96); color: var(--text); font-size: 14px;
+  padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(8, 23, 38, 0.96); color: var(--text); font-size: 14px;
   opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.25s var(--ease); }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 #toast.bad { border-color: rgba(var(--err), 0.6); }
@@ -358,6 +359,8 @@ details.sum[open] summary::before { content: '▾ '; }
 #boot.gone { opacity: 0; visibility: hidden; }
 #boot .bw { text-align: center; }
 #boot svg { width: 140px; height: 140px; stroke: rgb(var(--acc)); fill: none; }
+#boot .bmark { position: relative; width: 140px; height: 140px; margin: 0 auto; }
+#boot .bmark img { position: absolute; left: 22px; top: 22px; width: 96px; height: 96px; animation: fadein 0.7s var(--ease) 0.15s both; }
 #boot .wm { justify-content: center; margin-top: 14px; font-size: 15px; animation: fadein 0.6s var(--ease) 0.2s both; }
 #boot .mk { font-size: 17px; }
 #boot .r1 { animation: bootring 0.9s var(--ease) both; } #boot .r2 { animation: bootring 0.9s var(--ease) 0.12s both; } #boot .r3 { animation: bootring 0.9s var(--ease) 0.24s both; }
@@ -386,11 +389,11 @@ body.paused .spin, body.paused .dot { animation-play-state: paused !important; }
 /* MARK: - Skanna QR-koden (Scan i connect.js): kamerabilden i helskärm med en sökruta som på TV:ns noder */
 .scanbtn { min-height: 56px; font-size: 16px; }
 .scanbtn svg { width: 24px; height: 24px; }
-.scan { position: fixed; inset: 0; z-index: 70; background: #000; opacity: 0; transition: opacity 0.22s var(--ease); }
+.scan { position: fixed; inset: 0; z-index: 70; background: #02060D; opacity: 0; transition: opacity 0.22s var(--ease); }
 .scan.on { opacity: 1; }
 .scan video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .scan .finder { position: absolute; left: 50%; top: 44%; width: min(72vw, 58vh, 320px); aspect-ratio: 1; transform: translate(-50%, -50%);
-  box-shadow: 0 0 0 100vmax rgba(2, 5, 7, 0.55); border-radius: 6px; }
+  box-shadow: 0 0 0 100vmax rgba(2, 6, 13, 0.55); border-radius: 6px; }
 .scan .finder i { position: absolute; width: 34px; height: 34px; border: 0 solid rgb(var(--acc)); filter: drop-shadow(0 0 6px rgba(var(--acc), 0.9)); }
 .scan .finder .tl { left: -2px; top: -2px; border-left-width: 3px; border-top-width: 3px; }
 .scan .finder .tr { right: -2px; top: -2px; border-right-width: 3px; border-top-width: 3px; }
@@ -401,10 +404,10 @@ body.paused .spin, body.paused .dot { animation-play-state: paused !important; }
 @keyframes scanline { to { top: 90%; } }
 .scan .stop { position: absolute; left: 0; right: 0; top: 0; padding: calc(var(--safe-t) + 14px) 18px 10px; display: flex; justify-content: center; }
 .scan .sbot { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px calc(18px + var(--safe-r)) calc(18px + var(--safe-b)) calc(18px + var(--safe-l));
-  background: linear-gradient(transparent, rgba(2, 5, 7, 0.92) 30%); }
+  background: linear-gradient(transparent, rgba(2, 6, 13, 0.92) 30%); }
 .scan .smsg { min-height: 44px; margin-bottom: 12px; text-align: center; font-size: 15px; color: var(--text); }
 .scan .smsg.bad { color: #FFB4AE; }
-.scan .btnrow .btn { background: rgba(6, 22, 26, 0.85); }
+.scan .btnrow .btn { background: rgba(8, 23, 38, 0.85); }
 
 /* MARK: - Datorläget (Mac, surfplatta på bredden): menyn till vänster, innehållet bredvid
  * connect.js lägger klassen desk på body och --navtop (toppanelens höjd) så att flikarna börjar under TV-väljaren. */
@@ -412,7 +415,7 @@ body.paused .spin, body.paused .dot { animation-play-state: paused !important; }
 @media (min-width: 960px) {
   :root { --side: 292px; }
   #top { right: auto; width: var(--side); padding: calc(var(--safe-t) + 20px) 18px 12px; border-bottom: 0; border-right: 1px solid var(--line);
-    background: rgba(2, 5, 7, 0.82); }
+    background: rgba(2, 6, 13, 0.82); }
   /* Rubriken på en egen rad, undertiteln och knapparna (kamera, kugghjul) under den */
   #top .toprow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'wm wm wm' 'sub scan gear'; gap: 10px 8px; align-items: center; }
   #top .brand { display: contents; }
@@ -421,7 +424,7 @@ body.paused .spin, body.paused .dot { animation-play-state: paused !important; }
   #scanBtn { grid-area: scan; } #gear { grid-area: gear; }
   .tvpick { margin-top: 14px; }
   #nav { top: var(--navtop, 150px); right: auto; bottom: 0; width: var(--side); height: auto; padding: 10px 14px 24px; flex-direction: column;
-    align-items: stretch; justify-content: flex-start; gap: 4px; border-top: 0; border-right: 1px solid var(--line); background: rgba(2, 5, 7, 0.82); }
+    align-items: stretch; justify-content: flex-start; gap: 4px; border-top: 0; border-right: 1px solid var(--line); background: rgba(2, 6, 13, 0.82); }
   #nav button { flex: none; flex-direction: row; justify-content: flex-start; gap: 14px; height: 48px; padding: 0 14px; border-radius: 10px;
     font-size: 12.5px; letter-spacing: 0.16em; }
   #nav button:hover { background: rgba(var(--acc), 0.07); color: var(--text); }

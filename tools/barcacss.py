@@ -1,8 +1,9 @@
 import re, sys
+# Nycklarna är holo4.css:s färger efter O.R.T.I.:s identitet (tools/identitet/recolor.py); värdena är Barças.
 src = open(sys.argv[1]).read()
-MAP = [('rgba(95, 230, 235,', 'rgba(96, 150, 255,'), ('#5FE6EB', '#FFC629'), ('#9BF3F6', '#A9C6FF'), ('#DFFBFF', '#FFF6E2'),
-       ('#EFFEFF', '#FFF8EC'), ('#CFFBFC', '#FFEFD0'), ('rgba(205, 248, 250,', 'rgba(255, 240, 215,'), ('rgba(223, 251, 255,', 'rgba(255, 246, 226,'),
-       ('rgba(3, 9, 12,', 'rgba(9, 6, 24,'), ('rgba(2, 6, 8,', 'rgba(8, 4, 20,'), ('#031012', '#140A00'), ('#6F8F94', '#9A8A7A')]
+MAP = [('rgba(172, 208, 225,', 'rgba(96, 150, 255,'), ('#ACD0E1', '#FFC629'), ('#C8E6F3', '#A9C6FF'), ('#ECF6FB', '#FFF6E2'),
+       ('#F3F9FD', '#FFF8EC'), ('#E8F3F9', '#FFEFD0'), ('rgba(228, 241, 248,', 'rgba(255, 240, 215,'), ('rgba(236, 246, 251,', 'rgba(255, 246, 226,'),
+       ('rgba(5, 13, 23,', 'rgba(9, 6, 24,'), ('rgba(2, 6, 13,', 'rgba(8, 4, 20,'), ('#07121E', '#140A00'), ('#6191AD', '#9A8A7A')]
 src = re.sub(r'/\*.*?\*/', '', src, flags=re.S)
 # skip @keyframes blocks
 src = re.sub(r'@(-webkit-)?keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}', '', src)

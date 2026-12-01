@@ -20,7 +20,7 @@ var Holo = (function () {
   'use strict';
 
   var W = 1920, H = 1080, CX = 960, CY = 392;
-  var TEAL = '95, 230, 235', DIM = '40, 120, 130', AMBER = '255, 196, 72', GREEN = '90, 230, 140', RED = '255, 92, 80';
+  var TEAL = '172, 208, 225', DIM = '64, 112, 142', AMBER = '218, 167, 70', GREEN = '163, 200, 219', RED = '255, 92, 80';
   var LEVEL = {green: GREEN, yellow: AMBER, red: RED};
   var DAYS = ['SÖN', 'MÅN', 'TIS', 'ONS', 'TOR', 'FRE', 'LÖR'];
 

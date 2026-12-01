@@ -20,7 +20,7 @@
 #officeCtl .ocell.bad .ov, #officeCtl .ocell.l-bad .ov { color: rgb(var(--err)); }
 #officeCtl .ocell.l-warn .ov { color: rgb(var(--amber)); }
 #officeCtl .ocell.m-morning { border-color: rgba(var(--amber), 0.5); }
-#officeCtl .ocell.m-eod { border-color: rgba(183, 156, 255, 0.6); }
+#officeCtl .ocell.m-eod { border-color: rgba(134, 176, 199, 0.6); }
 #officeCtl .ocell.m-focus, #officeCtl .ocell.m-command { border-color: rgba(var(--acc), 0.6); }
 #officeCtl .oact { margin: 4px 0 6px; }
 #officeCtl .obig { font-size: 26px; font-weight: 300; margin: 4px 0 12px; color: var(--text); }
@@ -41,10 +41,10 @@
 #officeCtl .otasks { margin-top: 12px; }
 #officeCtl .otask { padding: 10px 0; border-top: 1px solid var(--line); }
 #officeCtl .otl { position: relative; padding-left: 14px; }
-#officeCtl .obar { position: absolute; left: 0; top: 2px; bottom: 2px; width: 4px; border-radius: 2px; background: #5FE6EB; }
-#officeCtl .s-doing .obar { background: #4E8BFF; }
-#officeCtl .s-done .obar { background: #5BE39A; }
-#officeCtl .s-soon .obar { background: #FFA23A; }
+#officeCtl .obar { position: absolute; left: 0; top: 2px; bottom: 2px; width: 4px; border-radius: 2px; background: #ACD0E1; }
+#officeCtl .s-doing .obar { background: #5E8FAB; }
+#officeCtl .s-done .obar { background: #A2C7DA; }
+#officeCtl .s-soon .obar { background: #BE8F39; }
 #officeCtl .s-late .obar { background: #FF5C52; }
 #officeCtl .onm { font-size: 15.5px; font-weight: 600; color: var(--text); }
 #officeCtl .onm.prio::before { content: '◆ '; color: rgb(var(--amber)); font-size: 12px; }

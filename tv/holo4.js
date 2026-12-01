@@ -19,7 +19,7 @@ var Holo4 = (function () {
   'use strict';
 
   var W = 1920, H = 1080, CX = 960, CY = 468;
-  var TEAL = '95, 230, 235', DIM = '38, 110, 120', ICE = '223, 251, 255', AMBER = '255, 196, 72';
+  var TEAL = '172, 208, 225', DIM = '58, 103, 132', ICE = '236, 246, 251', AMBER = '218, 167, 70';
   // Barça-läget på matchdagen (Yuris val 2026-11-29): blått i stället för turkos, granatrött i det svaga, guld i det
   // som lyser. holo4barca.css gör samma byte i rutorna.
   var PALETTE = {std: [TEAL, DIM, ICE, AMBER], barca: ['96, 150, 255', '150, 30, 80', '255, 246, 226', '255, 198, 41']}, palette = 'std';
@@ -112,7 +112,7 @@ var Holo4 = (function () {
     tw += 24;
     g.fillStyle = rgba(TEAL, 0.92);
     g.fillRect(x, y, tw, 26);
-    text(g, label, x + 12, y + 13.5, 14, 'rgb(3, 16, 18)', 'left', 600, 2.5);
+    text(g, label, x + 12, y + 13.5, 14, 'rgb(7, 18, 30)', 'left', 600, 2.5);
     if (w <= tw) return;
     line(g, x + tw, y + 25.5, x + w, y + 25.5, 1, rgba(TEAL, 0.35));
     g.fillStyle = rgba(TEAL, 0.8);
@@ -1048,7 +1048,7 @@ var Holo4 = (function () {
     var nodes = [], seed = 3;
     function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
     for (i = 0; i < 170; i++) nodes.push([(rnd() - 0.5) * 3.6, (rnd() - 0.5) * 2.2, 0.6 + rnd() * 4.2, rnd()]);
-    var BL = '63, 169, 255', LB = '150, 220, 255';
+    var BL = '115, 160, 186', LB = '179, 214, 230';
     function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
 
     function plexus(t, a) {
@@ -1084,14 +1084,14 @@ var Holo4 = (function () {
       var a = x < 0.28 ? x / 0.28 : 1 - (x - 0.28) / 0.72, r = 120 + x * 620;
       var gr = g.createRadialGradient(CX, CY, 0, CX, CY, r);
       gr.addColorStop(0, 'rgba(255, 255, 255, ' + a + ')');
-      gr.addColorStop(0.08, 'rgba(200, 240, 255, ' + a * 0.9 + ')');
+      gr.addColorStop(0.08, 'rgba(216, 236, 246, ' + a * 0.9 + ')');
       gr.addColorStop(0.3, rgba(BL, a * 0.45));
       gr.addColorStop(1, rgba(BL, 0));
       g.fillStyle = gr;
       g.fillRect(CX - r, CY - r, r * 2, r * 2);
       g.save(); g.translate(CX, CY); g.scale(1, 0.018);
       var st = g.createRadialGradient(0, 0, 0, 0, 0, 900);
-      st.addColorStop(0, 'rgba(220, 245, 255, ' + a * 0.9 + ')'); st.addColorStop(1, 'rgba(63, 169, 255, 0)');
+      st.addColorStop(0, 'rgba(231, 242, 248, ' + a * 0.9 + ')'); st.addColorStop(1, 'rgba(115, 160, 186, 0)');
       g.fillStyle = st; g.beginPath(); g.arc(0, 0, 900, 0, Math.PI * 2); g.fill();
       g.restore();
     }
@@ -1137,7 +1137,7 @@ var Holo4 = (function () {
       g.clearRect(0, 0, W, H);
       // svart först, sedan genomskinligt så att rummet syns under (från 2,1 s)
       var bg = 1 - ease((t - 2.1) / 0.9);
-      if (bg > 0) { g.fillStyle = 'rgba(0, 2, 5, ' + bg + ')'; g.fillRect(0, 0, W, H); }
+      if (bg > 0) { g.fillStyle = 'rgba(2, 6, 13, ' + bg + ')'; g.fillRect(0, 0, W, H); }
       plexus(t, ease(t / 0.35) * (1 - ease((t - 1.1) / 0.5)));
       flare(t);
       ring(t);
@@ -1267,7 +1267,7 @@ var Holo4 = (function () {
   /** En panel med fasade hörn och rubrik (som i bilderna). */
   function panel(g, x, y, w, h, title) {
     var k = 14;
-    g.fillStyle = 'rgba(3, 14, 18, 0.55)';
+    g.fillStyle = 'rgba(6, 17, 29, 0.55)';
     g.beginPath();
     g.moveTo(x + k, y); g.lineTo(x + w - k, y); g.lineTo(x + w, y + k); g.lineTo(x + w, y + h - k);
     g.lineTo(x + w - k, y + h); g.lineTo(x + k, y + h); g.lineTo(x, y + h - k); g.lineTo(x, y + k); g.closePath();
@@ -1345,10 +1345,10 @@ var Holo4 = (function () {
     panel(g, 70, 470, 470, 150, 'VECKAN');
     for (i = 0; i < 7; i++) {
       var wd = (i + 1) % 7, now = wd === m.day, x = 92 + i * 63;
-      g.fillStyle = now ? rgba(TEAL, 0.95) : 'rgba(3, 14, 18, 0.6)';
+      g.fillStyle = now ? rgba(TEAL, 0.95) : 'rgba(6, 17, 29, 0.6)';
       g.fillRect(x, 540, 54, 50);
       g.lineWidth = 1; g.strokeStyle = rgba(TEAL, now ? 1 : 0.45); g.strokeRect(x + 0.5, 540.5, 53, 49);
-      text(g, DAYS[wd], x + 27, 565, 15, now ? 'rgb(3, 16, 18)' : rgba(TEAL, 0.75), 'center', 600, 1.5);
+      text(g, DAYS[wd], x + 27, 565, 15, now ? 'rgb(7, 18, 30)' : rgba(TEAL, 0.75), 'center', 600, 1.5);
     }
     // Dygnet: 00–24 med solens timmar och var vi är nu
     panel(g, 70, 650, 470, 250, 'DYGNET');

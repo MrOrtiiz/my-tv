@@ -163,7 +163,7 @@ async def main():
         await tv.evaluate("document.body.className = document.body.className.replace(/\\s*fest(-[\\w-]+)?/g,''); document.body.style.removeProperty('--fa');")
         await ph.wait_for_timeout(5500)
         acc = await ph.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()")
-        rec('Temasynk: tillbaka till O.R.T.I. Standard', acc.replace(' ', '') == '95,230,235', acc)
+        rec('Temasynk: tillbaka till O.R.T.I. Standard', acc.replace(' ', '') == '172,208,225', acc)
 
         # MARK: Sök
         await ph.click('#nav [data-tab="sok"]')

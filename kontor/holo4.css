@@ -10,9 +10,9 @@
 /* Mörkt rum dag som natt: en nästan svart yta över himlen. Vädrets bakgrund lyser svagt igenom och ger djup. */
 #holo4, .h4-dyn { display: none; }
 body.v4 #holo4 { display: block; position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
-  background: rgba(3, 9, 12, 0.9);
-  background: radial-gradient(circle at 960px 468px, rgba(2, 8, 10, 0.97) 0, rgba(2, 8, 10, 0.9) 120px, rgba(2, 8, 10, 0) 230px),
-    radial-gradient(ellipse at 50% 43%, rgba(11, 30, 36, 0.86) 0%, rgba(6, 18, 23, 0.9) 38%, rgba(3, 8, 11, 0.95) 78%, rgba(2, 5, 7, 0.97) 100%); }
+  background: rgba(5, 13, 23, 0.9);
+  background: radial-gradient(circle at 960px 468px, rgba(4, 12, 22, 0.97) 0, rgba(4, 12, 22, 0.9) 120px, rgba(4, 12, 22, 0) 230px),
+    radial-gradient(ellipse at 50% 43%, rgba(11, 30, 47, 0.86) 0%, rgba(7, 20, 34, 0.9) 38%, rgba(4, 12, 22, 0.95) 78%, rgba(2, 6, 13, 0.97) 100%); }
 body.v4 #sky #holo4 canvas { opacity: 1; -webkit-transition: none; transition: none; }
 body.v4 #sky #holo4 .h4-static { left: 0; top: 0; width: 1920px; height: 1080px; }
 body.v4 .h4-ring { position: absolute; }
@@ -31,13 +31,13 @@ body.v4 .h4-orbit { position: absolute; -webkit-transform-origin: 50% 50%; trans
 body.v4 .h4-orbit .h4-ring { position: absolute; }
 body.v4 #sky #holo4 .h4-core, body.v4 #sky #holo4 .h4-bootlines { position: absolute; }
 body.v4 #sky #holo4 .h4-bootlines { left: 0; top: 0; width: 1920px; height: 1080px; }
-body.v4 .h4-pulse { position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; background: rgba(223, 251, 255, 0.85); will-change: transform; }
-body.v4 .h4-pulse.strong { left: -3.5px; top: -3.5px; width: 7px; height: 7px; background: #DFFBFF; }
+body.v4 .h4-pulse { position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; background: rgba(236, 246, 251, 0.85); will-change: transform; }
+body.v4 .h4-pulse.strong { left: -3.5px; top: -3.5px; width: 7px; height: 7px; background: #ECF6FB; }
 body.v4 .h4-docksweep { position: absolute; left: 0; top: 0; width: 60px; height: 2px; will-change: transform;
-  background: -webkit-linear-gradient(left, rgba(95, 230, 235, 0), rgba(95, 230, 235, 0.3)); background: linear-gradient(to right, rgba(95, 230, 235, 0), rgba(95, 230, 235, 0.3)); }
+  background: -webkit-linear-gradient(left, rgba(172, 208, 225, 0), rgba(172, 208, 225, 0.3)); background: linear-gradient(to right, rgba(172, 208, 225, 0), rgba(172, 208, 225, 0.3)); }
 #h4ret { display: none; }
 body.v4 #h4ret { position: absolute; z-index: 6; pointer-events: none; }
-body.v4 #h4ret span { position: absolute; width: 14px; height: 14px; border: 0 solid #DFFBFF; will-change: transform; }
+body.v4 #h4ret span { position: absolute; width: 14px; height: 14px; border: 0 solid #ECF6FB; will-change: transform; }
 body.v4 #h4ret .c0 { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; }
 body.v4 #h4ret .c1 { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px; }
 body.v4 #h4ret .c2 { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; }
@@ -55,14 +55,14 @@ body.v4.h4-boot #holo4 { -webkit-animation: h4in 1.5s cubic-bezier(0.2, 0.8, 0.2
 /* Introt när appen startar (holo4.js): ett eget lager ovanpå allt */
 .h4-intro { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 50; pointer-events: none; }
 /* Appen startar med v4 vald (index.html): bara den mörka bakgrunden tills rummet startar, inget standardutseende först. */
-body.v4-pre #stage { background: #020507; }
+body.v4-pre #stage { background: #02060D; }
 body.v4-pre #sky, body.v4-pre #home, body.v4-pre #drawer { visibility: hidden; }
 /* Startsekvensen: vädrets himmel tonar in tillsammans med rummet, så att den inte lyser upp innan rummets mörka yta finns.
    Mörkt tills rummet har vuxit till full storlek (90 %), sedan till sitt eget vanliga värde (dag eller natt). */
 @-webkit-keyframes h4skyfade { 0%, 90% { opacity: 0; } }
 @keyframes h4skyfade { 0%, 90% { opacity: 0; } }
-@-webkit-keyframes h4skybg { 0%, 90% { background-color: #020507; } }
-@keyframes h4skybg { 0%, 90% { background-color: #020507; } }
+@-webkit-keyframes h4skybg { 0%, 90% { background-color: #02060D; } }
+@keyframes h4skybg { 0%, 90% { background-color: #02060D; } }
 body.v4.h4-boot #sky { -webkit-animation: h4skybg 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation: h4skybg 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 body.v4.h4-boot #sky .grad, body.v4.h4-boot #sky .wx, body.v4.h4-boot #sky #bgA, body.v4.h4-boot #sky #bgB, body.v4.h4-boot #sky .veil {
   -webkit-animation: h4skyfade 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation: h4skyfade 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
@@ -83,9 +83,9 @@ body.v4.h4-boot #tiles, body.v4.h4-boot #buttons, body.v4.h4-boot #h4bar { -webk
 
 /* MARK: - Gemensamt: taggar och text */
 
-body.v4 #top, body.v4 #home { color: #DFFBFF; }
+body.v4 #top, body.v4 #home { color: #ECF6FB; }
 body.v4 .glass, body.v4.night .glass, body.v4.ios .glass, body.v4.ios.night .glass {
-  border-radius: 0; background: none; box-shadow: none; color: #DFFBFF; -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-radius: 0; background: none; box-shadow: none; color: #ECF6FB; -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 body.v4.ios #barca::before, body.v4.ios.night #barca::before { display: none; }
 
@@ -93,28 +93,28 @@ body.v4.ios #barca::before, body.v4.ios.night #barca::before { display: none; }
 
 #h4bar, #h4sys { display: none; }
 body.v4 #h4bar { display: block; position: absolute; left: 36px; right: 420px; top: 26px; height: 28px; line-height: 28px; white-space: nowrap;
-  font-size: 15px; font-weight: 500; letter-spacing: 3px; color: rgba(95, 230, 235, 0.8); pointer-events: none; }
-body.v4 #h4bar .tag { display: inline-block; padding: 0 12px; margin-right: 18px; background: rgba(95, 230, 235, 0.92); color: #031012; font-weight: 600; letter-spacing: 3px; font-size: 14px; }
-body.v4 #h4bar .r { position: absolute; right: 0; top: 0; color: #DFFBFF; }
+  font-size: 15px; font-weight: 500; letter-spacing: 3px; color: rgba(172, 208, 225, 0.8); pointer-events: none; }
+body.v4 #h4bar .tag { display: inline-block; padding: 0 12px; margin-right: 18px; background: rgba(172, 208, 225, 0.92); color: #07121E; font-weight: 600; letter-spacing: 3px; font-size: 14px; }
+body.v4 #h4bar .r { position: absolute; right: 0; top: 0; color: #ECF6FB; }
 
 body.v4 #buttons { -webkit-transform: scale(0.76); transform: scale(0.76); -webkit-transform-origin: 1884px 0; transform-origin: 1884px 0; }
 body.v4 .round, body.v4.night .round, body.v4.ios .round, body.v4.ios.night .round {
-  top: 18px; border-radius: 0; background: rgba(3, 12, 15, 0.6); box-shadow: inset 0 0 0 1.5px rgba(95, 230, 235, 0.55); color: #9BF3F6;
+  top: 18px; border-radius: 0; background: rgba(6, 15, 26, 0.6); box-shadow: inset 0 0 0 1.5px rgba(172, 208, 225, 0.55); color: #C8E6F3;
 }
 body.v4 .round.focus, body.v4.night .round.focus, body.v4.ios .round.focus, body.v4.ios.night .round.focus {
-  -webkit-transform: none; transform: none; background: #5FE6EB; color: #031012; box-shadow: inset 0 0 0 1.5px #CFFBFC;
+  -webkit-transform: none; transform: none; background: #ACD0E1; color: #07121E; box-shadow: inset 0 0 0 1.5px #E8F3F9;
 }
-body.v4 .round .tip, body.v4.night .round .tip { top: 84px; color: #DFFBFF; text-transform: uppercase; letter-spacing: 3px; font-size: 18px; font-weight: 600; }
+body.v4 .round .tip, body.v4.night .round .tip { top: 84px; color: #ECF6FB; text-transform: uppercase; letter-spacing: 3px; font-size: 18px; font-weight: 600; }
 
 /* MARK: - Klockan i kärnan */
 
 body.v4.ios.no-picks #clock { top: 382px; left: 700px; right: 700px; font-size: 112px; }
 body.v4.ios.no-picks #clock .time, body.v4.ios.no-picks.night #clock .time, body.v4.ios.no-picks.fest #clock .time {
-  font-weight: 200; color: #EFFEFF; text-shadow: 0 0 18px rgba(95, 230, 235, 0.25); letter-spacing: 1px;
+  font-weight: 200; color: #F3F9FD; text-shadow: 0 0 18px rgba(172, 208, 225, 0.25); letter-spacing: 1px;
   -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum';
 }
 body.v4.ios.no-picks #clock .date, body.v4.ios.no-picks.night #clock .date {
-  font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: 5px; color: rgba(95, 230, 235, 0.9); text-transform: uppercase;
+  font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: 5px; color: rgba(172, 208, 225, 0.9); text-transform: uppercase;
   margin: 0 0 8px; text-shadow: none; max-width: 460px;
 }
 body.v4 #clock.red .date { color: #FF8A80; }
@@ -123,79 +123,79 @@ body.v4 #clock.red .date { color: #FF8A80; }
 
 body.v4 #h4sys { display: block; position: absolute; left: 64px; top: 112px; width: 430px; }
 body.v4 #h4sys .head, body.v4 #barca .head { position: relative; height: 26px; line-height: 26px; margin-bottom: 10px; white-space: nowrap;
-  border-bottom: 1px solid rgba(95, 230, 235, 0.35); }
-body.v4 #h4sys .tag, body.v4 #barca .head .name { display: inline-block; vertical-align: top; height: 26px; padding: 0 12px; background: rgba(95, 230, 235, 0.92);
-  color: #031012; font-size: 14px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; }
-body.v4 #h4sys .row { height: 34px; line-height: 34px; padding-left: 14px; white-space: nowrap; border-left: 1px solid rgba(95, 230, 235, 0.22);
+  border-bottom: 1px solid rgba(172, 208, 225, 0.35); }
+body.v4 #h4sys .tag, body.v4 #barca .head .name { display: inline-block; vertical-align: top; height: 26px; padding: 0 12px; background: rgba(172, 208, 225, 0.92);
+  color: #07121E; font-size: 14px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; }
+body.v4 #h4sys .row { height: 34px; line-height: 34px; padding-left: 14px; white-space: nowrap; border-left: 1px solid rgba(172, 208, 225, 0.22);
   -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
-body.v4 #h4sys .k { display: inline-block; width: 150px; font-size: 14px; font-weight: 600; letter-spacing: 2.5px; color: rgba(95, 230, 235, 0.75); }
-body.v4 #h4sys .v { font-size: 20px; font-weight: 400; letter-spacing: 1px; color: #DFFBFF; }
+body.v4 #h4sys .k { display: inline-block; width: 150px; font-size: 14px; font-weight: 600; letter-spacing: 2.5px; color: rgba(172, 208, 225, 0.75); }
+body.v4 #h4sys .v { font-size: 20px; font-weight: 400; letter-spacing: 1px; color: #ECF6FB; }
 
 /* MARK: - Barça-noden (höger) */
 
-body.v4.ios.no-picks #barca, body.v4 #barca { top: 112px; left: 1426px; right: auto; width: 430px; padding: 0; color: #DFFBFF; }
-body.v4 #barca .head, body.v4.night #barca .head { color: rgba(95, 230, 235, 0.7); font-size: 13px; letter-spacing: 2px; }
+body.v4.ios.no-picks #barca, body.v4 #barca { top: 112px; left: 1426px; right: auto; width: 430px; padding: 0; color: #ECF6FB; }
+body.v4 #barca .head, body.v4.night #barca .head { color: rgba(172, 208, 225, 0.7); font-size: 13px; letter-spacing: 2px; }
 body.v4 #barca .crest, body.v4 #barca .stripe { display: none !important; }
 body.v4 #barca .stamp, body.v4.ios #barca .stamp { float: none; position: absolute; right: 0; top: 0; margin: 0; opacity: 1; font-size: 13px; font-weight: 600;
-  letter-spacing: 2px; text-transform: uppercase; color: rgba(95, 230, 235, 0.65); }
-body.v4 #barca .page { min-height: 0; padding-left: 14px; border-left: 1px solid rgba(95, 230, 235, 0.22); }
-body.v4 #barca .match, body.v4.night #barca .match, body.v4.ios #barca .match { padding: 8px 0 10px; border-top: 1px solid rgba(95, 230, 235, 0.14); }
+  letter-spacing: 2px; text-transform: uppercase; color: rgba(172, 208, 225, 0.65); }
+body.v4 #barca .page { min-height: 0; padding-left: 14px; border-left: 1px solid rgba(172, 208, 225, 0.22); }
+body.v4 #barca .match, body.v4.night #barca .match, body.v4.ios #barca .match { padding: 8px 0 10px; border-top: 1px solid rgba(172, 208, 225, 0.14); }
 body.v4 #barca .match:first-of-type { border-top: 0; padding-top: 2px; }
 body.v4 #barca .when, body.v4.night #barca .when, body.v4.ios #barca .when, body.v4.ios.night #barca .when {
-  color: #FFC448; font-size: 14px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; }
+  color: #DAA746; font-size: 14px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; }
 body.v4 #barca .when.now { color: #FF7A70; }
-body.v4 #barca .title { font-size: 24px; font-weight: 400; line-height: 32px; color: #EFFEFF; }
+body.v4 #barca .title { font-size: 24px; font-weight: 400; line-height: 32px; color: #F3F9FD; }
 body.v4 #barca .title .rival { width: 24px; height: 24px; vertical-align: -4px; }
 body.v4 #barca .channels, body.v4.night #barca .channels, body.v4 #barca .none, body.v4.night #barca .none, body.v4 #barca .goals, body.v4.night #barca .goals {
-  color: rgba(95, 230, 235, 0.65); font-style: normal; font-size: 15px; letter-spacing: 0.5px; }
+  color: rgba(172, 208, 225, 0.65); font-style: normal; font-size: 15px; letter-spacing: 0.5px; }
 body.v4 #barca .channels.soon { opacity: 1; }
-body.v4 #barca .playhint { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: rgba(95, 230, 235, 0.65); margin: -4px 0 6px; }
+body.v4 #barca .playhint { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: rgba(172, 208, 225, 0.65); margin: -4px 0 6px; }
 body.v4 #barca .live, body.v4.ios #barca .live { border-radius: 0; background: none; color: #FF7A70; box-shadow: inset 0 0 0 1.5px currentColor; }
-body.v4 #barca .score .nums { font-weight: 300; color: #EFFEFF; }
+body.v4 #barca .score .nums { font-weight: 300; color: #F3F9FD; }
 body.v4 #barca.goal { box-shadow: none; }
-body.v4 #barca .goalflash { color: #FFC448; text-shadow: none; font-weight: 600; letter-spacing: 6px; }
+body.v4 #barca .goalflash { color: #DAA746; text-shadow: none; font-weight: 600; letter-spacing: 6px; }
 /* Tabellsidan: platsen stort och tunt, formen som rutor, tabellen som en datatabell. */
-body.v4 #barca .standing { margin: 2px 0 6px; font-size: 16px; font-weight: 500; letter-spacing: 1px; opacity: 1; color: rgba(95, 230, 235, 0.85); text-transform: uppercase; }
-body.v4 #barca .standing .place { font-size: 38px; font-weight: 200; color: #EFFEFF; letter-spacing: 0; text-transform: none; }
+body.v4 #barca .standing { margin: 2px 0 6px; font-size: 16px; font-weight: 500; letter-spacing: 1px; opacity: 1; color: rgba(172, 208, 225, 0.85); text-transform: uppercase; }
+body.v4 #barca .standing .place { font-size: 38px; font-weight: 200; color: #F3F9FD; letter-spacing: 0; text-transform: none; }
 body.v4 #barca .standing .league { font-size: 13px; letter-spacing: 2px; opacity: 1; margin-top: 14px; }
-body.v4 #barca .form .label { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 1; color: rgba(95, 230, 235, 0.75); }
+body.v4 #barca .form .label { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 1; color: rgba(172, 208, 225, 0.75); }
 body.v4 #barca .chip { border-radius: 0; width: 26px; height: 22px; line-height: 22px; font-size: 13px; font-weight: 600; background: none; }
-body.v4 #barca .chip-V { color: #5AE68C; box-shadow: inset 0 0 0 1.5px #5AE68C; }
-body.v4 #barca .chip-O { color: #9FB6BA; box-shadow: inset 0 0 0 1.5px #9FB6BA; }
+body.v4 #barca .chip-V { color: #A3C8DB; box-shadow: inset 0 0 0 1.5px #A3C8DB; }
+body.v4 #barca .chip-O { color: #90B8CE; box-shadow: inset 0 0 0 1.5px #90B8CE; }
 body.v4 #barca .chip-F { color: #FF7A70; box-shadow: inset 0 0 0 1.5px #FF7A70; }
-body.v4 #barca .lastgame { font-size: 14px; letter-spacing: 0.5px; opacity: 1; color: rgba(95, 230, 235, 0.65); }
+body.v4 #barca .lastgame { font-size: 14px; letter-spacing: 0.5px; opacity: 1; color: rgba(172, 208, 225, 0.65); }
 body.v4 #barca .table { font-size: 18px; }
-body.v4 #barca .table .tr { height: 30px; line-height: 30px; border-radius: 0; padding: 0 6px; border-bottom: 1px solid rgba(95, 230, 235, 0.1); }
-body.v4 #barca .table .tr.us { background: rgba(95, 230, 235, 0.14); box-shadow: inset 3px 0 0 #5FE6EB; font-weight: 600; color: #EFFEFF; }
-body.v4 #barca .table .rk { color: rgba(95, 230, 235, 0.75); }
-body.v4 #barca .gap { color: rgba(95, 230, 235, 0.5); }
+body.v4 #barca .table .tr { height: 30px; line-height: 30px; border-radius: 0; padding: 0 6px; border-bottom: 1px solid rgba(172, 208, 225, 0.1); }
+body.v4 #barca .table .tr.us { background: rgba(172, 208, 225, 0.14); box-shadow: inset 3px 0 0 #ACD0E1; font-weight: 600; color: #F3F9FD; }
+body.v4 #barca .table .rk { color: rgba(172, 208, 225, 0.75); }
+body.v4 #barca .gap { color: rgba(172, 208, 225, 0.5); }
 body.v4 #barca .dots { position: absolute; left: 14px; right: auto; top: auto; bottom: -20px; text-align: left; padding: 0; }
-body.v4 #barca .dots span { width: 16px; height: 3px; border-radius: 0; margin: 0 6px 0 0; background: rgba(95, 230, 235, 0.25); }
-body.v4 #barca .dots span.on { background: #5FE6EB; }
+body.v4 #barca .dots span { width: 16px; height: 3px; border-radius: 0; margin: 0 6px 0 0; background: rgba(172, 208, 225, 0.25); }
+body.v4 #barca .dots span.on { background: #ACD0E1; }
 
 /* MARK: - Atmosfären (höger, under Barça): nuläget stort, timmarna (holo4.js ritar), fem dagar som tabell */
 
 body.v4.ios.no-picks #wxtop, body.v4 #wxtop {
   top: 498px; left: 1426px; right: auto; width: 430px; height: auto; padding: 36px 0 0 14px; box-sizing: border-box;
-  -webkit-transform: none; transform: none; border-radius: 0; white-space: normal; color: #DFFBFF;
-  background: none; box-shadow: inset 1px 0 0 rgba(95, 230, 235, 0.22);
+  -webkit-transform: none; transform: none; border-radius: 0; white-space: normal; color: #ECF6FB;
+  background: none; box-shadow: inset 1px 0 0 rgba(172, 208, 225, 0.22);
 }
 body.v4.ios #wxtop::before, body.v4.ios.night #wxtop::before, body.v4 #wxtop::before {
   content: 'ATMOSFÄR  ::  NU'; display: block !important; position: absolute; left: 0; top: 0; right: auto; width: auto; height: 26px; line-height: 26px;
-  padding: 0 12px; border-radius: 0; background: rgba(95, 230, 235, 0.92) !important; color: #031012; font-size: 14px; font-weight: 600; letter-spacing: 2.5px;
+  padding: 0 12px; border-radius: 0; background: rgba(172, 208, 225, 0.92) !important; color: #07121E; font-size: 14px; font-weight: 600; letter-spacing: 2.5px;
   white-space: nowrap; }
-body.v4 #wxtop::after { content: ''; position: absolute; left: 0; right: 0; top: 25px; height: 1px; background: rgba(95, 230, 235, 0.35); }
-body.v4 #wxtop .sym { width: 42px; height: 42px; margin-right: 12px; color: #9BF3F6; }
-body.v4 #wxtop .temp, body.v4.night #wxtop .temp { font-size: 76px; line-height: 92px; font-weight: 200; margin-right: 18px; color: #EFFEFF; letter-spacing: -1px; }
-body.v4 #wxtop .cond, body.v4.night #wxtop .cond { font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; color: #9BF3F6; }
-body.v4 #wxtop .meta, body.v4.night #wxtop .meta { font-size: 15px; line-height: 22px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: rgba(95, 230, 235, 0.7); }
+body.v4 #wxtop::after { content: ''; position: absolute; left: 0; right: 0; top: 25px; height: 1px; background: rgba(172, 208, 225, 0.35); }
+body.v4 #wxtop .sym { width: 42px; height: 42px; margin-right: 12px; color: #C8E6F3; }
+body.v4 #wxtop .temp, body.v4.night #wxtop .temp { font-size: 76px; line-height: 92px; font-weight: 200; margin-right: 18px; color: #F3F9FD; letter-spacing: -1px; }
+body.v4 #wxtop .cond, body.v4.night #wxtop .cond { font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; color: #C8E6F3; }
+body.v4 #wxtop .meta, body.v4.night #wxtop .meta { font-size: 15px; line-height: 22px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: rgba(172, 208, 225, 0.7); }
 body.v4 #wxtop .split { display: none; }
-body.v4 #wxtop .hours { display: block; margin-top: 126px; padding-top: 8px; border-top: 1px solid rgba(95, 230, 235, 0.25); white-space: nowrap; }
+body.v4 #wxtop .hours { display: block; margin-top: 126px; padding-top: 8px; border-top: 1px solid rgba(172, 208, 225, 0.25); white-space: nowrap; }
 body.v4 #wxtop .hour, body.v4 #wxtop .hour.day { width: 82px; }
-body.v4 #wxtop .hour .t, body.v4.night #wxtop .hour .t { font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; color: rgba(95, 230, 235, 0.75); }
-body.v4 #wxtop .hour .sym { width: 24px; height: 24px; margin: 6px auto 4px; color: #9BF3F6; }
-body.v4 #wxtop .hour .d, body.v4.night #wxtop .hour .d { font-size: 19px; line-height: 26px; font-weight: 400; color: #EFFEFF; }
-body.v4 #wxtop .hour .low, body.v4.night #wxtop .hour .low { font-size: 15px; color: rgba(95, 230, 235, 0.65); }
+body.v4 #wxtop .hour .t, body.v4.night #wxtop .hour .t { font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; color: rgba(172, 208, 225, 0.75); }
+body.v4 #wxtop .hour .sym { width: 24px; height: 24px; margin: 6px auto 4px; color: #C8E6F3; }
+body.v4 #wxtop .hour .d, body.v4.night #wxtop .hour .d { font-size: 19px; line-height: 26px; font-weight: 400; color: #F3F9FD; }
+body.v4 #wxtop .hour .low, body.v4.night #wxtop .hour .low { font-size: 15px; color: rgba(172, 208, 225, 0.65); }
 body.v4 #wxtop.h4-ping .temp { color: #FFFFFF; }
 
 /* MARK: - Datanoderna vid kärnan: nästa match (vänster) och nedräkningen (höger), en tagg och texten under */
@@ -203,38 +203,38 @@ body.v4 #wxtop.h4-ping .temp { color: #FFFFFF; }
 body.v4 #barcapill, body.v4.night #barcapill, body.v4.ios #barcapill,
 body.v4 #countdown, body.v4.ios.no-picks #countdown, body.v4.fest.ios.no-picks #countdown, body.v4.ios.no-picks:not(.night) #countdown {
   top: 744px !important; width: 250px; height: auto; padding: 34px 0 6px; box-sizing: border-box; border-radius: 0; white-space: normal;
-  -webkit-transform: none; transform: none; background: rgba(3, 9, 12, 0.82); box-shadow: none;
-  font-size: 17px; line-height: 23px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: #EFFEFF; }
+  -webkit-transform: none; transform: none; background: rgba(5, 13, 23, 0.82); box-shadow: none;
+  font-size: 17px; line-height: 23px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: #F3F9FD; }
 body.v4 #barcapill, body.v4.night #barcapill, body.v4.ios #barcapill { left: auto !important; right: 1140px; text-align: right; }
 body.v4 #countdown, body.v4.ios.no-picks #countdown, body.v4.fest.ios.no-picks #countdown, body.v4.ios.no-picks:not(.night) #countdown { left: 1140px; right: auto; text-align: left; }
 body.v4 #barcapill::before, body.v4 #countdown::before {
   position: absolute; top: 0; height: 24px; line-height: 24px; padding: 0 10px; font-size: 13px; font-weight: 600; letter-spacing: 2.5px; }
 body.v4 #barcapill .when { display: block; }
-body.v4 #barcapill::before { content: 'NÄSTA MATCH'; right: 0; color: #FFC448; box-shadow: inset 0 0 0 1.5px rgba(255, 196, 72, 0.8); }
-body.v4 #countdown::before { content: 'NEDRÄKNING'; left: 0; background: #FFC448; color: #1A1000; }
+body.v4 #barcapill::before { content: 'NÄSTA MATCH'; right: 0; color: #DAA746; box-shadow: inset 0 0 0 1.5px rgba(218, 167, 70, 0.8); }
+body.v4 #countdown::before { content: 'NEDRÄKNING'; left: 0; background: #DAA746; color: #081523; }
 
 /* MARK: - Dockan: apparna i en rad (home.js), med namnen under och siktet runt den valda */
 
-body.v4 .tile, body.v4.night .tile, body.v4.ios .tile.circ { border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(95, 230, 235, 0.25); }
+body.v4 .tile, body.v4.night .tile, body.v4.ios .tile.circ { border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(172, 208, 225, 0.25); }
 body.v4.ios .tile.circ.bleed img.full { border-radius: 15px; }
 body.v4.ios .tile.circ::before, body.v4.ios.grid-dense .tile.circ::before {
   left: -14px; right: -14px; margin-top: 10px; font-size: 14px; line-height: 18px; font-weight: 500; letter-spacing: 0.5px;
-  color: rgba(205, 248, 250, 0.75); text-shadow: none; }
+  color: rgba(228, 241, 248, 0.75); text-shadow: none; }
 body.v4.ios .tile.circ.focus, body.v4 .tile.focus { -webkit-transform: translateY(-8px); transform: translateY(-8px);
-  box-shadow: 0 0 0 2px #5FE6EB, 0 10px 26px rgba(0, 0, 0, 0.5); }
-body.v4.ios .tile.circ.focus::before { color: #EFFEFF; font-weight: 600; }
+  box-shadow: 0 0 0 2px #ACD0E1, 0 10px 26px rgba(2, 6, 13, 0.5); }
+body.v4.ios .tile.circ.focus::before { color: #F3F9FD; font-weight: 600; }
 
 /* Barça-noden vald (OK spelar matchen i IPTV): siktet (holo4.js) och en svag yta, ingen gul ram. */
-body.v4 #barca.focus { box-shadow: none; background: rgba(95, 230, 235, 0.06); }
+body.v4 #barca.focus { box-shadow: none; background: rgba(172, 208, 225, 0.06); }
 
 /* MARK: - Skärmsläckarna i v4 (holo4.js saver): viloläget som en stor kärna, bilderna med kontrollrummets ram */
 
-body.v4 #ambient.h4-saver, body.v4.fest #ambient.h4-saver { background: #03080B; background: radial-gradient(ellipse at 50% 48%, #0B1E24 0%, #061217 40%, #020507 100%); }
+body.v4 #ambient.h4-saver, body.v4.fest #ambient.h4-saver { background: #040C16; background: radial-gradient(ellipse at 50% 48%, #0B1E2F 0%, #071422 40%, #02060D 100%); }
 body.v4 .h4-saver .h4-saverframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
 body.v4 .h4-saver .h4-ring { position: absolute; }
 
 /* Viloläget O.R.T.I. (holo4.js): O.R.T.I. och klockan uppe till vänster, reaktorn i mitten, panelerna runt om. */
-body.v4 #ambient.h4-saver, body.v4.fest #ambient.h4-saver { background: #010406; background: radial-gradient(ellipse at 55% 50%, #07161C 0%, #03090C 45%, #010305 100%); }
+body.v4 #ambient.h4-saver, body.v4.fest #ambient.h4-saver { background: #02060D; background: radial-gradient(ellipse at 55% 50%, #091726 0%, #050D17 45%, #02060D 100%); }
 body.v4 #ambient.h4-saver .o4-stack { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
 body.v4 #ambient.h4-saver .o4-disc { position: absolute; }
 body.v4 #ambient.h4-saver .o4-disc canvas { position: absolute; left: 0; top: 0; }
@@ -246,26 +246,26 @@ body.v4 #ambient.h4-saver .o4-wave canvas { position: absolute; left: 0; top: 5p
 body.h4-low #ambient.h4-saver .o4-wave canvas { -webkit-animation: none; animation: none; }
 body.v4 #ambient.h4-saver .clock, body.v4.fest #ambient.h4-saver .clock {
   left: 96px; right: auto; width: 460px; top: 238px; text-align: left; font-size: 140px; line-height: 150px; font-weight: 200; letter-spacing: 2px;
-  color: #EFFEFF; background: none; -webkit-background-clip: border-box; background-clip: border-box; text-shadow: 0 0 22px rgba(95, 230, 235, 0.35); }
+  color: #F3F9FD; background: none; -webkit-background-clip: border-box; background-clip: border-box; text-shadow: 0 0 22px rgba(172, 208, 225, 0.35); }
 body.v4 #ambient.h4-saver .date, body.v4.fest #ambient.h4-saver .date {
   left: 100px; right: auto; width: 460px; top: 398px; text-align: left; font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: 5px;
-  text-transform: uppercase; color: rgba(95, 230, 235, 0.95); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  text-transform: uppercase; color: rgba(172, 208, 225, 0.95); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.v4 #ambient.h4-saver .side { display: none; }
-body.v4 #saver.h4-saver .shade { height: 620px; background: -webkit-linear-gradient(top, rgba(2, 6, 8, 0), rgba(2, 6, 8, 0.8)); background: linear-gradient(rgba(2, 6, 8, 0), rgba(2, 6, 8, 0.8)); }
+body.v4 #saver.h4-saver .shade { height: 620px; background: -webkit-linear-gradient(top, rgba(2, 6, 13, 0), rgba(2, 6, 13, 0.8)); background: linear-gradient(rgba(2, 6, 13, 0), rgba(2, 6, 13, 0.8)); }
 body.v4 #saver.h4-saver::after { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 120px; pointer-events: none;
-  background: -webkit-linear-gradient(top, rgba(2, 6, 8, 0.7), rgba(2, 6, 8, 0)); background: linear-gradient(rgba(2, 6, 8, 0.7), rgba(2, 6, 8, 0)); }
+  background: -webkit-linear-gradient(top, rgba(2, 6, 13, 0.7), rgba(2, 6, 13, 0)); background: linear-gradient(rgba(2, 6, 13, 0.7), rgba(2, 6, 13, 0)); }
 body.v4 #saver.h4-saver .h4-saverframe { z-index: 2; }
 body.v4 #saver.h4-saver .clock, body.v4.fest #saver.h4-saver .clock {
-  left: 64px; bottom: 64px; padding: 4px 0 6px 26px; border-radius: 0; background: none; box-shadow: inset 2px 0 0 #5FE6EB; color: #EFFEFF; }
+  left: 64px; bottom: 64px; padding: 4px 0 6px 26px; border-radius: 0; background: none; box-shadow: inset 2px 0 0 #ACD0E1; color: #F3F9FD; }
 body.v4 #saver.h4-saver .clock .time, body.v4.fest #saver.h4-saver .clock .time {
-  font-size: 140px; font-weight: 200; letter-spacing: 1px; color: #EFFEFF; background: none; -webkit-background-clip: border-box; background-clip: border-box; }
+  font-size: 140px; font-weight: 200; letter-spacing: 1px; color: #F3F9FD; background: none; -webkit-background-clip: border-box; background-clip: border-box; }
 body.v4 #saver.h4-saver .clock .date, body.v4.fest #saver.h4-saver .clock .date { margin-top: 6px; font-size: 18px; font-weight: 600; letter-spacing: 5px;
-  text-transform: uppercase; color: rgba(95, 230, 235, 0.95); }
-body.v4 #saver.h4-saver .clock .title { margin-top: 16px; font-size: 24px; font-weight: 400; letter-spacing: 1px; color: #EFFEFF; }
-body.v4 #saver.h4-saver .clock .hint { margin-top: 6px; font-size: 14px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: rgba(95, 230, 235, 0.75); }
+  text-transform: uppercase; color: rgba(172, 208, 225, 0.95); }
+body.v4 #saver.h4-saver .clock .title { margin-top: 16px; font-size: 24px; font-weight: 400; letter-spacing: 1px; color: #F3F9FD; }
+body.v4 #saver.h4-saver .clock .hint { margin-top: 6px; font-size: 14px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: rgba(172, 208, 225, 0.75); }
 
 /* Startsidan flyttas några pixlar mot inbränning (holo4.js): kanten som då syns är lika mörk som rummet. */
-body.v4 #stage { background: #020507; }
+body.v4 #stage { background: #02060D; }
 body.v4.h4-boot #h4ret { opacity: 0; }
 
 /* MARK: - Noderna av och på (holo4.js): utan Barça flyttar atmosfären upp */
@@ -276,51 +276,51 @@ body.v4.h4-nobarca #wxtop, body.v4.ios.no-picks.h4-nobarca #wxtop { top: 112px; 
 
 #h4match, #h4goal, #h4night { display: none; }
 body.v4 #h4match { position: absolute; left: 700px; width: 520px; top: 546px; text-align: center; pointer-events: none; white-space: nowrap; }
-body.v4 #h4match .tag { display: inline-block; height: 24px; line-height: 24px; padding: 0 12px; background: #FFC448; color: #1A1000;
+body.v4 #h4match .tag { display: inline-block; height: 24px; line-height: 24px; padding: 0 12px; background: #DAA746; color: #081523;
   font-size: 13px; font-weight: 600; letter-spacing: 2.5px; }
-body.v4 #h4match .main { margin-top: 8px; font-size: 21px; line-height: 28px; font-weight: 400; color: #EFFEFF; overflow: hidden; text-overflow: ellipsis; }
-body.v4 #h4match .sub { margin-top: 2px; font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: 2.5px; color: #FFC448; }
+body.v4 #h4match .main { margin-top: 8px; font-size: 21px; line-height: 28px; font-weight: 400; color: #F3F9FD; overflow: hidden; text-overflow: ellipsis; }
+body.v4 #h4match .sub { margin-top: 2px; font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: 2.5px; color: #DAA746; }
 body.v4 #h4match.score .main { font-size: 28px; line-height: 36px; font-weight: 300; letter-spacing: 1px; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
-body.v4.h4-live #h4match .tag { background: #FF7A70; color: #1A0300; }
-body.v4.h4-match #clock .date, body.v4.ios.no-picks.h4-match #clock .date { color: #FFC448; }
-body.v4.h4-match #barca .head .name { background: #FFC448; color: #1A1000; }
-body.v4.h4-match #barca .head { border-bottom-color: rgba(255, 196, 72, 0.5); }
+body.v4.h4-live #h4match .tag { background: #FF7A70; color: #050D17; }
+body.v4.h4-match #clock .date, body.v4.ios.no-picks.h4-match #clock .date { color: #DAA746; }
+body.v4.h4-match #barca .head .name { background: #DAA746; color: #081523; }
+body.v4.h4-match #barca .head { border-bottom-color: rgba(218, 167, 70, 0.5); }
 /* Mål: klockan viker undan, MÅL blinkar i kärnan medan rutan firar (barca.js, 25 sekunder). */
 @-webkit-keyframes h4goal { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 @keyframes h4goal { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 body.v4 #h4goal { position: absolute; left: 700px; width: 520px; top: 380px; text-align: center; font-size: 150px; line-height: 160px;
-  font-weight: 200; letter-spacing: 18px; color: #FFC448; pointer-events: none; -webkit-animation: h4goal 0.9s ease-in-out infinite; animation: h4goal 0.9s ease-in-out infinite; }
+  font-weight: 200; letter-spacing: 18px; color: #DAA746; pointer-events: none; -webkit-animation: h4goal 0.9s ease-in-out infinite; animation: h4goal 0.9s ease-in-out infinite; }
 body.v4.h4-goal #clock { opacity: 0; }
 
 /* MARK: - Nattläge (holo4.js, 22–07): ett svagt varmt lager över rummet; motorn går lugnare */
 
-body.v4.h4-night #h4night { display: block; z-index: 2; pointer-events: none; background: rgba(20, 8, 0, 0.42); }
+body.v4.h4-night #h4night { display: block; z-index: 2; pointer-events: none; background: rgba(5, 15, 26, 0.42); }
 body.v4.h4-night .h4-orbit, body.v4.h4-night .r4-sweep, body.v4.h4-night .h4-docksweep { display: none; }
 
 /* MARK: - Rutorna som öppnas (inställningar, genvägar, ingångar, språk, stad, nycklar, om): samma stil som rummet */
 
-body.v4 .sheet { background: rgba(2, 6, 8, 0.8); }
+body.v4 .sheet { background: rgba(2, 6, 13, 0.8); }
 body.v4 #settings .box, body.v4 #shelfedit .box, body.v4 #langpick .box, body.v4 #citypick .box, body.v4 #keypick .box, body.v4 #about .box, body.v4 #picker .box,
 body.v4.ios #settings .box, body.v4.ios #shelfedit .box, body.v4.ios #langpick .box, body.v4.ios #citypick .box, body.v4.ios #keypick .box, body.v4.ios #about .box, body.v4.ios #picker .box {
-  border-radius: 0; background: rgba(3, 11, 14, 0.97); -webkit-backdrop-filter: none; backdrop-filter: none;
-  box-shadow: inset 0 0 0 1px rgba(95, 230, 235, 0.45), 0 30px 80px rgba(0, 0, 0, 0.6); color: #DFFBFF; }
+  border-radius: 0; background: rgba(5, 14, 25, 0.97); -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px rgba(172, 208, 225, 0.45), 0 30px 80px rgba(2, 6, 13, 0.6); color: #ECF6FB; }
 body.v4 .box .title { display: inline-block; margin: 0 0 18px 18px; padding: 0 16px; height: 34px; line-height: 34px; font-size: 18px; font-weight: 600;
-  letter-spacing: 4px; text-transform: uppercase; background: rgba(95, 230, 235, 0.92); color: #031012; }
-body.v4 .box .title .sym { width: 20px; height: 20px; margin-right: 10px; vertical-align: -3px; color: #031012; }
+  letter-spacing: 4px; text-transform: uppercase; background: rgba(172, 208, 225, 0.92); color: #07121E; }
+body.v4 .box .title .sym { width: 20px; height: 20px; margin-right: 10px; vertical-align: -3px; color: #07121E; }
 body.v4 .box .row, body.v4.ios .box .row { border-radius: 0; font-size: 26px; font-weight: 500;
-  letter-spacing: 0.5px; color: #DFFBFF; box-shadow: inset 0 -1px 0 rgba(95, 230, 235, 0.1); }
-body.v4 .box .row.focus, body.v4.ios .box .row.focus { background: rgba(95, 230, 235, 0.16); box-shadow: inset 3px 0 0 #5FE6EB; }
-body.v4 .box .row .value { color: #9BF3F6; }
-body.v4 .box .row .value .chev { color: rgba(95, 230, 235, 0.5); }
-body.v4 .box .row.dim { color: rgba(95, 230, 235, 0.35); }
-body.v4 .box .hint { color: rgba(95, 230, 235, 0.7); }
-body.v4 .toggle, body.v4.ios .toggle { border-radius: 0; background: rgba(95, 230, 235, 0.08); box-shadow: inset 0 0 0 1.5px rgba(95, 230, 235, 0.45); }
-body.v4 .toggle::after { border-radius: 0; background: #6F8F94; box-shadow: none; }
-body.v4 .toggle.on, body.v4.ios .toggle.on { background: rgba(95, 230, 235, 0.85); }
-body.v4 .toggle.on::after { background: #031012; }
-body.v4 .sheet h2 { font-size: 20px; font-weight: 600; letter-spacing: 5px; text-transform: uppercase; color: #5FE6EB; }
+  letter-spacing: 0.5px; color: #ECF6FB; box-shadow: inset 0 -1px 0 rgba(172, 208, 225, 0.1); }
+body.v4 .box .row.focus, body.v4.ios .box .row.focus { background: rgba(172, 208, 225, 0.16); box-shadow: inset 3px 0 0 #ACD0E1; }
+body.v4 .box .row .value { color: #C8E6F3; }
+body.v4 .box .row .value .chev { color: rgba(172, 208, 225, 0.5); }
+body.v4 .box .row.dim { color: rgba(172, 208, 225, 0.35); }
+body.v4 .box .hint { color: rgba(172, 208, 225, 0.7); }
+body.v4 .toggle, body.v4.ios .toggle { border-radius: 0; background: rgba(172, 208, 225, 0.08); box-shadow: inset 0 0 0 1.5px rgba(172, 208, 225, 0.45); }
+body.v4 .toggle::after { border-radius: 0; background: #6191AD; box-shadow: none; }
+body.v4 .toggle.on, body.v4.ios .toggle.on { background: rgba(172, 208, 225, 0.85); }
+body.v4 .toggle.on::after { background: #07121E; }
+body.v4 .sheet h2 { font-size: 20px; font-weight: 600; letter-spacing: 5px; text-transform: uppercase; color: #ACD0E1; }
 body.v4 .cell .face { border-radius: 14px; }
-body.v4 .cell.focus .face { box-shadow: 0 0 0 2px #5FE6EB, 0 14px 30px rgba(0, 0, 0, 0.5); }
-body.v4 .cell .label { color: rgba(205, 248, 250, 0.7); }
+body.v4 .cell.focus .face { box-shadow: 0 0 0 2px #ACD0E1, 0 14px 30px rgba(2, 6, 13, 0.5); }
+body.v4 .cell .label { color: rgba(228, 241, 248, 0.7); }
 /* Datumraden i kärnan på en rad också med högtid eller matchdag i den (festive.js), så att klockan står still. */
 body.v4.ios.no-picks #clock .date, body.v4.ios.no-picks.night #clock .date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 780px; line-height: 24px; letter-spacing: 4px; }

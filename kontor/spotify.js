@@ -198,7 +198,7 @@ var Spotify = (function () {
       var half = k < n / 2 ? k : n - 1 - k, band = Math.min(23, Math.floor(half / (n / 2) * 24));
       var v = smooth[band] || 0, len = 3 + v * 46;
       var ang = (k / n) * Math.PI * 2 + Math.PI / 2, ca = Math.cos(ang), sa = Math.sin(ang);
-      g.strokeStyle = 'rgba(95, 230, 235, ' + (0.25 + 0.7 * v).toFixed(2) + ')';
+      g.strokeStyle = 'rgba(172, 208, 225, ' + (0.25 + 0.7 * v).toFixed(2) + ')';
       g.lineWidth = 3;
       g.beginPath();
       g.moveTo(360 + ca * r0, 360 + sa * r0);
@@ -209,7 +209,7 @@ var Spotify = (function () {
     g.beginPath();
     g.arc(360, 360, r0 - 14, 0, Math.PI * 2);
     g.lineWidth = 1.5 + 6 * lv;
-    g.strokeStyle = 'rgba(223, 251, 255, ' + (0.15 + 0.6 * lv).toFixed(2) + ')';
+    g.strokeStyle = 'rgba(236, 246, 251, ' + (0.15 + 0.6 * lv).toFixed(2) + ')';
     g.stroke();
     glow.style.opacity = (0.08 + 0.5 * lv).toFixed(2);
   }
