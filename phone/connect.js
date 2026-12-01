@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.3.0', BUILD = '2026-12-01';
+  var VERSION = '1.3.1', BUILD = '2026-12-01';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   RELAY = RELAY ? decodeURIComponent(RELAY) : 'https://ntfy.sh/';
   if (!/\/$/.test(RELAY)) RELAY += '/';
@@ -257,14 +257,19 @@
     run: function (text, done) {
       var c = Pair.norm(text), sent = false, over = false, es;
       if (!CODE_RE.test(c)) { done('Koden ska vara 8 tecken, som K7QM-4XPA.'); return; }
-      function end(err, d) { if (over) return; over = true; clearTimeout(timer); try { es.close(); } catch (e) {} done(err, d); }
-      var timer = setTimeout(function () { end('TV:n svarade inte. Är fönstret Mobilen öppet på TV:n och koden rätt?'); }, 15000);
+      function end(err, d) { if (over) return; over = true; clearTimeout(timer); clearInterval(again); try { es.close(); } catch (e) {} done(err, d); }
+      var timer = setTimeout(function () { end('TV:n svarade inte. Är fönstret Mobilen öppet på TV:n och koden rätt?'); }, 20000), again = null;
+      function ask() {
+        if (over) return;
+        fetch(RELAY + 'fmtv-p-' + c + '-tv?cache=no', {method: 'POST', body: JSON.stringify({t: 'pair'}), cache: 'no-store', referrerPolicy: 'no-referrer'})
+          .catch(function () { if (!navigator.onLine) end('Mobilen är offline.'); });
+      }
       try { es = new EventSource(RELAY + 'fmtv-p-' + c + '-ph/sse'); } catch (e) { end('Kunde inte ansluta.'); return; }
       es.onopen = function () {
         if (sent) return;
         sent = true;
-        fetch(RELAY + 'fmtv-p-' + c + '-tv?cache=no', {method: 'POST', body: JSON.stringify({t: 'pair'}), cache: 'no-store', referrerPolicy: 'no-referrer'})
-          .catch(function () { end(navigator.onLine ? 'Kunde inte nå ntfy.sh.' : 'Mobilen är offline.'); });
+        // Frågar igen var fjärde sekund: TV:n svarar bara en gång och byter sedan kod, så extra frågor gör inget.
+        ask(); again = setInterval(ask, 4000);
       };
       es.onmessage = function (e) {
         var m, o;
@@ -1817,6 +1822,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.3.1 (2026-12-01): Kopplingskoden frågar TV:n igen var fjärde sekund, så en TV som just tappat nätet hinner svara.',
     '1.3.0 (2026-12-01): Datorläge för Mac (och surfplatta på bredden): menyn till vänster, flikarna bredvid varandra, sökresultaten i två spalter, styr TV:n med Macens piltangenter, Enter och ⌫/Esc, ⌘1–5 byter flik. Lägg till i Dock från Safari.',
     '1.2.1 (2026-11-30): Fish Audio under System → Integrationer för jobbets TV: skicka serverraden och röst-ID:t, TV:n provar servern och säger en testreplik.',
     '1.1.0 (2026-11-30): Skanna QR-koden på TV:n direkt i appen (kameraknappen uppe till vänster om kugghjulet, och i Lägg till enhet). Kopplingskoden från fönstret Mobilen på The Frame.',

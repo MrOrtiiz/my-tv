@@ -265,13 +265,21 @@ var Koppla = (function () {
     codeStop();
     if (!window.EventSource) return;
     code = newCode(); codeAt = Date.now();
-    var mine = code;
+    relisten(code);
+  }
+  function relisten(mine) {
     codeEs = new EventSource(RELAY + 'fmtv-p-' + mine + '-tv/sse');
+    // Stängd anslutning (t.ex. nätet tappades): lyssna igen på samma kod. ntfy skickar bara nya meddelanden,
+    // så TV:ns klocka behövs inte (den går ofta fel på projektorer och sticks).
+    codeEs.onerror = function () {
+      var me = codeEs;
+      if (!me || me.readyState !== 2) return;
+      setTimeout(function () { if (codeEs === me && code === mine) { codeEs = null; code = mine; relisten(mine); } }, 3000);
+    };
     codeEs.onmessage = function (e) {
       var m = null, o = null;
       try { m = JSON.parse(e.data); } catch (x) { return; }
       if (!m || m.event !== 'message' || mine !== code) return;
-      if (m.time && Date.now() / 1000 - m.time > 120) return;
       if (Date.now() - codeAt > 900000) { codeStop(); notify(); return; }
       try { o = JSON.parse(m.message); } catch (x) { return; }
       if (!o || o.t !== 'pair') return;
