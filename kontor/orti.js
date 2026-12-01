@@ -282,7 +282,7 @@ var Orti = (function () {
   }
 
   function pump() {
-    if (current || !queue.length) return;
+    if (current || !queue.length || mic.on) return;   // medan mobilens mikrofon är på väntar det som ska sägas
     current = queue.shift();
     current.at = Date.now();
     caption(current.text);
@@ -379,9 +379,73 @@ var Orti = (function () {
 
   function stop() {
     queue = [];
+    gen++;   // svar från Claude som är på väg sägs inte (aiAsk, restyle)
+    for (var i = 0; i < pending.length; i++) { try { pending[i].abort(); } catch (e) {} }
+    pending = [];
     if (window.FishVoice) FishVoice.stop();
     if (A) { try { A.ortiStop(); } catch (e) {} }
     if (current) { var id = current.id; done(id); }
+    else if (status === 'tanker' || status === 'genererar' || status === 'lyssnar') setStatus('redo');
+  }
+
+  // MARK: - Bearbetning (TÄNKER): Claude svarar eller skriver om; varje anrop räknas så att läget släpper först när
+  // det sista är klart, och ett avbrott (gen) gör att svar som kommer efteråt inte sägs.
+
+  var gen = 0, pending = [];
+  function thinking(x) {
+    pending.push(x);
+    if (!current) setStatus('tanker');
+    return gen;
+  }
+  function thought(x) {
+    for (var i = pending.length - 1; i >= 0; i--) if (pending[i] === x) pending.splice(i, 1);
+  }
+  /** Inget pågår längre (inget tal, ingen bearbetning, ingen mikrofon): tillbaka till REDO. */
+  function settle() {
+    if (current || pending.length || mic.on) return;
+    if (status === 'tanker' || status === 'lyssnar') setStatus('redo');
+  }
+
+  // MARK: - Mikrofonen (mobilens, O.R.T.I. Connect): på, nivåer, av
+  //
+  // TV:n har ingen egen mikrofon. Mobilen säger till när dess mikrofon slås på och av och skickar den uppmätta nivån i
+  // paket (koppla.js, {t:'omic'}). LYSSNAR visas bara då. Kommer inget från mobilen på 3 s (nätet, appen stängd)
+  // räknas mikrofonen som av, så att läget aldrig fastnar.
+
+  var mic = {on: false, at: 0, watch: 0, id: '', ended: ''};
+  function micEvent(o) {
+    var s = o && o.s, id = String(o && o.id || '');
+    if (id && id === mic.ended) return;   // ett sent paket från en mikrofon som redan är av
+    if (s === 'on') {
+      if (!mic.on) {
+        mic.on = true;
+        mic.id = id;
+        if (current || queue.length || pending.length) stop();   // han börjar prata: O.R.T.I. tystnar (avbrutet svar)
+        if (window.OrtiKarna) OrtiKarna.mic.on();
+      }
+      mic.at = Date.now();
+      setStatus('lyssnar');
+      clearInterval(mic.watch);
+      mic.watch = setInterval(function () { if (mic.on && Date.now() - mic.at > 3000) micEnd(false); }, 500);
+    } else if (s === 'lv' && mic.on) {
+      mic.at = Date.now();
+      if (window.OrtiKarna && o.l && o.l.length) OrtiKarna.mic.levels(o.l);
+    } else if (s === 'off') micEnd(o.q === 1);
+  }
+  /** Mikrofonen av. next: en fråga är på väg (TÄNKER tills den kommer, högst 10 s); annars REDO. */
+  function micEnd(next) {
+    clearInterval(mic.watch); mic.watch = 0;
+    if (!mic.on) return;
+    mic.on = false;
+    mic.ended = mic.id;
+    if (window.OrtiKarna) OrtiKarna.mic.off();
+    setTimeout(pump, 300);   // det som väntade medan han pratade
+    if (current) return;
+    if (next) {
+      setStatus('tanker');
+      var g0 = gen;
+      setTimeout(function () { if (g0 === gen && !current && !pending.length && status === 'tanker') setStatus('redo'); }, 10000);
+    } else settle();
   }
 
   // Förhandsvisning i en webbläsare (tester): ingen röst, men samma bild, med en ljudkurva ur texten.
@@ -522,7 +586,10 @@ var Orti = (function () {
     var s = ' ' + raw.replace(/[^a-z0-9åäöéüç]+/g, ' ').trim() + ' ';
     function has(words) { for (var i = 0; i < words.length; i++) if (s.indexOf(' ' + words[i]) >= 0) return true; return false; }
     var r = function (text, lg) { say(text, {reply: reply, prio: 5, lang: lg, quiet: quiet}); };
-    if (!current) setStatus('lyssnar');
+    // Frågan har kommit: mikrofonen (om den användes) är klar och O.R.T.I. bearbetar den. LYSSNAR visas bara medan
+    // mobilens mikrofon faktiskt är på (micEvent nedan), inte för att en fråga kom.
+    micEnd(true);
+    if (!current) { setStatus('tanker'); setTimeout(settle, 0); }
     if (!raw || /^(hej|hallå|tjena|god (morgon|dag|kväll|eftermiddag))[\s!.,]*$/.test(raw)) return r(greeting());
     if (has(['tyst', 'sluta', 'stopp', 'stop ', 'avbryt'])) { stop(); if (reply) reply('Okej.'); return; }
     // Jobbets Systemstatus syns bara på fråga: panelen visas en och en halv minut och O.R.T.I. säger läget (inget till Claude).
@@ -681,8 +748,15 @@ var Orti = (function () {
 
   /** En svensk rad (hälsning, trafik, Barça, väder) på engelska i O.R.T.I.:s stil; done('') om det inte går. */
   function restyle(text, done) {
-    var x = new XMLHttpRequest(), over = false;
-    function end(t) { if (over) return; over = true; done(t || ''); }
+    var x = new XMLHttpRequest(), over = false, my = thinking(x);
+    function end(t) {
+      if (over) return;
+      over = true;
+      thought(x);
+      if (my !== gen) { settle(); return; }   // avbrutet (tyst/stopp) medan Claude skrev om: inget sägs
+      done(t || '');
+      settle();
+    }
     try {
       x.open('POST', 'https://api.anthropic.com/v1/messages', true);
       x.timeout = 12000;
@@ -711,12 +785,13 @@ var Orti = (function () {
     if (Date.now() - talkAt > 5 * 60000) talk = [];   // ett samtal: frågor inom fem minuter hör ihop
     talk.push({role: 'user', content: q});
     if (talk.length > 8) talk = talk.slice(talk.length - 8);
-    setStatus('tanker');
-    var x = new XMLHttpRequest(), over = false;
+    var x = new XMLHttpRequest(), over = false, my = thinking(x);
     function end(text, err) {
       if (over) return;
       over = true;
-      if (!current) setStatus('redo');
+      thought(x);
+      if (my !== gen) { talk.pop(); settle(); return; }   // avbrutet (tyst/stopp) medan Claude tänkte: svaret sägs inte
+      settle();
       if (err || !text) {
         talk.pop();
         lastError = err || 'Claude svarade inte';
@@ -771,7 +846,7 @@ var Orti = (function () {
 
   // MARK: - Bild: vågformen, ringarna, ljuset, texten och statusen
 
-  var root = null, canvas = null, g = null, cap = null, tag = null, glow = null;
+  var root = null, canvas = null, g = null, cap = null, tag = null, glow = null, tagState = null, lamps = null, lampNote = null;
 
   function build() {
     if (root) return;
@@ -786,7 +861,13 @@ var Orti = (function () {
     tag = el('div', 'orti-tag', root);
     el('span', 'dot', tag);
     el('span', 'name', tag, NAME);
-    el('span', 'state', tag);
+    tagState = el('span', 'state', tag);
+    // Kontrollrum v5 (orti.css, body.v5): lägena som fyra lampor i rad; bara den som gäller lyser. Det som inte är ett
+    // läge (AV, BEHÖVER APP, GENERERAR RÖST, FEL) står som text efter lamporna.
+    lamps = el('span', 'lamps', tag);
+    var ln = [['redo', 'VILA'], ['lyssnar', 'LYSSNAR'], ['tanker', 'TÄNKER'], ['talar', 'TALAR']];
+    for (var li = 0; li < ln.length; li++) el('span', 'lamp ' + ln[li][0], lamps, ln[li][1]);
+    lampNote = el('span', 'note', tag);
     setStatus(status);
     // Skärmsläckarna har sin rubrik uppe i mitten: där flyttas statusen upp till höger (orti.css, #orti.saver).
     setInterval(function () {
@@ -797,11 +878,16 @@ var Orti = (function () {
 
   function setStatus(s) {
     status = s;
-    if (!tag) return;
+    if (!tag) { if (window.OrtiKarna) OrtiKarna.status(on() ? s : 'av'); return; }
     var text = !on() ? 'AV' : !A && !sim && !fishReady(true) ? 'BEHÖVER APP 1.5' : s === 'talar' ? 'TALAR' : s === 'lyssnar' ? 'LYSSNAR'
       : s === 'tanker' ? 'TÄNKER' : s === 'genererar' ? 'GENERERAR RÖST' : s === 'fel' ? 'FEL' : 'REDO';
-    tag.lastChild.textContent = '  ::  ' + text;
+    tagState.textContent = '  ::  ' + text;
     tag.className = 'orti-tag ' + (on() ? s : 'av');
+    // v5-lamporna: genererar räknas som TÄNKER (ljudet skapas); fel och avstängt tänder ingen lampa.
+    var lit = !on() ? '' : s === 'genererar' ? 'tanker' : s, kids = lamps.childNodes;
+    for (var k = 0; k < kids.length; k++) kids[k].className = 'lamp ' + kids[k].className.split(' ')[1] + (kids[k].className.split(' ')[1] === lit ? ' on' : '');
+    lampNote.textContent = text === 'TALAR' || text === 'LYSSNAR' || text === 'TÄNKER' || text === 'REDO' ? '' : text;
+    if (window.OrtiKarna) OrtiKarna.status(on() ? s : 'av');
     if (window.Koppla && Koppla.tell) Koppla.tell({t: 'ostate', s: s});   // O.R.T.I. Connect: samma läge i mobilen
     // Skärmsläckarna O.R.T.I. och Neural (ortihud.js) visar samma läge.
     if (window.OrtiSaver && OrtiSaver.state) {
@@ -811,11 +897,13 @@ var Orti = (function () {
   }
 
   var capTimer = 0;
+  /** Texten på eller av; body.orti-said låter Kontrollrum v5 flytta undan det som står på samma rad (orti.css). */
+  function capOn(yes) { setClass(cap, 'on', yes); setClass(document.body, 'orti-said', yes); }
   function caption(text) {
     if (!cap) return;
     clearTimeout(capTimer);
     cap.textContent = text;
-    setClass(cap, 'on', true);
+    capOn(true);
   }
 
   /** Mitten att rita runt: klockan när den syns, annars skärmens mitt (skärmsläckaren). */
@@ -854,7 +942,7 @@ var Orti = (function () {
     function stop() {
       env = [];
       setClass(document.body, 'orti-talk', false);
-      capTimer = setTimeout(function () { setClass(cap, 'on', false); }, 2500);
+      capTimer = setTimeout(function () { capOn(false); }, 2500);
     }
 
     var last = 0;
@@ -890,6 +978,7 @@ var Orti = (function () {
       glow.style.opacity = (0.15 + 0.6 * lv).toFixed(2);
       if (window.OrtiSaver && OrtiSaver.level) OrtiSaver.level(lv);   // reaktorn och hjärnan pulserar med rösten
       if (window.Holo4 && Holo4.level) Holo4.level(lv);              // Kontrollrum v5: atomen i mitten pulserar med rösten
+      if (window.OrtiKarna) OrtiKarna.voice(lv);                     // v5: kärnan, banorna och ljudmarkörerna (karna.js)
       for (var j = 0; j < rings.length; j++) rings[j].style.opacity = env.length ? (0.65 + 0.35 * lv).toFixed(2) : '';
       if (env.length || fade > 0) raf = requestAnimationFrame(frame);
       else { g.clearRect(0, 0, 720, 720); glow.style.opacity = '0'; if (window.OrtiSaver && OrtiSaver.level) OrtiSaver.level(0); if (window.Holo4 && Holo4.level) Holo4.level(0); }
@@ -953,6 +1042,9 @@ var Orti = (function () {
       if (lang() === 'en') say((h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', Sir. ' + NAME + ' at your service. All systems are operational, which is more than can be said for the coffee machine.', {prio: 9, lang: 'en', test: true});
       else say(greetingWord(h) + ', ' + name() + '. Det här är ' + NAME + '. Alla system fungerar.', {prio: 9, test: true});
     }});
+    // Kärnan i Kontrollrum v5 (karna.js): ingen rotation eller vågor, bara lugna ljussteg. Gäller också när TV:n själv
+    // säger att animationer ska tas bort (prefers-reduced-motion).
+    rows.push({label: 'Minskad rörelse (kärnan)', toggle: pref('calm', false) === true, step: function () { Prefs.set('orti.calm', pref('calm', false) !== true); }});
     var flag = function (label, k) {
       rows.push({label: label, toggle: pref(k, true) !== false, dim: dim, step: function () { Prefs.set('orti.' + k, pref(k, true) === false); }});
     };
@@ -974,7 +1066,7 @@ var Orti = (function () {
           build();
           caption('Ankomstlänk för Genvägar på iPhonen:  ' + arriveUrl().replace('https://', ''));
           clearTimeout(capTimer);
-          capTimer = setTimeout(function () { setClass(cap, 'on', false); }, 60000);
+          capTimer = setTimeout(function () { capOn(false); }, 60000);
         }, 400);
       }});
     var ad = arriveDelay();
@@ -1090,7 +1182,7 @@ var Orti = (function () {
       build();
       caption(text);
       clearTimeout(capTimer);
-      capTimer = setTimeout(function () { setClass(cap, 'on', false); }, ms || 60000);
+      capTimer = setTimeout(function () { capOn(false); }, ms || 60000);
     },
     /** Testa rösten (mobilen). */
     test: function () {
@@ -1100,6 +1192,8 @@ var Orti = (function () {
       return say(greetingWord(h) + '. Det här är ' + NAME + '. Alla system fungerar.', {prio: 9, test: true});
     },
     ask: ask,
+    /** Mobilens mikrofon (koppla.js, {t:'omic', s:'on'|'lv'|'off', id, l:[0–99…], q:1}): LYSSNAR och nivån till kärnan. */
+    micEvent: micEvent,
     /** O.R.T.I. Connect: läget just nu, och att ask kan svara tyst (mobilen läser upp). */
     status: function () { return status; }, quiet: true,
     opening: opening,

@@ -34,3 +34,36 @@
 .orti-talk #clock .time { text-shadow: 0 0 28px rgba(172, 208, 225, 0.6); }
 /* Rutorna som öppnas (inställningar m.fl.) ligger över O.R.T.I. */
 .sheet.open ~ #orti, body.sheet-open #orti { display: none; }
+/* Statuslamporna (orti.js) syns bara i Kontrollrum v5; annars står läget som text som förut. */
+#orti .orti-tag .lamps, #orti .orti-tag .note { display: none; }
+/* Kontrollrum v5 (karna.js, holo4.js): kärnan visar rösten själv, så vågformen och ljuset runt klockan behövs inte.
+   Statusen blir fyra lampor (VILA, LYSSNAR, TÄNKER, TALAR) där bara den som gäller lyser; texten under kärnan står
+   fritt under ringarna, med tät bakgrund, så att inget animerat går över den. Lugna färger: stålblått och guld. */
+body.v5 #orti:not(.saver) .orti-wave, body.v5 #orti:not(.saver) .orti-glow { display: none; }
+body.v5 #orti:not(.saver) .orti-cap { top: 778px !important; max-width: 820px; background: #050D17;
+  box-shadow: inset 2px 0 0 #D9A441, 0 0 0 1px rgba(72, 124, 156, 0.35); color: #EAF4F9; }
+body.v5 #orti:not(.saver) .orti-tag { height: 30px; line-height: 30px; top: 50px; padding: 0 5px 0 14px; color: rgba(196, 228, 242, 0.9); background: rgba(4, 12, 22, 0.82);
+  box-shadow: inset 0 0 0 1px rgba(72, 124, 156, 0.55); }
+body.v5 #orti:not(.saver) .orti-tag .state { display: none; }
+/* Medan texten står under kärnan viker taggarna för nästa match och nedräkningen undan (texten täcker deras rad). */
+body.v5.orti-said #barcapill, body.v5.orti-said #countdown { opacity: 0 !important; -webkit-transition: opacity 0.4s; transition: opacity 0.4s; }
+body.v5 #orti:not(.saver) .orti-tag .lamps { display: inline-block; margin-left: 10px; }
+body.v5 #orti:not(.saver) .orti-tag .lamp { display: inline-block; margin-left: 4px; padding: 0 10px; height: 20px; line-height: 20px;
+  vertical-align: 0; font-size: 12px; letter-spacing: 2px; color: rgba(172, 208, 225, 0.34); box-shadow: inset 0 0 0 1px rgba(72, 124, 156, 0.3);
+  -webkit-transition: color 0.4s, background-color 0.4s, box-shadow 0.4s; transition: color 0.4s, background-color 0.4s, box-shadow 0.4s; }
+body.v5 #orti:not(.saver) .orti-tag .lamp.on { color: #C4E4F2; background: rgba(72, 124, 156, 0.32); box-shadow: inset 0 0 0 1px rgba(196, 228, 242, 0.55), inset 0 -2px 0 #ACD0E1; }
+body.v5 #orti:not(.saver) .orti-tag .lamp.lyssnar.on { color: #F0D9A6; background: rgba(217, 164, 65, 0.2); box-shadow: inset 0 0 0 1px rgba(217, 164, 65, 0.55), inset 0 -2px 0 #D9A441; }
+body.v5 #orti:not(.saver) .orti-tag .note { display: inline-block; margin: 0 6px 0 10px; color: #E2B76A; font-size: 11px; letter-spacing: 2px; }
+body.v5 #orti:not(.saver) .orti-tag .note:empty { display: none; }
+/* Punkten: lugn, ingen blinkning; guld när han lyssnar, isblå när O.R.T.I. är aktiv. Fel i guld, aldrig rött/rosa. */
+body.v5 #orti:not(.saver) .orti-tag .dot { -webkit-animation: none; animation: none; background: rgba(72, 124, 156, 0.8); }
+body.v5 #orti:not(.saver) .orti-tag.talar, body.v5 #orti:not(.saver) .orti-tag.tanker, body.v5 #orti:not(.saver) .orti-tag.genererar { color: rgba(196, 228, 242, 0.9); background: rgba(4, 12, 22, 0.82); }
+body.v5 #orti:not(.saver) .orti-tag.talar .dot, body.v5 #orti:not(.saver) .orti-tag.tanker .dot, body.v5 #orti:not(.saver) .orti-tag.genererar .dot { background: #ACD0E1; }
+body.v5 #orti:not(.saver) .orti-tag.lyssnar .dot { background: #D9A441; }
+body.v5 #orti:not(.saver) .orti-tag.fel { color: #E2B76A; box-shadow: inset 0 0 0 1px rgba(217, 164, 65, 0.6); }
+body.v5 #orti:not(.saver) .orti-tag.fel .dot { background: #D9A441; }
+@media (prefers-reduced-motion: reduce) {
+  #orti .orti-tag .dot { -webkit-animation: none !important; animation: none !important; }
+  #orti .orti-cap { -webkit-transition: none; transition: none; }
+}
+

@@ -5,8 +5,8 @@ skärmsläckarna (O.R.T.I., Neural, Kontrollrum, Command Center), O.R.T.I. Offic
 O.R.T.I. Connect och appikonerna (Kontor-appen, barnens LG, mobilappen). **Kontrollrum v5** (samma rum och funktioner som
 v4; mitt i ringarna står atomen, levande, i stället för klockan; tiden står som en tagg vid nu-punkten på dygnsringen och
 datumet i dagens fält på veckoringen; loggan också uppe till vänster; ingen ute/sol-text vid knapparna) är standard hemma
-(`tv/config.js`) och på jobbet (`android/kontor.js`, där atomen också följer O.R.T.I.:s röst via `Holo4.level`). v4 finns
-kvar som val.
+(`tv/config.js`) och på jobbet (`android/kontor.js`, där atomen är levande med O.R.T.I.:s tillstånd – vila, lyssnar,
+tänker, pratar – se [karna.md](karna.md)). v4 finns kvar som val.
 
 **Symbolen är atomen**: champagneguld kärna i mitten, exakt fyra banor (vertikal, horisontell, två diagonala), exakt två
 isblå elektroner diagonalt mittemot varandra, en J.A.R.V.I.S.-inspirerad HUD runt om. Ingen text i emblemet.

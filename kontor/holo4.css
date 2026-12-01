@@ -351,3 +351,16 @@ body.v5.h4-goal #h4atom { opacity: 0; }
 body.v5.h4-wake #h4atom .a5-wrap { -webkit-animation: a5wake 1.2s ease-out both; animation: a5wake 1.2s ease-out both; }
 @-webkit-keyframes a5wake { from { opacity: 0; -webkit-transform: scale(0.82); } to { opacity: 1; -webkit-transform: scale(1); } }
 @keyframes a5wake { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: scale(1); } }
+/* v5 levande (karna.js, 2026-12-01): HUD-ringen runt atomen och kärnans mjuka glöd ritas/styrs av holo4.js efter
+   O.R.T.I.:s tillstånd (vila, lyssnar, tänker, pratar). Den streckade inre ringen ersätts av HUD-ringen. Glöden är
+   ett svagt, diffust champagneguld; kärnan får inget ljushetsfilter (bränns aldrig vit). */
+body.v5 .r4-inner { display: none; }
+#h4atom .a5-hud { position: absolute; left: 60px; top: 60px; width: 360px; height: 360px; }
+#h4atom .a5-glow { position: absolute; left: 70px; top: 70px; width: 340px; height: 340px; border-radius: 50%; opacity: 0.2; mix-blend-mode: screen;
+  background: -webkit-radial-gradient(center, circle, rgba(217, 164, 65, 0.42) 0%, rgba(217, 164, 65, 0.16) 34%, rgba(217, 164, 65, 0) 70%);
+  background: radial-gradient(circle at center, rgba(217, 164, 65, 0.42) 0%, rgba(217, 164, 65, 0.16) 34%, rgba(217, 164, 65, 0) 70%); }
+body.v5 #h4atom.live .a5-fil, body.v5 #h4atom.live .a5-core { -webkit-animation: none; animation: none; }
+body.v5 #h4atom.live .a5-wrap { -webkit-transition: none; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  body.v5 #h4atom .a5-fil, body.v5 #h4atom .a5-core, body.v5.h4-wake #h4atom .a5-wrap { -webkit-animation: none; animation: none; }
+}

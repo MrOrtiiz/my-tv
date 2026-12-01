@@ -130,7 +130,7 @@ var Koppla = (function () {
       connected = true;
       var keys = [];
       for (var kk in KEYS) if (KEYS.hasOwnProperty(kk)) keys.push(kk);
-      post({t: 'hi', tv: tvName(), tmdb: !!(window.Data && Data.hasKey()), orti: !!window.Orti, oq: !!(window.Orti && Orti.quiet), keys: keys,
+      post({t: 'hi', tv: tvName(), tmdb: !!(window.Data && Data.hasKey()), orti: !!window.Orti, oq: !!(window.Orti && Orti.quiet), om: window.Orti && Orti.micEvent ? 1 : 0, keys: keys,
         office: window.Office ? 1 : 0,
         fish: window.FishVoice ? (FishVoice.configured() ? 1 : 0) : undefined,   // Fish Audio-rösten: inställd (1), finns (0)
         st: window.Search && Search.ensure ? Search.ensure() : undefined, status: window.Search && Search.status ? Search.status() : undefined});
@@ -158,6 +158,16 @@ var Koppla = (function () {
     if (o.t === 'orti') {
       if (!window.Orti) { post({t: 'orti', a: 'O.R.T.I. finns inte på ' + tvName() + '.', bad: true}); return; }
       Orti.ask(String(o.q || '').slice(0, 300), function (text) { post({t: 'orti', a: text}); }, {quiet: o.quiet === true});
+      return;
+    }
+    // Mobilens mikrofon (O.R.T.I. Connect): på, nivåerna i paket och av, så att kärnan visar LYSSNAR bara när den
+    // faktiskt är på och följer hans röst (orti.js micEvent, karna.js). Inget ljud skickas, bara nivåer 0–99.
+    if (o.t === 'omic') {
+      if (window.Orti && Orti.micEvent) {
+        var lv = [];
+        for (var li = 0; o.l && li < o.l.length && li < 64; li++) lv.push(Math.max(0, Math.min(99, +o.l[li] || 0)));
+        Orti.micEvent({s: o.s === 'on' || o.s === 'off' || o.s === 'lv' ? o.s : '', id: String(o.id || '').slice(0, 16), l: lv, q: o.q === 1 ? 1 : 0});
+      }
       return;
     }
     // Azure-nyckeln för rösten Mattias: provas med en kort mening och sparas bara på TV:n.

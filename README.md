@@ -48,6 +48,10 @@ säger Yuri det, och då görs det i alla tre mapparna (se CLAUDE.md).
 - O.R.T.I.:s visuella identitet (atomen som emblem, paletten isblått, stålblått, champagneguld och midnatt) gäller alla
   O.R.T.I.-delar och appikonerna: [docs/identitet.md](docs/identitet.md).
 
+- Jobbet, Kontrollrum v5: atomen i mitten är levande med O.R.T.I.:s riktiga tillstånd (vila, lyssnar på mobilens
+  mikrofon, tänker medan Claude svarar, pratar med röstens nivå), med segmenterad HUD-ring och statuslampor:
+  [docs/karna.md](docs/karna.md).
+
 - Hemma: skärmsläckarna **O.R.T.I. – Kärnan** (atomen) och **O.R.T.I. – Command Center** (huset, med Home Assistant):
   [docs/hemma.md](docs/hemma.md).
 

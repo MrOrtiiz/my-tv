@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.6.1', BUILD = '2026-12-01';
+  var VERSION = '1.6.2', BUILD = '2026-12-01';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
   var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
@@ -641,6 +641,7 @@
           d.caps.hass = typeof o.hass === 'string' ? o.hass : undefined;   // Home Assistant (bara TV:ar med tv/hass.js)
           d.caps.orti = !!o.orti;
           d.caps.oq = !!o.oq;
+          d.caps.om = o.om === 1;   // TV:n visar mobilens mikrofon i kärnan (kontor/orti.js micEvent)
           d.caps.office = o.office === 1;   // O.R.T.I. Office (jobbets TV, kontor/office.js)
           d.caps.fish = o.fish === 1 ? true : o.fish === 0 ? false : undefined;   // Fish Audio-rösten (bara jobbets TV har fish.js)
           lv.keys = Array.isArray(o.keys) ? o.keys.filter(function (k) { return typeof k === 'string'; }).slice(0, 30) : null;
@@ -1207,6 +1208,7 @@
 
   var Orti = {
     state: 'standby', level: 0, target: 0, raf: 0, last: 0, angle: [0, 0, 0], rec: null, media: null, analyser: null, waitTimer: 0, lastQ: '',
+    tv: null,   // mikrofonen till TV:ns kärna: {d, id, timer, buf, n}
     stopping: false, log: [], visible: false, heardText: '',
     bind: function () {
       $('ortiForm').onsubmit = function (e) { e.preventDefault(); var v = $('ortiQ').value; $('ortiQ').value = ''; Orti.ask(v); };
@@ -1301,27 +1303,59 @@
       btn.classList.add('on'); btn.lastChild.textContent = 'Lyssnar… tryck för att sluta';
       var live = el('span', 'miclive', null, 'Mikrofonen används');
       Orti.setState('listening', live);
+      Orti.tvMicStart();
       Orti.rec = listen(P.ortiLang, {
         start: function () { if (!P.noMeter) Orti.meter(); },
         interim: function (t) { Orti.heardText = t; $('ortiHeard').textContent = t ? '"' + t + '"' : ''; },
         error: function (er) {
           if (er === 'audio-capture' && Orti.media && !P.noMeter) { P.noMeter = true; save(); }   // mätaren och igenkänningen krockade: utan mätare nästa gång
-          Orti.micEnd();
+          Orti.micEnd(false);
           Orti.fail(er === 'not-allowed' ? 'Mikrofonen är inte tillåten för sidan.' : er === 'no-speech' ? 'Hörde inget.' : 'Taligenkänningen avbröts (' + er + ').');
         },
         end: function (t) {
-          Orti.micEnd();
+          Orti.micEnd(!!t);
           $('ortiHeard').textContent = '';
           if (t) Orti.ask(t); else if (Orti.state === 'listening') Orti.setState('standby', '');
         }
       });
     },
-    micEnd: function () {
+    micEnd: function (next) {
+      Orti.tvMicStop(next);
       Orti.rec = null;
       var btn = $('ortiMic'); btn.classList.remove('on'); btn.lastChild.textContent = 'Prata med O.R.T.I.';
       Orti.unmeter();
     },
-    /** Mikrofonens riktiga ljudnivå till ringarna, bara medan den lyssnar (inget sparas, inget skickas). */
+    /** TV:ns kärna (jobbets TV, kontor/orti.js): att mikrofonen är på, och dess nivå 0–99 var 40:e ms i paket var 0,6 s
+     *  (högst 100 meddelanden i minuten, reläet tar 120). Bara nivåer, aldrig ljud. Utan mätare går paketen tomma, så att
+     *  TV:n vet att mikrofonen fortfarande är på. */
+    tvMicStart: function () {
+      Orti.tvMicStop(false);
+      var d = Devices.cur();
+      if (!d || !d.r || !d.caps.om) return;
+      var m = Orti.tv = {d: d, id: rid(8), buf: [], n: 0, timer: 0};
+      Orti.tvTell(m, {s: 'on'});
+      m.timer = setInterval(function () {
+        if (Orti.analyser) {
+          var a = new Uint8Array(Orti.analyser.fftSize), sum = 0;
+          Orti.analyser.getByteTimeDomainData(a);
+          for (var i = 0; i < a.length; i++) { var v = (a[i] - 128) / 128; sum += v * v; }
+          m.buf.push(Math.round(Math.min(1, Math.sqrt(sum / a.length) * 4.5) * 99));
+        }
+        if (++m.n % 15 === 0) { Orti.tvTell(m, {s: 'lv', l: m.buf}); m.buf = []; }
+      }, 40);
+    },
+    tvMicStop: function (next) {
+      var m = Orti.tv;
+      if (!m) return;
+      clearInterval(m.timer);
+      Orti.tv = null;
+      Orti.tvTell(m, {s: 'off', q: next ? 1 : 0});
+    },
+    tvTell: function (m, o) {
+      o.t = 'omic'; o.id = m.id;
+      Conn.send(m.d, 'r', o, {nocache: true, quiet: true}).catch(function () {});
+    },
+    /** Mikrofonens riktiga ljudnivå till ringarna, bara medan den lyssnar (inget sparas; bara nivåerna går till TV:ns kärna, tvMicStart). */
     meter: function () {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !(window.AudioContext || window.webkitAudioContext)) return;
       navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}).then(function (stream) {
@@ -1901,6 +1935,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.6.2 (2026-12-01): Prata med O.R.T.I.: när mikrofonen är på visar jobbets TV LYSSNAR, och kärnan där följer din röst (bara nivån skickas, aldrig ljud).',
     '1.6.1 (2026-12-01): Utseendet Kontrollrum v5 (v4 med O.R.T.I.:s logga, atomen) går att välja för TV:arna hemma.',
     '1.6.0 (2026-12-01): Appen uppdaterar sig själv: hemskärmsappen hämtar alltid senaste versionen när den öppnas, så du behöver aldrig lägga till den igen och kopplingarna ligger kvar. System → Diagnostik → Koden visar vilken version som laddades.',
     '1.5.1 (2026-12-01): ntfy.sh som reserv: når en TV inte den egna servern (The Frame) går kopplingen, fjärren och sök via ntfy.sh i stället. System → Diagnostik visar vilket relä varje TV går via.',
