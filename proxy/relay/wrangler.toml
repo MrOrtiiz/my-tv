@@ -1,0 +1,17 @@
+# O.R.T.I. – egen meddelandeserver i stället för ntfy.sh. Deploy: se README.md. Inga nycklar här (repot är publikt).
+name = "orti-relay"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+PREFIXES = "fmtv-,orti-"   # bara ämnen som börjar så tas emot
+PER_MINUTE = "120"         # högst så många meddelanden per minut från samma adress
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+# SQLite-lagring krävs för Durable Objects på Cloudflares gratisplan.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]

@@ -43,7 +43,7 @@ def tv_init(phone_url):
     # TV:ns config.js sätter window.CONFIG; reläet och mobilsidan pekas om till testservern (som CONFIG.relay/phoneUrl).
     return """
     (function(){ var c; Object.defineProperty(window, 'CONFIG', {configurable: true, get: function(){ return c; },
-      set: function(v){ v.relay = '%s'; v.phoneUrl = '%s'; c = v; }});
+      set: function(v){ Object.defineProperty(v,'relay',{get:function(){return '%s';},set:function(){},enumerable:true,configurable:true}); v.phoneUrl = '%s'; c = v; }});
       window.__keys = []; window.addEventListener('keydown', function(e){ window.__keys.push(e.keyCode); }, true); })();
     """ % (RELAY, phone_url)
 

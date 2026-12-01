@@ -22,7 +22,9 @@
 
   var VERSION = '1.3.2', BUILD = '2026-12-01';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
-  RELAY = RELAY ? decodeURIComponent(RELAY) : 'https://ntfy.sh/';
+  // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
+  var DEFAULT_RELAY = 'https://ntfy.sh/';
+  RELAY = RELAY ? decodeURIComponent(RELAY) : DEFAULT_RELAY;
   if (!/\/$/.test(RELAY)) RELAY += '/';
   var ST = /^fmtv-[A-Za-z0-9]{10,}$/;          // sök-kanalen (tv/search.js)
   var RT = /^fmtv-r-[A-Za-z0-9]{24}$/;         // fjärrkanalen (tv/koppla.js)

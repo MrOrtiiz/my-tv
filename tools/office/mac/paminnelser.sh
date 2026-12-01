@@ -2,7 +2,7 @@
 # O.R.T.I. Office: skickar en lista i Påminnelser på Macen till Mission Control på jobbets TV (kontor/uppdrag.js).
 #
 # Installera (en gång), i Terminal:
-#   curl -fsSL https://raw.githubusercontent.com/MrOrtiiz/my-tv/main/tools/office/mac/paminnelser.sh | zsh -s -- "Listans namn" "https://ntfy.sh/orti-rem-…"
+#   curl -fsSL https://raw.githubusercontent.com/MrOrtiiz/my-tv/main/tools/office/mac/paminnelser.sh | zsh -s -- "Listans namn" "<adressen som TV:n visar>/orti-rem-…"
 # Adressen är TV:ns egen (O.R.T.I. Connect → O.R.T.I. → Office Control → Arbetsuppgifter, eller Hemskärm →
 # Påminnelser (iPhone)); den står aldrig i repot.
 #
@@ -15,8 +15,8 @@ URL="${2:-}"
 DIR="$HOME/Library/Application Support/ORTI"
 PLIST="$HOME/Library/LaunchAgents/se.orti.uppdrag.plist"
 
-if [[ -z "$LISTA" || "$URL" != https://ntfy.sh/orti-rem-* ]]; then
-  print "Användning: … | zsh -s -- \"Listans namn\" \"https://ntfy.sh/orti-rem-…\""
+if [[ -z "$LISTA" || ! "$URL" =~ '^https://[A-Za-z0-9.-]+/orti-rem-[a-z0-9]+$' ]]; then
+  print "Användning: … | zsh -s -- \"Listans namn\" \"https://<servern>/orti-rem-…\" (adressen som TV:n visar)"
   exit 1
 fi
 

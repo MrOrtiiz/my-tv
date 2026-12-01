@@ -6,7 +6,7 @@ R = []
 def rec(n, ok, note=''):
     R.append({'test': n, 'result': 'Godkänt' if ok else 'Underkänt', 'note': note}); print(('✓ ' if ok else '✗ ') + n + ('  — ' + note if note else ''))
 def init():
-    return """(function(){ var c; Object.defineProperty(window,'CONFIG',{configurable:true,get:function(){return c;},set:function(v){v.relay='%s';c=v;}});
+    return """(function(){ var c; Object.defineProperty(window,'CONFIG',{configurable:true,get:function(){return c;},set:function(v){Object.defineProperty(v,'relay',{get:function(){return '%s';},set:function(){},enumerable:true,configurable:true});c=v;}});
       window.__keys=[]; window.addEventListener('keydown',function(e){window.__keys.push(e.keyCode);},true);})();""" % RELAY
 async def route(r):
     u = r.request.url

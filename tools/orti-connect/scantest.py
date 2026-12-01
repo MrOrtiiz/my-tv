@@ -18,7 +18,7 @@ async def main():
         tc = await br.new_context(viewport={'width': 1920, 'height': 1080}); await tc.route('**/*', route)
         tv = await tc.new_page()
         await tv.add_init_script("""(function(){ var c; Object.defineProperty(window,'CONFIG',{configurable:true,get:function(){return c;},
-          set:function(v){ v.relay='%s'; c=v; }}); localStorage.setItem('fmtv.search', JSON.stringify({topic:'%s'}));
+          set:function(v){ Object.defineProperty(v,'relay',{get:function(){return '%s';},set:function(){},enumerable:true,configurable:true}); c=v; }}); localStorage.setItem('fmtv.search', JSON.stringify({topic:'%s'}));
           localStorage.setItem('fmtv.remote', JSON.stringify({topic:'%s'}));
           window.__keys=[]; window.addEventListener('keydown',function(e){window.__keys.push(e.keyCode);},true); })();""" % (RELAY, ST, RT))
         await tv.goto(BASE + '/tv/index.html'); await tv.wait_for_timeout(6000)

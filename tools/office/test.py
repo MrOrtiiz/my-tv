@@ -85,6 +85,8 @@ def tomtom():
 
 async def router(route):
     u = route.request.url
+    if '/v1/health' in u:   # reläets hälsosida (ntfy.sh eller den egna servern)
+        return await route.fulfill(status=200, content_type='application/json', body='{"healthy":true}')
     if u.startswith(BASE):
         return await route.continue_()
     if 'script.google.com' in u:
@@ -93,8 +95,6 @@ async def router(route):
         return await route.fulfill(status=200, content_type='application/json', body=json.dumps(weather()))
     if 'api.tomtom.com' in u:
         return await route.fulfill(status=200, content_type='application/json', body=json.dumps(tomtom()))
-    if 'ntfy.sh/v1/health' in u:
-        return await route.fulfill(status=200, content_type='application/json', body='{"healthy":true}')
     if 'api.github.com/repos/MrOrtiiz/my-tv/contents/data/' in u:
         return await route.fulfill(status=200, content_type='application/json', body=open('data/barca.json', encoding='utf-8').read())
     if 'fonts' in u or u.endswith('.woff2'):
@@ -105,7 +105,7 @@ async def router(route):
 def init(relay):
     return """
     (function(){ var c; Object.defineProperty(window, 'CONFIG', {configurable: true, get: function(){ return c; },
-      set: function(v){ v.relay = '%s'; c = v; }}); })();
+      set: function(v){ Object.defineProperty(v,'relay',{get:function(){return '%s';},set:function(){},enumerable:true,configurable:true}); c = v; }}); })();
     if (!localStorage.getItem('fmtv.prefs')) localStorage.setItem('fmtv.prefs', JSON.stringify({look: 'v4', h4night: 'off',
       tomtomKey: 'test-tomtom-key', 'kal.url': '%s', 'orti.lang': 'sv', saverAfter: 99999}));
     """ % (relay, CAL)

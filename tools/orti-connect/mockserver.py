@@ -5,6 +5,8 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
 ROOT = sys.argv[1]
+FWD = os.environ.get('FORWARD', '').rstrip('/')   # skicka /ntfy/ vidare till en riktig server (t.ex. wrangler dev)
+import urllib.request
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8800
 msgs = []          # {id, time, topic, message}
 cond = threading.Condition()
@@ -40,6 +42,13 @@ class H(SimpleHTTPRequestHandler):
             self.send_response(404); self.end_headers(); return
         topic = u.path[len('/ntfy/'):].strip('/')
         body = self.rfile.read(int(self.headers.get('Content-Length') or 0)).decode('utf-8', 'replace')
+        if FWD:
+            req = urllib.request.Request(FWD + '/' + topic + ('?' + u.query if u.query else ''), data=body.encode(), method='POST')
+            try: out = urllib.request.urlopen(req, timeout=10).read(); code = 200
+            except urllib.error.HTTPError as e: out = e.read(); code = e.code
+            if code == 200:
+                LOG.write(json.dumps(dict(json.loads(out), nocache='cache=no' in (u.query or '')), ensure_ascii=False) + '\n'); LOG.flush()
+            self.send_response(code); self.cors(); self.send_header('Content-Type', 'application/json'); self.end_headers(); self.wfile.write(out); return
         m = {'id': rid(), 'time': int(time.time()), 'event': 'message', 'topic': topic, 'message': body,
              'nocache': 'cache=no' in (u.query or '')}
         with cond:
@@ -50,6 +59,19 @@ class H(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         u = urlparse(self.path)
+        if FWD and u.path.startswith('/ntfy/') and u.path.endswith('/sse'):
+            try:
+                up = urllib.request.urlopen(FWD + '/' + u.path[len('/ntfy/'):] + ('?' + u.query if u.query else ''), timeout=3600)
+            except urllib.error.HTTPError as e:
+                self.send_response(e.code); self.cors(); self.end_headers(); return
+            self.send_response(200); self.cors(); self.send_header('Content-Type', 'text/event-stream'); self.end_headers()
+            try:
+                while True:
+                    line = up.readline()
+                    if not line: return
+                    self.wfile.write(line); self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError):
+                return
         if u.path.startswith('/ntfy/') and u.path.endswith('/sse'):
             topics = u.path[len('/ntfy/'):-len('/sse')].split(',')
             since = (parse_qs(u.query).get('since') or [''])[0]

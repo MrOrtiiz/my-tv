@@ -135,30 +135,36 @@ var Uppdrag = (function () {
     return true;
   }
 
-  var es = null;
+  var es = null, esOld = null, NTFY = 'https://ntfy.sh/';
   function listen() {
     if (!window.EventSource || !Office.enabled() || !Office.mod('mission')) return;
     if (es) { try { es.close(); } catch (e) {} }
+    if (esOld) { try { esOld.close(); } catch (e) {} }
     es = new EventSource(url() + '/sse?since=' + (rem.lastId ? encodeURIComponent(rem.lastId) : '12h'));
-    es.onmessage = function (e) {
-      var m = null;
-      try { m = JSON.parse(e.data); } catch (x) { return; }
-      if (!m || m.event !== 'message') return;
-      if (m.id) { rem.lastId = m.id; remSave(); }
-      var at = m.time ? m.time * 1000 : Date.now();
-      if (at < (db.at || 0)) return;   // äldre än det vi har
-      if (m.attachment && m.attachment.url && /^https:\/\//.test(m.attachment.url)) {   // lång lista: ntfy gör den till en bilaga
-        var x = new XMLHttpRequest();
-        try {
-          x.open('GET', m.attachment.url, true);
-          x.timeout = 15000;
-          x.onload = function () { if (x.status === 200) receive(x.responseText, at); };
-          x.send();
-        } catch (er) {}
-        return;
-      }
-      receive(m.message, at);
-    };
+    es.onmessage = function (e) { message(e, true); };
+    // Under bytet till egen server (proxy/relay): Macen och genvägen kan fortfarande skicka till ntfy.sh. Lyssna där
+    // också; listan med senast tid vinner (db.at), så samma lista två gånger gör inget.
+    esOld = RELAY !== NTFY ? new EventSource(NTFY + topic() + '/sse?since=12h') : null;
+    if (esOld) esOld.onmessage = function (e) { message(e, false); };
+  }
+  function message(e, mine) {
+    var m = null;
+    try { m = JSON.parse(e.data); } catch (x) { return; }
+    if (!m || m.event !== 'message') return;
+    if (mine && m.id) { rem.lastId = m.id; remSave(); }
+    var at = m.time ? m.time * 1000 : Date.now();
+    if (at < (db.at || 0)) return;   // äldre än det vi har
+    if (m.attachment && m.attachment.url && /^https:\/\//.test(m.attachment.url)) {   // lång lista: ntfy gör den till en bilaga
+      var x = new XMLHttpRequest();
+      try {
+        x.open('GET', m.attachment.url, true);
+        x.timeout = 15000;
+        x.onload = function () { if (x.status === 200) receive(x.responseText, at); };
+        x.send();
+      } catch (er) {}
+      return;
+    }
+    receive(m.message, at);
   }
 
   // MARK: - Panelen

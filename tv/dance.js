@@ -10,7 +10,7 @@
  */
 var Dance = (function () {
   'use strict';
-  var RELAY = (window.CONFIG && CONFIG.relay) || 'https://ntfy.sh/';
+  var RELAY = (window.CONFIG && CONFIG.danceRelay) || 'https://ntfy.sh/';   // bilagor (gubbar): stannar på ntfy.sh, se proxy/relay
   var PHONE = (window.CONFIG && CONFIG.dancePhoneUrl) || 'https://raw.githack.com/MrOrtiiz/my-tv/main/phone/dance.html';
   var QRLIB = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
   var STORE = 'fmtv.dance';
