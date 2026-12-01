@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.3.2', BUILD = '2026-12-01';
+  var VERSION = '1.3.3', BUILD = '2026-12-01';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
   var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
@@ -1825,6 +1825,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.3.3 (2026-12-01): Använder din egen meddelandeserver (orti-relay) i stället för ntfy.sh, även på mobiler som sparat förra versionen.',
     '1.3.2 (2026-12-01): Kopplingskoden säger till när ntfy.sh:s gratiskvot är slut på nätet.',
     '1.3.1 (2026-12-01): Kopplingskoden frågar TV:n igen var fjärde sekund, så en TV som just tappat nätet hinner svara.',
     '1.3.0 (2026-12-01): Datorläge för Mac (och surfplatta på bredden): menyn till vänster, flikarna bredvid varandra, sökresultaten i två spalter, styr TV:n med Macens piltangenter, Enter och ⌫/Esc, ⌘1–5 byter flik. Lägg till i Dock från Safari.',
