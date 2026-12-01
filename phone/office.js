@@ -108,7 +108,7 @@ var OfficeControl = (function () {
     cell('System', st.sys ? {ok: 'Fungerar', warn: 'Försämrat', bad: 'Driftstörning', unk: 'Okänt'}[st.sys.lvl] : 'Okänt', st.sys ? 'l-' + st.sys.lvl : 'l-unk');
     var act = MODS.filter(function (m) { return S.mod[m[0]] !== false; }).map(function (m) { return m[1]; });
     el('div', 'hint oact', b, 'Aktiva moduler: ' + (act.length ? act.join(', ') : 'inga'));
-    if (st.look && st.look !== 'v4') el('div', 'note bad', b, 'Panelerna syns bara med utseendet Kontrollrum v4 (TV:n har ' + st.look + '). Lägen, röst och fokus fungerar ändå.');
+    if (st.look && !/^v[45]$/.test(st.look)) el('div', 'note bad', b, 'Panelerna syns bara med utseendet Kontrollrum v4 eller v5 (TV:n har ' + st.look + '). Lägen, röst och fokus fungerar ändå.');
     sw(b, 'Integritetsläge', S.mod.privacy === true, function (v) { set('mod.privacy', v); }, 'Döljer rubriker och detaljer; rösten säger bara det allmänna');
   }
 
