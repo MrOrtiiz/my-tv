@@ -123,6 +123,13 @@ body.v4.office-v4.office-on #spotify[data-opos="rbot"] { top: 824px !important; 
 body.v4.office-v4.office-on #trafik[data-opos="rmid"] { top: 560px !important; left: 1426px !important; right: auto !important; width: 430px; }
 body.v4.office-v4.office-on #trafik[data-opos="lmid"] { top: 500px !important; left: 64px !important; right: auto !important; width: 430px; }
 body.v4.office-v4.office-on #spotify[data-opos="rmid"] { top: 560px !important; left: 1426px !important; right: auto !important; bottom: auto !important; width: 430px; }
+/* Mitten nere (cbot): över Favoriter, bred och täckande; Favoriter kommer fram när fjärren går ner till dem (body.zshelf). */
+body.v4.office-v4.office-on #spotify[data-opos="cbot"] { top: 866px !important; left: 570px !important; right: auto !important; bottom: auto !important; width: 780px;
+  box-sizing: border-box; min-height: 190px; background: rgba(5, 13, 24, 0.97) !important; z-index: 6;
+  -webkit-transition: opacity 0.35s ease; transition: opacity 0.35s ease; }
+body.v4.office-v4.office-on.o-cbot:not(.zshelf) #tiles, body.v4.office-v4.office-on.o-cbot:not(.zshelf) #platter { opacity: 0; pointer-events: none; }
+body.v4.office-v4.office-on.zshelf [data-opos="cbot"] { opacity: 0 !important; pointer-events: none; }
+body.v4.office-v4.office-on .onode[data-opos="cbot"] { background: rgba(5, 13, 24, 0.97); z-index: 6; }
 body.v4.office-v4.office-on #wxtop[data-oslot] .hours { margin-top: 112px; }
 body.v4.office-v4.office-on .o-anim-fade[data-oslot]:not(.onode):not(.o-off) { -webkit-animation: ofade 0.8s both; animation: ofade 0.8s both; }
 body.v4.office-v4.office-on .o-anim-slide[data-oslot]:not(.onode):not(.o-off) { -webkit-animation: oslide 0.8s both; animation: oslide 0.8s both; }

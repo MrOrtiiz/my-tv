@@ -1,8 +1,8 @@
 /*
  * O.R.T.I. Office: panelerna på startsidan och rotationen mellan dem (bara jobbets TV, Kontrollrum v4).
  *
- * Sex platser, tre i varje spalt (som i layoutförslaget): ltop, lmid, lbot till vänster och rtop, rmid, rbot till
- * höger. Varje plats har en lista med innehåll (Office-inställningen rotate.slots); med fler än ett byter platsen
+ * Sju platser, tre i varje spalt (som i layoutförslaget): ltop, lmid, lbot till vänster och rtop, rmid, rbot till
+ * höger, och cbot mitt nere över Favoriter (Spotify; Favoriter syns igen när fjärren går ner till dem). Varje plats har en lista med innehåll (Office-inställningen rotate.slots); med fler än ett byter platsen
  * innehåll var rotate.secs sekund (av med mod.rotate eller en lista med bara ett). En viktig händelse (Office.emit
  * 'priority', t.ex. ett möte om mindre än tio minuter) visar sitt innehåll direkt och håller kvar det så länge den
  * gäller, om rotate.pause är på.
@@ -17,10 +17,11 @@
 var OfficeView = (function () {
   'use strict';
 
-  var SLOTS = ['ltop', 'lmid', 'lbot', 'rtop', 'rmid', 'rbot'];
+  var SLOTS = ['ltop', 'lmid', 'lbot', 'rtop', 'rmid', 'rbot', 'cbot'];
   var GEO = {   // 1920 × 1080; spalterna som v4:s noder (x 64 och 1426, 430 breda)
     ltop: {x: 64, y: 112, h: 360}, lmid: {x: 64, y: 500, h: 280}, lbot: {x: 64, y: 808, h: 232},
-    rtop: {x: 1426, y: 112, h: 420}, rmid: {x: 1426, y: 560, h: 236}, rbot: {x: 1426, y: 824, h: 216}
+    rtop: {x: 1426, y: 112, h: 420}, rmid: {x: 1426, y: 560, h: 236}, rbot: {x: 1426, y: 824, h: 216},
+    cbot: {x: 745, y: 868, h: 190}   // mitten nere, över Favoriter (som syns igen när fjärren går ner till dem)
   };
   var EXISTING = {atmos: 'wxtop', barca: 'barca', traffic: 'trafik', spotify: 'spotify'};
   var NAMES = {agenda: 'Agenda', mission: 'Mission Control', system: 'Systemstatus', perf: 'Produktivitet',
@@ -88,6 +89,7 @@ var OfficeView = (function () {
 
   /** Var platsens ruta hamnar: {slot, x, y, h}. En tom mittplats tar emot rutan under; den nedersta rutan når botten. */
   function geo(s) {
+    if (s === 'cbot') return {slot: 'cbot', x: GEO.cbot.x, y: GEO.cbot.y, h: GEO.cbot.h};
     var col = s.charAt(0), top = col + 'top', mid = col + 'mid', bot = col + 'bot', at = s;
     if (s === bot && !shown[mid]) at = mid;
     var g = GEO[at], h = g.h;
@@ -146,6 +148,8 @@ var OfficeView = (function () {
       setClass(e, 'o-anim-' + anim, true);
       if (panels[id]) setClass(e, 'o-show', vis);
     }
+    // Mitten nere: Favoriter göms medan något syns där (home.js visar dem igen när fjärren går ner till dem, body.zshelf).
+    setClass(document.body, 'o-cbot', on && !!shown.cbot);
     // Den gamla kalenderrutan: agendan tar dess plats medan Office visar sina paneler.
     var kal = document.getElementById('kalender');
     if (kal) setClass(kal, 'o-off', on && !!panels.agenda && Office.mod('agenda'));
@@ -194,7 +198,7 @@ var OfficeView = (function () {
     links: function () {
       var out = [];
       if (!active()) return out;
-      for (var s in shown) if (shown.hasOwnProperty(s) && shown[s] && panels[shown[s]]) out.push({id: 'o-' + shown[s], slot: geo(s).slot, side: s.charAt(0) === 'l' ? 'left' : 'right'});
+      for (var s in shown) if (shown.hasOwnProperty(s) && s !== 'cbot' && shown[s] && panels[shown[s]]) out.push({id: 'o-' + shown[s], slot: geo(s).slot, side: s.charAt(0) === 'l' ? 'left' : 'right'});
       return out;
     },
     /** Elementet som syns på en plats (home.js: fjärrkontrollens fokus), eller null. */

@@ -435,14 +435,22 @@ async def main():
         rec('Viktig händelse (möte om < 10 min) håller agendan framme', await ev('OfficeView.shown().ltop') == 'agenda')
         await ev("Office.set('rotate.slots', Office.DEFAULTS.rotate.slots); Office.set('rotate.secs', 20)")
         # Spotify-rutan (spotify.js, bara medan musik spelas): nere till höger, först i Lunch Mode
-        await ev("var sp=document.createElement('div'); sp.id='spotify'; sp.className='glass'; sp.textContent='Spotify'; document.getElementById('top').appendChild(sp); OfficeView.place();")
+        await ev("var sp=document.createElement('div'); sp.id='spotify'; sp.className='glass live'; sp.innerHTML='<div class=\"head\"><span class=\"dot\"></span><span class=\"name\">Spotify</span><span class=\"stamp\">Spelar</span></div><div class=\"body\"><div class=\"art\"></div><div class=\"info\"><div class=\"title\">Testlåt med ett ganska långt namn</div><div class=\"artist\">Testartist</div><div class=\"bar\"><div class=\"fill\" style=\"width:40%\"></div></div><div class=\"times\">1:24 / 3:30</div></div><div class=\"eq\"><i></i><i></i><i></i><i></i><i></i></div></div>'; document.getElementById('top').appendChild(sp); OfficeView.place();")
         await set_time(12, 20)
         await pg.wait_for_timeout(1500)
+        await ev("document.body.classList.remove('zshelf')")   # fjärren står inte på Favoriter
+        await pg.wait_for_timeout(700)
         spl = await ev("""(function(){function b(id){var r=document.getElementById(id).getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.bottom),getComputedStyle(document.getElementById(id)).opacity];}
-          var v=OfficeView.shown(); return [v.rmid, v.rbot, b('spotify'), b('trafik'), b('wxtop')];})()""")
-        rec('Spotify spelar: tre rutor till höger – väder, Spotify i mitten, trafiken under, inget överlapp', spl[0] == 'spotify' and spl[1] == 'traffic'
-            and abs(spl[2][0] - 1426) <= 8 and abs(spl[2][1] - 560) <= 8 and abs(spl[3][1] - 824) <= 8 and spl[2][2] <= spl[3][1] and spl[4][2] <= spl[2][1], spl)
+          var v=OfficeView.shown(); return [v.cbot, v.rbot, b('spotify'), b('trafik'), getComputedStyle(document.getElementById('tiles')).opacity, document.body.classList.contains('o-cbot')];})()""")
+        rec('Spotify spelar: mitt nere över Favoriter (som göms), trafiken kvar till höger', spl[0] == 'spotify' and spl[1] == 'traffic'
+            and abs(spl[2][0] - 570) <= 10 and abs(spl[2][1] - 866) <= 10 and spl[4] == '0' and spl[5] and spl[3][0] >= 1400, spl)
         rec('Lunch Mode: Spotify tonas inte', float(spl[2][3]) > 0.9, spl[2][3])
+        await shot('08-spotify-mitten')
+        await ev("document.body.classList.add('zshelf')")
+        await pg.wait_for_timeout(700)
+        zs = await ev("[getComputedStyle(document.getElementById('tiles')).opacity, getComputedStyle(document.getElementById('spotify')).opacity]")
+        rec('Fjärren går ner till Favoriter: de syns igen och Spotify viker undan', zs[0] == '1' and float(zs[1]) < 0.1, zs)
+        await shot('09-favoriter-fram')
         await ev("document.getElementById('spotify').remove(); OfficeView.place();")
         await set_time(10, 12)
         await pg.wait_for_timeout(1200)

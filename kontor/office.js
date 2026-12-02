@@ -26,7 +26,7 @@ var Office = (function () {
   var WORK = {remind: 1, brief: 1, system: 1, focus: 1, mode: 1};   // arbetsrelaterat: pausas i Lunch Mode
 
   var DEFAULTS = {
-    v: 4,
+    v: 5,
     on: true,                          // O.R.T.I. Office över huvud taget (av: allt som förut)
     mod: {agenda: true, mission: true, viz: true, briefings: true, system: true, perf: true, rotate: true, modes: true,
       reminders: true, privacy: false, arshjul: true, arenden: true},
@@ -42,7 +42,7 @@ var Office = (function () {
     focus: {def: 25},
     rotate: {secs: 20, pause: true, anim: 'fade', time: {},   // time: egen visningstid per panel (sekunder)
       // Systemstatus syns bara på fråga (OfficeView.show) och Prestanda ligger i ringarna (holo4.js); båda kan läggas på en plats.
-      slots: {ltop: ['agenda', 'arshjul'], lmid: ['mission', 'arenden'], lbot: [], rtop: ['atmos', 'barca'], rmid: ['spotify'], rbot: ['traffic']}},
+      slots: {ltop: ['agenda', 'arshjul'], lmid: ['mission', 'arenden'], lbot: [], rtop: ['atmos', 'barca'], rmid: [], rbot: ['traffic'], cbot: ['spotify']}},
     sys: {target: (window.CONFIG && /^https:\/\//.test(CONFIG.relay || '') ? CONFIG.relay : 'https://ntfy.sh/') + 'v1/health', every: 60}   // reläets hälsosida
   };
 
@@ -91,6 +91,16 @@ var Office = (function () {
     if (s4 && s4.lmid && s4.lmid.join() === 'mission') s4.lmid = ['mission', 'arenden'];
     S.v = 4;
   }
+  // v5 (2026-12-02): Spotify mitt nere över Favoriter (cbot) i stället för till höger, om den stod i mitten till höger.
+  if (!(S.v >= 5)) {
+    var s5 = S.rotate && S.rotate.slots;
+    if (s5) {
+      if (s5.rmid && s5.rmid.join() === 'spotify') s5.rmid = [];
+      for (var k5 in s5) if (s5.hasOwnProperty(k5) && k5 !== 'cbot' && s5[k5] && s5[k5].indexOf('spotify') >= 0 && s5.cbot && s5.cbot.indexOf('spotify') >= 0)
+        s5[k5] = s5[k5].filter(function (x) { return x !== 'spotify'; });
+    }
+    S.v = 5;
+  }
 
   function save() {
     if (typeof Prefs !== 'undefined') Prefs.set('office', S);
@@ -108,10 +118,10 @@ var Office = (function () {
     var def = getPathIn(DEFAULTS, path);
     if (/^(sched\.byDay\.[1-7]|sched\.def)$/.test(path)) return schedOk(value);
     if (path === 'sched.byDay') return isObj(value);
-    if (/^rotate\.slots\.(ltop|lmid|lbot|rtop|rmid|rbot)$/.test(path)) return slotOk(value);
+    if (/^rotate\.slots\.(ltop|lmid|lbot|rtop|rmid|rbot|cbot)$/.test(path)) return slotOk(value);
     if (path === 'rotate.slots') {
       if (!isObj(value)) return false;
-      for (var sk in value) if (value.hasOwnProperty(sk) && (!/^(ltop|lmid|lbot|rtop|rmid|rbot)$/.test(sk) || !slotOk(value[sk]))) return false;
+      for (var sk in value) if (value.hasOwnProperty(sk) && (!/^(ltop|lmid|lbot|rtop|rmid|rbot|cbot)$/.test(sk) || !slotOk(value[sk]))) return false;
       return true;
     }
     if (path === 'remind') return value instanceof Array && value.length <= 4 && value.every(function (n) { return [15, 10, 5, 1].indexOf(n) >= 0; });
