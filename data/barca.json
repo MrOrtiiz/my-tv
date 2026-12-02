@@ -1,5 +1,5 @@
 {
- "updated": 1796189083160,
+ "updated": 1796201166911,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -103,9 +103,9 @@
  ],
  "guide": {
   "channels": 5658,
-  "programmes": 283308,
-  "barca_listings": 79,
-  "until": "2026-12-03T08:00:00+01:00"
+  "programmes": 280906,
+  "barca_listings": 82,
+  "until": "2026-12-03T11:20:00+01:00"
  },
  "barca_titles_seen": [
   "12-02 11:00 | Košarka – Euroleague: Barcelona – Fenerbahce  | 120 min",
@@ -113,6 +113,7 @@
   "12-02 15:35 | Španjolska liga: La Coruna - Barcelona  | 110 min",
   "12-02 21:30 | UŽIVO: Španjolska liga: Barcelona - Atletico Madrid  | 120 min",
   "12-02 21:30 | Barcelona-Atl Madrid  | 120 min",
+  "12-03 09:00 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Atletico Madryt  | 140 min",
   "12-02 21:30 | Barcelona-Atl Madrid  | 120 min",
   "12-02 08:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
   "12-02 13:50 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 135 min",
@@ -131,8 +132,7 @@
   "12-03 03:00 | La Liga EA Sports 2026-27 - Barcelona x At. Madrid  | 120 min",
   "12-02 13:00 | UEFA Champions League 26/27 - Sabah x Barcelona  | 120 min",
   "12-03 03:00 | La Liga EA Sports 2026-27 - Barcelona x At. Madrid  | 120 min",
-  "12-02 21:25 | LaLiga: Barcelona – Atlético Madrid | 140 min",
-  "12-02 08:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min"
+  "12-02 21:25 | LaLiga: Barcelona – Atlético Madrid | 140 min"
  ],
  "table": {
   "league": "LaLiga",
