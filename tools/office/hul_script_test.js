@@ -1,0 +1,46 @@
+// Kalenderskriptets ändringar i HUL:s årshjul (hulApply i kontor/kalender-script.gs), utan Google: node tools/office/hul_script_test.js
+var fs = require('fs'), vm = require('vm');
+var ctx = {};
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(__dirname + '/../../kontor/kalender-script.gs', 'utf8'), ctx);
+var ok = 0, bad = 0;
+function rec(name, cond, note) { if (cond) ok++; else bad++; console.log((cond ? '✓ ' : '✗ ') + name + (cond || note === undefined ? '' : '  — ' + JSON.stringify(note))); }
+function doc() {
+  return {v: 2, rev: 4, rings: [{id: 'drift', name: 'Drift', c: '#7FA6DE'}, {id: 'lager', name: 'Lager', c: '#E0A95C'}],
+    acts: [{id: 'a1', ring: 'drift', from: '2027-01-01', to: '2027-01-31', title: 'Releaseplan', label: 'Release', note: '', status: 'forslag'}],
+    arenden: [{id: 'HUL-001', code: 'HUL-001', title: 'Kryckor', desc: '', owner: '', status: '', total: 1, done: 0, reg: '2026-08-27', prio: 4, dl: ''}]};
+}
+var now = new Date('2026-12-02T12:00:00Z'), d, r;
+
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'arende', item: {id: 'HUL-001', code: 'HUL-001', title: 'Kryckor', owner: 'Yuri', status: 'Pågår', total: 2, done: 1, prio: 2, dl: '2026-12-20'}}], now);
+rec('Ändra ett ärende: ansvarig, status, delmoment, prio och deadline', r.ok && d.arenden[0].owner === 'Yuri' && d.arenden[0].status === 'Pågår' && d.arenden[0].done === 1 && d.arenden[0].prio === 2 && d.arenden[0].dl === '2026-12-20', d.arenden[0]);
+rec('Versionen räknas upp och ändringen märks som TV:ns', d.rev === 5 && d.by === 'tv' && d.at === now.toISOString(), [d.rev, d.by]);
+
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'arende', item: {code: 'HUL-015', title: 'Nytt ärende', status: 'Ej påbörjad'}}], now);
+rec('Nytt ärende får koden som id', r.ok && d.arenden.length === 2 && d.arenden[1].id === 'HUL-015', d.arenden[1]);
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'arende', item: {code: 'HUL-001', title: 'Dubblett'}}], now);
+rec('Samma ärende-id två gånger godtas inte', !!r.error && d.arenden.length === 1 && d.rev === 4, r);
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'arende', item: {id: 'HUL-001', code: 'HUL-001', title: 'X', total: 1, done: 3}}], now);
+rec('Fler klara delmoment än totalt godtas inte', !!r.error, r);
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'arende', item: {id: 'HUL-001', code: 'HUL-001', title: 'X', status: 'Kanske'}}], now);
+rec('Okänd status blir "ingen status"', r.ok && d.arenden[0].status === '', d.arenden[0].status);
+d = doc(); r = ctx.hulApply(d, [{op: 'del', kind: 'arende', id: 'HUL-001'}], now);
+rec('Ta bort ett ärende', r.ok && d.arenden.length === 0);
+d = doc(); r = ctx.hulApply(d, [{op: 'del', kind: 'arende', id: 'HUL-999'}], now);
+rec('Ta bort något som inte finns: fel, inget ändras', !!r.error && d.rev === 4);
+
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'act', item: {ring: 'lager', from: '2027-11-15', to: '2027-12-10', title: 'Inventering', status: 'fast'}}], now);
+rec('Ny aktivitet: id skapas, kort namn från titeln', r.ok && d.acts.length === 2 && /^x/.test(d.acts[1].id) && d.acts[1].label === 'Inventering' && d.acts[1].status === 'fast', d.acts[1]);
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'act', item: {id: 'a1', ring: 'drift', from: '2027-12-20', to: '2028-01-10', title: 'X'}}], now);
+rec('Aktivitet över årsskiftet godtas inte', !!r.error && d.acts[0].from === '2027-01-01', r);
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'act', item: {id: 'a1', ring: 'okänd', from: '2027-01-01', title: 'X'}}], now);
+rec('Okänt område godtas inte', !!r.error, r);
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'act', item: {id: 'a1', ring: 'drift', from: '2027-02-01', to: '2027-01-01', title: 'X'}}], now);
+rec('Slutdatum före startdatum godtas inte', !!r.error, r);
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'act', item: {ring: 'drift', from: '2027-02-01', title: 'OK'}}, {op: 'del', kind: 'act', id: 'finnsinte'}], now);
+rec('Allt eller inget: ett fel och inget av det sparas', !!r.error && d.acts.length === 1 && d.rev === 4, r);
+d = doc(); d.v = 1; r = ctx.hulApply(d, [{op: 'del', kind: 'act', id: 'a1'}], now);
+rec('Fel format på filen: inget ändras', !!r.error, r);
+
+console.log(ok + '/' + (ok + bad) + ' godkända');
+process.exit(bad ? 1 : 0);

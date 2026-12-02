@@ -184,6 +184,8 @@ var Koppla = (function () {
     if (o.t === 'fish') { fish(o); return; }
     // O.R.T.I. Office Control (mobilen): läge, fokus, uppdrag och inställningar; svaret är TV:ns läge (officeState).
     if (o.t === 'office') { office(o); return; }
+    // HUL:s årshjul (arshjul.js): mobilen läser, ändrar ärenden och aktiviteter, sätter filtret och öppnar hjulet på TV:n.
+    if (o.t === 'hul') { hul(o); return; }
     if (o.t === 'tmdb') {
       var key = String(o.v || '').replace(/\s+/g, '');
       if (!window.Data || !Data.checkKey || typeof Prefs === 'undefined') { post({t: 'note', say: 'Hemskärmen är inte klar än. Försök igen.', bad: true}); return; }
@@ -245,6 +247,59 @@ var Koppla = (function () {
     Office.on('focus', pushOffice);
     Office.on('tasks', pushOffice);
   }, 1000);
+
+  // MARK: - HUL:s årshjul (O.R.T.I. Connect → Office → Årshjul)
+
+  /** a: get | ops (ändringar, sparas i Drive genom kalenderskriptet) | filter | open | close | reload. */
+  function hul(o) {
+    if (!window.Arshjul) { post({t: 'hulr', ok: false, note: 'Årshjulet finns inte på ' + tvName() + '.'}); return; }
+    var a = String(o.a || ''), id = String(o.id || '').slice(0, 20);
+    if (a === 'ops') {
+      Arshjul.write(o.ops, function (err) {
+        post({t: 'hulr', id: id, ok: !err, note: err || 'Sparat i årshjulet.'});   // det nya kommer med onChange
+      });
+      return;
+    }
+    if (a === 'filter') { Arshjul.setFilter(o.f); return; }   // onChange skickar det nya
+    if (a === 'open') Arshjul.open(o.focus === 'arenden' ? 'arenden' : 'arshjul');
+    else if (a === 'close') Arshjul.close();
+    else if (a === 'reload') { Arshjul.reload(); post({t: 'hulr', id: id, ok: true, note: 'Hämtar årshjulet på nytt…'}); return; }
+    else if (a !== 'get') { post({t: 'hulr', id: id, ok: false, note: 'Okänd begäran.'}); return; }
+    hulState();
+  }
+
+  /** Hela årshjulet till mobilen: först huvudet, sedan aktiviteterna och ärendena i delar under 3,2 kB (ntfy tar 4 kB). */
+  function hulState() {
+    if (!window.Arshjul) return;
+    var d = Arshjul.doc() || {}, rev = d.rev || 0, h = Arshjul.health();
+    var parts = {acts: split(d.acts || []), arenden: split(d.arenden || [])};
+    post({t: 'hulh', rev: rev, at: d.at || '', rings: d.rings || [], f: Arshjul.filter(), h: h, open: Arshjul.isOpen(),
+      n: {acts: parts.acts.length, arenden: parts.arenden.length}});
+    for (var k in parts) {
+      if (!parts.hasOwnProperty(k)) continue;
+      for (var i = 0; i < parts[k].length; i++) post({t: 'huli', rev: rev, k: k, p: i, n: parts[k].length, l: parts[k][i]});
+    }
+  }
+  function split(l) {
+    var out = [], cur = [], size = 0;
+    for (var i = 0; i < l.length; i++) {
+      var n = JSON.stringify(l[i]).length + 1;
+      if (cur.length && size + n > 3200) { out.push(cur); cur = []; size = 0; }
+      cur.push(l[i]);
+      size += n;
+    }
+    if (cur.length || !out.length) out.push(cur);
+    return out;
+  }
+  var hulTimer = 0, hulHook = setInterval(function () {   // arshjul.js laddas efter den här filen
+    if (!window.Arshjul) return;
+    clearInterval(hulHook);
+    Arshjul.onChange(function () {
+      clearTimeout(hulTimer);
+      hulTimer = setTimeout(function () { if (cfg.topic && lastAt && Date.now() - lastAt < 1800000) hulState(); }, 800);
+    });
+  }, 1000);
+  setTimeout(function () { clearInterval(hulHook); }, 120000);
 
   // MARK: - Fönstret med QR-koden
 

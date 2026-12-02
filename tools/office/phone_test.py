@@ -3,7 +3,9 @@ Kontrollerar också att TV:n hemma inte laddar Office Control.
 
     python3 tools/orti-connect/mockserver.py "$PWD" 8800 &
     python3 tools/office/phone_test.py"""
-import asyncio, json, sys, urllib.parse
+import asyncio, json, sys, subprocess, urllib.parse, os
+sys.path.insert(0, os.path.dirname(__file__))
+from test import hul as hul_doc
 from playwright.async_api import async_playwright
 
 BASE = 'http://localhost:8800'
@@ -16,10 +18,32 @@ def rec(name, ok, note=''):
     print(('✓ ' if ok else '✗ ') + name + ('  — ' + str(note)[:220] if note else ''))
 
 
+HUL = {'doc': None, 'posts': 0}
+CAL = 'https://script.google.com/macros/s/TEST/exec'
+
+
+def hul_apply(ops):
+    """Kalenderskriptets riktiga hulApply (kontor/kalender-script.gs) i node, som skriptet i Google gör."""
+    out = subprocess.run(['node', os.path.join(os.path.dirname(__file__), 'hul_apply.js')], input=json.dumps({'doc': HUL['doc'], 'ops': ops}),
+                         capture_output=True, text=True, timeout=20)
+    r = json.loads(out.stdout)
+    HUL['doc'] = r['doc']
+    return r['res']
+
+
 async def router(route):
     u = route.request.url
     if '/v1/health' in u:   # reläets hälsosida (ntfy.sh eller den egna servern)
         return await route.fulfill(status=200, body='{"healthy":true}')
+    if 'script.google.com' in u:   # kalenderskriptet: årshjulet (GET ?d=hul, POST ändringar), annars en tom kalender
+        if route.request.method == 'POST':
+            HUL['posts'] += 1
+            res = hul_apply(json.loads(route.request.post_data or '{}').get('ops'))
+            body = {'error': res['error']} if res.get('error') else {'ok': True, 'hul': HUL['doc']}
+            return await route.fulfill(status=200, content_type='application/json', body=json.dumps(body))
+        if 'd=hul' in u:
+            return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'hul': HUL['doc']}))
+        return await route.fulfill(status=200, content_type='application/json', body='{"ok":true,"calendars":[],"events":[]}')
     if u.startswith(BASE):
         return await route.continue_()
     return await route.abort()
@@ -28,10 +52,11 @@ async def router(route):
 def tv_init(phone):
     return """(function(){ var c; Object.defineProperty(window, 'CONFIG', {configurable: true, get: function(){ return c; },
       set: function(v){ Object.defineProperty(v,'relay',{get:function(){return '%s';},set:function(){},enumerable:true,configurable:true}); v.phoneUrl = '%s'; c = v; }}); })();
-      if (!localStorage.getItem('fmtv.prefs')) localStorage.setItem('fmtv.prefs', JSON.stringify({look:'v4', h4night:'off', saverAfter: 99999}));""" % (RELAY, phone)
+      if (!localStorage.getItem('fmtv.prefs')) localStorage.setItem('fmtv.prefs', JSON.stringify({look:'v4', h4night:'off', saverAfter: 99999, 'kal.url': '%s'}));""" % (RELAY, phone, CAL)
 
 
 async def main():
+    HUL['doc'] = hul_doc()
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
         phone = BASE + '/phone/index.html'
@@ -130,6 +155,65 @@ async def main():
         rec('Arbetsdagar ändras från mobilen (fredag av)', 5 not in dd, dd)
         await kt.evaluate("Office.reset()")
         await ph.wait_for_timeout(2500)
+
+        # MARK: Årshjul · HUL: ändra, lägg till, ta bort och filtrera från mobilen; sparas genom TV:ns kalenderskript
+        ph.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await kt.evaluate('Arshjul.reload()')
+        await ph.wait_for_timeout(1500)
+        await ph.evaluate("OfficeControl.show(ORTIConnect.Devices.cur()); Array.prototype.filter.call(document.querySelectorAll('#officeCtl details'), function(d){return d.textContent.indexOf('Årshjul · HUL')>=0;})[0].open = true")
+        await ph.evaluate("ORTIConnect.Conn.send(ORTIConnect.Devices.cur(), 'r', {t:'hul', a:'get'}, {nocache:true})")
+        await ph.wait_for_function("document.querySelectorAll('#officeCtl .hlist .hitem').length >= 4", timeout=15000)
+        hl = await ph.evaluate("Array.prototype.map.call(document.querySelectorAll('#officeCtl .hlist')[0].querySelectorAll('.hcode'), function(e){return e.textContent;})")
+        rec('Mobilen visar ärendena från TV:n, öppna först efter prioritet', hl == ['T-002', 'T-001', 'T-004', 'T-003'], hl)
+        HUL_HDR = "Array.prototype.filter.call(document.querySelectorAll('#officeCtl .hhead'), function(h){return h.textContent.indexOf(%s)>=0;})[0]"
+        await ph.evaluate(HUL_HDR % "'T-004'" + ".click()")
+        await ph.wait_for_timeout(300)
+        await ph.evaluate("""(function(){ var f=document.querySelector('#officeCtl .hform'), i=f.querySelectorAll('input, select');
+          function set(lab, v){ var w=Array.prototype.filter.call(f.querySelectorAll('.hfld'), function(x){return x.querySelector('.hlab').textContent===lab;})[0].querySelector('input,select'); w.value=v; }
+          set('Ansvarig', 'Yuri'); set('Status', 'Pågår'); set('Prioritet', '2'); set('Delmoment totalt', '3'); set('Klara', '1'); set('Klart senast (deadline)', '2026-12-20');
+          f.querySelector('.btn.pri').click(); })()""")
+        await ph.wait_for_timeout(4000)
+        t4 = await kt.evaluate("(function(){var a=Arshjul.doc().arenden.filter(function(x){return x.code==='T-004';})[0];return [a.owner,a.status,a.prio,a.done,a.total,a.dl,Arshjul.doc().rev,Arshjul.doc().by];})()")
+        rec('Ändra ett ärende i mobilen: ansvarig, status, prio, delmoment och deadline sparas i filen (version 4)', t4 == ['Yuri', 'Pågår', 2, 1, 3, '2026-12-20', 4, 'tv'], t4)
+        rec('Ändringen gick genom kalenderskriptet (POST), filen i "Drive" är ändrad', HUL['posts'] == 1 and HUL['doc']['rev'] == 4, [HUL['posts'], HUL['doc']['rev']])
+        pn = await ph.evaluate("(document.querySelector('#officeCtl .note.good')||{}).textContent||''")
+        rec('Mobilen säger att det är sparat', 'Sparat' in pn, pn)
+        await ph.evaluate("Array.prototype.filter.call(document.querySelectorAll('#officeCtl .btn'), function(b){return b.textContent==='+ Nytt ärende';})[0].click()")
+        await ph.wait_for_timeout(300)
+        await ph.evaluate("""(function(){ var f=document.querySelector('#officeCtl .hform');
+          function set(lab, v){ Array.prototype.filter.call(f.querySelectorAll('.hfld'), function(x){return x.querySelector('.hlab').textContent===lab;})[0].querySelector('input,select,textarea').value=v; }
+          set('Ärende-ID', 'HUL-015'); set('Rubrik', 'Nytt från mobilen'); f.querySelector('.btn.pri').click(); })()""")
+        await ph.wait_for_timeout(4000)
+        n5 = await kt.evaluate("Arshjul.doc().arenden.map(function(a){return a.code;})")
+        rec('Nytt ärende från mobilen', 'HUL-015' in n5 and len(n5) == 5, n5)
+        await ph.evaluate(HUL_HDR % "'HUL-015'" + ".click()")
+        await ph.wait_for_timeout(300)
+        await ph.evaluate("Array.prototype.filter.call(document.querySelectorAll('#officeCtl .hform .btn'), function(b){return b.textContent==='Ta bort';})[0].click()")
+        await ph.wait_for_timeout(4000)
+        rec('Ta bort ärendet från mobilen', await kt.evaluate("Arshjul.doc().arenden.length") == 4)
+        na = await kt.evaluate("Arshjul.doc().acts.length")
+        await ph.evaluate("Array.prototype.filter.call(document.querySelectorAll('#officeCtl .chip'), function(b){return b.textContent==='2027';})[0].click()")
+        await ph.wait_for_timeout(300)
+        await ph.evaluate("Array.prototype.filter.call(document.querySelectorAll('#officeCtl .btn'), function(b){return b.textContent==='+ Ny aktivitet 2027';})[0].click()")
+        await ph.wait_for_timeout(300)
+        await ph.evaluate("""(function(){ var f=document.querySelector('#officeCtl .hform');
+          function set(lab, v){ Array.prototype.filter.call(f.querySelectorAll('.hfld'), function(x){return x.querySelector('.hlab').textContent===lab;})[0].querySelector('input,select,textarea').value=v; }
+          set('Aktivitet', 'Inventering vår'); set('Område', 'lager'); set('Status', 'fast'); set('Från', '2027-03-15'); set('Till', '2027-03-19'); f.querySelector('.btn.pri').click(); })()""")
+        await ph.wait_for_timeout(4000)
+        aa = await kt.evaluate("Arshjul.doc().acts.filter(function(a){return a.title==='Inventering vår';}).map(function(a){return [a.ring,a.from,a.to,a.status];})")
+        rec('Ny aktivitet i årshjulet från mobilen (2027, lager, fastställd)', aa == [['lager', '2027-03-15', '2027-03-19', 'fast']] and await kt.evaluate("Arshjul.doc().acts.length") == na + 1, aa)
+        await ph.evaluate("""(function(){ var s=Array.prototype.filter.call(document.querySelectorAll('#officeCtl .row'), function(r){return r.querySelector('.lab') && r.querySelector('.lab').textContent==='Ansvarig';})[0].querySelector('select');
+          s.value='Yuri'; s.onchange(); })()""")
+        await ph.wait_for_timeout(2500)
+        kf = await kt.evaluate("[Arshjul.filter().owner, Arshjul.shown().map(function(a){return a.code;})]")
+        rec('Filtret från mobilen: TV:n visar bara Yuris ärenden', kf == ['Yuri', ['T-004']], kf)
+        await ph.evaluate("Array.prototype.filter.call(document.querySelectorAll('#officeCtl .btn'), function(b){return b.textContent==='Visa på TV:n';})[0].click()")
+        await ph.wait_for_timeout(2500)
+        rec('Visa på TV:n öppnar hela årshjulet', await kt.evaluate('Arshjul.isOpen()') is True)
+        await kt.screenshot(path='/tmp/office-shots/hul-tv-filter.png')
+        await ph.evaluate("document.querySelector('#officeCtl .hlist').scrollIntoView()")
+        await ph.screenshot(path='/tmp/office-shots/phone-hul.png')
+        await kt.evaluate("Arshjul.close(); Arshjul.setFilter({})")
         await ph.evaluate("document.querySelector('#officeCtl').scrollIntoView()")
         await ph.screenshot(path='/tmp/office-shots/phone-office-1.png')
         await ph.evaluate("document.querySelector('#officeCtl details:nth-of-type(4)').scrollIntoView()")

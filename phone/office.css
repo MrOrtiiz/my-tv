@@ -68,3 +68,30 @@
 #officeCtl .ohow > summary { font-size: 14px; font-weight: 600; color: rgb(var(--acc)); cursor: pointer; }
 #officeCtl .osteps { margin: 8px 0 8px 18px; padding: 0; font-size: 13.5px; line-height: 1.5; color: var(--text); }
 #officeCtl .osteps li { margin-bottom: 6px; }
+
+/* Årshjul · HUL (office.js hulSection): ärendena, aktiviteterna och formulären */
+#officeCtl .btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+#officeCtl .btnrow .btn { flex: 1; }
+#officeCtl .hlist { margin-top: 8px; }
+#officeCtl .hitem { border-top: 1px solid var(--line); }
+#officeCtl .hitem.done { opacity: 0.55; }
+#officeCtl .hhead { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 2px; border: 0; background: transparent;
+  color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+#officeCtl .hcode { flex: none; width: 66px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--dim); }
+#officeCtl .hname { flex: 1; min-width: 0; }
+#officeCtl .ht { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#officeCtl .hm { display: block; font-size: 12.5px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#officeCtl .hitem.late .hm { color: rgb(var(--err)); }
+#officeCtl .hp { flex: none; width: 28px; text-align: right; font-size: 13px; font-weight: 700; color: var(--dim); }
+#officeCtl .hp.p1 { color: rgb(var(--err)); }
+#officeCtl .hp.p2 { color: rgb(var(--amber)); }
+#officeCtl .hdot { flex: none; width: 12px; height: 12px; box-sizing: border-box; border: 2px dashed; border-radius: 3px; }
+#officeCtl .hdot.fixed { border-style: solid; }
+#officeCtl .hmonth { margin: 12px 0 2px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(var(--acc)); }
+#officeCtl .hform { padding: 10px 0 14px; display: flex; flex-direction: column; gap: 8px; }
+#officeCtl .hgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#officeCtl .hfld { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#officeCtl .hlab { font-size: 12px; font-weight: 600; color: var(--dim); }
+#officeCtl .hfld .inp { width: 100%; box-sizing: border-box; height: 44px; font-size: 16px; }
+#officeCtl .hfld textarea.inp { height: auto; min-height: 64px; padding: 10px 14px; resize: vertical; font-family: inherit; }
+#officeCtl .hfld select.inp { appearance: none; -webkit-appearance: none; }

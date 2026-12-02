@@ -29,10 +29,12 @@
  *
  * Testa: kör funktionen test i redigeraren och titta i Körningsloggen.
  *
- * HUL:s årshjul (kontor/arshjul.js): med ?d=hul lämnar skriptet i stället ut ögonblicksbilden hul-arshjul-tv.json
- * från din Google Drive (den nyaste filen med det namnet; Claude lägger den i mappen Claude). Första gången efter den
- * här versionen: Driftsätt → Hantera driftsättningar → pennan → Version: Ny version, och godkänn åtkomsten till Drive.
- * Skriptet läser bara den filen. Vill du peka ut en viss fil: skriptegenskapen HUL_FIL = filens id.
+ * HUL:s årshjul (kontor/arshjul.js): med ?d=hul lämnar skriptet ut hul-arshjul-tv.json från din Google Drive (den
+ * nyaste filen med det namnet, i mappen Claude), och ändringar från O.R.T.I. Connect (genom TV:n) sparas i samma fil
+ * (doPost). Filen är originalet: årshjulet i Claude läser och sparar också där. Skriptet rör bara den filen; äldre
+ * kopior med samma namn läggs i papperskorgen när något sparas.
+ * Första gången efter den här versionen: Driftsätt → Hantera driftsättningar → pennan → Version: Ny version, och
+ * godkänn åtkomsten till Drive. Länken är densamma.
  * Testa: kör funktionen testHul.
  */
 var DAYS = 14;        // så här många dagar framåt
@@ -41,7 +43,7 @@ var OUTLOOK_COLOR = '#0F6CBD';
 
 function doGet(e) {
   try {
-    if (e && e.parameter && e.parameter.d === 'hul') return out(hul());
+    if (e && e.parameter && e.parameter.d === 'hul') return out(hulRead());
     return out(list());
   } catch (err) {
     return out({error: String(err && err.message || err)});
@@ -59,27 +61,120 @@ function test() {
   }
 }
 
-/** HUL:s årshjul: den nyaste hul-arshjul-tv.json i Drive (eller filen i skriptegenskapen HUL_FIL). */
-function hul() {
-  var id = PropertiesService.getScriptProperties().getProperty('HUL_FIL'), f = null;
-  if (id) f = DriveApp.getFileById(id);
-  else {
-    var it = DriveApp.getFilesByName('hul-arshjul-tv.json');
-    while (it.hasNext()) {
-      var x = it.next();
-      if (!x.isTrashed() && (!f || x.getLastUpdated() > f.getLastUpdated())) f = x;
-    }
+// MARK: - HUL:s årshjul (kontor/arshjul.js och O.R.T.I. Connect)
+
+var HUL_FIL = 'hul-arshjul-tv.json';
+var HUL_STATUS = ['', 'Ej påbörjad', 'Pågår', 'Klar'];
+
+/** Den nyaste filen med namnet (originalet) och de äldre (kopior som kan tas bort). */
+function hulFiles() {
+  var it = DriveApp.getFilesByName(HUL_FIL), all = [];
+  while (it.hasNext()) { var x = it.next(); if (!x.isTrashed()) all.push(x); }
+  all.sort(function (a, b) { return b.getLastUpdated() - a.getLastUpdated(); });
+  return {file: all[0] || null, older: all.slice(1)};
+}
+
+function hulRead() {
+  var r = hulFiles();
+  if (!r.file) return {error: 'hittar inte ' + HUL_FIL + ' i Drive'};
+  return {ok: true, hul: JSON.parse(r.file.getBlob().getDataAsString('UTF-8'))};
+}
+
+/** En eller flera ändringar från TV:n (som fått dem från mobilen): {d: 'hul', ops: [...]}. Svaret är hela filen. */
+function doPost(e) {
+  try {
+    var b = JSON.parse(e && e.postData && e.postData.contents || '{}');
+    if (b.d !== 'hul') return out({error: 'okänd begäran'});
+    return out(hulWrite(b.ops));
+  } catch (err) {
+    return out({error: String(err && err.message || err)});
   }
-  if (!f) return {error: 'hittar inte hul-arshjul-tv.json i Drive'};
-  var j = JSON.parse(f.getBlob().getDataAsString('UTF-8'));
-  return {ok: true, hul: j, file: f.getLastUpdated().getTime()};
+}
+
+function hulWrite(ops) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var r = hulFiles();
+    if (!r.file) return {error: 'hittar inte ' + HUL_FIL + ' i Drive'};
+    var doc = JSON.parse(r.file.getBlob().getDataAsString('UTF-8'));
+    var res = hulApply(doc, ops, new Date());
+    if (res.error) return res;
+    r.file.setContent(JSON.stringify(doc));
+    for (var i = 0; i < r.older.length; i++) { try { r.older[i].setTrashed(true); } catch (e2) {} }
+    return {ok: true, hul: doc, done: res.done};
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Ändringarna, kontrollerade fält för fält (samma regler som årshjulet i Claude):
+ *   {op: 'set', kind: 'arende' | 'act', item: {...}}  ny (utan id) eller ändrad
+ *   {op: 'del', kind: 'arende' | 'act', id: '...'}
+ * Allt eller inget: ett fel och filen lämnas som den var. Räknar upp rev.
+ */
+function hulApply(doc, ops, now) {
+  if (!doc || doc.v !== 2) return {error: 'filen har fel format'};
+  if (!Array.isArray(ops) || !ops.length || ops.length > 20) return {error: 'inga ändringar'};
+  var acts = (doc.acts || []).slice(), ars = (doc.arenden || []).slice(), rings = {}, done = [], i, j;
+  for (i = 0; i < (doc.rings || []).length; i++) rings[doc.rings[i].id] = 1;
+  function str(v, n) { return String(v === undefined || v === null ? '' : v).replace(/\r\n?/g, '\n').trim().slice(0, n); }
+  function day(v) { v = str(v, 10); return /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(Date.parse(v + 'T00:00:00Z')) ? v : ''; }
+  function num(v) { v = Math.floor(+v || 0); return v < 0 ? 0 : v > 99 ? 99 : v; }
+  function find(l, id) { for (var k = 0; k < l.length; k++) if (l[k].id === id) return k; return -1; }
+  function newId() { return 'x' + now.getTime().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
+  for (i = 0; i < ops.length; i++) {
+    var o = ops[i] || {}, kind = o.kind, l = kind === 'act' ? acts : kind === 'arende' ? ars : null;
+    if (!l) return {error: 'okänd sorts ändring'};
+    if (o.op === 'del') {
+      j = find(l, str(o.id, 60));
+      if (j < 0) return {error: 'finns inte längre'};
+      l.splice(j, 1);
+      done.push('del');
+      continue;
+    }
+    if (o.op !== 'set' || !o.item) return {error: 'okänd ändring'};
+    var x = o.item, id = str(x.id, 60), at = id ? find(l, id) : -1, it;
+    if (id && at < 0) return {error: 'finns inte längre'};
+    if (kind === 'act') {
+      it = {id: id || newId(), ring: str(x.ring, 20), from: day(x.from), to: day(x.to), title: str(x.title, 80),
+        label: str(x.label, 22), note: str(x.note, 600), status: x.status === 'fast' ? 'fast' : 'forslag'};
+      if (!rings[it.ring]) return {error: 'okänt område'};
+      if (!it.title) return {error: 'aktiviteten saknar namn'};
+      if (!it.from) return {error: 'startdatum saknas'};
+      if (!it.to) it.to = it.from;
+      if (it.to < it.from) return {error: 'slutdatum före startdatum'};
+      if (it.to.slice(0, 4) !== it.from.slice(0, 4)) return {error: 'en aktivitet kan inte gå över årsskiftet'};
+      if (!it.label) it.label = it.title.slice(0, 22);
+    } else {
+      var p = Math.floor(+x.prio || 0);
+      it = {id: id, code: str(x.code, 20), title: str(x.title, 140), desc: str(x.desc, 2000), owner: str(x.owner, 40),
+        status: HUL_STATUS.indexOf(x.status) >= 0 ? x.status : '', total: num(x.total), done: num(x.done),
+        reg: day(x.reg), prio: p >= 1 && p <= 4 ? p : null, dl: day(x.dl)};
+      if (!/^[0-9A-Za-zÅÄÖåäö._-]{1,20}$/.test(it.code)) return {error: 'ärende-id saknas eller har konstiga tecken'};
+      if (!it.title) return {error: 'ärendet saknar rubrik'};
+      if (it.done > it.total) return {error: 'fler klara delmoment än totalt'};
+      for (j = 0; j < ars.length; j++) if (ars[j].code === it.code && ars[j].id !== id) return {error: it.code + ' finns redan'};
+      if (!it.id) it.id = it.code;
+      if (!id && find(ars, it.id) >= 0) it.id = newId();
+    }
+    if (at >= 0) l[at] = it; else l.push(it);
+    done.push(it.id);
+  }
+  doc.acts = acts;
+  doc.arenden = ars;
+  doc.rev = (+doc.rev || 0) + 1;
+  doc.at = now.toISOString();
+  doc.by = 'tv';
+  return {ok: true, done: done};
 }
 
 /** Kör i redigeraren för att se vad årshjulet på TV:n får. */
 function testHul() {
-  var r = hul();
+  var r = hulRead();
   if (r.error) { Logger.log(r.error); return; }
-  Logger.log('Ögonblicksbild ' + r.hul.at + ': ' + (r.hul.acts || []).length + ' aktiviteter, ' + (r.hul.arenden || []).length + ' ärenden');
+  Logger.log('Version ' + r.hul.rev + ' (' + r.hul.at + '): ' + (r.hul.acts || []).length + ' aktiviteter, ' + (r.hul.arenden || []).length + ' ärenden');
 }
 
 /** Jobbkalendrarna först (Outlook), sedan alla Google-kalendrar du äger eller prenumererar på; händelser från i dag

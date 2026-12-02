@@ -246,3 +246,67 @@ body.v5.om-morning #o-mode span.m, body.v5 #o-mode span.priv { color: #CDB38C; }
 #o-arenden .o-c.warn b { color: #CF9D3E; }
 #o-arenden .o-n { font-size: 17px; line-height: 24px; }
 #o-arenden .o-w { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#o-arshjul .hj-wk { stroke: rgba(172, 208, 225, 0.4); stroke-width: 1; }
+
+/* MARK: - Hela årshjulet (arshjul.js open(): OK på ÅRSHJUL eller HUL-ÄRENDEN, som Barça-rutan) */
+
+.hjfull { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 60; display: none; overflow: hidden; color: #ECF6FB;
+  font-family: 'Inter', sans-serif; background: radial-gradient(ellipse at 30% 50%, rgba(46, 96, 128, 0.35), rgba(7, 18, 30, 0) 60%), #07121E; }
+.hjfull.open { display: block; }
+.hjfull .hf-head { position: absolute; left: 80px; right: 80px; top: 44px; height: 60px; border-bottom: 1px solid rgba(172, 208, 225, 0.35); }
+.hjfull .hf-title { position: absolute; left: 0; top: 10px; height: 34px; line-height: 34px; padding: 0 16px; background: rgba(172, 208, 225, 0.92);
+  color: #07121E; font-size: 20px; font-weight: 600; letter-spacing: 3px; }
+.hjfull .hf-years { position: absolute; left: 380px; top: 0; height: 56px; line-height: 56px; white-space: nowrap; }
+.hjfull .hf-year { display: inline-block; margin: 0 22px; font-size: 44px; font-weight: 300; color: #F3F9FD; vertical-align: top; }
+.hjfull .hf-arr { display: inline-block; font-size: 24px; color: #ACD0E1; vertical-align: top; }
+.hjfull .hf-arr.off { opacity: 0.2; }
+.hjfull .hf-stamp { position: absolute; right: 0; top: 18px; font-size: 15px; font-weight: 600; letter-spacing: 2px; color: rgba(172, 208, 225, 0.65); }
+.hjfull .hf-none { position: absolute; left: 80px; top: 200px; font-size: 26px; color: rgba(172, 208, 225, 0.8); }
+.hjfull .hf-wheel { position: absolute; left: 70px; top: 130px; width: 860px; height: 860px; }
+.hjfull .hj-svg { display: block; }
+.hjfull .hj-m { fill: rgba(172, 208, 225, 0.10); }
+.hjfull .hj-m.alt { fill: rgba(172, 208, 225, 0.16); }
+.hjfull .hj-m.now { fill: rgba(218, 167, 70, 0.35); }
+.hjfull .hj-ml { font-size: 17px; font-weight: 600; letter-spacing: 1px; fill: rgba(236, 246, 251, 0.85); }
+.hjfull .hj-ml.now { fill: #F3F9FD; }
+.hjfull .hj-wk { stroke: rgba(172, 208, 225, 0.45); stroke-width: 1.2; }
+.hjfull .hj-wn { font-size: 12px; font-weight: 600; fill: rgba(172, 208, 225, 0.6); }
+.hjfull .hj-track { fill: none; stroke: rgba(172, 208, 225, 0.06); }
+.hjfull .hj-al { font-size: 13px; font-weight: 600; fill: #F3F9FD; }
+.hjfull .hj-al.fixed { fill: #07121E; }
+.hjfull .hj-past { fill: rgba(4, 10, 18, 0.5); }
+.hjfull .hj-now { stroke: #DAA746; stroke-width: 3; stroke-linecap: round; }
+.hjfull .hj-core { fill: rgba(7, 18, 30, 0.92); stroke: rgba(172, 208, 225, 0.3); stroke-width: 1; }
+.hjfull .hj-y { font-size: 64px; font-weight: 300; fill: #F3F9FD; }
+.hjfull .hj-w { font-size: 16px; font-weight: 600; letter-spacing: 2px; fill: #DAA746; }
+.hjfull .hf-legend { position: absolute; left: 80px; top: 996px; width: 860px; font-size: 14px; color: rgba(236, 246, 251, 0.8); white-space: nowrap; overflow: hidden; }
+.hjfull .hf-lg { display: inline-block; margin-right: 16px; }
+.hjfull .hf-lg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+.hjfull .hf-lg-f { color: rgba(172, 208, 225, 0.6); }
+.hjfull .hf-col { position: absolute; left: 1000px; right: 80px; top: 130px; bottom: 90px; overflow: hidden; }
+.hjfull .hf-inner { -webkit-transition: -webkit-transform 0.3s ease; transition: transform 0.3s ease; }
+.hjfull .hf-h { font-size: 15px; font-weight: 600; letter-spacing: 3px; color: rgba(172, 208, 225, 0.75); padding-bottom: 8px; margin-bottom: 6px;
+  border-bottom: 1px solid rgba(172, 208, 225, 0.25); }
+.hjfull .hf-h2 { margin-top: 34px; }
+.hjfull .hf-f { float: right; letter-spacing: 1px; font-weight: 500; text-transform: none; color: #DAA746; }
+.hjfull .hf-empty { font-size: 20px; color: rgba(172, 208, 225, 0.6); padding: 10px 0; }
+.hjfull .hf-ar { position: relative; padding: 9px 60px 9px 122px; border-bottom: 1px solid rgba(172, 208, 225, 0.1); box-shadow: inset 4px 0 0 #ACD0E1; }
+.hjfull .hf-ar.doing { box-shadow: inset 4px 0 0 #5E8FAB; }
+.hjfull .hf-ar.late { box-shadow: inset 4px 0 0 #FF5C52; }
+.hjfull .hf-ar.done { box-shadow: inset 4px 0 0 #A2C7DA; opacity: 0.55; }
+.hjfull .hf-code { position: absolute; left: 18px; top: 13px; font-size: 16px; font-weight: 600; letter-spacing: 1px; color: rgba(172, 208, 225, 0.7); }
+.hjfull .hf-t { display: block; font-size: 22px; line-height: 30px; color: #F3F9FD; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hjfull .hf-m { display: block; font-size: 16px; line-height: 22px; color: rgba(172, 208, 225, 0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hjfull .hf-ar.late .hf-m { color: #FF7A70; }
+.hjfull .hf-p { position: absolute; right: 8px; top: 16px; font-size: 18px; font-weight: 600; color: rgba(172, 208, 225, 0.6); }
+.hjfull .hf-p.p1 { color: #FF7A70; } .hjfull .hf-p.p2 { color: #DAA746; }
+.hjfull .hf-month { margin-top: 18px; font-size: 20px; font-weight: 600; color: #ACD0E1; }
+.hjfull .hf-month.now { color: #DAA746; }
+.hjfull .hj-it { position: relative; padding: 6px 0 6px 22px; border-bottom: 1px solid rgba(172, 208, 225, 0.08); }
+.hjfull .hj-dot { position: absolute; left: 0; top: 14px; width: 12px; height: 12px; box-sizing: border-box; border: 2px dashed; border-radius: 3px; }
+.hjfull .hj-it.fixed .hj-dot { border-style: solid; }
+.hjfull .hj-n { display: block; font-size: 20px; line-height: 28px; color: #F3F9FD; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hjfull .hj-d { display: block; font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: 1.5px; color: rgba(172, 208, 225, 0.6); }
+.hjfull .hj-d.now { color: #DAA746; }
+.hjfull .hf-hint { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font-size: 18px; color: rgba(172, 208, 225, 0.55); }
+.lite .hjfull .hf-inner { -webkit-transition: none; transition: none; }

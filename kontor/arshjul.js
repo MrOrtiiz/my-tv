@@ -1,28 +1,34 @@
 /*
- * O.R.T.I. Office: HUL:s årshjul och HUL-ärendena (bara jobbets TV). Två paneler: ÅRSHJUL (hjulet med dagens datum
- * och de närmaste aktiviteterna) och HUL-ÄRENDEN (de öppna ärendena efter prioritet). Bara läsning.
+ * O.R.T.I. Office: HUL:s årshjul och HUL-ärendena (bara jobbets TV).
  *
- * Källan är en ögonblicksbild av Yuris redigerbara årshjul i Claude: filen hul-arshjul-tv.json i hans Google Drive
- * (mappen Claude). Den hämtas genom kalenderskriptet (kontor/kalender-script.gs, samma länk som kalenderrutan, med
- * ?d=hul), så inget om HUL ligger i repot (det är publikt). Claude lägger en ny fil i Drive när Yuri ber om det; TV:n
- * hämtar var 30:e minut och sparar det senaste på TV:n.
+ * Två paneler: ÅRSHJUL (hjulet med dagens datum och de närmaste aktiviteterna) och HUL-ÄRENDEN (ärendena efter
+ * prioritet). OK på någon av dem öppnar hela årshjulet över skärmen, som Barça-rutan: ◀ ▶ byter år, ▲ ▼ bläddrar i
+ * listan till höger, Tillbaka stänger.
  *
- * Filens format (v 1):
- *   rings:   [[id, namn, färg]…]
- *   acts:    [[ring, från (ÅÅÅÅ-MM-DD), till, titel, fastställd 1/0]…]
- *   arenden: [[id, rubrik, ansvarig, status, delmoment totalt, klara, registrerat, prioritet 1–4 (0 = ingen), deadline]…]
+ * Originalet är filen hul-arshjul-tv.json i Yuris Google Drive (mappen Claude). TV:n läser och skriver den genom
+ * kalenderskriptet (kontor/kalender-script.gs, samma länk som kalenderrutan): GET ?d=hul läser, POST {d:'hul', ops}
+ * sparar. Ändringarna kommer från O.R.T.I. Connect (koppla.js, meddelandet hul); årshjulet i Claude sparar i samma fil.
+ * Inget om HUL ligger i repot (det är publikt). TV:n hämtar var 5:e minut medan Kontor syns och sparar det senaste.
+ *
+ * Filen (v 2): {v, rev, at, by, rings: [{id, name, c}], acts: [{id, ring, from, to, title, label, note, status}],
+ *   arenden: [{id, code, title, desc, owner, status, total, done, reg, prio, dl}]}
+ * Filtret (vilka ärenden TV:n visar) sätts från mobilen och sparas bara på TV:n: {view, owner, status, prio}.
  *
  * Integritetsläget: inga rubriker eller namn ("Aktivitet 1", "Ärende 1"). Inget härifrån går till Claude. ES5.
  */
 var Arshjul = (function () {
   'use strict';
 
-  var STORE = 'fmtv.office.hul', EVERY = 30 * 60000;
+  var STORE = 'fmtv.office.hul', FSTORE = 'fmtv.office.hulf', EVERY = 5 * 60000;
   var MON = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+  var MONTHS = ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'];
   var INIT = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
-  var data = null, at = 0, err = '', loading = false, timer = null, lastAsk = 0;
-  try { var o = JSON.parse(localStorage.getItem(STORE)); if (o && o.d && o.d.v === 1) { data = o.d; at = o.at || 0; } } catch (e) {}
-  var PW = null, PA = null, keyW = '', keyA = '';
+  var STATUS = ['', 'Ej påbörjad', 'Pågår', 'Klar'];
+  var data = null, at = 0, err = '', loading = false, timer = null, lastAsk = 0, saving = 0;
+  try { var o = JSON.parse(localStorage.getItem(STORE)); if (o && o.d && o.d.v === 2) { data = o.d; at = o.at || 0; } } catch (e) {}
+  var filter = {view: 'open', owner: '', status: '', prio: 0};
+  try { var f0 = JSON.parse(localStorage.getItem(FSTORE)); if (f0) filter = cleanFilter(f0); } catch (e) {}
+  var PW = null, PA = null, keyW = '', keyA = '', subs = [];
 
   // MARK: - Hjälp
 
@@ -51,39 +57,69 @@ var Arshjul = (function () {
   }
   function short(d) { return d.getDate() + ' ' + MON[d.getMonth()]; }
   function url() { var u = typeof Prefs !== 'undefined' && Prefs.kal ? Prefs.kal('url', '') : ''; return String(u || '').trim(); }
+  function str(v, n) { return String(v === undefined || v === null ? '' : v).slice(0, n); }
 
-  /** Aktiviteterna som objekt; trasiga rader hoppas över. */
+  function cleanFilter(f) {
+    f = f || {};
+    var p = Math.floor(+f.prio || 0);
+    return {view: f.view === 'klar' || f.view === 'all' ? f.view : 'open', owner: str(f.owner, 40), status: f.status === '__none' || STATUS.indexOf(f.status) > 0 ? f.status : '',
+      prio: p === -1 || (p >= 1 && p <= 4) ? p : 0};
+  }
+  function filterOn() { return filter.view !== 'open' || !!filter.owner || !!filter.status || !!filter.prio; }
+  function filterText() {
+    var t = [filter.view === 'klar' ? 'Klara' : filter.view === 'all' ? 'Alla' : 'Öppna'];
+    if (filter.owner) t.push(filter.owner === '__none' ? 'utan ansvarig' : priv() ? 'en ansvarig' : filter.owner);
+    if (filter.status) t.push(filter.status === '__none' ? 'ingen status' : filter.status.toLowerCase());
+    if (filter.prio) t.push(filter.prio === -1 ? 'ingen prioritet' : 'prio ' + filter.prio);
+    return t.join(' · ');
+  }
+
+  // MARK: - Data
+
+  function rings() {
+    var r = data && data.rings || [], out = [];
+    for (var i = 0; i < r.length && out.length < 8; i++) if (r[i] && r[i].id) out.push({id: str(r[i].id, 20), name: str(r[i].name, 40), c: /^#[0-9a-fA-F]{6}$/.test(r[i].c) ? r[i].c : '#ACD0E1', i: out.length});
+    return out;
+  }
+  /** Aktiviteterna som objekt med datum; trasiga rader hoppas över. */
   function acts() {
-    var out = [], l = data && data.acts || [], ring = {};
-    var r = data && data.rings || [];
-    for (var j = 0; j < r.length; j++) ring[r[j][0]] = {name: String(r[j][1] || ''), c: /^#[0-9a-fA-F]{6}$/.test(r[j][2]) ? r[j][2] : '#ACD0E1', i: j};
-    for (var i = 0; i < l.length; i++) {
-      var x = l[i], f = parse(x[1]), t = parse(x[2]);
-      if (!f || !ring[x[0]]) continue;
+    var out = [], l = data && data.acts || [], rs = rings(), ring = {}, i;
+    for (i = 0; i < rs.length; i++) ring[rs[i].id] = rs[i];
+    for (i = 0; i < l.length; i++) {
+      var x = l[i] || {}, f = parse(x.from), t = parse(x.to);
+      if (!f || !ring[x.ring]) continue;
       if (!t || t < f) t = f;
-      out.push({ring: x[0], c: ring[x[0]].c, ri: ring[x[0]].i, f: f, t: t, title: String(x[3] || '').slice(0, 90), fixed: x[4] === 1 || x[4] === true});
+      out.push({id: str(x.id, 60), ring: x.ring, c: ring[x.ring].c, ri: ring[x.ring].i, f: f, t: t, title: str(x.title, 90),
+        label: str(x.label || x.title, 30), fixed: x.status === 'fast'});
     }
     return out;
   }
-  function rings() { return data && data.rings ? data.rings.slice(0, 8) : []; }
-
-  /** Ärendena som objekt. */
   function arenden() {
     var out = [], l = data && data.arenden || [];
     for (var i = 0; i < l.length; i++) {
-      var x = l[i], total = Math.max(0, Math.floor(+x[4] || 0)), done = Math.min(total, Math.max(0, Math.floor(+x[5] || 0))), p = +x[7];
-      out.push({id: String(x[0] || ''), title: String(x[1] || '').slice(0, 140), owner: String(x[2] || '').trim().slice(0, 40),
-        status: String(x[3] || ''), total: total, done: done, reg: String(x[6] || ''), prio: p >= 1 && p <= 4 ? p : 0, dl: /^\d{4}-\d\d-\d\d$/.test(x[8] || '') ? x[8] : ''});
+      var x = l[i] || {}, total = Math.max(0, Math.floor(+x.total || 0)), done = Math.min(total, Math.max(0, Math.floor(+x.done || 0))), p = +x.prio;
+      out.push({id: str(x.id, 60), code: str(x.code || x.id, 20), title: str(x.title, 140), desc: str(x.desc, 2000), owner: String(x.owner || '').trim().slice(0, 40),
+        status: STATUS.indexOf(x.status) >= 0 ? x.status : '', total: total, done: done, reg: /^\d{4}-\d\d-\d\d$/.test(x.reg || '') ? x.reg : '',
+        prio: p >= 1 && p <= 4 ? p : 0, dl: /^\d{4}-\d\d-\d\d$/.test(x.dl || '') ? x.dl : ''});
     }
     return out;
   }
   function isDone(a) { return a.status === 'Klar'; }
   function late(a, d) { return !!a.dl && !isDone(a) && a.dl < d; }
-  function open() {
+  function byPrio(a, b) { return (a.prio || 9) - (b.prio || 9) || (a.dl || '9').localeCompare(b.dl || '9') || a.code.localeCompare(b.code); }
+  /** Ärendena som filtret släpper fram, viktigast först. */
+  function shown() {
     var l = arenden(), out = [];
-    for (var i = 0; i < l.length; i++) if (!isDone(l[i])) out.push(l[i]);
-    out.sort(function (a, b) { return (a.prio || 9) - (b.prio || 9) || (a.dl || '9') .localeCompare(b.dl || '9') || a.id.localeCompare(b.id); });
-    return out;
+    for (var i = 0; i < l.length; i++) {
+      var a = l[i];
+      if (filter.view === 'open' && isDone(a)) continue;
+      if (filter.view === 'klar' && !isDone(a)) continue;
+      if (filter.owner && (filter.owner === '__none' ? !!a.owner : a.owner !== filter.owner)) continue;
+      if (filter.status && (filter.status === '__none' ? !!a.status : a.status !== filter.status)) continue;
+      if (filter.prio && (filter.prio === -1 ? !!a.prio : a.prio !== filter.prio)) continue;
+      out.push(a);
+    }
+    return out.sort(byPrio);
   }
   function stats() {
     var l = arenden(), d = today(), r = {total: l.length, open: 0, done: 0, p1: 0, noOwner: 0, late: 0, warn: 0};
@@ -97,68 +133,103 @@ var Arshjul = (function () {
     }
     return r;
   }
+  function years() {
+    var y = {}, a = acts(), out = [], i;
+    y[new Date().getFullYear()] = 1;
+    for (i = 0; i < a.length; i++) y[a[i].f.getFullYear()] = 1;
+    for (var k in y) if (y.hasOwnProperty(k)) out.push(+k);
+    return out.sort();
+  }
 
-  // MARK: - Hämtning (kalenderskriptet, ?d=hul)
+  // MARK: - Hämtning och sparande (kalenderskriptet)
 
-  function load(force) {
-    clearTimeout(timer);
-    timer = setTimeout(function () { load(); }, EVERY);
-    var u = url();
-    if (!u) { err = 'nolink'; render(); return; }
-    if (loading || (!force && Date.now() - lastAsk < 60000)) return;
-    loading = true;
-    lastAsk = Date.now();
-    var x = new XMLHttpRequest(), over = false;
-    function end(e, j) {
-      if (over) return;
-      over = true;
-      loading = false;
-      if (e) err = e;
-      else { err = ''; receive(j); }
-      render();
-    }
+  function ask(method, body, done) {
+    var u = url(), x = new XMLHttpRequest(), over = false;
+    function end(e, j) { if (!over) { over = true; done(e, j); } }
+    if (!u) { end('nolink'); return; }
     try {
-      x.open('GET', u + (u.indexOf('?') < 0 ? '?' : '&') + 'd=hul&t=' + Date.now(), true);
+      x.open(method, method === 'GET' ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'd=hul&t=' + Date.now() : u, true);
       x.timeout = 30000;
       x.onload = function () {
         if (x.status !== 200) { end('HTTP ' + x.status); return; }
         var j = null;
         try { j = JSON.parse(x.responseText); } catch (e) {}
         if (!j) { end('svaret var inte från kalenderskriptet'); return; }
-        if (j.error) { end(String(j.error).slice(0, 120)); return; }
+        if (j.error) { end(String(j.error).slice(0, 140)); return; }
         if (!j.hul && j.calendars) { end('oldscript'); return; }
-        if (!j.hul || j.hul.v !== 1) { end('ingen ögonblicksbild i svaret'); return; }
-        end(null, j.hul);
+        if (!j.hul || j.hul.v !== 2) { end(j.hul && j.hul.v === 1 ? 'oldfile' : 'ingen ögonblicksbild i svaret'); return; }
+        end(null, j);
       };
       x.onerror = function () { end('inget nät'); };
       x.ontimeout = function () { end('för långsamt svar'); };
-      x.send();
+      if (method === 'POST') { x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8'); x.send(JSON.stringify(body)); }
+      else x.send();
     } catch (e) { end(String(e && e.message || e)); }
   }
 
+  function load(force) {
+    clearTimeout(timer);
+    timer = setTimeout(function () { load(); }, EVERY);
+    if (!url()) { err = 'nolink'; render(); return; }
+    if (loading || saving || (!force && Date.now() - lastAsk < 60000)) return;
+    loading = true;
+    lastAsk = Date.now();
+    ask('GET', null, function (e, j) {
+      loading = false;
+      if (e) err = e;
+      else { err = ''; receive(j.hul); }
+      render();
+      changed();
+    });
+  }
+
+  /**
+   * Sparar ändringar i filen (från mobilen): ops = [{op: 'set'|'del', kind: 'arende'|'act', item | id}].
+   * done(fel, text): fel är en text för Yuri, eller null.
+   */
+  function write(ops, done) {
+    done = done || function () {};
+    if (!url()) { done(errText('nolink')); return; }
+    if (!(ops instanceof Array) || !ops.length) { done('Ingen ändring.'); return; }
+    saving++;
+    ask('POST', {d: 'hul', ops: ops}, function (e, j) {
+      saving--;
+      if (e) { done(errText(e)); return; }
+      err = '';
+      receive(j.hul);
+      render();
+      changed();
+      done(null);
+    });
+  }
+
   function receive(d) {
-    if (!d || d.v !== 1) return false;
+    if (!d || d.v !== 2) return false;
     data = d;
     at = Date.now();
     try { localStorage.setItem(STORE, JSON.stringify({d: data, at: at})); } catch (e) {}
     keyW = keyA = '';
+    if (full) drawFull();
     if (window.Office) Office.emit('hul', stats());
     return true;
   }
+  function changed() { for (var i = 0; i < subs.length; i++) { try { subs[i](); } catch (e) {} } }
 
-  function errText() {
-    if (err === 'nolink') return 'Kalenderlänken saknas (Inställningar → Hemskärm → Kalenderlänk).';
-    if (err === 'oldscript') return 'Kalenderskriptet behöver den nya versionen med årshjulet (se docs/orti-office.md).';
-    return err ? 'Kunde inte hämta årshjulet: ' + err + '.' : '';
+  function errText(e) {
+    e = e === undefined ? err : e;
+    if (e === 'nolink') return 'Kalenderlänken saknas (Inställningar → Hemskärm → Kalenderlänk).';
+    if (e === 'oldscript') return 'Kalenderskriptet behöver den nya versionen med årshjulet (se docs/orti-office.md).';
+    if (e === 'oldfile') return 'Filen i Drive har det gamla formatet. Be Claude lägga dit en ny.';
+    return e ? 'Kunde inte nå årshjulet: ' + e + '.' : '';
   }
   function stampOf(word) {
     if (!data) return loading ? 'HÄMTAR' : 'VÄNTAR';
-    var snap = parse(String(data.at || '').slice(0, 10));
-    var stale = snap && (new Date() - snap) > 21 * 86400000;
-    return (stale ? 'INAKTUELL ' : word) + (snap ? snap.getDate() + '/' + (snap.getMonth() + 1) : '');
+    var snap = new Date(Date.parse(data.at || '') || 0);
+    if (!snap.getTime()) return word;
+    return word + snap.getDate() + '/' + (snap.getMonth() + 1) + ' ' + two(snap.getHours()) + ':' + two(snap.getMinutes());
   }
 
-  // MARK: - Hjulet
+  // MARK: - Hjulet (SVG; samma ritning i panelen och i helskärm)
 
   function P(r, a) { var t = a * Math.PI / 180; return [(r * Math.sin(t)).toFixed(2), (-r * Math.cos(t)).toFixed(2)]; }
   function sector(r0, r1, a0, a1) {
@@ -166,40 +237,87 @@ var Arshjul = (function () {
     return 'M' + p0[0] + ' ' + p0[1] + 'A' + r1 + ' ' + r1 + ' 0 ' + big + ' 1 ' + p1[0] + ' ' + p1[1] + 'L' + p2[0] + ' ' + p2[1] +
       'A' + r0 + ' ' + r0 + ' 0 ' + big + ' 0 ' + p3[0] + ' ' + p3[1] + 'Z';
   }
+  function arcPath(r, a0, a1) {
+    var mid = ((a0 + a1) / 2) % 360, big = a1 - a0 > 180 ? 1 : 0, p0, p1;
+    if (mid > 90 && mid < 270) { p0 = P(r, a1); p1 = P(r, a0); return 'M' + p0[0] + ' ' + p0[1] + 'A' + r + ' ' + r + ' 0 ' + big + ' 0 ' + p1[0] + ' ' + p1[1]; }
+    p0 = P(r, a0); p1 = P(r, a1);
+    return 'M' + p0[0] + ' ' + p0[1] + 'A' + r + ' ' + r + ' 0 ' + big + ' 1 ' + p1[0] + ' ' + p1[1];
+  }
 
-  function wheel(year, now) {
-    var n = daysIn(year), s = [], i, rs = rings(), a = acts(), RM0 = 84, RM1 = 98;
+  var pid = 0;
+  /** Hjulet för ett år. big: helskärm (månadsnamn, veckor, etiketter på aktiviteterna). */
+  function wheel(year, now, big) {
+    var n = daysIn(year), s = [], defs = [], i, rs = rings(), a = acts(), p = priv();
+    var R = big ? {m0: 360, m1: 400, out: 350, inn: 130} : {m0: 84, m1: 98, out: 80, inn: 32};
+    var size = big ? 860 : 196, vb = big ? 440 : 100;
     function ang(d) { return d / n * 360; }
-    s.push('<svg class="hj-svg" viewBox="-100 -100 200 200" width="196" height="196">');
+    s.push('<svg class="hj-svg" viewBox="-' + vb + ' -' + vb + ' ' + vb * 2 + ' ' + vb * 2 + '" width="' + size + '" height="' + size + '">');
     for (i = 0; i < 12; i++) {
-      var m0 = ang(doy(new Date(year, i, 1))), m1 = ang(doy(new Date(year, i + 1, 0)) + 1), mid = P((RM0 + RM1) / 2, (m0 + m1) / 2);
+      var m0 = ang(doy(new Date(year, i, 1))), m1 = ang(doy(new Date(year, i + 1, 0)) + 1), mid = P((R.m0 + R.m1) / 2, (m0 + m1) / 2);
       var cur = now.getFullYear() === year && now.getMonth() === i;
-      s.push('<path d="' + sector(RM0, RM1, m0 + 0.3, m1 - 0.3) + '" class="hj-m' + (cur ? ' now' : '') + (i % 2 ? ' alt' : '') + '"/>');
-      s.push('<text x="' + mid[0] + '" y="' + mid[1] + '" class="hj-ml' + (cur ? ' now' : '') + '" text-anchor="middle" dominant-baseline="central">' + INIT[i] + '</text>');
+      s.push('<path d="' + sector(R.m0, R.m1, m0 + 0.3, m1 - 0.3) + '" class="hj-m' + (cur ? ' now' : '') + (i % 2 ? ' alt' : '') + '"/>');
+      if (big) {
+        var id = 'hjm' + (pid++);
+        defs.push('<path id="' + id + '" d="' + arcPath((R.m0 + R.m1) / 2, m0, m1) + '"/>');
+        s.push('<text class="hj-ml' + (cur ? ' now' : '') + '" dominant-baseline="central"><textPath href="#' + id + '" xlink:href="#' + id + '" startOffset="50%" text-anchor="middle">' + MONTHS[i] + '</textPath></text>');
+      } else s.push('<text x="' + mid[0] + '" y="' + mid[1] + '" class="hj-ml' + (cur ? ' now' : '') + '" text-anchor="middle" dominant-baseline="central">' + INIT[i] + '</text>');
     }
-    var w = Math.min(8, 48 / Math.max(1, rs.length));
+    if (big) {   // veckorna: ett streck per måndag, numret var fjärde vecka
+      var d = new Date(year, 0, 1);
+      while (d.getDay() !== 1) d.setDate(d.getDate() + 1);
+      for (; d.getFullYear() === year; d.setDate(d.getDate() + 7)) {
+        var w = isoWeek(d), aw = ang(doy(d)), q0 = P(R.m1 + 3, aw), q1 = P(R.m1 + (w % 4 === 1 ? 12 : 8), aw);
+        s.push('<line x1="' + q0[0] + '" y1="' + q0[1] + '" x2="' + q1[0] + '" y2="' + q1[1] + '" class="hj-wk"/>');
+        if (w % 4 === 1) { var qt = P(R.m1 + 26, aw); s.push('<text x="' + qt[0] + '" y="' + qt[1] + '" class="hj-wn" text-anchor="middle" dominant-baseline="central">' + w + '</text>'); }
+      }
+    }
+    var wd = Math.min(big ? 40 : 8, (R.out - R.inn) / Math.max(1, rs.length)), gap = big ? 4 : 1.4;
     for (i = 0; i < rs.length; i++) {
-      var ro = 80 - i * w, ri = ro - w + 1.4;
-      s.push('<circle r="' + ((ro + ri) / 2).toFixed(2) + '" class="hj-track" stroke-width="' + (w - 1.4).toFixed(2) + '"/>');
+      var ro = R.out - i * wd, ri = ro - wd + gap;
+      s.push('<circle r="' + ((ro + ri) / 2).toFixed(2) + '" class="hj-track" stroke-width="' + (wd - gap).toFixed(2) + '"/>');
     }
+    var lanes = {};
     for (i = 0; i < a.length; i++) {
       var x = a[i];
       if (x.f.getFullYear() !== year) continue;
-      var o2 = 80 - x.ri * w, i2 = o2 - w + 1.4, a0 = ang(doy(x.f)) + 0.3, a1 = Math.max(ang(doy(x.t) + 1) - 0.3, a0 + 1.2);
-      s.push('<path d="' + sector(i2, o2, a0, a1) + '" fill="' + x.c + '" fill-opacity="' + (x.fixed ? '1' : '0.42') + '"/>');
+      var o2 = R.out - x.ri * wd, i2 = o2 - wd + gap, a0 = ang(doy(x.f)) + 0.3, a1 = Math.max(ang(doy(x.t) + 1) - 0.3, a0 + 1.2);
+      // Samtidiga i samma ring delar ringens bredd (som i årshjulet i Claude).
+      var L = lanes[x.ring] = lanes[x.ring] || [], lane = 0;
+      while (lane < L.length && L[lane] >= doy(x.f)) lane++;
+      L[lane] = doy(x.t);
+      x.lane = lane;
     }
-    var rin = 80 - rs.length * w;
+    for (i = 0; i < a.length; i++) {
+      var y = a[i];
+      if (y.f.getFullYear() !== year) continue;
+      var nl = Math.max(1, (lanes[y.ring] || []).length), th = (wd - gap) / nl, oo = R.out - y.ri * wd - y.lane * th, ii = oo - th;
+      var b0 = ang(doy(y.f)) + 0.3, b1 = Math.max(ang(doy(y.t) + 1) - 0.3, b0 + 1.2);
+      s.push('<path d="' + sector(ii + 0.3, oo - 0.3, b0, b1) + '" fill="' + y.c + '" fill-opacity="' + (y.fixed ? '1' : '0.4') + '"' +
+        (y.fixed ? '' : ' stroke="' + y.c + '" stroke-width="' + (big ? 1.4 : 0.6) + '" stroke-dasharray="' + (big ? '5 4' : '2 2') + '"') + '/>');
+      if (big && th >= 16 && !p) {
+        var len = (b1 - b0) * Math.PI / 180 * (oo + ii) / 2, txt = y.label;
+        if (txt.length * 8.4 < len * 0.9) {
+          var tid = 'hja' + (pid++);
+          defs.push('<path id="' + tid + '" d="' + arcPath((oo + ii) / 2, b0, b1) + '"/>');
+          s.push('<text class="hj-al' + (y.fixed ? ' fixed' : '') + '" dominant-baseline="central"><textPath href="#' + tid + '" xlink:href="#' + tid + '" startOffset="50%" text-anchor="middle">' + esc(txt) + '</textPath></text>');
+        }
+      }
+    }
+    var rin = R.out - rs.length * wd;
     if (now.getFullYear() === year) {
-      var at2 = ang(doy(now) + 0.5), q0 = P(rin - 2, at2), q1 = P(RM1 + 1, at2);
-      s.push('<path d="' + sector(rin - 2, RM1 + 1, 0, at2) + '" class="hj-past"/>');
-      s.push('<line x1="' + q0[0] + '" y1="' + q0[1] + '" x2="' + q1[0] + '" y2="' + q1[1] + '" class="hj-now"/>');
+      var at2 = ang(doy(now) + 0.5), z0 = P(rin - 2, at2), z1 = P(R.m1 + 1, at2);
+      s.push('<path d="' + sector(rin - 2, R.m1 + 1, 0, at2) + '" class="hj-past"/>');
+      s.push('<line x1="' + z0[0] + '" y1="' + z0[1] + '" x2="' + z1[0] + '" y2="' + z1[1] + '" class="hj-now"/>');
     }
-    s.push('<circle r="' + (rin - 3).toFixed(1) + '" class="hj-core"/>');
-    s.push('<text y="-2" class="hj-y" text-anchor="middle">' + year + '</text>');
-    if (now.getFullYear() === year) s.push('<text y="15" class="hj-w" text-anchor="middle">V ' + isoWeek(now) + '</text>');
+    s.push('<circle r="' + (rin - (big ? 8 : 3)).toFixed(1) + '" class="hj-core"/>');
+    s.push('<text y="' + (big ? -14 : -2) + '" class="hj-y" text-anchor="middle">' + year + '</text>');
+    if (now.getFullYear() === year) s.push('<text y="' + (big ? 30 : 15) + '" class="hj-w" text-anchor="middle">V ' + isoWeek(now) + (big ? '  ·  ' + (daysIn(year) - doy(now)) + ' DAGAR KVAR' : '') + '</text>');
     s.push('</svg>');
+    if (defs.length) s.splice(1, 0, '<defs>' + defs.join('') + '</defs>');
     return s.join('');
   }
+
+  // MARK: - Panelerna
 
   function renderWheel() {
     if (!PW) return;
@@ -207,90 +325,189 @@ var Arshjul = (function () {
     var key = JSON.stringify([at, err, loading, priv(), ymdOf(now), PW.root.style.maxHeight]);
     if (key === keyW) return;
     keyW = key;
-    var left = daysIn(now.getFullYear()) - doy(now);
-    PW.stamp.textContent = 'V ' + isoWeek(now) + '  ·  ' + left + ' DAGAR KVAR';
+    PW.stamp.textContent = 'V ' + isoWeek(now) + '  ·  ' + (daysIn(now.getFullYear()) - doy(now)) + ' DAGAR KVAR';
     PW.body.innerHTML = '';
     if (!data) { el('div', 'o-none', PW.body, errText() || 'Hämtar årshjulet …'); return; }
-    var years = {}, a = acts(), i;
-    for (i = 0; i < a.length; i++) years[a[i].f.getFullYear()] = 1;
-    var year = now.getFullYear();
-    if (!years[year]) { var ys = []; for (var k in years) if (years.hasOwnProperty(k)) ys.push(+k); ys.sort(); if (ys.length) year = year < ys[0] ? ys[0] : ys[ys.length - 1]; }
+    var ys = years(), year = now.getFullYear(), a = acts(), i;
+    if (ys.indexOf(year) < 0) year = ys[ys.length - 1];
     var row = el('div', 'hj-row', PW.body);
-    var wh = el('div', 'hj-wheel', row);
-    wh.innerHTML = wheel(year, now);
+    el('div', 'hj-wheel', row).innerHTML = wheel(year, now, false);
     var side = el('div', 'hj-side', row);
     el('div', 'hj-h', side, 'NÄRMAST');
     var up = [];
     for (i = 0; i < a.length; i++) if (a[i].t >= t0) up.push(a[i]);
     up.sort(function (x, y) { return x.f - y.f || x.ri - y.ri; });
     if (!up.length) el('div', 'o-none', side, 'Inget planerat framåt.');
-    var max = 5;
-    for (i = 0; i < up.length && i < max; i++) {
-      var x = up[i], it = el('div', 'hj-it' + (x.fixed ? ' fixed' : ''), side);
-      var dot = el('span', 'hj-dot', it);
-      dot.style.background = x.fixed ? x.c : 'transparent';
-      dot.style.borderColor = x.c;
-      var b = el('span', 'hj-b', it);
-      el('span', 'hj-n', b, priv() ? 'Aktivitet ' + (i + 1) : x.title);
-      var ongoing = x.f <= t0;
-      el('span', 'hj-d' + (ongoing ? ' now' : ''), b, ongoing ? 'PÅGÅR → ' + short(x.t).toUpperCase()
-        : (x.f.getTime() === x.t.getTime() ? short(x.f) : short(x.f) + ' – ' + short(x.t)).toUpperCase());
-    }
-    var sub = el('div', 'o-sub', PW.body, stampOf('ÖGONBLICKSBILD ') + '  ·  STRECKAT/TONAT = FÖRSLAG');
-    if (err && err !== 'nolink') sub.textContent += '  ·  EJ UPPDATERAD';
+    for (i = 0; i < up.length && i < 5; i++) item(side, up[i], i, t0);
+    el('div', 'o-sub', PW.body, 'OK ÖPPNAR HELA ÅRSHJULET' + (err && err !== 'nolink' ? '  ·  EJ UPPDATERAD' : ''));
   }
 
-  // MARK: - Ärendena
+  function item(parent, x, i, t0) {
+    var it = el('div', 'hj-it' + (x.fixed ? ' fixed' : ''), parent);
+    var dot = el('span', 'hj-dot', it);
+    dot.style.background = x.fixed ? x.c : 'transparent';
+    dot.style.borderColor = x.c;
+    var b = el('span', 'hj-b', it);
+    el('span', 'hj-n', b, priv() ? 'Aktivitet ' + (i + 1) : x.title);
+    var ongoing = x.f <= t0 && x.t >= t0;
+    el('span', 'hj-d' + (ongoing ? ' now' : ''), b, ongoing ? 'PÅGÅR → ' + short(x.t).toUpperCase()
+      : (x.f.getTime() === x.t.getTime() ? short(x.f) : short(x.f) + ' – ' + short(x.t)).toUpperCase());
+  }
 
   function renderArenden() {
     if (!PA) return;
-    var d = today(), key = JSON.stringify([at, err, loading, priv(), d, PA.root.style.maxHeight, PA.root.offsetHeight > 0]);
+    var d = today(), key = JSON.stringify([at, err, loading, priv(), d, filter, PA.root.style.maxHeight, PA.root.offsetHeight > 0]);
     if (key === keyA) return;
     keyA = key;
     PA.body.innerHTML = '';
     if (!data) { PA.stamp.textContent = stampOf(''); el('div', 'o-none', PA.body, errText() || 'Hämtar HUL-ärendena …'); return; }
     var r = stats();
-    PA.stamp.textContent = stampOf('LISTA ') + '  ·  ' + r.done + ' KLARA';
+    PA.stamp.textContent = filterOn() ? 'FILTER: ' + filterText().toUpperCase() : r.done + ' KLARA';
     var counts = el('div', 'o-counts', PA.body);
     function c(n, label, cls) { var b = el('span', 'o-c ' + cls, counts); el('b', '', b, String(n)); el('i', '', b, label); }
     c(r.open, 'ÖPPNA', 'left');
     c(r.p1, 'PRIO 1', r.p1 ? 'prio' : 'zero');
     c(r.noOwner, 'UTAN ANSVARIG', r.noOwner ? 'warn' : 'zero');
     if (r.late) c(r.late, 'FÖRSENADE', 'late');
-    var l = open();
-    if (!l.length) { el('div', 'o-none', PA.body, 'Inga öppna ärenden.'); return; }
+    var l = shown();
+    if (!l.length) { el('div', 'o-none', PA.body, filterOn() ? 'Inga ärenden med filtret ' + filterText().toLowerCase() + '.' : 'Inga öppna ärenden.'); return; }
     var list, max = 6;
     for (; max >= 1; max--) {
       if (list) PA.body.removeChild(list);
-      list = rows(l, d, max);
+      list = el('div', 'o-tasks', PA.body);
+      rows(list, l, d, max);
       var mh = parseInt(PA.root.style.maxHeight, 10);
       if (!mh || !PA.root.offsetHeight || PA.root.scrollHeight <= mh + 1) break;
     }
   }
 
-  function rows(l, d, max) {
-    var list = el('div', 'o-tasks', PA.body), shown = 0, p = priv();
-    for (var i = 0; i < l.length && shown < max; i++) {
-      var a = l[i], s = late(a, d) ? 'late' : a.status === 'Pågår' ? 'doing' : 'plan';
-      var row = el('div', 'o-task ' + s + (a.prio === 1 ? ' prio' : ''), list);
+  function rows(list, l, d, max) {
+    var shownN = 0, p = priv();
+    for (var i = 0; i < l.length && shownN < max; i++) {
+      var a = l[i], s = isDone(a) ? 'done' : late(a, d) ? 'late' : a.status === 'Pågår' ? 'doing' : 'plan';
+      var row = el('div', 'o-task ' + s + (a.prio === 1 && !isDone(a) ? ' prio' : ''), list);
       el('span', 'o-bar', row);
       var b = el('span', 'o-b', row);
-      el('span', 'o-n', b, p ? 'Ärende ' + (i + 1) : a.id + '  ' + a.title);
+      el('span', 'o-n', b, p ? 'Ärende ' + (i + 1) : a.code + '  ' + a.title);
       var meta = [];
       if (!p) meta.push(a.owner ? a.owner.toUpperCase() : 'EJ TILLDELAD');
       meta.push((a.status || 'INGEN STATUS').toUpperCase());
       if (a.total) meta.push(a.done + '/' + a.total);
       if (a.prio) meta.push('P' + a.prio);
-      if (a.dl) { var dd = parse(a.dl); meta.push((s === 'late' ? 'FÖRSENAD ' : 'KLART ') + short(dd).toUpperCase()); }
+      if (a.dl) meta.push((s === 'late' ? 'FÖRSENAD ' : 'KLART ') + short(parse(a.dl)).toUpperCase());
       el('span', 'o-w', b, meta.join('  ·  '));
-      shown++;
+      shownN++;
     }
-    var rest = l.length - shown;
+    var rest = l.length - shownN;
     if (rest > 0) el('div', 'o-more', list, '+ ' + rest + ' till');
-    return list;
   }
 
   function render() { renderWheel(); renderArenden(); }
+
+  // MARK: - Hela årshjulet (helskärm, som Barça-rutan)
+
+  var full = null, fullYear = 0, fullScroll = 0;
+  function open(focus) {
+    if (!full) {
+      full = el('div', 'hjfull', document.body);
+      full.id = 'hjfull';
+    }
+    var ys = years(), y = new Date().getFullYear();
+    fullYear = ys.indexOf(y) >= 0 ? y : ys[ys.length - 1];
+    fullScroll = 0;
+    full.className = 'hjfull open';
+    drawFull(focus === 'arenden');
+    if (!data || Date.now() - at > 60000) load(true);
+    if (window.Office) Office.emit('priority', {id: 'arshjul', until: Date.now() + 5000});
+  }
+  function close() { if (full) full.className = 'hjfull'; }
+  function isOpen() { return !!(full && full.className === 'hjfull open'); }
+
+  function drawFull(toArenden) {
+    if (!full || !isOpen()) return;
+    var now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), ys = years(), p = priv(), i;
+    full.innerHTML = '';
+    var head = el('div', 'hf-head', full);
+    el('div', 'hf-title', head, 'HUL ÅRSHJUL');
+    var yb = el('div', 'hf-years', head);
+    var yi = ys.indexOf(fullYear);
+    el('span', 'hf-arr' + (yi > 0 ? '' : ' off'), yb, '◀');
+    el('span', 'hf-year', yb, String(fullYear));
+    el('span', 'hf-arr' + (yi < ys.length - 1 ? '' : ' off'), yb, '▶');
+    el('div', 'hf-stamp', head, data ? 'VERSION ' + (data.rev || 1) + '  ·  ' + stampOf('SPARAD ') + (err ? '  ·  ' + (err === 'nolink' ? 'INGEN LÄNK' : 'EJ UPPDATERAD') : '') : (loading ? 'HÄMTAR …' : ''));
+    if (!data) { el('div', 'hf-none', full, errText() || 'Hämtar årshjulet …'); hint(); return; }
+    el('div', 'hf-wheel', full).innerHTML = wheel(fullYear, now, true);
+    var leg = el('div', 'hf-legend', full), rs = rings();
+    for (i = 0; i < rs.length; i++) { var li = el('span', 'hf-lg', leg); el('i', '', li).style.background = rs[i].c; li.appendChild(document.createTextNode(rs[i].name)); }
+    el('span', 'hf-lg hf-lg-f', leg, 'Streckat = förslag');
+
+    var col = el('div', 'hf-col', full), inner = el('div', 'hf-inner', col);
+    // Ärendena först (det som går att ändra från mobilen), sedan årets aktiviteter månad för månad.
+    var ah = el('div', 'hf-h', inner, 'HUL-ÄRENDEN');
+    el('span', 'hf-f', ah, filterText() + (filterOn() ? '' : '  ·  filtret ändras i O.R.T.I. Connect'));
+    var l = shown(), d = today();
+    if (!l.length) el('div', 'hf-empty', inner, 'Inga ärenden med det här filtret.');
+    for (i = 0; i < l.length; i++) {
+      var a = l[i], s = isDone(a) ? 'done' : late(a, d) ? 'late' : a.status === 'Pågår' ? 'doing' : 'plan';
+      var r = el('div', 'hf-ar ' + s, inner);
+      el('span', 'hf-code', r, p ? '' : a.code);
+      var bb = el('span', 'hf-b', r);
+      el('span', 'hf-t', bb, p ? 'Ärende ' + (i + 1) : a.title);
+      var m = [];
+      if (!p) m.push(a.owner || 'Ej tilldelad');
+      m.push(a.status || 'Ingen status');
+      if (a.total) m.push(a.done + '/' + a.total + ' delmoment');
+      if (a.dl) m.push((s === 'late' ? 'försenad, skulle vara klar ' : 'klart ') + short(parse(a.dl)));
+      el('span', 'hf-m', bb, m.join('  ·  '));
+      el('span', 'hf-p p' + a.prio, r, a.prio ? 'P' + a.prio : '–');
+    }
+    el('div', 'hf-h hf-h2', inner, 'AKTIVITETER ' + fullYear);
+    var acts0 = acts(), byM = {};
+    for (i = 0; i < acts0.length; i++) {
+      var x = acts0[i];
+      if (x.f.getFullYear() !== fullYear) continue;
+      (byM[x.f.getMonth()] = byM[x.f.getMonth()] || []).push(x);
+    }
+    var firstM = fullYear === now.getFullYear() ? now.getMonth() : 0, any = false, n = 0;
+    for (var mo = 0; mo < 12; mo++) {
+      var lm = byM[mo] || [];
+      var live = [];
+      for (var k = 0; k < lm.length; k++) if (mo >= firstM || lm[k].t >= t0) live.push(lm[k]);
+      if (!live.length) continue;
+      any = true;
+      el('div', 'hf-month' + (fullYear === now.getFullYear() && mo === now.getMonth() ? ' now' : ''), inner, MONTHS[mo]);
+      live.sort(function (u, v) { return u.f - v.f || u.ri - v.ri; });
+      for (k = 0; k < live.length; k++) item(inner, live[k], n++, t0);
+    }
+    if (!any) el('div', 'hf-empty', inner, 'Inga aktiviteter kvar ' + fullYear + '.');
+    hint();
+    if (toArenden) fullScroll = 0;
+    scrollTo(fullScroll);
+  }
+  function hint() { el('div', 'hf-hint', full, '◀ ▶ byter år   ·   ▲ ▼ bläddrar   ·   Tillbaka stänger   ·   Ändra i O.R.T.I. Connect → Office → Årshjul'); }
+  function scrollTo(y) {
+    var col = full && full.querySelector('.hf-col'), inner = col && col.firstChild;
+    if (!inner) return;
+    var max = Math.max(0, inner.offsetHeight - col.offsetHeight + 20);
+    fullScroll = Math.max(0, Math.min(max, y));
+    inner.style.webkitTransform = inner.style.transform = 'translateY(' + (-fullScroll) + 'px)';
+  }
+
+  window.addEventListener('keydown', function (e) {
+    if (!isOpen() || e.defaultPrevented) return;
+    var k = e.keyCode, back = (window.TV && TV.keys && k === TV.keys.back) || k === 461 || k === 10009 || k === 27 || k === 8;
+    e.preventDefault();
+    e.stopPropagation();
+    if (window.FreeMyTV && FreeMyTV.poke) FreeMyTV.poke();
+    if (back || k === 13) { close(); return; }
+    var ys = years(), yi = ys.indexOf(fullYear);
+    if (k === 37 && yi > 0) { fullYear = ys[yi - 1]; fullScroll = 0; drawFull(); }
+    else if (k === 39 && yi < ys.length - 1) { fullYear = ys[yi + 1]; fullScroll = 0; drawFull(); }
+    else if (k === 38) scrollTo(fullScroll - 160);
+    else if (k === 40) scrollTo(fullScroll + 160);
+  }, true);   // före hemskärmens egna tangenter
+
+  // MARK: - Start
 
   function init() {
     if (PW || !window.OfficeView) return;
@@ -299,8 +516,8 @@ var Arshjul = (function () {
     OfficeView.register('arshjul', PW.root, function () { return !!data || !!url(); });
     OfficeView.register('arenden', PA.root, function () { return !!data || !!url(); });
     render();
-    setInterval(render, 30000);
-    Office.on('settings', function () { keyW = keyA = ''; render(); });
+    setInterval(function () { render(); if (!document.hidden && Date.now() - lastAsk > EVERY) load(); }, 30000);
+    Office.on('settings', function () { keyW = keyA = ''; render(); if (isOpen()) drawFull(); });
     setTimeout(function () { load(true); }, 4000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
   }
@@ -308,12 +525,30 @@ var Arshjul = (function () {
 
   return {
     stats: stats,
-    open: open,
+    shown: shown,
     acts: acts,
+    open: open,
+    close: close,
+    isOpen: isOpen,
     reload: function () { load(true); },
-    /** Hämtningens läge: {linked, at (ms), snap (filens datum), err, loading}. */
-    health: function () { return {linked: !!url(), at: at, snap: data ? String(data.at || '') : '', err: err, loading: loading}; },
-    /** OK på årshjulet: antal öppna ärenden och den närmaste aktiviteten, i ord (integritetsläget: bara antal). */
+    write: write,
+    /** Hela filen och filtret, till mobilen (koppla.js delar upp den i meddelanden om 4 kB). */
+    doc: function () { return data; },
+    filter: function () { return {view: filter.view, owner: filter.owner, status: filter.status, prio: filter.prio}; },
+    setFilter: function (f) {
+      filter = cleanFilter(f);
+      try { localStorage.setItem(FSTORE, JSON.stringify(filter)); } catch (e) {}
+      keyA = '';
+      render();
+      if (isOpen()) drawFull();
+      changed();
+      return true;
+    },
+    /** koppla.js: när filen eller filtret ändras (mobilen får det nya). */
+    onChange: function (fn) { subs.push(fn); },
+    /** Hämtningens läge: {linked, at (ms), rev, err (text), loading}. */
+    health: function () { return {linked: !!url(), at: at, rev: data ? data.rev || 0 : 0, err: err ? errText() : '', loading: loading}; },
+    /** OK på årshjulet med rösten: antal öppna ärenden (integritetsläget: bara antal, som alltid). */
     summary: function () {
       if (!data) return 'Jag har inte fått årshjulet än.';
       var r = stats(), s = 'Det finns ' + r.open + ' öppna HUL-ärenden';

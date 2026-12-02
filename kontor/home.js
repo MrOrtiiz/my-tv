@@ -355,13 +355,13 @@
     if (id === 'barca') { if (window.BarcaBox && BarcaBox.play) BarcaBox.play(toast); return; }
     if (id === 'spotify') { if (!(window.Spotify && Spotify.toggle && Spotify.toggle())) toast('Spotify går inte att styra härifrån.'); return; }
     if (id === 'system') { toast('Kontrollerar systemen…'); if (window.OfficeSystem) OfficeSystem.checkAndTell(); return; }
+    if (id === 'arshjul' || id === 'arenden') { if (window.Arshjul) Arshjul.open(id); return; }   // hela årshjulet, som Barça-rutan
     if (!window.Orti) return;
     if (id === 'agenda') Orti.tell('agenda');
     else if (id === 'atmos') Orti.tell('weather');
     else if (id === 'traffic') Orti.tell('traffic');
     else if (id === 'mission' && window.Uppdrag) Orti.say(Uppdrag.summary());
     else if (id === 'perf' && window.Prestanda) Orti.say(Prestanda.summary());
-    else if ((id === 'arshjul' || id === 'arenden') && window.Arshjul) { Arshjul.reload(); Orti.say(Arshjul.summary()); }
   }
 
   /**
@@ -2607,7 +2607,7 @@
     checkNight();
     Data.refresh();
     applyDim();   // automatic: medium from 22:00, off again at 07:00
-    if ((window.IPTV && IPTV.playing()) || (window.Search && Search.isOpen()) || (window.Dance && Dance.isOpen()) || (window.Rush && Rush.isOpen()) || (window.Marvel && Marvel.isOpen()) || (window.Koppla && Koppla.isOpen()) || (window.Rutor && Rutor.isOpen()) || (window.Kanaler && Kanaler.isOpen())) idleAt = Date.now();   // no screensaver over a match, a search or a game
+    if ((window.IPTV && IPTV.playing()) || (window.Search && Search.isOpen()) || (window.Dance && Dance.isOpen()) || (window.Rush && Rush.isOpen()) || (window.Marvel && Marvel.isOpen()) || (window.Koppla && Koppla.isOpen()) || (window.Rutor && Rutor.isOpen()) || (window.Kanaler && Kanaler.isOpen()) || (window.Arshjul && Arshjul.isOpen())) idleAt = Date.now();   // no screensaver over a match, a search or a game
     if (!document.hidden && !saverOn && !ambientOn && !ortiOn && !hudOn() && !sheetOpen() && Date.now() - idleAt > saverAfter()) {
       // Skärmsläckaren visas bara när startsidan syns och ingen har tryckt på den valda tiden, så en film aldrig avbryts.
       // Kontrollrummet (v3/v4) vilar när toningen är klar.

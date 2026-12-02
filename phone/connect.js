@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.6.2', BUILD = '2026-12-01';
+  var VERSION = '1.6.3', BUILD = '2026-12-02';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
   var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
@@ -651,7 +651,7 @@
         if (o.t === 'note') Remote.note(d, o);
         if (o.t === 'orti') Orti.answer(d, o);
         if (o.t === 'ostate') { lv.ostate = clip(o.s, 12); Orti.tvState(d); }
-        if (o.t === 'office' || o.t === 'otasks') OfficeHook.fromTv(d, o);
+        if (o.t === 'office' || o.t === 'otasks' || o.t === 'hulh' || o.t === 'huli' || o.t === 'hulr') OfficeHook.fromTv(d, o);
       }
       if (!d.grpOwn) { var g = (lv.status && Devices.grpName(lv.status.grp)) ? lv.status.grp : Devices.guessGrp(d); if (g) d.grp = g; }
       save();
@@ -1935,6 +1935,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.6.3 (2026-12-02): Office → Årshjul · HUL (jobbets TV): ändra HUL-ärenden och årshjulets aktiviteter, lägg till och ta bort, och välj vilka ärenden TV:n visar. Visa hela årshjulet på TV:n.',
     '1.6.2 (2026-12-01): Prata med O.R.T.I.: när mikrofonen är på visar jobbets TV LYSSNAR, och kärnan där följer din röst (bara nivån skickas, aldrig ljud).',
     '1.6.1 (2026-12-01): Utseendet Kontrollrum v5 (v4 med O.R.T.I.:s logga, atomen) går att välja för TV:arna hemma.',
     '1.6.0 (2026-12-01): Appen uppdaterar sig själv: hemskärmsappen hämtar alltid senaste versionen när den öppnas, så du behöver aldrig lägga till den igen och kopplingarna ligger kvar. System → Diagnostik → Koden visar vilken version som laddades.',

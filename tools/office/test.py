@@ -84,15 +84,21 @@ def tomtom():
 
 
 def hul():
-    """En låtsad ögonblicksbild av HUL:s årshjul (samma format som hul-arshjul-tv.json i Drive)."""
-    return {'v': 1, 'at': '2026-11-30T12:00:00+01:00',
-            'rings': [['drift', 'Drift & behörigheter', '#7FA6DE'], ['krav', 'Krav & Jira', '#B49AE0'], ['lager', 'Lager', '#E0A95C'],
-                      ['utb', 'Utbildning', '#7CC497'], ['rapp', 'Rapporter', '#E58C86'], ['samv', 'Samverkan', '#5FC7C0']],
-            'acts': [['drift', '2026-12-01', '2026-12-31', 'Beredskap jul och nyår', 0], ['krav', '2026-12-01', '2026-12-18', 'Avstämning före jul', 0],
-                     ['lager', '2026-12-21', '2026-12-21', 'Inventering', 1], ['krav', '2026-10-19', '2026-11-30', 'Prioritering inför 2027', 0],
-                     ['samv', '2027-01-01', '2027-01-31', 'Superuserträff', 0], ['utb', '2026-11-02', '2026-12-18', 'Planera utbildningar', 0]],
-            'arenden': [['T-001', 'Testärende ett', 'Anna', '', 1, 0, '2026-09-01', 2, ''], ['T-002', 'Testärende två', '', 'Pågår', 4, 1, '2026-09-02', 1, '2026-11-28'],
-                        ['T-003', 'Testärende tre', 'Bo', 'Klar', 1, 1, '2026-09-03', 1, ''], ['T-004', 'Testärende fyra', '', 'Ej påbörjad', 0, 0, '', 0, '']]}
+    """En låtsad HUL-fil (samma format som hul-arshjul-tv.json i Drive, v 2)."""
+    def act(i, ring, f, t, title, st='forslag'):
+        return {'id': 'a%d' % i, 'ring': ring, 'from': f, 'to': t, 'title': title, 'label': title[:22], 'note': '', 'status': st}
+    def ar(code, title, owner, status, total, done, reg, prio, dl):
+        return {'id': code, 'code': code, 'title': title, 'desc': '', 'owner': owner, 'status': status, 'total': total, 'done': done, 'reg': reg, 'prio': prio, 'dl': dl}
+    return {'v': 2, 'rev': 3, 'at': '2026-11-30T12:00:00+01:00', 'by': 'claude',
+            'rings': [{'id': 'drift', 'name': 'Drift & behörigheter', 'c': '#7FA6DE'}, {'id': 'krav', 'name': 'Krav & Jira', 'c': '#B49AE0'},
+                      {'id': 'lager', 'name': 'Lager', 'c': '#E0A95C'}, {'id': 'utb', 'name': 'Utbildning', 'c': '#7CC497'},
+                      {'id': 'rapp', 'name': 'Rapporter', 'c': '#E58C86'}, {'id': 'samv', 'name': 'Samverkan', 'c': '#5FC7C0'}],
+            'acts': [act(1, 'drift', '2026-12-01', '2026-12-31', 'Beredskap jul och nyår'), act(2, 'krav', '2026-12-01', '2026-12-18', 'Avstämning före jul'),
+                     act(3, 'lager', '2026-12-21', '2026-12-21', 'Inventering', 'fast'), act(4, 'krav', '2026-10-19', '2026-11-30', 'Prioritering inför 2027'),
+                     act(5, 'samv', '2027-01-01', '2027-01-31', 'Superuserträff'), act(6, 'utb', '2026-11-02', '2026-12-18', 'Planera utbildningar'),
+                     act(7, 'drift', '2027-04-01', '2027-04-30', 'Driftsättning vår'), act(8, 'samv', '2027-02-01', '2027-02-28', 'Kommunmöte')],
+            'arenden': [ar('T-001', 'Testärende ett', 'Anna', '', 1, 0, '2026-09-01', 2, ''), ar('T-002', 'Testärende två', '', 'Pågår', 4, 1, '2026-09-02', 1, '2026-11-28'),
+                        ar('T-003', 'Testärende tre', 'Bo', 'Klar', 1, 1, '2026-09-03', 1, ''), ar('T-004', 'Testärende fyra', '', 'Ej påbörjad', 0, 0, '', None, '')]}
 
 
 async def router(route):
@@ -459,7 +465,7 @@ async def main():
         rec('Årshjulet visas uppe till vänster: hjulet med månader, aktiviteter och dagens vecka', hj[0] == 'arshjul' and hj[2] >= 16 and hj[3] == 'V 49' and float(hj[10]) > 0.9, hj[:4])
         rec('Årshjulet: de närmaste aktiviteterna, pågående först', hj[4] >= 3 and 'PÅGÅR' in hj[5], hj[4:6])
         rec('HUL-ärendena: öppna efter prioritet, försenat först (T-002)', hj[1] == 'arenden' and hj[6] == 3 and 'late' in hj[7] and 'T-002' in hj[8] and 'EJ TILLDELAD' in hj[8], hj[6:9])
-        rec('HUL-ärendena: ögonblicksbildens datum i stämpeln', 'LISTA 30/11' in hj[9], hj[9])
+        rec('HUL-ärendena: antalet klara i stämpeln (inget filter)', hj[9] == '1 KLARA', hj[9])
         await shot('05-arshjul')
         await ev("Office.set('mod.privacy', true)")
         await pg.wait_for_timeout(800)
@@ -467,6 +473,26 @@ async def main():
           document.getElementById('o-arenden').textContent.indexOf('Anna') < 0 && document.getElementById('o-arenden').textContent.indexOf('Testärende') < 0]""")
         rec('Integritetsläge: årshjulet och ärendena utan rubriker och namn', hp[0] == 'Ärende 1' and hp[1] == 'Aktivitet 1' and hp[2], hp)
         await ev("Office.set('mod.privacy', false); Office.set('rotate.slots', Office.DEFAULTS.rotate.slots)")
+        # Hela årshjulet: OK på panelen (som Barça-rutan), ◀ ▶ byter år, Tillbaka stänger
+        await ev("Arshjul.open('arshjul')")
+        await pg.wait_for_timeout(1200)
+        fo = await ev("""(function(){var f=document.getElementById('hjfull');return [Arshjul.isOpen(), f.querySelector('.hf-year').textContent,
+          f.querySelectorAll('.hf-wheel textPath').length, f.querySelectorAll('.hf-ar').length, f.querySelectorAll('.hf-col .hj-it').length, getComputedStyle(f).display];})()""")
+        rec('Hela årshjulet öppnas: 2026, månadsnamn och etiketter i hjulet, ärendena och aktiviteterna till höger', fo[0] and fo[1] == '2026' and fo[2] >= 12 and fo[3] == 3 and fo[4] >= 3 and fo[5] == 'block', fo)
+        await shot('06-arshjul-hela')
+        await pg.keyboard.press('ArrowRight')
+        await pg.wait_for_timeout(600)
+        y2 = await ev("[document.querySelector('#hjfull .hf-year').textContent, document.querySelectorAll('#hjfull .hf-col .hj-it').length]")
+        rec('▶ byter till 2027 med årets aktiviteter', y2 == ['2027', 3], y2)
+        await shot('07-arshjul-2027')
+        await pg.keyboard.press('ArrowLeft')
+        await pg.keyboard.press('Escape')
+        await pg.wait_for_timeout(500)
+        rec('Tillbaka stänger hela årshjulet', await ev('!Arshjul.isOpen()'))
+        await ev("Arshjul.setFilter({view: 'all', owner: 'Bo'})")
+        fl = await ev("[Arshjul.shown().map(function(a){return a.code;}), document.querySelector('#o-arenden .head .stamp').textContent]")
+        rec('Filtret: alla ärenden med ansvarig Bo (även klara), syns i stämpeln', fl[0] == ['T-003'] and 'BO' in fl[1], fl)
+        await ev("Arshjul.setFilter({})")
 
         # MARK: Sammanfattningar
         await set_time(8, 15)

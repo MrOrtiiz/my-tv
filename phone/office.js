@@ -8,7 +8,8 @@
  * skickar själv när något ändras där (schemat byter läge, fokus tar slut). Mobilen visar bara det TV:n har svarat.
  *
  * Sektioner: Dashboard, Arbetslägen, Deep Focus, Arbetsuppgifter (från Påminnelser, bara läsning; med Genvägen som
- * skickar dem), Moduler, Schemaläggning, Röst, Paneler, System.
+ * skickar dem), Årshjul · HUL (ärenden, aktiviteter och filtret på TV:n; {t:'hul'}, se kontor/arshjul.js), Moduler,
+ * Schemaläggning, Röst, Paneler, System.
  */
 var OfficeControl = (function () {
   'use strict';
@@ -91,7 +92,7 @@ var OfficeControl = (function () {
       el('p', 'hint', off, 'O.R.T.I. Office är avstängt på TV:n. Startsidan är som förut.');
       var ob = el('button', 'btn pri wide', off, 'Slå på O.R.T.I. Office'); ob.onclick = function () { set('on', true); };
     }
-    dash(S); modes(); focus(S); taskSection(); modules(S); schedule(S); voice(S); rotation(S); system(S);
+    dash(S); modes(); focus(S); taskSection(); hulSection(); modules(S); schedule(S); voice(S); rotation(S); system(S);
     window.scrollTo(0, y);
   }
 
@@ -325,10 +326,230 @@ var OfficeControl = (function () {
     rs.onclick = function () { if (confirm('Återställa O.R.T.I. Office till standard? Uppgifterna finns kvar.')) send({a: 'reset'}); };
   }
 
+  // MARK: - HUL:s årshjul (kontor/arshjul.js; originalet i Yuris Drive, sparas genom TV:ns kalenderskript)
+
+  var hul = null, hulParts = null, hulNote = '', hulBusy = false, hedit = null, hyear = 0, hreq = 0;
+  var HSTATUS = [['', 'Ingen status'], ['Ej påbörjad', 'Ej påbörjad'], ['Pågår', 'Pågår'], ['Klar', 'Klar']];
+  var HMON = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+  var HMONTHS = ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'];
+
+  function hsend(o) { o.t = 'hul'; if (dev) C.Conn.send(dev, 'r', o, {nocache: true}).catch(function () {}); }
+  function hday(s) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? +m[3] + ' ' + HMON[+m[2] - 1] : ''; }
+  function hops(ops, ok) {
+    if (document.activeElement && box.contains(document.activeElement)) document.activeElement.blur();   // annars ritar draw() inte om
+    hulBusy = true; hulNote = 'Sparar …';
+    hreq = Date.now();
+    hsend({a: 'ops', ops: ops, id: String(hreq)});
+    if (ok) ok();
+    draw();
+  }
+  function input(parent, label, value, type, attrs) {
+    var w = el('label', 'hfld', parent);
+    el('span', 'hlab', w, label);
+    var i = el(type === 'textarea' ? 'textarea' : 'input', 'inp', w);
+    if (type !== 'textarea') i.type = type || 'text';
+    i.value = value === undefined || value === null ? '' : value;
+    for (var k in attrs || {}) i.setAttribute(k, attrs[k]);
+    return i;
+  }
+  function choose(parent, label, list, cur) {
+    var w = el('label', 'hfld', parent);
+    el('span', 'hlab', w, label);
+    var s = el('select', 'inp', w);
+    list.forEach(function (x) { var o = el('option', '', s, x[1]); o.value = String(x[0]); if (String(x[0]) === String(cur)) o.selected = true; });
+    return s;
+  }
+
+  function hulSection() {
+    var b = section('hul', 'Årshjul · HUL');
+    if (!hul) {
+      el('p', 'hint', b, hulNote || 'Hämtar årshjulet från TV:n …');
+      var rb = el('button', 'btn wide', b, 'Fråga TV:n igen'); rb.onclick = function () { hsend({a: 'get'}); hulNote = ''; };
+      return;
+    }
+    var h = hul.h || {};
+    var info = 'Version ' + (hul.rev || 1) + (hul.at ? ' · sparad ' + new Date(hul.at).toLocaleString('sv-SE', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '');
+    el('div', 'hint', b, info + '. Originalet ligger i din Drive; ändringar här sparas där och syns i årshjulet i Claude.');
+    if (h.err) el('div', 'note bad', b, h.err);
+    if (hulNote) el('div', 'note ' + (/inte|fel|kunde|saknas|finns/i.test(hulNote) && !/^Sparat/.test(hulNote) ? 'bad' : 'good'), b, hulNote);
+    var br = el('div', 'btnrow', b);
+    var ob = el('button', 'btn pri', br, hul.open ? 'Stäng på TV:n' : 'Visa på TV:n');
+    ob.onclick = function () { hsend({a: hul.open ? 'close' : 'open'}); hul.open = !hul.open; draw(); };
+    var rl = el('button', 'btn', br, 'Hämta igen'); rl.onclick = function () { hsend({a: 'reload'}); };
+
+    // Filtret: vilka ärenden TV:n visar (panelen och hela årshjulet)
+    el('div', 'osubh', b, 'FILTER PÅ TV:N');
+    var f = hul.f || {view: 'open'}, owners = [];
+    (hul.arenden || []).forEach(function (a) { if (a.owner && owners.indexOf(a.owner) < 0) owners.push(a.owner); });
+    owners.sort(function (x, y) { return x.localeCompare(y, 'sv'); });
+    var vc = el('div', 'chips', b);
+    [['open', 'Öppna'], ['klar', 'Klara'], ['all', 'Alla']].forEach(function (v) {
+      var c = el('button', 'chip' + (f.view === v[0] ? ' on' : ''), vc, v[1]);
+      c.onclick = function () { setF({view: v[0]}); };
+    });
+    sel(b, 'Ansvarig', [['', 'Alla']].concat(owners.map(function (o) { return [o, o]; })).concat([['__none', 'Utan ansvarig']]), f.owner || '', function (v) { setF({owner: v}); });
+    sel(b, 'Status', [['', 'Alla'], ['__none', 'Ingen status'], ['Ej påbörjad', 'Ej påbörjad'], ['Pågår', 'Pågår'], ['Klar', 'Klar']], f.status || '', function (v) { setF({status: v}); });
+    sel(b, 'Prioritet', [[0, 'Alla'], [1, '1 (högst)'], [2, '2'], [3, '3'], [4, '4'], [-1, 'Ingen']], f.prio || 0, function (v) { setF({prio: +v}); });
+    function setF(x) { var n = {view: f.view, owner: f.owner || '', status: f.status || '', prio: f.prio || 0}; for (var k in x) n[k] = x[k]; hul.f = n; hsend({a: 'filter', f: n}); draw(); }
+
+    // Ärendena
+    el('div', 'osubh', b, 'ÄRENDEN');
+    var nb = el('button', 'btn wide', b, '+ Nytt ärende');
+    nb.onclick = function () { hedit = {kind: 'arende', id: ''}; draw(); };
+    if (hedit && hedit.kind === 'arende' && !hedit.id) arendeForm(b, null, owners);
+    var l = (hul.arenden || []).slice().sort(function (x, y) {
+      var dx = x.status === 'Klar', dy = y.status === 'Klar';
+      return dx - dy || (x.prio || 9) - (y.prio || 9) || String(x.code).localeCompare(String(y.code), 'sv', {numeric: true});
+    });
+    var list = el('div', 'hlist', b), today = new Date().toISOString().slice(0, 10);
+    l.forEach(function (a) {
+      var late = a.dl && a.status !== 'Klar' && a.dl < today;
+      var it = el('div', 'hitem' + (a.status === 'Klar' ? ' done' : '') + (late ? ' late' : ''), list);
+      var hd = el('button', 'hhead', it);
+      el('span', 'hcode', hd, a.code);
+      var nm = el('span', 'hname', hd);
+      el('span', 'ht', nm, a.title);
+      el('span', 'hm', nm, [a.owner || 'Ej tilldelad', a.status || 'Ingen status', a.total ? a.done + '/' + a.total : '', a.dl ? (late ? 'försenad ' : 'klart ') + hday(a.dl) : ''].filter(Boolean).join(' · '));
+      el('span', 'hp p' + (a.prio || 0), hd, a.prio ? 'P' + a.prio : '–');
+      hd.onclick = function () { hedit = hedit && hedit.kind === 'arende' && hedit.id === a.id ? null : {kind: 'arende', id: a.id}; draw(); };
+      if (hedit && hedit.kind === 'arende' && hedit.id === a.id) arendeForm(it, a, owners);
+    });
+
+    // Aktiviteterna i årshjulet, år för år
+    el('div', 'osubh', b, 'AKTIVITETER');
+    var ys = [], acts = hul.acts || [], rings = hul.rings || [], rname = {};
+    rings.forEach(function (r) { rname[r.id] = r; });
+    acts.forEach(function (x) { var y = +String(x.from).slice(0, 4); if (y && ys.indexOf(y) < 0) ys.push(y); });
+    var cy = new Date().getFullYear(); if (ys.indexOf(cy) < 0) ys.push(cy);
+    ys.sort();
+    if (!hyear || ys.indexOf(hyear) < 0) hyear = cy;
+    var yc = el('div', 'chips', b);
+    ys.forEach(function (y) { var c = el('button', 'chip' + (y === hyear ? ' on' : ''), yc, String(y)); c.onclick = function () { hyear = y; hedit = null; draw(); }; });
+    var na = el('button', 'btn wide', b, '+ Ny aktivitet ' + hyear);
+    na.onclick = function () { hedit = {kind: 'act', id: ''}; draw(); };
+    if (hedit && hedit.kind === 'act' && !hedit.id) actForm(b, null, rings);
+    var al = acts.filter(function (x) { return String(x.from).slice(0, 4) === String(hyear); })
+      .sort(function (x, y) { return x.from < y.from ? -1 : x.from > y.from ? 1 : 0; });
+    var lastM = -1, alist = el('div', 'hlist', b);
+    al.forEach(function (x) {
+      var m = +String(x.from).slice(5, 7) - 1;
+      if (m !== lastM) { el('div', 'hmonth', alist, HMONTHS[m]); lastM = m; }
+      var r = rname[x.ring] || {c: '#ACD0E1', name: x.ring};
+      var it = el('div', 'hitem', alist), hd = el('button', 'hhead', it);
+      var dot = el('span', 'hdot' + (x.status === 'fast' ? ' fixed' : ''), hd); dot.style.borderColor = r.c; if (x.status === 'fast') dot.style.background = r.c;
+      var nm = el('span', 'hname', hd);
+      el('span', 'ht', nm, x.title);
+      el('span', 'hm', nm, (x.from === x.to ? hday(x.from) : hday(x.from) + ' – ' + hday(x.to)) + ' · ' + r.name + ' · ' + (x.status === 'fast' ? 'Fastställt' : 'Förslag'));
+      hd.onclick = function () { hedit = hedit && hedit.kind === 'act' && hedit.id === x.id ? null : {kind: 'act', id: x.id}; draw(); };
+      if (hedit && hedit.kind === 'act' && hedit.id === x.id) actForm(it, x, rings);
+    });
+    if (!al.length) el('p', 'hint', alist, 'Inga aktiviteter ' + hyear + '.');
+  }
+
+  function nextCode() {
+    var n = 0;
+    (hul.arenden || []).forEach(function (a) { var m = /^HUL-(\d+)$/.exec(a.code || ''); if (m) n = Math.max(n, +m[1]); });
+    return 'HUL-' + String(n + 1).padStart(3, '0');
+  }
+
+  function arendeForm(parent, a, owners) {
+    var f = el('form', 'hform', parent), isNew = !a;
+    a = a || {code: nextCode(), title: '', desc: '', owner: '', status: 'Ej påbörjad', total: 0, done: 0, reg: new Date().toISOString().slice(0, 10), prio: null, dl: ''};
+    var g = el('div', 'hgrid', f);
+    var code = input(g, 'Ärende-ID', a.code, 'text', {maxlength: 20});
+    var pr = choose(g, 'Prioritet', [['', 'Ingen'], [1, '1 (högst)'], [2, '2'], [3, '3'], [4, '4']], a.prio || '');
+    var title = input(f, 'Rubrik', a.title, 'text', {maxlength: 140});
+    var desc = input(f, 'Beskrivning', a.desc, 'textarea', {maxlength: 2000, rows: 3});
+    var g2 = el('div', 'hgrid', f);
+    var owner = input(g2, 'Ansvarig', a.owner, 'text', {maxlength: 40, list: 'hOwners'});
+    var dl0 = el('datalist', '', f); dl0.id = 'hOwners'; owners.forEach(function (o) { el('option', '', dl0).value = o; });
+    var stat = choose(g2, 'Status', HSTATUS, a.status || '');
+    var g3 = el('div', 'hgrid', f);
+    var tot = input(g3, 'Delmoment totalt', a.total, 'number', {min: 0, max: 99, inputmode: 'numeric'});
+    var dn = input(g3, 'Klara', a.done, 'number', {min: 0, max: 99, inputmode: 'numeric'});
+    var g4 = el('div', 'hgrid', f);
+    var reg = input(g4, 'Registrerat', a.reg, 'date');
+    var dl = input(g4, 'Klart senast (deadline)', a.dl, 'date');
+    var br = el('div', 'btnrow', f);
+    el('button', 'btn pri', br, isNew ? 'Lägg till' : 'Spara');
+    var cancel = el('button', 'btn', br, 'Avbryt'); cancel.type = 'button';
+    cancel.onclick = function () { hedit = null; if (document.activeElement) document.activeElement.blur(); draw(); };
+    if (!isNew) {
+      var del = el('button', 'btn danger', br, 'Ta bort'); del.type = 'button';
+      del.onclick = function () { if (confirm('Ta bort ' + a.code + ' ur årshjulet? Det går inte att ångra här.')) hops([{op: 'del', kind: 'arende', id: a.id}], function () { hedit = null; }); };
+    }
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var t = +tot.value || 0, d = +dn.value || 0;
+      if (!code.value.trim() || !title.value.trim()) { C.UI.toast('Ärende-ID och rubrik behövs.', true); return; }
+      if (d > t) { C.UI.toast('Fler klara än totalt.', true); return; }
+      hops([{op: 'set', kind: 'arende', item: {id: isNew ? '' : a.id, code: code.value.trim(), title: title.value.trim(), desc: desc.value.trim(), owner: owner.value.trim(),
+        status: stat.value, total: t, done: d, reg: reg.value, prio: pr.value ? +pr.value : null, dl: dl.value}}], function () { hedit = null; });
+    };
+    if (isNew) setTimeout(function () { title.focus(); }, 50);
+  }
+
+  function actForm(parent, x, rings) {
+    var f = el('form', 'hform', parent), isNew = !x;
+    x = x || {ring: rings[0] ? rings[0].id : '', from: hyear + '-' + String(new Date().getMonth() + 1).padStart(2, '0') + '-01', to: '', title: '', label: '', note: '', status: 'forslag'};
+    var title = input(f, 'Aktivitet', x.title, 'text', {maxlength: 80});
+    var g = el('div', 'hgrid', f);
+    var ring = choose(g, 'Område', rings.map(function (r) { return [r.id, r.name]; }), x.ring);
+    var stat = choose(g, 'Status', [['forslag', 'Förslag'], ['fast', 'Fastställt']], x.status);
+    var g2 = el('div', 'hgrid', f);
+    var from = input(g2, 'Från', x.from, 'date');
+    var to = input(g2, 'Till', x.to || x.from, 'date');
+    from.onchange = function () { if (from.value && (!to.value || to.value < from.value)) to.value = from.value; };
+    var label = input(f, 'Kort namn i hjulet', x.label, 'text', {maxlength: 22, placeholder: 'Valfritt'});
+    var note2 = input(f, 'Kommentar', x.note, 'textarea', {maxlength: 600, rows: 2});
+    var br = el('div', 'btnrow', f);
+    el('button', 'btn pri', br, isNew ? 'Lägg till' : 'Spara');
+    var cancel = el('button', 'btn', br, 'Avbryt'); cancel.type = 'button';
+    cancel.onclick = function () { hedit = null; if (document.activeElement) document.activeElement.blur(); draw(); };
+    if (!isNew) {
+      var del = el('button', 'btn danger', br, 'Ta bort'); del.type = 'button';
+      del.onclick = function () { if (confirm('Ta bort "' + x.title + '" ur årshjulet?')) hops([{op: 'del', kind: 'act', id: x.id}], function () { hedit = null; }); };
+    }
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      if (!title.value.trim() || !from.value) { C.UI.toast('Namn och startdatum behövs.', true); return; }
+      if (to.value && to.value < from.value) { C.UI.toast('Slutdatum före startdatum.', true); return; }
+      if (to.value && to.value.slice(0, 4) !== from.value.slice(0, 4)) { C.UI.toast('En aktivitet kan inte gå över årsskiftet. Dela upp den.', true); return; }
+      hops([{op: 'set', kind: 'act', item: {id: isNew ? '' : x.id, ring: ring.value, from: from.value, to: to.value || from.value, title: title.value.trim(),
+        label: label.value.trim(), note: note2.value.trim(), status: stat.value}}], function () { hedit = null; });
+    };
+    if (isNew) setTimeout(function () { title.focus(); }, 50);
+  }
+
+  /** Årshjulet från TV:n: huvudet (hulh) och delarna (huli) för samma version; svaret på en ändring (hulr). */
+  function hulFromTv(o) {
+    if (o.t === 'hulr') {
+      hulBusy = false;
+      hulNote = String(o.note || (o.ok ? 'Sparat.' : 'Ändringen godtogs inte.')).slice(0, 240);
+      setTimeout(function () { hulNote = ''; draw(); }, 6000);
+      draw();
+      return;
+    }
+    if (o.t === 'hulh' && o.n && o.n.acts >= 1 && o.n.acts <= 40 && o.n.arenden >= 1 && o.n.arenden <= 40) {
+      hulParts = {rev: o.rev, head: o, acts: [], arenden: [], n: o.n};
+    } else if (o.t === 'huli' && hulParts && o.rev === hulParts.rev && (o.k === 'acts' || o.k === 'arenden') && Array.isArray(o.l) && o.p >= 0 && o.p < 40) {
+      hulParts[o.k][o.p] = o.l;
+    } else return;
+    var P2 = hulParts;
+    for (var k = 0; k < P2.n.acts; k++) if (!P2.acts[k]) return;
+    for (k = 0; k < P2.n.arenden; k++) if (!P2.arenden[k]) return;
+    function flat(x) { return [].concat.apply([], x).filter(function (y) { return y && typeof y === 'object' && typeof y.id === 'string'; }); }
+    hul = {rev: P2.head.rev, at: P2.head.at, rings: Array.isArray(P2.head.rings) ? P2.head.rings : [], f: P2.head.f || {view: 'open'}, h: P2.head.h || {},
+      open: !!P2.head.open, acts: flat(P2.acts), arenden: flat(P2.arenden)};
+    if (hedit && hedit.id && !(hedit.kind === 'act' ? hul.acts : hul.arenden).some(function (y) { return y.id === hedit.id; })) hedit = null;
+    draw();
+  }
+
   // MARK: - Från TV:n
 
   function fromTv(d, o) {
     if (!dev || d !== dev) { if (o.t === 'office' && o.s) d._office = o.s; return; }
+    if (o.t === 'hulh' || o.t === 'huli' || o.t === 'hulr') { hulFromTv(o); return; }
     if (o.t === 'office') {
       if (o.err) { note = o.err; st = null; draw(); return; }
       if (o.s && typeof o.s === 'object' && o.s.s) { st = o.s; if (!st.rem && srcCache) st.rem = srcCache; }
@@ -349,13 +570,13 @@ var OfficeControl = (function () {
   }
 
   var srcCache = null;
-  function ask() { asked = Date.now(); send({a: 'get'}); draw(); }
+  function ask() { asked = Date.now(); send({a: 'get'}); hsend({a: 'get'}); draw(); }
 
   return {
     init: function (c) { C = c; box = document.getElementById('officeCtl'); },
     show: function (d) {
       if (!box) return;
-      if (d !== dev) { dev = d; st = null; tasks = []; srcCache = null; ask(); return; }
+      if (d !== dev) { dev = d; st = null; tasks = []; srcCache = null; hul = null; hulParts = null; hedit = null; ask(); return; }
       if (!st && Date.now() - asked > 10000) ask();
     },
     hide: function () { dev = null; st = null; },
