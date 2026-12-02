@@ -8,7 +8,7 @@
 # (Inställningar → Strömproxy för IPTV). Hemligheten sparas bara hos Cloudflare och i urklipp.
 
 set -u
-R=https://raw.githubusercontent.com/MrOrtiiz/my-tv/main/proxy/strom
+R=https://raw.githubusercontent.com/MrOrtiiz/my-tv/${GREN:-main}/proxy/strom   # GREN=webb före merge till main
 W="npx -y wrangler@4"
 say() { printf '\n\033[1;36m%s\033[0m\n' "$*"; }
 fail() { printf '\n\033[1;31m%s\033[0m\n' "$*"; exit 1; }
