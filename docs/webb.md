@@ -35,6 +35,17 @@ Adress (gren `main`): https://raw.githack.com/MrOrtiiz/my-tv/main/webb/index.htm
   nyckeln från inställningarna; Fish Audio som vanligt) och skärmen vaken (Wake Lock).
 - `sw.js` – sparar det som laddats, så att My TV startar även utan nät. `manifest.json`, `ikoner/` – appen.
 
+## O.R.T.I. Connect inbyggd (Inställningar → O.R.T.I. Connect)
+
+- **Öppna Connect** visar `phone/index.html` (samma Connect som på mobilen, senaste versionen från main) i en panel
+  till höger, på en smal skärm över hela skärmen. Panelen vrids aldrig med bilden. "‹ My TV" eller Esc stänger.
+- Kopplingarna sparas i webbläsaren (raw.githack.com), alltså samma som Connect öppnad i samma webbläsare. Connect
+  som app på hemskärmen har egen lagring: koppla TV:arna här med QR-koden eller kopplingskoden.
+- **Lägg till Hemma/Jobbet i Connect** lägger till fliken som enhet ("My TV Hemma (webb)") med flikens sökämne och
+  fjärrämne, som TV:ns QR-kod. Då kan Connect styra webbläsaren, och System → Samma inställningar kan hämta nycklarna
+  från The Frame och skicka dem hit. Fliken lyssnar så länge My TV är öppet.
+- `phone/` är oförändrad; allt ligger i `webb/` (`index.html`, `app.js`, `app.css`).
+
 ## Styrning
 
 Klicka/tryck på det du vill öppna. Piltangenterna, Enter och Esc (Tillbaka) fungerar som fjärrkontrollen, även när

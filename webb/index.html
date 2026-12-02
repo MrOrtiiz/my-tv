@@ -55,6 +55,18 @@
       <div class="head"><h2 id="s-title">Inställningar</h2><button id="s-close" aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
       <section>
+        <h3>O.R.T.I. Connect</h3>
+        <p>Samma Connect som på mobilen: styr TV:arna, sök, O.R.T.I. och System. Lägg till My TV här som enhet, så kan
+          Connect också styra den här webbläsaren – och skicka över nycklarna från The Frame (System → Samma inställningar).</p>
+        <div class="actions">
+          <button id="s-connect" class="primary">Öppna Connect</button>
+          <button id="s-pair-hemma">Lägg till Hemma i Connect</button>
+          <button id="s-pair-jobbet">Lägg till Jobbet i Connect</button>
+        </div>
+        <p id="s-connect-msg" class="msg"></p>
+      </section>
+
+      <section>
         <h3>Strömproxy för IPTV</h3>
         <p>IPTV-servrar svarar bara över http och utan tillstånd för webbsidor, så webbläsaren behöver en egen
           mellanserver för live-tv, filmer och serier. Kör <code>proxy/strom/satt-upp.command</code> på Macen en gång och klistra in raden den ger.</p>
@@ -89,6 +101,12 @@
       <p class="foot" id="s-install"></p>
     </div>
   </div>
+</div>
+<div id="connect" hidden>
+  <div class="chead">
+    <button id="c-close" aria-label="Tillbaka till My TV"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>My TV</span></button>
+  </div>
+  <iframe id="c-frame" title="O.R.T.I. Connect" allow="camera; microphone; clipboard-read; clipboard-write; autoplay"></iframe>
 </div>
 <script src="app.js"></script>
 </body>

@@ -148,6 +148,7 @@
 
   // Tangenter som hamnar i skalet (inte i ramen) går vidare till fliken.
   document.addEventListener('keydown', function (e) {
+    if (!$('connect').hidden && e.key === 'Escape') { closeConnect(); return; }
     if (!$('sheet').hidden) { if (e.key === 'Escape') closeSheet(); return; }
     if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
     if (/^(Arrow(Up|Down|Left|Right)|Enter|Escape|Backspace)$/.test(e.key)) {
@@ -308,6 +309,53 @@
     if (/Safari\//.test(ua)) return 'Som app på Macen: Safari → Arkiv → Lägg till i Dock.';
     return '';
   }
+
+  // MARK: - O.R.T.I. Connect (phone/index.html, samma app och samma kopplingar som Connect i den här webbläsaren)
+
+  var CONNECT = '../phone/index.html';
+  function openConnect(hash) {
+    var f = $('c-frame');
+    if (hash || !f.getAttribute('src')) f.src = CONNECT + (hash || '');
+    $('connect').hidden = false;
+    closeSheet();
+  }
+  function closeConnect() {
+    $('connect').hidden = true;
+    if (!touch) try { frames[cur].contentWindow.focus(); } catch (e) {}
+  }
+  $('c-close').addEventListener('click', closeConnect);
+  $('s-connect').addEventListener('click', function () { openConnect(''); });
+
+  /**
+   * Fliken som en enhet i Connect: dess sökämne och fjärrämne (tv/search.js, koppla.js), som i TV:ns QR-kod.
+   * Fliken startas om den inte är öppen, och den lyssnar sedan så länge My TV är öppet.
+   */
+  function pair(f) {
+    var msg = $('s-connect-msg'), tries = 0;
+    msg.textContent = 'Startar ' + NAMN[f] + '…';
+    msg.className = 'msg';
+    frame(f);
+    (function wait() {
+      var w = null;
+      try { w = frames[f].contentWindow; } catch (e) { w = null; }
+      if (w && w.Koppla && w.Koppla.ensure) {
+        var st = '', r = '';
+        try { st = w.Search && w.Search.ensure ? w.Search.ensure() : ''; } catch (e) { st = ''; }
+        try { r = w.Koppla.ensure(); } catch (e) { r = ''; }
+        if (!r) { msg.textContent = 'Fliken gav ingen kopplingskod.'; msg.className = 'msg err'; return; }
+        msg.textContent = '';
+        // k= ger enheten ett namn i Connect (samma format som Connects egen "alla TV:ar"-länk).
+        var k = btoa(unescape(encodeURIComponent(JSON.stringify([{s: st || undefined, r: r, n: 'My TV ' + NAMN[f] + ' (webb)', o: 1}]))))
+          .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        openConnect('#' + (st ? st + '&r=' : '') + r + '&k=' + k + '&tab=kontroll');
+        return;
+      }
+      if (++tries > 60) { msg.textContent = NAMN[f] + ' startade inte. Prova igen.'; msg.className = 'msg err'; return; }
+      setTimeout(wait, 250);
+    })();
+  }
+  $('s-pair-hemma').addEventListener('click', function () { pair('hemma'); });
+  $('s-pair-jobbet').addEventListener('click', function () { pair('jobbet'); });
 
   // MARK: - Start
 

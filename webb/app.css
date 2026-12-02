@@ -154,3 +154,19 @@ html.flytande.gomd #peek { display: block; }
 }
 html.vriden { --bar: 44px; }
 html.vriden .brand span { display: none; }
+
+/* MARK: - O.R.T.I. Connect (phone/, samma app som på mobilen): panel till höger, hela skärmen på en smal skärm.
+   Ligger utanför #app, så att den aldrig vrids med bilden. */
+
+#connect { position: fixed; z-index: 20; top: 0; right: 0; bottom: 0; width: min(430px, 100vw); display: flex; flex-direction: column;
+  background: var(--midnight); border-left: 1px solid var(--line); box-shadow: -24px 0 60px rgba(0, 0, 0, .55);
+  animation: cin .32s cubic-bezier(.2, .7, .2, 1); }
+#connect[hidden] { display: none; }
+@keyframes cin { from { transform: translateX(40px); opacity: 0; } }
+#connect .chead { flex: 0 0 auto; display: flex; align-items: center; height: calc(40px + var(--sat));
+  padding: var(--sat) 8px 0 calc(6px + var(--sal)); border-bottom: 1px solid rgba(72, 124, 156, .2); }
+#connect .chead button { height: 34px; display: flex; align-items: center; gap: 4px; padding: 0 10px 0 4px; border-radius: 10px;
+  font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--ice); }
+#connect .chead button:hover { background: rgba(72, 124, 156, .25); }
+#connect iframe { flex: 1; width: 100%; border: 0; background: var(--midnight); }
+@media (max-width: 640px) { #connect { width: 100vw; border-left: 0; } }
