@@ -13,6 +13,17 @@
 <link rel="icon" type="image/png" href="ikoner/mytv-192.png">
 <link rel="apple-touch-icon" href="ikoner/mytv-180.png">
 <link rel="stylesheet" href="app.css">
+<script>
+  // iPhone och iPad öppnar mobilvyn (mobil.html), om du inte valt TV-vyn som start (Mer → Startvy) eller kommer
+  // därifrån (?vy=tv).
+  (function () {
+    var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var vy = '';
+    try { vy = (JSON.parse(localStorage.getItem('webb.skal') || '{}') || {}).vy || ''; } catch (e) {}
+    if (/[?&]vy=tv/.test(location.search)) return;
+    if (vy === 'mobil' || (ios && vy !== 'tv')) location.replace('mobil.html');
+  })();
+</script>
 </head>
 <body>
 <div id="app">
@@ -95,6 +106,7 @@
       </section>
 
       <section class="actions">
+        <button id="s-mobil">Mobilvy</button>
         <button id="s-reload">Ladda om flikarna</button>
         <button id="s-forget" class="danger">Glöm allt i den här webbläsaren</button>
       </section>

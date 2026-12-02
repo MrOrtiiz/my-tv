@@ -81,26 +81,28 @@
     return any ? JSON.stringify(o) : v;
   }
 
+  // webb.* är skalets egna (webb.delat, webb.strom, webb.skal): aldrig med förled.
+  function own(k) { return k.indexOf('webb.') === 0; }
   function shared(k) { return SHARE.hasOwnProperty(k) || k === 'iptv.link'; }
   function ours(store) { return store === LS || (function () { try { return store === window.sessionStorage; } catch (e) { return false; } })(); }
 
   S.getItem = function (k) {
-    if (!ours(this)) return rawGet.call(this, k);
     k = String(k);
+    if (!ours(this) || own(k)) return rawGet.call(this, k);
     var v = rawGet.call(this, PRE + k);
     return this === LS && shared(k) ? fillIn(k, v) : v;
   };
   S.setItem = function (k, v) {
-    if (!ours(this)) return rawSet.call(this, k, v);
     k = String(k);
+    if (!ours(this) || own(k)) return rawSet.call(this, k, v);
     v = String(v);
     var before = this === LS && shared(k) ? rawGet.call(this, PRE + k) : null;
     rawSet.call(this, PRE + k, v);
     if (this === LS && shared(k)) remember(k, before, v);
   };
   S.removeItem = function (k) {
-    if (!ours(this)) return rawDel.call(this, k);
     k = String(k);
+    if (!ours(this) || own(k)) return rawDel.call(this, k);
     var before = this === LS && shared(k) ? rawGet.call(this, PRE + k) : null;
     rawDel.call(this, PRE + k);
     if (this === LS && shared(k)) remember(k, before, null);
@@ -189,6 +191,9 @@
   function wake() {
     try { document.dispatchEvent(new MouseEvent('mousemove', {bubbles: true})); } catch (e) {}
   }
+
+  // Mobilvyn (mobil.html) har egen pekstyrning: inga svep- eller hjultangenter där.
+  if (W.mobil) { window.WEBB_tell = function () {}; return; }
 
   // Svep: riktningen flyttar markeringen (som Apple TV:s fjärrkontroll). Sidan är 1920 punkter bred, så 70 punkter
   // är ett kort svep på en telefon.

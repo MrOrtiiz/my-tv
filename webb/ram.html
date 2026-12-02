@@ -41,7 +41,7 @@
       html = html.replace('<script src="config.js"><\/script>', '<script src="config.js"><\/script><script src="' + root + 'android/kontor.js"><\/script>');
     }
     if (flik !== 'iptv') {
-      html = html.replace('<script src="tv.js"><\/script>', '<script src="tv.js"><\/script><script src="' + root + 'webb/tv-web.js"><\/script>');
+      html = html.replace('<script src="tv.js"><\/script>', '<script src="tv.js"><\/script><script src="' + root + 'webb/appar.js"><\/script><script src="' + root + 'webb/tv-web.js"><\/script>');
     }
     document.open();
     document.write(html);

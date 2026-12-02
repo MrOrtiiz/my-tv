@@ -309,6 +309,8 @@
 
   $('s-rotate').addEventListener('change', function () { skal.rotate = this.checked; saveSkal(); place(); });
   $('s-remote').addEventListener('change', function () { skal.remote = this.checked; saveSkal(); remote(this.checked); });
+  // Mobilvyn (mobil.html): byggd för iPhone och iPad, men går att öppna här också.
+  $('s-mobil').addEventListener('click', function () { location.href = 'mobil.html'; });
   $('s-reload').addEventListener('click', function () { reloadAll(); closeSheet(); });
   $('s-forget').addEventListener('click', function () {
     var b = this;
