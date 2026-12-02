@@ -1,5 +1,5 @@
 {
- "updated": 1796165715482,
+ "updated": 1796178702605,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -17,12 +17,12 @@
     "beIN SPORTS 1 EN FHD",
     "Premier Sports 2 UK",
     "Premier Sports 2 Ireland UK",
-    "VIP beIN SPORTS 1 FHD",
     "Prima Sport 4K/UHD RO [Only On 4K Devices]",
     "Eleven Sports 1 FHD PT",
     "Go3 Sport FHD LT",
     "Spiler 2 HD HU",
-    "Super Sport 2 AL"
+    "Nova Sport 4 FHD CZ",
+    "VIP beIN SPORTS 1 FHD"
    ],
    "channel_ids": [
     "daznlaliga.es",
@@ -31,12 +31,12 @@
     "beinsports1en.qa",
     "premiersports2.uk",
     "premiersports2.ie",
-    "beinsports1.qa",
     "prima4k.ro",
     "elevensports1.pt",
     "go3sport.lt",
     "spiler2.hu",
-    "supersport2.al"
+    "6123",
+    "beinsports1.qa"
    ],
    "channel_langs": [
     "es",
@@ -52,7 +52,7 @@
     "xx",
     "xx"
    ],
-   "more": 5
+   "more": 8
   },
   {
    "title": "Barcelona – Celta Vigo",
@@ -103,36 +103,36 @@
  ],
  "guide": {
   "channels": 5658,
-  "programmes": 279939,
-  "barca_listings": 56,
-  "until": "2026-12-03T01:30:00+01:00"
+  "programmes": 285086,
+  "barca_listings": 76,
+  "until": "2026-12-03T05:14:59+01:00"
  },
  "barca_titles_seen": [
   "12-02 11:00 | Košarka – Euroleague: Barcelona – Fenerbahce  | 120 min",
+  "12-03 00:00 | Košarka – Španska liga: Barcelona – Obradoiro  | 120 min",
   "12-02 04:00 | Fudbal – Liga šampiona: Sabah – Barcelona  | 120 min",
+  "12-02 15:35 | Španjolska liga: La Coruna - Barcelona  | 110 min",
+  "12-02 21:30 | UŽIVO: Španjolska liga: Barcelona - Atletico Madrid  | 120 min",
   "12-02 21:30 | Barcelona-Atl Madrid  | 120 min",
   "12-02 21:30 | Barcelona-Atl Madrid  | 120 min",
   "12-02 08:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
   "12-02 13:50 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 135 min",
   "12-02 21:25 | LaLiga: Barcelona – Atlético Madrid | 125 min",
   "12-02 21:25 | LaLiga: Barcelona – Atlético Madrid | 125 min",
+  "12-03 01:25 | Euroleague: Barcelona - Fenerbahce  | 95 min",
+  "12-02 21:30 | UŽIVO: Španjolska liga: Barcelona - Atletico Madrid  | 120 min",
   "12-02 11:00 | LIGA PRVAKA: SABAH - BARCELONA, nogomet  | 120 min",
   "12-02 21:20 | La Liga EA Sports 2026-27 - Barcelona x At. Madrid (Direto)  | 130 min",
   "12-02 21:20 | La Liga EA Sports 2026-27 - Barcelona x At. Madrid (Direto)  | 130 min",
   "12-02 21:20 | La Liga EA Sports 2026-27 - Barcelona x At. Madrid (Direto)  | 130 min",
   "12-02 13:00 | UEFA Champions League 26/27 - Sabah x Barcelona  | 120 min",
+  "12-03 03:00 | La Liga EA Sports 2026-27 - Barcelona x At. Madrid  | 120 min",
   "12-02 13:00 | UEFA Champions League 26/27 - Sabah x Barcelona  | 120 min",
+  "12-03 03:00 | La Liga EA Sports 2026-27 - Barcelona x At. Madrid  | 120 min",
   "12-02 13:00 | UEFA Champions League 26/27 - Sabah x Barcelona  | 120 min",
+  "12-03 03:00 | La Liga EA Sports 2026-27 - Barcelona x At. Madrid  | 120 min",
   "12-02 21:25 | LaLiga: Barcelona – Atlético Madrid | 140 min",
-  "12-02 08:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min",
-  "12-02 15:00 | Levante vs Barcelona  | 119 min",
-  "12-02 21:30 | Barcelona-Atl Madrid  | 120 min",
-  "12-02 21:25 | LaLiga: Barcelona – Atlético Madrid | 125 min",
-  "12-02 21:30 | Barcelona - Atletico Madrid  | 120 min",
-  "12-02 21:30 | Barcelona - Atletico Madrid  | 120 min",
-  "12-02 06:30 | Liga ACB Endesa: Tenerife vs. Barcelona  | 30 min",
-  "12-02 21:20 | LaLiga: Barcelona – Atlético Madrid | 130 min",
-  "12-01 23:00 | Deportivo A Coruña - FC Barcelona (138)  | 110 min"
+  "12-02 08:00 | LaLiga EA Sports: Deportivo - Barcelona  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
