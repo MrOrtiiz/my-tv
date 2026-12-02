@@ -1077,6 +1077,8 @@
       var v = $('v-mer');
       v.textContent = '';
 
+      valvSection(v);
+
       el('h2', 'sec', v, 'Som på TV:n');
       var l = el('div', 'list', v);
       row(l, ICON.tv, 'Hemma', 'Hela TV-hemskärmen (liggande)', function () { tvView('hemma'); });
@@ -1148,7 +1150,12 @@
         box.hidden = open === undefined ? !box.hidden : !open;
         if (!box.hidden) { inp.value = current(); msg(''); setTimeout(function () { inp.focus(); }, 50); }
       }
-      sv.onclick = function () { save(inp.value.trim(), msg, function () { r.querySelector('.rv').textContent = value(); }); };
+      sv.onclick = function () {
+        save(inp.value.trim(), msg, function () {
+          r.querySelector('.rv').textContent = value();
+          if (window.Valv && Valv.on()) Valv.sync().then(function (st) { if (st.ok) msg(m.textContent + ' Sparad i valvet också.', 'ok'); });
+        });
+      };
       edits[id] = toggle;
     }
 
@@ -1180,6 +1187,68 @@
     return {draw: draw, open: function (id) { if (!drawn.mer) show('mer'); setTimeout(function () { if (edits[id]) edits[id](true); }, 30); }};
   })();
 
+  // MARK: - O.R.T.I.-valvet (webb/valv.js): alla nycklar och länkar på ett ställe, krypterade med huvudfrasen
+
+  function valvSection(v) {
+    el('h2', 'sec', v, 'O.R.T.I.-valvet');
+    var card = el('div', 'list valv', v);
+    var st = Valv.status();
+    if (st) {
+      var when = st.at ? 'synkat ' + dayLabel(st.at).toLowerCase() + ' ' + hhmm(st.at) : 'inte synkat än';
+      row(card, ICON.sync, 'Synka nu', st.err ? 'Fel: ' + st.err : 'Nycklarna och länkarna följer med till dina andra webbläsare', function () {
+        toast('Synkar…');
+        Valv.sync().then(function (r) {
+          if (!r.ok) { toast('Valvet: ' + r.error); return; }
+          if (r.changed || r.reload) { toast('Uppdaterat från valvet.'); setTimeout(function () { location.reload(); }, 700); }
+          else toast('Allt är redan synkat.');
+        });
+      }, when);
+      var out = row(card, ICON.trash, 'Logga ut på den här enheten', 'Valvet och de andra enheterna påverkas inte', function () {
+        if (!out.dataset.sure) { out.dataset.sure = '1'; out.querySelector('.rt b').textContent = 'Tryck igen för att logga ut'; return; }
+        Valv.logout();
+        drawn.mer = false;
+        Mer.draw();
+      });
+      return;
+    }
+    var box = el('div', 'edit', card);
+    el('p', 'hint', box, 'Skriv din huvudfras så hämtas IPTV-länken, strömproxyn, TMDB, Claude, TomTom, kalenderlänken och O.R.T.I.:s röst från valvet. Första gången skapas valvet med det som finns här.');
+    var f1 = el('div', 'field', box), p1 = el('input', '', f1);
+    p1.type = 'password'; p1.placeholder = 'Huvudfras'; p1.autocomplete = 'current-password';
+    var f2 = el('div', 'field', box), p2 = el('input', '', f2);
+    p2.type = 'password'; p2.placeholder = 'Skriv huvudfrasen igen'; p2.autocomplete = 'new-password';
+    f2.hidden = true;
+    var adv = el('button', 'link', box, 'Valvets adress');
+    adv.style.cssText = 'display:block;margin:2px 2px 10px;font-size:13px';
+    var f3 = el('div', 'field', box), u = el('input', '', f3);
+    u.placeholder = Valv.defaultUrl; u.autocapitalize = 'off'; u.spellcheck = false; u.inputMode = 'url';
+    f3.hidden = true;
+    adv.onclick = function () { f3.hidden = !f3.hidden; };
+    var acts = el('div', 'acts', box), go = el('button', 'btn primary', acts, 'Logga in'), m = el('p', 'msg', box);
+    function msg(t, c) { m.textContent = t; m.className = 'msg' + (c ? ' ' + c : ''); }
+    var creating = false;
+    go.onclick = function () {
+      var phrase = p1.value;
+      if (creating && p2.value !== phrase) { msg('Fraserna är inte lika.', 'err'); return; }
+      go.disabled = true;
+      msg(creating ? 'Skapar valvet…' : 'Låser upp…');
+      Valv.login(phrase, u.value.trim(), creating).then(function (r) {
+        go.disabled = false;
+        if (r.nytt) {
+          creating = true;
+          f2.hidden = false;
+          go.textContent = 'Skapa valv';
+          msg('Inget valv med den frasen. Stämmer frasen? Skriv den igen för att skapa ett nytt valv med nycklarna härifrån.');
+          p2.focus();
+          return;
+        }
+        if (!r.ok) { msg('Valvet: ' + (r.error || 'fel'), 'err'); return; }
+        msg(r.created ? 'Valvet är skapat. Spara huvudfrasen i lösenordshanteraren.' : 'Inloggad – nycklarna är hämtade.', 'ok');
+        setTimeout(function () { location.reload(); }, 1400);
+      }).catch(function (e) { go.disabled = false; msg(e.message, 'err'); });
+    };
+  }
+
   // MARK: - O.R.T.I. Connect (phone/, samma kopplingar som Connect i den här webbläsaren)
 
   function openConnect() {
@@ -1195,6 +1264,17 @@
   var DRAW = {hem: Hem.draw, jobb: Jobb.draw, live: Live.draw, film: Film.draw, sok: Sok.draw, mer: Mer.draw};
   $('t-sok').onclick = function () { show('sok'); setTimeout(function () { var i = $('sok-q'); if (i) i.focus(); }, 60); };
   show((location.hash || '').slice(1) || 'hem');
+
+  // Valvet: synka vid start och när My TV kommer tillbaka. Kom något nytt ritas flikarna om (strömproxyn: hela sidan).
+  if (window.Valv) {
+    Valv.listen(function (st) {
+      if (!st.ok || !st.changed || st.reload) return;
+      LIVE = null; GROUPS = null; useAt = '';
+      Object.keys(drawn).forEach(function (k) { if (k !== cur) drawn[k] = false; });
+      toast('Nycklarna uppdaterades från valvet.');
+    });
+    Valv.auto(function () { location.reload(); });
+  }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) Hem.tick(); });
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});

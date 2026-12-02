@@ -1,0 +1,213 @@
+/*
+ * O.R.T.I.-valvet i webbläsaren (My TV på webben: index.html och mobil.html). Nycklarna och länkarna på ett ställe:
+ * en ny webbläsare behöver bara huvudfrasen, sedan fylls allt i. Ändras något här skickas det till valvet, och de
+ * andra webbläsarna får det nästa gång de öppnas (eller kommer tillbaka till My TV).
+ *
+ * Huvudfrasen → PBKDF2-SHA256 (310 000 varv) → 64 byte: AES-GCM-nyckeln (32) och token till valvet (32), plus valvets
+ * id (SHA-256 av frasen). Valvet (proxy/valv) ser bara chiffertext. Frasen själv sparas inte; den härledda nyckeln
+ * sparas i den här webbläsaren (webb.valv), som de andra nycklarna redan gör.
+ *
+ * Det som ligger i valvet (fält → var det bor i webbläsaren):
+ *   iptv, tmdb, claude, plex, stremio   webb.delat (delas av flikarna och mobilvyn)
+ *   strom                                webb.strom (strömproxyn)
+ *   jobb.<fält>                          webb.jobbet:fmtv.prefs: kalenderlänken, kalendrarna, TomTom, O.R.T.I.:s röst
+ * Bara TV:ns webbversion: TV-apparna (The Frame, projektorn, jobbstickan) har kvar sina egna inställningar.
+ */
+var Valv = (function () {
+  'use strict';
+
+  var DEFAULT_URL = 'https://orti-valv.ynafcop90.workers.dev';
+  var KEY = 'webb.valv', SNAP = 'webb.valv.snap';
+  var DELAT = ['iptv', 'tmdb', 'claude', 'plex', 'stremio'];
+  var JOBB = ['kal.url', 'kal.on', 'tomtomKey', 'orti.azureKey', 'orti.azureRegion', 'orti.azureVoice', 'orti.azureVoiceEn',
+    'orti.engine', 'orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'];
+  var JP = 'webb.jobbet:fmtv.prefs';
+  var ITER = 310000;
+
+  // Rå lagring: shim.js låter webb.* vara som de är, men här behövs inget förled alls.
+  var LS = window.localStorage;
+  function read(k, d) { try { var v = JSON.parse(LS.getItem(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
+  function write(k, v) { try { if (v === null || v === undefined) LS.removeItem(k); else LS.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  var enc = new TextEncoder(), dec = new TextDecoder();
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function b64(buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+  function unb64(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function fromHex(h) { var a = new Uint8Array(h.length / 2); for (var i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; }
+
+  /** Huvudfrasen → {id, token, key (hex)}. Samma fras ger samma valv på alla enheter. */
+  function derive(phrase) {
+    var p = String(phrase).normalize('NFC').trim();
+    return crypto.subtle.digest('SHA-256', enc.encode('orti-valv-id:' + p)).then(function (idBuf) {
+      var id = hex(idBuf).slice(0, 32);
+      return crypto.subtle.importKey('raw', enc.encode(p), 'PBKDF2', false, ['deriveBits']).then(function (base) {
+        return crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('orti-valv:' + id), iterations: ITER}, base, 512);
+      }).then(function (bits) {
+        var all = hex(bits);
+        return {id: id, key: all.slice(0, 64), token: all.slice(64)};
+      });
+    });
+  }
+
+  function aes(keyHex) { return crypto.subtle.importKey('raw', fromHex(keyHex), 'AES-GCM', false, ['encrypt', 'decrypt']); }
+  function seal(cfg, obj) {
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return aes(cfg.key).then(function (k) { return crypto.subtle.encrypt({name: 'AES-GCM', iv: iv}, k, enc.encode(JSON.stringify(obj))); })
+      .then(function (ct) { return {iv: b64(iv), data: b64(ct)}; });
+  }
+  function open(cfg, rec) {
+    return aes(cfg.key).then(function (k) { return crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(rec.iv)}, k, unb64(rec.data)); })
+      .then(function (pt) { return JSON.parse(dec.decode(pt)); });
+  }
+
+  function cfg() { var c = read(KEY, null); return c && c.id && c.key && c.token ? c : null; }
+  function base(c) { return String((c && c.url) || DEFAULT_URL).replace(/\/+$/, ''); }
+
+  function req(c, method, body) {
+    return fetch(base(c) + '/v/' + c.id, {method: method, cache: 'no-store',
+      headers: body ? {'X-Valv': c.token, 'Content-Type': 'application/json'} : {'X-Valv': c.token},
+      body: body ? JSON.stringify(body) : undefined}).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; });
+    });
+  }
+
+  // MARK: - Det som ligger i valvet
+
+  function filled(v) { return v !== undefined && v !== null && v !== '' && !(typeof v === 'object' && !Object.keys(v).length); }
+  function collect() {
+    var o = {}, d = read('webb.delat', {}), s = read('webb.strom', null), j = read(JP, {}) || {};
+    DELAT.forEach(function (k) { if (filled(d[k])) o[k] = d[k]; });
+    if (s && s.url && s.secret) o.strom = {url: s.url, secret: s.secret};
+    JOBB.forEach(function (k) { if (filled(j[k])) o['jobb.' + k] = j[k]; });
+    return o;
+  }
+  /** Skriver valvets innehåll till webbläsaren; svarar true om strömproxyn ändrades (då behöver sidan laddas om). */
+  function apply(o) {
+    var d = read('webb.delat', {}), j = read(JP, {}) || {}, s = read('webb.strom', null), stromChanged = false;
+    DELAT.forEach(function (k) { if (filled(o[k])) d[k] = o[k]; else delete d[k]; });
+    write('webb.delat', d);
+    JOBB.forEach(function (k) { if (filled(o['jobb.' + k])) j[k] = o['jobb.' + k]; else delete j[k]; });
+    write(JP, j);
+    var ns = o.strom && o.strom.url && o.strom.secret ? {url: o.strom.url, secret: o.strom.secret} : null;
+    if (JSON.stringify(ns) !== JSON.stringify(s && s.url ? {url: s.url, secret: s.secret} : null)) { write('webb.strom', ns); stromChanged = true; }
+    // IPTV-länken finns också som fliken IPTV:s egen (iptv/store.js); den följer med.
+    if (filled(o.iptv)) write('webb.iptv:iptv.link', o.iptv); else LS.removeItem('webb.iptv:iptv.link');
+    return stromChanged;
+  }
+  function same(a, b) { return JSON.stringify(sortKeys(a)) === JSON.stringify(sortKeys(b)); }
+  function sortKeys(o) {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return o;
+    var r = {};
+    Object.keys(o).sort().forEach(function (k) { r[k] = sortKeys(o[k]); });
+    return r;
+  }
+
+  // MARK: - Synka
+
+  var busy = null, listeners = [];
+  function emit(st) { listeners.forEach(function (f) { try { f(st); } catch (e) {} }); }
+
+  /**
+   * Hämtar valvet, lägger ihop det med det som ändrats här sedan förra synken (det som ändrats här vinner), skriver
+   * resultatet hit och dit. Svarar {ok, changed (något kom från valvet), reload (strömproxyn ändrades), at}.
+   */
+  function sync() {
+    var c = cfg();
+    if (!c) return Promise.resolve({ok: false, off: true});
+    if (busy) return busy;
+    busy = (function attempt(left) {
+      return req(c, 'GET').then(function (r) {
+        if (r.status === 403) throw new Error('valvet känner inte igen nyckeln – logga in igen');
+        if (r.status !== 200 && r.status !== 404) throw new Error(r.error || 'valvet svarade ' + r.status);
+        var remoteP = r.status === 404 ? Promise.resolve({}) : open(c, r);
+        return remoteP.then(function (remote) {
+          var local = collect(), snap = read(SNAP, {}), merged = JSON.parse(JSON.stringify(remote || {})), mine = false;
+          var keys = {};
+          [local, snap, remote].forEach(function (o) { Object.keys(o || {}).forEach(function (k) { keys[k] = 1; }); });
+          Object.keys(keys).forEach(function (k) {
+            if (!same(local[k], snap[k])) { mine = true; if (filled(local[k])) merged[k] = local[k]; else delete merged[k]; }
+          });
+          var changed = !same(merged, local), reload = changed ? apply(merged) : false;
+          var push = r.status === 404 || !same(merged, remote);
+          if (!push) { write(SNAP, merged); return {ok: true, changed: changed, reload: reload, at: r.at}; }
+          return seal(c, merged).then(function (b) {
+            b.rev = r.status === 404 ? undefined : r.rev;
+            return req(c, 'PUT', b);
+          }).then(function (w) {
+            if (w.status === 409 && left > 0) return attempt(left - 1);
+            if (!w.ok) throw new Error(w.error || 'valvet sparade inte (' + w.status + ')');
+            write(SNAP, merged);
+            return {ok: true, changed: changed, reload: reload, at: w.at, sent: mine || r.status === 404};
+          });
+        });
+      });
+    })(2).then(function (st) {
+      busy = null;
+      var c2 = cfg();
+      if (c2) { c2.at = Date.now(); c2.err = ''; write(KEY, c2); }
+      emit(st);
+      return st;
+    }, function (e) {
+      busy = null;
+      var c2 = cfg();
+      if (c2) { c2.err = e.message; write(KEY, c2); }
+      var st = {ok: false, error: e.message};
+      emit(st);
+      return st;
+    });
+    return busy;
+  }
+
+  /**
+   * Loggar in med huvudfrasen (url = valvets adress, tomt = standard). Finns inget valv med frasen svarar den
+   * {nytt: true} utan att skapa något, om inte create är satt: då skapas valvet med nycklarna i den här webbläsaren.
+   */
+  function login(phrase, url, create) {
+    if (!window.crypto || !crypto.subtle) return Promise.reject(new Error('webbläsaren saknar kryptering (kräver https)'));
+    if (String(phrase || '').trim().length < 10) return Promise.reject(new Error('huvudfrasen behöver minst 10 tecken'));
+    return derive(phrase).then(function (d) {
+      var c = {id: d.id, key: d.key, token: d.token, url: url ? String(url).replace(/\/+$/, '') : ''};
+      return req(c, 'GET').then(function (r) {
+        if (r.status === 404 && !create) return {nytt: true};
+        if (r.status === 403) throw new Error('fel huvudfras för det här valvet');
+        if (r.status !== 200 && r.status !== 404) throw new Error(r.error || 'valvet svarade ' + r.status + ' – är adressen rätt?');
+        if (r.status === 404) {
+          // Nytt valv: allt som finns i den här webbläsaren skickas dit.
+          write(KEY, c);
+          write(SNAP, {});
+          return sync().then(function (st) { st.created = true; return st; });
+        }
+        return open(c, r).catch(function () { throw new Error('fel huvudfras'); }).then(function (remote) {
+          write(KEY, c);
+          // Första gången på enheten: valvet vinner där båda har något; det som bara finns här skickas till valvet.
+          var local = collect(), merged = JSON.parse(JSON.stringify(remote));
+          Object.keys(local).forEach(function (k) { if (!filled(merged[k])) merged[k] = local[k]; });
+          var reload = apply(merged);
+          write(SNAP, remote);
+          return sync().then(function (st) { st.reload = st.reload || reload; st.changed = true; st.loggedIn = true; return st; });
+        });
+      });
+    });
+  }
+
+  function logout() { LS.removeItem(KEY); LS.removeItem(SNAP); emit({ok: true, off: true}); }
+
+  /** Synkar när sidan öppnas, när den kommer tillbaka, och var tredje minut medan den syns. */
+  function auto(onReload) {
+    function go() {
+      if (!cfg() || document.hidden) return;
+      sync().then(function (st) { if (st.reload && onReload) onReload(st); });
+    }
+    go();
+    document.addEventListener('visibilitychange', go);
+    setInterval(go, 180000);
+  }
+
+  return {
+    on: function () { return !!cfg(); },
+    status: function () { var c = cfg(); return c ? {url: base(c), at: c.at || 0, err: c.err || ''} : null; },
+    defaultUrl: DEFAULT_URL,
+    login: login, logout: logout, sync: sync, auto: auto,
+    listen: function (f) { listeners.push(f); }
+  };
+})();

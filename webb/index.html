@@ -67,6 +67,19 @@
       <div class="head"><h2 id="s-title">Inställningar</h2><button id="s-close" aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
       <section>
+        <h3>O.R.T.I.-valvet</h3>
+        <p id="v-info">Alla nycklar och länkar på ett ställe, krypterade med din huvudfras: en ny webbläsare behöver bara frasen.</p>
+        <div id="v-login">
+          <div class="field"><input id="v-p1" type="password" placeholder="Huvudfras" autocomplete="current-password"></div>
+          <div class="field" id="v-f2" hidden style="margin-top:8px"><input id="v-p2" type="password" placeholder="Skriv huvudfrasen igen" autocomplete="new-password"></div>
+          <div class="field" id="v-f3" hidden style="margin-top:8px"><input id="v-url" type="text" placeholder="Valvets adress" autocapitalize="off" spellcheck="false"></div>
+          <div class="actions" style="margin-top:10px"><button id="v-go" class="primary">Logga in</button><button id="v-adv">Valvets adress</button></div>
+        </div>
+        <div id="v-in" class="actions" hidden><button id="v-sync" class="primary">Synka nu</button><button id="v-out">Logga ut här</button></div>
+        <p id="v-msg" class="msg"></p>
+      </section>
+
+      <section>
         <h3>O.R.T.I. Connect</h3>
         <p>Samma Connect som på mobilen: styr TV:arna, sök, O.R.T.I. och System. Lägg till My TV här som enhet, så kan
           Connect också styra den här webbläsaren – och skicka över nycklarna från The Frame (System → Samma inställningar).</p>
@@ -121,6 +134,7 @@
   </div>
   <iframe id="c-frame" title="O.R.T.I. Connect" allow="camera; microphone; clipboard-read; clipboard-write; autoplay"></iframe>
 </div>
+<script src="valv.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

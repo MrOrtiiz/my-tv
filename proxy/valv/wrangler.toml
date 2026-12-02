@@ -1,0 +1,5 @@
+# O.R.T.I.-valvet (worker.js). Sätts upp med satt-upp.command, som lägger till KV-lagringen nedan
+# ([[kv_namespaces]] med bindningen VALV). Inga hemligheter här: allt i valvet är krypterat i webbläsaren.
+name = "orti-valv"
+main = "worker.js"
+compatibility_date = "2026-11-01"

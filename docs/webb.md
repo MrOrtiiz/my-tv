@@ -74,6 +74,12 @@ iPhone och iPad öppnar mobilvyn (index.html skickar dit). Byggd för pekskärm,
 - IPTV via `iptv/api.js` + `iptv/store.js` och `shim.js` (proxyn, lagringen som fliken IPTV). Apparna i `appar.js`
   (delas med TV-vyn). På Macen: Inställningar → Mobilvy.
 
+## O.R.T.I.-valvet: nycklarna på ett ställe (`valv.js`, `proxy/valv/`)
+
+Mobilvyn: Mer → O.R.T.I.-valvet. TV-vyn: Inställningar → O.R.T.I.-valvet. Skriv huvudfrasen: finns valvet hämtas
+allt; finns det inte (första gången) skapas det med nycklarna i den här webbläsaren efter att frasen skrivits två
+gånger. Krypterat i webbläsaren, se `proxy/valv/README.md`. Bara webben; TV-apparna påverkas inte.
+
 ## Styrning
 
 Klicka/tryck på det du vill öppna. Piltangenterna, Enter och Esc (Tillbaka) fungerar som fjärrkontrollen, även när

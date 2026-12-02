@@ -227,6 +227,7 @@
     $('s-forget').textContent = 'Glöm allt i den här webbläsaren';
     $('s-forget').dataset.sure = '';
     $('s-install').textContent = installHint();
+    drawValv();
   }
   function closeSheet() {
     $('sheet').hidden = true;
@@ -274,6 +275,7 @@
       if (!j || !j.ok) throw new Error('fel svar');
       write('webb.strom', st);
       msg.textContent = 'Sparad. Proxyn svarar.';
+      if (window.Valv && Valv.on()) Valv.sync();
       msg.className = 'msg ok';
       reloadAll();
       testIptv(st, msg);
@@ -386,6 +388,56 @@
   $('s-pair-hemma').addEventListener('click', function () { pair('hemma'); });
   $('s-pair-jobbet').addEventListener('click', function () { pair('jobbet'); });
 
+  // MARK: - O.R.T.I.-valvet (valv.js): nycklarna och länkarna på ett ställe
+
+  function vmsg(t, c) { $('v-msg').textContent = t || ''; $('v-msg').className = 'msg' + (c ? ' ' + c : ''); }
+  var vCreating = false;
+  function drawValv() {
+    var st = window.Valv && Valv.status();
+    $('v-login').hidden = !!st;
+    $('v-in').hidden = !st;
+    $('v-f2').hidden = !vCreating;
+    $('v-go').textContent = vCreating ? 'Skapa valv' : 'Logga in';
+    if (st) vmsg(st.err ? 'Fel: ' + st.err : st.at ? 'Inloggad · synkat ' + new Date(st.at).toLocaleString('sv-SE', {weekday: 'short', hour: '2-digit', minute: '2-digit'}) : 'Inloggad', st.err ? 'err' : 'ok');
+    $('v-url').placeholder = window.Valv ? Valv.defaultUrl : '';
+  }
+  $('v-adv').addEventListener('click', function () { $('v-f3').hidden = !$('v-f3').hidden; });
+  $('v-go').addEventListener('click', function () {
+    var p = $('v-p1').value;
+    if (vCreating && $('v-p2').value !== p) { vmsg('Fraserna är inte lika.', 'err'); return; }
+    vmsg(vCreating ? 'Skapar valvet…' : 'Låser upp…');
+    Valv.login(p, $('v-url').value.trim(), vCreating).then(function (r) {
+      if (r.nytt) {
+        vCreating = true;
+        drawValv();
+        vmsg('Inget valv med den frasen. Stämmer frasen? Skriv den igen för att skapa ett nytt valv med nycklarna härifrån.');
+        $('v-p2').focus();
+        return;
+      }
+      if (!r.ok) { vmsg('Valvet: ' + (r.error || 'fel'), 'err'); return; }
+      vmsg(r.created ? 'Valvet är skapat. Spara huvudfrasen i lösenordshanteraren.' : 'Inloggad – nycklarna är hämtade.', 'ok');
+      setTimeout(function () { location.reload(); }, 1400);
+    }).catch(function (e) { vmsg(e.message, 'err'); });
+  });
+  $('v-sync').addEventListener('click', function () {
+    vmsg('Synkar…');
+    Valv.sync().then(function (r) {
+      if (!r.ok) { vmsg('Valvet: ' + r.error, 'err'); return; }
+      if (r.changed || r.reload) { vmsg('Uppdaterat från valvet.', 'ok'); setTimeout(function () { location.reload(); }, 700); }
+      else drawValv();
+    });
+  });
+  $('v-out').addEventListener('click', function () {
+    var b = this;
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Säker? Tryck igen'; return; }
+    b.dataset.sure = '';
+    b.textContent = 'Logga ut här';
+    Valv.logout();
+    vCreating = false;
+    drawValv();
+    vmsg('Utloggad på den här enheten.');
+  });
+
   // MARK: - Start
 
   place();
@@ -397,6 +449,12 @@
     if (FLIKAR.indexOf(f) >= 0 && f !== cur) show(f);
   });
   barUp();
+
+  // Valvet: synka vid start och när My TV kommer tillbaka; kom något nytt laddas flikarna om (de läser nycklarna då).
+  if (window.Valv) {
+    Valv.listen(function (st) { if (st.ok && st.changed && !st.reload) reloadAll(); });
+    Valv.auto(function () { location.reload(); });
+  }
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(function () {});
