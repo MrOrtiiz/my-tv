@@ -459,7 +459,7 @@ var OfficeControl = (function () {
     el('button', 'btn pri', f, 'Spara');
     f.onsubmit = function (e) {
       e.preventDefault();
-      var v = i.value.replace(/\s+/g, '');
+      var v = i.value.replace(/\s+/g, '').replace(/\/macros\/u\/\d+\//, '/macros/');   // /u/2/ följer med när man kopierar från en webbläsare med flera konton
       if (!/^https:\/\/script\.google\.com\/.+\/exec$/i.test(v)) { C.UI.toast('Länken ska börja med https://script.google.com/ och sluta på /exec.', true); return; }
       i.blur();
       hulNote = 'Provar länken …';

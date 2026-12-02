@@ -534,7 +534,7 @@ var Arshjul = (function () {
     write: write,
     /** Ny länk till årshjulsskriptet (från mobilen): provas först och sparas bara om skriptet svarar med filen. */
     setLink: function (link, done) {
-      link = String(link || '').replace(/\s+/g, '');
+      link = String(link || '').replace(/\s+/g, '').replace(/\/macros\/u\/\d+\//, '/macros/');   // /u/2/ = webbläsarens kontonummer, fel för TV:n
       if (!/^https:\/\/script\.google\.com\/.+\/exec$/i.test(link)) { done('Länken ska börja med https://script.google.com/ och sluta på /exec.'); return; }
       ask('GET', null, function (e, j) {
         if (e) { done(errText(e)); return; }
