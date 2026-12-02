@@ -11,7 +11,7 @@
  * Inget om HUL ligger i repot (det är publikt). TV:n hämtar var 5:e minut medan Kontor syns och sparar det senaste.
  *
  * Filen (v 2): {v, rev, at, by, rings: [{id, name, c}], acts: [{id, ring, from, to, title, label, note, status}],
- *   arenden: [{id, code, title, desc, owner, status, total, done, reg, prio, dl}]}
+ *   arenden: [{id, code, title, desc, owner, status, total, done, steps: [{t, d}], reg, prio, dl}]}  (steps = delmomenten)
  * Filtret (vilka ärenden TV:n visar) sätts från mobilen och sparas bara på TV:n: {view, owner, status, prio}.
  *
  * Integritetsläget: inga rubriker eller namn ("Aktivitet 1", "Ärende 1"). Inget härifrån går till Claude. ES5.
@@ -97,8 +97,9 @@ var Arshjul = (function () {
   function arenden() {
     var out = [], l = data && data.arenden || [];
     for (var i = 0; i < l.length; i++) {
-      var x = l[i] || {}, total = Math.max(0, Math.floor(+x.total || 0)), done = Math.min(total, Math.max(0, Math.floor(+x.done || 0))), p = +x.prio;
-      out.push({id: str(x.id, 60), code: str(x.code || x.id, 20), title: str(x.title, 140), desc: str(x.desc, 2000), owner: String(x.owner || '').trim().slice(0, 40),
+      var x = l[i] || {}, total = Math.max(0, Math.floor(+x.total || 0)), done = Math.min(total, Math.max(0, Math.floor(+x.done || 0))), p = +x.prio, steps = [];
+      for (var q = 0; x.steps instanceof Array && q < x.steps.length && q < 20; q++) if (x.steps[q] && x.steps[q].t) steps.push({t: str(x.steps[q].t, 80), d: x.steps[q].d === true});
+      out.push({steps: steps, id: str(x.id, 60), code: str(x.code || x.id, 20), title: str(x.title, 140), desc: str(x.desc, 2000), owner: String(x.owner || '').trim().slice(0, 40),
         status: STATUS.indexOf(x.status) >= 0 ? x.status : '', total: total, done: done, reg: /^\d{4}-\d\d-\d\d$/.test(x.reg || '') ? x.reg : '',
         prio: p >= 1 && p <= 4 ? p : 0, dl: /^\d{4}-\d\d-\d\d$/.test(x.dl || '') ? x.dl : ''});
     }
@@ -459,6 +460,11 @@ var Arshjul = (function () {
       if (a.total) m.push(a.done + '/' + a.total + ' delmoment');
       if (a.dl) m.push((s === 'late' ? 'försenad, skulle vara klar ' : 'klart ') + short(parse(a.dl)));
       el('span', 'hf-m', bb, m.join('  ·  '));
+      if (a.steps.length && !p) {   // delmomenten, de som inte är klara först
+        var sl = el('span', 'hf-steps', bb), ord = a.steps.slice().sort(function (u, v) { return (u.d ? 1 : 0) - (v.d ? 1 : 0); });
+        for (var q = 0; q < ord.length && q < 6; q++) el('span', 'hf-st' + (ord[q].d ? ' d' : ''), sl, (ord[q].d ? '✓ ' : '○ ') + ord[q].t);
+        if (ord.length > 6) el('span', 'hf-st more', sl, '+ ' + (ord.length - 6));
+      }
       el('span', 'hf-p p' + a.prio, r, a.prio ? 'P' + a.prio : '–');
     }
     el('div', 'hf-h hf-h2', inner, 'AKTIVITETER ' + fullYear);

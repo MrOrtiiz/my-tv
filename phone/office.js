@@ -415,6 +415,19 @@ var OfficeControl = (function () {
       el('span', 'hp p' + (a.prio || 0), hd, a.prio ? 'P' + a.prio : '–');
       hd.onclick = function () { hedit = hedit && hedit.kind === 'arende' && hedit.id === a.id ? null : {kind: 'arende', id: a.id}; draw(); };
       if (hedit && hedit.kind === 'arende' && hedit.id === a.id) arendeForm(it, a, owners);
+      else if ((a.steps || []).length && a.status !== 'Klar') {   // bocka av direkt i listan
+        var cl = el('div', 'hchecks', it);
+        a.steps.forEach(function (s, k) {
+          var lb = el('label', 'hcheck' + (s.d ? ' d' : ''), cl), c = el('input', '', lb);
+          c.type = 'checkbox'; c.checked = !!s.d;
+          el('span', '', lb, s.t);
+          c.onchange = function () {
+            var ns = a.steps.map(function (y, j) { return {t: y.t, d: j === k ? c.checked : !!y.d}; });
+            hops([{op: 'set', kind: 'arende', item: {id: a.id, code: a.code, title: a.title, desc: a.desc, owner: a.owner, status: a.status,
+              total: a.total, done: a.done, steps: ns, reg: a.reg, prio: a.prio, dl: a.dl}}]);
+          };
+        });
+      }
     });
 
     // Aktiviteterna i årshjulet, år för år
@@ -486,9 +499,31 @@ var OfficeControl = (function () {
     var owner = input(g2, 'Ansvarig', a.owner, 'text', {maxlength: 40, list: 'hOwners'});
     var dl0 = el('datalist', '', f); dl0.id = 'hOwners'; owners.forEach(function (o) { el('option', '', dl0).value = o; });
     var stat = choose(g2, 'Status', HSTATUS, a.status || '');
-    var g3 = el('div', 'hgrid', f);
-    var tot = input(g3, 'Delmoment totalt', a.total, 'number', {min: 0, max: 99, inputmode: 'numeric'});
-    var dn = input(g3, 'Klara', a.done, 'number', {min: 0, max: 99, inputmode: 'numeric'});
+    // Delmomenten: en checklista (namn och klar); antalet räknas ut av dem.
+    var steps = (a.steps || []).map(function (s) { return {t: s.t, d: !!s.d}; });
+    var sw2 = el('div', 'hfld', f);
+    el('span', 'hlab', sw2, 'Delmoment');
+    if (!steps.length && a.total) el('div', 'hint', sw2, 'Tidigare antal: ' + a.done + ' av ' + a.total + ' klara. Det ersätts när du lägger till delmoment med namn.');
+    var sbox = el('div', 'hsteps', sw2);
+    function drawSteps() {
+      sbox.innerHTML = '';
+      steps.forEach(function (s, k) {
+        var r = el('div', 'hstep', sbox);
+        var c = el('input', '', r); c.type = 'checkbox'; c.checked = s.d; c.setAttribute('aria-label', 'Klart');
+        c.onchange = function () { s.d = c.checked; };
+        var t = el('input', 'inp', r); t.value = s.t; t.maxLength = 80; t.placeholder = 'Vad ska göras'; t.setAttribute('aria-label', 'Delmoment ' + (k + 1));
+        t.oninput = function () { s.t = t.value; };
+        var x = el('button', 'iconx', r, '×'); x.type = 'button'; x.setAttribute('aria-label', 'Ta bort delmomentet');
+        x.onclick = function () { steps.splice(k, 1); drawSteps(); };
+      });
+    }
+    drawSteps();
+    var addS = el('button', 'btn', sw2, '+ Lägg till delmoment'); addS.type = 'button';
+    addS.onclick = function () {
+      if (steps.length >= 20) { C.UI.toast('Högst 20 delmoment.', true); return; }
+      steps.push({t: '', d: false}); drawSteps();
+      var l = sbox.querySelectorAll('input.inp'); if (l.length) l[l.length - 1].focus();
+    };
     var g4 = el('div', 'hgrid', f);
     var reg = input(g4, 'Registrerat', a.reg, 'date');
     var dl = input(g4, 'Klart senast (deadline)', a.dl, 'date');
@@ -502,11 +537,11 @@ var OfficeControl = (function () {
     }
     f.onsubmit = function (e) {
       e.preventDefault();
-      var t = +tot.value || 0, d = +dn.value || 0;
+      var st2 = steps.map(function (s) { return {t: String(s.t || '').trim(), d: !!s.d}; }).filter(function (s) { return s.t; });
+      var t = st2.length || a.total || 0, d = st2.length ? st2.filter(function (s) { return s.d; }).length : a.done || 0;
       if (!code.value.trim() || !title.value.trim()) { C.UI.toast('Ärende-ID och rubrik behövs.', true); return; }
-      if (d > t) { C.UI.toast('Fler klara än totalt.', true); return; }
       hops([{op: 'set', kind: 'arende', item: {id: isNew ? '' : a.id, code: code.value.trim(), title: title.value.trim(), desc: desc.value.trim(), owner: owner.value.trim(),
-        status: stat.value, total: t, done: d, reg: reg.value, prio: pr.value ? +pr.value : null, dl: dl.value}}], function () { hedit = null; });
+        status: stat.value, total: t, done: d, steps: st2, reg: reg.value, prio: pr.value ? +pr.value : null, dl: dl.value}}], function () { hedit = null; });
     };
     if (isNew) setTimeout(function () { title.focus(); }, 50);
   }

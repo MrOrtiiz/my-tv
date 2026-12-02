@@ -95,7 +95,8 @@ månad för månad. ◀ ▶ byter år, ▲ ▼ bläddrar, Tillbaka eller OK stä
 
 **Filen (v 2):** `{v, rev, at, by, rings: [{id, name, c}], acts: [{id, ring, from, to, title, label, note, status
 ('fast'|'forslag')}], arenden: [{id, code, title, desc, owner, status ('', 'Ej påbörjad', 'Pågår', 'Klar'), total, done,
-reg, prio (1–4 eller null), dl}]}`. Ändringarna: `{op: 'set', kind: 'arende'|'act', item}` (utan id = ny) och
+steps: [{t, d}], reg, prio (1–4 eller null), dl}]}`. `steps` är delmomenten (högst 20, namn och klar); finns de räknas
+`total` och `done` ut ur dem. Ändringarna: `{op: 'set', kind: 'arende'|'act', item}` (utan id = ny) och
 `{op: 'del', kind, id}`; allt eller inget, `rev` räknas upp.
 
 ## Command Center (skärmsläckaren för arbetsdagen)
@@ -135,9 +136,9 @@ fungerar själv.
 
 ```
 python3 tools/orti-connect/mockserver.py "$PWD" 8800 &
-python3 tools/office/test.py          # TV:n: lägen, moduler, Påminnelser, årshjulet, röst, fokus, rotation, omstart, sommartid (98)
-python3 tools/office/phone_test.py    # mobilen mot TV:n (också Årshjul · HUL), och att hemma-TV:n inte laddar Office Control (27)
-node tools/office/hul_script_test.js  # årshjulsskriptets ändringar i filen (14)
+python3 tools/office/test.py          # TV:n: lägen, moduler, Påminnelser, årshjulet, röst, fokus, rotation, omstart, sommartid (97)
+python3 tools/office/phone_test.py    # mobilen mot TV:n (också Årshjul · HUL), och att hemma-TV:n inte laddar Office Control (29)
+node tools/office/hul_script_test.js  # årshjulsskriptets ändringar i filen, också delmomenten (17)
 python3 tools/office/loader_test.py   # säkerhetsnätet i laddaren (13)
 python3 tools/orti-connect/test.py http://localhost:8800   # mobilappen, regression (51)
 ```

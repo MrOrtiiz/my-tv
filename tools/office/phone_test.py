@@ -176,14 +176,29 @@ async def main():
         await ph.wait_for_timeout(300)
         await ph.evaluate("""(function(){ var f=document.querySelector('#officeCtl .hform'), i=f.querySelectorAll('input, select');
           function set(lab, v){ var w=Array.prototype.filter.call(f.querySelectorAll('.hfld'), function(x){return x.querySelector('.hlab').textContent===lab;})[0].querySelector('input,select'); w.value=v; }
-          set('Ansvarig', 'Yuri'); set('Status', 'Pågår'); set('Prioritet', '2'); set('Delmoment totalt', '3'); set('Klara', '1'); set('Klart senast (deadline)', '2026-12-20');
+          set('Ansvarig', 'Yuri'); set('Status', 'Pågår'); set('Prioritet', '2'); set('Klart senast (deadline)', '2026-12-20');
           f.querySelector('.btn.pri').click(); })()""")
         await ph.wait_for_timeout(4000)
         t4 = await kt.evaluate("(function(){var a=Arshjul.doc().arenden.filter(function(x){return x.code==='T-004';})[0];return [a.owner,a.status,a.prio,a.done,a.total,a.dl,Arshjul.doc().rev,Arshjul.doc().by];})()")
-        rec('Ändra ett ärende i mobilen: ansvarig, status, prio, delmoment och deadline sparas i filen (version 4)', t4 == ['Yuri', 'Pågår', 2, 1, 3, '2026-12-20', 4, 'tv'], t4)
+        rec('Ändra ett ärende i mobilen: ansvarig, status, prio och deadline sparas i filen (version 4)', t4 == ['Yuri', 'Pågår', 2, 0, 0, '2026-12-20', 4, 'tv'], t4)
         rec('Ändringen gick genom årshjulsskriptet (POST), filen i "Drive" är ändrad', HUL['posts'] == 1 and HUL['doc']['rev'] == 4, [HUL['posts'], HUL['doc']['rev']])
         pn = await ph.evaluate("(document.querySelector('#officeCtl .note.good')||{}).textContent||''")
         rec('Mobilen säger att det är sparat', 'Sparat' in pn, pn)
+        # Delmoment med namn: två nya på T-001, det ena klart; sedan bockas det andra av direkt i listan
+        await ph.evaluate(HUL_HDR % "'T-001'" + ".click()")
+        await ph.wait_for_timeout(300)
+        await ph.evaluate("""(function(){ var f=document.querySelector('#officeCtl .hform'), add=Array.prototype.filter.call(f.querySelectorAll('.btn'), function(b){return b.textContent==='+ Lägg till delmoment';})[0];
+          add.click(); add.click(); var r=f.querySelectorAll('.hstep');
+          r[0].querySelector('.inp').value='Inventera lagret'; r[0].querySelector('.inp').oninput(); r[0].querySelector('input[type=checkbox]').checked=true; r[0].querySelector('input[type=checkbox]').onchange();
+          r[1].querySelector('.inp').value='Beställ nya'; r[1].querySelector('.inp').oninput();
+          f.querySelector('.btn.pri').click(); })()""")
+        await ph.wait_for_timeout(4000)
+        s1 = await kt.evaluate("(function(){var a=Arshjul.doc().arenden.filter(function(x){return x.code==='T-001';})[0];return [a.steps,a.done,a.total];})()")
+        rec('Delmoment med namn från mobilen: sparas, antalet räknas ut (1 av 2)', s1 == [[{'t': 'Inventera lagret', 'd': True}, {'t': 'Beställ nya', 'd': False}], 1, 2], s1)
+        await ph.evaluate("Array.prototype.filter.call(document.querySelectorAll('#officeCtl .hcheck'), function(l){return l.textContent==='Beställ nya';})[0].querySelector('input').click()")
+        await ph.wait_for_timeout(4000)
+        s2 = await kt.evaluate("(function(){var a=Arshjul.doc().arenden.filter(function(x){return x.code==='T-001';})[0];return [a.done,a.total];})()")
+        rec('Bocka av ett delmoment direkt i listan i mobilen', s2 == [2, 2], s2)
         await ph.evaluate("Array.prototype.filter.call(document.querySelectorAll('#officeCtl .btn'), function(b){return b.textContent==='+ Nytt ärende';})[0].click()")
         await ph.wait_for_timeout(300)
         await ph.evaluate("""(function(){ var f=document.querySelector('#officeCtl .hform');

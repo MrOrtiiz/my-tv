@@ -42,5 +42,15 @@ rec('Allt eller inget: ett fel och inget av det sparas', !!r.error && d.acts.len
 d = doc(); d.v = 1; r = ctx.hulApply(d, [{op: 'del', kind: 'act', id: 'a1'}], now);
 rec('Fel format på filen: inget ändras', !!r.error, r);
 
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'arende', item: {id: 'HUL-001', code: 'HUL-001', title: 'Kryckor', total: 9, done: 9,
+  steps: [{t: 'Inventera lagret', d: true}, {t: '  ', d: true}, {t: 'Beställ nya', d: false}, {t: 'Informera förskrivare'}]}}], now);
+var a1 = d.arenden[0];
+rec('Delmoment: namn och klar sparas, tomma hoppas över, antalet räknas ut (1 av 3)', r.ok && a1.steps.length === 3 && a1.total === 3 && a1.done === 1 && a1.steps[0].d === true && a1.steps[2].d === false, a1);
+var many = []; for (var q = 0; q < 30; q++) many.push({t: 'Steg ' + q + ' ' + new Array(200).join('x'), d: false});
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'arende', item: {id: 'HUL-001', code: 'HUL-001', title: 'Kryckor', steps: many}}], now);
+rec('Delmoment: högst 20, högst 80 tecken var', r.ok && d.arenden[0].steps.length === 20 && d.arenden[0].steps[0].t.length === 80, d.arenden[0].steps.length);
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'arende', item: {id: 'HUL-001', code: 'HUL-001', title: 'Kryckor', total: 4, done: 2}}], now);
+rec('Utan delmoment gäller antalen som förut', r.ok && d.arenden[0].total === 4 && d.arenden[0].done === 2 && d.arenden[0].steps.length === 0, d.arenden[0]);
+
 console.log(ok + '/' + (ok + bad) + ' godkända');
 process.exit(bad ? 1 : 0);

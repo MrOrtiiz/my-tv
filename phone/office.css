@@ -95,3 +95,11 @@
 #officeCtl .hfld .inp { width: 100%; box-sizing: border-box; height: 44px; font-size: 16px; }
 #officeCtl .hfld textarea.inp { height: auto; min-height: 64px; padding: 10px 14px; resize: vertical; font-family: inherit; }
 #officeCtl .hfld select.inp { appearance: none; -webkit-appearance: none; }
+#officeCtl .hsteps { display: flex; flex-direction: column; gap: 6px; }
+#officeCtl .hstep { display: flex; gap: 8px; align-items: center; }
+#officeCtl .hstep input[type=checkbox], #officeCtl .hcheck input { flex: none; width: 22px; height: 22px; accent-color: rgb(var(--acc)); }
+#officeCtl .hstep .inp { flex: 1; height: 40px; font-size: 15px; }
+#officeCtl .hfld > .btn { align-self: flex-start; min-height: 40px; }
+#officeCtl .hchecks { display: flex; flex-direction: column; gap: 2px; padding: 0 0 10px 76px; }
+#officeCtl .hcheck { display: flex; gap: 10px; align-items: center; min-height: 36px; font-size: 14px; color: var(--text); }
+#officeCtl .hcheck.d span { color: var(--dim); text-decoration: line-through; }

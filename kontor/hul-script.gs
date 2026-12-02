@@ -6,6 +6,7 @@
  * (den sparas bara på TV:n, aldrig i repot).
  *   GET  (?d=hul)          → {ok, hul: filen}
  *   POST {d: 'hul', ops}   → ändringarna sparas i filen (allt eller inget) → {ok, hul: den nya filen}
+ * Ett ärende kan ha delmoment: steps = [{t: namn, d: klar}] (högst 20); då räknas totalt och klara ut ur dem.
  * Skriptet tar den nyaste filen med namnet och lägger äldre kopior i papperskorgen när det sparar. Årshjulet i Claude
  * sparar i samma fil.
  *
@@ -118,10 +119,15 @@ function hulApply(doc, ops, now) {
       if (it.to.slice(0, 4) !== it.from.slice(0, 4)) return {error: 'en aktivitet kan inte gå över årsskiftet'};
       if (!it.label) it.label = it.title.slice(0, 22);
     } else {
-      var p = Math.floor(+x.prio || 0);
+      var p = Math.floor(+x.prio || 0), steps = [], nd = 0;
+      // Delmomenten: högst 20, namn och klar. Finns de räknas totalt och klara ut ur dem.
+      if (Array.isArray(x.steps)) for (var q = 0; q < x.steps.length && steps.length < 20; q++) {
+        var sq = x.steps[q] || {}, tq = str(sq.t, 80);
+        if (tq) { steps.push({t: tq, d: sq.d === true}); if (sq.d === true) nd++; }
+      }
       it = {id: id, code: str(x.code, 20), title: str(x.title, 140), desc: str(x.desc, 2000), owner: str(x.owner, 40),
-        status: HUL_STATUS.indexOf(x.status) >= 0 ? x.status : '', total: num(x.total), done: num(x.done),
-        reg: day(x.reg), prio: p >= 1 && p <= 4 ? p : null, dl: day(x.dl)};
+        status: HUL_STATUS.indexOf(x.status) >= 0 ? x.status : '', total: steps.length ? steps.length : num(x.total),
+        done: steps.length ? nd : num(x.done), steps: steps, reg: day(x.reg), prio: p >= 1 && p <= 4 ? p : null, dl: day(x.dl)};
       if (!/^[0-9A-Za-zÅÄÖåäö._-]{1,20}$/.test(it.code)) return {error: 'ärende-id saknas eller har konstiga tecken'};
       if (!it.title) return {error: 'ärendet saknar rubrik'};
       if (it.done > it.total) return {error: 'fler klara delmoment än totalt'};

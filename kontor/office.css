@@ -317,3 +317,9 @@ body.v5.om-morning #o-mode span.m, body.v5 #o-mode span.priv { color: #CDB38C; }
 .hjfull .hj-d.now { color: #DAA746; }
 .hjfull .hf-hint { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font-size: 18px; color: rgba(172, 208, 225, 0.55); }
 .lite .hjfull .hf-inner { -webkit-transition: none; transition: none; }
+
+/* Delmomenten under ett ärende i hela årshjulet (arshjul.js) */
+.hjfull .hf-steps { display: block; margin-top: 4px; white-space: normal; line-height: 24px; }
+.hjfull .hf-st { display: inline-block; margin-right: 18px; font-size: 16px; color: #ECF6FB; white-space: nowrap; }
+.hjfull .hf-st.d { color: rgba(172, 208, 225, 0.5); text-decoration: line-through; }
+.hjfull .hf-st.more { color: rgba(172, 208, 225, 0.6); }

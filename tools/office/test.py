@@ -88,8 +88,8 @@ def hul():
     """En låtsad HUL-fil (samma format som hul-arshjul-tv.json i Drive, v 2)."""
     def act(i, ring, f, t, title, st='forslag'):
         return {'id': 'a%d' % i, 'ring': ring, 'from': f, 'to': t, 'title': title, 'label': title[:22], 'note': '', 'status': st}
-    def ar(code, title, owner, status, total, done, reg, prio, dl):
-        return {'id': code, 'code': code, 'title': title, 'desc': '', 'owner': owner, 'status': status, 'total': total, 'done': done, 'reg': reg, 'prio': prio, 'dl': dl}
+    def ar(code, title, owner, status, total, done, reg, prio, dl, steps=None):
+        return {'id': code, 'code': code, 'title': title, 'desc': '', 'owner': owner, 'status': status, 'total': total, 'done': done, 'reg': reg, 'prio': prio, 'dl': dl, 'steps': steps or []}
     return {'v': 2, 'rev': 3, 'at': '2026-11-30T12:00:00+01:00', 'by': 'claude',
             'rings': [{'id': 'drift', 'name': 'Drift & behörigheter', 'c': '#7FA6DE'}, {'id': 'krav', 'name': 'Krav & Jira', 'c': '#B49AE0'},
                       {'id': 'lager', 'name': 'Lager', 'c': '#E0A95C'}, {'id': 'utb', 'name': 'Utbildning', 'c': '#7CC497'},
@@ -98,7 +98,7 @@ def hul():
                      act(3, 'lager', '2026-12-21', '2026-12-21', 'Inventering', 'fast'), act(4, 'krav', '2026-10-19', '2026-11-30', 'Prioritering inför 2027'),
                      act(5, 'samv', '2027-01-01', '2027-01-31', 'Superuserträff'), act(6, 'utb', '2026-11-02', '2026-12-18', 'Planera utbildningar'),
                      act(7, 'drift', '2027-04-01', '2027-04-30', 'Driftsättning vår'), act(8, 'samv', '2027-02-01', '2027-02-28', 'Kommunmöte')],
-            'arenden': [ar('T-001', 'Testärende ett', 'Anna', '', 1, 0, '2026-09-01', 2, ''), ar('T-002', 'Testärende två', '', 'Pågår', 4, 1, '2026-09-02', 1, '2026-11-28'),
+            'arenden': [ar('T-001', 'Testärende ett', 'Anna', '', 1, 0, '2026-09-01', 2, ''), ar('T-002', 'Testärende två', '', 'Pågår', 3, 1, '2026-09-02', 1, '2026-11-28', [{'t': 'Ordertyp', 'd': True}, {'t': 'Produktstrukturer', 'd': False}, {'t': 'Produktgrupper', 'd': False}]),
                         ar('T-003', 'Testärende tre', 'Bo', 'Klar', 1, 1, '2026-09-03', 1, ''), ar('T-004', 'Testärende fyra', '', 'Ej påbörjad', 0, 0, '', None, '')]}
 
 
@@ -473,7 +473,7 @@ async def main():
             rows.length, rows[0].className, rows[0].textContent, a.querySelector('.head .stamp').textContent, getComputedStyle(w).opacity];})()""")
         rec('Årshjulet visas uppe till vänster: hjulet med månader, aktiviteter och dagens vecka', hj[0] == 'arshjul' and hj[2] >= 16 and hj[3] == 'V 49' and float(hj[10]) > 0.9, hj[:4])
         rec('Årshjulet: de närmaste aktiviteterna, pågående först', hj[4] >= 3 and 'PÅGÅR' in hj[5], hj[4:6])
-        rec('HUL-ärendena: öppna efter prioritet, försenat först (T-002)', hj[1] == 'arenden' and hj[6] == 3 and 'late' in hj[7] and 'T-002' in hj[8] and 'EJ TILLDELAD' in hj[8], hj[6:9])
+        rec('HUL-ärendena: öppna efter prioritet, försenat först (T-002, 1/3 delmoment)', hj[1] == 'arenden' and hj[6] == 3 and 'late' in hj[7] and 'T-002' in hj[8] and 'EJ TILLDELAD' in hj[8] and '1/3' in hj[8], hj[6:9])
         rec('HUL-ärendena: antalet klara i stämpeln (inget filter)', hj[9] == '1 KLARA', hj[9])
         await shot('05-arshjul')
         await ev("Office.set('mod.privacy', true)")
@@ -488,6 +488,8 @@ async def main():
         fo = await ev("""(function(){var f=document.getElementById('hjfull');return [Arshjul.isOpen(), f.querySelector('.hf-year').textContent,
           f.querySelectorAll('.hf-wheel textPath').length, f.querySelectorAll('.hf-ar').length, f.querySelectorAll('.hf-col .hj-it').length, getComputedStyle(f).display];})()""")
         rec('Hela årshjulet öppnas: 2026, månadsnamn och etiketter i hjulet, ärendena och aktiviteterna till höger', fo[0] and fo[1] == '2026' and fo[2] >= 12 and fo[3] == 3 and fo[4] >= 3 and fo[5] == 'block', fo)
+        st6 = await ev("Array.prototype.map.call(document.querySelectorAll('#hjfull .hf-st'), function(e){return e.textContent;})")
+        rec('Hela årshjulet: delmomenten under ärendet, de som inte är klara först', st6 == ['○ Produktstrukturer', '○ Produktgrupper', '✓ Ordertyp'], st6)
         await shot('06-arshjul-hela')
         await pg.keyboard.press('ArrowRight')
         await pg.wait_for_timeout(600)
