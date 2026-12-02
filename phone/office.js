@@ -19,10 +19,10 @@ var OfficeControl = (function () {
   var MODE_NAME = {morning: 'Morning Briefing', command: 'Command Mode', lunch: 'Lunch Mode', focus: 'Deep Focus', eod: 'End of Day', std: 'Standardläge'};
   var MODS = [['agenda', 'Agenda'], ['mission', 'Mission Control'], ['viz', 'AI-ljudvisualisering'], ['briefings', 'Automatiska röstsammanfattningar'],
     ['system', 'Systemövervakning'], ['perf', 'Produktivitet'], ['rotate', 'Roterande informationspaneler'], ['modes', 'Automatiska arbetslägen'],
-    ['reminders', 'Mötespåminnelser']];
+    ['reminders', 'Mötespåminnelser'], ['arshjul', 'HUL:s årshjul'], ['arenden', 'HUL-ärenden']];
   var KINDS = [['remind', 'Mötespåminnelser'], ['brief', 'Sammanfattningar'], ['system', 'Systemnotiser'], ['focus', 'Fokus klar'],
     ['greet', 'Hälsningar'], ['match', 'Barça'], ['traffic', 'Trafik'], ['weather', 'Väder'], ['update', 'Uppdateringar']];
-  var PANELS = [['agenda', 'Agenda'], ['mission', 'Mission'], ['system', 'System'], ['perf', 'Prestanda'], ['atmos', 'Väder'], ['barca', 'Barça'], ['traffic', 'Trafik'], ['spotify', 'Spotify']];
+  var PANELS = [['agenda', 'Agenda'], ['mission', 'Mission'], ['system', 'System'], ['perf', 'Prestanda'], ['atmos', 'Väder'], ['barca', 'Barça'], ['traffic', 'Trafik'], ['spotify', 'Spotify'], ['arshjul', 'Årshjul'], ['arenden', 'HUL-ärenden']];
   var SLOTS = [['ltop', 'Vänster övre'], ['lmid', 'Vänster mitten'], ['lbot', 'Vänster nedre'], ['rtop', 'Höger övre'], ['rmid', 'Höger mitten'], ['rbot', 'Höger nedre']];
   var DAYS = [[1, 'Mån'], [2, 'Tis'], [3, 'Ons'], [4, 'Tor'], [5, 'Fre'], [6, 'Lör'], [0, 'Sön']];
 

@@ -7,7 +7,7 @@
  * 'priority', t.ex. ett möte om mindre än tio minuter) visar sitt innehåll direkt och håller kvar det så länge den
  * gäller, om rotate.pause är på.
  *
- * Innehållet är de nya panelerna (agenda, mission, system, perf) och fyra befintliga rutor: atmos (#wxtop), barca
+ * Innehållet är de nya panelerna (agenda, mission, system, perf, arshjul, arenden) och fyra befintliga rutor: atmos (#wxtop), barca
  * (#barca), traffic (#trafik) och spotify (#spotify, bara medan Spotify spelar; egen plats i mitten till höger, tonas inte i Lunch Mode). De befintliga flyttas bara med CSS (office.css) och göms med klassen o-off.
  * En tom plats lämnar sitt utrymme: rutan ovanför växer ner till spaltens botten, och rutan under (längst ner) flyttar
  * upp till mittplatsen. OfficeView.show(id, ms) visar något en stund (Systemstatus när Yuri frågar om den).
@@ -24,7 +24,7 @@ var OfficeView = (function () {
   };
   var EXISTING = {atmos: 'wxtop', barca: 'barca', traffic: 'trafik', spotify: 'spotify'};
   var NAMES = {agenda: 'Agenda', mission: 'Mission Control', system: 'Systemstatus', perf: 'Produktivitet',
-    atmos: 'Atmosfär (väder)', barca: 'Barça', traffic: 'Trafik hem', spotify: 'Spotify'};
+    atmos: 'Atmosfär (väder)', barca: 'Barça', traffic: 'Trafik hem', spotify: 'Spotify', arshjul: 'Årshjul', arenden: 'HUL-ärenden'};
   var panels = {};      // id → {el, has()}
   var shown = {};       // plats → id som syns
   var idx = {};         // plats → index i listan

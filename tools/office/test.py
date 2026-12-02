@@ -83,12 +83,26 @@ def tomtom():
                        r(1020, (59.8720, 17.6980), ['Palmbladsgatan', 'Vaksalagatan', 'Ritargatan'], False)]}
 
 
+def hul():
+    """En låtsad ögonblicksbild av HUL:s årshjul (samma format som hul-arshjul-tv.json i Drive)."""
+    return {'v': 1, 'at': '2026-11-30T12:00:00+01:00',
+            'rings': [['drift', 'Drift & behörigheter', '#7FA6DE'], ['krav', 'Krav & Jira', '#B49AE0'], ['lager', 'Lager', '#E0A95C'],
+                      ['utb', 'Utbildning', '#7CC497'], ['rapp', 'Rapporter', '#E58C86'], ['samv', 'Samverkan', '#5FC7C0']],
+            'acts': [['drift', '2026-12-01', '2026-12-31', 'Beredskap jul och nyår', 0], ['krav', '2026-12-01', '2026-12-18', 'Avstämning före jul', 0],
+                     ['lager', '2026-12-21', '2026-12-21', 'Inventering', 1], ['krav', '2026-10-19', '2026-11-30', 'Prioritering inför 2027', 0],
+                     ['samv', '2027-01-01', '2027-01-31', 'Superuserträff', 0], ['utb', '2026-11-02', '2026-12-18', 'Planera utbildningar', 0]],
+            'arenden': [['T-001', 'Testärende ett', 'Anna', '', 1, 0, '2026-09-01', 2, ''], ['T-002', 'Testärende två', '', 'Pågår', 4, 1, '2026-09-02', 1, '2026-11-28'],
+                        ['T-003', 'Testärende tre', 'Bo', 'Klar', 1, 1, '2026-09-03', 1, ''], ['T-004', 'Testärende fyra', '', 'Ej påbörjad', 0, 0, '', 0, '']]}
+
+
 async def router(route):
     u = route.request.url
     if '/v1/health' in u:   # reläets hälsosida (ntfy.sh eller den egna servern)
         return await route.fulfill(status=200, content_type='application/json', body='{"healthy":true}')
     if u.startswith(BASE):
         return await route.continue_()
+    if 'script.google.com' in u and 'd=hul' in u:   # HUL:s årshjul (arshjul.js), låtsad ögonblicksbild
+        return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'hul': hul()}))
     if 'script.google.com' in u:
         return await route.fulfill(status=200, content_type='application/json', body=json.dumps(calendar()))
     if 'api.open-meteo.com' in u:
@@ -428,6 +442,31 @@ async def main():
         rec('Ingen musik: trafiken på platsen igen', await ev('OfficeView.shown().rbot') == 'traffic')
         clock2 = await ev("document.getElementById('clock').getBoundingClientRect().left|0")
         rec('Rotationen rör aldrig klockan (v4:s egen drift mot inbränning högst några px)', abs(clock2 - clock[0]) <= 8, '%s → %s' % (clock[0], clock2))
+
+        # MARK: HUL:s årshjul och HUL-ärendena (arshjul.js)
+        await ev("Arshjul.reload()")
+        await pg.wait_for_function('Arshjul.health().at > 0', timeout=15000)
+        hs = await ev("[Arshjul.stats(), Office.get('rotate.slots').ltop, Office.get('rotate.slots').lmid, Arshjul.health().linked]")
+        rec('Årshjulet: ögonblicksbilden hämtas genom kalenderskriptet (?d=hul)', hs[3] and hs[0]['open'] == 3 and hs[0]['done'] == 1, hs[0])
+        rec('Årshjulet: 2 öppna utan ansvarig, 1 försenat, 1 med prio 1', hs[0]['noOwner'] == 2 and hs[0]['late'] == 1 and hs[0]['p1'] == 1, hs[0])
+        rec('Årshjulet roterar med agendan, ärendena med Mission Control', hs[1] == ['agenda', 'arshjul'] and hs[2] == ['mission', 'arenden'], hs[1:3])
+        await ev("Office.set('rotate.slots.ltop', ['arshjul']); Office.set('rotate.slots.lmid', ['arenden'])")
+        await pg.wait_for_timeout(1500)
+        hj = await ev("""(function(){var w=document.getElementById('o-arshjul'), a=document.getElementById('o-arenden'), v=OfficeView.shown();
+          var it=w.querySelectorAll('.hj-it'), rows=a.querySelectorAll('.o-task');
+          return [v.ltop, v.lmid, w.querySelectorAll('svg path').length, w.querySelector('.hj-w').textContent, it.length, it[0].textContent,
+            rows.length, rows[0].className, rows[0].textContent, a.querySelector('.head .stamp').textContent, getComputedStyle(w).opacity];})()""")
+        rec('Årshjulet visas uppe till vänster: hjulet med månader, aktiviteter och dagens vecka', hj[0] == 'arshjul' and hj[2] >= 16 and hj[3] == 'V 49' and float(hj[10]) > 0.9, hj[:4])
+        rec('Årshjulet: de närmaste aktiviteterna, pågående först', hj[4] >= 3 and 'PÅGÅR' in hj[5], hj[4:6])
+        rec('HUL-ärendena: öppna efter prioritet, försenat först (T-002)', hj[1] == 'arenden' and hj[6] == 3 and 'late' in hj[7] and 'T-002' in hj[8] and 'EJ TILLDELAD' in hj[8], hj[6:9])
+        rec('HUL-ärendena: ögonblicksbildens datum i stämpeln', 'LISTA 30/11' in hj[9], hj[9])
+        await shot('05-arshjul')
+        await ev("Office.set('mod.privacy', true)")
+        await pg.wait_for_timeout(800)
+        hp = await ev("""[document.querySelector('#o-arenden .o-task .o-n').textContent, document.querySelector('#o-arshjul .hj-n').textContent,
+          document.getElementById('o-arenden').textContent.indexOf('Anna') < 0 && document.getElementById('o-arenden').textContent.indexOf('Testärende') < 0]""")
+        rec('Integritetsläge: årshjulet och ärendena utan rubriker och namn', hp[0] == 'Ärende 1' and hp[1] == 'Aktivitet 1' and hp[2], hp)
+        await ev("Office.set('mod.privacy', false); Office.set('rotate.slots', Office.DEFAULTS.rotate.slots)")
 
         # MARK: Sammanfattningar
         await set_time(8, 15)

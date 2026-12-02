@@ -28,6 +28,12 @@
  * länken samma adress. Skriptegenskaperna (Outlook-länken) ligger kvar när du klistrar in en ny version.
  *
  * Testa: kör funktionen test i redigeraren och titta i Körningsloggen.
+ *
+ * HUL:s årshjul (kontor/arshjul.js): med ?d=hul lämnar skriptet i stället ut ögonblicksbilden hul-arshjul-tv.json
+ * från din Google Drive (den nyaste filen med det namnet; Claude lägger den i mappen Claude). Första gången efter den
+ * här versionen: Driftsätt → Hantera driftsättningar → pennan → Version: Ny version, och godkänn åtkomsten till Drive.
+ * Skriptet läser bara den filen. Vill du peka ut en viss fil: skriptegenskapen HUL_FIL = filens id.
+ * Testa: kör funktionen testHul.
  */
 var DAYS = 14;        // så här många dagar framåt
 var MAX = 300;        // högst så många händelser i svaret
@@ -35,6 +41,7 @@ var OUTLOOK_COLOR = '#0F6CBD';
 
 function doGet(e) {
   try {
+    if (e && e.parameter && e.parameter.d === 'hul') return out(hul());
     return out(list());
   } catch (err) {
     return out({error: String(err && err.message || err)});
@@ -50,6 +57,29 @@ function test() {
     var ev = r.events[j];
     Logger.log('  ' + (ev.allDay ? ev.from + ' heldag' : Utilities.formatDate(new Date(ev.start), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm')) + '  ' + ev.title);
   }
+}
+
+/** HUL:s årshjul: den nyaste hul-arshjul-tv.json i Drive (eller filen i skriptegenskapen HUL_FIL). */
+function hul() {
+  var id = PropertiesService.getScriptProperties().getProperty('HUL_FIL'), f = null;
+  if (id) f = DriveApp.getFileById(id);
+  else {
+    var it = DriveApp.getFilesByName('hul-arshjul-tv.json');
+    while (it.hasNext()) {
+      var x = it.next();
+      if (!x.isTrashed() && (!f || x.getLastUpdated() > f.getLastUpdated())) f = x;
+    }
+  }
+  if (!f) return {error: 'hittar inte hul-arshjul-tv.json i Drive'};
+  var j = JSON.parse(f.getBlob().getDataAsString('UTF-8'));
+  return {ok: true, hul: j, file: f.getLastUpdated().getTime()};
+}
+
+/** Kör i redigeraren för att se vad årshjulet på TV:n får. */
+function testHul() {
+  var r = hul();
+  if (r.error) { Logger.log(r.error); return; }
+  Logger.log('Ögonblicksbild ' + r.hul.at + ': ' + (r.hul.acts || []).length + ' aktiviteter, ' + (r.hul.arenden || []).length + ' ärenden');
 }
 
 /** Jobbkalendrarna först (Outlook), sedan alla Google-kalendrar du äger eller prenumererar på; händelser från i dag

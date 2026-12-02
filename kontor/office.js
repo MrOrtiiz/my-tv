@@ -26,10 +26,10 @@ var Office = (function () {
   var WORK = {remind: 1, brief: 1, system: 1, focus: 1, mode: 1};   // arbetsrelaterat: pausas i Lunch Mode
 
   var DEFAULTS = {
-    v: 3,
+    v: 4,
     on: true,                          // O.R.T.I. Office över huvud taget (av: allt som förut)
     mod: {agenda: true, mission: true, viz: true, briefings: true, system: true, perf: true, rotate: true, modes: true,
-      reminders: true, privacy: false},
+      reminders: true, privacy: false, arshjul: true, arenden: true},
     day: {start: '07:00', end: '16:00', days: [1, 2, 3, 4, 5]},
     // Schemat: [läge, från, till]; byDay['5'] ersätter för fredagar osv. Efter sista passet: afterEnd.
     sched: {def: [['morning', '07:00', '09:00'], ['command', '09:00', '12:00'], ['lunch', '12:00', '13:00'],
@@ -42,7 +42,7 @@ var Office = (function () {
     focus: {def: 25},
     rotate: {secs: 20, pause: true, anim: 'fade', time: {},   // time: egen visningstid per panel (sekunder)
       // Systemstatus syns bara på fråga (OfficeView.show) och Prestanda ligger i ringarna (holo4.js); båda kan läggas på en plats.
-      slots: {ltop: ['agenda'], lmid: ['mission'], lbot: [], rtop: ['atmos', 'barca'], rmid: ['spotify'], rbot: ['traffic']}},
+      slots: {ltop: ['agenda', 'arshjul'], lmid: ['mission', 'arenden'], lbot: [], rtop: ['atmos', 'barca'], rmid: ['spotify'], rbot: ['traffic']}},
     sys: {target: (window.CONFIG && /^https:\/\//.test(CONFIG.relay || '') ? CONFIG.relay : 'https://ntfy.sh/') + 'v1/health', every: 60}   // reläets hälsosida
   };
 
@@ -83,6 +83,14 @@ var Office = (function () {
     }
     S.v = 3;
   }
+  // v4 (2026-12-02): HUL:s årshjul roterar med agendan och HUL-ärendena med Mission Control (arshjul.js), om platserna
+  // står som förut.
+  if (!(S.v >= 4)) {
+    var s4 = S.rotate && S.rotate.slots;
+    if (s4 && s4.ltop && s4.ltop.join() === 'agenda') s4.ltop = ['agenda', 'arshjul'];
+    if (s4 && s4.lmid && s4.lmid.join() === 'mission') s4.lmid = ['mission', 'arenden'];
+    S.v = 4;
+  }
 
   function save() {
     if (typeof Prefs !== 'undefined') Prefs.set('office', S);
@@ -113,7 +121,7 @@ var Office = (function () {
     if (/^(day\.(start|end)|brief\.\w+\.at)$/.test(path)) return !isNaN(hhmm(value));
     if (path === 'afterEnd') return value === 'std' || value === 'eod';
     if (path === 'rotate.anim') return value === 'fade' || value === 'slide' || value === 'none';
-    if (/^rotate\.time\.(agenda|mission|system|perf|atmos|barca|traffic|spotify)$/.test(path)) return value === 0 || (typeof value === 'number' && value >= 5 && value <= 600);
+    if (/^rotate\.time\.(agenda|mission|system|perf|atmos|barca|traffic|spotify|arshjul|arenden)$/.test(path)) return value === 0 || (typeof value === 'number' && value >= 5 && value <= 600);
     if (path === 'rotate.secs') return typeof value === 'number' && value >= 5 && value <= 600;
     if (path === 'focus.def') return typeof value === 'number' && value >= 5 && value <= 240;
     if (path === 'sys.every') return typeof value === 'number' && value >= 15 && value <= 900;
@@ -125,7 +133,7 @@ var Office = (function () {
     for (var i = 0; i < p.length; i++) { if (o === undefined || o === null) return undefined; o = o[p[i]]; }
     return o;
   }
-  var PANELS = ['agenda', 'mission', 'system', 'perf', 'atmos', 'barca', 'traffic', 'spotify'];
+  var PANELS = ['agenda', 'mission', 'system', 'perf', 'atmos', 'barca', 'traffic', 'spotify', 'arshjul', 'arenden'];
   function slotOk(l) {
     if (!(l instanceof Array) || l.length > 7) return false;
     for (var i = 0; i < l.length; i++) if (PANELS.indexOf(l[i]) < 0) return false;

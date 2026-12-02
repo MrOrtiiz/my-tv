@@ -361,6 +361,7 @@
     else if (id === 'traffic') Orti.tell('traffic');
     else if (id === 'mission' && window.Uppdrag) Orti.say(Uppdrag.summary());
     else if (id === 'perf' && window.Prestanda) Orti.say(Prestanda.summary());
+    else if ((id === 'arshjul' || id === 'arenden') && window.Arshjul) { Arshjul.reload(); Orti.say(Arshjul.summary()); }
   }
 
   /**

@@ -14,6 +14,7 @@ Hemma (`tv/`) och kompisens projektor (`kompis/`) är orörda. Utvecklas på gre
 | `kontor/rotation.js` | `OfficeView`: sex platser (ltop, lmid, lbot, rtop, rmid, rbot), rotation, visningstid per panel, prioritet vid viktiga händelser, `show(id, ms)` för att visa något en stund. En tom plats lämnar sitt utrymme (rutan ovanför växer, rutan under flyttar upp). Befintliga rutor (väder, Barça, trafik, Spotify) flyttas bara med CSS |
 | `kontor/agenda.js` | Daily Briefing: tidslinje, pågående, nästa med nedräkning, klara tonade, lediga luckor, morgondagen i End of Day |
 | `kontor/uppdrag.js` | Mission Control: arbetsuppgifterna från Påminnelser (iPhonens Genväg → TV:ns ntfy-ämne), färger, prioriteringar; bara läsning |
+| `kontor/arshjul.js` | HUL:s årshjul (ÅRSHJUL: hjulet med dagens datum och de närmaste aktiviteterna) och HUL-ÄRENDEN (öppna ärenden efter prioritet). Ögonblicksbild från Drive genom kalenderskriptet, bara läsning; se nedan |
 | `kontor/system.js` | Systemövervakning: nät, svarstid mot kontrollpunkten, kalender, trafik, väder, röst; grått tills det är verifierat. Panelen har ingen plats: den visas 90 s när Yuri frågar O.R.T.I. om system/status (svaret är lokalt, inget till Claude) och 10 min vid en driftstörning |
 | `kontor/prestanda.js` | Performance Monitor: `ring()` ger arbetsdagen till kärnan, där `holo4.js` ritar den i mätarringens nedre båge (150°–210°): förloppet med visare, dagens möten som streck, och under bågen ARBETSDAG %, MÖTEN, UPPDRAG och FOKUS. Panelen (SVG-mätare) finns kvar och kan läggas på en plats |
 | `kontor/ortihud.js` | Skärmsläckaren Neural Intelligence visar Office under arbetsdagen: arbetsläget i statusraden, mätarna ARBETSDAG / MÖTEN / UPPDRAG, och till höger DAGENS AGENDA och MISSION CONTROL (integritetsläget: inga titlar) |
@@ -64,6 +65,25 @@ En rad per påminnelse: `titel ¦ förfallodatum (ISO 8601) ¦ prioritet ¦ flag
 gärna `ORTI¦Jobb`. Flaggad = dagens prioritering, `#pågår` i titeln = pågående. Automation: Wi-Fi Imperial Command +
 några tider om dagen. Stegen står i mobilappen.
 
+## HUL:s årshjul och HUL-ärendena (Yuris val 2026-12-02)
+
+Källan är Yuris redigerbara årshjul i Claude (aktiviteterna i sex ringar och ärendelistan HUL-001 …). Claude gör en
+ögonblicksbild, `hul-arshjul-tv.json`, och lägger den i Yuris Google Drive (mappen Claude) när Yuri ber om det. TV:n
+hämtar den genom kalenderskriptet med samma länk som kalenderrutan och `?d=hul` (`hul()` i `kontor/kalender-script.gs`
+tar den nyaste filen med det namnet, eller filen i skriptegenskapen `HUL_FIL`). Inget om HUL ligger i repot, eftersom
+repot är publikt. TV:n hämtar var 30:e minut och när Kontor syns igen, och sparar det senaste (`fmtv.office.hul`).
+
+En gång: klistra in den nya `kalender-script.gs` i skriptet, Driftsätt → Hantera driftsättningar → pennan → Version: Ny
+version, och godkänn åtkomsten till Drive. Länken på TV:n är densamma. Innan dess står det i panelerna att skriptet
+behöver den nya versionen.
+
+Panelerna roterar på sina platser: ÅRSHJUL med agendan uppe till vänster, HUL-ÄRENDEN med Mission Control i mitten
+(standard från Office-inställningarna v4; platser som Yuri ändrat själv rörs inte). OK på panelen hämtar på nytt och
+läser upp antalet öppna ärenden. Integritetsläget: "Aktivitet 1", "Ärende 1", inga namn. Ärendena går aldrig till Claude.
+
+Filens format: `{v: 1, at, rings: [[id, namn, färg]…], acts: [[ring, från, till, titel, fastställd 1/0]…],
+arenden: [[id, rubrik, ansvarig, status, totalt, klara, registrerat, prio 1–4 (0 = ingen), deadline]…]}`.
+
 ## Command Center (skärmsläckaren för arbetsdagen)
 
 `kontor/kommando.js` + `kommando.css`, inspirerad av en bild Yuri valde (mörk glaspanel, is-blå mätare och diagram,
@@ -101,7 +121,7 @@ fungerar själv.
 
 ```
 python3 tools/orti-connect/mockserver.py "$PWD" 8800 &
-python3 tools/office/test.py          # TV:n: lägen, moduler, Påminnelser, röst, fokus, rotation, omstart, sommartid (66)
+python3 tools/office/test.py          # TV:n: lägen, moduler, Påminnelser, årshjulet, röst, fokus, rotation, omstart, sommartid (91)
 python3 tools/office/phone_test.py    # mobilen mot TV:n, och att hemma-TV:n inte laddar Office Control (16)
 python3 tools/office/loader_test.py   # säkerhetsnätet i laddaren (13)
 python3 tools/orti-connect/test.py http://localhost:8800   # mobilappen, regression (51)
