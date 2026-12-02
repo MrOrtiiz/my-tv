@@ -56,14 +56,19 @@ iPhone och iPad öppnar mobilvyn (index.html skickar dit). Byggd för pekskärm,
 
 - **Hem**: klockan, vädret i Uppsala (timme för timme), Barças matcher (barca.json) med **Titta**, som spelar matchen
   från IPTV-kanalerna i barca.json:s ordning (tablå-id först, sedan namnet), snabbval, favoriterna (webbsidor/appar).
+- **Jobbet** (som O.R.T.I. Office): pågående/nästa möte med nedräkning, agendan för veckan (kalenderlänken = ditt Apps
+  Script, samma kalendrar påslagna som på jobbets TV), restiden med bil åt båda hållen Palmbladsgatan 8 ⇄ Ritargatan 4
+  (TomTom, öppnar Kartor), genvägar till O.R.T.I. (Connect), Påminnelser, Outlook och TV-vyn. Kalenderlänken och
+  TomTom-nyckeln (Mer) sparas som fliken Jobbets egna (`webb.jobbet:fmtv.prefs`), så de gäller i båda vyerna.
 - **Live**: grupperna som chips (din ordning från fliken IPTV, dolda och låsta grupper syns inte), favoriter och
   senast sedda först, sök kanal. Spelaren visar tablån, byter kanal (Förra/Nästa) och sparar favoriter.
 - **Filmer & serier** (Xtream): kategorier, affischer, film med handling, serier med säsonger och avsnitt,
   "Fortsätt titta" där du slutade (samma historik som fliken IPTV).
-- **Sök**: kanaler, filmer och serier i din IPTV, och TMDB (med nyckel): var titeln finns i Sverige (öppnar tjänsten),
+- **Sök** (förstoringsglaset uppe till höger): kanaler, filmer och serier i din IPTV, och TMDB (med nyckel): var titeln finns i Sverige (öppnar tjänsten),
   trailer, och "Spela från IPTV" när den finns där.
 - **Mer**: TV-vyn (Hemma, Jobbet, IPTV-appen som på TV:n: `index.html?vy=tv`), O.R.T.I. Connect, IPTV-länk,
   strömproxy, TMDB-nyckel, uppdatera kanallistan, **Startvy** (mobil eller TV-vy på den enheten), glöm allt.
+- TV-vyn har en mobilknapp i listen på pekskärmar, tillbaka till mobilvyn.
 - iPad: Hem i två spalter, fler affischer och kanaler per rad; spelaren med tablån bredvid när iPaden ligger.
 - Spelaren: iPhone spelar HLS själv (AirPlay till Apple TV fungerar); annars hls.js. MKV och rå MPEG-TS spelar inte på iPhone.
 - IPTV via `iptv/api.js` + `iptv/store.js` och `shim.js` (proxyn, lagringen som fliken IPTV). Apparna i `appar.js`

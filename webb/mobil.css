@@ -265,3 +265,26 @@ h2.sec small { margin-left: auto; font-size: 12px; letter-spacing: 0; text-trans
   #player .pvideo { max-height: none; height: calc(100vh - 60px); aspect-ratio: auto; }
 }
 .res .tx span.badge { display: inline-block; }
+
+/* MARK: - Jobbet */
+
+.jhero { padding-bottom: 16px; }
+.jhero .date { margin-top: 4px; }
+.jnext { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(72, 124, 156, .25); min-height: 20px; }
+.jnext b { display: block; font-size: 19px; font-weight: 650; color: var(--white); }
+.jnext span { font-size: 13.5px; color: var(--gold); font-weight: 600; }
+.jday { margin: 16px 2px 6px; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--steel); }
+.jday:first-child { margin-top: 0; }
+.jev { display: flex; gap: 14px; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); margin-bottom: 8px; }
+.jev.now { border-color: rgba(217, 164, 65, .75); background: linear-gradient(120deg, rgba(217, 164, 65, .16), rgba(12, 32, 51, .7)); }
+.jev.done { opacity: .45; }
+.jev .jt { flex: 0 0 auto; width: 46px; white-space: pre-line; font-size: 13px; font-weight: 650; color: var(--ice); font-variant-numeric: tabular-nums; line-height: 1.35; }
+.jev .jt::first-line { color: var(--white); }
+.jx { flex: 1; min-width: 0; text-align: left; }
+.jx b { display: block; font-size: 15px; font-weight: 600; color: var(--white); }
+.jx span { display: block; font-size: 12.5px; color: var(--dim); margin-top: 2px; }
+.jev.now .jx span { color: var(--gold); }
+.jtraf { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; margin-bottom: 8px; border-radius: 16px;
+  background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--steel); }
+.jtraf.green { border-left-color: #4CC38A; } .jtraf.amber { border-left-color: var(--gold); } .jtraf.red { border-left-color: #E5484D; }
+.jmin { font-size: 24px; font-weight: 300; color: var(--white); white-space: nowrap; }

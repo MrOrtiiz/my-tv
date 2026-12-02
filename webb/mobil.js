@@ -40,6 +40,8 @@
     cloud: '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/>',
     sync: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>',
     trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+    check: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/>',
+    mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
     phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
     work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4.5h6V7M3 12.5h18"/>'
   };
@@ -130,8 +132,8 @@
 
   // MARK: - Flikarna
 
-  var VIEWS = ['hem', 'live', 'film', 'sok', 'mer'];
-  var TITLES = {hem: 'My TV', live: 'Live', film: 'Filmer & serier', sok: 'Sök', mer: 'Mer'};
+  var VIEWS = ['hem', 'jobb', 'live', 'film', 'sok', 'mer'];
+  var TITLES = {hem: 'My TV', jobb: 'Jobbet', live: 'Live', film: 'Filmer & serier', sok: 'Sök', mer: 'Mer'};
   var drawn = {}, cur = '';
   function show(v) {
     if (VIEWS.indexOf(v) < 0) v = 'hem';
@@ -221,10 +223,6 @@
       el('h2', 'sec', v, 'Favoriter');
       apps(el('div', 'apps', v));
 
-      el('h2', 'sec', v, 'Som på TV:n');
-      var l = el('div', 'list', v);
-      row(l, ICON.tv, 'Hemma', 'Kontrollrummet, skärmsläckare, Ö-ruset och Dansgolvet', function () { tvView('hemma'); });
-      row(l, ICON.work, 'Jobbet', 'O.R.T.I. Office v5', function () { tvView('jobbet'); });
     }
 
     function weather() {
@@ -582,6 +580,169 @@
     return {open: open, close: close, isOpen: function () { return !$('player').hidden; }};
   })();
 
+  // MARK: - Jobbet (som O.R.T.I. Office på jobbets TV, för telefonen)
+
+  /**
+   * Jobbets inställningar ligger där fliken Jobbet (TV-vyn) har dem: webb.jobbet:fmtv.prefs ('kal.url', 'kal.on',
+   * 'tomtomKey'), så att de gäller i båda vyerna och kan skickas dit från Connect (Samma inställningar).
+   */
+  var JP = 'webb.jobbet:fmtv.prefs';
+  function jpref(k, d) { var o = read(JP, {}) || {}; return o[k] === undefined || o[k] === null ? d : o[k]; }
+  function setJpref(k, v) { var o = read(JP, {}) || {}; if (v === '' || v === null || v === undefined) delete o[k]; else o[k] = v; write(JP, o); }
+  // Sträckan från android/kontor.js (CONFIG.traffic).
+  var ROUTE = {a: {name: 'Palmbladsgatan 8', at: [59.8600155, 17.7018762]}, b: {name: 'Ritargatan 4', at: [59.8731401, 17.6755244]}};
+
+  var Jobb = (function () {
+    var box = null, timer = 0, tick = 0;
+
+    function draw() {
+      var v = $('v-jobb');
+      v.textContent = '';
+      var d = new Date();
+      var hero = el('div', 'hero jhero', v);
+      el('div', 'greet', hero, 'O.R.T.I. Office');
+      el('div', 'date', hero, d.toLocaleDateString('sv-SE', {weekday: 'long', day: 'numeric', month: 'long'}) + ' · vecka ' + week(d));
+      var nx = el('div', 'jnext', hero);
+      nx.id = 'j-next';
+
+      var grid = el('div', 'hemgrid', v), left = el('div', '', grid), right = el('div', '', grid);
+      el('h2', 'sec', left, 'Agenda');
+      box = el('div', '', left);
+      el('div', 'spin', box);
+
+      el('h2', 'sec', right, 'Trafiken');
+      traffic(el('div', '', right));
+
+      el('h2', 'sec', right, 'Genvägar');
+      var q = el('div', 'quick', right);
+      [['O.R.T.I.', ICON.connect, openConnect],
+        ['Påminnelser', ICON.check, function () { location.href = 'x-apple-reminderkit://'; }],
+        ['Outlook', ICON.mail, function () { location.href = 'ms-outlook://'; }],
+        ['TV-vyn', ICON.tv, function () { tvView('jobbet'); }]].forEach(function (x) {
+        var b = el('button', '', q);
+        svg(x[1], b);
+        el('span', '', b, x[0]);
+        b.onclick = x[2];
+      });
+      agenda();
+      clearInterval(timer);
+      timer = setInterval(function () { if (cur === 'jobb') { if (++tick % 10 === 0) agenda(); else countdown(); } }, 30000);
+    }
+
+    function week(d) {
+      var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      var n = t.getUTCDay() || 7;
+      t.setUTCDate(t.getUTCDate() + 4 - n);
+      return Math.ceil(((t - new Date(Date.UTC(t.getUTCFullYear(), 0, 1))) / 86400000 + 1) / 7);
+    }
+
+    var events = [];
+    function agenda() {
+      var u = String(jpref('kal.url', '') || '').trim();
+      if (!u) {
+        box.textContent = '';
+        var c = el('div', 'card empty', box);
+        el('b', '', c, 'Lägg in kalenderlänken');
+        el('div', '', c, 'Samma länk som på jobbets TV (ditt Apps Script med Outlook och Google). Den stannar i den här webbläsaren.');
+        var b = el('button', 'btn primary', c, 'Lägg in');
+        b.style.marginTop = '14px';
+        b.onclick = function () { show('mer'); Mer.open('kal'); };
+        return;
+      }
+      fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + 't=' + NOW()).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.ok || !j.calendars) throw new Error(j && j.error || 'inget svar från kalenderskriptet');
+        try { localStorage.setItem('webb.jobbet:fmtv.kalender', JSON.stringify({calendars: j.calendars, events: j.events || [], at: NOW()})); } catch (e) {}
+        drawAgenda(j);
+      }).catch(function (e) {
+        var old = read('webb.jobbet:fmtv.kalender', null);
+        if (old && old.events) { drawAgenda(old); el('p', 'hint', box, 'Visar det som hämtades ' + hhmm(old.at) + ' (' + e.message + ').'); return; }
+        box.textContent = '';
+        el('p', 'hint', box, 'Kalendern gick inte att hämta (' + e.message + ').');
+      });
+    }
+
+    function dayMs(s, fb) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).getTime() : fb; }
+
+    function drawAgenda(j) {
+      var on = jpref('kal.on', null), cals = {}, now = NOW();
+      (j.calendars || []).forEach(function (c) { cals[c.id] = c; });
+      function isOn(id) { if (on && typeof on === 'object' && (on[id] === true || on[id] === false)) return on[id]; return !cals[id] || !!cals[id].on; }
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var until = today.getTime() + 7 * 86400000;
+      events = (j.events || []).filter(function (e) { return isOn(e.cal) && !e.cancelled; }).map(function (e) {
+        var st = e.allDay ? dayMs(e.from, e.start) : e.start, en = e.allDay ? dayMs(e.to, e.end) : e.end;
+        return {title: String(e.title || '').trim() || 'Namnlöst', start: st, end: en, allDay: !!e.allDay, where: e.where || '', cal: cals[e.cal] ? cals[e.cal].name : ''};
+      }).filter(function (e) { return e.end > (e.allDay ? today.getTime() : now) && e.start < until; })
+        .sort(function (a, b) { return a.start - b.start || (b.allDay ? 1 : 0) - (a.allDay ? 1 : 0); });
+      box.textContent = '';
+      if (!events.length) { el('p', 'hint', box, 'Inget i kalendern den närmaste veckan.'); countdown(); return; }
+      var day = '';
+      events.forEach(function (e) {
+        var dl = dayLabel(Math.max(e.start, today.getTime()));
+        if (dl !== day) { day = dl; el('div', 'jday', box, dl); }
+        var live = !e.allDay && e.start <= now && now < e.end, done = !e.allDay && e.end <= now;
+        var r = el('div', 'jev' + (live ? ' now' : '') + (done ? ' done' : ''), box);
+        el('div', 'jt', r, e.allDay ? 'Heldag' : hhmm(e.start) + '\n' + hhmm(e.end));
+        var t = el('div', 'jx', r);
+        el('b', '', t, e.title);
+        var sub = [e.where, e.cal].filter(Boolean).join(' · ');
+        if (live) sub = 'Pågår · ' + Math.max(1, Math.round((e.end - now) / 60000)) + ' min kvar' + (sub ? ' · ' + sub : '');
+        if (sub) el('span', '', t, sub);
+      });
+      countdown();
+    }
+
+    /** Överst: pågående möte eller nästa, med nedräkning. */
+    function countdown() {
+      var n = $('j-next');
+      if (!n) return;
+      var now = NOW(), live = null, next = null;
+      events.forEach(function (e) {
+        if (e.allDay) return;
+        if (e.start <= now && now < e.end && !live) live = e;
+        if (e.start > now && !next) next = e;
+      });
+      n.textContent = '';
+      if (live) { el('b', '', n, live.title); el('span', '', n, 'Pågår · ' + Math.max(1, Math.round((live.end - now) / 60000)) + ' min kvar'); }
+      else if (next) {
+        var m = Math.round((next.start - now) / 60000);
+        el('b', '', n, next.title);
+        el('span', '', n, 'Nästa · ' + (m < 60 ? 'om ' + m + ' min' : dayLabel(next.start) + ' ' + hhmm(next.start)));
+      } else el('span', '', n, events.length ? 'Inga fler möten i dag' : '');
+    }
+
+    /** Restiden med bil just nu (TomTom, med köer), åt båda hållen; tryck öppnar vägbeskrivningen i Kartor. */
+    function traffic(parent) {
+      var key = String(jpref('tomtomKey', '') || '').trim();
+      if (!key) {
+        var c = el('div', 'card', parent);
+        el('p', 'hint', c, 'Restiden mellan ' + ROUTE.a.name + ' och ' + ROUTE.b.name + ' kräver TomTom-nyckeln (samma som på jobbets TV).');
+        var b = el('button', 'btn', c, 'Lägg in TomTom-nyckeln');
+        b.onclick = function () { show('mer'); Mer.open('tomtom'); };
+        return;
+      }
+      [[ROUTE.a, ROUTE.b], [ROUTE.b, ROUTE.a]].forEach(function (p) {
+        var r = el('button', 'jtraf', parent), t = el('div', 'jx', r), v = el('div', 'jmin', r, '…');
+        el('b', '', t, 'Till ' + p[1].name);
+        var s = el('span', '', t, 'Från ' + p[0].name);
+        r.onclick = function () { location.href = 'https://maps.apple.com/?saddr=' + p[0].at.join(',') + '&daddr=' + p[1].at.join(',') + '&dirflg=d'; };
+        fetch('https://api.tomtom.com/routing/1/calculateRoute/' + p[0].at.join(',') + ':' + p[1].at.join(',')
+          + '/json?traffic=true&travelMode=car&routeType=fastest&key=' + encodeURIComponent(key))
+          .then(function (x) { if (!x.ok) throw new Error('TomTom ' + x.status); return x.json(); })
+          .then(function (j) {
+            var sm = j.routes && j.routes[0] && j.routes[0].summary;
+            if (!sm) throw new Error('ingen väg');
+            var min = Math.max(1, Math.round(sm.travelTimeInSeconds / 60)), delay = Math.round((sm.trafficDelayInSeconds || 0) / 60);
+            v.textContent = min + ' min';
+            r.className = 'jtraf ' + (delay >= 10 ? 'red' : delay >= 4 ? 'amber' : 'green');
+            s.textContent = (delay ? '+' + delay + ' min kö' : 'Inga köer') + ' · framme ' + hhmm(NOW() + sm.travelTimeInSeconds * 1000);
+          }).catch(function (e) { v.textContent = '–'; s.textContent = e.message; });
+      });
+    }
+
+    return {draw: draw};
+  })();
+
   // MARK: - Ark (film, serie, sökträff)
 
   var Sheet = {
@@ -936,6 +1097,15 @@
         'API-nyckel eller token från themoviedb.org', function () { return delat().tmdb || ''; }, function (val, msg, done) {
           setDelat('tmdb', val); msg('Sparad.', 'ok'); done();
         });
+      editRow(s, 'kal', ICON.work, 'Kalenderlänk (Jobbet)', function () { return jpref('kal.url', '') ? 'inlagd' : 'saknas'; },
+        'https://script.google.com/macros/s/…/exec', function () { return jpref('kal.url', ''); }, function (val, msg, done) {
+          if (val && !/^https:\/\//.test(val)) { msg('Länken ska börja med https://.', 'err'); return; }
+          setJpref('kal.url', val); drawn.jobb = false; msg(val ? 'Sparad.' : 'Borttagen.', 'ok'); done();
+        });
+      editRow(s, 'tomtom', ICON.key, 'TomTom-nyckel (Jobbet)', function () { return jpref('tomtomKey', '') ? '•••• ' + String(jpref('tomtomKey', '')).slice(-4) : 'saknas'; },
+        'Nyckel från developer.tomtom.com', function () { return jpref('tomtomKey', ''); }, function (val, msg, done) {
+          setJpref('tomtomKey', val); drawn.jobb = false; msg(val ? 'Sparad.' : 'Borttagen.', 'ok'); done();
+        });
       row(s, ICON.sync, 'Uppdatera kanallistan', 'Hämtar listan från IPTV-servern igen', function () {
         if (!iptvReady()) { toast('Lägg in IPTV-länken och strömproxyn först.'); return; }
         toast('Hämtar kanallistan…');
@@ -1022,7 +1192,8 @@
 
   // MARK: - Start
 
-  var DRAW = {hem: Hem.draw, live: Live.draw, film: Film.draw, sok: Sok.draw, mer: Mer.draw};
+  var DRAW = {hem: Hem.draw, jobb: Jobb.draw, live: Live.draw, film: Film.draw, sok: Sok.draw, mer: Mer.draw};
+  $('t-sok').onclick = function () { show('sok'); setTimeout(function () { var i = $('sok-q'); if (i) i.focus(); }, 60); };
   show((location.hash || '').slice(1) || 'hem');
   document.addEventListener('visibilitychange', function () { if (!document.hidden) Hem.tick(); });
 
