@@ -23,6 +23,10 @@ Adress (gren `main`): https://raw.githack.com/MrOrtiiz/my-tv/main/webb/index.htm
   inställningarna. Varje flik är en ram på 1920 × 1080 som skalas till fönstret. Räcker höjden ligger listen ovanför
   bilden, annars flyter den ovanpå och göms efter några sekunder (musen överst eller en tryckning på kanten tar fram
   den). En telefon som hålls stående får bilden liggande (vrid telefonen); går att stänga av.
+- **iPhone/iPad och Safari (WebKit):** ramen får sin riktiga storlek och sidan inuti zoomas (CSS `zoom`, `shim.js`;
+  TV-koden ser ändå 1920 × 1080). En ram som skalats ner med transform ritas annars i full storlek gånger skärmens
+  täthet, och hemskärmen kraschade i Chrome på iPhone (2026-12-02). På iPhone/iPad ligger bara fliken som syns i
+  minnet, och rörliga delar får inga mjuka skuggor (`flat`). `?zoom=1`/`?zoom=0` tvingar läget.
 - `ram.html?flik=…` – hämtar flikens `index.html` från samma gren och skriver in den med `shim.js` först och
   `tv-web.js` efter `tv.js` (samma sätt som Android-appen läser `kontor/`).
 - `shim.js` – i varje flik:

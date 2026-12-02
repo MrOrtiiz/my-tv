@@ -17,6 +17,22 @@
   var PRE = 'webb.' + FLIK + ':';
   var DELAT = 'webb.delat';
 
+  // MARK: - Storleken (WebKit): ramen har sin riktiga storlek och sidan zoomas, men TV-koden ser 1920 × 1080
+
+  var P = null;
+  try { P = window.parent !== window ? window.parent : null; if (P) void P.document; } catch (e) { P = null; }
+  if (P && P.WEBB_zoomMode) {
+    var html = document.documentElement;
+    window.WEBB_zoom = function (z) { html.style.zoom = String(z); };
+    try { window.WEBB_zoom(P.WEBB_scale ? P.WEBB_scale() : 1); } catch (e) {}
+    try {
+      Object.defineProperty(window, 'innerWidth', {configurable: true, get: function () { return 1920; }});
+      Object.defineProperty(window, 'innerHeight', {configurable: true, get: function () { return 1080; }});
+    } catch (e) {}
+  }
+  // Telefonen: inga mjuka skuggor på det som rör sig (samma lättnad som TV:ar med lite minne, tv.js "flat").
+  if (P && P.WEBB_mobil && !/\b(flat|lite)\b/.test(document.documentElement.className)) document.documentElement.className += ' flat';
+
   // MARK: - Lagringen
 
   var S = Storage.prototype, rawGet = S.getItem, rawSet = S.setItem, rawDel = S.removeItem;

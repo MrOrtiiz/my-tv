@@ -12,6 +12,20 @@
   var $ = function (id) { return document.getElementById(id); };
   var root = document.documentElement;
 
+  // WebKit (Safari och alla webbläsare på iPhone/iPad) ritar en ram som skalats ner med transform i full storlek
+  // (1920 × 1080 gånger skärmens täthet, 3× på iPhone) – flera hundra MB för hemskärmens lager, och sidan kraschar.
+  // Där får ramen sin riktiga storlek och sidan inuti zoomas (CSS zoom, shim.js), så att allt ritas i rätt storlek.
+  // ?zoom=1 / ?zoom=0 tvingar läget (för tester).
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var webkit = ios || (/AppleWebKit/.test(ua) && /Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua));
+  var zq = /[?&]zoom=([01])/.exec(location.search);
+  var ZOOM = zq ? zq[1] === '1' : webkit;
+  window.WEBB_zoomMode = ZOOM;
+  window.WEBB_mobil = ios;
+  var scaleNow = 1;
+  window.WEBB_scale = function () { return scaleNow; };
+
   // MARK: - Inställningar (webb.skal, webb.strom; flikarnas egna ligger under webb.<flik>:)
 
   function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
@@ -42,6 +56,8 @@
     if (FLIKAR.indexOf(f) < 0) f = 'hemma';
     var el = frame(f);
     cur = f;
+    // iPhone/iPad: bara fliken som syns ligger kvar i minnet (telefonen orkar inte tre hemskärmar samtidigt).
+    if (ios) for (var o in frames) if (o !== f) { frames[o].remove(); delete frames[o]; }
     for (var k in frames) frames[k].classList.toggle('on', k === f);
     var tabs = $('tabs').children;
     for (var i = 0; i < tabs.length; i++) tabs[i].setAttribute('aria-selected', tabs[i].getAttribute('data-flik') === f ? 'true' : 'false');
@@ -84,7 +100,16 @@
     var stage = $('stage');
     stage.style.top = top + 'px';
     var s = Math.min(W / 1920, h / 1080), x = (W - 1920 * s) / 2, y = (h - 1080 * s) / 2;
-    for (var k in frames) frames[k].style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+    scaleNow = s;
+    for (var k in frames) {
+      var st = frames[k].style;
+      if (ZOOM) {
+        st.width = Math.round(1920 * s) + 'px';
+        st.height = Math.round(1080 * s) + 'px';
+        st.transform = 'translate(' + x + 'px,' + y + 'px)';
+        try { if (frames[k].contentWindow.WEBB_zoom) frames[k].contentWindow.WEBB_zoom(s); } catch (e) {}
+      } else st.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+    }
     if (dockad) root.classList.remove('gomd');
   }
   window.addEventListener('resize', place);
