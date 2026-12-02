@@ -42,6 +42,21 @@ Arbetsläge, Deep Focus, Integritetsläge, Kodversion), `data.js` (`Prefs.office
 
 Panelerna syns med utseendet Kontrollrum v4; med andra utseenden fungerar lägen, röst och fokus ändå.
 
+## Kodlåset (Off Duty)
+
+`kontor/kodlas.js` + `kodlas.css` (2026-12-03, planen i `docs/plan-kodlas.md`). I Off Duty, enligt schemat eller valt
+för hand, frågar TV:n efter Yuris kod när någon trycker på fjärrkontrollen; Command Center ligger kvar under. Koden är
+en knappföljd (4–8 av upp, ner, vänster, höger, OK) som väljs i O.R.T.I. Connect (Office → Kodlås) och sparas på TV:n
+bara som SHA-256 med salt (`fmtv.office.lock`). Rätt kod: upplåst tills TV:n stått orörd i `lock.idle` minuter (5).
+Tre fel i följd: paus 30 s, 2 min, sedan 10 min; försöken loggas och mobilen visar en notis när den får dem. Mobilens
+fjärr (koppla.js, `fromPhone`) går alltid igenom. Mobilen kan låsa, låsa upp, byta och ta bort koden
+(`{t:'office', a:'lock', op:'set'|'now'|'open'|'clear'|'clearlog'}`).
+
+Jobbappen 1.13.0 (`HomeKeyService.setLock`, `FMTVAndroid.setLock`): medan låset är på går bara pilarna, OK, Tillbaka,
+volymen och strömmen fram; Hem, Google TV, appknapparna och inställningarna öppnar Kontor, och en annan app som ändå
+kommer fram byts mot Kontor. Har sidan inte hörts av på två minuter släpper låset i appen. Med äldre jobbapp gäller
+låset bara i Free My TV.
+
 ## Integritetsläget
 
 Rubriker, platser och uppgifter döljs ("Möte", "Uppdrag 1"); rösten säger "Om 10 minuter börjar ett möte"; hälsningen

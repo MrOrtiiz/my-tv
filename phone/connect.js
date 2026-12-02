@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.6.5', BUILD = '2026-12-02';
+  var VERSION = '1.6.6', BUILD = '2026-12-02';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
   var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
@@ -2218,6 +2218,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.6.6 (2026-12-03): Office → Kodlås: välj en knappföljd som jobbets TV frågar efter i Off Duty, lås och lås upp härifrån, och få en notis när någon slår fel kod.',
     '1.6.5 (2026-12-02): System → Högtider och nedräkning: slå av och på varje högtid, byt animation och färger, lägg till egna dagar och ändra nedräkningarna, och välj för varje sak om den ska synas hemma, på jobbet eller hos kompisen. Prova en animation på TV:n i 20 sekunder.',
     '1.6.4 (2026-12-02): Mobilteman som TV:ns utseenden (Kontrollrum v4 och v5), som följs med Följ TV:ns tema. Appen blir röd vid en driftstörning på jobbets TV. Skärmsläckaren Command Center går att ställa in under Office.',
     '1.6.3 (2026-12-02): Office → Årshjul · HUL (jobbets TV): ändra HUL-ärenden och årshjulets aktiviteter, lägg till och ta bort, och välj vilka ärenden TV:n visar. Visa hela årshjulet på TV:n.',

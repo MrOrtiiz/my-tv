@@ -413,6 +413,10 @@ public class MainActivity extends Activity {
         }
 
         /** Apparna: [{id: paket, title}], Android TV-apparna (leanback) först, sedan de vanliga. */
+        /** Kodlåset på jobbets TV (kontor/kodlas.js): på/av, förnyas var femte sekund (HomeKeyService.locked). */
+        @JavascriptInterface
+        public void setLock(boolean on) { HomeKeyService.setLock(on); }
+
         @JavascriptInterface
         public String apps() {
             PackageManager pm = getPackageManager();

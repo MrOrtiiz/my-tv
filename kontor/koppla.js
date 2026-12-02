@@ -90,6 +90,7 @@ var Koppla = (function () {
     e.initEvent('keydown', true, true);
     Object.defineProperty(e, 'keyCode', {get: function () { return code; }});
     Object.defineProperty(e, 'which', {get: function () { return code; }});
+    e.fromPhone = true;   // kodlas.js: mobilens tryck går igenom låset
     (document.activeElement || document).dispatchEvent(e);
   }
 
@@ -219,7 +220,12 @@ var Koppla = (function () {
     } else if (a === 'test' && window.Orti && Orti.test) Orti.test();
     else if (a === 'brief' && window.Briefing) { note = Briefing.sayNow(String(o.type || '')) || 'Inget att säga just nu (data saknas).'; }
     else if (a === 'reset') Office.reset();
-    else if (a === 'cmdshow' && window.CommandSaver) ok = CommandSaver.show();   // Command Center visas nu (vilken tangent som helst stänger)
+    else if (a === 'cmdshow' && window.CommandSaver) ok = CommandSaver.show();
+    else if (a === 'lock' && window.Kodlas) {   // kodlåset (kodlas.js): ny kod, lås nu, lås upp, ta bort, rensa loggen
+      var lo = String(o.op || '');
+      ok = lo === 'set' ? Kodlas.setCode(o.seq) : lo === 'now' ? Kodlas.lockNow() : lo === 'open' ? Kodlas.unlock() : lo === 'clear' ? Kodlas.clear() : lo === 'clearlog' ? Kodlas.clearLog() : false;
+      if (ok) note = lo === 'set' ? 'Koden är sparad på ' + tvName() + '.' : lo === 'open' ? 'Upplåst på ' + tvName() + '.' : lo === 'now' ? 'Låst.' : '';
+    }   // Command Center visas nu (vilken tangent som helst stänger)
     else if (a !== 'get') ok = false;
     officeState(note || (ok ? '' : 'Ändringen godtogs inte.'), ok);
   }
@@ -247,6 +253,8 @@ var Koppla = (function () {
     Office.on('mode', pushOffice);
     Office.on('focus', pushOffice);
     Office.on('tasks', pushOffice);
+    // Kodlåset: fel kod och låst/upplåst går till mobilen även om den inte hörts av på länge (om den är öppen nu)
+    Office.on('lock', function () { clearTimeout(pushTimer); pushTimer = setTimeout(function () { if (cfg.topic) officeState(''); }, 800); });
   }, 1000);
 
   // MARK: - HUL:s årshjul (O.R.T.I. Connect → Office → Årshjul)

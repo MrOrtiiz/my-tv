@@ -38,6 +38,8 @@ var Office = (function () {
     // Off Duty (lagen.js): utanför arbetstiden och på lediga dagar. Command Center är skärmsläckaren även då, och möten
     // och uppgifter är anonyma (privacy()). Av: standardläget som förut.
     offDuty: true,
+    // Kodlåset i Off Duty (kodlas.js): koden väljs i O.R.T.I. Connect; upplåst tills TV:n stått orörd idle minuter.
+    lock: {on: true, idle: 5},
     remind: [10, 5],                   // minuter före mötet (15, 10, 5, 1 går att välja)
     brief: {morning: {on: true, at: '08:15'}, lunch: {on: true, at: '12:05'}, eod: {on: true, at: '15:30'}},
     voice: {auto: true, quiet: [], types: {remind: true, brief: true, system: true, focus: true, greet: true, match: true,
@@ -154,6 +156,7 @@ var Office = (function () {
     if (path === 'rotate.anim') return value === 'fade' || value === 'slide' || value === 'none';
     if (/^rotate\.time\.(agenda|mission|system|perf|atmos|barca|traffic|spotify|arshjul|arenden)$/.test(path)) return value === 0 || (typeof value === 'number' && value >= 5 && value <= 600);
     if (path === 'rotate.secs') return typeof value === 'number' && value >= 5 && value <= 600;
+    if (path === 'lock.idle') return typeof value === 'number' && value >= 1 && value <= 60 && value === Math.round(value);
     if (path === 'focus.def') return typeof value === 'number' && value >= 5 && value <= 240;
     if (path === 'sys.every') return typeof value === 'number' && value >= 15 && value <= 900;
     if (def === undefined) return false;
@@ -285,7 +288,8 @@ var Office = (function () {
     }
     return {v: 1, mode: cur.mode, src: cur.source, manual: cur.manual || null, perm: !!cur.permanent, next: cur.next || null,
       focus: f, meet: nx, voice: {vol: typeof Prefs !== 'undefined' && Prefs.orti ? Prefs.orti('volume', 0.9) : null}, look: typeof Prefs !== 'undefined' && Prefs.look ? Prefs.look() : '', s: S,
-      sys: window.OfficeSystem ? OfficeSystem.summary() : null, rem: window.Uppdrag ? Uppdrag.source() : null, at: Date.now()};
+      sys: window.OfficeSystem ? OfficeSystem.summary() : null, rem: window.Uppdrag ? Uppdrag.source() : null,
+      lock: window.Kodlas ? Kodlas.state() : null, at: Date.now()};
   }
 
   return {

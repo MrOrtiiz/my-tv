@@ -391,6 +391,58 @@ async def main():
         h4b = await ev("(function(){var s=document.getElementById('h4sys');return s?getComputedStyle(s).display:'saknas';})()")
         rec('Standardläget: v4 som förut (System-noden tillbaka)', h4b != 'none', h4b)
 
+        # MARK: Kodlåset i Off Duty (kodlas.js)
+        KEY = "(function(k, ph){var e=document.createEvent('Event');e.initEvent('keydown',true,true);Object.defineProperty(e,'keyCode',{get:function(){return k}});if(ph)e.fromPhone=true;(document.activeElement||document).dispatchEvent(e);})(%d, %s)"
+        async def key(k, phone=False):
+            await ev(KEY % (k, 'true' if phone else 'false'))
+            await pg.wait_for_timeout(60)
+        await set_time(10, 0)
+        rec('Kodlås: utan kod låst aldrig', await ev('Kodlas.locked()') is False)
+        await ev("Kodlas.setCode('UUDLO')")
+        rec('Kodlås: inte under arbetstid', await ev('[Kodlas.locked(), Kodlas.state().set, Kodlas.state().len]') == [False, True, 5])
+        ls = await ev("localStorage.getItem('fmtv.office.lock')")
+        rec('Kodlås: koden sparas bara som hash', 'UUDLO' not in ls and len(__import__('json').loads(ls)['hash']) == 64, ls[:80])
+        await set_time(18, 0)
+        await ev('CommandSaver.show()')
+        rec('Kodlås: Off Duty 18:00 → låst', await ev('Kodlas.locked()') is True)
+        await key(39)
+        kl = await ev("[document.getElementById('kodlas').className, CommandSaver.isOn(), document.querySelectorAll('#kodlas .kl-dot').length]")
+        rec('Kodlås: första trycket visar rutan, Command Center ligger kvar', kl == ['on', True, 5], kl)
+        await shot('09-kodlas')
+        for k in (38, 38, 38, 38, 38):
+            await key(k)
+        rec('Kodlås: fel kod', await ev("document.querySelector('#kodlas .kl-msg').textContent") == 'Fel kod')
+        for i in range(2):
+            for k in (40, 40, 40, 40, 40):
+                await key(k)
+        p3 = await ev('Kodlas.state()')
+        rec('Kodlås: tre fel → paus 30 s och loggen', 25 <= p3['pause'] <= 30 and p3['log'][-1]['n'] == 3, p3)
+        for k in (38, 38, 40, 37, 13):
+            await key(k)
+        rec('Kodlås: under pausen hjälper inte rätt kod', await ev('Kodlas.locked()') is True)
+        await pg.clock.run_for(31000)   # pausen och rutan (stängs efter 20 s utan tryck)
+        await key(39)
+        for k in (38, 38, 40, 37, 13):
+            await key(k)
+        u = await ev("[Kodlas.locked(), document.getElementById('kodlas').className, CommandSaver.isOn()]")
+        rec('Kodlås: rätt kod efter pausen låser upp (Command Center kvar tills nästa tryck)', u == [False, '', True], u)
+        await key(39)
+        rec('Kodlås: upplåst – trycket går fram (Command Center stängs)', await ev('CommandSaver.isOn()') is False)
+        await pg.clock.set_system_time((await ev('Date.now()')) / 1000 + 6 * 60)
+        rec('Kodlås: låst igen efter 5 minuter utan tryck', await ev('Kodlas.locked()') is True)
+        await ev('CommandSaver.show()')
+        await key(39, True)
+        rec('Kodlås: mobilens fjärr går igenom låset', await ev("[CommandSaver.isOn(), document.getElementById('kodlas').className, Kodlas.locked()]") == [False, '', True])
+        await ev("Lagen.choose('off', false)")
+        await set_time(10, 0)
+        rec('Kodlås: Off Duty valt för hand mitt på dagen → låst', await ev('Kodlas.locked()') is True)
+        await ev("Lagen.choose('auto', false)")
+        rec('Kodlås: tillbaka till schemat (10:00) → olåst', await ev('Kodlas.locked()') is False)
+        rec('Kodlås: inställningarna (idle 1–60, på/av)', await ev("[Office.set('lock.idle', 0), Office.set('lock.idle', 10), Office.get('lock.idle'), Office.set('lock.idle', 5)]") == [False, True, 10, True])
+        sn = await ev('Office.snapshot().lock')
+        rec('Kodlås: till mobilen utan hash eller salt', sn and 'hash' not in sn and 'salt' not in sn and sn['set'] is True, sn)
+        await ev('Kodlas.clear(); Kodlas.clearLog()')
+
         # Röstspärren per läge
         await set_time(12, 20)
         vl = await ev("[Office.allowVoice('remind'), Office.allowVoice('brief'), Office.allowVoice('traffic')]")
