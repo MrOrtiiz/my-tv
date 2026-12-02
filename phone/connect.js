@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.6.6', BUILD = '2026-12-02';
+  var VERSION = '1.6.7', BUILD = '2026-12-02';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
   var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
@@ -484,6 +484,28 @@
       S.devices.forEach(function (d) { if (d.s) t.push(d.s + '-ph'); if (d.r) t.push(d.r + '-ph'); });
       return t;
     },
+    /**
+     * En lyssnare per relä, uppdelad i flera EventSource med högst 8 ämnen var: reläet tar högst 8 ämnen per
+     * anslutning (topicsOf i proxy/relay/worker.js), och med fem TV:ar är det tio. Förut gick hela anslutningen till
+     * den egna servern fel då, och svaren från TV:n (som går via den egna servern) kom aldrig fram: "Svarar inte".
+     * readyState: 1 när alla delar är öppna, 2 när någon stängts för gott, annars 0.
+     */
+    group: function (rl, t, onopen, onmsg, onclosed) {
+      var list = [], g = {list: list, close: function () { list.forEach(function (x) { try { x.close(); } catch (e) {} }); }};
+      Object.defineProperty(g, 'readyState', {get: function () {
+        var st = 1;
+        for (var i = 0; i < list.length; i++) { if (list[i].readyState === 2) return 2; if (list[i].readyState !== 1) st = 0; }
+        return list.length ? st : 2;
+      }});
+      for (var i = 0; i < t.length; i += 8) {
+        var x = new EventSource(rl + t.slice(i, i + 8).join(',') + '/sse');
+        list.push(x);
+        x.onopen = function () { if (g.readyState === 1) onopen(); };
+        x.onmessage = function (e) { onmsg(e.data); };
+        x.onerror = function () { onclosed(g, this); };
+      }
+      return g;
+    },
     open: function (force) {
       var t = Conn.topics(), key = t.join(',');
       if (!t.length) { Conn.close(); Conn.state = 'idle'; return; }
@@ -492,36 +514,34 @@
       Conn.key = key;
       Conn.state = 'connecting';
       var es;
-      try { es = new EventSource(RELAY + key + '/sse'); } catch (e) { Conn.state = 'error'; Diag.log('EventSource: ' + e.message); return; }
+      try {
+        es = Conn.group(RELAY, t, function () {
+          var was = Conn.state;
+          Conn.state = 'open'; Conn.retry = 0;
+          UI.render();
+          if (was !== 'open') Conn.helloCurrent();
+        }, function (data) { Conn.receive(data, RELAY); }, function (g) {
+          if (Conn.es !== g) return;
+          Conn.state = navigator.onLine ? 'reconnecting' : 'offline';
+          UI.render();
+          if (g.readyState === 2) {   // stängd för gott: en ny efter en stund
+            Conn.retry = Math.min(Conn.retry + 1, 6);
+            Diag.log('Anslutningen till reläet stängdes, försöker igen.');
+            setTimeout(function () { if (Conn.es === g) Conn.open(true); }, 1000 * Math.pow(2, Conn.retry));
+          }
+        });
+      } catch (e) { Conn.state = 'error'; Diag.log('EventSource: ' + e.message); return; }
       Conn.es = es;
-      es.onopen = function () {
-        var was = Conn.state;
-        Conn.state = 'open'; Conn.retry = 0;
-        UI.render();
-        if (was !== 'open') Conn.helloCurrent();
-      };
-      es.onerror = function () {
-        if (Conn.es !== es) return;
-        Conn.state = navigator.onLine ? 'reconnecting' : 'offline';
-        UI.render();
-        if (es.readyState === 2) {   // stängd för gott: en ny efter en stund
-          Conn.retry = Math.min(Conn.retry + 1, 6);
-          Diag.log('Anslutningen till ntfy stängdes, försöker igen.');
-          setTimeout(function () { if (Conn.es === es) Conn.open(true); }, 1000 * Math.pow(2, Conn.retry));
-        }
-      };
-      es.onmessage = function (e) { Conn.receive(e.data, RELAY); };
       // Reserven (ntfy.sh): för TV:ar som inte når den egna servern. Öppnar igen av sig själv; inget eget läge.
       RELAYS.slice(1).forEach(function (rl) {
         var x;
-        try { x = new EventSource(rl + key + '/sse'); } catch (e) { Diag.log('EventSource ' + relayName(rl) + ': ' + e.message); Conn.extra.push(null); return; }
+        try {
+          x = Conn.group(rl, t, function () { UI.render(); Conn.helloVia(rl); }, function (data) { Conn.receive(data, rl); }, function (g) {
+            if (g.readyState !== 2 || Conn.extra.indexOf(g) < 0) return;
+            setTimeout(function () { if (Conn.extra.indexOf(g) >= 0 && Conn.key) Conn.open(true); }, 30000);
+          });
+        } catch (e) { Diag.log('EventSource ' + relayName(rl) + ': ' + e.message); Conn.extra.push(null); return; }
         Conn.extra.push(x);
-        x.onopen = function () { UI.render(); Conn.helloVia(rl); };
-        x.onmessage = function (e) { Conn.receive(e.data, rl); };
-        x.onerror = function () {
-          if (x.readyState !== 2 || Conn.extra.indexOf(x) < 0) return;
-          setTimeout(function () { if (Conn.extra.indexOf(x) >= 0 && Conn.key) Conn.open(true); }, 30000);
-        };
       });
     },
     close: function () {
@@ -2218,6 +2238,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.6.7 (2026-12-03): Fungerar med många TV:ar och på flera enheter samtidigt (dator, iPad, mobil): lyssnaren delas upp i grupper om 8 ämnen, som reläet kräver. Svarar inte: frågar igen var 20:e sekund. Jobbets skärmsläckare stängs inte längre av att appen öppnas.',
     '1.6.6 (2026-12-03): Office → Kodlås: välj en knappföljd som jobbets TV frågar efter i Off Duty, lås och lås upp härifrån, och få en notis när någon slår fel kod.',
     '1.6.5 (2026-12-02): System → Högtider och nedräkning: slå av och på varje högtid, byt animation och färger, lägg till egna dagar och ändra nedräkningarna, och välj för varje sak om den ska synas hemma, på jobbet eller hos kompisen. Prova en animation på TV:n i 20 sekunder.',
     '1.6.4 (2026-12-02): Mobilteman som TV:ns utseenden (Kontrollrum v4 och v5), som följs med Följ TV:ns tema. Appen blir röd vid en driftstörning på jobbets TV. Skärmsläckaren Command Center går att ställa in under Office.',
@@ -2320,7 +2341,14 @@
     var tb = {fjarr: 'kontroll'}[x.tab] || x.tab;
     if (TABS.indexOf(tb) >= 0) UI.show(tb);
   });
-  setInterval(function () { if (!document.hidden) UI.render(); }, 5000);   // bara omritning (väntar → svarar inte), inga nätanrop
+  setInterval(function () {
+    if (document.hidden) return;
+    UI.render();   // omritning (väntar → svarar inte)
+    // Svarar inte: fråga igen var 20:e sekund medan appen syns (nätet bytts, TV:n startat om, ett svar som tappats),
+    // så att det ordnar sig av sig självt i stället för att stå kvar tills appen öppnas igen.
+    var d = Devices.cur();
+    if (d && navigator.onLine && Conn.devState(d) === 'error' && now() - (Conn.healAt || 0) > 20000) { Conn.healAt = now(); Conn.helloCurrent(); }
+  }, 5000);
 
   // Appstarten: en gång per session, inte med reducerad rörelse.
   var boot = $('boot'), first = false;

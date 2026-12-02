@@ -34,6 +34,16 @@ bärnsten `255,196,72`, botten `#020507`/`#06161A`. Typsnittet Inter (`tv/fonts/
 är en tagg, ett fyllt turkost band med mörk text (`#h4bar .tag`). Det finns ingen logotypfil. Nattläget (`h4-night`)
 lägger ett varmt mörkt lager över allt. Dagens teman kommer från `festive.js` (`fest-<namn>`, `--fa`, `--fb`).
 
+### Flera enheter och många TV:ar (1.6.7)
+
+Mobil, iPad och dator kan vara anslutna samtidigt: varje enhet har sin egen lyssnare och får alla svar. Reläet tar
+högst 8 ämnen per anslutning (`topicsOf` i `proxy/relay/worker.js`, nu höjt till 40 men servern behöver inte
+uppdateras), och varje TV är två ämnen. Med fem TV:ar gick lyssnaren mot den egna servern därför fel, och TV:ns svar
+(som går via den egna servern) kom aldrig fram: Svarar inte. `Conn.group` delar nu upp ämnena i grupper om 8. Svarar
+den valda TV:n inte frågar appen igen var 20:e sekund medan den syns. På jobbets TV väcker en hälsning (hello,
+tvprefs, getprefs, fest, festget) inte längre skärmen, så att Command Center ligger kvar när appen öppnas hemifrån.
+Testet: `tools/orti-connect/multi_test.py` (tre enheter, fem TV:ar var). `mockserver.py` tar som reläet högst 8 ämnen.
+
 ### Högtider och nedräkning (1.6.5)
 
 System → Högtider och nedräkning (`Fest` i `phone/connect.js`) ändrar `festive.js` på alla TV:ar: slå av en högtid
