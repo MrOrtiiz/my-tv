@@ -4,11 +4,51 @@
  * Father's and Mother's Day, petals at Midsummer, feathers at Easter, embers on Walpurgis Night, blue and yellow confetti
  * on the National Day... (Home Settings → Holidays). Easter and the days that move with it are computed for every year.
  * One canvas at half size, 30 fps, stopped while the app is hidden. ES5 only.
+ *
+ * O.R.T.I. Connect (System → Högtider och nedräkning, 2026-12-02) can change all of it: turn single days off, give a day
+ * another animation or colors, add own days and edit the count-downs, each for home, work and the friend's projector
+ * separately. The phone keeps the list and sends it to each TV ({t: 'fest'} in search.js); it is kept here in
+ * localStorage (fmtv.fest) and only the days meant for this group (GROUP) show. Without a list: the days below.
  */
 var Festive = (function () {
   'use strict';
   var W = 960, H = 540, FRAME = 1000 / 30;
   var canvas = null, g = null, raf = 0, last = 0, acc = 0, kind = '', parts = [], timer = 0, forced = null, extra = 0;
+  var GROUP = 'kontor';   // the group this folder belongs to (CLAUDE.md): hemma, kontor or kompis
+
+  // MARK: - The list from O.R.T.I. Connect
+  // {rev, hol: {"<name>": {off: [groups], anim, theme}}, own: [{name, m, d, y, red, anim, theme, where}],
+  //  cd: [{name, label, y, m, d, before, anim, where}]}: y 0 = every year; where/off: hemma, kontor, kompis.
+  var STORE = 'fmtv.fest', doc = null;
+  try { doc = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { doc = null; }
+  function isArr(a) { return Object.prototype.toString.call(a) === '[object Array]'; }
+  function here(where) { return !isArr(where) || where.indexOf(GROUP) >= 0; }
+  function num(v, lo, hi) { v = Math.round(+v); return v >= lo && v <= hi ? v : NaN; }
+  function word(v, n) { return String(v || '').replace(/[<>]/g, '').slice(0, n); }
+  var WHERE = ['hemma', 'kontor', 'kompis'];
+  function groups(a) { var o = []; if (isArr(a)) for (var i = 0; i < a.length; i++) if (WHERE.indexOf(a[i]) >= 0 && o.indexOf(a[i]) < 0) o.push(a[i]); return o; }
+  /** Checks and cleans a list from the phone; null when it is not one. */
+  function clean(x) {
+    if (!x || typeof x !== 'object' || typeof x.rev !== 'number') return null;
+    var out = {rev: x.rev, at: +x.at || 0, hol: {}, own: [], cd: []}, k, i, o;
+    if (x.hol && typeof x.hol === 'object') for (k in x.hol) if (x.hol.hasOwnProperty(k) && x.hol[k] && typeof x.hol[k] === 'object') {
+      o = x.hol[k];
+      out.hol[word(k, 60)] = {off: groups(o.off), anim: SETUP[o.anim] ? o.anim : '', theme: THEMES[o.theme] ? o.theme : ''};
+    }
+    if (isArr(x.own)) for (i = 0; i < x.own.length && i < 60; i++) {
+      o = x.own[i];
+      if (!o || isNaN(num(o.m, 1, 12)) || isNaN(num(o.d, 1, 31)) || !word(o.name, 60)) continue;
+      out.own.push({id: word(o.id, 20), name: word(o.name, 60), m: num(o.m, 1, 12), d: num(o.d, 1, 31), y: num(o.y, 2000, 2100) || 0, red: !!o.red,
+        anim: SETUP[o.anim] ? o.anim : 'sparkle', theme: THEMES[o.theme] ? o.theme : '', where: groups(o.where)});
+    }
+    if (isArr(x.cd)) for (i = 0; i < x.cd.length && i < 40; i++) {
+      o = x.cd[i];
+      if (!o || isNaN(num(o.y, 2000, 2100)) || isNaN(num(o.m, 1, 12)) || isNaN(num(o.d, 1, 31)) || !word(o.label, 40)) continue;
+      out.cd.push({id: word(o.id, 20), name: word(o.name, 60) || word(o.label, 40), label: word(o.label, 40), y: num(o.y, 2000, 2100), m: num(o.m, 1, 12), d: num(o.d, 1, 31),
+        before: num(o.before, 0, 365) >= 0 ? num(o.before, 0, 365) : 30, anim: SETUP[o.anim] ? o.anim : 'sparkle', theme: THEMES[o.theme] ? o.theme : '', where: groups(o.where)});
+    }
+    return out;
+  }
 
   function on() { return typeof Prefs === 'undefined' || !Prefs.holidays || Prefs.holidays(); }
   function key(m, d) { return m + '-' + d; }
@@ -125,31 +165,60 @@ var Festive = (function () {
     return best;
   }
 
+  /** The count-downs for this TV: from O.R.T.I. Connect's list when there is one, else EVENTS. */
+  function releases() {
+    var out = [], i, e;
+    if (doc) {
+      for (i = 0; i < doc.cd.length; i++) { e = doc.cd[i]; if (here(e.where)) out.push({y: e.y, m: e.m, d: e.d, name: e.name, label: e.label, anim: e.anim, theme: e.theme || e.anim, before: e.before}); }
+      return out;
+    }
+    for (i = 0; i < EVENTS.length; i++) { e = EVENTS[i]; out.push({y: e[0], m: e[1], d: e[2], name: e[3], label: e[4], anim: e[5], theme: e[5], before: COUNTDOWN}); }
+    return out;
+  }
+
   function event(t) {
-    for (var i = 0; i < EVENTS.length; i++) {
-      var e = EVENTS[i];
-      if (e[0] === t.getFullYear() && e[1] === t.getMonth() + 1 && e[2] === t.getDate()) return {name: e[3], red: false, anim: e[5], theme: e[5]};
+    var l = releases();
+    for (var i = 0; i < l.length; i++) {
+      var e = l[i];
+      if (e.y === t.getFullYear() && e.m === t.getMonth() + 1 && e.d === t.getDate()) return {name: e.name, red: false, anim: e.anim, theme: e.theme};
     }
     return null;
+  }
+
+  /** The holiday on date t for this TV: an own day first, then the Swedish calendar with Connect's changes; or null. */
+  function holiday(t) {
+    var i, o;
+    if (doc) for (i = 0; i < doc.own.length; i++) {
+      o = doc.own[i];
+      if (o.m === t.getMonth() + 1 && o.d === t.getDate() && (!o.y || o.y === t.getFullYear()) && here(o.where))
+        return {name: o.name, red: o.red, anim: o.anim, theme: o.theme || o.anim};
+    }
+    var h = days(t.getFullYear())[key(t.getMonth() + 1, t.getDate())];
+    if (!h) return null;
+    var ch = doc && doc.hol[h.name];
+    if (!ch) return h;
+    if (ch.off.indexOf(GROUP) >= 0) return null;
+    return {name: h.name, red: h.red, anim: ch.anim || h.anim, theme: ch.theme || (ch.anim ? ch.anim : h.theme)};
   }
 
   /** "GTA VI om 14 dagar", "Avengers: Doomsday i morgon": the nearest release within COUNTDOWN days, or ''. */
   function countdown() {
     var t = new Date(), today0 = new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime(), best = null, bestN = 1e9;
-    for (var i = 0; i < EVENTS.length; i++) {
-      var e = EVENTS[i], n = Math.round((new Date(e[0], e[1] - 1, e[2]).getTime() - today0) / 86400000);
-      if (n >= 1 && n <= COUNTDOWN && n < bestN) { best = e; bestN = n; }
+    var l = releases();
+    for (var i = 0; i < l.length; i++) {
+      var e = l[i], n = Math.round((new Date(e.y, e.m - 1, e.d).getTime() - today0) / 86400000);
+      if (n >= 1 && n <= e.before && n < bestN) { best = e; bestN = n; }
     }
     var b = birthdaySoon(), parts2 = [];
     if (b) parts2.push('Födelsedag ' + (b === 1 ? 'i morgon' : 'om ' + b + ' dagar'));
-    if (best) parts2.push(best[4] + (bestN === 1 ? ' i morgon' : ' om ' + bestN + ' dagar'));
+    if (best) parts2.push(best.label + (bestN === 1 ? ' i morgon' : ' om ' + bestN + ' dagar'));
     return parts2.join('  ·  ');
   }
 
   /** Today's day ({name, red, anim}): a holiday first, else a release day; or null. */
   function today() {
     if (forced) return forced;
-    var t = new Date(), h = days(t.getFullYear())[key(t.getMonth() + 1, t.getDate())] || event(t) || null;
+    var t = new Date(), h = holiday(t) || event(t) || null;
     // A Barça match day comes before everything: the screen goes blaugrana. The day's own name still shows after it.
     var match = window.BarcaBox && BarcaBox.matchToday ? BarcaBox.matchToday() : null;
     if (match) {
@@ -533,6 +602,20 @@ var Festive = (function () {
       forced = anim ? {anim: anim, name: name || anim, red: !!red, theme: anim === 'birthday' ? 'birthday-' + who : arguments[3] || anim} : null; update();
     },
     days: days,
+    /** O.R.T.I. Connect's list ({t: 'fest'} in search.js): checked, kept and shown at once. Returns its rev, or -1. */
+    setList: function (x) {
+      var c = clean(x);
+      if (!c) return -1;
+      doc = c;
+      try { localStorage.setItem(STORE, JSON.stringify(c)); } catch (e) {}
+      kind = ''; theme = '';
+      update();
+      return c.rev;
+    },
+    /** The list this TV has (null: none from Connect yet), and its rev (0 without one). */
+    list: function () { return doc; },
+    rev: function () { return doc ? doc.rev : 0; },
+    group: GROUP,
     /** A Barça goal: blue, garnet and gold confetti bursting from the sides and fireworks, for some ten seconds. */
     goal: function () {
       if (!ensure()) return;

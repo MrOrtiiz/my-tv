@@ -101,14 +101,19 @@ steps: [{t, d}], reg, prio (1–4 eller null), dl}]}`. `steps` är delmomenten (
 
 ## Command Center (skärmsläckaren för arbetsdagen)
 
-`kontor/kommando.js` + `kommando.css`, inspirerad av en bild Yuri valde (mörk glaspanel, is-blå mätare och diagram,
-ett AI-chip i en ring). Under arbetsdagen (ett Office-läge gäller) visas den i stället för den valda skärmsläckaren
-(Hemskärm → Command Center under arbetstid, på som standard); den kan också väljas som skärmsläckare och visas direkt
-(Visa Command Center nu). Rutorna: chippet med läget, sex mätare (arbetsdag, möten, uppdrag, fokus, wifi, svarstid),
-klockan; dagens agenda på tidsaxeln, temperaturen 12 h, nätet med signalen senaste 10 min; mötesbelastningen per
-tio minuter, restiden hem i dag (trafik.js sparar varje svar, `fmtv.traffic.day`) med TomToms prognos 30–180 min framåt
-(departAt, fem små anrop var 30:e minut under trafiktiderna) och uppdragen per status. Integritetsläget: inga
-titlar. Ingen WebGL; bara chippets ringar roterar.
+`kontor/kommando.js` + `kommando.css`. Under arbetsdagen (ett Office-läge gäller) visas den i stället för den valda
+skärmsläckaren (Hemskärm → Command Center under arbetstid, på som standard); den kan också väljas som skärmsläckare och
+visas direkt (Visa Command Center nu). Samma tema som startsidan (2026-12-02): O.R.T.I.-raden överst, tunn ram med
+skalstreck längs kanterna, svaga ringar i mitten, diskreta rubriker utan ramar och bärnsten för "nu".
+
+Nio platser i tre rader och tre spalter, valda i O.R.T.I. Connect (Office → Skärmsläckaren Command Center,
+`cmd.slots`). Standard: chippet med läget, SYSTEM :: NU (sex mätare: arbetsdag, möten, uppdrag, fokus, wifi,
+svarstid), klockan; AGENDA :: IDAG (dagens möten på tidsaxeln och mötesbelastningen per tio minuter under),
+ATMOSFÄR :: 12 H, nätet med signalen senaste 10 min; AGENDA :: VECKAN (de fem närmaste arbetsdagarna, i dag först, en
+rad per dag och veckans snitt per tio minuter under; kalenderskriptet hämtar bara från i dag), TRAFIKEN HEM (trafik.js
+sparar varje svar, `fmtv.traffic.day`, med TomToms prognos 30–180 min framåt) och Mission Control. Också valbara:
+Årshjul, HUL-ärenden, Spotify och Barça. Office-inställningarna v6 flyttar en sparad `load` (mötesbelastningen) till
+`week`. Integritetsläget: inga titlar. Ingen WebGL; bara chippets ringar roterar.
 
 ## Wifi och signal i Neural Intelligence (appen 1.10)
 

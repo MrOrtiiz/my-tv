@@ -34,6 +34,17 @@ bärnsten `255,196,72`, botten `#020507`/`#06161A`. Typsnittet Inter (`tv/fonts/
 är en tagg, ett fyllt turkost band med mörk text (`#h4bar .tag`). Det finns ingen logotypfil. Nattläget (`h4-night`)
 lägger ett varmt mörkt lager över allt. Dagens teman kommer från `festive.js` (`fest-<namn>`, `--fa`, `--fb`).
 
+### Högtider och nedräkning (1.6.5)
+
+System → Högtider och nedräkning (`Fest` i `phone/connect.js`) ändrar `festive.js` på alla TV:ar: slå av en högtid
+hemma, på jobbet eller hos kompisen, byt animation och färger, lägg till egna dagar (ett år eller varje år, röd dag)
+och ändra nedräkningarna (datum, texter, hur många dagar innan de syns). Mobilen håller listan (`fmtv.fest`, med
+`rev`); TV:n sparar sin (`fmtv.fest`) och visar bara det som gäller dess grupp (`GROUP` i `festive.js`: hemma, kontor,
+kompis). TV:n berättar vilken version den har (`fr` i statusen hemma och på jobbet, i hälsningen hos kompisen); en
+äldre får listan (`{t: 'fest', doc}` → `{t: 'festok', fr}`), en nyare hämtas till mobilen (`festget`). Prova på TV:n:
+`{t: 'festtry', anim, name, red, theme}` i 20 sekunder. Utan lista visar TV:arna högtiderna och nedräkningarna som
+förut. Testet: `tools/orti-connect/fest_test.py` (15).
+
 ## 3. Filer
 
 Nya: `phone/connect.js`, `phone/connect.css`, `phone/manifest.json`, `phone/icons/orti-{180,192,512}.png`,
