@@ -26,7 +26,9 @@ var Holo4 = (function () {
   var TEAL = '172, 208, 225', DIM = '58, 103, 132', ICE = '236, 246, 251', AMBER = '218, 167, 70';
   // Barça-läget på matchdagen (Yuris val 2026-11-29): blått i stället för turkos, granatrött i det svaga, guld i det
   // som lyser. holo4barca.css gör samma byte i rutorna.
-  var PALETTE = {std: [TEAL, DIM, ICE, AMBER], barca: ['96, 150, 255', '150, 30, 80', '255, 246, 226', '255, 198, 41']}, palette = 'std';
+  // alarm: O.R.T.I. har upptäckt en driftstörning (kontor/system.js, nivå bad); blått blir rött tills felet är åtgärdat.
+  var PALETTE = {std: [TEAL, DIM, ICE, AMBER], barca: ['96, 150, 255', '150, 30, 80', '255, 246, 226', '255, 198, 41'],
+    alarm: ['255, 112, 104', '122, 38, 44', '255, 236, 234', '218, 167, 70']}, palette = 'std';
   var DAYS = ['SÖN', 'MÅN', 'TIS', 'ONS', 'TOR', 'FRE', 'LÖR'];
   var MON3 = ['JAN', 'FEB', 'MARS', 'APR', 'MAJ', 'JUNI', 'JULI', 'AUG', 'SEP', 'OKT', 'NOV', 'DEC'];
   // Kontrollrum v5 (body.v5, Yuris val 2026-12-01): O.R.T.I.:s logga, atomen, levande i mitten i stället för klockan;
@@ -93,6 +95,28 @@ var Holo4 = (function () {
     g.stroke();
   }
   function tick(g, r1, r2, d, width, color) { tickAt(g, CX, CY, r1, r2, d, width, color); }
+
+  /** Text längs en ring, centrerad på vinkeln deg (0° uppåt, medurs). På ringens nedre halva vänds den, så att den
+   * alltid läses från vänster till höger. Bokstav för bokstav, vridna efter ringens böjning. */
+  function arcText(g, s, r, deg, size, color, weight, spacing) {
+    g.font = (weight || 500) + ' ' + size + 'px Inter, Helvetica Neue, Arial, sans-serif';
+    g.fillStyle = color;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    var w = [], tot = 0, i, d = ((deg % 360) + 360) % 360, bottom = d > 90 && d < 270, dir = bottom ? -1 : 1, sp = spacing || 0;
+    for (i = 0; i < s.length; i++) { w.push(g.measureText(s.charAt(i)).width + sp); tot += w[i]; }
+    tot -= sp;
+    var a0 = rad(deg) - dir * tot / 2 / r, cum = 0;
+    for (i = 0; i < s.length; i++) {
+      var aa = a0 + dir * (cum + (w[i] - sp) / 2) / r;
+      g.save();
+      g.translate(CX + Math.cos(aa) * r, CY + Math.sin(aa) * r);
+      g.rotate(aa + (bottom ? -Math.PI / 2 : Math.PI / 2));
+      g.fillText(s.charAt(i), 0, 0);
+      g.restore();
+      cum += w[i];
+    }
+  }
   function at(r, d) { var a = rad(d); return [CX + Math.cos(a) * r, CY + Math.sin(a) * r]; }
   function line(g, x1, y1, x2, y2, width, color) {
     g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineWidth = width; g.strokeStyle = color; g.stroke();
@@ -261,14 +285,18 @@ var Holo4 = (function () {
     mode.barca = dayOn && (typeof Prefs === 'undefined' || !Prefs.o3 || Prefs.o3('barca.auto', true) !== false);
     var b = document.body;
     setClass(b, 'h4-barca', mode.barca);
-    setPalette(mode.barca ? 'barca' : 'std');
+    // Driftstörning (O.R.T.I. Office, systemövervakningen): rött tills den är åtgärdad; går före Barça-läget.
+    var sys = window.OfficeSystem && OfficeSystem.summary ? OfficeSystem.summary() : null;
+    mode.alarm = !!(sys && sys.lvl === 'bad');
+    setClass(b, 'h4-alarm', mode.alarm);
+    setPalette(mode.alarm ? 'alarm' : mode.barca ? 'barca' : 'std');
     renderBarca();
     setClass(b, 'h4-match', mode.match);
     setClass(b, 'h4-live', mode.live);
     setClass(b, 'h4-goal', mode.goal);
     setClass(b, 'h4-night', mode.night);
     renderMatch(now);
-    return [mode.match, mode.live, mode.post, mode.night, mode.barca].join();
+    return [mode.match, mode.live, mode.post, mode.night, mode.barca, mode.alarm].join();
   }
 
   /** Barça-läget: emblemet svagt bakom klockan (ESPN:s bild, som Barça-rutan) och namnet i raden överst. */
@@ -467,9 +495,9 @@ var Holo4 = (function () {
       var wd = (i + 1) % 7, from = i * (360 / 7) + 1.6, to = (i + 1) * (360 / 7) - 1.6, now = wd === model.day;
       arc(g, R.week, from, to, now ? 7 : 3, rgba(now ? TEAL : DIM, now ? 0.95 : 0.7));
       p = at(R.week + 17, (from + to) / 2);
-      if (v5 && now) {   // v5: dagens fält bär datumet, som tiden står på dygnsringen
+      if (v5 && now) {   // v5: dagens fält bär datumet, böjt längs veckoringen (som tiden längs dygnsringen)
         var td = new Date();
-        text(g, DAYS[wd] + ' ' + td.getDate() + ' ' + MON3[td.getMonth()], p[0], p[1], 14, rgba(ICE, 1), 'center', 600, 2);
+        arcText(g, DAYS[wd] + ' ' + td.getDate() + ' ' + MON3[td.getMonth()], R.week + 17, (from + to) / 2, 14, rgba(ICE, 1), 600, 2);
       } else text(g, DAYS[wd], p[0], p[1], 12, rgba(TEAL, now ? 1 : 0.5), 'center', 600, 1.5);
     }
 
@@ -479,9 +507,19 @@ var Holo4 = (function () {
     for (i = 0; i < 4; i++) { p = at(R.day + 16, i * 90); text(g, two(i * 6), p[0], p[1], 12, rgba(TEAL, 0.75), 'center', 600, 1); }
     if (model.rise !== undefined) arc(g, R.day + 4, model.rise * 360, model.set * 360, 4, rgba(AMBER, 0.6));
     arc(g, R.day - 4, 0, model.dayFrac * 360, 2, rgba(TEAL, 0.8));
-    p = at(R.day, model.dayFrac * 360);
-    g.fillStyle = rgba(ICE, 1);
-    g.beginPath(); g.arc(p[0], p[1], 4.5, 0, Math.PI * 2); g.fill();
+    // Arbetsdagen (O.R.T.I. Office, standard 07–16) som en ljus båge innanför dygnsringen, med streck vid start och slut;
+    // bara de dagar som är arbetsdagar.
+    var wd0 = window.Office && Office.get ? Office.get('day') : null, wdays = wd0 && wd0.days || [1, 2, 3, 4, 5];
+    if (wdays.indexOf(new Date().getDay()) >= 0) {
+      var hm = function (s, dflt) { var m = /^(\d{1,2}):(\d\d)$/.exec(s || ''); return m ? (+m[1] * 60 + +m[2]) / 1440 * 360 : dflt; };
+      var w0 = hm(wd0 && wd0.start, 105), w1 = hm(wd0 && wd0.end, 240);
+      if (w1 > w0) {
+        arc(g, R.day - 11, w0, w1, 3, rgba(ICE, 0.55));
+        tick(g, R.day - 16, R.day - 6, w0, 1.5, rgba(ICE, 0.8));
+        tick(g, R.day - 16, R.day - 6, w1, 1.5, rgba(ICE, 0.8));
+      }
+    }
+    // Nu-punkten ritas varje sekund i drawCoreDyn, så att tiden alltid står vid den.
 
     // Utemätaren (höger, 50°–130°): skala −20…+30 °C, dagens min–max som ett band. Visaren ritas per bildruta.
     arc(g, R.gauge, 50, 130, 1.5, rgba(DIM, 0.9));
@@ -870,15 +908,11 @@ var Holo4 = (function () {
       needleLabel(g, md, (dl ? dl + ' D ' : '') + hl + ' H', AMBER, -1);
     }
     drawWork(g, t);
-    if (v5) {   // v5: klockan som en tagg vid nu-punkten på dygnsringen (00 överst, medurs)
-      var hh = d.getHours(), mm = d.getMinutes(), lp = at(R.day + 28, (hh * 60 + mm) / 1440 * 360), s5 = two(hh) + ':' + two(mm);
-      g.font = '300 28px Inter, Helvetica Neue, Arial, sans-serif';
-      var w5 = g.measureText(s5).width + 28;
-      g.fillStyle = 'rgba(4, 12, 22, 0.9)'; g.fillRect(lp[0] - w5 / 2, lp[1] - 21, w5, 42);
-      g.fillStyle = rgba(TEAL, 0.95); g.fillRect(lp[0] - w5 / 2, lp[1] - 21, 2, 42);
-      g.strokeStyle = rgba(TEAL, 0.25); g.lineWidth = 1; g.strokeRect(lp[0] - w5 / 2 + 0.5, lp[1] - 20.5, w5 - 1, 41);
-      text(g, s5, lp[0] + 1, lp[1] + 10, 28, rgba(ICE, 1), 'center', 300, 1);
-    }
+    // Nu-punkten på dygnsringen (00 överst, medurs) följer klockan; i v5 står tiden böjd vid den, i samma stil som datumet.
+    var hh = d.getHours(), mm = d.getMinutes(), nowDeg = (hh * 3600 + mm * 60 + sec) / 86400 * 360, np = at(R.day, nowDeg);
+    g.fillStyle = rgba(ICE, 1);
+    g.beginPath(); g.arc(np[0], np[1], 4.5, 0, Math.PI * 2); g.fill();
+    if (v5) arcText(g, two(hh) + ':' + two(mm), R.day + 30, nowDeg, 14, rgba(ICE, 1), 600, 2);
     g.restore();
     lastSec = sec;
     return moving;

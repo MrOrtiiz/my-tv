@@ -323,3 +323,9 @@ body.v5.om-morning #o-mode span.m, body.v5 #o-mode span.priv { color: #CDB38C; }
 .hjfull .hf-st { display: inline-block; margin-right: 18px; font-size: 16px; color: #ECF6FB; white-space: nowrap; }
 .hjfull .hf-st.d { color: rgba(172, 208, 225, 0.5); text-decoration: line-through; }
 .hjfull .hf-st.more { color: rgba(172, 208, 225, 0.6); }
+
+/* Driftstörning (holo4.js h4-alarm, systemövervakningen på nivå bad): panelernas blå blir röda tills felet är åtgärdat. */
+body.h4-alarm .onode .head .name, body.h4-alarm #barca .head .name, body.h4-alarm #trafik .name, body.h4-alarm #spotify .name { background: rgba(255, 112, 104, 0.92) !important; color: #1E0607 !important; }
+body.h4-alarm .onode .head { border-bottom-color: rgba(255, 112, 104, 0.45); color: rgba(255, 150, 144, 0.8); }
+body.h4-alarm .onode .head .stamp { color: rgba(255, 150, 144, 0.8); }
+body.h4-alarm .onode .body { border-left-color: rgba(255, 112, 104, 0.3); }
