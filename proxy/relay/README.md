@@ -29,7 +29,10 @@ Samma språk som ntfy.sh för det koden använder:
 
 - Bara ämnen som börjar med `fmtv-` eller `orti-` tas emot (`PREFIXES` i wrangler.toml), så att servern inte kan
   användas som allmänt relä. Ämnena är hemliga på samma sätt som förut: den som känner namnet kan läsa och skriva.
-- Högst 120 meddelanden per minut från samma adress (`PER_MINUTE`), mot en kod som gått i loop.
+- Högst 300 meddelanden per minut från samma adress (`PER_MINUTE`), mot en kod som gått i loop. Dator, iPad och
+  mobil hemma delar adress, och O.R.T.I.-mikrofonen skickar upp till 100 i minuten (förut 120).
+- Högst 40 ämnen per lyssnare (förut 8). O.R.T.I. Connect 1.6.7 delar själv upp sina ämnen i grupper om 8, så den
+  fungerar även med en server som inte har uppdaterats.
 - Bilagor stöds inte. Dansgolvet (dance.js) använder bilagor och går därför kvar via ntfy.sh (`CONFIG.danceRelay`).
 
 ## Kostnad

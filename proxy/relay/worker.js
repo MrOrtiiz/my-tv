@@ -47,7 +47,7 @@ function topicsOf(part, env) {
     if (!TOPIC.test(t)) return null;
     if (!ok.some(function (p) { return t.indexOf(p) === 0; })) return null;
   }
-  return list.length && list.length <= 8 ? list : null;
+  return list.length && list.length <= 40 ? list : null;   // förut 8: O.R.T.I. Connect delar nu upp sina ämnen i grupper om 8
 }
 
 export default {
