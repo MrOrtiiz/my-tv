@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>My TV</title>
+<style>html, body { margin: 0; background: #02060D; }</style>
+</head>
+<body>
+<script>
+/*
+ * En flik i My TV på webben (webb/index.html har den i en ram på 1920 × 1080).
+ * Hämtar flikens index.html från samma ställe (samma gren), lägger in webb/shim.js först och TV:ns webbdelar
+ * (webb/tv-web.js) efter tv.js, och skriver in sidan – samma sätt som Android-appen läser kontor/ (android/index.html).
+ *   ?flik=hemma  → tv/      (som TV:arna hemma)
+ *   ?flik=jobbet → kontor/  (som jobbets TV, med android/kontor.js: O.R.T.I. Office v5)
+ *   ?flik=iptv   → iptv/    (IPTV-appen)
+ */
+(function () {
+  var FLIKAR = {hemma: 'tv/', jobbet: 'kontor/', iptv: 'iptv/'};
+  var m = /[?&]flik=([a-z]+)/.exec(location.search);
+  var flik = m && FLIKAR[m[1]] ? m[1] : 'hemma';
+  var dir = FLIKAR[flik];
+  var root = new URL('../', location.href).href;
+  var strom = null;
+  try { strom = JSON.parse(localStorage.getItem('webb.strom') || 'null'); } catch (e) { strom = null; }
+
+  function fail(msg) {
+    document.body.innerHTML = '<div style="font:500 22px/1.5 -apple-system,system-ui,sans-serif;color:#C4E4F2;padding:80px">'
+      + msg + '<br><br><a href="" style="color:#D9A441">Försök igen</a></div>';
+  }
+
+  fetch(root + dir + 'index.html', {cache: 'no-cache'}).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.text();
+  }).then(function (html) {
+    var before = '<base href="' + root + dir + '">'
+      + '<script>window.WEBB = ' + JSON.stringify({flik: flik, strom: strom, rot: root}).replace(/</g, '\\u003c') + ';<\/script>'
+      + '<script src="' + root + 'webb/shim.js"><\/script>';
+    html = html.replace(/<head>/i, '<head>' + before);
+    if (flik === 'jobbet') {
+      html = html.replace('<script src="config.js"><\/script>', '<script src="config.js"><\/script><script src="' + root + 'android/kontor.js"><\/script>');
+    }
+    if (flik !== 'iptv') {
+      html = html.replace('<script src="tv.js"><\/script>', '<script src="tv.js"><\/script><script src="' + root + 'webb/tv-web.js"><\/script>');
+    }
+    document.open();
+    document.write(html);
+    document.close();
+  }).catch(function (e) {
+    fail('Fliken gick inte att läsa (' + (e && e.message || 'inget nät') + ').');
+  });
+})();
+</script>
+</body>
+</html>

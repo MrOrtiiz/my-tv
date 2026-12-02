@@ -10,6 +10,7 @@ säger Yuri det, och då görs det i alla tre mapparna (se CLAUDE.md).
 | Hemma | `tv/` | The Frame, Samsung Freestyle-projektorn och barnens LG |
 | Kompisen | `kompis/` | Kompisens projektor (HY300 Pro+) |
 | Jobbet | `kontor/` | TV:n på jobbet (Samsung RM40D med Xiaomi TV Stick 4K) |
+| Webben | `webb/` | My TV i webbläsaren på Macen och mobilen (visar `tv/`, `kontor/` och `iptv/`) |
 
 - `tv/` är det TV:arna hemma läser vid varje start: appen hämtar den senaste versionen härifrån via jsDelivr. En ändring
   som pushas hit syns nästa gång Free My TV startar, utan någon ny installation.
@@ -24,6 +25,9 @@ säger Yuri det, och då görs det i alla tre mapparna (se CLAUDE.md).
 - `phone/` är mobilen: **O.R.T.I. Connect** (`index.html` + `connect.js`/`connect.css`), en app för alla TV:ar med flikarna
   Kontroll, Sök, O.R.T.I., Sparat och System och en gemensam TV-väljare. `fjarr.html` skickar vidare dit (gamla QR-koder).
   Se `docs/orti-connect.md`. `dance.html` är dansspelets mobilsida.
+- `webb/` är **My TV på webben**: en webbapp (PWA) för Macen och mobilen med flikarna Hemma (`tv/`), Jobbet (`kontor/`)
+  och IPTV (`iptv/`), samma kod som TV:arna läser. Adress: https://raw.githack.com/MrOrtiiz/my-tv/main/webb/index.html.
+  IPTV går via strömproxyn `proxy/strom/`. Se [docs/webb.md](docs/webb.md).
 - `source/web/` är källkoden för de filerna (från [simbasjungles/free-my-tv](https://github.com/simbasjungles/free-my-tv), MIT).
 
 - O.R.T.I. (`kontor/orti.js`, bara jobbet): rösten i kontrollrummet. Läser upp korta meddelanden (hälsning, trafiken

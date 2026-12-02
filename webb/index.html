@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>My TV</title>
+<meta name="theme-color" content="#02060D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My TV">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="ikoner/mytv-192.png">
+<link rel="apple-touch-icon" href="ikoner/mytv-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <header id="bar">
+    <div class="brand"><img src="ikoner/emblem.png" alt=""><span>MY&nbsp;TV</span></div>
+    <nav id="tabs" role="tablist">
+      <button role="tab" data-flik="hemma">Hemma</button>
+      <button role="tab" data-flik="jobbet">Jobbet</button>
+      <button role="tab" data-flik="iptv">IPTV</button>
+    </nav>
+    <div class="tools">
+      <button id="b-back" title="Tillbaka (Esc)" aria-label="Tillbaka"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="b-remote" title="Fjärrkontroll" aria-label="Fjärrkontroll"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="5"/><circle cx="12" cy="8.5" r="2.2"/><path d="M10 14h4M10 17h4"/></svg></button>
+      <button id="b-full" title="Helskärm" aria-label="Helskärm"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button id="b-set" title="Inställningar" aria-label="Inställningar"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+    </div>
+  </header>
+
+  <main id="stage"></main>
+  <div id="peek" aria-hidden="true"></div>
+
+  <div id="remote" hidden>
+    <div class="pad">
+      <button data-key="ArrowUp" class="up" aria-label="Upp"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button data-key="ArrowLeft" class="left" aria-label="Vänster"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button data-key="Enter" class="ok" aria-label="OK">OK</button>
+      <button data-key="ArrowRight" class="right" aria-label="Höger"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button data-key="ArrowDown" class="down" aria-label="Ner"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+    <div class="row">
+      <button data-key="Escape" aria-label="Tillbaka"><svg viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M4 12h11a5 5 0 0 1 0 10h-3"/></svg><span>Tillbaka</span></button>
+      <button id="r-hide" aria-label="Göm"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </div>
+
+  <div id="toast" hidden></div>
+
+  <div id="sheet" hidden>
+    <div class="box" role="dialog" aria-labelledby="s-title">
+      <div class="head"><h2 id="s-title">Inställningar</h2><button id="s-close" aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+
+      <section>
+        <h3>Strömproxy för IPTV</h3>
+        <p>IPTV-servrar svarar bara över http och utan tillstånd för webbsidor, så webbläsaren behöver en egen
+          mellanserver för live-tv, filmer och serier. Kör <code>proxy/strom/satt-upp.command</code> på Macen en gång och klistra in raden den ger.</p>
+        <div class="field">
+          <input id="s-strom" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://orti-strom.….workers.dev#hemlighet">
+          <button id="s-strom-save" class="primary">Spara</button>
+        </div>
+        <p id="s-strom-msg" class="msg"></p>
+      </section>
+
+      <section>
+        <h3>Nycklar i den här webbläsaren</h3>
+        <p>Skrivs in i flikarnas egna inställningar (som på TV:n) och delas mellan Hemma, Jobbet och IPTV. De stannar i den här webbläsaren och skickas inte till GitHub.</p>
+        <ul id="s-keys" class="keys"></ul>
+      </section>
+
+      <section>
+        <h3>Visning</h3>
+        <label class="switch"><input id="s-rotate" type="checkbox"><span>Liggande bild när telefonen hålls stående</span></label>
+        <label class="switch"><input id="s-remote" type="checkbox"><span>Visa fjärrkontrollen när My TV startar</span></label>
+      </section>
+
+      <section>
+        <h3>Styrning</h3>
+        <p>Klicka eller tryck på det du vill öppna. Piltangenterna, Enter och Esc fungerar som fjärrkontrollen; på mobilen flyttar ett svep markeringen. Musens hjul går upp och ner.</p>
+      </section>
+
+      <section class="actions">
+        <button id="s-reload">Ladda om flikarna</button>
+        <button id="s-forget" class="danger">Glöm allt i den här webbläsaren</button>
+      </section>
+      <p class="foot" id="s-install"></p>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

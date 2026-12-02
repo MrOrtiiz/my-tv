@@ -1,0 +1,20 @@
+{
+  "name": "My TV",
+  "short_name": "My TV",
+  "description": "Free My TV i webbläsaren: Hemma, Jobbet och IPTV på Macen och mobilen",
+  "lang": "sv",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#02060D",
+  "theme_color": "#02060D",
+  "icons": [
+    {"src": "ikoner/mytv-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "ikoner/mytv-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "ikoner/mytv-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

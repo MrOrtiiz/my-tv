@@ -19,3 +19,11 @@ Yuris Free My TV-hemskärm. Läs README.md för hur repot hänger ihop.
   och fråga först om den inte gäller alla.
 - Inga nycklar i repot (det är publikt): TMDB-, TomTom- och IPTV-uppgifter skrivs in på TV:n.
 - Koden körs på gamla TV:ar: bara ES5 i `tv/`, `kompis/`, `kontor/`, `lg/` och `android/index.html`.
+
+## Webben (`webb/`): My TV på Macen och mobilen
+
+- `webb/` är ett skal (PWA) som visar **samma** `tv/` (fliken Hemma), `kontor/` + `android/kontor.js` (Jobbet) och
+  `iptv/` (IPTV) i en webbläsare. En ändring i `tv/` eller `kontor/` syns därför även på webben: säg det när det spelar roll.
+- Det som bara gäller webben ändras i `webb/` (skalet, `shim.js`, `tv-web.js`), aldrig i TV-mapparna "för webbens skull".
+  Säger Yuri "på webben"/"på Macen"/"på mobilen" om My TV: ändra i `webb/`.
+- `webb/` körs bara i moderna webbläsare (inte ES5-kravet). Strömproxyn för IPTV ligger i `proxy/strom/`. Se `docs/webb.md`.

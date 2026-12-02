@@ -1,0 +1,327 @@
+/*
+ * My TV på webben – skalet (webb/index.html): flikarna Hemma (tv/), Jobbet (kontor/) och IPTV (iptv/) som ramar på
+ * 1920 × 1080, skalade till fönstret, med en list, fjärrkontroll, inställningar och strömproxyn.
+ * Flikarna är samma kod som TV:arna läser: en ändring i tv/ eller kontor/ syns här också.
+ */
+(function () {
+  'use strict';
+
+  var FLIKAR = ['hemma', 'jobbet', 'iptv'];
+  var NAMN = {hemma: 'Hemma', jobbet: 'Jobbet', iptv: 'IPTV'};
+  var touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+  var $ = function (id) { return document.getElementById(id); };
+  var root = document.documentElement;
+
+  // MARK: - Inställningar (webb.skal, webb.strom; flikarnas egna ligger under webb.<flik>:)
+
+  function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
+  function write(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var skal = read('webb.skal', {});
+  if (skal.rotate === undefined) skal.rotate = true;
+  if (skal.remote === undefined) skal.remote = false;
+  function saveSkal() { write('webb.skal', skal); }
+
+  // MARK: - Flikarna
+
+  var frames = {}, cur = '';
+
+  function frame(f) {
+    if (frames[f]) return frames[f];
+    var el = document.createElement('iframe');
+    el.src = 'ram.html?flik=' + f;
+    el.title = NAMN[f];
+    el.allow = 'autoplay; fullscreen; picture-in-picture; screen-wake-lock; microphone';
+    el.setAttribute('allowfullscreen', '');
+    $('stage').appendChild(el);
+    frames[f] = el;
+    place();
+    return el;
+  }
+
+  function show(f, focus) {
+    if (FLIKAR.indexOf(f) < 0) f = 'hemma';
+    var el = frame(f);
+    cur = f;
+    for (var k in frames) frames[k].classList.toggle('on', k === f);
+    var tabs = $('tabs').children;
+    for (var i = 0; i < tabs.length; i++) tabs[i].setAttribute('aria-selected', tabs[i].getAttribute('data-flik') === f ? 'true' : 'false');
+    skal.flik = f;
+    saveSkal();
+    if (location.hash !== '#' + f) history.replaceState(null, '', '#' + f);
+    document.title = 'My TV · ' + NAMN[f];
+    if (focus !== false && !touch) setTimeout(function () { try { el.contentWindow.focus(); } catch (e) {} }, 50);
+    tell(f, {webb: 'vakna'});
+  }
+
+  function tell(f, msg) { var el = frames[f]; if (el && el.contentWindow) el.contentWindow.postMessage(msg, '*'); }
+
+  /** En tangent till fliken som syns (som fjärrkontrollen). */
+  function press(key) {
+    var el = frames[cur];
+    if (!el) return;
+    try {
+      if (el.contentWindow.WEBB_press) { el.contentWindow.WEBB_press(key); return; }
+    } catch (e) {}
+    tell(cur, {webb: 'tangent', key: key});
+  }
+
+  // MARK: - Storleken: ramen skalas till det som finns; telefonen stående vrider allt
+
+  var dockad = true;
+  function place() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var vrid = skal.rotate && touch && vh > vw;
+    root.classList.toggle('vriden', vrid);
+    var W = vrid ? vh : vw, H = vrid ? vw : vh;
+    var app = $('app');
+    app.style.width = W + 'px';
+    app.style.height = H + 'px';
+    var bar = $('bar').offsetHeight || 52;
+    // Räcker höjden till både listen och bilden ligger listen ovanför; annars flyter den ovanpå och göms.
+    dockad = H - W * 9 / 16 >= bar - 4;
+    root.classList.toggle('flytande', !dockad);
+    var top = dockad ? bar : 0, h = H - top;
+    var stage = $('stage');
+    stage.style.top = top + 'px';
+    var s = Math.min(W / 1920, h / 1080), x = (W - 1920 * s) / 2, y = (h - 1080 * s) / 2;
+    for (var k in frames) frames[k].style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+    if (dockad) root.classList.remove('gomd');
+  }
+  window.addEventListener('resize', place);
+  window.addEventListener('orientationchange', function () { setTimeout(place, 250); });
+
+  // Listen som flyter göms efter en stund; musen överst, en tryckning på randen eller i listen tar fram den.
+  var hideAt = 0;
+  function barUp() {
+    root.classList.remove('gomd');
+    clearTimeout(hideAt);
+    if (!dockad) hideAt = setTimeout(function () { if (!$('sheet').hidden || barHover) return barUp(); root.classList.add('gomd'); }, 3500);
+  }
+  var barHover = false;
+  $('bar').addEventListener('pointerenter', function () { barHover = true; barUp(); });
+  $('bar').addEventListener('pointerleave', function () { barHover = false; barUp(); });
+  $('peek').addEventListener('pointerenter', barUp);
+  $('peek').addEventListener('pointerdown', barUp);
+  document.addEventListener('mousemove', function (e) { if (e.clientY < 30) barUp(); });
+
+  // MARK: - Listen
+
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-flik]');
+    if (b) { show(b.getAttribute('data-flik')); barUp(); }
+  });
+  $('b-back').addEventListener('click', function () { press('Escape'); barUp(); });
+  $('b-remote').addEventListener('click', function () { remote(!!$('remote').hidden); barUp(); });
+  $('b-set').addEventListener('click', openSheet);
+
+  var fsEl = root;
+  var canFull = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
+  if (!canFull) $('b-full').hidden = true;
+  $('b-full').addEventListener('click', function () {
+    var on = document.fullscreenElement || document.webkitFullscreenElement;
+    if (on) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl);
+  });
+
+  // MARK: - Fjärrkontrollen: håll in en pil så upprepas den
+
+  function remote(on) {
+    $('remote').hidden = !on;
+    $('b-remote').classList.toggle('on', on);
+  }
+  var repeat = 0;
+  function stopRepeat() { clearTimeout(repeat); clearInterval(repeat); repeat = 0; }
+  $('remote').addEventListener('pointerdown', function (e) {
+    var b = e.target.closest('button[data-key]');
+    if (!b) return;
+    e.preventDefault();
+    var key = b.getAttribute('data-key');
+    press(key);
+    if (navigator.vibrate) navigator.vibrate(8);
+    if (/^Arrow/.test(key)) {
+      stopRepeat();
+      repeat = setTimeout(function () { repeat = setInterval(function () { press(key); }, 110); }, 420);
+    }
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { $('remote').addEventListener(t, stopRepeat); });
+  $('r-hide').addEventListener('click', function () { remote(false); });
+
+  // Tangenter som hamnar i skalet (inte i ramen) går vidare till fliken.
+  document.addEventListener('keydown', function (e) {
+    if (!$('sheet').hidden) { if (e.key === 'Escape') closeSheet(); return; }
+    if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (/^(Arrow(Up|Down|Left|Right)|Enter|Escape|Backspace)$/.test(e.key)) {
+      e.preventDefault();
+      press(e.key);
+      try { frames[cur].contentWindow.focus(); } catch (x) {}
+    }
+  });
+
+  // MARK: - Från flikarna: byt flik, öppna en länk som webbläsaren stoppade
+
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || d.webb !== 'skal') return;
+    if (d.typ === 'flik' && FLIKAR.indexOf(d.flik) >= 0) show(d.flik);
+    else if (d.typ === 'lank' && /^https:\/\//.test(d.url)) toast((d.titel || 'Sidan') + ' öppnas i en ny flik.', 'Öppna', d.url);
+  });
+
+  var toastAt = 0;
+  function toast(text, action, url) {
+    var t = $('toast');
+    t.textContent = '';
+    var s = document.createElement('span');
+    s.textContent = text;
+    t.appendChild(s);
+    if (action) {
+      var a = document.createElement('a');
+      a.textContent = action;
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.addEventListener('click', function () { t.hidden = true; });
+      t.appendChild(a);
+    }
+    t.hidden = false;
+    clearTimeout(toastAt);
+    toastAt = setTimeout(function () { t.hidden = true; }, 7000);
+  }
+
+  // MARK: - Inställningar
+
+  function openSheet() {
+    $('sheet').hidden = false;
+    var st = read('webb.strom', null);
+    $('s-strom').value = st ? st.url.replace(/\/+$/, '') + '#' + st.secret : '';
+    $('s-strom-msg').textContent = st ? 'Inlagd.' : 'Inte inlagd: IPTV spelar bara där servern själv har https och tillåter webbsidor.';
+    $('s-strom-msg').className = 'msg' + (st ? ' ok' : '');
+    $('s-rotate').checked = !!skal.rotate;
+    $('s-remote').checked = !!skal.remote;
+    drawKeys();
+    $('s-forget').textContent = 'Glöm allt i den här webbläsaren';
+    $('s-forget').dataset.sure = '';
+    $('s-install').textContent = installHint();
+  }
+  function closeSheet() {
+    $('sheet').hidden = true;
+    if (!touch) try { frames[cur].contentWindow.focus(); } catch (e) {}
+  }
+  $('s-close').addEventListener('click', closeSheet);
+  $('sheet').addEventListener('click', function (e) { if (e.target === $('sheet')) closeSheet(); });
+
+  function drawKeys() {
+    var d = read('webb.delat', {}), ul = $('s-keys');
+    ul.textContent = '';
+    var host = /^https?:\/\/([^\/?#@]+@)?([^\/?#:]+)/i.exec(String(d.iptv || ''));
+    [['IPTV', d.iptv ? (host ? host[2] : 'inlagd') : ''], ['TMDB', d.tmdb ? '•••• ' + String(d.tmdb).slice(-4) : ''],
+      ['Claude', d.claude ? 'inlagd' : ''], ['Plex', d.plex ? 'kopplad' : ''], ['Stremio', d.stremio ? 'kopplad' : '']].forEach(function (r) {
+      var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
+      a.textContent = r[0];
+      b.textContent = r[1] || 'saknas';
+      li.className = r[1] ? 'set' : '';
+      li.appendChild(a);
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+
+  /** "https://x.workers.dev#hemlighet" → {url, secret}, eller null. */
+  function parseStrom(line) {
+    var m = /^\s*(https:\/\/[^\s#]+?)\/?#([A-Za-z0-9_-]{16,128})\s*$/.exec(line || '');
+    return m ? {url: m[1] + '/', secret: m[2]} : null;
+  }
+
+  $('s-strom-save').addEventListener('click', function () {
+    var msg = $('s-strom-msg'), line = $('s-strom').value.trim();
+    if (!line) {
+      write('webb.strom', null);
+      msg.textContent = 'Borttagen.';
+      msg.className = 'msg';
+      reloadAll();
+      return;
+    }
+    var st = parseStrom(line);
+    if (!st) { msg.textContent = 'Raden ska se ut som https://….workers.dev#hemlighet (som skriptet skrev ut).'; msg.className = 'msg err'; return; }
+    msg.textContent = 'Provar servern…';
+    msg.className = 'msg';
+    fetch(st.url + st.secret + '/', {cache: 'no-store'}).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok) throw new Error('fel svar');
+      write('webb.strom', st);
+      msg.textContent = 'Sparad. Proxyn svarar.';
+      msg.className = 'msg ok';
+      reloadAll();
+      testIptv(st, msg);
+    }).catch(function () {
+      msg.textContent = 'Servern svarade inte med den hemligheten. Kontrollera raden.';
+      msg.className = 'msg err';
+    });
+  });
+
+  /** IPTV-länken (om den finns) genom proxyn: Xtream-inloggningen, annars början av M3U-listan. */
+  function testIptv(st, msg) {
+    var link = String(read('webb.delat', {}).iptv || '').trim();
+    if (!link) { msg.textContent += ' Lägg in IPTV-länken i fliken IPTV (Inställningar) så provas den också.'; return; }
+    var via = function (u) { var a = new URL(u); return st.url + st.secret + '/' + a.protocol.slice(0, -1) + '/' + a.host + a.pathname + a.search; };
+    var x = /^(https?:\/\/[^\/?#]+)\/(?:get|player_api)\.php\?(.*)$/i.exec(link), q = x ? new URLSearchParams(x[2]) : null;
+    var xt = q && q.get('username') && q.get('password');
+    var url = xt ? x[1] + '/player_api.php?username=' + encodeURIComponent(q.get('username')) + '&password=' + encodeURIComponent(q.get('password')) : link;
+    var port = (/^https?:\/\/[^\/?#]+:(\d+)/.exec(link) || [])[1];
+    msg.textContent += ' Provar IPTV-länken…';
+    fetch(via(url), {headers: xt ? {} : {Range: 'bytes=0-4095'}, cache: 'no-store'}).then(function (r) {
+      return r.text().then(function (t) { return {status: r.status, text: t}; });
+    }).then(function (r) {
+      var good = xt ? /"user_info"/.test(r.text) && !/"auth"\s*:\s*0/.test(r.text) : /#EXTM3U/.test(r.text);
+      if (good) { msg.textContent = 'Sparad. Proxyn och IPTV-servern svarar – IPTV fungerar i webbläsaren.'; msg.className = 'msg ok'; return; }
+      msg.textContent = 'Proxyn svarar, men IPTV-servern gav inte listan (HTTP ' + r.status + ').'
+        + (port && port !== '80' && port !== '443' ? ' Servern använder port ' + port + ', som Cloudflare kan stoppa.' : '');
+      msg.className = 'msg err';
+    }).catch(function () {
+      msg.textContent = 'Proxyn svarar, men IPTV-servern gick inte att nå genom den.';
+      msg.className = 'msg err';
+    });
+  }
+
+  $('s-rotate').addEventListener('change', function () { skal.rotate = this.checked; saveSkal(); place(); });
+  $('s-remote').addEventListener('change', function () { skal.remote = this.checked; saveSkal(); remote(this.checked); });
+  $('s-reload').addEventListener('click', function () { reloadAll(); closeSheet(); });
+  $('s-forget').addEventListener('click', function () {
+    var b = this;
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Säker? Tryck igen – nycklar och inställningar försvinner'; return; }
+    var gone = [];
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^webb\./.test(k)) gone.push(k); }
+    gone.forEach(function (k) { localStorage.removeItem(k); });
+    location.reload();
+  });
+
+  function reloadAll() {
+    for (var k in frames) { frames[k].remove(); delete frames[k]; }
+    show(cur || 'hemma', false);
+  }
+
+  function installHint() {
+    var standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
+    if (standalone) return 'My TV körs som app.';
+    var ua = navigator.userAgent;
+    if (/iPhone|iPad/.test(ua)) return 'Som app på iPhone: Dela-knappen → Lägg till på hemskärmen.';
+    if (/Android/.test(ua)) return 'Som app på Android: menyn ⋮ → Installera app (eller Lägg till på startskärmen).';
+    if (/Edg\//.test(ua) || /Chrome\//.test(ua)) return 'Som app på Macen: Chromes meny ⋮ → Casta, spara och dela → Installera sidan som app.';
+    if (/Safari\//.test(ua)) return 'Som app på Macen: Safari → Arkiv → Lägg till i Dock.';
+    return '';
+  }
+
+  // MARK: - Start
+
+  place();
+  remote(!!skal.remote);
+  var first = (location.hash || '').slice(1);
+  show(FLIKAR.indexOf(first) >= 0 ? first : skal.flik || 'hemma');
+  window.addEventListener('hashchange', function () {
+    var f = location.hash.slice(1);
+    if (FLIKAR.indexOf(f) >= 0 && f !== cur) show(f);
+  });
+  barUp();
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+})();

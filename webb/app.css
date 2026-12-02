@@ -1,0 +1,156 @@
+/* My TV på webben: skalet runt flikarna. O.R.T.I.:s palett (docs/identitet.md). */
+@font-face { font-family: Inter; src: url("../tv/fonts/InterVariable.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --midnight: #02060D;
+  --navy: #0C2033;
+  --steel: #487C9C;
+  --ice: #C4E4F2;
+  --gold: #D9A441;
+  --white: #FFF1CF;
+  --bar: 52px;
+  --glass: rgba(12, 32, 51, .72);
+  --line: rgba(72, 124, 156, .45);
+  --sat: env(safe-area-inset-top, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--midnight); color: var(--ice); overflow: hidden;
+  font: 500 15px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; overscroll-behavior: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+#app { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; overflow: hidden; }
+/* Telefonen hålls stående: hela appen vrids, så att bilden blir liggande (app.js sätter storleken). */
+html.vriden #app { transform-origin: 0 0; transform: rotate(90deg) translateY(-100%); }
+
+/* MARK: - Listen */
+
+#bar { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--bar) + var(--sat)); z-index: 5;
+  display: flex; align-items: center; gap: 18px; padding: var(--sat) calc(14px + var(--sar)) 0 calc(16px + var(--sal));
+  background: linear-gradient(180deg, rgba(2, 6, 13, .94), rgba(2, 6, 13, .78));
+  border-bottom: 1px solid rgba(72, 124, 156, .28);
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1), opacity .35s; }
+html.flytande #bar { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); background: rgba(2, 6, 13, .7); }
+html.flytande.gomd #bar { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+html.vriden #bar { padding-top: 0; height: var(--bar); }
+
+.brand { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+.brand img { width: 28px; height: 28px; filter: drop-shadow(0 0 8px rgba(217, 164, 65, .45)); }
+.brand span { font-size: 13px; font-weight: 600; letter-spacing: .32em; color: var(--ice); }
+
+#tabs { display: flex; gap: 4px; padding: 4px; margin: 0 auto; border-radius: 999px;
+  background: rgba(12, 32, 51, .8); border: 1px solid var(--line); }
+#tabs button { padding: 6px 18px; border-radius: 999px; font-size: 14px; font-weight: 550; color: rgba(196, 228, 242, .72);
+  transition: background .2s, color .2s; }
+#tabs button:hover { color: var(--ice); }
+#tabs button[aria-selected="true"] { background: var(--ice); color: var(--midnight); }
+
+.tools { display: flex; gap: 2px; flex: 0 0 auto; }
+.tools button { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: rgba(196, 228, 242, .85); }
+.tools button:hover { background: rgba(72, 124, 156, .22); color: var(--ice); }
+.tools button.on { color: var(--gold); }
+
+/* Listen gömd: en tunn rand överst tar fram den (mus eller tryck). */
+#peek { position: absolute; left: 0; right: 0; top: 0; height: 14px; z-index: 4; display: none; }
+html.flytande.gomd #peek { display: block; }
+
+/* MARK: - Scenen: varje flik är en ram på 1920 × 1080 som skalas (app.js) */
+
+#stage { position: absolute; left: 0; right: 0; bottom: 0; top: 0; overflow: hidden; background: #000; }
+#stage iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0;
+  background: var(--midnight); visibility: hidden; }
+#stage iframe.on { visibility: visible; }
+#stage .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--steel); font-size: 13px; letter-spacing: .3em; }
+
+/* MARK: - Fjärrkontrollen */
+
+#remote { position: absolute; z-index: 6; right: calc(18px + var(--sar)); bottom: calc(18px + var(--sab));
+  padding: 14px; border-radius: 28px; background: var(--glass); border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
+  touch-action: none; user-select: none; -webkit-user-select: none; }
+#remote[hidden] { display: none; }
+#remote .pad { position: relative; width: 168px; height: 168px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, rgba(72, 124, 156, .32), rgba(12, 32, 51, .9));
+  border: 1px solid rgba(196, 228, 242, .18); }
+#remote .pad button { position: absolute; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; color: var(--ice); }
+#remote .pad button:active { background: rgba(196, 228, 242, .16); }
+#remote .pad svg { width: 26px; height: 26px; stroke-width: 2.2; }
+#remote .up { left: 56px; top: 0; } #remote .down { left: 56px; bottom: 0; }
+#remote .left { left: 0; top: 56px; } #remote .right { right: 0; top: 56px; }
+#remote .ok { left: 50px; top: 50px; width: 68px !important; height: 68px !important; font-weight: 700; letter-spacing: .08em;
+  background: rgba(196, 228, 242, .12); border: 1px solid rgba(196, 228, 242, .3); }
+#remote .ok:active { background: var(--ice) !important; color: var(--midnight); }
+#remote .row { display: flex; gap: 8px; margin-top: 12px; }
+#remote .row button { height: 40px; border-radius: 14px; background: rgba(196, 228, 242, .08); display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 13px; }
+#remote .row button:first-child { flex: 1; justify-content: center; }
+#remote .row button:active { background: rgba(196, 228, 242, .2); }
+
+/* MARK: - Meddelanden */
+
+#toast { position: absolute; z-index: 7; left: 50%; bottom: calc(24px + var(--sab)); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 18px; border-radius: 16px; max-width: min(92%, 560px);
+  background: rgba(12, 32, 51, .94); border: 1px solid var(--line); box-shadow: 0 14px 40px rgba(0, 0, 0, .5); font-size: 14px; }
+#toast[hidden] { display: none; }
+#toast a, #toast button { flex: 0 0 auto; padding: 7px 14px; border-radius: 10px; background: var(--ice); color: var(--midnight);
+  font-weight: 650; text-decoration: none; }
+
+/* MARK: - Inställningar */
+
+#sheet { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 20px;
+  background: rgba(2, 6, 13, .62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+#sheet[hidden] { display: none; }
+#sheet .box { width: min(620px, 100%); max-height: 100%; overflow: auto; -webkit-overflow-scrolling: touch; padding: 22px 24px 18px;
+  border-radius: 22px; background: linear-gradient(180deg, #0C2033, #07121F); border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+#sheet .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+#sheet h2 { margin: 0; font-size: 19px; font-weight: 650; color: var(--white); letter-spacing: .01em; }
+#sheet .head button { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; }
+#sheet .head button:hover { background: rgba(72, 124, 156, .25); }
+#sheet section { padding: 14px 0; border-top: 1px solid rgba(72, 124, 156, .22); }
+#sheet section:first-of-type { border-top: 0; }
+#sheet h3 { margin: 0 0 6px; font-size: 12px; font-weight: 650; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+#sheet p { margin: 0 0 10px; color: rgba(196, 228, 242, .78); font-size: 14px; }
+#sheet code { font: 500 12.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ice); background: rgba(196, 228, 242, .08); padding: 2px 6px; border-radius: 6px; }
+.field { display: flex; gap: 8px; }
+.field input { flex: 1; min-width: 0; height: 42px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: rgba(2, 6, 13, .6); color: var(--ice); font: 500 14px Inter, system-ui, sans-serif; }
+.field input:focus { outline: 2px solid rgba(196, 228, 242, .5); outline-offset: 1px; }
+#sheet button.primary, #sheet .actions button { height: 42px; padding: 0 16px; border-radius: 12px; font-weight: 600;
+  background: rgba(196, 228, 242, .1); border: 1px solid var(--line); }
+#sheet button.primary { background: var(--ice); color: var(--midnight); border-color: var(--ice); }
+#sheet .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+#sheet .actions button.danger { color: #F4A6A0; border-color: rgba(244, 166, 160, .35); }
+.msg { min-height: 1.45em; margin: 8px 0 0 !important; }
+.msg.ok { color: #9FE3B5 !important; } .msg.err { color: #F4A6A0 !important; }
+.keys { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+.keys li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(2, 6, 13, .45); font-size: 13.5px; }
+.keys li span:last-child { color: var(--steel); }
+.keys li.set span:last-child { color: #9FE3B5; }
+.switch { display: flex; align-items: center; gap: 12px; padding: 6px 0; cursor: pointer; font-size: 14.5px; }
+.switch input { appearance: none; -webkit-appearance: none; flex: 0 0 auto; width: 42px; height: 26px; border-radius: 999px; margin: 0;
+  background: rgba(72, 124, 156, .35); position: relative; cursor: pointer; transition: background .2s; }
+.switch input::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--ice); transition: transform .2s; }
+.switch input:checked { background: var(--gold); }
+.switch input:checked::after { transform: translateX(16px); background: var(--midnight); }
+.foot { margin: 12px 0 0 !important; font-size: 12.5px !important; color: var(--steel) !important; }
+
+/* Liten skärm (telefonen liggande): lägre list, mindre flikar. */
+@media (max-height: 500px), (max-width: 640px) {
+  :root { --bar: 44px; }
+  .brand span { display: none; }
+  #tabs button { padding: 5px 13px; font-size: 13px; }
+  .tools button { width: 36px; height: 36px; }
+  #remote { padding: 8px; border-radius: 22px; right: calc(10px + var(--sar)); bottom: calc(10px + var(--sab)); }
+  #remote .pad { width: 132px; height: 132px; }
+  #remote .pad button { width: 44px; height: 44px; }
+  #remote .pad svg { width: 22px; height: 22px; }
+  #remote .up, #remote .down { left: 44px; } #remote .left, #remote .right { top: 44px; }
+  #remote .ok { left: 39px; top: 39px; width: 54px !important; height: 54px !important; font-size: 13px; }
+  #remote .row { margin-top: 8px; gap: 6px; }
+  #remote .row button { height: 34px; padding: 0 10px; font-size: 12px; }
+}
+html.vriden { --bar: 44px; }
+html.vriden .brand span { display: none; }

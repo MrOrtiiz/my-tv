@@ -1,0 +1,116 @@
+// My TV på webben – strömproxyn (Cloudflare Worker). Låter webbläsaren (webb/) läsa IPTV-servern: en sida på https
+// får inte hämta http, och IPTV-servrar skickar inga CORS-huvuden. TV:arna behöver den inte.
+//
+//   GET /<hemlighet>/                         {"ok":true,"version":1}  (skalet provar raden med den)
+//   GET /<hemlighet>/<http|https>/<värd[:port]>/<sökväg>?<frågor>
+//                                             hämtar adressen och skickar svaret vidare med CORS-huvuden
+//
+// Adressen ligger i sökvägen, så att relativa adresser i en HLS-lista (segment.ts) hamnar rätt. HLS-listor
+// (.m3u8 med #EXT-X-) skrivs ändå om, så att varje rad och URI="…" går via proxyn även efter en omdirigering till
+// en annan server. Stora M3U-kanallistor och videoströmmar skickas vidare som de är, utan att läsas in.
+// Range skickas vidare (spola i filmer). Bara hemligheten öppnar proxyn, så att den inte blir ett öppet relä.
+// Inga adresser i hemnätet eller på servern själv (127.0.0.1, 192.168.x, 10.x …).
+
+const VERSION = 1;
+const MAX_LIST = 1500000;   // HLS-listor är små; det här läses in och skrivs om
+
+function cors(h) {
+  h = h || new Headers();
+  h.set('Access-Control-Allow-Origin', '*');
+  h.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+  h.set('Access-Control-Allow-Headers', 'Range, Content-Type');
+  h.set('Access-Control-Expose-Headers', 'Content-Length, Content-Range, Accept-Ranges, Content-Type');
+  return h;
+}
+
+function reply(body, status, type) {
+  return new Response(body, {status: status, headers: cors(new Headers({'Content-Type': type || 'text/plain; charset=utf-8', 'Cache-Control': 'no-store'}))});
+}
+
+/** Jämför hemligheten utan att svarstiden avslöjar hur mycket som stämde. */
+function same(a, b) {
+  a = String(a || ''); b = String(b || '');
+  let d = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return d === 0 && a.length > 0;
+}
+
+const PRIVATE = /^(localhost|.*\.local|.*\.internal|0\.0\.0\.0|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|169\.254\.\d+\.\d+|\[.*\])$/i;
+
+function isHls(path, type, head) {
+  return /\.m3u8$/i.test(path) || /mpegurl/i.test(type) && head.indexOf('#EXT-X-') >= 0;
+}
+
+/** Varje adress i HLS-listan → via proxyn, utifrån var listan faktiskt kom ifrån (efter omdirigeringar). */
+function rewrite(text, base, prefix) {
+  function via(u) {
+    try {
+      const a = new URL(u.trim(), base);
+      if (a.protocol !== 'http:' && a.protocol !== 'https:') return u;
+      return prefix + a.protocol.slice(0, -1) + '/' + a.host + a.pathname + a.search;
+    } catch (e) { return u; }
+  }
+  return text.split(/\r?\n/).map(function (line) {
+    if (!line) return line;
+    if (line.charAt(0) === '#') return line.replace(/URI="([^"]+)"/g, function (m, u) { return 'URI="' + via(u) + '"'; });
+    return via(line);
+  }).join('\n');
+}
+
+export default {
+  async fetch(request, env) {
+    if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: cors()});
+    if (request.method !== 'GET' && request.method !== 'HEAD') return reply('Bara GET.', 405);
+    const url = new URL(request.url);
+    if (url.pathname === '/' || url.pathname === '') return reply('My TV – strömproxy.\n', 200);
+
+    const m = /^\/([^\/]+)\/(?:(https?)\/([^\/]+)(\/[^]*)?)?$/.exec(url.pathname);
+    if (!m || !env.SECRET || !same(decodeURIComponent(m[1]), env.SECRET)) return reply('Fel hemlighet.', 403);
+    if (!m[2]) return reply(JSON.stringify({ok: true, version: VERSION}) + '\n', 200, 'application/json');
+
+    const host = m[3].replace(/:\d+$/, '');
+    if (PRIVATE.test(host)) return reply('Adresser i hemnätet går inte via proxyn.', 403);
+    const target = m[2] + '://' + m[3] + (m[4] || '/') + url.search;
+
+    const h = new Headers();
+    const range = request.headers.get('Range');
+    if (range) h.set('Range', range);
+    h.set('Accept', request.headers.get('Accept') || '*/*');
+    // Många IPTV-servrar svarar bara spelare: samma User-Agent som VLC.
+    h.set('User-Agent', env.USER_AGENT || 'VLC/3.0.21 LibVLC/3.0.21');
+
+    let res;
+    try {
+      res = await fetch(target, {method: request.method, headers: h, redirect: 'follow'});
+    } catch (e) {
+      return reply('Servern gick inte att nå: ' + (e && e.message || 'fel'), 502);
+    }
+
+    const out = new Headers();
+    ['Content-Type', 'Content-Length', 'Content-Range', 'Accept-Ranges', 'Last-Modified', 'ETag'].forEach(function (k) {
+      const v = res.headers.get(k);
+      if (v) out.set(k, v);
+    });
+    out.set('Cache-Control', 'no-store');
+    cors(out);
+
+    const type = res.headers.get('Content-Type') || '';
+    const finalUrl = res.url || target;
+    const path = new URL(finalUrl).pathname;
+    const len = +(res.headers.get('Content-Length') || 0);
+    const maybeList = request.method === 'GET' && res.ok && (/\.m3u8$/i.test(path) || (/mpegurl/i.test(type) && len > 0 && len < MAX_LIST));
+    if (maybeList) {
+      const text = await res.text();
+      if (isHls(path, type, text.slice(0, 4096)) && text.length < MAX_LIST) {
+        const prefix = url.origin + '/' + m[1] + '/';
+        const body = rewrite(text, finalUrl, prefix);
+        out.delete('Content-Length');
+        out.set('Content-Type', 'application/vnd.apple.mpegurl');
+        return new Response(body, {status: res.status, headers: out});
+      }
+      out.delete('Content-Length');
+      return new Response(text, {status: res.status, headers: out});
+    }
+    return new Response(res.body, {status: res.status, headers: out});
+  }
+};

@@ -1,0 +1,5 @@
+# My TV på webben – strömproxyn (worker.js). Sätts upp med satt-upp.command. Ingen hemlighet här (repot är publikt):
+# den ligger som SECRET hos Cloudflare.
+name = "orti-strom"
+main = "worker.js"
+compatibility_date = "2026-11-01"
