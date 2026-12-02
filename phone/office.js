@@ -92,7 +92,7 @@ var OfficeControl = (function () {
       el('p', 'hint', off, 'O.R.T.I. Office är avstängt på TV:n. Startsidan är som förut.');
       var ob = el('button', 'btn pri wide', off, 'Slå på O.R.T.I. Office'); ob.onclick = function () { set('on', true); };
     }
-    dash(S); modes(); focus(S); taskSection(); hulSection(); modules(S); schedule(S); voice(S); rotation(S); system(S);
+    dash(S); modes(); focus(S); taskSection(); hulSection(); cmdSection(S); modules(S); schedule(S); voice(S); rotation(S); system(S);
     window.scrollTo(0, y);
   }
 
@@ -324,6 +324,36 @@ var OfficeControl = (function () {
     sel(b, 'Kontrollera var', [[30, '30 s'], [60, 'minut'], [120, '2 min'], [300, '5 min']], S.sys.every, function (v) { set('sys.every', +v); });
     var rs = el('button', 'btn ghost wide', b, 'Återställ alla Office-inställningar'); rs.style.marginTop = '12px';
     rs.onclick = function () { if (confirm('Återställa O.R.T.I. Office till standard? Uppgifterna finns kvar.')) send({a: 'reset'}); };
+  }
+
+  // MARK: - Skärmsläckaren Command Center (kontor/kommando.js): vad som står på de nio platserna
+
+  var CMD = [['', 'Tom'], ['chip', 'O.R.T.I.-chippet'], ['clock', 'Klockan'], ['gauges', 'Systemmätare'], ['agenda', 'Dagens agenda'], ['temp', 'Temperatur'],
+    ['wifi', 'Wifi'], ['load', 'Mötesbelastning'], ['traffic', 'Trafiken hem'], ['tasks', 'Uppdrag'], ['arshjul', 'Årshjul'], ['arenden', 'HUL-ärenden'],
+    ['spotify', 'Spotify'], ['barca', 'Barça']];
+  var CMD_POS = ['Uppe vänster', 'Uppe mitten', 'Uppe höger', 'Mitten vänster', 'Mitten', 'Mitten höger', 'Nere vänster', 'Nere mitten', 'Nere höger'];
+  function cmdSection(S) {
+    var b = section('cmd', 'Skärmsläckaren · Command Center');
+    el('p', 'hint', b, 'Välj vad som ska stå på varje plats. Väljer du något som redan står på en annan plats byter de plats.');
+    var cur = (S.cmd && S.cmd.slots) || {}, grid = el('div', 'ocmd', b);
+    for (var i = 0; i < 9; i++) (function (i) {
+      var k = 'p' + (i + 1), cell = el('label', 'ocmdc', grid);
+      el('span', 'hlab', cell, CMD_POS[i]);
+      var s = el('select', 'inp', cell);
+      CMD.forEach(function (x) { var o = el('option', '', s, x[1]); o.value = x[0]; if ((cur[k] || '') === x[0]) o.selected = true; });
+      s.onchange = function () {
+        var n = {}, v = s.value;
+        for (var j = 1; j <= 9; j++) n['p' + j] = cur['p' + j] || '';
+        for (var q in n) if (n.hasOwnProperty(q) && q !== k && v && n[q] === v) n[q] = n[k];   // byter plats
+        n[k] = v;
+        s.blur();
+        set('cmd.slots', n);
+      };
+    })(i);
+    var br = el('div', 'btnrow', b);
+    var sh = el('button', 'btn', br, 'Visa på TV:n'); sh.onclick = function () { send({a: 'cmdshow'}); };
+    var rs = el('button', 'btn ghost', br, 'Som från början');
+    rs.onclick = function () { set('cmd.slots', {p1: 'chip', p2: 'gauges', p3: 'clock', p4: 'agenda', p5: 'temp', p6: 'wifi', p7: 'load', p8: 'traffic', p9: 'tasks'}); };
   }
 
   // MARK: - HUL:s årshjul (kontor/arshjul.js; originalet i Yuris Drive, sparas genom årshjulsskriptet kontor/hul-script.gs)

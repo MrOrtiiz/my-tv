@@ -2,9 +2,12 @@
  * O.R.T.I. – Command Center: skärmsläckaren för arbetsdagen på jobbets TV (kontor/). En mörk glaspanel med tunna
  * hörnvinklar, ett rutnät av mätare och diagram i is-blått, och O.R.T.I.:s emblem (atomen) i en ring uppe till vänster – inspirerat
  * av en bild Yuri valde (2026-12-01). Allt som visas är riktiga värden:
+ * Nio platser i tre rader och tre spalter; vad som står var väljs i O.R.T.I. Connect (Office → Skärmsläckaren
+ * Command Center, inställningen cmd.slots). Standard:
  *   rad 1: chippet med läget, sex mätare (arbetsdagen, möten, uppdrag, fokus, wifi, svarstid), klockan
  *   rad 2: dagens agenda som staplar på dagens tidsaxel, temperaturen 12 timmar framåt, wifi-signalen senaste minuterna
  *   rad 3: mötesbelastningen i tiominutersstaplar, restiden hem i dag och prognosen framåt, uppdragen per status (cirkel) och de viktigaste
+ * Rutor som också går att välja: Årshjul och HUL-ärenden (arshjul.js), Spotify (spotify.js) och Barça (barca.js).
  * Integritetsläget: inga titlar ("Möte", "Uppdrag n"). Under arbetstid visas den i stället för den valda skärmsläckaren
  * (Hemskärm → Command Center under arbetstid); den kan också väljas som skärmsläckare.
  *
@@ -21,12 +24,23 @@ var CommandSaver = (function () {
   var root = null, shift = null, g = null, els = {}, on = false, timer = 0, clockTimer = 0, netTimer = 0;
   var net = null, rssi = [];
 
-  // Rutorna: [x, y, w, h]
-  var BOX = {
-    chip: [80, 84, 320, 300], gauges: [440, 84, 760, 300], clock: [1240, 84, 600, 300],
-    agenda: [80, 420, 620, 290], temp: [740, 420, 460, 290], wifi: [1240, 420, 600, 290],
-    load: [80, 746, 620, 260], traffic: [740, 746, 460, 260], tasks: [1240, 746, 600, 260]
-  };
+  // Nio platser i ett jämnt rutnät (tre rader, tre spalter), p1 uppe till vänster … p9 nere till höger: [x, y, w, h].
+  // Vad som står var väljer Yuri i O.R.T.I. Connect (Office-inställningen cmd.slots); varje ruta ritas efter sin plats.
+  var POS = [], COLX = [80, 680, 1280], ROWY = [84, 403, 722], CW = 560, RH = 283;
+  for (var pr = 0; pr < 3; pr++) for (var pc = 0; pc < 3; pc++) POS.push([COLX[pc], ROWY[pr], CW, RH]);
+  var MODS = ['chip', 'gauges', 'clock', 'agenda', 'temp', 'wifi', 'load', 'traffic', 'tasks', 'arshjul', 'arenden', 'spotify', 'barca'];
+  var DEF_SLOTS = {p1: 'chip', p2: 'gauges', p3: 'clock', p4: 'agenda', p5: 'temp', p6: 'wifi', p7: 'load', p8: 'traffic', p9: 'tasks'};
+  var BOX = {};   // ruta → [x, y, w, h] för det som syns just nu (layout())
+  function layout() {
+    var s = (window.Office && Office.get ? Office.get('cmd.slots') : null) || DEF_SLOTS, out = {}, key = [];
+    for (var i = 0; i < 9; i++) {
+      var m = s['p' + (i + 1)];
+      if (m && MODS.indexOf(m) >= 0 && !out[m]) out[m] = POS[i];
+      key.push(m || '');
+    }
+    BOX = out;
+    return key.join();
+  }
 
   function el(tag, cls, parent, text) {
     var e = document.createElement(tag);
@@ -159,7 +173,7 @@ var CommandSaver = (function () {
   function drawGauges() {
     var b = BOX.gauges, v = window.Prestanda ? Prestanda.values() : {day: null, meet: null, tasks: null, focus: null};
     frame(b, 'SYSTEMMÄTARE', 'IDAG');
-    var cy = b[1] + 140, r = 44, step = b[2] / 6, x0 = b[0] + step / 2, p = ping(), tt = v.tasks ? v.tasks.done + v.tasks.left : 0;
+    var step = b[2] / 6, cy = b[1] + 140, r = Math.min(44, Math.floor(step / 2) - 9), x0 = b[0] + step / 2, p = ping(), tt = v.tasks ? v.tasks.done + v.tasks.left : 0;
     gauge(x0, cy, r, v.day ? v.day.frac : null, v.day ? String(Math.round(v.day.frac * 100)) : '–', v.day ? '%' : '', 'ARBETSDAG');
     gauge(x0 + step, cy, r, v.meet && v.meet.planned ? v.meet.done / v.meet.planned : v.meet ? 0 : null, v.meet ? String(v.meet.done) : '–', v.meet ? '/' + v.meet.planned : '', 'MÖTEN');
     gauge(x0 + step * 2, cy, r, tt ? v.tasks.done / tt : v.tasks ? 0 : null, v.tasks ? String(v.tasks.done) : '–', v.tasks ? '/' + tt : '', 'UPPDRAG');
@@ -381,9 +395,110 @@ var CommandSaver = (function () {
     g.strokeStyle = rgba(ICE, 0.18); g.lineWidth = 1; g.strokeRect(48.5, 48.5, W - 97, H - 97);
     line(48, 48, 300, 48, rgba(ICE, 0.8), 2); line(W - 300, H - 48, W - 48, H - 48, rgba(ICE, 0.8), 2);
     for (var i = 0; i < 48; i++) { g.fillStyle = rgba(ICE, 0.08 + (i % 4) * 0.05); g.fillRect(760 + i * 8, H - 40, 5, 2); }
-    drawChipFrame(); drawGauges(); drawClockFrame();
-    drawAgenda(); drawTemp(); drawWifi();
-    drawLoad(); drawTraffic(); drawTasks();
+    var D = {chip: drawChipFrame, gauges: drawGauges, clock: drawClockFrame, agenda: drawAgenda, temp: drawTemp, wifi: drawWifi,
+      load: drawLoad, traffic: drawTraffic, tasks: drawTasks, arshjul: drawArshjul, arenden: drawArenden, spotify: drawSpotify, barca: drawBarca};
+    for (var k in BOX) if (BOX.hasOwnProperty(k) && D[k]) { try { D[k](); } catch (e) { if (window.console) console.error('Command Center ' + k, e); } }
+  }
+
+  // MARK: - Rutorna som går att lägga till (Årshjul, HUL-ärenden, Spotify, Barça)
+
+  function none(b, s) { txt(s, b[0] + b[2] / 2, b[1] + b[3] / 2 + 10, 13, rgba(DIM, 1), 'center', 600, 1.5); }
+  function short(d) { return d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3); }
+
+  function drawArshjul() {
+    var b = BOX.arshjul, now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), y = now.getFullYear();
+    frame(b, 'ÅRSHJUL', 'VECKA ' + week(now));
+    var a = window.Arshjul && Arshjul.acts ? Arshjul.acts() : [];
+    if (!a.length) { none(b, window.Arshjul ? 'ÅRSHJULET ÄR INTE HÄMTAT' : 'ÅRSHJULET SAKNAS'); return; }
+    var cx = b[0] + 128, cy = b[1] + b[3] / 2 + 14, R0 = 104, n = new Date(y, 1, 29).getMonth() === 1 ? 366 : 365, i;
+    function doy(d) { return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(d.getFullYear(), 0, 1)) / 86400000); }
+    function ang(d) { return d / n * Math.PI * 2 - Math.PI / 2; }
+    for (i = 0; i < 12; i++) {   // månaderna
+      g.strokeStyle = rgba(ICE, now.getMonth() === i ? 0.75 : i % 2 ? 0.16 : 0.26); g.lineWidth = 10;
+      g.beginPath(); g.arc(cx, cy, R0, ang(doy(new Date(y, i, 1))) + 0.01, ang(doy(new Date(y, i + 1, 0)) + 1) - 0.01); g.stroke();
+    }
+    var rings = 6, w = 9;
+    for (i = 0; i < a.length; i++) {   // aktiviteterna, en ring per område
+      var x = a[i];
+      if (x.f.getFullYear() !== y) continue;
+      var r = R0 - 16 - Math.min(rings - 1, x.ri) * (w + 2);
+      g.strokeStyle = x.c; g.globalAlpha = x.fixed ? 1 : 0.45; g.lineWidth = w;
+      g.beginPath(); g.arc(cx, cy, r, ang(doy(x.f)) + 0.004, Math.max(ang(doy(x.t) + 1) - 0.004, ang(doy(x.f)) + 0.02)); g.stroke();
+      g.globalAlpha = 1;
+    }
+    var an = ang(doy(now) + 0.5);
+    line(cx + Math.cos(an) * 30, cy + Math.sin(an) * 30, cx + Math.cos(an) * (R0 + 8), cy + Math.sin(an) * (R0 + 8), rgba(AMBER, 1), 2);
+    txt(String(y), cx, cy + 6, 22, '#EBF5FA', 'center', 300, 1);
+    // De närmaste aktiviteterna
+    var up = [];
+    for (i = 0; i < a.length; i++) if (a[i].t >= t0) up.push(a[i]);
+    up.sort(function (p, q) { return p.f - q.f || p.ri - q.ri; });
+    var lx = b[0] + 262, ly = b[1] + 74;
+    txt('NÄRMAST', lx, ly - 10, 10, rgba(DIM, 1), 'left', 700, 2);
+    for (i = 0; i < up.length && i < 4; i++) {
+      var u = up[i], on = u.f <= t0, yy = ly + 16 + i * 46;
+      g.fillStyle = u.c; g.globalAlpha = u.fixed ? 1 : 0.5; g.fillRect(lx, yy - 9, 8, 8); g.globalAlpha = 1;
+      txt(priv() ? 'Aktivitet ' + (i + 1) : cut(u.title, 24), lx + 16, yy, 15, '#EBF5FA', 'left', 400);
+      txt(on ? 'PÅGÅR → ' + short(u.t) : u.f.getTime() === u.t.getTime() ? short(u.f) : short(u.f) + ' – ' + short(u.t), lx + 16, yy + 18, 10, rgba(on ? AMBER : ICE, on ? 1 : 0.7), 'left', 600, 1.5);
+    }
+  }
+
+  function drawArenden() {
+    var b = BOX.arenden, l = window.Arshjul && Arshjul.shown ? Arshjul.shown() : null, st = window.Arshjul ? Arshjul.stats() : null, i;
+    frame(b, 'HUL-ÄRENDEN', st ? st.open + ' ÖPPNA' : '');
+    if (!l) { none(b, 'ÅRSHJULET SAKNAS'); return; }
+    if (!l.length) { none(b, 'INGA ÄRENDEN MED FILTRET'); return; }
+    var today = new Date(), td = today.getFullYear() + '-' + two(today.getMonth() + 1) + '-' + two(today.getDate()), y = b[1] + 64;
+    for (i = 0; i < l.length && i < 5; i++) {
+      var a = l[i], late = a.dl && a.status !== 'Klar' && a.dl < td, col = late ? RED : a.status === 'Pågår' ? '120, 170, 200' : ICE, ry = y + i * 42;
+      g.fillStyle = rgba(col, 0.95); g.fillRect(b[0] + 20, ry, 3, 32);
+      txt(priv() ? 'Ärende ' + (i + 1) : a.code + '  ' + cut(a.title, 34), b[0] + 34, ry + 12, 15, '#EBF5FA', 'left', 400);
+      var meta = [];
+      if (!priv()) meta.push(a.owner ? a.owner.toUpperCase() : 'EJ TILLDELAD');
+      meta.push((a.status || 'INGEN STATUS').toUpperCase());
+      if (a.total) meta.push(a.done + '/' + a.total);
+      if (a.prio) meta.push('P' + a.prio);
+      if (late) meta.push('FÖRSENAD');
+      txt(meta.join('  ·  '), b[0] + 34, ry + 29, 10, rgba(late ? RED : ICE, 0.75), 'left', 600, 1.5);
+    }
+    if (l.length > 5) txt('+ ' + (l.length - 5) + ' TILL', b[0] + b[2] - 24, b[1] + b[3] - 18, 10, rgba(DIM, 1), 'right', 600, 1.5);
+  }
+
+  function drawSpotify() {
+    var b = BOX.spotify, s = window.Spotify && Spotify.state ? Spotify.state().st : null, act = !!(s && s.active && s.title);
+    frame(b, 'SPOTIFY', act ? (s.playing ? 'SPELAR' : 'PAUSAD') : '');
+    if (!act) { none(b, 'INGET SPELAS'); return; }
+    var x = b[0] + 28, y = b[1] + 96;
+    txt(cut(s.title, 30), x, y, 30, '#EBF5FA', 'left', 300);
+    txt(cut(s.artist || s.album || '', 40).toUpperCase(), x, y + 38, 13, rgba(ICE, 0.85), 'left', 600, 2);
+    if (s.duration > 0) {
+      var pos = Math.min(s.position || 0, s.duration), bw = b[2] - 56, mm = function (ms) { var t = Math.round(ms / 1000); return Math.floor(t / 60) + ':' + two(t % 60); };
+      g.fillStyle = rgba(DIM, 0.5); g.fillRect(x, y + 74, bw, 4);
+      g.fillStyle = rgba(ICE, 0.95); g.fillRect(x, y + 74, bw * pos / s.duration, 4);
+      txt(mm(pos) + ' / ' + mm(s.duration), x, y + 100, 12, rgba(DIM, 1), 'left', 600, 1);
+    }
+  }
+
+  function drawBarca() {
+    var b = BOX.barca, d = window.BarcaBox && BarcaBox.data ? BarcaBox.data() : null, m = d && BarcaBox.next ? BarcaBox.next() : null, i;
+    frame(b, 'FC BARCELONA', m ? (m.competition || '').toUpperCase() : '');
+    if (!d) { none(b, 'BARÇA-RUTAN ÄR AV'); return; }
+    var x = b[0] + 28, y = b[1] + 78;
+    if (m) {
+      var st = new Date(m.start), now = new Date(), days = Math.round((new Date(st.getFullYear(), st.getMonth(), st.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+      txt('NÄSTA MATCH', x, y - 14, 10, rgba(DIM, 1), 'left', 700, 2);
+      txt(cut(m.title, 30), x, y + 14, 24, '#EBF5FA', 'left', 300);
+      txt((days === 0 ? 'I DAG ' : days === 1 ? 'I MORGON ' : DAYS[st.getDay()].slice(0, 3) + ' ' + st.getDate() + '/' + (st.getMonth() + 1) + ' ') + two(st.getHours()) + ':' + two(st.getMinutes()),
+        x, y + 42, 13, rgba(AMBER, 1), 'left', 700, 2);
+      if (m.channels && m.channels.length) txt(cut(m.channels.slice(0, 2).join(' · '), 44), x, y + 64, 12, rgba(ICE, 0.75), 'left', 500);
+    } else txt('INGEN MATCH INLAGD', x, y + 14, 13, rgba(DIM, 1), 'left', 600, 1.5);
+    var rows = d.table && d.table.rows ? d.table.rows.slice(0, 3) : [];
+    for (i = 0; i < rows.length; i++) {
+      var r = rows[i], ry = b[1] + b[3] - 74 + i * 22;
+      txt(String(r.rank), x, ry, 13, rgba(r.barca ? AMBER : ICE, 0.9), 'left', 600);
+      txt(cut(r.short || r.team, 22), x + 30, ry, 13, r.barca ? '#EBF5FA' : rgba(ICE, 0.8), 'left', r.barca ? 600 : 400);
+      txt(String(r.points) + ' P', b[0] + b[2] - 28, ry, 13, rgba(ICE, 0.9), 'right', 600);
+    }
   }
 
   // MARK: - Chippet (ritas en gång; ringarna roterar med CSS)
@@ -401,8 +516,7 @@ var CommandSaver = (function () {
 
   function buildChip(parent) {
     var wrap = el('div', 'c-chip', parent);
-    wrap.style.left = BOX.chip[0] + BOX.chip[2] / 2 + 'px';
-    wrap.style.top = BOX.chip[1] + 118 + 'px';
+    els.chip = wrap;
     chipLayer(wrap, 'dots', 220, function (x) {
       for (var i = 0; i < 72; i++) {
         var a = i / 72 * Math.PI * 2;
@@ -445,7 +559,7 @@ var CommandSaver = (function () {
     g = c.getContext('2d');
     buildChip(shift);
     var ck = el('div', 'c-clock', shift);
-    ck.style.left = BOX.clock[0] + 'px'; ck.style.top = BOX.clock[1] + 'px'; ck.style.width = BOX.clock[2] + 'px';
+    els.clock = ck;
     var row = el('div', 'c-time', ck);
     els.time = el('span', '', row);
     els.sec = el('em', '', row);
@@ -459,8 +573,19 @@ var CommandSaver = (function () {
     return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
   }
 
+  /** Klockan och chippet är egna element: de flyttas till sina platser, eller göms om de inte har någon. */
+  function place() {
+    var c = BOX.chip, k = BOX.clock;
+    els.chip.style.display = c ? '' : 'none';
+    if (c) { els.chip.style.left = c[0] + c[2] / 2 + 'px'; els.chip.style.top = c[1] + 118 + 'px'; }
+    els.clock.style.display = k ? '' : 'none';
+    if (k) { els.clock.style.left = k[0] + 'px'; els.clock.style.top = k[1] + 'px'; els.clock.style.width = k[2] + 'px'; els.clock.style.height = k[3] + 'px'; }
+  }
+
   function update() {
     if (!on) return;
+    layout();
+    place();
     var d = new Date(), m = mode();
     els.week.textContent = 'VECKA ' + week(d) + (m ? '  ·  ' + Office.MODE_NAME[m].toUpperCase() : '') + (priv() ? '  ·  INTEGRITETSLÄGE' : '');
     draw();
@@ -491,11 +616,17 @@ var CommandSaver = (function () {
     root.className = '';
   }
 
+  if (window.Office && Office.on) Office.on('settings', function () { if (on) update(); });   // platserna ändrade från mobilen
+
   return {
     show: show, hide: hide, isOn: function () { return on; },
     /** Sant under arbetsdagen (ett Office-läge gäller), när Command Center ska ersätta den valda skärmsläckaren. */
     workday: function () { return !!mode(); },
-    /** Ritar om direkt (test). */
-    redraw: function () { if (on) update(); }
+    /** Ritar om direkt (test, och när platserna ändras från mobilen). */
+    redraw: function () { if (on) update(); },
+    /** Rutorna som går att lägga på en plats, och standardplatserna (O.R.T.I. Connect, office.js valid). */
+    MODS: MODS, DEF_SLOTS: DEF_SLOTS,
+    /** Det som syns på varje plats just nu: {p1: 'chip', …}. */
+    slots: function () { layout(); var o = {}; for (var i = 0; i < 9; i++) { o['p' + (i + 1)] = ''; for (var k in BOX) if (BOX.hasOwnProperty(k) && BOX[k] === POS[i]) o['p' + (i + 1)] = k; } return o; }
   };
 })();

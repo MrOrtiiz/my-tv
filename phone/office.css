@@ -103,3 +103,6 @@
 #officeCtl .hchecks { display: flex; flex-direction: column; gap: 2px; padding: 0 0 10px 76px; }
 #officeCtl .hcheck { display: flex; gap: 10px; align-items: center; min-height: 36px; font-size: 14px; color: var(--text); }
 #officeCtl .hcheck.d span { color: var(--dim); text-decoration: line-through; }
+#officeCtl .ocmd { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 8px 0; }
+#officeCtl .ocmdc { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 6px; border: 1px solid var(--line); border-radius: 10px; }
+#officeCtl .ocmdc .inp { height: 40px; padding: 0 6px; font-size: 13px; width: 100%; box-sizing: border-box; }

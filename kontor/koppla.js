@@ -219,6 +219,7 @@ var Koppla = (function () {
     } else if (a === 'test' && window.Orti && Orti.test) Orti.test();
     else if (a === 'brief' && window.Briefing) { note = Briefing.sayNow(String(o.type || '')) || 'Inget att säga just nu (data saknas).'; }
     else if (a === 'reset') Office.reset();
+    else if (a === 'cmdshow' && window.CommandSaver) ok = CommandSaver.show();   // Command Center visas nu (vilken tangent som helst stänger)
     else if (a !== 'get') ok = false;
     officeState(note || (ok ? '' : 'Ändringen godtogs inte.'), ok);
   }

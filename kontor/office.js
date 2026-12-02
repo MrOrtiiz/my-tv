@@ -40,6 +40,8 @@ var Office = (function () {
     voice: {auto: true, quiet: [], types: {remind: true, brief: true, system: true, focus: true, greet: true, match: true,
       traffic: true, weather: true, update: true, mode: false}, lunchImportant: true},
     focus: {def: 25},
+    // Command Center (kommando.js): vad som står på skärmsläckarens nio platser, p1 uppe till vänster … p9 nere till höger.
+    cmd: {slots: {p1: 'chip', p2: 'gauges', p3: 'clock', p4: 'agenda', p5: 'temp', p6: 'wifi', p7: 'load', p8: 'traffic', p9: 'tasks'}},
     rotate: {secs: 20, pause: true, anim: 'fade', time: {},   // time: egen visningstid per panel (sekunder)
       // Systemstatus syns bara på fråga (OfficeView.show) och Prestanda ligger i ringarna (holo4.js); båda kan läggas på en plats.
       slots: {ltop: ['agenda', 'arshjul'], lmid: ['mission', 'arenden'], lbot: [], rtop: ['atmos', 'barca'], rmid: [], rbot: ['traffic'], cbot: ['spotify']}},
@@ -122,6 +124,16 @@ var Office = (function () {
     if (path === 'rotate.slots') {
       if (!isObj(value)) return false;
       for (var sk in value) if (value.hasOwnProperty(sk) && (!/^(ltop|lmid|lbot|rtop|rmid|rbot|cbot)$/.test(sk) || !slotOk(value[sk]))) return false;
+      return true;
+    }
+    if (path === 'cmd.slots') {   // alla nio platser på en gång; samma ruta får bara stå på en plats
+      if (!isObj(value)) return false;
+      var seen = {}, CM = ['chip', 'gauges', 'clock', 'agenda', 'temp', 'wifi', 'load', 'traffic', 'tasks', 'arshjul', 'arenden', 'spotify', 'barca'];
+      for (var ck in value) {
+        if (!value.hasOwnProperty(ck)) continue;
+        if (!/^p[1-9]$/.test(ck) || typeof value[ck] !== 'string' || (value[ck] && CM.indexOf(value[ck]) < 0) || (value[ck] && seen[value[ck]])) return false;
+        seen[value[ck]] = 1;
+      }
       return true;
     }
     if (path === 'remind') return value instanceof Array && value.length <= 4 && value.every(function (n) { return [15, 10, 5, 1].indexOf(n) >= 0; });

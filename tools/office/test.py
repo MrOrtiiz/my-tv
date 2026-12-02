@@ -308,6 +308,11 @@ async def main():
           return [ok, CommandSaver.isOn(), CommandSaver.workday(), Prefs.cmdWork(), r.className, r.querySelector('.c-time').textContent.length,
             r.querySelector('.c-week').textContent]; })()""")
         rec('Command Center: visas under arbetsdagen med klockan och läget', cc[0] and cc[1] and cc[2] and cc[3] and cc[4] == 'on' and cc[5] == 7 and 'COMMAND MODE' in cc[6], cc)
+        cs = await ev("""(function(){ var a = Office.set('cmd.slots', {p1:'chip',p2:'arshjul',p3:'clock',p4:'arenden',p5:'agenda',p6:'barca',p7:'spotify',p8:'traffic',p9:''});
+          var b = Office.set('cmd.slots', {p1:'clock',p2:'clock'}); var sl = CommandSaver.slots(); CommandSaver.redraw();
+          var r = [a, b, sl.p2, sl.p4, sl.p9, document.querySelector('#cmdsaver .c-clock').style.left];
+          Office.set('cmd.slots', CommandSaver.DEF_SLOTS); return r; })()""")
+        rec('Command Center: egna platser (årshjul, ärenden, Barça, Spotify, tom plats); samma ruta två gånger godtas inte', cs == [True, False, 'arshjul', 'arenden', '', '1280px'], cs)
         await ev("CommandSaver.hide()")
         rec('Command Center: döljs igen', await ev("!CommandSaver.isOn() && document.getElementById('cmdsaver').className === ''"))
 
