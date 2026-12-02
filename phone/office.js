@@ -328,8 +328,8 @@ var OfficeControl = (function () {
 
   // MARK: - Skärmsläckaren Command Center (kontor/kommando.js): vad som står på de nio platserna
 
-  var CMD = [['', 'Tom'], ['chip', 'O.R.T.I.-chippet'], ['clock', 'Klockan'], ['gauges', 'Systemmätare'], ['agenda', 'Dagens agenda'], ['temp', 'Temperatur'],
-    ['wifi', 'Wifi'], ['load', 'Mötesbelastning'], ['traffic', 'Trafiken hem'], ['tasks', 'Uppdrag'], ['arshjul', 'Årshjul'], ['arenden', 'HUL-ärenden'],
+  var CMD = [['', 'Tom'], ['chip', 'O.R.T.I.-chippet'], ['clock', 'Klockan'], ['gauges', 'Systemmätare'], ['agenda', 'Agenda :: Idag'], ['temp', 'Temperatur'],
+    ['wifi', 'Wifi'], ['week', 'Agenda :: Veckan'], ['traffic', 'Trafiken hem'], ['tasks', 'Uppdrag'], ['arshjul', 'Årshjul'], ['arenden', 'HUL-ärenden'],
     ['spotify', 'Spotify'], ['barca', 'Barça']];
   var CMD_POS = ['Uppe vänster', 'Uppe mitten', 'Uppe höger', 'Mitten vänster', 'Mitten', 'Mitten höger', 'Nere vänster', 'Nere mitten', 'Nere höger'];
   function cmdSection(S) {
@@ -353,7 +353,7 @@ var OfficeControl = (function () {
     var br = el('div', 'btnrow', b);
     var sh = el('button', 'btn', br, 'Visa på TV:n'); sh.onclick = function () { send({a: 'cmdshow'}); };
     var rs = el('button', 'btn ghost', br, 'Som från början');
-    rs.onclick = function () { set('cmd.slots', {p1: 'chip', p2: 'gauges', p3: 'clock', p4: 'agenda', p5: 'temp', p6: 'wifi', p7: 'load', p8: 'traffic', p9: 'tasks'}); };
+    rs.onclick = function () { set('cmd.slots', {p1: 'chip', p2: 'gauges', p3: 'clock', p4: 'agenda', p5: 'temp', p6: 'wifi', p7: 'week', p8: 'traffic', p9: 'tasks'}); };
   }
 
   // MARK: - HUL:s årshjul (kontor/arshjul.js; originalet i Yuris Drive, sparas genom årshjulsskriptet kontor/hul-script.gs)

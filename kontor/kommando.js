@@ -3,10 +3,13 @@
  * hörnvinklar, ett rutnät av mätare och diagram i is-blått, och O.R.T.I.:s emblem (atomen) i en ring uppe till vänster – inspirerat
  * av en bild Yuri valde (2026-12-01). Allt som visas är riktiga värden:
  * Nio platser i tre rader och tre spalter; vad som står var väljs i O.R.T.I. Connect (Office → Skärmsläckaren
- * Command Center, inställningen cmd.slots). Standard:
+ * Command Center, inställningen cmd.slots). Samma tema som startsidan (2026-12-02): O.R.T.I.-raden överst, tunn ram med
+ * skalstreck, svaga ringar i mitten, diskreta rubriker och bärnsten för "nu". Standard:
  *   rad 1: chippet med läget, sex mätare (arbetsdagen, möten, uppdrag, fokus, wifi, svarstid), klockan
- *   rad 2: dagens agenda som staplar på dagens tidsaxel, temperaturen 12 timmar framåt, wifi-signalen senaste minuterna
- *   rad 3: mötesbelastningen i tiominutersstaplar, restiden hem i dag och prognosen framåt, uppdragen per status (cirkel) och de viktigaste
+ *   rad 2: Agenda :: Idag (mötena på dagens tidsaxel och mötesbelastningen i tiominutersstaplar under), temperaturen
+ *          12 timmar framåt, wifi-signalen senaste minuterna
+ *   rad 3: Agenda :: Veckan (de fem närmaste arbetsdagarna, en rad per dag, och veckans snitt per tio minuter under),
+ *          restiden hem i dag och prognosen framåt, uppdragen per status (cirkel) och de viktigaste
  * Rutor som också går att välja: Årshjul och HUL-ärenden (arshjul.js), Spotify (spotify.js) och Barça (barca.js).
  * Integritetsläget: inga titlar ("Möte", "Uppdrag n"). Under arbetstid visas den i stället för den valda skärmsläckaren
  * (Hemskärm → Command Center under arbetstid); den kan också väljas som skärmsläckare.
@@ -28,13 +31,14 @@ var CommandSaver = (function () {
   // Vad som står var väljer Yuri i O.R.T.I. Connect (Office-inställningen cmd.slots); varje ruta ritas efter sin plats.
   var POS = [], COLX = [80, 680, 1280], ROWY = [84, 403, 722], CW = 560, RH = 283;
   for (var pr = 0; pr < 3; pr++) for (var pc = 0; pc < 3; pc++) POS.push([COLX[pc], ROWY[pr], CW, RH]);
-  var MODS = ['chip', 'gauges', 'clock', 'agenda', 'temp', 'wifi', 'load', 'traffic', 'tasks', 'arshjul', 'arenden', 'spotify', 'barca'];
-  var DEF_SLOTS = {p1: 'chip', p2: 'gauges', p3: 'clock', p4: 'agenda', p5: 'temp', p6: 'wifi', p7: 'load', p8: 'traffic', p9: 'tasks'};
+  var MODS = ['chip', 'gauges', 'clock', 'agenda', 'temp', 'wifi', 'week', 'traffic', 'tasks', 'arshjul', 'arenden', 'spotify', 'barca'];
+  var DEF_SLOTS = {p1: 'chip', p2: 'gauges', p3: 'clock', p4: 'agenda', p5: 'temp', p6: 'wifi', p7: 'week', p8: 'traffic', p9: 'tasks'};
   var BOX = {};   // ruta → [x, y, w, h] för det som syns just nu (layout())
   function layout() {
     var s = (window.Office && Office.get ? Office.get('cmd.slots') : null) || DEF_SLOTS, out = {}, key = [];
     for (var i = 0; i < 9; i++) {
       var m = s['p' + (i + 1)];
+      if (m === 'load') m = 'week';   // Mötesbelastningen finns nu i Agenda :: Idag
       if (m && MODS.indexOf(m) >= 0 && !out[m]) out[m] = POS[i];
       key.push(m || '');
     }
@@ -111,22 +115,26 @@ var CommandSaver = (function () {
   }
   function line(x1, y1, x2, y2, color, w) { g.strokeStyle = color; g.lineWidth = w || 1; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
 
-  /** En ruta: tunn ram, hörnvinklar, rubrik med en kort list. */
+  /**
+   * En ruta i startsidans stil: ingen ram, en diskret rubrik (kort list och text), en mycket svag linje fram till stämpeln
+   * till höger och en liten punkt i slutet, och en tunn lodrät linje längs rutans vänsterkant. Utan rubrik: ingenting.
+   */
   function frame(b, title, tag) {
-    var x = b[0], y = b[1], w = b[2], h = b[3], k = 16;
-    g.fillStyle = 'rgba(10, 27, 44, 0.38)'; g.fillRect(x, y, w, h);
-    g.strokeStyle = rgba(ICE, 0.14); g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-    g.strokeStyle = rgba(ICE, 0.75); g.lineWidth = 1.5; g.beginPath();
-    g.moveTo(x, y + k); g.lineTo(x, y); g.lineTo(x + k, y);
-    g.moveTo(x + w - k, y); g.lineTo(x + w, y); g.lineTo(x + w, y + k);
-    g.moveTo(x + w, y + h - k); g.lineTo(x + w, y + h); g.lineTo(x + w - k, y + h);
-    g.moveTo(x + k, y + h); g.lineTo(x, y + h); g.lineTo(x, y + h - k);
-    g.stroke();
-    if (title) {
-      g.fillStyle = rgba(ICE, 0.85); g.fillRect(x + 18, y + 20, 3, 14);
-      txt(title, x + 30, y + 33, 13, rgba(ICE, 0.92), 'left', 600, 2.5);
-      if (tag) txt(tag, x + w - 18, y + 33, 12, rgba(DIM, 1), 'right', 600, 1.5);
+    var x = b[0], y = b[1], w = b[2], h = b[3];
+    if (!title) return;
+    font(13, 600);
+    var tw = 30, i;
+    for (i = 0; i < title.length; i++) tw += g.measureText(title.charAt(i)).width + 2.5;
+    g.fillStyle = rgba(ICE, 0.85); g.fillRect(x + 18, y + 20, 3, 14);
+    txt(title, x + 30, y + 33, 13, rgba(ICE, 0.92), 'left', 600, 2.5);
+    var gw = 0, k;
+    if (tag) { font(12, 600); gw = 18; for (k = 0; k < tag.length; k++) gw += g.measureText(tag.charAt(k)).width + 1.5; }
+    line(x + tw + 14, y + 27.5, x + w - gw - 16, y + 27.5, 'rgba(172, 208, 225, 0.12)', 1);
+    if (tag) {
+      txt(tag, x + w - 18, y + 33, 12, rgba(DIM, 1), 'right', 600, 1.5);
     }
+    g.fillStyle = 'rgba(172, 208, 225, 0.5)'; g.fillRect(x + w - 2, y + 26, 4, 4);
+    line(x + 0.5, y + 44, x + 0.5, y + h - 4, 'rgba(172, 208, 225, 0.22)', 1);
   }
 
   function grid(x, y, w, h, cols, rows) {
@@ -172,7 +180,7 @@ var CommandSaver = (function () {
 
   function drawGauges() {
     var b = BOX.gauges, v = window.Prestanda ? Prestanda.values() : {day: null, meet: null, tasks: null, focus: null};
-    frame(b, 'SYSTEMMÄTARE', 'IDAG');
+    frame(b, 'SYSTEM :: NU', '');
     var step = b[2] / 6, cy = b[1] + 140, r = Math.min(44, Math.floor(step / 2) - 9), x0 = b[0] + step / 2, p = ping(), tt = v.tasks ? v.tasks.done + v.tasks.left : 0;
     gauge(x0, cy, r, v.day ? v.day.frac : null, v.day ? String(Math.round(v.day.frac * 100)) : '–', v.day ? '%' : '', 'ARBETSDAG');
     gauge(x0 + step, cy, r, v.meet && v.meet.planned ? v.meet.done / v.meet.planned : v.meet ? 0 : null, v.meet ? String(v.meet.done) : '–', v.meet ? '/' + v.meet.planned : '', 'MÖTEN');
@@ -186,29 +194,110 @@ var CommandSaver = (function () {
       p && p.lvl === 'bad' ? RED : p && p.lvl === 'warn' ? AMBER : ICE);
   }
 
+  /** Mötestiden i tiominutersfack mellan t0 och t1: [andel 0–1 per fack], och minuterna sammanlagt. */
+  function occupancy(list, t0, t1) {
+    var n = Math.round((t1 - t0) / 600000), occs = [], busy = 0, i, j;
+    for (i = 0; i < n; i++) {
+      var s0 = t0 + i * 600000, s1 = s0 + 600000, occ = 0;
+      for (j = 0; j < list.length; j++) { var o = Math.min(s1, list[j].end) - Math.max(s0, list[j].start); if (o > 0) occ += o / 600000; }
+      occs.push(clamp(occ)); busy += clamp(occ) * 10;
+    }
+    return {occs: occs, busy: busy};
+  }
+  function hmin(min) { return Math.floor(min / 60) + ' H ' + two(Math.round(min % 60)) + ' MIN'; }
+
+  /** Agenda :: Idag – dagens möten på dagens tidsaxel och, under dem, mötesbelastningen i tiominutersstaplar. */
   function drawAgenda() {
     var b = BOX.agenda, d = dayBounds(), m = meetings(), now = Date.now(), i;
-    frame(b, 'DAGENS AGENDA', d.a / 60 + '–' + d.b / 60);
-    var x = b[0] + 232, y = b[1] + 56, w = b[2] - 254, rowH = 34, rows = Math.min(6, m.list.length);
-    grid(x, y, w, Math.max(rowH, rows * rowH), Math.round((d.b - d.a) / 60), Math.max(1, rows));
-    for (i = 0; i <= (d.b - d.a) / 60; i++) txt(two(d.a / 60 + i), x + w * i * 60 / (d.b - d.a), y + Math.max(rowH, rows * rowH) + 18, 10, rgba(DIM, 1), 'center', 600);
+    var oc = occupancy(m.list, d.t0, d.t1);
+    frame(b, 'AGENDA :: IDAG', m.list.length ? hmin(oc.busy) + ' I MÖTEN' : d.a / 60 + '–' + d.b / 60);
+    var x = b[0] + 232, y = b[1] + 54, w = b[2] - 254, rowH = 27, rows = Math.min(5, m.list.length), gh = 5 * rowH;
+    var hours = Math.round((d.b - d.a) / 60);
+    grid(x, y, w, gh, hours, 5);
     if (!rows) txt(m.linked ? 'INGA MÖTEN IDAG' : 'KALENDERN ÄR INTE KOPPLAD', x + w / 2, y + 22, 13, rgba(DIM, 1), 'center', 600, 1.5);
     for (i = 0; i < rows; i++) {
       var e = m.list[i], ry = y + i * rowH, done = e.end <= now, cur = e.start <= now && !done;
       var a = clamp((e.start - d.t0) / (d.t1 - d.t0)), z = clamp((e.end - d.t0) / (d.t1 - d.t0));
-      txt(hm(e.start), b[0] + 20, ry + 22, 13, rgba(cur ? '235, 245, 250' : ICE, done ? 0.4 : 0.85), 'left', 600, 1);
-      txt(priv() ? 'Möte' : cut(e.title || 'Namnlöst', 17), b[0] + 72, ry + 22, 13, cur ? '#FFFFFF' : rgba('235, 245, 250', done ? 0.4 : 0.8), 'left', 400);
+      txt(hm(e.start), b[0] + 20, ry + 19, 13, rgba(cur ? '235, 245, 250' : ICE, done ? 0.4 : 0.85), 'left', 600, 1);
+      txt(priv() ? 'Möte' : cut(e.title || 'Namnlöst', 17), b[0] + 72, ry + 19, 13, cur ? '#FFFFFF' : rgba('235, 245, 250', done ? 0.4 : 0.8), 'left', 400);
       var bx = x + a * w, bw = Math.max(4, (z - a) * w), gr = g.createLinearGradient(bx, 0, bx + bw, 0);
       gr.addColorStop(0, rgba(cur ? '235, 245, 250' : ICE, done ? 0.25 : 0.9)); gr.addColorStop(1, rgba(ICE, done ? 0.1 : 0.35));
-      g.fillStyle = gr; g.fillRect(bx, ry + 10, bw, 14);
+      g.fillStyle = gr; g.fillRect(bx, ry + 8, bw, 12);
     }
+    if (m.list.length > rows) txt('+ ' + (m.list.length - rows) + ' TILL', b[0] + 20, y + gh + 4, 10, rgba(DIM, 1), 'left', 600, 1.5);
+    // Belastningen: samma tidsaxel, en stapel per tio minuter
+    var ly = y + gh + 14, lh = 40, n = oc.occs.length, sw = w / n;
+    txt('BELASTNING', b[0] + 20, ly + 18, 10, rgba(DIM, 1), 'left', 600, 1.5);
+    txt(m.list.length ? Math.round(oc.busy / (d.b - d.a) * 100) + ' %' : '–', b[0] + 20, ly + 38, 16, '#EBF5FA', 'left', 300, 1);
+    line(x, ly + lh + 0.5, x + w, ly + lh + 0.5, rgba(ICE, 0.22));
+    for (i = 0; i < n; i++) {
+      var t0 = d.t0 + i * 600000, past = t0 + 600000 <= now, curr = t0 <= now && now < t0 + 600000, hgt = (0.08 + 0.92 * oc.occs[i]) * lh;
+      g.fillStyle = curr ? rgba(AMBER, 1) : rgba(ICE, past ? 0.7 : 0.3);
+      g.fillRect(x + i * sw + 0.5, ly + lh - hgt, Math.max(1.5, sw - 2), hgt);
+    }
+    for (i = 0; i <= hours; i++) txt(two(d.a / 60 + i), x + w * i / hours, ly + lh + 16, 10, rgba(DIM, 1), 'center', 600);
     var nx = x + clamp((now - d.t0) / (d.t1 - d.t0)) * w;
-    if (now > d.t0 && now < d.t1) { line(nx + 0.5, y - 6, nx + 0.5, y + Math.max(rowH, rows * rowH) + 4, rgba('235, 245, 250', 0.9), 1.5); txt('NU', nx, y - 10, 10, '#EBF5FA', 'center', 700, 1); }
+    if (now > d.t0 && now < d.t1) { line(nx + 0.5, y - 6, nx + 0.5, ly + lh + 2, rgba(AMBER, 1), 1.5); txt('NU', nx, y - 10, 10, rgba(AMBER, 1), 'center', 700, 1.5); }
+  }
+
+  /** Agenda :: Veckan – de fem närmaste arbetsdagarna (i dag först) som spalter på arbetsdagens tidsaxel. */
+  var WD = ['SÖN', 'MÅN', 'TIS', 'ONS', 'TOR', 'FRE', 'LÖR'];
+  function drawWeek() {
+    var b = BOX.week, d = dayBounds(), now = Date.now(), days = [], off, i, j;
+    for (off = 0; days.length < 5 && off < 14; off++) {
+      var dt = new Date(); dt.setHours(0, 0, 0, 0); dt.setDate(dt.getDate() + off);
+      if (dt.getDay() === 0 || dt.getDay() === 6) continue;
+      var l = window.Kalender && Kalender.day ? Kalender.day(off) : null, tm = [], all = 0;
+      if (l) for (j = 0; j < l.length; j++) { if (l[j].cancelled) continue; if (l[j].allDay) all++; else tm.push(l[j]); }
+      var t0 = dt.getTime() + d.a * 60000, t1 = dt.getTime() + d.b * 60000;
+      days.push({dt: dt, off: off, list: tm, all: all, t0: t0, t1: t1, busy: occupancy(tm, t0, t1).busy, ok: !!l});
+    }
+    var tot = 0, cnt = 0;
+    for (i = 0; i < days.length; i++) { tot += days[i].busy; cnt += days[i].list.length; }
+    frame(b, 'AGENDA :: VECKAN', cnt ? hmin(tot) + ' I MÖTEN' : d.a / 60 + '–' + d.b / 60);
+    if (!days.length || !days[0].ok) { none(b, 'KALENDERN ÄR INTE KOPPLAD'); return; }
+    // Samma upplägg som Agenda :: Idag: en rad per dag med mötena på arbetsdagens tidsaxel, belastningen under
+    var x = b[0] + 232, y = b[1] + 54, w = b[2] - 254, rowH = 27, gh = 5 * rowH, hours = Math.round((d.b - d.a) / 60);
+    grid(x, y, w, gh, hours, 5);
+    var sum = null;
+    for (i = 0; i < days.length; i++) {
+      var D = days[i], ry = y + i * rowH, today = D.off === 0, past = false;
+      txt(WD[D.dt.getDay()] + ' ' + D.dt.getDate(), b[0] + 20, ry + 19, 13, today ? rgba(AMBER, 1) : rgba(ICE, 0.85), 'left', 600, 1);
+      txt(D.list.length ? D.list.length + (D.list.length === 1 ? ' möte' : ' möten') + '  ·  ' + Math.floor(D.busy / 60) + ':' + two(Math.round(D.busy % 60)) : 'Inga möten',
+        b[0] + 84, ry + 19, 13, rgba('235, 245, 250', D.list.length ? 0.8 : 0.4), 'left', 400);
+      if (D.all) { g.fillStyle = rgba(AMBER, 0.9); g.fillRect(x - 12, ry + 11, 5, 5); }   // heldag
+      for (j = 0; j < D.list.length; j++) {
+        var e = D.list[j], a = clamp((e.start - D.t0) / (D.t1 - D.t0)), z = clamp((e.end - D.t0) / (D.t1 - D.t0));
+        if (z <= a) continue;
+        var done = e.end <= now, cur = e.start <= now && !done, bx = x + a * w, bw = Math.max(4, (z - a) * w), gr = g.createLinearGradient(bx, 0, bx + bw, 0);
+        gr.addColorStop(0, rgba(cur ? '235, 245, 250' : ICE, done ? 0.25 : 0.9)); gr.addColorStop(1, rgba(ICE, done ? 0.1 : 0.35));
+        g.fillStyle = gr; g.fillRect(bx, ry + 8, bw, 12);
+      }
+      var oc = occupancy(D.list, D.t0, D.t1).occs;
+      if (!sum) { sum = []; for (j = 0; j < oc.length; j++) sum.push(0); }
+      for (j = 0; j < oc.length && j < sum.length; j++) sum[j] += oc[j] / days.length;
+    }
+    // Belastningen: veckans snitt per tio minuter (när på dagen mötena brukar ligga)
+    var ly = y + gh + 14, lh = 40, n = sum ? sum.length : 0, sw = n ? w / n : 0;
+    txt('BELASTNING', b[0] + 20, ly + 18, 10, rgba(DIM, 1), 'left', 600, 1.5);
+    txt(cnt ? Math.round(tot / (days.length * (d.b - d.a)) * 100) + ' %' : '–', b[0] + 20, ly + 38, 16, '#EBF5FA', 'left', 300, 1);
+    line(x, ly + lh + 0.5, x + w, ly + lh + 0.5, rgba(ICE, 0.22));
+    for (i = 0; i < n; i++) {
+      var hgt = (0.08 + 0.92 * sum[i]) * lh;
+      g.fillStyle = rgba(ICE, 0.3 + 0.45 * sum[i]);
+      g.fillRect(x + i * sw + 0.5, ly + lh - hgt, Math.max(1.5, sw - 2), hgt);
+    }
+    for (i = 0; i <= hours; i++) txt(two(d.a / 60 + i), x + w * i / hours, ly + lh + 16, 10, rgba(DIM, 1), 'center', 600);
+    var D0 = days[0];
+    if (D0.off === 0 && now > D0.t0 && now < D0.t1) {
+      var nx = x + (now - D0.t0) / (D0.t1 - D0.t0) * w;
+      line(nx + 0.5, y - 2, nx + 0.5, y + rowH, rgba(AMBER, 1), 1.5);
+    }
   }
 
   function drawTemp() {
     var b = BOX.temp, w = window.Prefs && Prefs.weather() && window.Data ? Data.weather : null, hs = w ? (w.hours12 || w.hours || []).slice(0, 12) : [], i;
-    frame(b, 'TEMPERATUR', '12 H');
+    frame(b, 'ATMOSFÄR :: 12 H', '');
     var x = b[0] + 24, y = b[1] + 80, cw = b[2] - 48, ch = b[3] - 130;
     grid(x, y, cw, ch, 6, 4);
     if (hs.length < 2) { txt('INGET VÄDER ÄN', x + cw / 2, y + ch / 2, 13, rgba(DIM, 1), 'center', 600, 1.5); return; }
@@ -245,27 +334,6 @@ var CommandSaver = (function () {
     txt('SIGNAL  ·  SENASTE 10 MIN', x, y + ch + 18, 10, rgba(DIM, 1), 'left', 600, 1.5);
   }
 
-  /** Mötesbelastningen: en stapel per tio minuter över arbetsdagen, hög när ett möte pågår. */
-  function drawLoad() {
-    var b = BOX.load, d = dayBounds(), m = meetings().list, now = Date.now(), i, j, n = Math.round((d.b - d.a) / 10), occs = [], busy = 0;
-    for (i = 0; i < n; i++) {
-      var s0 = d.t0 + i * 600000, s1 = s0 + 600000, occ = 0;
-      for (j = 0; j < m.length; j++) { var o = Math.min(s1, m[j].end) - Math.max(s0, m[j].start); if (o > 0) occ += o / 600000; }
-      occs.push(clamp(occ));
-      busy += clamp(occ) * 10;
-    }
-    frame(b, 'MÖTESBELASTNING', Math.floor(busy / 60) + ' H ' + two(Math.round(busy % 60)) + ' MIN I MÖTEN');
-    var x = b[0] + 24, y = b[1] + 60, cw = b[2] - 48, ch = b[3] - 100, bw = cw / n;
-    grid(x, y, cw, ch, Math.round((d.b - d.a) / 60), 4);
-    for (i = 0; i < n; i++) {
-      var t0 = d.t0 + i * 600000, past = t0 + 600000 <= now, curr = t0 <= now && now < t0 + 600000;
-      var hgt = (0.06 + 0.94 * occs[i]) * ch;
-      g.fillStyle = curr ? 'rgba(235, 245, 250, 0.95)' : rgba(ICE, past ? 0.75 : 0.3);
-      g.fillRect(x + i * bw + 1, y + ch - hgt, Math.max(1.5, bw - 3), hgt);
-    }
-    for (i = 0; i <= (d.b - d.a) / 60; i += 1) txt(two(d.a / 60 + i), x + cw * i * 60 / (d.b - d.a), y + ch + 18, 10, rgba(DIM, 1), 'center', 600);
-  }
-
   /**
    * Restiden hem: dagens svar från TomTom som en yta (trafik.js sparar dem) och prognosen framåt som en streckad linje,
    * med en NU-linje emellan. Tidsaxeln går från arbetsdagens början (eller första punkten) till sista prognosen.
@@ -274,7 +342,7 @@ var CommandSaver = (function () {
     var b = BOX.traffic, st = window.Trafik && Trafik.state ? Trafik.state() : null, hi = window.Trafik && Trafik.history ? Trafik.history() : {past: [], ahead: []};
     var past = hi.past, ahead = hi.ahead, now = Date.now(), i;
     var col = st && st.level === 'red' ? RED : st && st.level === 'yellow' ? AMBER : ICE;
-    frame(b, 'RESTID HEM', st ? (st.via ? 'VIA ' + cut(st.via, 14).toUpperCase() : 'IDAG') : '');
+    frame(b, 'TRAFIKEN HEM', st ? (st.via ? 'VIA ' + cut(st.via, 14).toUpperCase() : 'IDAG') : '');
     var x = b[0] + 24, y = b[1] + 96, cw = b[2] - 48, ch = b[3] - 136;
     if (st) {
       txt(st.min + '', b[0] + 24, b[1] + 74, 30, st.level === 'red' ? 'rgb(' + RED + ')' : st.level === 'yellow' ? 'rgb(' + AMBER + ')' : '#EBF5FA', 'left', 200);
@@ -382,7 +450,9 @@ var CommandSaver = (function () {
     frame(b, '', '');
     var m = mode();
     txt('O.R.T.I.', b[0] + b[2] / 2, b[1] + b[3] - 46, 16, '#EBF5FA', 'center', 300, 6);
-    txt(m ? Office.MODE_NAME[m].toUpperCase() : 'STANDARDLÄGE', b[0] + b[2] / 2, b[1] + b[3] - 22, 11, rgba(ICE, 0.9), 'center', 600, 3);
+    font(11, 600); var mw = g.measureText((m ? Office.MODE_NAME[m] : 'STANDARDLÄGE').toUpperCase()).width + 11 * 3 + 26;
+    g.fillStyle = 'rgba(172, 208, 225, 0.92)'; g.fillRect(b[0] + b[2] / 2 - mw / 2, b[1] + b[3] - 38, mw, 22);
+    txt(m ? Office.MODE_NAME[m].toUpperCase() : 'STANDARDLÄGE', b[0] + b[2] / 2, b[1] + b[3] - 22, 11, '#07121E', 'center', 600, 3);
   }
 
   function drawClockFrame() { frame(BOX.clock, '', ''); }
@@ -392,11 +462,33 @@ var CommandSaver = (function () {
     if (!g) return;
     g.clearRect(0, 0, W, H);
     // Panelens yttre ram och en svag skanning i bakgrunden
-    g.strokeStyle = rgba(ICE, 0.18); g.lineWidth = 1; g.strokeRect(48.5, 48.5, W - 97, H - 97);
-    line(48, 48, 300, 48, rgba(ICE, 0.8), 2); line(W - 300, H - 48, W - 48, H - 48, rgba(ICE, 0.8), 2);
-    for (var i = 0; i < 48; i++) { g.fillStyle = rgba(ICE, 0.08 + (i % 4) * 0.05); g.fillRect(760 + i * 8, H - 40, 5, 2); }
+    // Svaga ringar i mitten, som hjulet på startsidan
+    var cx0 = 960, cy0 = 548, rr = [250, 330, 420, 520], j;
+    for (j = 0; j < rr.length; j++) {
+      g.strokeStyle = rgba(ICE, j % 2 ? 0.035 : 0.055); g.lineWidth = j === 1 ? 2 : 1;
+      if (g.setLineDash) g.setLineDash(j === 2 ? [3, 9] : []);
+      g.beginPath(); g.arc(cx0, cy0, rr[j], 0, Math.PI * 2); g.stroke();
+    }
+    if (g.setLineDash) g.setLineDash([]);
+    // Överraden: O.R.T.I.-märket och namnet
+    g.fillStyle = 'rgba(172, 208, 225, 0.92)'; g.fillRect(38, 16, 98, 28);
+    txt('O.R.T.I.', 87, 36, 14, '#07121E', 'center', 600, 3);
+    txt("ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE", 154, 36, 15, 'rgba(172, 208, 225, 0.85)', 'left', 500, 3.5);
+    txt('COMMAND CENTER', W - 40, 36, 15, 'rgba(172, 208, 225, 0.85)', 'right', 500, 3.5);
+    // Tunn ram med hörn och skalstreck längs kanterna
+    g.strokeStyle = 'rgba(172, 208, 225, 0.32)'; g.lineWidth = 1; g.beginPath();
+    g.moveTo(38.5, 100); g.lineTo(38.5, 62.5); g.lineTo(W - 38, 62.5); g.lineTo(W - 38, 100);
+    g.moveTo(38.5, H - 58); g.lineTo(38.5, H - 18.5); g.lineTo(78, H - 18.5);
+    g.moveTo(W - 78, H - 18.5); g.lineTo(W - 38.5, H - 18.5); g.lineTo(W - 38.5, H - 58);
+    g.stroke();
+    for (var i = 0; i < 40; i++) {
+      var ty = 140 + i * 21, long = i % 5 === 0;
+      g.fillStyle = rgba(ICE, long ? 0.35 : 0.16);
+      g.fillRect(38, ty, long ? 10 : 6, 1); g.fillRect(W - 38 - (long ? 10 : 6), ty, long ? 10 : 6, 1);
+    }
+    for (i = 0; i < 48; i++) { g.fillStyle = rgba(ICE, 0.08 + (i % 4) * 0.05); g.fillRect(760 + i * 8, H - 22, 5, 2); }
     var D = {chip: drawChipFrame, gauges: drawGauges, clock: drawClockFrame, agenda: drawAgenda, temp: drawTemp, wifi: drawWifi,
-      load: drawLoad, traffic: drawTraffic, tasks: drawTasks, arshjul: drawArshjul, arenden: drawArenden, spotify: drawSpotify, barca: drawBarca};
+      week: drawWeek, traffic: drawTraffic, tasks: drawTasks, arshjul: drawArshjul, arenden: drawArenden, spotify: drawSpotify, barca: drawBarca};
     for (var k in BOX) if (BOX.hasOwnProperty(k) && D[k]) { try { D[k](); } catch (e) { if (window.console) console.error('Command Center ' + k, e); } }
   }
 

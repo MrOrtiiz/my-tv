@@ -26,7 +26,7 @@ var Office = (function () {
   var WORK = {remind: 1, brief: 1, system: 1, focus: 1, mode: 1};   // arbetsrelaterat: pausas i Lunch Mode
 
   var DEFAULTS = {
-    v: 5,
+    v: 6,
     on: true,                          // O.R.T.I. Office över huvud taget (av: allt som förut)
     mod: {agenda: true, mission: true, viz: true, briefings: true, system: true, perf: true, rotate: true, modes: true,
       reminders: true, privacy: false, arshjul: true, arenden: true},
@@ -41,7 +41,7 @@ var Office = (function () {
       traffic: true, weather: true, update: true, mode: false}, lunchImportant: true},
     focus: {def: 25},
     // Command Center (kommando.js): vad som står på skärmsläckarens nio platser, p1 uppe till vänster … p9 nere till höger.
-    cmd: {slots: {p1: 'chip', p2: 'gauges', p3: 'clock', p4: 'agenda', p5: 'temp', p6: 'wifi', p7: 'load', p8: 'traffic', p9: 'tasks'}},
+    cmd: {slots: {p1: 'chip', p2: 'gauges', p3: 'clock', p4: 'agenda', p5: 'temp', p6: 'wifi', p7: 'week', p8: 'traffic', p9: 'tasks'}},
     rotate: {secs: 20, pause: true, anim: 'fade', time: {},   // time: egen visningstid per panel (sekunder)
       // Systemstatus syns bara på fråga (OfficeView.show) och Prestanda ligger i ringarna (holo4.js); båda kan läggas på en plats.
       slots: {ltop: ['agenda', 'arshjul'], lmid: ['mission', 'arenden'], lbot: [], rtop: ['atmos', 'barca'], rmid: [], rbot: ['traffic'], cbot: ['spotify']}},
@@ -103,6 +103,12 @@ var Office = (function () {
     }
     S.v = 5;
   }
+  // v6 (2026-12-02): Mötesbelastningen ingår i Agenda :: Idag på skärmsläckaren; dess plats får Agenda :: Veckan.
+  if (!(S.v >= 6)) {
+    var c6 = S.cmd && S.cmd.slots;
+    if (c6) for (var k6 in c6) if (c6.hasOwnProperty(k6) && c6[k6] === 'load') c6[k6] = 'week';
+    S.v = 6;
+  }
 
   function save() {
     if (typeof Prefs !== 'undefined') Prefs.set('office', S);
@@ -128,7 +134,7 @@ var Office = (function () {
     }
     if (path === 'cmd.slots') {   // alla nio platser på en gång; samma ruta får bara stå på en plats
       if (!isObj(value)) return false;
-      var seen = {}, CM = ['chip', 'gauges', 'clock', 'agenda', 'temp', 'wifi', 'load', 'traffic', 'tasks', 'arshjul', 'arenden', 'spotify', 'barca'];
+      var seen = {}, CM = ['chip', 'gauges', 'clock', 'agenda', 'temp', 'wifi', 'week', 'traffic', 'tasks', 'arshjul', 'arenden', 'spotify', 'barca'];
       for (var ck in value) {
         if (!value.hasOwnProperty(ck)) continue;
         if (!/^p[1-9]$/.test(ck) || typeof value[ck] !== 'string' || (value[ck] && CM.indexOf(value[ck]) < 0) || (value[ck] && seen[value[ck]])) return false;
