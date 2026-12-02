@@ -1259,6 +1259,8 @@ var Search = (function () {
     st.look = c.indexOf(' v5 ') >= 0 ? 'v5' : c.indexOf(' v4 ') >= 0 ? 'v4' : (typeof Prefs !== 'undefined' && Prefs.look ? Prefs.look() : '');
     if (m) { st.fest = m[2]; st.fa = b.style.getPropertyValue('--fa') || undefined; st.fb = b.style.getPropertyValue('--fb') || undefined; }
     st.night = c.indexOf(' h4-night ') >= 0;
+    st.alarm = c.indexOf(' h4-alarm ') >= 0;   // driftstörning (holo4.js): O.R.T.I. Connect blir röd
+    st.bm = c.indexOf(' h4-barca ') >= 0;      // Barça-läget (matchdag): Connect följer med
     var saver = document.querySelector('#saver.on, #hud.on, #ambient.on, #ortisaver.on');
     st.view = (window.IPTV && IPTV.playing && IPTV.playing()) ? 'play' : saver ? 'saver' : isOpen() ? 'search' : 'home';
     if (saver && typeof Prefs !== 'undefined' && Prefs.saver) st.saver = saver.id === 'hud' ? 'hud' : Prefs.saver();

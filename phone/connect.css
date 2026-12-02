@@ -461,3 +461,20 @@ body.paused .spin, body.paused .dot { animation-play-state: paused !important; }
   #toast { left: calc(50% + var(--side) / 2); bottom: 28px; }
   #offline { left: var(--side); }
 }
+
+/* Mobilteman som TV:ns utseenden. v5 (Kontrollrum v5): avfasade hörn på panelerna, rubriker i dämpat guld utan band,
+   O.R.T.I.:s atom svagt bakom allt. Driftstörning: rött rum (accentfärgen sätts av temat). */
+body[data-theme="v5"] .panel { border-radius: 0; border-color: transparent; background-clip: padding-box;
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  box-shadow: inset 0 0 0 1px var(--line); }
+body[data-theme="v5"] .panel::before { width: 20px; height: 20px; border: 0; left: 0; top: 0;
+  background: linear-gradient(135deg, transparent 9px, rgba(var(--acc), 0.8) 9.5px, rgba(var(--acc), 0.8) 10.5px, transparent 11px); }
+body[data-theme="v5"] .panel::after { width: 20px; height: 20px; border: 0; right: 0; bottom: 0;
+  background: linear-gradient(135deg, transparent 9px, rgba(var(--acc), 0.8) 9.5px, rgba(var(--acc), 0.8) 10.5px, transparent 11px); }
+body[data-theme="v5"] .tag { color: rgb(var(--amber)); }
+body[data-theme="v5"] .tag .b { background: transparent; color: rgb(var(--amber)); padding: 0; letter-spacing: 0.24em; }
+body[data-theme="v5"] .tag::after { background: linear-gradient(90deg, rgba(var(--amber), 0.5), transparent); }
+body[data-theme="v5"] #room::after { content: ''; position: absolute; left: 50%; top: 42%; width: 78vmin; height: 78vmin; transform: translate(-50%, -50%);
+  background: url(icons/orti-emblem.png) center / contain no-repeat; opacity: 0.07; }
+body[data-theme="alarm"] #room { background: radial-gradient(ellipse at 50% 38%, rgba(60, 14, 18, 0.9) 0%, rgba(34, 9, 12, 0.94) 40%, rgba(18, 5, 7, 0.98) 78%, #0A0203 100%); }
+body[data-theme="alarm"] .tag .b { background: rgba(var(--acc), 0.92); color: #1E0607; }

@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.6.3', BUILD = '2026-12-02';
+  var VERSION = '1.6.4', BUILD = '2026-12-02';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
   var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
@@ -683,8 +683,11 @@
 
   var THEMES = {
     standard: {name: 'O.R.T.I. Standard', acc: '172,208,225', acc2: '236,246,251'},
+    v4: {name: 'Kontrollrum v4', acc: '172,208,225', acc2: '236,246,251'},
+    v5: {name: 'Kontrollrum v5', acc: '172,208,225', acc2: '236,246,251'},
     barca: {name: 'O.R.T.I. Barça', acc: '220,30,80', acc2: '255,236,170'},
-    night: {name: 'Nattläge', acc: '119,164,189', acc2: '211,234,245'}
+    night: {name: 'Nattläge', acc: '119,164,189', acc2: '211,234,245'},
+    alarm: {name: 'Driftstörning', acc: '255,112,104', acc2: '255,236,234'}
   };
   // Dagens färger på TV:n (festive.js) har egna namn; de som inte finns här tas från TV:ns --fa/--fb direkt.
   var FEST_NAMES = {barca: 'Barça', valencia: 'Valencia', christmas: 'Jul', newyear: 'Nyår', lucia: 'Lucia', advent: 'Advent', candles: 'Ljus',
@@ -695,9 +698,13 @@
     /** Vad mobilen ska se ut som just nu: TV:ns tema om det följs, annars det valda. */
     pick: function () {
       var d = Devices.cur(), st = d && (Devices.live(d).status || d.lastStatus);
+      // Driftstörning på TV:n (jobbets TV, holo4.js h4-alarm): rött tills den är åtgärdad, också med eget tema.
+      if (st && st.alarm) return {key: 'alarm', t: THEMES.alarm, from: 'driftstörning på TV:n'};
       if (P.themeSync && st) {
         if (st.night) return {key: 'night', t: THEMES.night, from: 'TV:ns nattläge'};
+        if (st.bm) return {key: 'barca', t: THEMES.barca, from: 'TV:ns Barça-läge'};   // när TV:n berättar om Barça-läget (st.bm)
         if (st.fest && st.fa) return {key: 'fest-' + st.fest, t: {name: FEST_NAMES[st.fest] || st.fest, acc: st.fa, acc2: '236,246,251'}, from: 'TV:ns tema'};
+        if (st.look === 'v5' || st.look === 'v4') return {key: st.look, t: THEMES[st.look], from: 'TV:ns utseende'};
         return {key: 'standard', t: THEMES.standard, from: 'TV:ns standard'};
       }
       var k = THEMES[P.theme] ? P.theme : 'standard';
@@ -1660,7 +1667,7 @@
       var pk = Theme.pick();
       var r0 = el('div', 'row', p), l0 = el('div', 'lab', r0, 'Aktivt tema'); el('span', 's', l0, pk.t.name + ' · ' + pk.from);
       el('span', 'scope ph', l0, 'BARA MOBILEN');
-      sw('Följ TV:ns tema', 'Accentfärg, ringar och glöd följer den valda TV:n (dagens tema och nattläget i v4)', P.themeSync, function (v) { P.themeSync = v; save(); Theme.current = ''; });
+      sw('Följ TV:ns tema', 'Utseende och färger följer den valda TV:n: Kontrollrum v4/v5, dagens tema och nattläget. Vid driftstörning blir appen röd', P.themeSync, function (v) { P.themeSync = v; save(); Theme.current = ''; });
       var r1 = el('div', 'row', p); el('div', 'lab', r1, 'Eget mobiltema');
       var s1 = el('select', 'sel', r1);
       Object.keys(THEMES).forEach(function (k) { var o = el('option', '', s1, THEMES[k].name); o.value = k; if (P.theme === k) o.selected = true; });
@@ -1935,6 +1942,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.6.4 (2026-12-02): Mobilteman som TV:ns utseenden (Kontrollrum v4 och v5), som följs med Följ TV:ns tema. Appen blir röd vid en driftstörning på jobbets TV. Skärmsläckaren Command Center går att ställa in under Office.',
     '1.6.3 (2026-12-02): Office → Årshjul · HUL (jobbets TV): ändra HUL-ärenden och årshjulets aktiviteter, lägg till och ta bort, och välj vilka ärenden TV:n visar. Visa hela årshjulet på TV:n.',
     '1.6.2 (2026-12-01): Prata med O.R.T.I.: när mikrofonen är på visar jobbets TV LYSSNAR, och kärnan där följer din röst (bara nivån skickas, aldrig ljud).',
     '1.6.1 (2026-12-01): Utseendet Kontrollrum v5 (v4 med O.R.T.I.:s logga, atomen) går att välja för TV:arna hemma.',
