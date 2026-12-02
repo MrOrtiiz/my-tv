@@ -1,5 +1,5 @@
 {
- "updated": 1796221879015,
+ "updated": 1796231749910,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -52,21 +52,19 @@
  ],
  "guide": {
   "channels": 5658,
-  "programmes": 283802,
-  "barca_listings": 11,
+  "programmes": 282035,
+  "barca_listings": 8,
   "until": "2026-12-03T15:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-02 15:15 | Euroleague: Valencia - Panathinaikos  | 100 min",
   "12-03 14:30 | MotoGP '26: Valencia MotoGP  | 60 min",
+  "12-03 17:00 | MotoGP '26: Valencia Moto2  | 60 min",
+  "12-03 18:00 | MotoGP '26: Valencia Moto3  | 60 min",
   "12-03 04:05 | LaLiga EA Sports: Valencia - Osasuna  | 115 min",
   "12-03 07:30 | MotoGP '26: Valencia Moto2  | 60 min",
   "12-03 08:30 | MotoGP '26: Valencia MotoGP  | 60 min",
   "12-03 04:35 | Španjolska liga: Valencia - Osasuna  | 110 min",
-  "12-02 15:00 | Moto GP Valencia: Moto GP - UTRKA  | 75 min",
   "12-03 04:05 | LaLiga EA Sports: Valencia - Osasuna  | 115 min",
-  "12-02 14:20 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 190 min",
-  "12-02 14:20 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 190 min",
   "12-03 04:05 | LaLiga EA Sports: Valencia - Osasuna  | 115 min",
   "12-03 03:00 | Fotbal Spania: Valencia - Real Madrid  | 120 min",
   "12-03 13:00 | Fotbal Spania: Rayo Vallecano - Valencia  | 120 min",
@@ -78,9 +76,7 @@
   "12-02 20:30 | MotoGP - Valencia Moto2  | 60 min",
   "12-02 21:30 | MotoGP - Valencia MotoGP  | 60 min",
   "12-03 05:10 | Porsche Sprint Cup Challenge SE: Valencia Sport Division Race 1  | 70 min",
-  "12-03 05:10 | Porsche Sprint Cup Challenge SE: Valencia Sport Division Race 1  | 70 min",
-  "12-02 15:15 | Motul Grand Prix of Valencia (Sprint race MotoGP) (394)  | 60 min",
-  "12-02 16:15 | Motul Grand Prix of Valencia (závod MotoGP) (22)  | 90 min"
+  "12-03 05:10 | Porsche Sprint Cup Challenge SE: Valencia Sport Division Race 1  | 70 min"
  ],
  "table": {
   "league": "LaLiga",
