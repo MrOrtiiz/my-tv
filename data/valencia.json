@@ -1,5 +1,5 @@
 {
- "updated": 1796178722603,
+ "updated": 1796189097212,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -52,23 +52,19 @@
  ],
  "guide": {
   "channels": 5658,
-  "programmes": 285086,
-  "barca_listings": 21,
-  "until": "2026-12-03T05:00:00+01:00"
+  "programmes": 283308,
+  "barca_listings": 13,
+  "until": "2026-12-03T06:00:00+01:00"
  },
  "barca_titles_seen": [
   "12-02 08:00 | Košarka – Euroleague: Valencia – Panathinaikos  | 120 min",
-  "12-02 02:00 | Fudbal – Španska liga: Valencia – Osasuna  | 120 min",
-  "12-02 02:55 | Moto GP: Valencia - TESTOVI  | 185 min",
   "12-02 15:15 | Euroleague: Valencia - Panathinaikos  | 100 min",
   "12-02 08:45 | Moto GP Valencia: Moto GP - UTRKA  | 75 min",
   "12-02 09:00 | Piłka nożna: Liga hiszpańska - mecz: Valencia CF - CA Osasuna  | 140 min",
-  "12-02 05:00 | MotoGP HL '26: Valencia Moto3  | 5 min",
-  "12-02 05:05 | MotoGP HL '26: Valencia Moto2  | 5 min",
-  "12-02 05:10 | MotoGP HL '26: Valencia MotoGP  | 5 min",
   "12-02 11:30 | MotoGP '26: Valencia Moto3  | 60 min",
   "12-02 12:30 | MotoGP '26: Valencia Moto2  | 60 min",
   "12-02 13:30 | MotoGP '26: Valencia MotoGP  | 60 min",
+  "12-03 04:05 | LaLiga EA Sports: Valencia - Osasuna  | 115 min",
   "12-02 13:00 | Moto GP Valencia: Moto 3 - UTRKA  | 60 min",
   "12-02 14:00 | Moto GP Valencia: Moto 2 - UTRKA  | 60 min",
   "12-02 15:00 | Moto GP Valencia: Moto GP - UTRKA  | 75 min",
@@ -81,7 +77,11 @@
   "12-02 10:10 | Moto Gp 2026 - Motul Grand Prix Of Valencia - Corrida  | 75 min",
   "12-02 08:00 | Moto 3 2026 - Motul Grand Prix Of Valencia - Corrida  | 65 min",
   "12-02 09:05 | Moto 2 - Motociclismo - Motul Grand Prix Of Valencia - Corrida  | 65 min",
-  "12-02 10:10 | Moto Gp 2026 - Motul Grand Prix Of Valencia - Corrida  | 75 min"
+  "12-02 10:10 | Moto Gp 2026 - Motul Grand Prix Of Valencia - Corrida  | 75 min",
+  "12-03 04:05 | LaLiga EA Sports: Valencia - Osasuna  | 115 min",
+  "12-02 09:50 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 210 min",
+  "12-02 14:20 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 190 min",
+  "12-02 09:50 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 210 min"
  ],
  "table": {
   "league": "LaLiga",
