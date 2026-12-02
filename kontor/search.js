@@ -1259,6 +1259,7 @@ var Search = (function () {
     st.look = c.indexOf(' v5 ') >= 0 ? 'v5' : c.indexOf(' v4 ') >= 0 ? 'v4' : (typeof Prefs !== 'undefined' && Prefs.look ? Prefs.look() : '');
     if (m) { st.fest = m[2]; st.fa = b.style.getPropertyValue('--fa') || undefined; st.fb = b.style.getPropertyValue('--fb') || undefined; }
     st.night = c.indexOf(' h4-night ') >= 0;
+    st.fr = window.Festive && Festive.rev ? Festive.rev() : 0;   // högtidslistans version (O.R.T.I. Connect skickar en nyare)
     st.alarm = c.indexOf(' h4-alarm ') >= 0;   // driftstörning (holo4.js): O.R.T.I. Connect blir röd
     st.bm = c.indexOf(' h4-barca ') >= 0;      // Barça-läget (matchdag): Connect följer med
     var saver = document.querySelector('#saver.on, #hud.on, #ambient.on, #ortisaver.on');
@@ -1394,6 +1395,19 @@ var Search = (function () {
     }
     if (o.t === 'tvprefs') { tellPhone({t: 'tvprefs', tv: tvName(), p: tvPrefs(), opts: tvOpts()}); return; }
     if (o.t === 'settv') { setTvPref(o.k, o.v); return; }
+    if (o.t === 'fest') {   // högtiderna och nedräkningen från O.R.T.I. Connect (festive.js setList)
+      var fr = window.Festive && Festive.setList ? Festive.setList(o.doc) : -1;
+      tellPhone({t: 'festok', fr: fr, tv: tvName()});
+      return;
+    }
+    if (o.t === 'festtry') {   // prova en animation från O.R.T.I. Connect i 20 sekunder
+      if (window.Festive && Festive.preview) {
+        Festive.preview(String(o.anim || ''), String(o.name || '').slice(0, 60), !!o.red, String(o.theme || '') || undefined);
+        clearTimeout(fromPhone.festT); fromPhone.festT = setTimeout(function () { Festive.preview(); }, 20000);
+      }
+      return;
+    }
+    if (o.t === 'festget') { tellPhone({t: 'fest', tv: tvName(), fr: window.Festive && Festive.rev ? Festive.rev() : 0, doc: window.Festive && Festive.list ? Festive.list() : null}); return; }
     if (o.t === 'getprefs') { tellPhone({t: 'prefs', tv: tvName(), s: snapshot()}); return; }
     if (o.t === 'setprefs') { applyPrefs(o.s); return; }
     if (o.t === 'ask') { ask(o.q, 'phone'); return; }

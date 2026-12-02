@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.6.4', BUILD = '2026-12-02';
+  var VERSION = '1.6.5', BUILD = '2026-12-02';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
   var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
@@ -624,11 +624,15 @@
       if (o.tv && typeof o.tv === 'string' && !d.own && (ch === 's' || !d.s) && d.name !== clip(o.tv, 40)) d.name = clip(o.tv, 40);
       if (typeof o.platform === 'string') d.platform = clip(o.platform, 20);
       if (o.status && typeof o.status === 'object') Router.status(d, o.status);
+      // Högtidslistans version på TV:n (status hemma och på jobbet, hälsningen hos kompisen): Fest skickar en nyare
+      var fr = o.status && typeof o.status.fr === 'number' ? o.status.fr : typeof o.fr === 'number' && o.t !== 'festok' ? o.fr : null;
+      if (ch === 's' && fr !== null && fr >= 0) Fest.seen(d, fr);
       // Sök-kanalen
       if (ch === 's') {
         if (typeof o.claude === 'boolean') d.caps.claude = o.claude;
         if (typeof o.plex === 'boolean') d.caps.plex = o.plex;
         if (RT.test(o.rt || '')) Router.link(d, '', o.rt);
+        if (o.t === 'fest' || o.t === 'festok') { Fest.fromTv(d, o); return; }
         if (o.t === 'prefs') { System.gotSnap(d, o.s); return; }
         if (o.t === 'tvprefs') { System.gotTvPrefs(d, o); return; }
         if (o.t === 'state') { save(); return; }
@@ -1578,6 +1582,277 @@
     }
   };
 
+  // MARK: - Högtider och nedräkning (festive.js på alla TV:ar)
+  //
+  // Mobilen håller listan (fmtv.fest) och skickar den till varje TV ({t: 'fest'} på sök-kanalen) när TV:n berättar att
+  // den har en äldre (fr i status eller hälsningen). Varje TV visar bara det som gäller dess grupp. Den svenska
+  // kalendern nedan är samma som i festive.js; här behövs den bara för att visa dagarna.
+
+  var FEST_WHERE = [['hemma', 'Hemma'], ['kontor', 'Jobbet'], ['kompis', 'Kompisen']];
+  var FEST_ANIMS = [['sparkle', 'Gnistor'], ['confetti', 'Konfetti'], ['christmas', 'Snö och slingor'], ['newyear', 'Fyrverkeri'], ['lucia', 'Lucialjus'],
+    ['advent', 'Advent'], ['candles', 'Ljuslågor'], ['hearts', 'Hjärtan'], ['hearts-pink', 'Rosa hjärtan'], ['hearts-blue', 'Blå hjärtan'], ['midsummer', 'Blomblad'],
+    ['easter', 'Påskfjädrar'], ['valborg', 'Valborgsglöd'], ['flags', 'Blågul konfetti'], ['halloween', 'Fladdermöss'], ['neon', 'Neon'], ['heroes', 'Kosmisk energi']];
+  var FEST_THEMES = [['', 'Animationens egna'], ['gold', 'Guld'], ['warm', 'Varm'], ['red', 'Röd'], ['purple', 'Lila'], ['sky', 'Himmelsblå'], ['green', 'Grön'],
+    ['fun', 'Glad'], ['christmas', 'Jul'], ['newyear', 'Nyår'], ['lucia', 'Lucia'], ['advent', 'Advent'], ['candles', 'Ljus'], ['hearts', 'Hjärtan'],
+    ['hearts-pink', 'Rosa'], ['hearts-blue', 'Blå'], ['midsummer', 'Midsommar'], ['easter', 'Påsk'], ['valborg', 'Valborg'], ['flags', 'Sverige'], ['sami', 'Sápmi'],
+    ['spain', 'Spanien'], ['colombia', 'Colombia'], ['halloween', 'Halloween'], ['neon', 'Neon'], ['heroes', 'Hjältar'], ['barca', 'Barça']];
+  var FEST_CD = [{id: 'gta', label: 'GTA VI', name: 'GTA VI släpps i dag!', y: 2026, m: 11, d: 19, before: 30, anim: 'neon', theme: '', where: ['hemma', 'kontor', 'kompis']},
+    {id: 'avengers', label: 'Avengers: Doomsday', name: 'Avengers: Doomsday har premiär!', y: 2026, m: 12, d: 16, before: 30, anim: 'heroes', theme: '', where: ['hemma', 'kontor', 'kompis']}];
+  var MON_SV = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+
+  var Fest = {
+    doc: load('fmtv.fest', null),
+    open: '',      // det som är uppfällt: 'cd:<id>', 'own:<id>', 'hol:<namn>'
+    sentAt: {},    // d.id → när listan senast skickades (högst var 20:e sekund)
+    askedAt: {},
+    cur: function () { if (!Fest.doc) Fest.doc = {rev: 0, at: 0, hol: {}, own: [], cd: FEST_CD.map(function (x) { return JSON.parse(JSON.stringify(x)); })}; return Fest.doc; },
+    /** Sparar en ändring och skickar den till alla TV:ar som går att nå. */
+    changed: function () {
+      var c = Fest.cur(), seen = 0;
+      S.devices.forEach(function (d) { var f = Devices.live(d).fr; if (typeof f === 'number' && f > seen) seen = f; });
+      c.rev = Math.max(c.rev, seen) + 1; c.at = now();
+      try { localStorage.setItem('fmtv.fest', JSON.stringify(c)); } catch (e) {}
+      Fest.sentAt = {};
+      S.devices.forEach(function (d) { if (d.s) Fest.push(d); });
+      Fest.draw(null, true);
+    },
+    push: function (d) {
+      if (!Fest.doc || !d.s) return;
+      Fest.sentAt[d.id] = now();
+      Conn.send(d, 's', {t: 'fest', doc: Fest.doc}, {nocache: true}).catch(function () {});
+    },
+    /** TV:n berättar vilken lista den har: en äldre får den nya, en nyare (mobilen har tappat sin) hämtas hit. */
+    seen: function (d, fr) {
+      var lv = Devices.live(d), c = Fest.doc;
+      lv.fr = fr;
+      if (c && c.rev > fr && now() - (Fest.sentAt[d.id] || 0) > 20000) Fest.push(d);
+      else if (fr > (c ? c.rev : 0) && now() - (Fest.askedAt[d.id] || 0) > 20000) { Fest.askedAt[d.id] = now(); Conn.send(d, 's', {t: 'festget'}, {nocache: true}).catch(function () {}); }
+      if (UI.tab === 'system') Fest.drawSync();
+    },
+    fromTv: function (d, o) {
+      if (o.t === 'festok') {
+        if (typeof o.fr === 'number' && o.fr >= 0) Devices.live(d).fr = o.fr;
+        else UI.toast(d.name + ' kunde inte läsa listan med högtider.', true);
+        if (UI.tab === 'system') Fest.drawSync();
+        return;
+      }
+      if (o.t === 'fest' && o.doc && typeof o.doc.rev === 'number' && o.doc.rev > (Fest.doc ? Fest.doc.rev : 0)) {
+        Fest.doc = {rev: o.doc.rev, at: o.doc.at || 0, hol: o.doc.hol || {}, own: Array.isArray(o.doc.own) ? o.doc.own : [], cd: Array.isArray(o.doc.cd) ? o.doc.cd : []};
+        Fest.doc.own.forEach(function (x) { if (!x.id) x.id = rid(6); });
+        Fest.doc.cd.forEach(function (x) { if (!x.id) x.id = rid(6); });
+        try { localStorage.setItem('fmtv.fest', JSON.stringify(Fest.doc)); } catch (e) {}
+        Devices.live(d).fr = o.doc.rev;
+        if (UI.tab === 'system') Fest.draw();
+      }
+    },
+    /** Den svenska kalendern ett år (samma som festive.js days()): [{name, t (ms), red, anim, theme}]. */
+    calendar: function (y) {
+      var out = [];
+      function add(dt, n) { return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n); }
+      function put(dt, name, red, anim, theme) { out.push({name: name, t: dt.getTime(), red: !!red, anim: anim || 'sparkle', theme: theme || anim || 'gold'}); }
+      function fx(m, d, name, red, anim, theme) { put(new Date(y, m - 1, d), name, red, anim, theme); }
+      function onOrAfter(m, d, wd) { var t = new Date(y, m - 1, d); return add(t, (wd - t.getDay() + 7) % 7); }
+      fx(1, 1, 'Nyårsdagen', true, 'newyear'); fx(1, 5, 'Trettondagsafton', false, 'sparkle', 'gold'); fx(1, 6, 'Trettondedag jul', true, 'sparkle', 'gold');
+      fx(2, 6, 'Samernas nationaldag', false, 'confetti', 'sami'); fx(2, 14, 'Alla hjärtans dag', false, 'hearts'); fx(3, 8, 'Internationella kvinnodagen', false, 'sparkle', 'purple');
+      fx(3, 25, 'Våffeldagen', false, 'sparkle', 'warm'); fx(4, 1, 'Första april', false, 'confetti', 'fun'); fx(4, 30, 'Valborgsmässoafton', false, 'valborg');
+      fx(5, 1, 'Första maj', true, 'sparkle', 'red'); fx(6, 6, 'Sveriges nationaldag', true, 'flags'); fx(7, 20, 'Colombias nationaldag', false, 'confetti', 'colombia');
+      fx(10, 4, 'Kanelbullens dag', false, 'sparkle', 'warm'); fx(10, 12, 'Spaniens nationaldag', false, 'confetti', 'spain'); fx(10, 24, 'FN-dagen', false, 'sparkle', 'sky');
+      fx(10, 31, 'Halloween', false, 'halloween'); fx(11, 6, 'Gustav Adolfsdagen', false, 'sparkle', 'warm'); fx(11, 7, 'Kladdkakans dag', false, 'sparkle', 'warm');
+      fx(11, 10, 'Mårtensafton', false, 'sparkle', 'warm'); fx(12, 9, 'Pepparkakans dag', false, 'sparkle', 'warm'); fx(12, 10, 'Nobeldagen', false, 'sparkle', 'gold');
+      fx(12, 13, 'Lucia', false, 'lucia'); fx(12, 24, 'Julafton', false, 'christmas'); fx(12, 25, 'Juldagen', true, 'christmas'); fx(12, 26, 'Annandag jul', true, 'christmas');
+      fx(12, 31, 'Nyårsafton', false, 'newyear');
+      var a = y % 19, b = Math.floor(y / 100), c = y % 100, dd = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g2 = Math.floor((b - f + 1) / 3);
+      var h = (19 * a + b - dd - g2 + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+      var es = new Date(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+      put(add(es, -47), 'Fettisdagen', false, 'sparkle', 'warm'); put(add(es, -3), 'Skärtorsdagen', false, 'easter'); put(add(es, -2), 'Långfredagen', true, 'easter');
+      put(add(es, -1), 'Påskafton', false, 'easter'); put(es, 'Påskdagen', true, 'easter'); put(add(es, 1), 'Annandag påsk', true, 'easter');
+      put(add(es, 39), 'Kristi himmelsfärdsdag', true, 'sparkle', 'sky'); put(add(es, 48), 'Pingstafton', false, 'sparkle', 'green'); put(add(es, 49), 'Pingstdagen', true, 'sparkle', 'green');
+      var mid = onOrAfter(6, 19, 5); put(mid, 'Midsommarafton', false, 'midsummer'); put(add(mid, 1), 'Midsommardagen', true, 'midsummer');
+      var sa = onOrAfter(10, 31, 6); put(add(sa, -1), 'Alla helgons afton', false, 'candles'); put(sa, 'Alla helgons dag', true, 'candles');
+      var may = new Date(y, 4, 31); put(add(may, -may.getDay()), 'Mors dag', false, 'hearts-pink'); put(add(onOrAfter(11, 1, 0), 7), 'Fars dag', false, 'hearts-blue');
+      var first = onOrAfter(11, 27, 0), names = ['Första advent', 'Andra advent', 'Tredje advent', 'Fjärde advent'];
+      for (var j = 0; j < 4; j++) { var adv = add(first, 7 * j), dup = out.some(function (x) { return x.t === adv.getTime(); }); if (!dup) put(adv, names[j], false, 'advent'); }
+      return out;
+    },
+    /** Högtiderna de kommande tolv månaderna, i datumordning. */
+    upcoming: function () {
+      var t0 = new Date(); t0.setHours(0, 0, 0, 0);
+      var end = new Date(t0.getFullYear() + 1, t0.getMonth(), t0.getDate()).getTime(), seen = {}, out = [];
+      Fest.calendar(t0.getFullYear()).concat(Fest.calendar(t0.getFullYear() + 1)).forEach(function (x) {
+        if (x.t < t0.getTime() || x.t >= end || seen[x.name]) return;
+        seen[x.name] = 1; out.push(x);
+      });
+      out.sort(function (a, b) { return a.t - b.t; });
+      return out;
+    },
+    dateText: function (t) { var d = new Date(t); return d.getDate() + ' ' + MON_SV[d.getMonth()]; },
+    isoDate: function (y, m, d) { return y + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d; },
+    whereText: function (w) { w = w || []; if (w.length === 3) return 'Överallt'; if (!w.length) return 'Ingenstans'; return FEST_WHERE.filter(function (g) { return w.indexOf(g[0]) >= 0; }).map(function (g) { return g[1]; }).join(' och '); },
+    /** Tre knappar Hemma / Jobbet / Kompisen; fn(nya listan). */
+    chips: function (parent, on, fn) {
+      var r = el('div', 'fchips', parent);
+      FEST_WHERE.forEach(function (g) {
+        var b = el('button', 'chip' + (on.indexOf(g[0]) >= 0 ? ' on' : ''), r, g[1]);
+        b.setAttribute('aria-pressed', on.indexOf(g[0]) >= 0 ? 'true' : 'false');
+        b.onclick = function () { var n = on.filter(function (x) { return x !== g[0]; }); if (n.length === on.length) n.push(g[0]); fn(n); };
+      });
+      return r;
+    },
+    /** Samma tre knappar i ett formulär: ändrar listan `on` på plats (sparas med Spara). */
+    toggles: function (parent, on) {
+      var r = el('div', 'fchips', parent);
+      FEST_WHERE.forEach(function (g) {
+        var b = el('button', 'chip' + (on.indexOf(g[0]) >= 0 ? ' on' : ''), r, g[1]);
+        b.onclick = function () { var i = on.indexOf(g[0]); if (i >= 0) on.splice(i, 1); else on.push(g[0]); b.classList.toggle('on', i < 0); };
+      });
+    },
+    select: function (parent, list, cur) {
+      var s = el('select', 'sel', parent);
+      list.forEach(function (x) { var o = el('option', '', s, x[1]); o.value = x[0]; if ((cur || '') === x[0]) o.selected = true; });
+      return s;
+    },
+    field: function (parent, label, input) { var f = el('label', 'ffield', parent); el('span', 'hlab', f, label); f.appendChild(input); return input; },
+    input: function (type, val) { var i = el('input', 'inp'); i.type = type; i.value = val == null ? '' : val; return i; },
+    tryOn: function (anim, name, red, theme) {
+      var d = Devices.cur();
+      if (!d || !d.s) { UI.toast('Välj en TV som är kopplad för sök.', true); return; }
+      Conn.send(d, 's', {t: 'festtry', anim: anim, name: name, red: !!red, theme: theme || ''}, {nocache: true}).catch(function () {});
+      UI.toast('Visas på ' + d.name + ' i 20 sekunder.');
+    },
+    host: null,
+    /** force: efter en egen ändring (annars ritas inget om medan något fält har fokus). */
+    draw: function (host, force) {
+      if (host) Fest.host = host;
+      host = Fest.host;
+      if (!host || !document.body.contains(host)) return;
+      if (!force && document.activeElement && host.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) return;
+      host.innerHTML = '';
+      var c = Fest.cur(), p = System.panel('fest', 'Högtider och nedräkning', host);
+      var lead = el('p', 'hint', p, 'Välj var varje dag och nedräkning ska synas. Listan sparas här i mobilen och skickas till TV:arna när de är anslutna; varje TV visar bara det som gäller den.');
+      el('span', 'scope tv', lead, 'PÅVERKAR TV:ARNA');
+      el('div', 'fsync', p).id = 'festSync';
+      Fest.drawSync();
+
+      // Nedräkningar
+      el('h3', 'fh', p, 'Nedräkningar');
+      if (!c.cd.length) el('p', 'hint', p, 'Inga nedräkningar.');
+      c.cd.slice().sort(function (a, b) { return Date.UTC(a.y, a.m - 1, a.d) - Date.UTC(b.y, b.m - 1, b.d); }).forEach(function (x) { Fest.cdRow(p, x); });
+      var addCd = el('button', 'btn', p, '+ Ny nedräkning');
+      addCd.onclick = function () {
+        var t = new Date(now() + 30 * 86400000), x = {id: rid(6), label: 'Ny nedräkning', name: '', y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate(), before: 30, anim: 'sparkle', theme: '', where: ['hemma', 'kontor', 'kompis']};
+        c.cd.push(x); Fest.open = 'cd:' + x.id; Fest.changed();
+      };
+
+      // Egna dagar
+      el('h3', 'fh', p, 'Egna dagar');
+      if (!c.own.length) el('p', 'hint', p, 'Inga egna dagar än. En egen dag går före högtiden samma datum.');
+      c.own.slice().sort(function (a, b) { return a.m - b.m || a.d - b.d; }).forEach(function (x) { Fest.ownRow(p, x); });
+      var addOwn = el('button', 'btn', p, '+ Ny dag');
+      addOwn.onclick = function () {
+        var t = new Date(), x = {id: rid(6), name: 'Ny dag', m: t.getMonth() + 1, d: t.getDate(), y: 0, red: false, anim: 'sparkle', theme: '', where: ['hemma', 'kontor', 'kompis']};
+        c.own.push(x); Fest.open = 'own:' + x.id; Fest.changed();
+      };
+
+      // Högtiderna
+      el('h3', 'fh', p, 'Högtider och temadagar');
+      el('p', 'hint', p, 'De kommande tolv månaderna. Tryck på Hemma, Jobbet eller Kompisen för att slå av eller på dagen där.');
+      Fest.upcoming().forEach(function (x) { Fest.holRow(p, x); });
+      var rs = el('button', 'btn ghost wide', p, 'Återställ alla högtider');
+      rs.onclick = function () { if (confirm('Visa alla högtider överallt med sina vanliga animationer igen? Nedräkningar och egna dagar finns kvar.')) { c.hol = {}; Fest.changed(); } };
+    },
+    drawSync: function () {
+      var n = $('festSync'); if (!n) return; n.innerHTML = '';
+      var c = Fest.doc;
+      S.devices.forEach(function (d) {
+        if (!d.s) return;
+        var fr = Devices.live(d).fr, txt = typeof fr !== 'number' ? 'inte hörd av än' : !c || c.rev === 0 ? 'sina vanliga högtider' : fr >= c.rev ? 'uppdaterad' : 'får listan när den är ansluten';
+        el('div', 'fsr' + (c && typeof fr === 'number' && fr >= c.rev ? ' ok' : ''), n, d.name + ': ' + txt);
+      });
+    },
+    rowHead: function (p, key, title, sub, red) {
+      var box = el('div', 'frow' + (Fest.open === key ? ' open' : ''), p), hd = el('div', 'fhd', box), l = el('div', 'lab', hd);
+      var t = el('div', 'ft', l, title); if (red) t.classList.add('red');
+      el('span', 's', l, sub);
+      hd.onclick = function (ev) { if (ev.target.closest('.fchips')) return; Fest.open = Fest.open === key ? '' : key; Fest.draw(); };
+      return {box: box, hd: hd};
+    },
+    cdRow: function (p, x) {
+      var t0 = new Date(); t0.setHours(0, 0, 0, 0);
+      var past = new Date(x.y, x.m - 1, x.d).getTime() < t0.getTime();
+      var c = Fest.cur(), r = Fest.rowHead(p, 'cd:' + x.id, x.label, Fest.dateText(new Date(x.y, x.m - 1, x.d)) + ' ' + x.y + '  ·  ' + (past ? 'har varit' : 'syns ' + x.before + ' dagar innan') + '  ·  ' + Fest.whereText(x.where));
+      if (Fest.open !== 'cd:' + x.id) return;
+      var f = el('div', 'fform', r.box);
+      var lab = Fest.field(f, 'Text i nedräkningen', Fest.input('text', x.label)); lab.maxLength = 40;
+      var nm = Fest.field(f, 'Text på själva dagen', Fest.input('text', x.name)); nm.maxLength = 60; nm.placeholder = x.label + ' i dag!';
+      var dt = Fest.field(f, 'Datum', Fest.input('date', Fest.isoDate(x.y, x.m, x.d)));
+      var bf = Fest.field(f, 'Syns antal dagar innan', Fest.input('number', x.before)); bf.min = 0; bf.max = 365;
+      var an = Fest.field(f, 'Animation på dagen', Fest.select(null, FEST_ANIMS, x.anim));
+      var th = Fest.field(f, 'Färger på dagen', Fest.select(null, FEST_THEMES, x.theme));
+      el('span', 'hlab', f, 'Visas');
+      var where = x.where.slice(); Fest.toggles(f, where);
+      var br = el('div', 'btnrow', f);
+      var sv = el('button', 'btn pri', br, 'Spara');
+      sv.onclick = function () {
+        var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(dt.value);
+        if (!lab.value.trim() || !m) { UI.toast('Skriv en text och välj ett datum.', true); return; }
+        x.label = clip(lab.value.trim(), 40); x.name = clip(nm.value.trim(), 60); x.y = +m[1]; x.m = +m[2]; x.d = +m[3];
+        x.before = Math.max(0, Math.min(365, Math.round(+bf.value) || 0)); x.anim = an.value; x.theme = th.value; x.where = where;
+        Fest.open = ''; Fest.changed(); UI.toast('Sparat. Skickas till TV:arna.');
+      };
+      var tr = el('button', 'btn', br, 'Prova på TV:n'); tr.onclick = function () { Fest.tryOn(an.value, nm.value.trim() || lab.value.trim(), false, th.value); };
+      var rm = el('button', 'btn danger', br, 'Ta bort');
+      rm.onclick = function () { if (!confirm('Ta bort nedräkningen ' + x.label + '?')) return; c.cd = c.cd.filter(function (y) { return y !== x; }); Fest.open = ''; Fest.changed(); };
+    },
+    ownRow: function (p, x) {
+      var c = Fest.cur(), r = Fest.rowHead(p, 'own:' + x.id, x.name, Fest.dateText(new Date(x.y || 2000, x.m - 1, x.d)) + (x.y ? ' ' + x.y : ' varje år') + '  ·  ' + Fest.whereText(x.where), x.red);
+      if (Fest.open !== 'own:' + x.id) return;
+      var f = el('div', 'fform', r.box);
+      var nm = Fest.field(f, 'Namn', Fest.input('text', x.name)); nm.maxLength = 60;
+      var yr = x.y || new Date().getFullYear(), dt = Fest.field(f, 'Datum', Fest.input('date', Fest.isoDate(yr, x.m, x.d)));
+      var ev = el('label', 'fcheck', f), every = el('input', '', ev); every.type = 'checkbox'; every.checked = !x.y; ev.appendChild(document.createTextNode(' Varje år'));
+      var rl = el('label', 'fcheck', f), red = el('input', '', rl); red.type = 'checkbox'; red.checked = !!x.red; rl.appendChild(document.createTextNode(' Röd dag'));
+      var an = Fest.field(f, 'Animation', Fest.select(null, FEST_ANIMS, x.anim));
+      var th = Fest.field(f, 'Färger', Fest.select(null, FEST_THEMES, x.theme));
+      el('span', 'hlab', f, 'Visas');
+      var where = x.where.slice(); Fest.toggles(f, where);
+      var br = el('div', 'btnrow', f);
+      var sv = el('button', 'btn pri', br, 'Spara');
+      sv.onclick = function () {
+        var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(dt.value);
+        if (!nm.value.trim() || !m) { UI.toast('Skriv ett namn och välj ett datum.', true); return; }
+        x.name = clip(nm.value.trim(), 60); x.m = +m[2]; x.d = +m[3]; x.y = every.checked ? 0 : +m[1]; x.red = red.checked; x.anim = an.value; x.theme = th.value; x.where = where;
+        Fest.open = ''; Fest.changed(); UI.toast('Sparat. Skickas till TV:arna.');
+      };
+      var tr = el('button', 'btn', br, 'Prova på TV:n'); tr.onclick = function () { Fest.tryOn(an.value, nm.value.trim(), red.checked, th.value); };
+      var rm = el('button', 'btn danger', br, 'Ta bort');
+      rm.onclick = function () { if (!confirm('Ta bort ' + x.name + '?')) return; c.own = c.own.filter(function (y) { return y !== x; }); Fest.open = ''; Fest.changed(); };
+    },
+    holRow: function (p, x) {
+      var c = Fest.cur(), o = c.hol[x.name] || {off: [], anim: '', theme: ''}, on = FEST_WHERE.map(function (g) { return g[0]; }).filter(function (g) { return o.off.indexOf(g) < 0; });
+      var changed = o.anim || o.theme, sub = Fest.dateText(x.t) + (x.red ? '  ·  röd dag' : '') + (changed ? '  ·  ändrad' : '');
+      var r = Fest.rowHead(p, 'hol:' + x.name, x.name, sub, x.red);
+      Fest.chips(r.hd, on, function (n) {
+        var off = FEST_WHERE.map(function (g) { return g[0]; }).filter(function (g) { return n.indexOf(g) < 0; });
+        c.hol[x.name] = {off: off, anim: o.anim, theme: o.theme};
+        if (!off.length && !o.anim && !o.theme) delete c.hol[x.name];
+        Fest.changed();
+      });
+      if (Fest.open !== 'hol:' + x.name) return;
+      var f = el('div', 'fform', r.box);
+      var an = Fest.field(f, 'Animation', Fest.select(null, [['', 'Som vanligt']].concat(FEST_ANIMS), o.anim));
+      var th = Fest.field(f, 'Färger', Fest.select(null, [['', 'Som vanligt']].concat(FEST_THEMES.slice(1)), o.theme));
+      var br = el('div', 'btnrow', f);
+      var sv = el('button', 'btn pri', br, 'Spara');
+      sv.onclick = function () {
+        c.hol[x.name] = {off: o.off, anim: an.value, theme: th.value};
+        if (!o.off.length && !an.value && !th.value) delete c.hol[x.name];
+        Fest.open = ''; Fest.changed(); UI.toast('Sparat. Skickas till TV:arna.');
+      };
+      var tr = el('button', 'btn', br, 'Prova på TV:n'); tr.onclick = function () { Fest.tryOn(an.value || x.anim, x.name, x.red, th.value || (an.value ? '' : x.theme)); };
+      if (changed) { var rs = el('button', 'btn ghost', br, 'Som vanligt'); rs.onclick = function () { if (o.off.length) c.hol[x.name] = {off: o.off, anim: '', theme: ''}; else delete c.hol[x.name]; Fest.open = ''; Fest.changed(); }; }
+    }
+  };
+
   // MARK: - System
 
   var System = {
@@ -1592,10 +1867,11 @@
       el('div', '', b).id = 'sysAdd';
       el('div', '', b).id = 'sysLook';
       el('div', '', b).id = 'sysTv';
+      el('div', '', b).id = 'sysFest';
       el('div', '', b).id = 'sysInt';
       el('div', '', b).id = 'sysDiag';
       el('div', '', b).id = 'sysAbout';
-      System.drawDevices(); System.drawAdd(); System.drawLook(); System.drawTv(); System.drawInt(); System.drawDiag(); System.drawAbout();
+      System.drawDevices(); System.drawAdd(); System.drawLook(); System.drawTv(); Fest.draw($('sysFest')); System.drawInt(); System.drawDiag(); System.drawAbout();
     },
     openDev: '',
     drawDevices: function () {
@@ -1942,6 +2218,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.6.5 (2026-12-02): System → Högtider och nedräkning: slå av och på varje högtid, byt animation och färger, lägg till egna dagar och ändra nedräkningarna, och välj för varje sak om den ska synas hemma, på jobbet eller hos kompisen. Prova en animation på TV:n i 20 sekunder.',
     '1.6.4 (2026-12-02): Mobilteman som TV:ns utseenden (Kontrollrum v4 och v5), som följs med Följ TV:ns tema. Appen blir röd vid en driftstörning på jobbets TV. Skärmsläckaren Command Center går att ställa in under Office.',
     '1.6.3 (2026-12-02): Office → Årshjul · HUL (jobbets TV): ändra HUL-ärenden och årshjulets aktiviteter, lägg till och ta bort, och välj vilka ärenden TV:n visar. Visa hela årshjulet på TV:n.',
     '1.6.2 (2026-12-01): Prata med O.R.T.I.: när mikrofonen är på visar jobbets TV LYSSNAR, och kärnan där följer din röst (bara nivån skickas, aldrig ljud).',
@@ -2052,5 +2329,5 @@
 
   // För tester i webbläsaren
   window.ORTIConnect = {S: S, Devices: Devices, Conn: Conn, Link: Link, UI: UI, Theme: Theme, Orti: Orti, Scan: Scan, version: VERSION,
-    el: el, tag: tag, clip: clip, OfficeHook: OfficeHook};
+    el: el, tag: tag, clip: clip, OfficeHook: OfficeHook, Fest: Fest};
 })();

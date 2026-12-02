@@ -1305,8 +1305,21 @@ var Search = (function () {
     if (!o || !o.t) return;
     phoneConnected = true;
     if (window.FreeMyTV && FreeMyTV.poke) FreeMyTV.poke();
-    if (o.t === 'hello') { tellPhone({t: 'note', say: 'Ansluten till ' + tvName() + '.', claude: claudeOn(), plex: plexOn(), tv: tvName(), platform: TV.name}); if (opened && panel && panel.kind === 'phone') draw(); return; }
+    if (o.t === 'hello') { tellPhone({t: 'note', say: 'Ansluten till ' + tvName() + '.', claude: claudeOn(), plex: plexOn(), tv: tvName(), platform: TV.name, fr: window.Festive && Festive.rev ? Festive.rev() : 0}); if (opened && panel && panel.kind === 'phone') draw(); return; }
     if (o.t === 'getprefs') { tellPhone({t: 'prefs', tv: tvName(), s: snapshot()}); return; }
+    if (o.t === 'fest') {   // högtiderna och nedräkningen från O.R.T.I. Connect (festive.js setList)
+      var fr = window.Festive && Festive.setList ? Festive.setList(o.doc) : -1;
+      tellPhone({t: 'festok', fr: fr, tv: tvName()});
+      return;
+    }
+    if (o.t === 'festtry') {   // prova en animation från O.R.T.I. Connect i 20 sekunder
+      if (window.Festive && Festive.preview) {
+        Festive.preview(String(o.anim || ''), String(o.name || '').slice(0, 60), !!o.red, String(o.theme || '') || undefined);
+        clearTimeout(fromPhone.festT); fromPhone.festT = setTimeout(function () { Festive.preview(); }, 20000);
+      }
+      return;
+    }
+    if (o.t === 'festget') { tellPhone({t: 'fest', tv: tvName(), fr: window.Festive && Festive.rev ? Festive.rev() : 0, doc: window.Festive && Festive.list ? Festive.list() : null}); return; }
     if (o.t === 'setprefs') { applyPrefs(o.s); return; }
     if (o.t === 'ask') { ask(o.q, 'phone'); return; }
     if (o.t === 'later') { if (!opened) open(); if (!(status.indexOf('Titta senare') === 0 && !asked)) showLater(false); else sendResults(); return; }

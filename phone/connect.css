@@ -478,3 +478,26 @@ body[data-theme="v5"] #room::after { content: ''; position: absolute; left: 50%;
   background: url(icons/orti-emblem.png) center / contain no-repeat; opacity: 0.07; }
 body[data-theme="alarm"] #room { background: radial-gradient(ellipse at 50% 38%, rgba(60, 14, 18, 0.9) 0%, rgba(34, 9, 12, 0.94) 40%, rgba(18, 5, 7, 0.98) 78%, #0A0203 100%); }
 body[data-theme="alarm"] .tag .b { background: rgba(var(--acc), 0.92); color: #1E0607; }
+
+/* System → Högtider och nedräkning (Fest i connect.js) */
+#sys-fest .fh { margin: 20px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: rgb(var(--acc)); }
+#sys-fest .fsync { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 4px; }
+#sys-fest .fsr { font-size: 12.5px; color: var(--dim); }
+#sys-fest .fsr::before { content: '○ '; }
+#sys-fest .fsr.ok { color: var(--text); }
+#sys-fest .fsr.ok::before { content: '● '; color: rgb(var(--acc)); }
+#sys-fest .frow { border-top: 1px solid var(--line); }
+#sys-fest .fhd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 52px; padding: 8px 0; cursor: pointer; }
+#sys-fest .fhd .lab { flex: 1 1 160px; min-width: 0; }
+#sys-fest .fhd .ft { font-size: 15px; font-weight: 600; }
+#sys-fest .fhd .ft.red { color: rgb(var(--err)); }
+#sys-fest .fhd .s { display: block; font-size: 12.5px; color: var(--dim); }
+#sys-fest .fchips { display: flex; gap: 6px; flex-wrap: wrap; }
+#sys-fest .fchips .chip { min-height: 32px; padding: 0 10px; font-size: 12.5px; opacity: 0.55; }
+#sys-fest .fchips .chip.on { opacity: 1; }
+#sys-fest .fform { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 14px; }
+#sys-fest .ffield { display: flex; flex-direction: column; gap: 4px; }
+#sys-fest .ffield .inp, #sys-fest .ffield .sel { flex: none; width: 100%; max-width: none; box-sizing: border-box; height: 44px; font-size: 16px; }
+#sys-fest .hlab { font-size: 12px; font-weight: 600; color: var(--dim); }
+#sys-fest .fcheck { font-size: 14px; }
+#sys-fest > .btn { margin-top: 8px; }
