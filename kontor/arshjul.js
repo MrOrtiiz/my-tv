@@ -6,8 +6,8 @@
  * listan till höger, Tillbaka stänger.
  *
  * Originalet är filen hul-arshjul-tv.json i Yuris Google Drive (mappen Claude). TV:n läser och skriver den genom
- * kalenderskriptet (kontor/kalender-script.gs, samma länk som kalenderrutan): GET ?d=hul läser, POST {d:'hul', ops}
- * sparar. Ändringarna kommer från O.R.T.I. Connect (koppla.js, meddelandet hul); årshjulet i Claude sparar i samma fil.
+ * årshjulsskriptet (kontor/hul-script.gs, eget skript under kontot som äger filen; länken 'hul.url' sätts från O.R.T.I.
+ * Connect och sparas bara på TV:n): GET ?d=hul läser, POST {d:'hul', ops} sparar. Ändringarna kommer från O.R.T.I. Connect (koppla.js, meddelandet hul); årshjulet i Claude sparar i samma fil.
  * Inget om HUL ligger i repot (det är publikt). TV:n hämtar var 5:e minut medan Kontor syns och sparar det senaste.
  *
  * Filen (v 2): {v, rev, at, by, rings: [{id, name, c}], acts: [{id, ring, from, to, title, label, note, status}],
@@ -56,7 +56,7 @@ var Arshjul = (function () {
     return Math.ceil(((d - new Date(Date.UTC(d.getUTCFullYear(), 0, 1))) / 86400000 + 1) / 7);
   }
   function short(d) { return d.getDate() + ' ' + MON[d.getMonth()]; }
-  function url() { var u = typeof Prefs !== 'undefined' && Prefs.kal ? Prefs.kal('url', '') : ''; return String(u || '').trim(); }
+  function url() { var u = typeof Prefs !== 'undefined' && Prefs.hul ? Prefs.hul('url', '') : ''; return String(u || '').trim(); }
   function str(v, n) { return String(v === undefined || v === null ? '' : v).slice(0, n); }
 
   function cleanFilter(f) {
@@ -141,10 +141,10 @@ var Arshjul = (function () {
     return out.sort();
   }
 
-  // MARK: - Hämtning och sparande (kalenderskriptet)
+  // MARK: - Hämtning och sparande (årshjulsskriptet)
 
-  function ask(method, body, done) {
-    var u = url(), x = new XMLHttpRequest(), over = false;
+  function ask(method, body, done, link) {
+    var u = link || url(), x = new XMLHttpRequest(), over = false;
     function end(e, j) { if (!over) { over = true; done(e, j); } }
     if (!u) { end('nolink'); return; }
     try {
@@ -154,7 +154,7 @@ var Arshjul = (function () {
         if (x.status !== 200) { end('HTTP ' + x.status); return; }
         var j = null;
         try { j = JSON.parse(x.responseText); } catch (e) {}
-        if (!j) { end('svaret var inte från kalenderskriptet'); return; }
+        if (!j) { end('svaret var inte från årshjulsskriptet'); return; }
         if (j.error) { end(String(j.error).slice(0, 140)); return; }
         if (!j.hul && j.calendars) { end('oldscript'); return; }
         if (!j.hul || j.hul.v !== 2) { end(j.hul && j.hul.v === 1 ? 'oldfile' : 'ingen ögonblicksbild i svaret'); return; }
@@ -217,8 +217,8 @@ var Arshjul = (function () {
 
   function errText(e) {
     e = e === undefined ? err : e;
-    if (e === 'nolink') return 'Kalenderlänken saknas (Inställningar → Hemskärm → Kalenderlänk).';
-    if (e === 'oldscript') return 'Kalenderskriptet behöver den nya versionen med årshjulet (se docs/orti-office.md).';
+    if (e === 'nolink') return 'Årshjulslänken saknas. Lägg in den i O.R.T.I. Connect → O.R.T.I. → Årshjul · HUL.';
+    if (e === 'oldscript') return 'Länken går till kalenderskriptet. Årshjulet behöver sitt eget skript (kontor/hul-script.gs).';
     if (e === 'oldfile') return 'Filen i Drive har det gamla formatet. Be Claude lägga dit en ny.';
     return e ? 'Kunde inte nå årshjulet: ' + e + '.' : '';
   }
@@ -532,6 +532,21 @@ var Arshjul = (function () {
     isOpen: isOpen,
     reload: function () { load(true); },
     write: write,
+    /** Ny länk till årshjulsskriptet (från mobilen): provas först och sparas bara om skriptet svarar med filen. */
+    setLink: function (link, done) {
+      link = String(link || '').replace(/\s+/g, '');
+      if (!/^https:\/\/script\.google\.com\/.+\/exec$/i.test(link)) { done('Länken ska börja med https://script.google.com/ och sluta på /exec.'); return; }
+      ask('GET', null, function (e, j) {
+        if (e) { done(errText(e)); return; }
+        if (typeof Prefs !== 'undefined') Prefs.set('hul.url', link);
+        err = '';
+        lastAsk = Date.now();
+        receive(j.hul);
+        render();
+        changed();
+        done(null, (j.hul.acts || []).length + ' aktiviteter och ' + (j.hul.arenden || []).length + ' ärenden');
+      }, link);
+    },
     /** Hela filen och filtret, till mobilen (koppla.js delar upp den i meddelanden om 4 kB). */
     doc: function () { return data; },
     filter: function () { return {view: filter.view, owner: filter.owner, status: filter.status, prio: filter.prio}; },

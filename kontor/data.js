@@ -139,6 +139,8 @@ var Prefs = (function () {
     trafficMap: function () { return pick('trafficMap', true) !== false; },
     /** Kalenderrutan (kalender.js): en inställning ('kal.' + namnet: box, url, on), d när den inte är satt. */
     kal: function (k, d) { var x = pick('kal.' + k, d); return x === undefined || x === null ? d : x; },
+    /** HUL:s årshjul (arshjul.js): 'hul.url' är länken till årshjulsskriptet (kontor/hul-script.gs). */
+    hul: function (k, d) { var x = pick('hul.' + k, d); return x === undefined || x === null ? d : x; },
     /** Spotify-rutan (spotify.js): en inställning ('spotify.' + namnet: box, ring, meeting), d när den inte är satt. */
     spotify: function (k, d) { var x = pick('spotify.' + k, d); return x === undefined || x === null ? d : x; },
     /** Var rutorna står (rutor.js, Hemskärm → Rutor): {side: {nyckel: 'left'|'right'}, order: [nycklar]}. */

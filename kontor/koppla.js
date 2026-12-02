@@ -250,13 +250,20 @@ var Koppla = (function () {
 
   // MARK: - HUL:s årshjul (O.R.T.I. Connect → Office → Årshjul)
 
-  /** a: get | ops (ändringar, sparas i Drive genom kalenderskriptet) | filter | open | close | reload. */
+  /** a: get | ops (ändringar, sparas i Drive genom årshjulsskriptet) | link (länken till skriptet) | filter | open | close | reload. */
   function hul(o) {
     if (!window.Arshjul) { post({t: 'hulr', ok: false, note: 'Årshjulet finns inte på ' + tvName() + '.'}); return; }
     var a = String(o.a || ''), id = String(o.id || '').slice(0, 20);
     if (a === 'ops') {
       Arshjul.write(o.ops, function (err) {
         post({t: 'hulr', id: id, ok: !err, note: err || 'Sparat i årshjulet.'});   // det nya kommer med onChange
+      });
+      return;
+    }
+    if (a === 'link') {
+      post({t: 'hulr', id: id, ok: true, note: 'Provar länken …'});
+      Arshjul.setLink(String(o.v || '').slice(0, 300), function (err, what) {
+        post({t: 'hulr', id: id, ok: !err, note: err || 'Länken är sparad på ' + tvName() + ': ' + what + '.'});
       });
       return;
     }

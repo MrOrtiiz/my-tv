@@ -326,7 +326,7 @@ var OfficeControl = (function () {
     rs.onclick = function () { if (confirm('Återställa O.R.T.I. Office till standard? Uppgifterna finns kvar.')) send({a: 'reset'}); };
   }
 
-  // MARK: - HUL:s årshjul (kontor/arshjul.js; originalet i Yuris Drive, sparas genom TV:ns kalenderskript)
+  // MARK: - HUL:s årshjul (kontor/arshjul.js; originalet i Yuris Drive, sparas genom årshjulsskriptet kontor/hul-script.gs)
 
   var hul = null, hulParts = null, hulNote = '', hulBusy = false, hedit = null, hyear = 0, hreq = 0;
   var HSTATUS = [['', 'Ingen status'], ['Ej påbörjad', 'Ej påbörjad'], ['Pågår', 'Pågår'], ['Klar', 'Klar']];
@@ -368,6 +368,7 @@ var OfficeControl = (function () {
       return;
     }
     var h = hul.h || {};
+    if (!h.linked) { linkForm(b, true); return; }
     var info = 'Version ' + (hul.rev || 1) + (hul.at ? ' · sparad ' + new Date(hul.at).toLocaleString('sv-SE', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '');
     el('div', 'hint', b, info + '. Originalet ligger i din Drive; ändringar här sparas där och syns i årshjulet i Claude.');
     if (h.err) el('div', 'note bad', b, h.err);
@@ -376,6 +377,7 @@ var OfficeControl = (function () {
     var ob = el('button', 'btn pri', br, hul.open ? 'Stäng på TV:n' : 'Visa på TV:n');
     ob.onclick = function () { hsend({a: hul.open ? 'close' : 'open'}); hul.open = !hul.open; draw(); };
     var rl = el('button', 'btn', br, 'Hämta igen'); rl.onclick = function () { hsend({a: 'reload'}); };
+    var lk = el('details', 'ohow', b); el('summary', '', lk, 'Årshjulslänk'); linkForm(lk, false);
 
     // Filtret: vilka ärenden TV:n visar (panelen och hela årshjulet)
     el('div', 'osubh', b, 'FILTER PÅ TV:N');
@@ -444,6 +446,26 @@ var OfficeControl = (function () {
       if (hedit && hedit.kind === 'act' && hedit.id === x.id) actForm(it, x, rings);
     });
     if (!al.length) el('p', 'hint', alist, 'Inga aktiviteter ' + hyear + '.');
+  }
+
+  /** Länken till årshjulsskriptet (kontor/hul-script.gs): klistras in här, TV:n provar den och sparar den. */
+  function linkForm(parent, first) {
+    if (first) {
+      el('p', 'hint', parent, 'TV:n behöver länken till ditt årshjulsskript. Gör skriptet en gång (stegen står överst i kontor/hul-script.gs i repot), driftsätt det som webbapp och klistra in adressen här.');
+      if (hulNote) el('div', 'note ' + (/sparad/.test(hulNote) ? 'good' : 'bad'), parent, hulNote);
+    }
+    var f = el('form', 'field', parent); f.style.margin = '8px 0';
+    var i = el('input', '', f); i.placeholder = 'https://script.google.com/macros/s/…/exec'; i.setAttribute('aria-label', 'Årshjulslänk'); i.autocapitalize = 'none';
+    el('button', 'btn pri', f, 'Spara');
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var v = i.value.replace(/\s+/g, '');
+      if (!/^https:\/\/script\.google\.com\/.+\/exec$/i.test(v)) { C.UI.toast('Länken ska börja med https://script.google.com/ och sluta på /exec.', true); return; }
+      i.blur();
+      hulNote = 'Provar länken …';
+      hsend({a: 'link', v: v});
+      draw();
+    };
   }
 
   function nextCode() {

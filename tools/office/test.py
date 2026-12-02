@@ -12,6 +12,7 @@ BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8800'
 RELAY = BASE + '/ntfy/'
 SHOTS = '/tmp/office-shots/'
 CAL = 'https://script.google.com/macros/s/TEST/exec'
+HULURL = 'https://script.google.com/macros/s/HUL/exec'   # årshjulsskriptet (kontor/hul-script.gs)
 R = []
 ERRORS = []
 # Det O.R.T.I. säger (texten under klockan), i ordning; Orti._sim visar det utan röst.
@@ -107,7 +108,7 @@ async def router(route):
         return await route.fulfill(status=200, content_type='application/json', body='{"healthy":true}')
     if u.startswith(BASE):
         return await route.continue_()
-    if 'script.google.com' in u and 'd=hul' in u:   # HUL:s årshjul (arshjul.js), låtsad ögonblicksbild
+    if '/s/HUL/exec' in u and 'd=hul' in u:   # årshjulsskriptet (arshjul.js), låtsad fil
         return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'hul': hul()}))
     if 'script.google.com' in u:
         return await route.fulfill(status=200, content_type='application/json', body=json.dumps(calendar()))
@@ -133,8 +134,8 @@ def init(relay):
     (function(){ var c; Object.defineProperty(window, 'CONFIG', {configurable: true, get: function(){ return c; },
       set: function(v){ Object.defineProperty(v,'relay',{get:function(){return '%s';},set:function(){},enumerable:true,configurable:true}); c = v; }}); })();
     if (!localStorage.getItem('fmtv.prefs')) localStorage.setItem('fmtv.prefs', JSON.stringify({look: 'v4', h4night: 'off',
-      tomtomKey: 'test-tomtom-key', 'kal.url': '%s', 'orti.lang': 'sv', saverAfter: 99999}));
-    """ % (relay, CAL)
+      tomtomKey: 'test-tomtom-key', 'kal.url': '%s', 'hul.url': '%s', 'orti.lang': 'sv', saverAfter: 99999}));
+    """ % (relay, CAL, HULURL)
 
 
 async def kontor_index(route):
@@ -453,7 +454,7 @@ async def main():
         await ev("Arshjul.reload()")
         await pg.wait_for_function('Arshjul.health().at > 0', timeout=15000)
         hs = await ev("[Arshjul.stats(), Office.get('rotate.slots').ltop, Office.get('rotate.slots').lmid, Arshjul.health().linked]")
-        rec('Årshjulet: ögonblicksbilden hämtas genom kalenderskriptet (?d=hul)', hs[3] and hs[0]['open'] == 3 and hs[0]['done'] == 1, hs[0])
+        rec('Årshjulet: filen hämtas genom årshjulsskriptet (egen länk, ?d=hul)', hs[3] and hs[0]['open'] == 3 and hs[0]['done'] == 1, hs[0])
         rec('Årshjulet: 2 öppna utan ansvarig, 1 försenat, 1 med prio 1', hs[0]['noOwner'] == 2 and hs[0]['late'] == 1 and hs[0]['p1'] == 1, hs[0])
         rec('Årshjulet roterar med agendan, ärendena med Mission Control', hs[1] == ['agenda', 'arshjul'] and hs[2] == ['mission', 'arenden'], hs[1:3])
         await ev("Office.set('rotate.slots.ltop', ['arshjul']); Office.set('rotate.slots.lmid', ['arenden'])")

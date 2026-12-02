@@ -14,7 +14,7 @@ Hemma (`tv/`) och kompisens projektor (`kompis/`) är orörda. Utvecklas på gre
 | `kontor/rotation.js` | `OfficeView`: sex platser (ltop, lmid, lbot, rtop, rmid, rbot), rotation, visningstid per panel, prioritet vid viktiga händelser, `show(id, ms)` för att visa något en stund. En tom plats lämnar sitt utrymme (rutan ovanför växer, rutan under flyttar upp). Befintliga rutor (väder, Barça, trafik, Spotify) flyttas bara med CSS |
 | `kontor/agenda.js` | Daily Briefing: tidslinje, pågående, nästa med nedräkning, klara tonade, lediga luckor, morgondagen i End of Day |
 | `kontor/uppdrag.js` | Mission Control: arbetsuppgifterna från Påminnelser (iPhonens Genväg → TV:ns ntfy-ämne), färger, prioriteringar; bara läsning |
-| `kontor/arshjul.js` | HUL:s årshjul: panelerna ÅRSHJUL och HUL-ÄRENDEN, hela årshjulet över skärmen (OK), filtret och sparandet genom kalenderskriptet; se nedan |
+| `kontor/arshjul.js`, `kontor/hul-script.gs` | HUL:s årshjul: panelerna ÅRSHJUL och HUL-ÄRENDEN, hela årshjulet över skärmen (OK), filtret och sparandet genom årshjulsskriptet; se nedan |
 | `kontor/system.js` | Systemövervakning: nät, svarstid mot kontrollpunkten, kalender, trafik, väder, röst; grått tills det är verifierat. Panelen har ingen plats: den visas 90 s när Yuri frågar O.R.T.I. om system/status (svaret är lokalt, inget till Claude) och 10 min vid en driftstörning |
 | `kontor/prestanda.js` | Performance Monitor: `ring()` ger arbetsdagen till kärnan, där `holo4.js` ritar den i mätarringens nedre båge (150°–210°): förloppet med visare, dagens möten som streck, och under bågen ARBETSDAG %, MÖTEN, UPPDRAG och FOKUS. Panelen (SVG-mätare) finns kvar och kan läggas på en plats |
 | `kontor/ortihud.js` | Skärmsläckaren Neural Intelligence visar Office under arbetsdagen: arbetsläget i statusraden, mätarna ARBETSDAG / MÖTEN / UPPDRAG, och till höger DAGENS AGENDA och MISSION CONTROL (integritetsläget: inga titlar) |
@@ -67,20 +67,21 @@ några tider om dagen. Stegen står i mobilappen.
 
 ## HUL:s årshjul och HUL-ärendena (Yuris val 2026-12-02)
 
-**Originalet** är filen `hul-arshjul-tv.json` i Yuris Google Drive (mappen Claude). Tre ställen läser och ändrar den:
+**Originalet** är filen `hul-arshjul-tv.json` i Yuris Google Drive (yuri@ortiz.se, mappen Claude). Tre ställen läser
+och ändrar den:
 
 | Var | Hur |
 |---|---|
-| Jobbets TV (`kontor/arshjul.js`) | Genom kalenderskriptet med samma länk som kalenderrutan: GET `?d=hul` läser, POST `{d:'hul', ops}` sparar (`hulRead`/`hulWrite`/`hulApply` i `kontor/kalender-script.gs`). Hämtar var 5:e minut och när Kontor syns igen; sparar det senaste på TV:n (`fmtv.office.hul`) |
-| O.R.T.I. Connect → O.R.T.I. → Årshjul · HUL (`phone/office.js`) | Via TV:n (`koppla.js`, meddelandet `hul`): ändra, lägg till och ta bort ärenden och aktiviteter, sätta filtret, visa hela årshjulet på TV:n |
+| Jobbets TV (`kontor/arshjul.js`) | Genom årshjulsskriptet `kontor/hul-script.gs`, ett eget Apps Script under kontot som äger filen (kalenderskriptet ligger under ett annat konto och rörs inte). GET `?d=hul` läser, POST `{d:'hul', ops}` sparar (`hulRead`/`hulWrite`/`hulApply`). Länken (`hul.url`) läggs in från O.R.T.I. Connect, provas och sparas bara på TV:n. Hämtar var 5:e minut och när Kontor syns igen; sparar det senaste på TV:n (`fmtv.office.hul`) |
+| O.R.T.I. Connect → O.R.T.I. → Årshjul · HUL (`phone/office.js`) | Via TV:n (`koppla.js`, meddelandet `hul`): årshjulslänken, ändra, lägga till och ta bort ärenden och aktiviteter, sätta filtret, visa hela årshjulet på TV:n |
 | Årshjulet i Claude (artefakten) | Via Yuris Drive-koppling (mcp): läser den nyaste filen, gör ändringen med samma regler (`hulApply`) och sparar en ny fil; den gamla läggs i papperskorgen |
 
 Skriptet tar alltid den nyaste filen med namnet och lägger äldre kopior i papperskorgen när det sparar. Inget om HUL
 ligger i repot, eftersom repot är publikt.
 
-En gång: klistra in den nya `kalender-script.gs` i skriptet, Driftsätt → Hantera driftsättningar → pennan → Version: Ny
-version, och godkänn åtkomsten till Drive. Länken på TV:n är densamma. Innan dess står det i panelerna att skriptet
-behöver den nya versionen.
+En gång: gör skriptet enligt stegen överst i `kontor/hul-script.gs` (nytt projekt under yuri@ortiz.se, kör testHul,
+driftsätt som webbapp för Alla) och klistra in adressen i O.R.T.I. Connect → O.R.T.I. → Årshjul · HUL. Innan dess
+syns inte panelerna på TV:n.
 
 **På TV:n:** ÅRSHJUL roterar med agendan uppe till vänster och HUL-ÄRENDEN med Mission Control i mitten (standard från
 Office-inställningarna v4; platser som Yuri ändrat själv rörs inte). OK på någon av dem öppnar hela årshjulet över
@@ -135,8 +136,8 @@ fungerar själv.
 ```
 python3 tools/orti-connect/mockserver.py "$PWD" 8800 &
 python3 tools/office/test.py          # TV:n: lägen, moduler, Påminnelser, årshjulet, röst, fokus, rotation, omstart, sommartid (98)
-python3 tools/office/phone_test.py    # mobilen mot TV:n (också Årshjul · HUL), och att hemma-TV:n inte laddar Office Control (25)
-node tools/office/hul_script_test.js  # kalenderskriptets ändringar i årshjulet (14)
+python3 tools/office/phone_test.py    # mobilen mot TV:n (också Årshjul · HUL), och att hemma-TV:n inte laddar Office Control (27)
+node tools/office/hul_script_test.js  # årshjulsskriptets ändringar i filen (14)
 python3 tools/office/loader_test.py   # säkerhetsnätet i laddaren (13)
 python3 tools/orti-connect/test.py http://localhost:8800   # mobilappen, regression (51)
 ```

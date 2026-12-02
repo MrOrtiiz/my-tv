@@ -20,6 +20,7 @@ def rec(name, ok, note=''):
 
 HUL = {'doc': None, 'posts': 0}
 CAL = 'https://script.google.com/macros/s/TEST/exec'
+HULURL = 'https://script.google.com/macros/s/HUL/exec'   # årshjulsskriptet; läggs in från mobilen i testet
 
 
 def hul_apply(ops):
@@ -35,14 +36,14 @@ async def router(route):
     u = route.request.url
     if '/v1/health' in u:   # reläets hälsosida (ntfy.sh eller den egna servern)
         return await route.fulfill(status=200, body='{"healthy":true}')
-    if 'script.google.com' in u:   # kalenderskriptet: årshjulet (GET ?d=hul, POST ändringar), annars en tom kalender
+    if '/s/HUL/exec' in u:   # årshjulsskriptet (kontor/hul-script.gs): GET ?d=hul läser, POST sparar
         if route.request.method == 'POST':
             HUL['posts'] += 1
             res = hul_apply(json.loads(route.request.post_data or '{}').get('ops'))
             body = {'error': res['error']} if res.get('error') else {'ok': True, 'hul': HUL['doc']}
             return await route.fulfill(status=200, content_type='application/json', body=json.dumps(body))
-        if 'd=hul' in u:
-            return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'hul': HUL['doc']}))
+        return await route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'hul': HUL['doc']}))
+    if 'script.google.com' in u:   # kalenderskriptet: en tom kalender
         return await route.fulfill(status=200, content_type='application/json', body='{"ok":true,"calendars":[],"events":[]}')
     if u.startswith(BASE):
         return await route.continue_()
@@ -162,7 +163,12 @@ async def main():
         await ph.wait_for_timeout(1500)
         await ph.evaluate("OfficeControl.show(ORTIConnect.Devices.cur()); Array.prototype.filter.call(document.querySelectorAll('#officeCtl details'), function(d){return d.textContent.indexOf('Årshjul · HUL')>=0;})[0].open = true")
         await ph.evaluate("ORTIConnect.Conn.send(ORTIConnect.Devices.cur(), 'r', {t:'hul', a:'get'}, {nocache:true})")
+        await ph.wait_for_function("!!document.querySelector('#officeCtl input[aria-label=\"Årshjulslänk\"]')", timeout=15000)
+        rec('Utan länk: mobilen ber om årshjulslänken, TV:n har inget', await kt.evaluate("!Arshjul.health().linked && !Arshjul.doc()"))
+        await ph.evaluate("""u => { var i=document.querySelector('#officeCtl input[aria-label="Årshjulslänk"]'); i.value=u; i.form.querySelector('.btn.pri').click(); }""", HULURL)
         await ph.wait_for_function("document.querySelectorAll('#officeCtl .hlist .hitem').length >= 4", timeout=15000)
+        lk = await kt.evaluate("[Arshjul.health().linked, Prefs.hul('url', ''), Arshjul.doc().rev]")
+        rec('Länken från mobilen provas och sparas på TV:n, årshjulet hämtas', lk == [True, HULURL, 3], lk)
         hl = await ph.evaluate("Array.prototype.map.call(document.querySelectorAll('#officeCtl .hlist')[0].querySelectorAll('.hcode'), function(e){return e.textContent;})")
         rec('Mobilen visar ärendena från TV:n, öppna först efter prioritet', hl == ['T-002', 'T-001', 'T-004', 'T-003'], hl)
         HUL_HDR = "Array.prototype.filter.call(document.querySelectorAll('#officeCtl .hhead'), function(h){return h.textContent.indexOf(%s)>=0;})[0]"
@@ -175,7 +181,7 @@ async def main():
         await ph.wait_for_timeout(4000)
         t4 = await kt.evaluate("(function(){var a=Arshjul.doc().arenden.filter(function(x){return x.code==='T-004';})[0];return [a.owner,a.status,a.prio,a.done,a.total,a.dl,Arshjul.doc().rev,Arshjul.doc().by];})()")
         rec('Ändra ett ärende i mobilen: ansvarig, status, prio, delmoment och deadline sparas i filen (version 4)', t4 == ['Yuri', 'Pågår', 2, 1, 3, '2026-12-20', 4, 'tv'], t4)
-        rec('Ändringen gick genom kalenderskriptet (POST), filen i "Drive" är ändrad', HUL['posts'] == 1 and HUL['doc']['rev'] == 4, [HUL['posts'], HUL['doc']['rev']])
+        rec('Ändringen gick genom årshjulsskriptet (POST), filen i "Drive" är ändrad', HUL['posts'] == 1 and HUL['doc']['rev'] == 4, [HUL['posts'], HUL['doc']['rev']])
         pn = await ph.evaluate("(document.querySelector('#officeCtl .note.good')||{}).textContent||''")
         rec('Mobilen säger att det är sparat', 'Sparat' in pn, pn)
         await ph.evaluate("Array.prototype.filter.call(document.querySelectorAll('#officeCtl .btn'), function(b){return b.textContent==='+ Nytt ärende';})[0].click()")
