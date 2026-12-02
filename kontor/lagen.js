@@ -4,7 +4,9 @@
  *   1. manuellt valt läge (mobilen eller Hemskärm → Arbetsläge): tillfälligt till nästa schemabyte, eller permanent
  *   2. en pågående fokusperiod (fokus.js) → Deep Focus
  *   3. schemat (Office-inställningarna: tider per veckodag, arbetsdagar), i Stockholmstid
- *   4. standardläget (startsidan som förut)
+ *   4. Off Duty utanför arbetstiden (före och efter arbetsdagen, lediga dagar), om det är på (Office 'offDuty'):
+ *      startsidan som i standardläget, Command Center som skärmsläckare, möten och uppgifter anonyma
+ *   5. standardläget (startsidan som förut)
  *
  * Läget sätts som klasser på body (office-on, om-morning|command|lunch|focus|eod), så att office.css kan visa, tona
  * ned och färga utan att sidan laddas om. Byten tonas mjukt (office-shift). Det manuella valet sparas, så att en
@@ -27,7 +29,15 @@ var Lagen = (function () {
   }
 
   /** Läget enligt schemat vid tiden t (Office.now()). */
+  function offDuty(t) {
+    if (!Office.enabled() || Office.get('offDuty') === false) return false;
+    if (!Office.workday(t)) return true;
+    var a = Office.hhmm(Office.get('day.start')), b = Office.hhmm(Office.get('day.end'));
+    return !isNaN(a) && !isNaN(b) && b > a && (t.min < a || t.min >= b);
+  }
+
   function scheduled(t) {
+    if (offDuty(t)) return 'off';
     if (!Office.enabled() || !Office.mod('modes') || !Office.workday(t)) return 'std';
     var l = blocks(t), lastEnd = -1;
     for (var i = 0; i < l.length; i++) {
@@ -44,6 +54,8 @@ var Lagen = (function () {
     var l = blocks(t), mins = [];
     if (!Office.workday(t)) return null;
     for (var i = 0; i < l.length; i++) { mins.push(Office.hhmm(l[i][1]), Office.hhmm(l[i][2])); }
+    mins.push(Office.hhmm(Office.get('day.start')), Office.hhmm(Office.get('day.end')));   // in i och ut ur Off Duty
+    mins = mins.filter(function (x) { return !isNaN(x); });
     mins.sort(function (a, b) { return a - b; });
     var cur = scheduled(t);
     for (var j = 0; j < mins.length; j++) {
@@ -62,7 +74,7 @@ var Lagen = (function () {
     if (st.manual && Office.enabled()) return {mode: st.manual, source: 'manual', manual: st.manual, permanent: !!st.perm, until: st.until || 0, next: st.perm ? null : nx};
     if (window.Fokus && Fokus.active()) return {mode: 'focus', source: 'focus', next: null};
     var m = scheduled(t);
-    return {mode: m, source: m === 'std' ? 'std' : 'schedule', next: nx};
+    return {mode: m, source: m === 'std' ? 'std' : m === 'off' ? 'off' : 'schedule', next: nx};
   }
 
   function hasClass(e, c) { return (' ' + e.className + ' ').indexOf(' ' + c + ' ') >= 0; }
@@ -110,7 +122,7 @@ var Lagen = (function () {
     drawTag(cur);
     var key = cur.mode + '|' + cur.source + '|' + (cur.manual || '') + '|' + (cur.permanent ? 1 : 0);
     var v4 = typeof Prefs !== 'undefined' && Prefs.look && /^v[45]$/.test(Prefs.look());   // v5 är v4 med atomen
-    var on = Office.enabled() && cur.mode !== 'std';
+    var on = Office.enabled() && cur.mode !== 'std' && cur.mode !== 'off';   // Off Duty: startsidan som i standardläget
     setClass(b, 'office-v4', v4);
     if (last !== key) {
       var was = last;

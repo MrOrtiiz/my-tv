@@ -1085,7 +1085,7 @@
         step: function (d) { cycle('dim', ['off', 'low', 'medium', 'high', 'auto'], Prefs.dim(), d); applyDim(); }},
       {label: tr('Screensaver'), value: {clock: tr('Clock'), hud: 'Kontrollrum', orti: 'O.R.T.I.', neural: 'O.R.T.I. – Neural Intelligence', command: 'O.R.T.I. – Command Center'}[saverMode()] || tr('Photos'),
         step: function (d) { cycle('saver', saverList(), saverMode(), d); }},
-      window.CommandSaver ? {label: 'Command Center under arbetstid', toggle: Prefs.cmdWork(),
+      window.CommandSaver ? {label: 'Command Center under arbetstid och Off Duty', toggle: Prefs.cmdWork(),
         step: function () { Prefs.set('cmdWork', !Prefs.cmdWork()); }} : null,
       window.CommandSaver ? {label: 'Visa Command Center nu', value: '', opens: true,
         step: function (d) { if (d >= 0) { closeSheets(); setTimeout(function () { if (window.CommandSaver) { CommandSaver.show(); restLater(); } }, 400); } }} : null,
@@ -1233,7 +1233,7 @@
     if (window.Office && window.Lagen) {   // O.R.T.I. Office (office.js): det viktigaste här, resten i mobilen (Office Control)
       var offOn = Office.enabled(), curMode = Lagen.current(), notOff = !offOn;
       rows.push({label: 'O.R.T.I. Office', toggle: offOn, step: function () { Office.set('on', !Office.enabled()); }});
-      var modeList = ['auto', 'morning', 'command', 'lunch', 'eod', 'std'];
+      var modeList = ['auto', 'morning', 'command', 'lunch', 'eod', 'off', 'std'];
       var modeNow = curMode.source === 'manual' ? curMode.manual : 'auto';
       rows.push({label: 'Arbetsläge', value: modeNow === 'auto' ? 'Automatiskt (' + Office.MODE_NAME[curMode.mode] + ')' : Office.MODE_NAME[modeNow], dim: notOff,
         step: function (d) {
@@ -1244,7 +1244,7 @@
       var fs = window.Fokus ? Fokus.state() : null;
       rows.push({label: 'Deep Focus', value: fs ? 'Avsluta (' + Math.ceil(fs.left / 60000) + ' min kvar)' : 'Starta ' + Office.get('focus.def') + ' min', dim: notOff,
         step: function (d) { if (d < 0 || !window.Fokus) return; if (Fokus.active()) Fokus.stop(); else Fokus.start(Office.get('focus.def')); }});
-      rows.push({label: 'Integritetsläge', toggle: Office.privacy(), dim: notOff, step: function () { Office.set('mod.privacy', !Office.privacy()); }});
+      rows.push({label: 'Integritetsläge', toggle: Office.get('mod.privacy') === true, dim: notOff, step: function () { Office.set('mod.privacy', Office.get('mod.privacy') !== true); }});   // Off Duty är alltid anonymt
       if (window.Uppdrag && Uppdrag.source) {   // Mission Control läser Påminnelser: adressen till Genvägen på iPhonen
         var src = Uppdrag.source();
         rows.push({label: 'Påminnelser (iPhone)', value: (src.at ? src.n + ' st · ' : '') + 'Visa länken ›', dim: notOff, step: function (d) {

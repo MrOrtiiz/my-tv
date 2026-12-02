@@ -368,15 +368,26 @@ async def main():
         await ev("Office.set('remind', [10, 5]); Office.set('mod.privacy', false);")
 
         # MARK: Lägen enligt schemat
-        for (h, mi, want) in [(7, 30, 'morning'), (12, 20, 'lunch'), (13, 30, 'command'), (15, 20, 'eod'), (16, 30, 'std')]:
+        for (h, mi, want) in [(7, 30, 'morning'), (12, 20, 'lunch'), (13, 30, 'command'), (15, 20, 'eod'), (16, 30, 'off')]:
             await set_time(h, mi)
             m = await ev('Lagen.current().mode')
             on = await ev("document.body.classList.contains('office-on')")
-            rec('Schema %02d:%02d → %s' % (h, mi, want), m == want and on == (want != 'std'), '%s office-on=%s' % (m, on))
+            rec('Schema %02d:%02d → %s' % (h, mi, want), m == want and on == (want not in ('std', 'off')), '%s office-on=%s' % (m, on))
             if want in ('morning', 'lunch', 'eod'):
                 await shot('03-' + want)
+        # Off Duty: utanför arbetstiden och på lediga dagar; Command Center som skärmsläckare, möten och uppgifter anonyma
+        od = await ev("[Lagen.current().source, Office.privacy(), Office.get('mod.privacy'), CommandSaver.workday(), document.querySelector('#o-mode .m').textContent, document.body.classList.contains('office-privacy')]")
+        rec('Off Duty efter arbetsdagen: anonymt (utan att integritetsvalet ändras), Command Center gäller', od == ['off', True, False, True, 'OFF DUTY', True], od)
+        await set_time(6, 30)
+        rec('Off Duty före arbetsdagen (06:30)', await ev('Lagen.current().mode') == 'off')
+        nx = await ev('(Lagen.current().next||{}).mode')
+        rec('Off Duty: nästa byte är arbetsdagens början', nx == 'morning', nx)
         await set_time(10, 0, (2026, 12, 5))
-        rec('Lördag → standardläge (arbetsdagar mån–fre)', await ev('Lagen.current().mode') == 'std')
+        rec('Lördag → Off Duty (arbetsdagar mån–fre)', await ev('Lagen.current().mode') == 'off')
+        await ev("Office.set('offDuty', false); Lagen.apply();")
+        sat = await ev('[Lagen.current().mode, Office.privacy(), CommandSaver.workday()]')
+        rec('Off Duty avslaget: lördag → standardläge som förut', sat == ['std', False, False], sat)
+        await ev("Office.set('offDuty', true); Lagen.apply();")
         h4b = await ev("(function(){var s=document.getElementById('h4sys');return s?getComputedStyle(s).display:'saknas';})()")
         rec('Standardläget: v4 som förut (System-noden tillbaka)', h4b != 'none', h4b)
 

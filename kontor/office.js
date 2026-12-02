@@ -17,8 +17,8 @@ var Office = (function () {
   'use strict';
 
   var TZ = 'Europe/Stockholm';
-  var MODES = ['morning', 'command', 'lunch', 'focus', 'eod', 'std'];
-  var MODE_NAME = {morning: 'Morning Briefing', command: 'Command Mode', lunch: 'Lunch Mode', focus: 'Deep Focus', eod: 'End of Day', std: 'Standardläge'};
+  var MODES = ['morning', 'command', 'lunch', 'focus', 'eod', 'off', 'std'];
+  var MODE_NAME = {morning: 'Morning Briefing', command: 'Command Mode', lunch: 'Lunch Mode', focus: 'Deep Focus', eod: 'End of Day', off: 'Off Duty', std: 'Standardläge'};
   // Röstmeddelandenas typer (orti.js skickar typen med): vilka som får höras i varje läge.
   var KINDS = ['remind', 'brief', 'system', 'focus', 'greet', 'match', 'traffic', 'weather', 'update', 'mode'];
   var KIND_NAME = {remind: 'Mötespåminnelser', brief: 'Sammanfattningar', system: 'Systemnotiser', focus: 'Fokus klar',
@@ -35,6 +35,9 @@ var Office = (function () {
     sched: {def: [['morning', '07:00', '09:00'], ['command', '09:00', '12:00'], ['lunch', '12:00', '13:00'],
       ['command', '13:00', '15:00'], ['eod', '15:00', '16:00']], byDay: {}},
     afterEnd: 'std',
+    // Off Duty (lagen.js): utanför arbetstiden och på lediga dagar. Command Center är skärmsläckaren även då, och möten
+    // och uppgifter är anonyma (privacy()). Av: standardläget som förut.
+    offDuty: true,
     remind: [10, 5],                   // minuter före mötet (15, 10, 5, 1 går att välja)
     brief: {morning: {on: true, at: '08:15'}, lunch: {on: true, at: '12:05'}, eod: {on: true, at: '15:30'}},
     voice: {auto: true, quiet: [], types: {remind: true, brief: true, system: true, focus: true, greet: true, match: true,
@@ -238,7 +241,8 @@ var Office = (function () {
 
   // MARK: - Integritet och röst
 
-  function privacy() { return S.on && S.mod.privacy === true; }
+  /** Integritetsläget: valt för hand, eller Off Duty (utanför arbetstiden är möten och uppgifter anonyma). */
+  function privacy() { return S.on && (S.mod.privacy === true || !!(window.Lagen && Lagen.current().mode === 'off')); }
   function mod(k) { return S.on && S.mod[k] !== false; }
 
   function inQuiet(t) {

@@ -16,8 +16,8 @@ var OfficeControl = (function () {
 
   var C = null, box = null, dev = null, st = null, tasks = [], parts = {}, note = '', asked = 0, open = {dash: true};
   var MODES = [['auto', 'Automatiskt'], ['morning', 'Morning Briefing'], ['command', 'Command Mode'], ['lunch', 'Lunch Mode'],
-    ['focus', 'Deep Focus'], ['eod', 'End of Day'], ['std', 'Standardläge']];
-  var MODE_NAME = {morning: 'Morning Briefing', command: 'Command Mode', lunch: 'Lunch Mode', focus: 'Deep Focus', eod: 'End of Day', std: 'Standardläge'};
+    ['focus', 'Deep Focus'], ['eod', 'End of Day'], ['off', 'Off Duty'], ['std', 'Standardläge']];
+  var MODE_NAME = {morning: 'Morning Briefing', command: 'Command Mode', lunch: 'Lunch Mode', focus: 'Deep Focus', eod: 'End of Day', off: 'Off Duty', std: 'Standardläge'};
   var MODS = [['agenda', 'Agenda'], ['mission', 'Mission Control'], ['viz', 'AI-ljudvisualisering'], ['briefings', 'Automatiska röstsammanfattningar'],
     ['system', 'Systemövervakning'], ['perf', 'Produktivitet'], ['rotate', 'Roterande informationspaneler'], ['modes', 'Automatiska arbetslägen'],
     ['reminders', 'Mötespåminnelser'], ['arshjul', 'HUL:s årshjul'], ['arenden', 'HUL-ärenden']];
@@ -110,7 +110,7 @@ var OfficeControl = (function () {
     var act = MODS.filter(function (m) { return S.mod[m[0]] !== false; }).map(function (m) { return m[1]; });
     el('div', 'hint oact', b, 'Aktiva moduler: ' + (act.length ? act.join(', ') : 'inga'));
     if (st.look && !/^v[45]$/.test(st.look)) el('div', 'note bad', b, 'Panelerna syns bara med utseendet Kontrollrum v4 eller v5 (TV:n har ' + st.look + '). Lägen, röst och fokus fungerar ändå.');
-    sw(b, 'Integritetsläge', S.mod.privacy === true, function (v) { set('mod.privacy', v); }, 'Döljer rubriker och detaljer; rösten säger bara det allmänna');
+    sw(b, 'Integritetsläge', S.mod.privacy === true, function (v) { set('mod.privacy', v); }, 'Döljer rubriker och detaljer; rösten säger bara det allmänna. I Off Duty är det alltid på');
   }
 
   function modes() {
@@ -247,6 +247,7 @@ var OfficeControl = (function () {
       rs.onclick = function () { var by = JSON.parse(JSON.stringify(S.sched.byDay)); delete by[which]; set('sched.byDay', by); };
     }
     sel(b, 'Efter sista passet', [['std', 'Standardläge'], ['eod', 'End of Day kvar']], S.afterEnd, function (v) { set('afterEnd', v); });
+    sw(b, 'Off Duty utanför arbetstiden', S.offDuty !== false, function (v) { set('offDuty', v); }, 'Före och efter arbetsdagen och på lediga dagar: Command Center som skärmsläckare, möten och uppgifter anonyma');
     el('div', 'osubh', b, 'RÖSTSAMMANFATTNINGAR');
     [['morning', 'Morgon'], ['lunch', 'Lunch'], ['eod', 'Dagsslut']].forEach(function (t) {
       var r = el('div', 'row', b); el('div', 'lab', r, t[1]);

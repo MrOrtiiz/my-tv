@@ -37,7 +37,8 @@ Arbetsläge, Deep Focus, Integritetsläge, Kodversion), `data.js` (`Prefs.office
 | 12–13 | Lunch Mode | klocka, väder, Spotify först; arbetet tonat | bara mötespåminnelser (inställbart) |
 | manuellt | Deep Focus | fokusringen; allt annat tonat | bara "fokusperioden är klar" |
 | 15–16 | End of Day | resultat, morgondagens agenda, trafik; lila ton | dagsslutssammanfattning 15:30 |
-| därefter, helger | Standardläge | startsidan som förut | som förut |
+| före 07, efter 16, helger | Off Duty | startsidan som i standardläget; Command Center som skärmsläckare; möten och uppgifter anonyma (integritetsläget gäller) | som förut |
+| Off Duty avslaget (Office → Schemaläggning) | Standardläge | startsidan som förut | som förut |
 
 Panelerna syns med utseendet Kontrollrum v4; med andra utseenden fungerar lägen, röst och fokus ändå.
 
