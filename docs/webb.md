@@ -54,12 +54,22 @@ Adress (gren `main`): https://raw.githack.com/MrOrtiiz/my-tv/main/webb/index.htm
 
 iPhone och iPad öppnar mobilvyn (index.html skickar dit). Byggd för pekskärm, stående och liggande:
 
-- **Hem**: klockan, vädret i Uppsala (timme för timme), Barças matcher (barca.json) med **Titta**, som spelar matchen
-  från IPTV-kanalerna i barca.json:s ordning (tablå-id först, sedan namnet), snabbval, favoriterna (webbsidor/appar).
-- **Jobbet** (som O.R.T.I. Office): pågående/nästa möte med nedräkning, agendan för veckan (kalenderlänken = ditt Apps
-  Script, samma kalendrar påslagna som på jobbets TV), restiden med bil åt båda hållen Palmbladsgatan 8 ⇄ Ritargatan 4
-  (TomTom, öppnar Kartor), genvägar till O.R.T.I. (Connect), Påminnelser, Outlook och TV-vyn. Kalenderlänken och
-  TomTom-nyckeln (Mer) sparas som fliken Jobbets egna (`webb.jobbet:fmtv.prefs`), så de gäller i båda vyerna.
+- **Utseendet** (`mobil-hud.js`, 2026-12-03): samma som TV:arna, Kontrollrum v5 (`tv/holo4.js`), ombyggt för stående
+  mobil: statusraden [O.R.T.I.], fyra knappar, kärnan (O.R.T.I.:s atom från `tv/atom/` med HUD-ringen, veckoringen med
+  datumet, dygnsringen med tiden och dagsljuset, utemätaren till höger och matchmätaren till vänster), Nästa match och
+  Nedräkning med cellstaplarna, och panelerna med TV:ns avfasade ramar och guldrubriker. På matchdagen byts turkos mot
+  Barças blått och guld (`body.barca`, som holo4barca.css). Atomen rör sig i 30 bilder/s bara medan vyn syns.
+- **Hem** (som fliken Hemma): FC Barcelona (barca.json) med **Titta**, som spelar matchen från IPTV-kanalerna i
+  barca.json:s ordning (tablå-id först, sedan namnet), Atmosfär (nu, 12 timmar, fem dagar), System, Cykler, Vecka och
+  favoriterna i hemmahyllans ordning. Knapparna: Sport, Live, Filmer, Connect.
+- **Jobbet** (som fliken Jobbet, O.R.T.I. Office): arbetsdagen 07–16 i kärnans nedre båge med mötena och plattan
+  ARBETSDAG / MÖTEN / UPPDRAG, Agenda (pågående/nästa möte överst, sedan veckan; kalenderlänken = ditt Apps Script,
+  samma kalendrar påslagna som på jobbets TV), Mission Control (Påminnelser via stickans ämne i reläet, samma lagring
+  som TV-vyn: `webb.jobbet:fmtv.office.tasks`), Atmosfär, Spotify, Trafiken (TomTom, Palmbladsgatan 8 ⇄ Ritargatan 4,
+  öppnar Kartor) och jobbets favoriter (android/kontor.js). Knapparna: O.R.T.I., Påminnelser, Outlook, TV-vyn.
+  Kalenderlänken och TomTom-nyckeln (Mer) sparas som fliken Jobbets egna (`webb.jobbet:fmtv.prefs`).
+- **Nedräkningen** läser listan från O.R.T.I. Connect om webben har den (`fmtv.fest`), annars samma premiärer och
+  födelsedagar som `tv/festive.js` (kopierade i mobil.js: ändras de där, ändra här också).
 - **Entertainment** (`mobil-iptv.js`, hette IPTV): **samma app som IPTV på The Frame**, för pek. Samma flikar i samma ordning – Favoriter,
   Sport, Live, TV-guide, Filmer, Serier, Inställningar – och den öppnar på Sport. Samma regler och data som `iptv/`
   (api, store, lang, search, mkv, ts laddas därifrån; sporten med sport.js regler från sport.json och barca.json):

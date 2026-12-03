@@ -610,3 +610,193 @@ body.ipon #tabbar button[aria-selected="true"] svg { color: #EDBB00; }
 .spctl button { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; background: rgba(255, 255, 255, .08); }
 .spctl button svg { width: 20px; height: 20px; }
 .spctl button.main { width: 52px; height: 52px; border-radius: 26px; background: #1ed760; color: #000; }
+
+/* MARK: - TV:ns utseende (Kontrollrum v5, tv/holo4.css) på mobilen: mobil-hud.js
+   Turkos, isvitt och bärnsten på mörk marinblå; rubrikerna i dämpat guld med en tunn linje under; avfasade ramar.
+   På matchdagen (body.barca) byts turkos mot Barças blått och bärnsten mot guld, som holo4barca.css. */
+
+:root { --acc: 172, 208, 225; --dimc: 58, 103, 132; --icec: 236, 246, 251; --amb: 218, 167, 70;
+  --hdr: #CDB38C; --hline: #34434C; --frame: rgba(83, 97, 106, .85); --pin1: rgba(16, 32, 42, .92); --pin2: rgba(9, 20, 29, .92); }
+body.barca { --acc: 96, 150, 255; --dimc: 150, 30, 80; --icec: 255, 246, 226; --amb: 255, 198, 41;
+  --hdr: #FFC629; --hline: rgba(96, 150, 255, .35); --frame: rgba(96, 110, 170, .7); --pin1: rgba(22, 14, 44, .92); --pin2: rgba(12, 8, 28, .92); }
+body { background: radial-gradient(ellipse at 50% 28%, #0B1E2F 0%, #071422 45%, #02060D 100%) fixed; }
+body.barca { background: radial-gradient(ellipse at 50% 26%, #1C1446 0%, #120B2C 45%, #0A0618 100%) fixed; }
+body.barca::before { content: ''; position: fixed; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0, 77, 152, .14), transparent 40%, transparent 60%, rgba(165, 0, 68, .2)); }
+
+/* Överst: loggan och namnet som TV-vyn (MY TV), knapparna fyrkantiga */
+.brand span { font-size: 16px; font-weight: 500; letter-spacing: .32em; text-transform: uppercase; color: rgb(var(--icec)); }
+#top .round { border-radius: 0; background: rgba(6, 15, 26, .6); border: 0; box-shadow: inset 0 0 0 1.5px rgba(var(--acc), .55); color: #C8E6F3; }
+#top .round:active { background: rgba(var(--acc), .85); color: #07121E; }
+@media (min-width: 700px) { #top .pillbtn { border-radius: 0; } }
+
+/* Flikraden: mörk, en tunn linje överst, versaler; den valda med ett bärnstensstreck och isvit text */
+#tabbar { background: rgba(2, 6, 13, .9); border-top: 1px solid rgba(var(--acc), .3); }
+#tabbar button { position: relative; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: rgba(var(--acc), .5); }
+#tabbar button svg { color: rgba(var(--acc), .6); }
+#tabbar button::before { content: ''; position: absolute; top: -7px; left: 50%; width: 26px; height: 2px; margin-left: -13px; background: transparent; }
+#tabbar button[aria-selected="true"] { color: rgb(var(--icec)); }
+#tabbar button[aria-selected="true"] svg { color: rgb(var(--amb)); }
+#tabbar button[aria-selected="true"]::before { background: rgb(var(--amb)); }
+
+/* Rubrikerna i Sök och Mer som panelernas */
+h2.sec { color: var(--hdr); font-weight: 500; letter-spacing: .12em; font-size: 12.5px; padding-bottom: 7px; border-bottom: 1px solid var(--hline); }
+h2.sec small { color: rgba(var(--acc), .65); letter-spacing: .1em; text-transform: uppercase; font-size: 10.5px; font-weight: 600; }
+
+/* Statusraden och knapparna under den */
+.hbar { display: flex; align-items: center; gap: 10px; margin: 2px 0 10px; white-space: nowrap; overflow: hidden;
+  font-size: 10px; font-weight: 600; letter-spacing: .2em; color: rgba(var(--acc), .8); }
+.hbar .tag { flex: 0 0 auto; padding: 3px 8px; background: rgba(var(--acc), .92); color: #07121E; letter-spacing: .18em; }
+.hbar .l { overflow: hidden; text-overflow: ellipsis; }
+.hbtns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.hbtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; height: 54px;
+  background: rgba(6, 15, 26, .6); box-shadow: inset 0 0 0 1px rgba(var(--acc), .45); color: rgba(var(--acc), .9);
+  font-size: 9px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.hbtn svg { width: 20px; height: 20px; color: #C8E6F3; }
+.hbtn:active { background: rgba(var(--acc), .85); color: #07121E; }
+.hbtn:active svg { color: #07121E; }
+.hbtn.wide { flex-direction: row; width: 100%; height: 44px; margin-top: 10px; font-size: 10.5px; }
+
+/* Kärnan: ringarna (canvas), HUD-ringen och atomen (tv/atom, som v5) */
+.hcore { position: relative; margin: 4px calc(-1 * var(--pad)) 0; overflow: hidden; }
+.hcore canvas, .hc-atom { position: absolute; left: 0; top: 0; }
+.hc-atom { pointer-events: none; }
+.hc-atom img, .hc-atom .a-el { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.hc-atom img, .hc-atom .a-el, .hc-atom .a-glow { mix-blend-mode: screen; }
+.hc-atom .a-glow { position: absolute; left: 14.6%; top: 14.6%; width: 70.8%; height: 70.8%; border-radius: 50%; opacity: .2;
+  background: radial-gradient(circle at center, rgba(217, 164, 65, .42) 0%, rgba(217, 164, 65, .16) 34%, rgba(217, 164, 65, 0) 70%); }
+.hc-atom .a-fil, .hc-atom .a-core { will-change: transform; }
+
+/* Jobbet: plattan under kärnan med arbetsdagen */
+.hplate { display: table; margin: -2px auto 12px; padding: 6px 14px; background: rgba(6, 17, 29, .88); border-left: 2px solid rgba(var(--acc), .9); text-align: center; }
+.hplate .t { font-size: 10px; font-weight: 600; letter-spacing: .2em; color: rgba(var(--acc), .85); }
+.hplate b { margin-left: 8px; font-size: 15px; font-weight: 500; color: rgb(var(--icec)); }
+.hplate .s { display: block; margin-top: 3px; font-size: 9.5px; font-weight: 600; letter-spacing: .12em; color: rgba(var(--acc), .75); }
+
+/* Datanoderna under kärnan: nästa match och nedräkningen */
+.hnodes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 2px 0 16px; }
+.hnode { min-width: 0; color: rgb(var(--icec)); }
+.hnode.m { text-align: right; }
+.ntag { display: block; margin-bottom: 5px; font-size: 9.5px; font-weight: 500; letter-spacing: .16em; color: #C3A778; }
+body.barca .ntag { color: rgb(var(--amb)); }
+.hnode b { display: block; font-size: 13px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; line-height: 1.3; overflow-wrap: anywhere; }
+.hnode b.dim { color: rgba(var(--acc), .45); }
+.nsub { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 600; letter-spacing: .12em; color: rgba(var(--acc), .75); }
+.ncell { height: 14px; margin-top: 7px; }
+
+/* Panelerna: avfasad ram (som v5:s .h4-frame), rubriken i dämpat guld, tre små punkter uppe till höger */
+.hp { position: relative; margin: 0 0 14px; padding: 1px; background: var(--frame);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px); }
+.hpi { position: relative; padding: 12px 14px 14px; background: linear-gradient(135deg, var(--pin1), var(--pin2));
+  clip-path: polygon(11.6px 0, calc(100% - 11.6px) 0, 100% 11.6px, 100% calc(100% - 11.6px), calc(100% - 11.6px) 100%, 11.6px 100%, 0 calc(100% - 11.6px), 0 11.6px); }
+.hpi::before { content: '\00B7  \00B7  \00B7'; position: absolute; right: 16px; top: 0; font-size: 13px; letter-spacing: 1px; color: rgba(162, 142, 113, .9); }
+.hh { display: flex; align-items: baseline; gap: 10px; padding: 4px 0 7px; margin-bottom: 10px; border-bottom: 1px solid var(--hline); }
+.hn { font-size: 12.5px; font-weight: 500; letter-spacing: .1em; color: var(--hdr); white-space: nowrap; }
+body.barca .hn { background: rgba(96, 150, 255, .92); color: #140A00; font-weight: 600; padding: 2px 8px; letter-spacing: .14em; }
+.hs { margin-left: auto; font-size: 9.5px; font-weight: 600; letter-spacing: .14em; color: rgba(var(--acc), .65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp .hint { color: rgba(var(--acc), .7); margin: 2px 0; font-size: 13px; }
+.hp .spin { margin: 18px auto; border-color: rgba(var(--acc), .2); border-top-color: rgb(var(--acc)); }
+.hp canvas { display: block; }
+
+/* System */
+.hrow { display: flex; align-items: baseline; padding: 6px 0 6px 12px; border-left: 1px solid rgba(var(--acc), .22); font-variant-numeric: tabular-nums; }
+.hrow .k { flex: 0 0 116px; font-size: 10.5px; font-weight: 600; letter-spacing: .16em; color: rgba(var(--acc), .75); }
+.hrow .v { font-size: 15px; font-weight: 400; letter-spacing: .04em; color: rgb(var(--icec)); }
+
+/* FC Barcelona */
+.hm { position: relative; padding: 8px 0 10px 12px; border-left: 1px solid rgba(var(--acc), .22); }
+.hm + .hm { border-top: 1px solid rgba(var(--acc), .14); }
+.hm .when { font-size: 10.5px; font-weight: 600; letter-spacing: .14em; color: rgb(var(--amb)); }
+.hm.live .when { color: #FF7A70; }
+.hm .title { margin-top: 3px; font-size: 17px; font-weight: 400; line-height: 1.3; color: rgb(var(--icec)); }
+.hm .title .rival { width: 20px; height: 20px; object-fit: contain; vertical-align: -4px; margin-right: 8px; }
+.hm .ch { margin-top: 3px; font-size: 12px; color: rgba(var(--acc), .65); }
+.hplay { display: inline-flex; align-items: center; gap: 6px; height: 34px; margin-top: 9px; padding: 0 14px; background: rgb(var(--amb)); color: #081523;
+  font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+.hplay svg { width: 15px; height: 15px; fill: currentColor; }
+
+/* Atmosfär */
+.wnow { display: flex; align-items: center; gap: 16px; }
+.wnow .temp { font-size: 56px; line-height: 1; font-weight: 200; letter-spacing: -1px; color: rgb(var(--icec)); font-variant-numeric: tabular-nums; }
+.wnow .cond { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #C8E6F3; margin-bottom: 3px; }
+body.barca .wnow .cond { color: rgb(var(--icec)); }
+.wnow .meta { font-size: 10px; font-weight: 500; letter-spacing: .08em; color: rgba(var(--acc), .7); line-height: 1.6; }
+.wlab { margin: 12px 0 8px; padding-top: 9px; border-top: 1px solid rgba(var(--acc), .25); font-size: 9.5px; font-weight: 600; letter-spacing: .18em; color: rgba(var(--acc), .7); }
+.wbars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; }
+.wbars div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; }
+.wbars b { font-size: 10px; font-weight: 500; color: rgba(var(--icec), .9); margin-bottom: 3px; }
+.wbars i { display: block; width: 60%; background: rgba(var(--acc), .7); box-shadow: 0 -38px 0 0 transparent; }
+.wbars span { margin-top: 4px; padding-top: 3px; width: 100%; text-align: center; border-top: 1px solid rgba(var(--acc), .3); font-size: 9px; font-weight: 600; color: rgba(var(--acc), .6); }
+.wdays { margin-top: 12px; }
+.wdays div { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: baseline; padding: 6px 0; border-top: 1px solid rgba(var(--acc), .1); }
+.wdays .d { font-size: 10.5px; font-weight: 600; letter-spacing: .14em; color: rgba(var(--acc), .75); }
+.wdays .c { font-size: 13px; color: rgb(var(--icec)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wdays .v { font-size: 13px; color: rgb(var(--icec)); font-variant-numeric: tabular-nums; }
+
+/* Dockan */
+.hdock .apps { gap: 14px 8px; }
+.hdock .app .ic { border-radius: 14px; border: 0; box-shadow: inset 0 0 0 1px rgba(var(--acc), .25), 0 6px 16px rgba(0, 0, 0, .35); }
+.hdock .app span { color: rgba(228, 241, 248, .75); font-size: 11px; }
+
+/* Mission Control */
+.mcount { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+.mcount span b { display: block; font-size: 26px; font-weight: 200; line-height: 1.1; color: rgb(var(--icec)); font-variant-numeric: tabular-nums; }
+.mcount span i { font-style: normal; font-size: 9px; font-weight: 600; letter-spacing: .14em; color: rgba(var(--acc), .7); }
+.mcount .zero b { opacity: .45; } .mcount .late b { color: #FF7A70; }
+.mtask { margin-top: 6px; padding: 5px 0 5px 10px; border-left: 2px solid rgba(var(--acc), .8); }
+.mtask b { display: block; font-size: 14px; font-weight: 500; color: rgb(var(--icec)); }
+.mtask span { font-size: 9.5px; font-weight: 600; letter-spacing: .12em; color: rgba(var(--acc), .7); }
+.mtask.doing { border-left-color: #6FA0BE; } .mtask.done { border-left-color: #7BD389; opacity: .6; }
+.mtask.soon { border-left-color: #FFB454; } .mtask.late { border-left-color: #FF7A70; } .mtask.late span { color: #FF7A70; }
+
+/* Agendan */
+.anext { padding: 8px 10px; margin-bottom: 6px; background: rgba(var(--acc), .06); border-left: 2px solid rgb(var(--amb)); }
+.anext b { display: block; font-size: 15px; font-weight: 500; color: rgb(var(--icec)); }
+.anext .s { font-size: 10px; font-weight: 600; letter-spacing: .12em; color: rgb(var(--amb)); }
+.hp .jday { margin: 12px 0 4px; font-size: 10px; font-weight: 600; letter-spacing: .18em; color: var(--hdr); }
+.hp .jev { gap: 12px; padding: 7px 0 7px 12px; margin: 0; border: 0; border-radius: 0; background: none; border-left: 1px solid rgba(var(--acc), .22); }
+.hp .jev.now { background: rgba(var(--acc), .08); border-left: 2px solid rgb(var(--icec)); }
+.hp .jev .jt { width: 42px; font-size: 12px; font-weight: 500; color: rgba(var(--acc), .8); }
+.hp .jev .jt::first-line { color: rgb(var(--icec)); }
+.hp .jx b { font-size: 14.5px; font-weight: 500; color: rgb(var(--icec)); }
+.hp .jx span { font-size: 12px; color: rgba(var(--acc), .65); }
+.hp .jev.now .jx span { color: rgb(var(--amb)); }
+
+/* Trafiken och Spotify i panelerna */
+.hp .jtraf { padding: 10px 0 10px 12px; margin: 0; border: 0; border-radius: 0; background: none; border-left: 2px solid rgba(var(--acc), .5); }
+.hp .jtraf + .jtraf { margin-top: 6px; }
+.hp .jtraf.green { border-left-color: #4CC38A; } .hp .jtraf.amber { border-left-color: rgb(var(--amb)); } .hp .jtraf.red { border-left-color: #E5484D; }
+.hp .jmin { font-size: 22px; font-weight: 200; color: rgb(var(--icec)); }
+.hp .spcard { padding: 0; }
+.hp .spart { border-radius: 0; box-shadow: inset 0 0 0 1px rgba(var(--acc), .25); }
+.hp .sphead { color: rgba(var(--acc), .75); letter-spacing: .14em; font-weight: 600; font-size: 9.5px; }
+.hp .spinfo b { font-weight: 500; color: rgb(var(--icec)); }
+.hp .spbar { border-radius: 0; height: 3px; background: rgba(var(--dimc), .6); }
+.hp .spbar i { background: rgb(var(--acc)); }
+.hp .spctl button { border-radius: 0; background: rgba(6, 15, 26, .6); box-shadow: inset 0 0 0 1px rgba(var(--acc), .45); }
+.hp .spctl button.main { border-radius: 0; background: rgb(var(--acc)); color: #07121E; box-shadow: none; }
+
+/* Mer: listorna och raderna som panelerna */
+.list { border-radius: 0; border: 0; background: var(--frame); padding: 1px;
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px); }
+.list > * { background: linear-gradient(135deg, var(--pin1), var(--pin2)); }
+.list > .row, .list > .edit, .list > p { border-top: 1px solid rgba(var(--acc), .12); }
+.list > :first-child { border-top: 0; }
+.row .ri { border-radius: 0; background: rgba(6, 15, 26, .6); box-shadow: inset 0 0 0 1px rgba(var(--acc), .4); color: #C8E6F3; }
+.row .rt b { font-weight: 500; color: rgb(var(--icec)); }
+.row .rv { color: rgba(var(--acc), .7); font-size: 12px; letter-spacing: .06em; }
+.row > svg:last-child { color: rgba(var(--acc), .5); }
+.edit label { color: var(--hdr); font-weight: 500; }
+.btn { border-radius: 0; }
+
+/* Stora skärmar: HUD-vyerna i en smal spalt i mitten, som en telefon */
+@media (min-width: 700px) {
+  #v-hem, #v-jobb { padding-left: max(var(--pad), calc(50% - 300px)); padding-right: max(var(--pad), calc(50% - 300px)); }
+  #v-hem .hcore, #v-jobb .hcore { margin-left: 0; margin-right: 0; }
+}
+#v-sok .field, #v-mer .field, #sheet .field { border-radius: 0; border: 0; background: rgba(6, 15, 26, .7); box-shadow: inset 0 0 0 1px rgba(var(--acc), .4); }
+#v-sok .field svg, #v-mer .field svg { color: rgba(var(--acc), .8); }
+#v-sok .search { background: linear-gradient(rgba(6, 16, 27, .96) 70%, transparent); }
+#v-sok .card, #v-mer .card { border-radius: 0; border: 0; box-shadow: inset 0 0 0 1px rgba(var(--acc), .3); background: rgba(6, 15, 26, .55); }
+.btn.primary { background: rgba(var(--acc), .9); border-color: transparent; color: #07121E; }

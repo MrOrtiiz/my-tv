@@ -152,6 +152,7 @@
     if (VIEWS.indexOf(v) < 0) v = 'hem';
     if (cur === 'iptv' && v !== 'iptv') MI.pause();
     if (cur === 'jobb' && v !== 'jobb') Jobb.leave();
+    if (cur === 'hem' && v !== 'hem') Hem.leave();
     if (cur !== 'jobb' && v === 'jobb' && drawn.jobb) Jobb.again();
     if (cur !== 'iptv' && v === 'iptv' && drawn.iptv) MI.resume();
     cur = v;
@@ -193,124 +194,303 @@
   }
   function iptvReady() { return !!link() && (hasProxy() || /^https:/i.test(link())); }
 
-  // MARK: - Hem
+  // MARK: - Data som Hem och Jobbet delar: vädret, Barça och nedräkningen
 
   var WMO = {0: 'Klart', 1: 'Mest klart', 2: 'Halvklart', 3: 'Mulet', 45: 'Dimma', 48: 'Rimfrost och dimma', 51: 'Lätt duggregn',
     53: 'Duggregn', 55: 'Kraftigt duggregn', 56: 'Underkylt duggregn', 57: 'Underkylt duggregn', 61: 'Lätt regn', 63: 'Regn',
     65: 'Kraftigt regn', 66: 'Underkylt regn', 67: 'Underkylt regn', 71: 'Lätt snöfall', 73: 'Snöfall', 75: 'Kraftigt snöfall',
     77: 'Snökorn', 80: 'Regnskurar', 81: 'Regnskurar', 82: 'Kraftiga skurar', 85: 'Snöbyar', 86: 'Kraftiga snöbyar',
     95: 'Åska', 96: 'Åska med hagel', 99: 'Åska med hagel'};
+  var HUD = window.MobilHud;
+  var DAY3 = ['SÖN', 'MÅN', 'TIS', 'ONS', 'TOR', 'FRE', 'LÖR'];
 
-  var Hem = (function () {
-    var clockEl = null, dateEl = null, greetEl = null, wxBox = null, barcaBox = null;
-    function greet() { var h = new Date().getHours(); return h < 5 ? 'God natt' : h < 10 ? 'God morgon' : h < 17 ? 'God dag' : 'God kväll'; }
-    function tick() {
-      if (!clockEl) return;
-      var d = new Date();
-      clockEl.textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-      dateEl.textContent = d.toLocaleDateString('sv-SE', {weekday: 'long', day: 'numeric', month: 'long'});
-      greetEl.textContent = greet() + ', Yuri';
-    }
-
-    function draw() {
-      var v = $('v-hem');
-      v.textContent = '';
-      var grid = el('div', 'hemgrid', v), left = el('div', '', grid), right = el('div', '', grid);
-
-      var hero = el('div', 'hero', left);
-      img(ROOT + 'tv/orti-emblem.png', hero).className = 'atom';
-      greetEl = el('div', 'greet', hero);
-      clockEl = el('div', 'clock', hero);
-      dateEl = el('div', 'date', hero);
-      wxBox = el('div', '', hero);
-      tick();
-      setInterval(tick, 10000);
-      weather();
-
-      el('h2', 'sec', left, 'Snabbval');
-      var q = el('div', 'quick', left);
-      [['Sport', 'sport', function () { show('iptv/sport'); }], ['Live', 'live', function () { show('iptv/live'); }],
-        ['Filmer', 'film', function () { show('iptv/films'); }], ['Connect', 'connect', openConnect]].forEach(function (x) {
-        var b = el('button', '', q);
-        svg(ICON[x[1]], b);
-        el('span', '', b, x[0]);
-        b.onclick = x[2];
+  /** Ett anrop i taget och en kopia en stund: Hem och Jobbet visar samma väder och samma matcher. */
+  function shared(ttl, get) {
+    var data = null, at = 0, wait = [], busy = false;
+    return function (cb, fresh) {
+      if (data && !fresh && NOW() - at < ttl) { cb(data); return; }
+      wait.push(cb);
+      if (busy) return;
+      busy = true;
+      get(function (d) {
+        if (d) { data = d; at = NOW(); }
+        busy = false;
+        var l = wait; wait = [];
+        l.forEach(function (f) { f(data); });
       });
+    };
+  }
 
-      var h = el('h2', 'sec', right, 'FC Barcelona');
-      el('small', '', h, '');
-      barcaBox = el('div', '', right);
-      el('div', 'spin', barcaBox);
-      barca(h.lastChild);
-
-      el('h2', 'sec', v, 'Favoriter');
-      apps(el('div', 'apps', v));
-
-    }
-
-    function weather() {
-      var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + CITY.lat + '&longitude=' + CITY.lon
-        + '&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min'
-        + '&timezone=Europe%2FStockholm&forecast_days=2';
-      fetch(url).then(function (r) { return r.json(); }).then(function (j) {
-        var c = j.current || {}, d = j.daily || {}, w = el('div', 'wx', wxBox);
-        el('div', 't', w, Math.round(c.temperature_2m) + '°');
-        var t = el('div', 'd', w);
-        el('b', '', t, (WMO[c.weather_code] || '') + ' i ' + CITY.name);
-        el('span', '', t, 'Högst ' + Math.round(d.temperature_2m_max[0]) + '° · lägst ' + Math.round(d.temperature_2m_min[0]) + '°');
-        var hs = el('div', 'hours', wxBox), now = NOW(), n = 0;
-        (j.hourly.time || []).forEach(function (ts, i) {
+  /** Vädret (Open-Meteo, som TV:n): nu, 12 timmar, fem dagar och solen. */
+  var weather = shared(15 * 60000, function (done) {
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + CITY.lat + '&longitude=' + CITY.lon
+      + '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code'
+      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=Europe%2FStockholm&forecast_days=6&wind_speed_unit=ms')
+      .then(function (r) { return r.json(); }).then(function (j) {
+        var c = j.current || {}, d = j.daily || {}, now = NOW(), w = {hours: [], days: []};
+        w.temp = c.temperature_2m; w.feel = c.apparent_temperature; w.wind = c.wind_speed_10m; w.cond = WMO[c.weather_code] || '';
+        w.max = d.temperature_2m_max ? d.temperature_2m_max[0] : undefined;
+        w.min = d.temperature_2m_min ? d.temperature_2m_min[0] : undefined;
+        if (d.sunrise && d.sunset) { w.riseAt = Date.parse(d.sunrise[0]); w.setAt = Date.parse(d.sunset[0]); }
+        (j.hourly && j.hourly.time || []).forEach(function (ts, i) {
           var at = Date.parse(ts);
-          if (at < now - 3600000 || n >= 12) return;
-          n++;
-          var h = el('div', '', hs, n === 1 ? 'Nu' : ts.slice(11, 13));
-          el('b', '', h, Math.round(j.hourly.temperature_2m[i]) + '°');
+          if (at < now - 3600000 || w.hours.length >= 12) return;
+          w.hours.push({at: at, temp: j.hourly.temperature_2m[i]});
         });
-      }).catch(function () {});
-    }
+        (d.time || []).forEach(function (ts, i) {
+          if (i === 0 || w.days.length >= 5) return;
+          w.days.push({at: Date.parse(ts + 'T12:00'), cond: WMO[d.weather_code[i]] || '', max: d.temperature_2m_max[i], min: d.temperature_2m_min[i]});
+        });
+        done(isNaN(w.temp) ? null : w);
+      }).catch(function () { done(null); });
+  });
+  function dayPart(ms) { var d = new Date(ms); return (d.getHours() * 60 + d.getMinutes()) / 1440; }
+  /** Det kärnan behöver ur vädret. */
+  function coreWx(w) { return w ? {temp: w.temp, max: w.max, min: w.min, rise: w.riseAt ? dayPart(w.riseAt) : undefined, set: w.setAt ? dayPart(w.setAt) : undefined} : {}; }
 
-    var BARCA = ['https://api.github.com/repos/MrOrtiiz/my-tv/contents/data/barca.json?ref=main', 'https://raw.githubusercontent.com/MrOrtiiz/my-tv/main/data/barca.json'];
-    function barca(stamp) {
-      (function next(i) {
-        if (i >= BARCA.length) { barcaBox.textContent = ''; el('p', 'hint', barcaBox, 'Matcherna gick inte att läsa just nu.'); return; }
-        fetch(BARCA[i], {headers: i === 0 ? {Accept: 'application/vnd.github.raw+json'} : {}, cache: 'no-store'})
-          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-          .then(function (d) { drawBarca(d, stamp); })
-          .catch(function () { next(i + 1); });
-      })(0);
+  var BARCA = ['https://api.github.com/repos/MrOrtiiz/my-tv/contents/data/barca.json?ref=main', 'https://raw.githubusercontent.com/MrOrtiiz/my-tv/main/data/barca.json'];
+  var barca = shared(5 * 60000, function (done) {
+    (function next(i) {
+      if (i >= BARCA.length) { done(null); return; }
+      fetch(BARCA[i], {headers: i === 0 ? {Accept: 'application/vnd.github.raw+json'} : {}, cache: 'no-store'})
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (d) { done(d); })
+        .catch(function () { next(i + 1); });
+    })(0);
+  });
+  function upcoming(d) { var now = NOW(); return ((d && d.matches) || []).filter(function (m) { return (m.stop || m.start + 7200000) > now; }); }
+  function sameDay(a, b) { var x = new Date(a), y = new Date(b); return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate(); }
+  /** Dagens match (Barça-läget hela matchdagen, som på TV:n), annars null. */
+  function matchToday(d) {
+    var now = NOW(), l = ((d && d.matches) || []).filter(function (m) { return sameDay(m.start, now); });
+    return l[0] || null;
+  }
+  function shortTitle(t) { return String(t || '').replace(/FC Barcelona|^Barcelona\b|\bBarcelona$/g, 'Barça').replace(/^FC /, ''); }
+  function isLive(m) { var now = NOW(); return !!(m.live || (m.start <= now && now < (m.stop || m.start + 7200000))); }
+
+  // Nedräkningen som på TV:n (tv/festive.js: countdown): listan från O.R.T.I. Connect om webben har fått den (TV-vyns
+  // fmtv.fest), annars TV:ns egna premiärer och familjens födelsedagar (samma som i tv/festive.js, bara datum).
+  var FEST = [[2026, 11, 19, 'GTA VI'], [2026, 12, 16, 'Avengers: Doomsday']];
+  var BDAYS = [[11, 25], [1, 6], [1, 16], [5, 11], [6, 29], [7, 16], [10, 7]];
+  function countdown(group) {
+    var doc = read('webb.' + (group === 'kontor' ? 'jobbet' : 'hemma') + ':fmtv.fest', null), list = [], t = new Date();
+    var today0 = new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime(), best = null, bestN = 1e9, i;
+    if (doc && Array.isArray(doc.cd)) doc.cd.forEach(function (e) {
+      if (!Array.isArray(e.where) || e.where.indexOf(group) >= 0) list.push({y: e.y, m: e.m, d: e.d, label: e.label, before: e.before >= 0 ? e.before : 30});
+    });
+    else FEST.forEach(function (e) { list.push({y: e[0], m: e[1], d: e[2], label: e[3], before: 30}); });
+    for (i = 0; i < list.length; i++) {
+      var n = Math.round((new Date(list[i].y, list[i].m - 1, list[i].d).getTime() - today0) / 86400000);
+      if (n >= 1 && n <= list[i].before && n < bestN) { best = list[i]; bestN = n; }
     }
-    function drawBarca(d, stamp) {
-      barcaBox.textContent = '';
-      var now = NOW(), list = (d.matches || []).filter(function (m) { return (m.stop || m.start + 7200000) > now; }).slice(0, 3);
-      if (d.updated) stamp.textContent = 'uppdaterad ' + hhmm(typeof d.updated === 'number' ? d.updated : Date.parse(d.updated));
-      if (!list.length) { el('p', 'hint', barcaBox, 'Inga matcher de närmaste dagarna.'); return; }
+    var bd = 0;
+    BDAYS.forEach(function (b) {
+      for (var y = t.getFullYear(); y <= t.getFullYear() + 1; y++) {
+        var n = Math.round((new Date(y, b[0] - 1, b[1]).getTime() - today0) / 86400000);
+        if (n >= 1 && n <= 7 && (!bd || n < bd)) bd = n;
+      }
+    });
+    var parts = [];
+    if (bd) parts.push({label: 'Födelsedag', days: bd});
+    if (best) parts.push({label: best.label, days: bestN});
+    return parts;
+  }
+
+  // MARK: - Delarna i båda vyerna
+
+  /** Statusraden, knapparna under den och kärnan. */
+  function hudTop(v, label, buttons, opts) {
+    var lab = HUD.bar(v, label);
+    var bt = el('div', 'hbtns', v);
+    buttons.forEach(function (x) {
+      var b = el('button', 'hbtn', bt);
+      svg(x[1], b);
+      el('span', '', b, x[0]);
+      b.onclick = x[2];
+    });
+    var core = HUD.Core(v, opts);
+    var nodes = el('div', 'hnodes', v);
+    return {label: lab, core: core, match: el('div', 'hnode m', nodes), count: el('div', 'hnode c', nodes)};
+  }
+
+  /** Datanoderna under kärnan: nästa match (vänster) och nedräkningen (höger), med cellstaplarna. */
+  function drawNodes(top, d, group) {
+    var m = upcoming(d)[0], n = top.match;
+    n.textContent = '';
+    el('span', 'ntag o', n, 'NÄSTA MATCH');
+    if (m) {
+      var left = Math.max(0, m.start - NOW());
+      el('b', '', n, shortTitle(m.title));
+      el('span', 'nsub', n, isLive(m) ? 'PÅGÅR NU' : dayLabel(m.start).toUpperCase() + ' ' + hhmm(m.start));
+      if (left >= 86400000) HUD.cells(el('div', 'ncell', n), 14, Math.ceil(left / 86400000), Math.ceil(left / 86400000) + ' D', true);
+      else if (left >= 3600000) HUD.cells(el('div', 'ncell', n), 24, Math.ceil(left / 3600000), Math.floor(left / 3600000) + ' H ' + pad2(Math.floor(left / 60000) % 60) + ' MIN', true);
+      else if (left > 0) HUD.cells(el('div', 'ncell', n), 12, Math.ceil(left / 300000), Math.ceil(left / 60000) + ' MIN', true);
+    } else el('b', 'dim', n, d ? 'Ingen inplanerad' : '–');
+    var c = top.count, cd = countdown(group)[0];
+    c.textContent = '';
+    el('span', 'ntag f', c, 'NEDRÄKNING');
+    if (cd) {
+      el('b', '', c, cd.label);
+      el('span', 'nsub', c, cd.days === 1 ? 'I MORGON' : 'OM ' + cd.days + ' DAGAR');
+      HUD.cells(el('div', 'ncell', c), 30, Math.min(30, cd.days), 'T−' + cd.days + ' D', false);
+    } else el('b', 'dim', c, 'Inget på gång');
+  }
+
+  /** FC Barcelona-noden: matcherna med tid, turnering och kanaler; Titta när den börjar snart. */
+  function barcaPanel(parent) {
+    var p = HUD.panel(parent, 'FC BARCELONA');
+    el('div', 'spin', p.body);
+    return function (d) {
+      p.body.textContent = '';
+      if (!d) { el('p', 'hint', p.body, 'Matcherna gick inte att läsa just nu.'); return; }
+      if (d.updated) p.stamp.textContent = 'UPPDATERAD ' + hhmm(typeof d.updated === 'number' ? d.updated : Date.parse(d.updated));
+      var list = upcoming(d).slice(0, 3), now = NOW();
+      if (!list.length) { el('p', 'hint', p.body, 'Inga matcher de närmaste dagarna.'); return; }
       list.forEach(function (m) {
-        var live = m.live || (m.start <= now && now < (m.stop || m.start + 7200000));
-        var c = el('div', 'match' + (live ? ' live' : ''), barcaBox);
-        var cr = el('div', 'crests', c);
-        if (d.crest) img(d.crest, cr);
-        if (m.rival_logo) img(m.rival_logo, cr);
-        var t = el('div', 'mt', c);
-        el('b', '', t, m.title);
-        var s = el('span', '', t);
-        if (live) el('span', 'tag', s, 'LIVE');
-        s.appendChild(document.createTextNode((live ? 'Pågår · ' : dayLabel(m.start) + ' ' + hhmm(m.start) + ' · ') + (m.competition || '')
-          + (m.channels && m.channels.length ? ' · ' + m.channels.length + ' kanaler' : '')));
-        var soon = m.start - now < 2 * 3600000;
-        if ((live || soon) && m.channels && m.channels.length) {
-          var b = el('button', 'btn ' + (live ? 'gold' : 'primary'), c);
+        var live = isLive(m), r = el('div', 'hm' + (live ? ' live' : ''), p.body);
+        el('div', 'when', r, live ? 'LIVE · ' + (m.competition || '').toUpperCase() : dayLabel(m.start).toUpperCase() + ' ' + hhmm(m.start) + ' · ' + (m.competition || '').toUpperCase());
+        var t = el('div', 'title', r);
+        if (m.rival_logo) img(m.rival_logo, t).className = 'rival';
+        t.appendChild(document.createTextNode(m.title));
+        el('div', 'ch', r, m.channels && m.channels.length ? m.channels.slice(0, 2).join(' · ') + (m.channels.length > 2 ? ' · +' + (m.channels.length - 2) : '')
+          : 'Kanalerna visas när matchen kommer in i din tablå');
+        if ((live || m.start - now < 2 * 3600000) && m.channels && m.channels.length) {
+          var b = el('button', 'hplay', r);
           svg(ICON.play, b);
           b.appendChild(document.createTextNode('Titta'));
           b.onclick = function () { playMatch(m); };
         }
       });
+    };
+  }
+
+  /** Atmosfären: nuläget stort, timmarna som staplar, fem dagar som tabell. */
+  function wxPanel(parent) {
+    var p = HUD.panel(parent, 'ATMOSFÄR  ::  NU', {cls: 'hwx'});
+    el('div', 'spin', p.body);
+    return function (w) {
+      p.body.textContent = '';
+      if (!w) { el('p', 'hint', p.body, 'Vädret gick inte att hämta just nu.'); return; }
+      p.stamp.textContent = CITY.name.toUpperCase();
+      var now = el('div', 'wnow', p.body);
+      el('div', 'temp', now, Math.round(w.temp) + '°');
+      var t = el('div', 'wt', now);
+      el('div', 'cond', t, w.cond);
+      el('div', 'meta', t, 'KÄNNS SOM ' + Math.round(w.feel) + '° · VIND ' + Math.round(w.wind) + ' M/S');
+      if (w.max !== undefined) el('div', 'meta', t, 'HÖGST ' + Math.round(w.max) + '° · LÄGST ' + Math.round(w.min) + '°');
+      if (w.riseAt) el('div', 'meta', t, 'SOL ' + hhmm(w.riseAt) + '–' + hhmm(w.setAt));
+      if (w.hours.length) {
+        el('div', 'wlab', p.body, 'TIMMAR  ::  ' + w.hours.length + ' H');
+        var hb = el('div', 'wbars', p.body), maxT = -99, minT = 99;
+        w.hours.forEach(function (x) { maxT = Math.max(maxT, x.temp); minT = Math.min(minT, x.temp); });
+        var span = Math.max(4, maxT - minT);
+        w.hours.forEach(function (x) {
+          var c = el('div', '', hb);
+          el('b', '', c, Math.round(x.temp) + '°');
+          var bar = el('i', '', c);
+          bar.style.height = (8 + (x.temp - minT) / span * 30) + 'px';
+          el('span', '', c, pad2(new Date(x.at).getHours()));
+        });
+      }
+      if (w.days.length) {
+        var tb = el('div', 'wdays', p.body);
+        w.days.forEach(function (x) {
+          var r = el('div', '', tb);
+          el('span', 'd', r, DAY3[new Date(x.at).getDay()]);
+          el('span', 'c', r, x.cond);
+          el('span', 'v', r, Math.round(x.max) + '° / ' + Math.round(x.min) + '°');
+        });
+      }
+    };
+  }
+
+  /** Dockan: favoriterna i samma ordning som på TV:n (gruppens hylla). */
+  var SHELF = {
+    hemma: ['Netflix', 'YouTube', 'Prime Video', 'Disney+', 'HBO Max', 'Apple TV', 'Spotify', 'IPTV', 'Plex', 'SkyShowtime', 'SVT Play', 'Viaplay', 'SF Anytime', 'Stremio', 'TV4 Play'],
+    kontor: ['YouTube', 'Spotify', 'SVT Play', 'Netflix', 'Prime Video', 'Disney+', 'HBO Max', 'TV4 Play', 'Plex', 'Stremio']   // android/kontor.js
+  };
+  function dock(parent, group) {
+    var all = window.WEBB_APPAR || [], list = SHELF[group].map(function (n) { return all.filter(function (a) { return a[1] === n; })[0]; }).filter(Boolean);
+    var p = HUD.panel(parent, 'FAVORITER  ::  ' + list.length, {cls: 'hdock'});
+    apps(el('div', 'apps', p.body), list);
+  }
+
+  // MARK: - Hem (som fliken Hemma på TV:n: Kontrollrum v5)
+
+  var Hem = (function () {
+    var top = null, sys = null, cyc = null, wk = null, timer = 0, opened = NOW(), wx = null, drawBarca = null, drawWx = null;
+
+    function draw() {
+      var v = $('v-hem');
+      v.textContent = '';
+      top = hudTop(v, "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE", [
+        ['Sport', ICON.sport, function () { show('iptv/sport'); }], ['Live', ICON.live, function () { show('iptv/live'); }],
+        ['Filmer', ICON.film, function () { show('iptv/films'); }], ['Connect', ICON.connect, openConnect]]);
+      drawBarca = barcaPanel(v);
+      drawWx = wxPanel(v);
+      sys = HUD.panel(v, 'SYSTEM  ::  HEMMA');
+      var cp = HUD.panel(v, 'CYKLER  ::  TID');
+      cyc = HUD.cycles(cp.body);
+      var wp = HUD.panel(v, 'VECKA');
+      wk = HUD.weekLine(wp.body);
+      wk.panel = wp;
+      dock(v, 'hemma');
+      refresh();
+      tick();
+      clearInterval(timer);
+      timer = setInterval(function () { if (cur === 'hem' && !document.hidden) refresh(); }, 60000);
     }
 
-    return {draw: draw, tick: tick};
+    function refresh() {
+      weather(function (w) { wx = w; top.core.update(coreWx(w)); if (drawWx) drawWx(w); renderSys(); });
+      barca(function (d) {
+        var today = matchToday(d), m = upcoming(d)[0];
+        HUD.setBarca(!!today);
+        top.label.textContent = today ? 'BARÇA INTELLIGENCE  ·  MATCHDAG  ·  MÉS QUE UN CLUB' : "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE";
+        top.core.update({match: m ? {start: m.start} : null, matchDay: !!today});
+        wk.match(m ? {start: m.start} : null);
+        drawBarca(d);
+        drawNodes(top, d, 'hemma');
+      });
+    }
+
+    function renderSys() {
+      if (!sys) return;
+      var t = HUD.time(), up = Math.floor((NOW() - opened) / 60000), rows = [
+        ['DAG', t.doy + ' / ' + t.yearLen],
+        ['ÅRET', (t.doy / t.yearLen * 100).toFixed(1).replace('.', ',') + ' %'],
+        wx && wx.riseAt ? ['DAGSLJUS', Math.floor((wx.setAt - wx.riseAt) / 3600000) + ' H ' + pad2(Math.round((wx.setAt - wx.riseAt) / 60000) % 60) + ' MIN'] : null,
+        wx && wx.riseAt ? ['SOL', hhmm(wx.riseAt) + ' – ' + hhmm(wx.setAt)] : null,
+        ['FAVORITER', SHELF.hemma.length + ' APPAR'],
+        ['UPPTID', Math.floor(up / 60) + ' H ' + pad2(up % 60) + ' MIN']
+      ];
+      sys.body.textContent = '';
+      rows.forEach(function (r) {
+        if (!r) return;
+        var x = el('div', 'hrow', sys.body);
+        el('span', 'k', x, r[0]);
+        el('span', 'v', x, r[1]);
+      });
+    }
+
+    /** Minuten: siffrorna, cyklerna och veckan (kärnan ritar sig själv). */
+    function tick() {
+      if (!top) return;
+      top.core.start();
+      renderSys();
+      cyc.paint();
+      wk.paint();
+      var t = HUD.time();
+      wk.panel.name.textContent = 'VECKA ' + t.week + '  ::  ' + Math.round(t.weekFrac * 100) + ' %';
+      barca(function (d) { drawNodes(top, d, 'hemma'); });
+    }
+    function leave() { if (top) top.core.stop(); }
+
+    return {draw: draw, tick: tick, leave: leave, palette: function () { if (cyc) { cyc.paint(); wk.paint(); } }};
   })();
 
-  function apps(box) {
-    (window.WEBB_APPAR || []).forEach(function (a) {
+  function apps(box, list) {
+    (list || window.WEBB_APPAR || []).forEach(function (a) {
       var isIptv = a[2] === 'flik:iptv';
       var x = el(isIptv ? 'button' : 'a', 'app', box);
       if (isIptv) x.onclick = function () { show('iptv'); };
@@ -543,63 +723,214 @@
   // Sträckan från android/kontor.js (CONFIG.traffic).
   var ROUTE = {a: {name: 'Palmbladsgatan 8', at: [59.8600155, 17.7018762]}, b: {name: 'Ritargatan 4', at: [59.8731401, 17.6755244]}};
 
+  /**
+   * Mission Control (som kontor/uppdrag.js): Påminnelser från iPhonen, via stickans eget ämne i reläet (Mer → Mission
+   * Control). Samma format och samma lagring som TV-vyns Jobbet (webb.jobbet:fmtv.office.tasks), så båda visar samma.
+   */
+  var Mission = (function () {
+    var STORE = 'webb.jobbet:fmtv.office.tasks', RELAY = 'https://orti-relay.ynafcop90.workers.dev/', SOON = 4 * 3600000;
+    var db = read(STORE, null), es = null, subs = [];
+    if (!db || db.v !== 2 || !Array.isArray(db.items)) db = {v: 2, items: [], rev: 0, at: 0, list: ''};
+    function clip(s, n) { return String(s || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, n); }
+    function yes(v) { return /^(ja|yes|true|1|sant)$/i.test(String(v || '').trim()); }
+    function prio(v) { v = String(v || '').trim().toLowerCase(); return /^(hög|high|!!!|1)$/.test(v) ? 1 : /^(låg|low|!|9)$/.test(v) ? 3 : 2; }
+    function when(v) { v = String(v || '').trim(); if (!v) return null; var t = Date.parse(v); if (isNaN(t)) t = Date.parse(v.replace(' ', 'T')); return isNaN(t) ? null : t; }
+    function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return 'r' + (h >>> 0).toString(36); }
+    function parse(text) {
+      var lines = String(text || '').replace(/\r/g, '').split('\n'), items = [], list = '', seen = {};
+      for (var i = 0; i < lines.length && items.length < 60; i++) {
+        var ln = lines[i].trim();
+        if (!ln) continue;
+        var f = ln.split(/\s*[¦|\t]\s*/);
+        if (/^ORTI$/i.test(f[0])) { list = clip(f[1], 40); continue; }
+        var t = clip(f[0], 120);
+        if (!t) continue;
+        var doing = /#pågår|#pagar|#doing/i.test(t) || /^▶/.test(t);
+        t = clip(t.replace(/#pågår|#pagar|#doing/ig, '').replace(/^▶\s*/, ''), 80) || 'Uppdrag';
+        var due = when(f[1]), done = yes(f[4]), id = hash(t + '|' + (due || ''));
+        while (seen[id]) id += 'x';
+        seen[id] = 1;
+        items.push({id: id, t: t, p: prio(f[2]), today: yes(f[3]), due: due, s: done ? 'done' : doing ? 'doing' : 'plan', doneAt: done ? when(f[5]) || NOW() : 0, at: 0});
+      }
+      return items.length || list ? {items: items, list: list} : null;
+    }
+    function receive(text, at) {
+      var r = parse(text);
+      if (!r || at < (db.at || 0)) return;
+      db = {v: 2, items: r.items, list: r.list || db.list || '', at: at, rev: (db.rev || 0) + 1};
+      write(STORE, db);
+      subs.forEach(function (f) { f(); });
+    }
+    function listen() {
+      var topic = TvNycklar.remTopic();
+      if (!topic || !window.EventSource || es) return;
+      es = new EventSource(RELAY + topic + '/sse?since=12h');
+      es.onmessage = function (e) {
+        var m = null;
+        try { m = JSON.parse(e.data); } catch (x) { return; }
+        if (!m || m.event !== 'message') return;
+        var at = m.time ? m.time * 1000 : NOW();
+        if (m.attachment && /^https:\/\//.test(m.attachment.url || '')) fetch(m.attachment.url).then(function (r) { return r.text(); }).then(function (t) { receive(t, at); }).catch(function () {});
+        else receive(m.message, at);
+      };
+    }
+    function stop() { if (es) { es.close(); es = null; } }
+    function status(x, t) {
+      if (x.s === 'done') return 'done';
+      if (x.due && x.due < t) return 'late';
+      if (x.due && x.due - t <= SOON) return 'soon';
+      return x.s === 'doing' ? 'doing' : 'plan';
+    }
+    var ORDER = {late: 0, soon: 1, doing: 2, plan: 3, done: 4};
+    function sorted() {
+      var t = NOW();
+      return db.items.slice().sort(function (a, b) {
+        var sa = status(a, t), sb = status(b, t);
+        if (sa !== sb) return ORDER[sa] - ORDER[sb];
+        if (!!a.today !== !!b.today) return a.today ? -1 : 1;
+        if (a.p !== b.p) return a.p - b.p;
+        return (a.due || 9e15) - (b.due || 9e15);
+      });
+    }
+    function stats() {
+      var t = NOW(), r = {done: 0, doneToday: 0, left: 0, late: 0, doing: 0, prio: 0};
+      db.items.forEach(function (x) {
+        var s = status(x, t);
+        if (s === 'done') { r.done++; if (x.doneAt && sameDay(x.doneAt, t)) r.doneToday++; return; }
+        r.left++;
+        if (s === 'late') r.late++;
+        if (x.s === 'doing') r.doing++;
+        if (x.today || x.p === 1) r.prio++;
+      });
+      return r;
+    }
+    return {listen: listen, stop: stop, status: status, sorted: sorted, stats: stats, db: function () { return db; },
+      on: function (f) { subs.push(f); }, topic: function () { return TvNycklar.remTopic(); }};
+  })();
+
+  // MARK: - Jobbet (som fliken Jobbet på TV:n: O.R.T.I. Office i Kontrollrum v5)
+
   var Jobb = (function () {
-    var box = null, timer = 0, tick = 0;
+    var top = null, plate = null, agendaP = null, missionP = null, timer = 0, tick = 0, events = [], drawWx = null;
+    var DAY = {start: '07:00', end: '16:00', days: [1, 2, 3, 4, 5]};   // kontor/office.js
 
     function draw() {
       var v = $('v-jobb');
       v.textContent = '';
-      var d = new Date();
-      var hero = el('div', 'hero jhero', v);
-      el('div', 'greet', hero, 'O.R.T.I. Office');
-      el('div', 'date', hero, d.toLocaleDateString('sv-SE', {weekday: 'long', day: 'numeric', month: 'long'}) + ' · vecka ' + week(d));
-      var nx = el('div', 'jnext', hero);
-      nx.id = 'j-next';
-
-      var grid = el('div', 'hemgrid', v), left = el('div', '', grid), right = el('div', '', grid);
-      el('h2', 'sec', left, 'Agenda');
-      box = el('div', '', left);
-      el('div', 'spin', box);
-
-      el('h2', 'sec', right, 'Spotify');
-      spotify(el('div', '', right));
-
-      el('h2', 'sec', right, 'Trafiken');
-      traffic(el('div', '', right));
-
-      el('h2', 'sec', right, 'Genvägar');
-      var q = el('div', 'quick', right);
-      [['O.R.T.I.', ICON.connect, openConnect],
-        ['Påminnelser', ICON.check, function () { location.href = 'x-apple-reminderkit://'; }],
+      top = hudTop(v, "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE", [
+        ['O.R.T.I.', ICON.connect, openConnect],
+        ['Påminn.', ICON.check, function () { location.href = 'x-apple-reminderkit://'; }],
         ['Outlook', ICON.mail, function () { location.href = 'ms-outlook://'; }],
-        ['TV-vyn', ICON.tv, function () { tvView('jobbet'); }]].forEach(function (x) {
-        var b = el('button', '', q);
-        svg(x[1], b);
-        el('span', '', b, x[0]);
-        b.onclick = x[2];
-      });
+        ['TV-vyn', ICON.tv, function () { tvView('jobbet'); }]], {work: true});
+      plate = el('div', 'hplate');
+      top.core.el.after(plate);
+
+      agendaP = HUD.panel(v, 'AGENDA  ::  IDAG');
+      el('div', 'spin', agendaP.body);
+      missionP = HUD.panel(v, 'MISSION CONTROL');
+      drawWx = wxPanel(v);
+      var sp = HUD.panel(v, 'SPOTIFY', {cls: 'hspot'});
+      spotify(sp.body);
+      traffic(HUD.panel(v, 'TRAFIKEN').body);
+      dock(v, 'kontor');
+
+      Mission.on(function () { if (missionP) mission(); work(); });
+      Mission.listen();
+      mission();
       agenda();
+      refresh();
+      top.core.start();
       clearInterval(timer);
-      timer = setInterval(function () { if (cur === 'jobb') { if (++tick % 10 === 0) agenda(); else countdown(); } }, 30000);
+      timer = setInterval(function () {
+        if (cur !== 'jobb' || document.hidden) return;
+        if (++tick % 10 === 0) agenda(); else nextUp();
+        mission();
+        work();
+        if (tick % 2 === 0) refresh();
+      }, 30000);
     }
 
-    function week(d) {
-      var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-      var n = t.getUTCDay() || 7;
-      t.setUTCDate(t.getUTCDate() + 4 - n);
-      return Math.ceil(((t - new Date(Date.UTC(t.getUTCFullYear(), 0, 1))) / 86400000 + 1) / 7);
+    function refresh() {
+      weather(function (w) { top.core.update(coreWx(w)); drawWx(w); });
+      barca(function (d) {
+        var today = matchToday(d), m = upcoming(d)[0];
+        HUD.setBarca(!!today);
+        top.label.textContent = today ? 'BARÇA INTELLIGENCE  ·  MATCHDAG  ·  MÉS QUE UN CLUB' : "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE";
+        top.core.update({match: m ? {start: m.start} : null, matchDay: !!today});
+        drawNodes(top, d, 'kontor');
+      });
+      work();
     }
 
-    var events = [];
+    function mins(s) { var m = /^(\d+):(\d+)/.exec(s); return +m[1] * 60 + +m[2]; }
+    /** Arbetsdagen (kontor/prestanda.js: ring): förloppet, dagens möten och uppdragen, i kärnan och plattan under. */
+    function work() {
+      if (!top) return;
+      var d = new Date(), a = mins(DAY.start), b = mins(DAY.end), nowMin = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+      plate.textContent = '';
+      if (DAY.days.indexOf(d.getDay()) < 0) {
+        top.core.update({work: null});
+        el('span', 't', plate, 'LEDIG DAG');
+        return;
+      }
+      var ms = NOW(), meetings = [], planned = 0, held = 0;
+      events.forEach(function (e) {
+        if (e.allDay || !sameDay(e.start, ms)) return;
+        planned++;
+        if (e.end <= ms) held++;
+        var s0 = nowMin + (e.start - ms) / 60000, s1 = nowMin + (e.end - ms) / 60000;
+        if (s1 <= a || s0 >= b) return;
+        meetings.push({a: (Math.max(a, s0) - a) / (b - a), b: (Math.min(b, s1) - a) / (b - a), st: e.end <= ms ? 'done' : e.start <= ms ? 'now' : 'next'});
+      });
+      var frac = Math.max(0, Math.min(1, (nowMin - a) / (b - a))), st = Mission.stats();
+      top.core.update({work: {start: DAY.start, end: DAY.end, hours: (b - a) / 60, frac: frac, started: nowMin >= a, over: nowMin >= b, meetings: meetings}});
+      el('span', 't', plate, nowMin >= b ? 'DAGENS RESULTAT' : 'ARBETSDAG');
+      el('b', '', plate, Math.round(frac * 100) + ' %');
+      var parts = [];
+      if (planned) parts.push('MÖTEN ' + held + '/' + planned);
+      parts.push('UPPDRAG ' + st.doneToday + '/' + (st.doneToday + st.left));
+      el('span', 's', plate, parts.join('  ·  '));
+    }
+
+    function mission() {
+      var p = missionP, db = Mission.db(), r = Mission.stats(), t = NOW();
+      p.body.textContent = '';
+      p.stamp.textContent = (db.at ? (t - db.at > 8 * 3600000 ? 'INAKTUELL ' : '') + hhmm(db.at) : 'VÄNTAR') + '  ·  ' + r.doneToday + ' KLARA';
+      var counts = el('div', 'mcount', p.body);
+      [[r.prio, 'PRIO', 'prio'], [r.doing, 'PÅGÅR', 'doing'], [r.left, 'KVAR', 'left'], [r.late, 'FÖRSENADE', r.late ? 'late' : 'zero']].forEach(function (c) {
+        var b = el('span', c[2], counts);
+        el('b', '', b, String(c[0]));
+        el('i', '', b, c[1]);
+      });
+      if (!Mission.topic()) {
+        el('p', 'hint', p.body, 'Klistra in stickans adress för Påminnelser (orti-rem-…), så visas samma uppgifter här.');
+        var bt = el('button', 'hbtn wide', p.body, 'Lägg in under Mer');
+        bt.onclick = function () { show('mer'); Mer.open('rem'); };
+        return;
+      }
+      if (!db.items.length) {
+        el('p', 'hint', p.body, db.at ? 'Inga öppna påminnelser' + (db.list ? ' i ' + db.list : '') + '.' : 'Väntar på Påminnelser från iPhonen (Genvägen "O.R.T.I. uppdrag", se O.R.T.I. Connect → Office).');
+        return;
+      }
+      var LABEL = {late: 'FÖRSENAD', soon: 'SNART', doing: 'PÅGÅR', plan: 'PLANERAD', done: 'KLAR'}, shown = 0;
+      Mission.sorted().forEach(function (x) {
+        var s = Mission.status(x, t);
+        if (shown >= 6 || (s === 'done' && !(x.doneAt && sameDay(x.doneAt, t)))) return;
+        shown++;
+        var row = el('div', 'mtask ' + s + (x.today || x.p === 1 ? ' prio' : ''), p.body);
+        el('b', '', row, x.t);
+        el('span', '', row, LABEL[s] + (x.due ? '  ·  ' + dayLabel(x.due).toUpperCase() + ' ' + hhmm(x.due) : '') + (x.p === 1 ? '  ·  HÖG' : ''));
+      });
+      if (r.left > shown) el('div', 'hint', p.body, '+ ' + (r.left - Math.min(r.left, shown)) + ' till');
+    }
+
     function agenda() {
-      var u = String(jpref('kal.url', '') || '').trim();
+      var u = String(jpref('kal.url', '') || '').trim(), box = agendaP.body;
       if (!u) {
         box.textContent = '';
-        var c = el('div', 'card empty', box);
-        el('b', '', c, 'Lägg in kalenderlänken');
-        el('div', '', c, 'Samma länk som på jobbets TV (ditt Apps Script med Outlook och Google). Den stannar i den här webbläsaren.');
-        var b = el('button', 'btn primary', c, 'Lägg in');
-        b.style.marginTop = '14px';
+        agendaP.stamp.textContent = 'SAKNAS';
+        el('p', 'hint', box, 'Kalendern är inte kopplad. Samma länk som på jobbets TV (ditt Apps Script med Outlook och Google).');
+        var b = el('button', 'hbtn wide', box, 'Lägg in kalenderlänken');
         b.onclick = function () { show('mer'); Mer.open('kal'); };
         return;
       }
@@ -618,7 +949,7 @@
     function dayMs(s, fb) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).getTime() : fb; }
 
     function drawAgenda(j) {
-      var on = jpref('kal.on', null), cals = {}, now = NOW();
+      var on = jpref('kal.on', null), cals = {}, now = NOW(), box = agendaP.body;
       (j.calendars || []).forEach(function (c) { cals[c.id] = c; });
       function isOn(id) { if (on && typeof on === 'object' && (on[id] === true || on[id] === false)) return on[id]; return !cals[id] || !!cals[id].on; }
       var today = new Date(); today.setHours(0, 0, 0, 0);
@@ -629,25 +960,29 @@
       }).filter(function (e) { return e.end > (e.allDay ? today.getTime() : now) && e.start < until; })
         .sort(function (a, b) { return a.start - b.start || (b.allDay ? 1 : 0) - (a.allDay ? 1 : 0); });
       box.textContent = '';
-      if (!events.length) { el('p', 'hint', box, 'Inget i kalendern den närmaste veckan.'); countdown(); return; }
+      var todays = events.filter(function (e) { return e.start < today.getTime() + 86400000; });
+      agendaP.stamp.textContent = todays.length ? todays.length + (todays.length === 1 ? ' MÖTE' : ' MÖTEN') : 'FRI DAG';
+      el('div', 'anext', box).id = 'j-next';
+      if (!events.length) { el('p', 'hint', box, 'Inget i kalendern den närmaste veckan.'); nextUp(); work(); return; }
       var day = '';
       events.forEach(function (e) {
         var dl = dayLabel(Math.max(e.start, today.getTime()));
-        if (dl !== day) { day = dl; el('div', 'jday', box, dl); }
+        if (dl !== day) { day = dl; el('div', 'jday', box, dl.toUpperCase()); }
         var live = !e.allDay && e.start <= now && now < e.end, done = !e.allDay && e.end <= now;
         var r = el('div', 'jev' + (live ? ' now' : '') + (done ? ' done' : ''), box);
-        el('div', 'jt', r, e.allDay ? 'Heldag' : hhmm(e.start) + '\n' + hhmm(e.end));
+        el('div', 'jt', r, e.allDay ? 'HELDAG' : hhmm(e.start) + '\n' + hhmm(e.end));
         var t = el('div', 'jx', r);
         el('b', '', t, e.title);
         var sub = [e.where, e.cal].filter(Boolean).join(' · ');
         if (live) sub = 'Pågår · ' + Math.max(1, Math.round((e.end - now) / 60000)) + ' min kvar' + (sub ? ' · ' + sub : '');
         if (sub) el('span', '', t, sub);
       });
-      countdown();
+      nextUp();
+      work();
     }
 
-    /** Överst: pågående möte eller nästa, med nedräkning. */
-    function countdown() {
+    /** Överst i agendan: pågående möte eller nästa, med nedräkning. */
+    function nextUp() {
       var n = $('j-next');
       if (!n) return;
       var now = NOW(), live = null, next = null;
@@ -657,15 +992,15 @@
         if (e.start > now && !next) next = e;
       });
       n.textContent = '';
-      if (live) { el('b', '', n, live.title); el('span', '', n, 'Pågår · ' + Math.max(1, Math.round((live.end - now) / 60000)) + ' min kvar'); }
+      n.hidden = !live && !next;
+      if (live) { el('span', 'ntag f', n, 'PÅGÅR'); el('b', '', n, live.title); el('span', 's', n, Math.max(1, Math.round((live.end - now) / 60000)) + ' MIN KVAR'); }
       else if (next) {
         var m = Math.round((next.start - now) / 60000);
+        el('span', 'ntag o', n, 'NÄSTA');
         el('b', '', n, next.title);
-        el('span', '', n, 'Nästa · ' + (m < 60 ? 'om ' + m + ' min' : dayLabel(next.start) + ' ' + hhmm(next.start)));
-      } else el('span', '', n, events.length ? 'Inga fler möten i dag' : '');
+        el('span', 's', n, m < 60 ? 'OM ' + m + ' MIN' : (dayLabel(next.start) + ' ' + hhmm(next.start)).toUpperCase());
+      }
     }
-
-    /** Restiden med bil just nu (TomTom, med köer), åt båda hållen; tryck öppnar vägbeskrivningen i Kartor. */
     // Spotify-rutan som på stickan (kontor/spotify.js), från Spotifys Web API (spotify-web.js): det som spelas på
     // kontot, var det än spelas, med paus/spela och byt låt.
     var spOff = null, spTick = 0, spAt = null;
@@ -675,20 +1010,16 @@
       clearInterval(spTick);
       parent.textContent = '';
       if (!WebSpotify.connected()) {
-        var c0 = el('div', 'card empty', parent);
-        el('b', '', c0, WebSpotify.configured() ? 'Logga in på Spotify' : 'Koppla Spotify');
-        el('div', '', c0, 'Visar det som spelas på ditt Spotify-konto, på stickan, mobilen eller datorn.');
-        var b0 = el('button', 'btn primary', c0, WebSpotify.configured() ? 'Logga in' : 'Koppla');
-        b0.style.marginTop = '14px';
+        el('p', 'hint', parent, 'Visar det som spelas på ditt Spotify-konto, på stickan, mobilen eller datorn.');
+        var b0 = el('button', 'hbtn wide', parent, WebSpotify.configured() ? 'Logga in på Spotify' : 'Koppla Spotify');
         b0.onclick = function () { if (WebSpotify.configured()) WebSpotify.login(location.href); else { show('mer'); Mer.open('spotify'); } };
         return;
       }
-      var c = el('div', 'card spcard', parent);
+      var c = el('div', 'spcard', parent);
       function paint(st) {
         st = WebSpotify.state();
         c.textContent = '';
         if (!st.active) {
-          el('div', 'sphead', c, 'Spotify');
           el('div', 'spidle', c, WebSpotify.error() || 'Inget spelas just nu.');
           return;
         }
@@ -715,15 +1046,14 @@
       spOff = WebSpotify.use(function () { if (c.isConnected) paint(); });
       spTick = setInterval(function () { if (c.isConnected && cur === 'jobb') paint(); }, 1000);
     }
-    function leave() { if (spOff) { spOff(); spOff = null; } clearInterval(spTick); }
-    function again() { if (spAt && spAt.isConnected) spotify(spAt); }
+    function leave() { if (spOff) { spOff(); spOff = null; } clearInterval(spTick); if (top) top.core.stop(); Mission.stop(); }
+    function again() { if (spAt && spAt.isConnected) spotify(spAt); if (top) { top.core.start(); refresh(); } Mission.listen(); }
 
     function traffic(parent) {
       var key = String(jpref('tomtomKey', '') || '').trim();
       if (!key) {
-        var c = el('div', 'card', parent);
-        el('p', 'hint', c, 'Restiden mellan ' + ROUTE.a.name + ' och ' + ROUTE.b.name + ' kräver TomTom-nyckeln (samma som på jobbets TV).');
-        var b = el('button', 'btn', c, 'Lägg in TomTom-nyckeln');
+        el('p', 'hint', parent, 'Restiden mellan ' + ROUTE.a.name + ' och ' + ROUTE.b.name + ' kräver TomTom-nyckeln (samma som på jobbets TV).');
+        var b = el('button', 'hbtn wide', parent, 'Lägg in TomTom-nyckeln');
         b.onclick = function () { show('mer'); Mer.open('tomtom'); };
         return;
       }
@@ -959,7 +1289,7 @@
           msg('Sparad. Loggar in på Spotify…', 'ok'); done();
           setTimeout(function () { WebSpotify.login(location.href.replace(/#.*$/, '') + '#jobb'); }, 700);
         });
-      el('p', 'hint', s, 'Spotify-appen: developer.spotify.com/dashboard → Create app → Redirect URI ' + WebSpotify.redirect() + ' → Web API. Ditt konto behöver Premium.');
+      el('p', 'hint', s.lastChild, 'Spotify-appen: developer.spotify.com/dashboard → Create app → Redirect URI ' + WebSpotify.redirect() + ' → Web API. Ditt konto behöver Premium.');
       if (WebSpotify.connected()) row(s, ICON.music, 'Logga ut från Spotify', 'Bara i den här webbläsaren', function () { WebSpotify.logout(); drawn.mer = false; drawn.jobb = false; show('mer'); });
       editRow(s, 'rem', ICON.work, 'Mission Control (Jobbet)', function () { return TvNycklar.remTopic() ? 'inlagd' : 'saknas'; },
         'Adressen stickan visar: …/orti-rem-…', function () { return TvNycklar.remTopic(); }, function (val, msg, done) {
@@ -1240,7 +1570,12 @@
     });
     Valv.auto(function () { location.reload(); });
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) Hem.tick(); });
+  // Rörelsen står still när My TV inte syns (batteriet); tillbaka: minuten och kärnan igen.
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { Hem.leave(); if (cur === 'jobb') Jobb.leave(); return; }
+    if (cur === 'hem') Hem.tick();
+    else if (cur === 'jobb' && drawn.jobb) Jobb.again();
+  });
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
