@@ -91,7 +91,23 @@ window.MobilStrom = (function () {
     next();
     return h;
   }
-  return {plan: plan, play: play};
+  /** Vad servern svarar på adressen (genom proxyn): en kort rad på svenska, för felrutan. */
+  function probe(url, done) {
+    if (!url) { done(''); return; }
+    var ctl = window.AbortController ? new AbortController() : null, over = false;
+    function end(t) { if (!over) { over = true; try { if (ctl) ctl.abort(); } catch (e) {} done(t); } }
+    setTimeout(function () { end('servern svarade inte inom 8 sekunder'); }, 8000);
+    fetch(url, {headers: {Range: 'bytes=0-4095'}, cache: 'no-store', signal: ctl ? ctl.signal : undefined}).then(function (r) {
+      var type = r.headers.get('Content-Type') || '', via = r.headers.get('X-Strom') || '';
+      var proxyOld = !via ? ' Strömproxyn är en äldre version: kör satt-upp.command igen.' : '';
+      if (r.ok && /video|octet|mp2t|mpegurl/i.test(type)) { end('servern skickar video (' + type.split(';')[0] + '), men webbläsaren kunde inte spela den.' + proxyOld); return; }
+      return r.text().then(function (t) {
+        t = String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90);
+        end('servern svarade ' + r.status + (t ? ': "' + t + '"' : '') + '.' + proxyOld);
+      });
+    }).catch(function (e) { end('gick inte att nå (' + (e && e.message || 'fel') + ').'); });
+  }
+  return {plan: plan, play: play, probe: probe};
 })();
 
 window.MobilIptv = function (U) {
@@ -654,7 +670,11 @@ window.MobilIptv = function (U) {
       eng = MobilStrom.play(video, MobilStrom.plan(ch.hls || ch.ts, ch.ts, video), {
         wait: 10000, hlsConfig: {maxBufferLength: 8, capLevelToPlayerSize: true, startLevel: 0},
         ok: function () { if (cur === mine) msg.textContent = ''; },
-        fail: function (tried) { if (cur === mine) msg.textContent = 'Går inte att förhandsvisa' + (tried.length ? ' (provade ' + tried.join(', ') + ')' : '') + '.'; }
+        fail: function (tried) {
+          if (cur !== mine) return;
+          msg.textContent = 'Går inte att förhandsvisa (provade ' + tried.join(', ') + '). Frågar servern…';
+          MobilStrom.probe(ch.ts || ch.hls, function (why) { if (cur === mine) msg.textContent = 'Går inte att förhandsvisa: ' + why; });
+        }
       });
     }
     function stopStream() { if (eng) { eng.stop(); eng = null; } }

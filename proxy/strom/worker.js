@@ -11,7 +11,7 @@
 // Range skickas vidare (spola i filmer). Bara hemligheten öppnar proxyn, så att den inte blir ett öppet relä.
 // Inga adresser i hemnätet eller på servern själv (127.0.0.1, 192.168.x, 10.x …).
 
-const VERSION = 2;
+const VERSION = 3;
 const MAX_LIST = 1500000;   // HLS-listor är små; det här läses in och skrivs om
 
 function cors(h) {
@@ -19,7 +19,7 @@ function cors(h) {
   h.set('Access-Control-Allow-Origin', '*');
   h.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
   h.set('Access-Control-Allow-Headers', 'Range, Content-Type');
-  h.set('Access-Control-Expose-Headers', 'Content-Length, Content-Range, Accept-Ranges, Content-Type');
+  h.set('Access-Control-Expose-Headers', 'Content-Length, Content-Range, Accept-Ranges, Content-Type, X-Strom');
   return h;
 }
 
@@ -39,6 +39,14 @@ const PRIVATE = /^(localhost|.*\.local|.*\.internal|0\.0\.0\.0|127\.\d+\.\d+\.\d
 
 function isHls(path, type, head) {
   return /\.m3u8$/i.test(path) || /mpegurl/i.test(type) && head.indexOf('#EXT-X-') >= 0;
+}
+
+/** Cloudflare låter inte en Worker hämta från en IP-adress direkt (fel 1003). En server som bara har en IP-adress
+ *  (195.128.27.253:8080) nås i stället via ett namn som pekar på samma adress: <ip>.sslip.io. */
+function named(u) {
+  const a = new URL(u);
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(a.hostname)) a.hostname = a.hostname + '.sslip.io';
+  return a.href;
 }
 
 /** Varje adress i HLS-listan → via proxyn, utifrån var listan faktiskt kom ifrån (efter omdirigeringar). */
@@ -70,11 +78,7 @@ export default {
 
     const host = m[3].replace(/:\d+$/, '');
     if (PRIVATE.test(host)) return reply('Adresser i hemnätet går inte via proxyn.', 403);
-    // Cloudflare låter inte en Worker hämta från en IP-adress direkt (fel 1003). En IPTV-server som bara har en
-    // IP-adress (195.128.27.253:8080) nås i stället via ett namn som pekar på samma adress: <ip>.sslip.io.
-    const ip = /^(\d{1,3}(?:\.\d{1,3}){3})(:\d+)?$/.exec(m[3]);
-    const hostPart = ip ? ip[1] + '.sslip.io' + (ip[2] || '') : m[3];
-    const target = m[2] + '://' + hostPart + (m[4] || '/') + url.search;
+    const target = named(m[2] + '://' + m[3] + (m[4] || '/') + url.search);
 
     const h = new Headers();
     const range = request.headers.get('Range');
@@ -83,11 +87,21 @@ export default {
     // Många IPTV-servrar svarar bara spelare: samma User-Agent som VLC.
     h.set('User-Agent', env.USER_AGENT || 'VLC/3.0.21 LibVLC/3.0.21');
 
-    let res;
+    // Omdirigeringar följs för hand: IPTV-servrar skickar ofta strömmen vidare till en annan server som bara har en
+    // IP-adress (http://1.2.3.4:8080/…?token=…), och den måste också gå via <ip>.sslip.io (v3, 2026-12-03).
+    let res, at = target, hops = [];
     try {
-      res = await fetch(target, {method: request.method, headers: h, redirect: 'follow'});
+      for (let n = 0; n < 6; n++) {
+        res = await fetch(at, {method: request.method, headers: h, redirect: 'manual'});
+        hops.push(res.status + ' ' + new URL(at).host);
+        const loc = res.status >= 300 && res.status < 400 && res.headers.get('Location');
+        if (!loc) break;
+        const nextUrl = new URL(loc, at);
+        if (PRIVATE.test(nextUrl.hostname)) return reply('Servern skickade vidare till en adress i hemnätet.', 403);
+        at = named(nextUrl.href);
+      }
     } catch (e) {
-      return reply('Servern gick inte att nå: ' + (e && e.message || 'fel'), 502);
+      return reply('Servern gick inte att nå: ' + (e && e.message || 'fel') + (hops.length ? ' (' + hops.join(' → ') + ')' : ''), 502);
     }
 
     const out = new Headers();
@@ -96,10 +110,11 @@ export default {
       if (v) out.set(k, v);
     });
     out.set('Cache-Control', 'no-store');
+    out.set('X-Strom', 'v' + VERSION + ' ' + hops.join(' -> '));
     cors(out);
 
     const type = res.headers.get('Content-Type') || '';
-    const finalUrl = res.url || target;
+    const finalUrl = at;
     const path = new URL(finalUrl).pathname;
     const len = +(res.headers.get('Content-Length') || 0);
     const maybeList = request.method === 'GET' && res.ok && (/\.m3u8$/i.test(path) || (/mpegurl/i.test(type) && len > 0 && len < MAX_LIST));

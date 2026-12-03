@@ -414,7 +414,9 @@
         parsed: function (h) { hls = h; h.on(Hls.Events.AUDIO_TRACKS_UPDATED, trButton); h.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, trButton); setTimeout(prefs, 300); },
         ok: function () { msg(''); },
         fail: function (tried) {
-          msg((live ? 'Kanalen gick inte att spela' : 'Det gick inte att spela') + (tried.length ? ' (provade ' + tried.join(', ') + ')' : '') + '. Prova en annan kanal, eller kontrollera strömproxyn under Mer.');
+          var head = (live ? 'Kanalen gick inte att spela' : 'Det gick inte att spela') + ' (provade ' + tried.join(', ') + ')';
+          msg(head + '. Frågar servern…');
+          MobilStrom.probe(live ? (it.ts || url) : url, function (why) { if (item() === it && !$('player').hidden) msg(head + ': ' + why); });
         }
       });
     }
