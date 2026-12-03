@@ -26,6 +26,7 @@ var TvNycklar = (function () {
     ['TomTom', function (s) { return s.prefs.tomtomKey; }, 'jobb:tomtomKey'],
     ['Kalenderlänk', function (s) { return s.prefs['kal.url']; }, 'jobb:kal.url'],
     ['Azure-rösten', function (s) { return s.prefs['orti.azureKey']; }, 'jobb:orti.azureKey'],
+    ['Årshjulslänk', function (s) { return s.prefs['hul.url']; }, 'jobb:hul.url'],
     ['Fish-rösten', function (s) { return s.prefs['orti.fishKey'] || s.prefs['orti.fishServer']; }, '']
   ];
   var JOBB_EXTRA = ['kal.on', 'orti.fishServer', 'orti.azureRegion', 'orti.azureVoice', 'orti.azureVoiceEn', 'orti.engine', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'];
@@ -202,7 +203,22 @@ var TvNycklar = (function () {
     write(DONE, true);
   })();
 
-  return {paired: paired, fetchAll: fetchAll, withValues: withValues, latest: latest, all: all, take: take, items: items, ago: ago, listen: listen,
+  // MARK: - Mission Control: påminnelserna från iPhonen kommer till stickans eget ämne (kontor/uppdrag.js,
+  // fmtv.office.rem). Webbens Jobbet lyssnar på samma ämne när det är inlagt här (stickan visar adressen).
+  var REMK = 'webb.jobbet:fmtv.office.rem';
+  function remTopic() { var r = read(REMK, null); return r && r.satt && r.topic ? r.topic : ''; }
+  /** Sparar ämnet ur det som klistrats in (hela adressen eller bara orti-rem-…); '' tar bort det. Svarar ämnet eller null. */
+  function setRemTopic(text) {
+    text = String(text || '').trim();
+    if (!text) { var r0 = read(REMK, {}) || {}; if (r0.satt) write(REMK, {}); return ''; }
+    var m = /(orti-rem-[a-z0-9]{6,32})/i.exec(text);
+    if (!m) return null;
+    var r = read(REMK, {}) || {};
+    if (r.topic !== m[1].toLowerCase()) write(REMK, {topic: m[1].toLowerCase(), satt: true});
+    return m[1].toLowerCase();
+  }
+
+  return {remTopic: remTopic, setRemTopic: setRemTopic, paired: paired, fetchAll: fetchAll, withValues: withValues, latest: latest, all: all, take: take, items: items, ago: ago, listen: listen,
     // Connect öppnad på System-fliken, där "Samma inställningar på alla TV:ar → Hämta från …" finns.
     connectHash: '#tab=system'};
 })();

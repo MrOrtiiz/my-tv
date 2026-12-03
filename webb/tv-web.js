@@ -161,4 +161,18 @@
     };
     if (synth && synth.onvoiceschanged !== undefined) synth.onvoiceschanged = function () {};
   }
+
+  // Spotify-rutan läser Spotifys mediasession på stickan (Android). En webbläsare har ingen sådan: säg det rakt ut
+  // i stället för "Kräver appen 1.8".
+  (function spotify(n) {
+    if (window.Spotify && Spotify.settingRows && !Spotify._webb) {
+      var orig = Spotify.settingRows;
+      Spotify.settingRows = function () {
+        return orig().map(function (r) { return r.value === 'Kräver appen 1.8' ? {label: r.label, value: 'Bara på stickan', step: r.step} : r; });
+      };
+      Spotify._webb = true;
+      return;
+    }
+    if (n < 40) setTimeout(function () { spotify(n + 1); }, 250);
+  })(0);
 })();

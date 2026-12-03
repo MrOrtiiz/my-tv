@@ -20,7 +20,9 @@ var Valv = (function () {
   var KEY = 'webb.valv', SNAP = 'webb.valv.snap';
   var DELAT = ['iptv', 'tmdb', 'claude', 'plex', 'stremio'];
   var JOBB = ['kal.url', 'kal.on', 'tomtomKey', 'orti.azureKey', 'orti.azureRegion', 'orti.azureVoice', 'orti.azureVoiceEn',
-    'orti.engine', 'orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'];
+    'orti.engine', 'orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel', 'hul.url'];
+  // Mission Control (kontor/uppdrag.js): stickans ämne för påminnelserna, bara om det lagts in för hand (satt).
+  var REMK = 'webb.jobbet:fmtv.office.rem';
   var JP = 'webb.jobbet:fmtv.prefs';
   // Hemmas egen kalender (fliken Hemma, tv/kalender.js): den privata, skild från jobbets.
   var HEMMA = ['kal.url', 'kal.on'], HP = 'webb.hemma:fmtv.prefs';
@@ -83,6 +85,8 @@ var Valv = (function () {
     JOBB.forEach(function (k) { if (filled(j[k])) o['jobb.' + k] = j[k]; });
     var h = read(HP, {}) || {};
     HEMMA.forEach(function (k) { if (filled(h[k])) o['hemma.' + k] = h[k]; });
+    var r = read(REMK, null);
+    if (r && r.satt && r.topic) o['jobb.remTopic'] = r.topic;
     return o;
   }
   /** Skriver valvets innehåll till webbläsaren; svarar true om strömproxyn ändrades (då behöver sidan laddas om). */
@@ -95,6 +99,9 @@ var Valv = (function () {
     var h = read(HP, {}) || {};
     HEMMA.forEach(function (k) { if (filled(o['hemma.' + k])) h[k] = o['hemma.' + k]; else delete h[k]; });
     write(HP, h);
+    var r = read(REMK, null) || {};
+    if (filled(o['jobb.remTopic']) && r.topic !== o['jobb.remTopic']) write(REMK, {topic: o['jobb.remTopic'], satt: true});
+    else if (!filled(o['jobb.remTopic']) && r.satt) write(REMK, {});
     var ns = o.strom && o.strom.url && o.strom.secret ? {url: o.strom.url, secret: o.strom.secret} : null;
     if (JSON.stringify(ns) !== JSON.stringify(s && s.url ? {url: s.url, secret: s.secret} : null)) { write('webb.strom', ns); stromChanged = true; }
     // IPTV-länken finns också som fliken IPTV:s egen (iptv/store.js); den följer med.

@@ -225,6 +225,10 @@
     $('s-strom-msg').className = 'msg' + (st ? ' ok' : '');
     $('s-rotate').checked = !!skal.rotate;
     $('s-remote').checked = !!skal.remote;
+    var rt = window.TvNycklar ? TvNycklar.remTopic() : '';
+    $('s-rem').value = rt;
+    $('s-rem-msg').textContent = rt ? 'Inlagd: Jobbet lyssnar på ' + rt + '.' : 'Inte inlagd: Jobbet här har ett eget ämne som iPhonen inte skickar till.';
+    $('s-rem-msg').className = 'msg' + (rt ? ' ok' : '');
     drawKeys();
     $('s-forget').textContent = 'Glöm allt i den här webbläsaren';
     $('s-forget').dataset.sure = '';
@@ -260,6 +264,15 @@
     var m = /^\s*(https:\/\/[^\s#]+?)\/?#([A-Za-z0-9_-]{16,128})\s*$/.exec(line || '');
     return m ? {url: m[1] + '/', secret: m[2]} : null;
   }
+
+  $('s-rem-save').addEventListener('click', function () {
+    var msg = $('s-rem-msg'), t = TvNycklar.setRemTopic($('s-rem').value);
+    if (t === null) { msg.textContent = 'Hittar inget orti-rem-… i det du klistrade in. Kopiera hela raden som stickan visar.'; msg.className = 'msg err'; return; }
+    msg.textContent = t ? 'Sparad. Jobbet laddas om och hämtar påminnelserna (de senaste 12 timmarna).' : 'Borttagen.';
+    msg.className = 'msg ok';
+    if (window.Valv && Valv.on()) Valv.sync();
+    reloadAll();
+  });
 
   $('s-strom-save').addEventListener('click', function () {
     var msg = $('s-strom-msg'), line = $('s-strom').value.trim();

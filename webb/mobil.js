@@ -890,6 +890,12 @@
           if (val && !/^https:\/\//.test(val)) { msg('Länken ska börja med https://.', 'err'); return; }
           setJpref('kal.url', val); drawn.jobb = false; msg(val ? 'Sparad.' : 'Borttagen.', 'ok'); done();
         });
+      editRow(s, 'rem', ICON.work, 'Mission Control (Jobbet)', function () { return TvNycklar.remTopic() ? 'inlagd' : 'saknas'; },
+        'Adressen stickan visar: …/orti-rem-…', function () { return TvNycklar.remTopic(); }, function (val, msg, done) {
+          var t = TvNycklar.setRemTopic(val);
+          if (t === null) { msg('Hittar inget orti-rem-… i det du klistrade in. Kopiera hela raden som stickan visar.', 'err'); return; }
+          msg(t ? 'Sparad. TV-vyns Jobbet visar nu stickans uppgifter.' : 'Borttagen.', 'ok'); done();
+        });
       editRow(s, 'tomtom', ICON.key, 'TomTom-nyckel (Jobbet)', function () { return jpref('tomtomKey', '') ? '•••• ' + String(jpref('tomtomKey', '')).slice(-4) : 'saknas'; },
         'Nyckel från developer.tomtom.com', function () { return jpref('tomtomKey', ''); }, function (val, msg, done) {
           setJpref('tomtomKey', val); drawn.jobb = false; msg(val ? 'Sparad.' : 'Borttagen.', 'ok'); done();
