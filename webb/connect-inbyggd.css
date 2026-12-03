@@ -1,0 +1,24 @@
+/*
+ * O.R.T.I. Connect inbyggd i My TV:s mobilvy (webb/mobil.js: Inbyggd lägger in den här filen i ramen med Connect).
+ * Bara webben: phone/ ändras inte. Loggan överst tas bort (My TV:s rubrik säger Connect), TV-väljaren står kvar och
+ * Connects egna flikar flyttas upp under den, så att My TV:s flikrad är den enda längst ner. Den valda fliken får
+ * samma bärnstensstreck som My TV:s flikrad. mobil.js mäter höjderna och sätter --top-real.
+ */
+html.inbyggd body:not(.desk) .toprow { display: none; }
+html.inbyggd body:not(.desk) #top { padding-top: 8px; border-bottom: 0; }
+html.inbyggd body:not(.desk) #nav { top: 68px; bottom: auto; height: 54px; padding: 0 6px; border-top: 0; border-bottom: 1px solid var(--line);
+  background: rgba(2, 6, 13, 0.94); }
+html.inbyggd body:not(.desk) #nav button { gap: 3px; font-size: 9px; letter-spacing: 0.12em; }
+html.inbyggd body:not(.desk) #nav button svg { width: 19px; height: 19px; }
+html.inbyggd body:not(.desk) #nav button.on { color: rgb(var(--acc2)); }
+html.inbyggd body:not(.desk) #nav button.on svg { filter: none; color: rgb(var(--amber)); }
+html.inbyggd body:not(.desk) #nav button.on::before { top: auto; bottom: -1px; left: 22%; right: 22%; height: 2px; border-radius: 0; background: rgb(var(--amber)); box-shadow: none; }
+/* O.R.T.I.-knappen: kärnan liten, med namnet under som de andra */
+html.inbyggd body:not(.desk) #nav .core { margin-top: 0; }
+html.inbyggd body:not(.desk) #nav .core .disc { width: 24px; height: 24px; border-width: 1px; box-shadow: none; }
+html.inbyggd body:not(.desk) #nav .core .disc svg { width: 22px; height: 22px; }
+html.inbyggd body:not(.desk) #nav .core::after { content: 'O.R.T.I.'; }
+html.inbyggd body:not(.desk) #nav .core.on::before { display: block; }
+html.inbyggd body:not(.desk) #nav .core.on .disc { box-shadow: 0 0 10px rgba(var(--amber), 0.6); border-color: rgb(var(--amber)); }
+html.inbyggd body:not(.desk) main { top: var(--top-real) !important; bottom: 0; }
+/* Datorläget (≥ 960 punkter, iPad på bredden): Connects egen meny till vänster, som den är. */

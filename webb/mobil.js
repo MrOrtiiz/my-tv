@@ -139,8 +139,8 @@
 
   // MARK: - Flikarna
 
-  var VIEWS = ['hem', 'jobb', 'iptv', 'sok', 'mer'];
-  var TITLES = {hem: 'My TV', jobb: 'Jobbet', iptv: 'Entertainment', sok: 'Sök', mer: 'Mer'};
+  var VIEWS = ['hem', 'jobb', 'iptv', 'connect', 'sok', 'mer'];
+  var TITLES = {hem: 'My TV', jobb: 'Jobbet', iptv: 'Entertainment', connect: 'Connect', sok: 'Sök', mer: 'Mer'};
   // Gamla adresser: #live och #film är flikarna Live och Filmer i IPTV.
   var OLD = {live: 'iptv/live', film: 'iptv/films'};
   var drawn = {}, cur = '';
@@ -153,11 +153,14 @@
     if (cur === 'iptv' && v !== 'iptv') MI.pause();
     if (cur === 'jobb' && v !== 'jobb') Jobb.leave();
     if (cur === 'hem' && v !== 'hem') Hem.leave();
+    // Från Connect: en TV kan ha kopplats eller hämtats där, så Mer ritas om (knappen blir "Hämta från …").
+    if (cur === 'connect' && v !== 'connect') { Inbyggd.stop(); if (v !== 'mer') drawn.mer = false; else { drawn.mer = true; Mer.draw(); } }
     if (cur !== 'jobb' && v === 'jobb' && drawn.jobb) Jobb.again();
     if (cur !== 'iptv' && v === 'iptv' && drawn.iptv) MI.resume();
     cur = v;
     VIEWS.forEach(function (x) { $('v-' + x).hidden = x !== v; });
     document.body.classList.toggle('ipon', v === 'iptv');
+    document.body.classList.toggle('con', v === 'connect');
     var b = $('tabbar').children;
     for (var i = 0; i < b.length; i++) b[i].setAttribute('aria-selected', b[i].getAttribute('data-v') === v ? 'true' : 'false');
     $('title').textContent = TITLES[v];
@@ -167,6 +170,7 @@
       else history.replaceState(null, '', '#iptv/' + MI.tab());
       return;
     }
+    if (v === 'connect') { Inbyggd.start(); if (location.hash !== '#connect') history.replaceState(null, '', '#connect'); return; }
     if (!drawn[v]) { drawn[v] = true; DRAW[v](); }
     else if (v === 'hem') Hem.tick();
     if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
@@ -1505,18 +1509,50 @@
 
   // MARK: - O.R.T.I. Connect (phone/, samma kopplingar som Connect i den här webbläsaren)
 
+  /**
+   * O.R.T.I. Connect inbyggd som en flik (phone/index.html i en ram, samma adress och samma kopplingar som förut).
+   * Connects egna flikar flyttas upp under TV-väljaren och loggan överst tas bort, så att My TV:s flikrad är den enda
+   * längst ner: webb/connect-inbyggd.css läggs in i ramen (samma ursprung). Laddaren skriver om sidan när appen har
+   * hämtats, så ramen kollas tills appen finns och lagret sitter på plats. Inget i phone/ ändras för webbens skull.
+   */
+  var Inbyggd = (function () {
+    var f = $('c-frame'), timer = 0, CSS = new URL('connect-inbyggd.css', location.href).href;
+    function fit(doc) {
+      var top = doc.getElementById('top'), nav = doc.getElementById('nav');
+      if (!top || !nav) return;
+      if (doc.body.classList.contains('desk')) { nav.style.top = ''; return; }   // datorläget: Connects meny till vänster
+      var h = top.offsetHeight;
+      nav.style.top = h + 'px';
+      doc.documentElement.style.setProperty('--top-real', (h + nav.offsetHeight) + 'px');
+    }
+    function check() {
+      var doc = null;
+      try { doc = f.contentDocument; } catch (e) { return; }
+      if (!doc || !doc.getElementById('nav')) return;
+      if (!doc.getElementById('webb-inbyggd')) {
+        var l = doc.createElement('link');
+        l.id = 'webb-inbyggd'; l.rel = 'stylesheet'; l.href = CSS;
+        l.onload = function () { fit(doc); };
+        doc.head.appendChild(l);
+        doc.documentElement.classList.add('inbyggd');
+      }
+      fit(doc);
+    }
+    function load(hash) {
+      if (typeof hash === 'string' && hash) f.src = ROOT + 'phone/index.html' + hash;
+      else if (!f.getAttribute('src')) f.src = ROOT + 'phone/index.html';
+    }
+    return {
+      load: load,
+      start: function () { load(); check(); clearInterval(timer); timer = setInterval(check, 400); },
+      stop: function () { clearInterval(timer); }
+    };
+  })();
+  $('c-frame').addEventListener('load', function () { setTimeout(function () { if (cur === 'connect') Inbyggd.start(); }, 50); });
   function openConnect(hash) {
-    var f = $('c-frame');
-    if (typeof hash === 'string' && hash) f.src = ROOT + 'phone/index.html' + hash;
-    else if (!f.getAttribute('src')) f.src = ROOT + 'phone/index.html';
-    $('connect').hidden = false;
+    Inbyggd.load(hash);
+    show('connect');
   }
-  // Tillbaka från Connect: en TV kan ha kopplats eller hämtats där, så Mer ritas om (knappen blir "Hämta från …").
-  $('c-close').onclick = function () {
-    $('connect').hidden = true;
-    drawn.mer = false;
-    if (cur === 'mer') { drawn.mer = true; Mer.draw(); }
-  };
   $('t-connect').onclick = openConnect;
 
   // MARK: - Start

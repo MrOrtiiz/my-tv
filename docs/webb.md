@@ -68,6 +68,10 @@ iPhone och iPad öppnar mobilvyn (index.html skickar dit). Byggd för pekskärm,
   som TV-vyn: `webb.jobbet:fmtv.office.tasks`), Atmosfär, Spotify, Trafiken (TomTom, Palmbladsgatan 8 ⇄ Ritargatan 4,
   öppnar Kartor) och jobbets favoriter (android/kontor.js). Knapparna: O.R.T.I., Påminnelser, Outlook, TV-vyn.
   Kalenderlänken och TomTom-nyckeln (Mer) sparas som fliken Jobbets egna (`webb.jobbet:fmtv.prefs`).
+- **Connect** (fliken mellan Entertainment och Sök, 2026-12-03): O.R.T.I. Connect inbyggd, samma app och samma
+  kopplingar som `phone/index.html`, i en ram. `webb/connect-inbyggd.css` läggs in i ramen (samma ursprung): loggan
+  överst bort, TV-väljaren kvar och Connects flikar (Kontroll, Sök, O.R.T.I., Sparat, System) uppflyttade under den,
+  så att My TV:s flikrad är den enda längst ner. Datorläget (≥ 960 punkter) lämnas som det är. `phone/` ändras inte.
 - **Nedräkningen** läser listan från O.R.T.I. Connect om webben har den (`fmtv.fest`), annars samma premiärer och
   födelsedagar som `tv/festive.js` (kopierade i mobil.js: ändras de där, ändra här också).
 - **Entertainment** (`mobil-iptv.js`, hette IPTV): **samma app som IPTV på The Frame**, för pek. Samma flikar i samma ordning – Favoriter,

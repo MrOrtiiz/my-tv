@@ -232,10 +232,6 @@ h2.sec small { margin-left: auto; font-size: 12px; letter-spacing: 0; text-trans
 
 /* MARK: - Connect, meddelanden */
 
-#connect { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--midnight); }
-#connect .chead { display: flex; align-items: center; height: calc(42px + var(--sat)); padding: var(--sat) 8px 0 calc(6px + var(--sal)); border-bottom: 1px solid rgba(72, 124, 156, .2); }
-#connect .chead button { height: 34px; display: flex; align-items: center; gap: 4px; padding: 0 10px 0 4px; font-size: 14px; font-weight: 650; }
-#connect iframe { flex: 1; width: 100%; border: 0; background: var(--midnight); }
 #toast { position: fixed; z-index: 50; left: 50%; bottom: calc(var(--tab) + var(--sab) + 14px); transform: translateX(-50%); max-width: calc(100% - 32px);
   padding: 11px 16px; border-radius: 14px; background: rgba(12, 32, 51, .96); border: 1px solid var(--line); font-size: 14px; box-shadow: 0 12px 30px rgba(0, 0, 0, .5); }
 
@@ -800,3 +796,11 @@ body.barca .wnow .cond { color: rgb(var(--icec)); }
 #v-sok .search { background: linear-gradient(rgba(6, 16, 27, .96) 70%, transparent); }
 #v-sok .card, #v-mer .card { border-radius: 0; border: 0; box-shadow: inset 0 0 0 1px rgba(var(--acc), .3); background: rgba(6, 15, 26, .55); }
 .btn.primary { background: rgba(var(--acc), .9); border-color: transparent; color: #07121E; }
+
+/* MARK: - Connect inbyggd (mobil.js: Inbyggd): ramen fyller fliken ovanför flikraden */
+.cview { padding: 0; overflow: hidden; }
+.cview iframe { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: calc(100% - var(--tab) - var(--sab)); border: 0; background: #02060D; }
+body.con #t-connect { display: none; }
+/* Sex flikar: bredden efter namnet, så att Entertainment får plats */
+#tabbar { padding-left: calc(4px + var(--sal)); padding-right: calc(4px + var(--sar)); }
+#tabbar button { flex: 1 1 auto; min-width: 0; max-width: none; letter-spacing: .08em; font-size: 8.5px; }
