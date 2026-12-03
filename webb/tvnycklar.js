@@ -96,7 +96,8 @@ var TvNycklar = (function () {
   /** TV:arna som är kopplade i den här webbläsarens Connect: [{name, s, rl}]. */
   function paired() {
     var c = read('orti.connect', null);
-    return (c && c.devices || []).filter(function (d) { return d && d.s; })
+    // Webbens egna flikar ("My TV Hemma (webb)") är inga TV:ar att hämta från.
+    return (c && c.devices || []).filter(function (d) { return d && d.s && !/\(webb\)\s*$/.test(d.name || ''); })
       .map(function (d) { return {name: d.name || 'TV', s: d.s, rl: d.rl || ''}; });
   }
 
