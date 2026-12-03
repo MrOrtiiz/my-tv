@@ -174,3 +174,9 @@ html.vriden .brand span { display: none; }
 #connect .chead button:hover { background: rgba(72, 124, 156, .25); }
 #connect iframe { flex: 1; width: 100%; border: 0; background: var(--midnight); }
 @media (max-width: 640px) { #connect { width: 100vw; border-left: 0; } }
+
+/* Nycklar på TV:arna */
+.tvk { margin-bottom: 12px; }
+.tvkh { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.tvkh b { color: var(--white); font-size: 14.5px; }
+.tvkh span { color: var(--steel); font-size: 12.5px; }

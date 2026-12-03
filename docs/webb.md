@@ -80,6 +80,14 @@ Mobilvyn: Mer → O.R.T.I.-valvet. TV-vyn: Inställningar → O.R.T.I.-valvet. S
 allt; finns det inte (första gången) skapas det med nycklarna i den här webbläsaren efter att frasen skrivits två
 gånger. Krypterat i webbläsaren, se `proxy/valv/README.md`. Bara webben; TV-apparna påverkas inte.
 
+## Nycklar på TV:arna (`tvnycklar.js`)
+
+Mobilvyn: Mer → Nycklar på TV:arna. TV-vyn: Inställningar → Nycklar på TV:arna. "Hämta från en TV" öppnar Connect på
+System; där väljs TV:n och Samma inställningar på alla TV:ar → Hämta från … (getprefs). Connect sparar svaret som
+`fmtv.snap` i webbläsaren; My TV visar vilka nycklar och länkar TV:n har (✓/–, länkarnas värd, aldrig nycklarna) och
+minns varje hämtad TV (`webb.tvnycklar`, utan värden). "Använd i webben" tar över dem (fyller i, tar inte bort) och
+synkar valvet. TV:arna ändras inte.
+
 ## Styrning
 
 Klicka/tryck på det du vill öppna. Piltangenterna, Enter och Esc (Tillbaka) fungerar som fjärrkontrollen, även när

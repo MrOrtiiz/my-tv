@@ -81,6 +81,14 @@
       </section>
 
       <section>
+        <h3>Nycklar på TV:arna</h3>
+        <p>Vilka nycklar och länkar TV:arna har (hämtade med Connect: System → Samma inställningar → Hämta från …). Nycklarna själva visas aldrig.</p>
+        <div id="tk-list"></div>
+        <div class="actions" style="margin-top:10px"><button id="tk-get">Hämta från en TV</button><button id="tk-take" class="primary" hidden>Använd i webben</button></div>
+        <p id="tk-msg" class="msg"></p>
+      </section>
+
+      <section>
         <h3>O.R.T.I. Connect</h3>
         <p>Samma Connect som på mobilen: styr TV:arna, sök, O.R.T.I. och System. Lägg till My TV här som enhet, så kan
           Connect också styra den här webbläsaren – och skicka över nycklarna från The Frame (System → Samma inställningar).</p>
@@ -136,6 +144,7 @@
   <iframe id="c-frame" title="O.R.T.I. Connect" allow="camera; microphone; clipboard-read; clipboard-write; autoplay"></iframe>
 </div>
 <script src="valv.js"></script>
+<script src="tvnycklar.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

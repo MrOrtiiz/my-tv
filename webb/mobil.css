@@ -295,3 +295,15 @@ h2.sec small { margin-left: auto; font-size: 12px; letter-spacing: 0; text-trans
   .pillbtn { width: auto; padding: 0 14px 0 11px; border-radius: 999px; gap: 8px; display: flex; align-items: center; font-weight: 650; font-size: 14px; }
   .pillbtn span { display: inline; }
 }
+
+/* Nycklar på TV:arna */
+.tvk { margin-bottom: 10px; }
+.tvkh { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.tvkh b { font-size: 16px; color: var(--white); }
+.tvkh span { font-size: 12.5px; color: var(--dim); }
+.tvkg { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; }
+.tvki { display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: rgba(196, 228, 242, .45); min-width: 0; }
+.tvki span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tvki .m { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: rgba(196, 228, 242, .08); flex: 0 0 auto; }
+.tvki.on { color: var(--ice); }
+.tvki.on .m { background: rgba(76, 195, 138, .25); color: #9FE3B5; }

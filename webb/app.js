@@ -230,6 +230,7 @@
     $('s-forget').dataset.sure = '';
     $('s-install').textContent = installHint();
     drawValv();
+    drawTvKeys();
   }
   function closeSheet() {
     $('sheet').hidden = true;
@@ -390,6 +391,58 @@
   }
   $('s-pair-hemma').addEventListener('click', function () { pair('hemma'); });
   $('s-pair-jobbet').addEventListener('click', function () { pair('jobbet'); });
+
+  // MARK: - Nycklar på TV:arna (tvnycklar.js)
+
+  function drawTvKeys() {
+    var box = $('tk-list'), tvs = TvNycklar.all(), last = TvNycklar.latest();
+    box.textContent = '';
+    if (!tvs.length) { var p = document.createElement('p'); p.className = 'msg'; p.textContent = 'Ingen TV hämtad än.'; box.appendChild(p); }
+    tvs.forEach(function (t) {
+      var c = document.createElement('div');
+      c.className = 'tvk';
+      var h = document.createElement('div');
+      h.className = 'tvkh';
+      h.innerHTML = '<b></b><span></span>';
+      h.firstChild.textContent = t.name;
+      h.lastChild.textContent = 'hämtad ' + TvNycklar.ago(t.at);
+      c.appendChild(h);
+      var ul = document.createElement('ul');
+      ul.className = 'keys';
+      t.items.forEach(function (i) {
+        var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
+        a.textContent = i[0];
+        b.textContent = i[1] ? (i[2] || 'finns') : 'saknas';
+        li.className = i[1] ? 'set' : '';
+        li.appendChild(a);
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      c.appendChild(ul);
+      box.appendChild(c);
+    });
+    $('tk-take').hidden = !last;
+    if (last) $('tk-take').textContent = 'Använd nycklarna från ' + last.name + (window.Valv && Valv.on() ? ' och valvet' : '');
+    $('tk-get').textContent = tvs.length ? 'Hämta från en annan TV' : 'Hämta från en TV';
+  }
+  $('tk-get').addEventListener('click', function () {
+    openConnect(TvNycklar.connectHash);
+    toast('I Connect: välj TV:n överst → Samma inställningar på alla TV:ar → Hämta från …');
+  });
+  $('tk-take').addEventListener('click', function () {
+    var last = TvNycklar.latest();
+    if (!last) return;
+    var n = TvNycklar.take(last);
+    $('tk-msg').textContent = n + ' nycklar och länkar från ' + last.name + ' är nu i webben. Laddar om…';
+    $('tk-msg').className = 'msg ok';
+    var done = function () { setTimeout(function () { location.reload(); }, 900); };
+    if (window.Valv && Valv.on()) Valv.sync().then(done); else done();
+  });
+  TvNycklar.listen(function (t) {
+    if (!t) return;
+    toast('Hämtat från ' + t.name + '. Se Inställningar → Nycklar på TV:arna.');
+    if (!$('sheet').hidden) drawTvKeys();
+  });
 
   // MARK: - O.R.T.I.-valvet (valv.js): nycklarna och länkarna på ett ställe
 

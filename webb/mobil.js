@@ -1078,6 +1078,7 @@
       v.textContent = '';
 
       valvSection(v);
+      tvKeysSection(v);
 
       el('h2', 'sec', v, 'Som på TV:n');
       var l = el('div', 'list', v);
@@ -1187,6 +1188,42 @@
     return {draw: draw, open: function (id) { if (!drawn.mer) show('mer'); setTimeout(function () { if (edits[id]) edits[id](true); }, 30); }};
   })();
 
+  // MARK: - Nycklarna på TV:arna (tvnycklar.js): vad TV:arna har, hämtat via Connect, och ta över dem hit
+
+  function tvKeysSection(v) {
+    el('h2', 'sec', v, 'Nycklar på TV:arna');
+    var box = el('div', '', v), tvs = TvNycklar.all(), last = TvNycklar.latest();
+    if (!tvs.length) el('p', 'hint', box, 'Hämta en TV:s inställningar med Connect så syns här vilka nycklar och länkar den har, och du kan ta över dem till webben.');
+    tvs.forEach(function (t) {
+      var c = el('div', 'card tvk', box), h = el('div', 'tvkh', c);
+      el('b', '', h, t.name);
+      el('span', '', h, 'hämtad ' + TvNycklar.ago(t.at));
+      var g = el('div', 'tvkg', c);
+      t.items.forEach(function (i) {
+        var x = el('div', 'tvki' + (i[1] ? ' on' : ''), g);
+        el('span', 'm', x, i[1] ? '✓' : '–');
+        el('span', '', x, i[0] + (i[2] ? ' · ' + i[2] : ''));
+      });
+      if (last && last.name === t.name) {
+        var b = el('button', 'btn primary', c, 'Använd i webben' + (Valv.on() ? ' och valvet' : ''));
+        b.style.marginTop = '12px';
+        b.onclick = function () {
+          var n = TvNycklar.take(last);
+          toast(n + ' nycklar och länkar från ' + last.name + ' är nu i webben.');
+          var done = function () { setTimeout(function () { location.reload(); }, 900); };
+          if (Valv.on()) Valv.sync().then(done); else done();
+        };
+      }
+    });
+    var get = el('button', 'btn' + (tvs.length ? '' : ' primary'), box, tvs.length ? 'Hämta från en annan TV' : 'Hämta från en TV');
+    get.style.marginTop = '10px';
+    get.onclick = function () {
+      openConnect(TvNycklar.connectHash);
+      toast('Välj TV:n överst i Connect → Samma inställningar på alla TV:ar → Hämta från …');
+    };
+    el('p', 'hint', box, 'Free My TV behöver vara öppen på TV:n. Nycklarna själva visas aldrig här.');
+  }
+
   // MARK: - O.R.T.I.-valvet (webb/valv.js): alla nycklar och länkar på ett ställe, krypterade med huvudfrasen
 
   function valvSection(v) {
@@ -1262,9 +1299,10 @@
 
   // MARK: - O.R.T.I. Connect (phone/, samma kopplingar som Connect i den här webbläsaren)
 
-  function openConnect() {
+  function openConnect(hash) {
     var f = $('c-frame');
-    if (!f.getAttribute('src')) f.src = ROOT + 'phone/index.html';
+    if (typeof hash === 'string' && hash) f.src = ROOT + 'phone/index.html' + hash;
+    else if (!f.getAttribute('src')) f.src = ROOT + 'phone/index.html';
     $('connect').hidden = false;
   }
   $('c-close').onclick = function () { $('connect').hidden = true; };
@@ -1277,6 +1315,14 @@
   $('t-tv').onclick = function () { tvView(cur === 'jobb' ? 'jobbet' : cur === 'live' || cur === 'film' ? 'iptv' : 'hemma'); };
   $('t-sok').onclick = function () { show('sok'); setTimeout(function () { var i = $('sok-q'); if (i) i.focus(); }, 60); };
   show((location.hash || '').slice(1) || 'hem');
+
+  // Connect hämtade en TV:s inställningar: visa dem under Mer.
+  TvNycklar.listen(function (t) {
+    if (!t) return;
+    toast('Hämtat från ' + t.name + '. Se Mer → Nycklar på TV:arna.');
+    drawn.mer = false;
+    if (cur === 'mer') { drawn.mer = true; Mer.draw(); }
+  });
 
   // Valvet: synka vid start och när My TV kommer tillbaka. Kom något nytt ritas flikarna om (strömproxyn: hela sidan).
   if (window.Valv) {
