@@ -610,12 +610,55 @@
         if (sub) el('span', '', t, sub);
       });
       if (evs.length > MAX) el('div', 'hint', box, '+ ' + (evs.length - MAX) + ' till den närmaste veckan');
-      // Länken till kalendern själv: appen Kalender på iPhone/iPad, annars Google Kalender.
-      var b = el('button', 'hbtn wide', box, 'Öppna kalendern');
+      // Välj vilka kalendrar som syns (som Inställningar → Hemskärm på The Frame), och länken till kalendern själv.
+      var acts = el('div', 'kacts', box);
+      var v = el('button', 'hbtn wide', acts, 'Välj kalendrar');
+      v.onclick = function () { pickCals(j); };
+      var b = el('button', 'hbtn wide', acts, 'Öppna kalendern');
       b.onclick = function () {
         if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) location.href = 'calshow:';
         else window.open('https://calendar.google.com/calendar/r', '_blank', 'noopener');
       };
+    }
+
+    /**
+     * Välj kalendrar: en knapp per kalender i skriptets svar. Valet sparas i 'kal.on' ({id: true/false}) i
+     * webb.hemma:fmtv.prefs, samma som TV-vyns Hemma, och följer med valvet (hemma.kal.on) till de andra webbläsarna.
+     * En kalender som inte har valts än är på om skriptet säger det.
+     */
+    function pickCals(j) {
+      var b = Sheet.open();
+      function isOn(c) { var p = hpref('kal.on', null) || {}; return p[c.id] === true || p[c.id] === false ? p[c.id] : !!c.on; }
+      function paint() {
+        b.textContent = '';
+        el('h3', 'rtitle', b, 'Välj kalendrar · Privat');
+        el('p', 'hint', b, 'Det du väljer här syns i Hem och i TV-vyns Hemma, och följer med valvet till dina andra enheter. The Frame väljer du på TV:n (Inställningar → Hemskärm).');
+        var list = el('div', 'list rlist', b);
+        (j.calendars || []).forEach(function (c) {
+          var on = isOn(c), r = el('div', 'rrow' + (on ? '' : ' off'), list);
+          el('b', '', r, c.name || c.id);
+          var t = el('button', 'rbtn eye', r, on ? 'Visas' : 'Dold');
+          t.setAttribute('aria-pressed', on ? 'true' : 'false');
+          t.setAttribute('aria-label', (on ? 'Dölj ' : 'Visa ') + (c.name || c.id));
+          t.onclick = function () {
+            var p = {}, cur = hpref('kal.on', null) || {};
+            for (var k in cur) if (cur.hasOwnProperty(k)) p[k] = cur[k];
+            p[c.id] = !isOn(c);
+            setHpref('kal.on', p);
+            drawKal(read(HKAL, null) || j);   // rutan bakom arket ändras direkt
+            paint();
+          };
+        });
+        if (!(j.calendars || []).length) el('p', 'hint', b, 'Kalenderskriptet skickade inga kalendrar.');
+        var acts = el('div', 'racts', b);
+        var done = el('button', 'btn primary', acts, 'Klar');
+        done.onclick = function () {
+          Sheet.close();
+          drawKal(read(HKAL, null) || j);
+          if (window.Valv && Valv.on()) Valv.sync();
+        };
+      }
+      paint();
     }
 
     function renderSys() {

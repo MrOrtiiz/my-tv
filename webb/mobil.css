@@ -846,6 +846,8 @@ img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px rgba(2
 .rrow.off .rbtn.eye { color: var(--dim); }
 .rbtn:disabled { opacity: .25; }
 .racts { display: flex; gap: 10px; }
+.kacts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }   /* Kalender i Hem: Välj kalendrar, Öppna kalendern */
+.kacts .hbtn.wide { margin-top: 10px; }
 .racts .btn { flex: 1; }
 
 /* Årshjulet och HUL-ärendena i Jobbet (som TV-vyns Jobbet) */
