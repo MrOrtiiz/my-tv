@@ -653,7 +653,7 @@ h2.sec small { color: rgba(var(--acc), .65); letter-spacing: .1em; text-transfor
 .hbtn:active svg { color: #07121E; }
 /* Sex knappar på en smal telefon (Hem: … Årshjul, Budget, Connect): tätare, så att CONNECT får plats. */
 .hbtns:has(> .hbtn:nth-child(6)) { gap: 5px; }
-.hbtns:has(> .hbtn:nth-child(6)) .hbtn { letter-spacing: .06em; overflow: hidden; }
+.hbtns:has(> .hbtn:nth-child(6)) .hbtn { font-size: 8px; letter-spacing: .02em; overflow: hidden; white-space: nowrap; }
 .hbtn.wide { flex-direction: row; width: 100%; height: 44px; margin-top: 10px; font-size: 10.5px; }
 
 /* Kärnan: ringarna (canvas), HUD-ringen och atomen (tv/atom, som v5) */

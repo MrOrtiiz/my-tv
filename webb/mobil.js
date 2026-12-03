@@ -521,7 +521,7 @@
       top = hudTop(v, "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE", [
         ['Sport', ICON.sport, function () { show('iptv/sport'); }], ['Live', ICON.live, function () { show('iptv/live'); }],
         ['Filmer', ICON.film, function () { show('iptv/films'); }], ['Budget', ICON.budget, function () { show('budget'); }],
-        ['Connect', 'emblem', openConnect]]);
+        ['Connect', 'emblem', openConnect], ['Starta om', ICON.sync, restart]]);
       drawBarca = barcaPanel(v);
       drawWx = wxPanel(v);
       sys = HUD.panel(v, 'SYSTEM  ::  HEMMA');
@@ -1526,6 +1526,7 @@
       var o = el('div', 'list', v);
       row(o, 'emblem', 'O.R.T.I. Connect', 'Styr TV:arna, sök och prata med O.R.T.I.', openConnect);
       row(o, ICON.budget, 'Hushållsbudget', 'Privat, krypterad i valvet', function () { show('budget'); });
+      row(o, ICON.sync, 'Starta om', 'Laddar om My TV med den senaste koden', restart);
 
       el('h2', 'sec', v, 'Inställningar');
       var s = el('div', 'list', v);
@@ -1828,6 +1829,21 @@
     }, 1500);
   }
   var connectIntro = false;   // O.R.T.I.-introt första gången Connect öppnas (intro.js; ramen hoppar över sitt eget)
+  /**
+   * Starta om (som knappen sist i raden på TV:arna hemma, tv/home.js): laddar om My TV. Den sparade commiten glöms
+   * först, så att pin.js frågar GitHub och den senaste koden laddas direkt, inte först efter en minut.
+   */
+  function restart() {
+    toast('Startar om…');
+    try {
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('webb.pin.') === 0 && k !== 'webb.pin.test') localStorage.removeItem(k);
+      }
+    } catch (e) {}
+    setTimeout(function () { location.reload(); }, 400);
+  }
+
   /** Hushållsbudgeten (budget.html) i en ram, som Connect. Beloppen ligger krypterade i valvet, aldrig i repot. */
   var Budget = {
     show: function () {
