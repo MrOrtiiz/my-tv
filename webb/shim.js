@@ -81,6 +81,12 @@
     return any ? JSON.stringify(o) : v;
   }
 
+  // Utan förled (för mobilvyn, som läser Connects egna nycklar: orti.connect, fmtv.snap).
+  window.WEBB_raw = {
+    get: function (k) { try { return rawGet.call(LS, k); } catch (e) { return null; } },
+    set: function (k, v) { try { rawSet.call(LS, k, v); } catch (e) {} }
+  };
+
   // webb.* är skalets egna (webb.delat, webb.strom, webb.skal): aldrig med förled.
   function own(k) { return k.indexOf('webb.') === 0; }
   function shared(k) { return SHARE.hasOwnProperty(k) || k === 'iptv.link'; }

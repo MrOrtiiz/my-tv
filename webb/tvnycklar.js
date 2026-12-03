@@ -8,7 +8,9 @@
 var TvNycklar = (function () {
   'use strict';
   var LS = window.localStorage, JP = 'webb.jobbet:fmtv.prefs', SEEN = 'webb.tvnycklar';
-  function read(k, d) { try { var v = JSON.parse(LS.getItem(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
+  // Connects nycklar (orti.connect, fmtv.snap) läses utan shim.js förled (mobilvyn har shim.js i sidan).
+  function rawGet(k) { return window.WEBB_raw ? window.WEBB_raw.get(k) : LS.getItem(k); }
+  function read(k, d) { try { var v = JSON.parse(rawGet(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
   function write(k, v) { try { LS.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function filled(v) { return v !== undefined && v !== null && v !== '' && !(typeof v === 'object' && !Object.keys(v).length); }
 
