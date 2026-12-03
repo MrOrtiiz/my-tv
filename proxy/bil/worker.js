@@ -239,7 +239,13 @@ async function peugeotFetch(env, cred, tokIn) {
     try { alerts = peugeotAlerts(await peugeotGet(env, tok, base + '/alerts')); } catch (e) { alerts = null; }
     out.push(peugeotNorm(v, st, maint, alerts));
   }
-  return {bilar: out, tok};
+  // Samma VIN två gånger (Peugeot listar ibland en bil på flera id): behåll den som har bränsle eller batteri.
+  const byVin = {};
+  for (const b of out) {
+    const o = byVin[b.vin];
+    if (!o || (!(o.bransle || o.el) && (b.bransle || b.el))) byVin[b.vin] = b;
+  }
+  return {bilar: Object.values(byVin), tok};
 }
 
 // MARK: - MyToyota (Toyota Connected Europe, samma väg som pytoyoda: e-post + lösenord)

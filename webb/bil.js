@@ -65,7 +65,13 @@ window.MobilBil = function (api) {
   function numIn(v) { var n = parseFloat(String(v || '').replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : null; }
   function vald() { try { return localStorage.getItem(VALD) || ''; } catch (e) { return ''; } }
   function setVald(k) { try { localStorage.setItem(VALD, k); } catch (e) {} }
-  function bilar() { return (view && view.bilar) || []; }
+  function dold(x) { return !!((vault.data && vault.data.bilar && vault.data.bilar[x.bil]) || {}).dold; }
+  function bilar() { return ((view && view.bilar) || []).filter(function (x) { return !dold(x); }); }
+  function dolda() { return ((view && view.bilar) || []).filter(dold); }
+  function setDold(x, on) {
+    return vaultSave(function (d) { d.bilar[x.bil] = Object.assign({}, d.bilar[x.bil], {dold: on || undefined}); })
+      .then(function () { render(); }, function (e) { toast(e.message); });
+  }
   function bil() { var b = bilar(), k = vald(); return b.filter(function (x) { return x.bil === k; })[0] || b[0] || null; }
   function fuelCar(b) { return b && b.drivmedel !== 'el'; }
   function DOOR(id) { return {forare: 'Förardörr', passagerare: 'Passagerare', bakvanster: 'Bak vänster', bakhoger: 'Bak höger', baklucka: 'Baklucka', motorhuv: 'Motorhuv'}[id] || id; }
@@ -206,7 +212,8 @@ window.MobilBil = function (api) {
     p.appendChild(w);
     list.forEach(function (x) {
       var b = el('button', x === cur ? 'on' : '', w);
-      el('b', '', b, x.namn.toUpperCase());
+      var twin = list.filter(function (y) { return y.namn === x.namn; }).length > 1;
+      el('b', '', b, x.namn.toUpperCase() + (twin ? ' …' + String(x.vin).slice(-4) : ''));
       var lvl = x.bransle && x.bransle.procent != null ? x.bransle.procent : x.el && x.el.procent;
       el('span', '', b, (x.konto === 'peugeot' ? 'MYPEUGEOT' : 'MYTOYOTA') + (lvl != null ? ' · ' + lvl + ' %' : ''));
       b.onclick = function () { setVald(x.bil); render(); };
@@ -449,6 +456,16 @@ window.MobilBil = function (api) {
       }
     });
 
+    var hid = dolda();
+    if (hid.length) {
+      sec(b, 'DOLDA BILAR');
+      var hl = el('div', 'bwarn', b);
+      hid.forEach(function (x) {
+        var r = el('div', 'na', hl); el('span', '', r, x.namn + ' · …' + String(x.vin).slice(-6));
+        var v = el('b', '', r, 'VISA'); v.style.cursor = 'pointer';
+        v.onclick = function () { setDold(x, false).then(laggTill); };
+      });
+    }
     var pSec = el('div', 'bsec', b, 'MYPEUGEOT');
     var pinfo = el('ol', 'bsteps', b);
     ['Gör det här på Macen i Chrome (inte i mobilen: där öppnas MyPeugeot-appen och tar koden).',
@@ -769,9 +786,14 @@ window.MobilBil = function (api) {
     halsa(s, b, true);
     sec(s, 'POSITION');
     rows(s, [b.pos ? ['PLATS', b.pos.plats ? b.pos.plats.toUpperCase() : nf(b.pos.lat, 4) + ', ' + nf(b.pos.lon, 4)] : ['PLATS', 'OKÄND'], b.km != null ? ['MÄTARE', nf(b.km) + ' KM'] : null,
-      ['KONTO', b.konto === 'peugeot' ? 'MYPEUGEOT' : 'MYTOYOTA'], ['DRIVMEDEL', b.drivmedel.toUpperCase()]]);
+      ['KONTO', b.konto === 'peugeot' ? 'MYPEUGEOT' : 'MYTOYOTA'], ['DRIVMEDEL', b.drivmedel.toUpperCase()],
+      b.vin ? ['VIN (SLUTET)', '…' + String(b.vin).slice(-6)] : null, b.modell ? ['MODELL', String(b.modell).toUpperCase()] : null]);
     var a = el('div', 'bacts', s);
     if (b.pos) btn(a, 'hplay', 'NAVIGERA TILL BILEN', function () { location.href = appleMaps(b.pos.lat, b.pos.lon, b.namn); });
+    btn(a, 'bbtn', 'DÖLJ BILEN', function () {
+      if (!confirm('Dölja ' + b.namn + ' (…' + String(b.vin).slice(-6) + ') i O.R.T.I.? Den går att visa igen under Lägg till bil.')) return;
+      Sheet.close(); setDold(b, true).then(function () { toast(b.namn + ' dold.'); });
+    });
   }
 
   return {
