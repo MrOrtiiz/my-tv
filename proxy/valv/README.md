@@ -19,3 +19,6 @@ den kommer tillbaka och var tredje minut; det som ändrats på en enhet vinner �
 
 Huvudfrasen sparas inte någonstans – spara den i lösenordshanteraren. Glöms den: logga ut, välj en ny fras (ett nytt
 valv) och lägg in nycklarna en gång till.
+
+Kopplingsboken (konton, e-post och anteckningar per koppling på `webb/valvet.html`) ligger i samma valv som en egen
+post: id och token räknas fram ur valvets egna, och den krypteras med samma nyckel. Valvet behöver inte ändras för den.

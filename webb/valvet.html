@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02060D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="referrer" content="no-referrer">
+<title>O.R.T.I. – Valvet och kopplingar</title>
+<link rel="icon" href="ikoner/emblem.png">
+<link rel="apple-touch-icon" href="ikoner/mytv-180.png">
+<link rel="stylesheet" href="valvet.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <a id="back" href="index.html" aria-label="Tillbaka till My TV">‹</a>
+    <img src="ikoner/emblem.png" alt="">
+    <div class="ttl">
+      <h1>Valvet och kopplingar</h1>
+      <p id="state">O.R.T.I.</p>
+    </div>
+    <button id="sync" class="ghost" hidden>Synka</button>
+  </header>
+
+  <section id="login" class="card" hidden>
+    <h2>Logga in i valvet</h2>
+    <p class="dim">Samma huvudfras som i My TV. Sidan visar vilka nycklar som finns, aldrig själva nycklarna.</p>
+    <form id="lf" autocomplete="on">
+      <input id="lu" name="username" type="text" autocomplete="username" value="O.R.T.I.-valvet" readonly aria-label="Konto">
+      <input id="lp" name="password" type="password" placeholder="Huvudfras" autocomplete="current-password">
+      <button id="lgo" type="submit" class="pri">Logga in</button>
+    </form>
+    <p id="lmsg" class="msg"></p>
+  </section>
+
+  <nav id="tabs" role="tablist">
+    <button data-t="valv" role="tab">Valvet</button>
+    <button data-t="kopp" role="tab">Kopplingar</button>
+    <button data-t="tv" role="tab">TV:arna</button>
+  </nav>
+
+  <main>
+    <section id="v-valv" class="view"></section>
+    <section id="v-kopp" class="view"></section>
+    <section id="v-tv" class="view"></section>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="valv.js"></script>
+<script src="tvnycklar.js"></script>
+<script src="valvet.js"></script>
+</body>
+</html>

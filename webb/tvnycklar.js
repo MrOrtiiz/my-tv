@@ -218,7 +218,7 @@ var TvNycklar = (function () {
     return m[1].toLowerCase();
   }
 
-  return {remTopic: remTopic, setRemTopic: setRemTopic, paired: paired, fetchAll: fetchAll, withValues: withValues, latest: latest, all: all, take: take, items: items, ago: ago, listen: listen,
+  return {remTopic: remTopic, setRemTopic: setRemTopic, paired: paired, fetchAll: fetchAll, ask: ask, remember: remember, withValues: withValues, latest: latest, all: all, take: take, items: items, ago: ago, listen: listen,
     // Connect öppnad på System-fliken, där "Samma inställningar på alla TV:ar → Hämta från …" finns.
     connectHash: '#tab=system'};
 })();

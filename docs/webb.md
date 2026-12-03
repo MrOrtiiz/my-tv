@@ -183,3 +183,20 @@ genom en låtsad strömproxy. Inte provat mot den riktiga IPTV-servern eller på
   `webb/webb/` och `main/webb/`), Web API. Client ID i `webb.delat.spotifyId` (och valvet); inloggningen (PKCE, ingen
   hemlighet) en gång per webbläsare, nycklarna i `webb.spotify`. Ringen som följer musiken finns bara på stickan
   (Spotify ger ingen ljudnivå).
+
+## Valvet och kopplingar (`valvet.html`, `valvet.js`, `valvet.css`, `kopplingar.json`)
+
+Öppnas från Inställningar → O.R.T.I.-valvet → Valvet och kopplingar (mobilvyn: Mer → O.R.T.I.-valvet), eller direkt:
+https://raw.githack.com/MrOrtiiz/my-tv/webb/webb/valvet.html (`#valv`, `#kopp`, `#tv`). Samma inloggning som My TV.
+
+- **Valvet**: vilka nycklar, länkar och val som ligger i valvet (`Valv.names()`), grupperade, med vilka kopplingar som
+  använder dem och läget på TV:arna. Värdena visas aldrig.
+- **Kopplingar**: `kopplingar.json` (publikt: vad, var, konto, vilka valvnycklar). Konto, e-post och anteckning per
+  koppling, och egna kopplingar, sparas i **kopplingsboken**: en egen post i valvet (id och token härledda ur valvets,
+  samma AES-nyckel; `Valv.book.load/update`). Den ligger skild från nycklarna så att äldre My TV-versioner inte kan
+  radera den. `uppgifter` med `viktig: true` visas som "Saknas" tills de fyllts i.
+- **TV:arna**: TV:arna i webbläsarens Connect (`orti.connect`). Kolla = getprefs (som Connect), jämför med valvet.
+  Skicka valvet hit = TV:ns egen snapshot + valvets nycklar för TV:ns grupp (Hemma: delat + hemmakalendern; Jobbet:
+  delat + allt under jobb.*), skickad som setprefs (`?cache=no`); TV:n behåller allt annat och startar om. Gruppen tas
+  från Connect; Kompisen får aldrig något. Ta TV:ns nycklar till valvet = TvNycklar.take + synk.
+- Ny koppling: se CLAUDE.md (Kopplingsregistret).

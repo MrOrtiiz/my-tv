@@ -1450,6 +1450,9 @@
           else toast('Allt är redan synkat.');
         });
       }, when);
+      row(card, ICON.key, 'Valvet och kopplingar', 'Vilka nycklar som finns, alla kopplingar och konton, och TV:arna', function () {
+        location.href = 'valvet.html';
+      });
       var out = row(card, ICON.trash, 'Logga ut på den här enheten', 'Valvet och de andra enheterna påverkas inte', function () {
         if (!out.dataset.sure) { out.dataset.sure = '1'; out.querySelector('.rt b').textContent = 'Tryck igen för att logga ut'; return; }
         Valv.logout();

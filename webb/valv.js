@@ -206,6 +206,60 @@ var Valv = (function () {
 
   function logout() { LS.removeItem(KEY); LS.removeItem(SNAP); emit({ok: true, off: true}); }
 
+  // MARK: - Kopplingsboken (webb/valvet.html): konton, e-post och anteckningar per koppling
+  //
+  // En egen post i samma valv, med ett eget id och en egen token härledda ur valvets (så att samma huvudfras räcker),
+  // och krypterad med samma nyckel. Den ligger skild från nycklarna så att äldre My TV-versioner, som skriver tillbaka
+  // bara de nycklar de känner till, aldrig kan radera den. Formen: {v: 1, not: {<koppling>: {<fält>: text, at}},
+  // egna: [{id, namn, vad, kategori, at}]}.
+
+  function bookCfg(c) {
+    return Promise.all([
+      crypto.subtle.digest('SHA-256', enc.encode('orti-valv-bok:' + c.id)),
+      crypto.subtle.digest('SHA-256', enc.encode('orti-valv-bok-token:' + c.token))
+    ]).then(function (b) { return {id: hex(b[0]).slice(0, 32), token: hex(b[1]), key: c.key, url: c.url}; });
+  }
+  function bookGet(bc) {
+    return req(bc, 'GET').then(function (r) {
+      if (r.status === 404) return {data: {v: 1, not: {}, egna: []}, rev: undefined};
+      if (r.status !== 200) throw new Error(r.error || 'valvet svarade ' + r.status);
+      return open(bc, r).then(function (d) {
+        d = d && typeof d === 'object' ? d : {};
+        d.v = 1; d.not = d.not || {}; d.egna = d.egna || [];
+        return {data: d, rev: r.rev};
+      });
+    });
+  }
+  /** Hämtar kopplingsboken: {data, rev}. */
+  function bookLoad() {
+    var c = cfg();
+    if (!c) return Promise.reject(new Error('inte inloggad i valvet'));
+    return bookCfg(c).then(bookGet);
+  }
+  /** Läser senaste boken, låter change(data) ändra den och sparar; försöker igen om en annan enhet hann före. */
+  function bookUpdate(change) {
+    var c = cfg();
+    if (!c) return Promise.reject(new Error('inte inloggad i valvet'));
+    return bookCfg(c).then(function (bc) {
+      return (function attempt(left) {
+        return bookGet(bc).then(function (cur) {
+          change(cur.data);
+          return seal(bc, cur.data).then(function (b) {
+            b.rev = cur.rev;
+            return req(bc, 'PUT', b);
+          }).then(function (w) {
+            if (w.status === 409 && left > 0) return attempt(left - 1);
+            if (!w.ok) throw new Error(w.error || 'valvet sparade inte (' + w.status + ')');
+            return cur.data;
+          });
+        });
+      })(3);
+    });
+  }
+
+  /** Det som ligger i valvet efter senaste synken (värdena stannar i den här webbläsaren, som de andra nycklarna). */
+  function contents() { return read(SNAP, {}) || {}; }
+
   /** Synkar när sidan öppnas, när den kommer tillbaka, och var tredje minut medan den syns. */
   function auto(onReload) {
     function go() {
@@ -222,6 +276,10 @@ var Valv = (function () {
     status: function () { var c = cfg(); return c ? {url: base(c), at: c.at || 0, err: c.err || ''} : null; },
     defaultUrl: DEFAULT_URL,
     login: login, logout: logout, sync: sync, auto: auto,
+    /** Namnen på det som ligger i valvet (aldrig värdena). */
+    names: function () { var o = contents(); return Object.keys(o).filter(function (k) { return filled(o[k]); }).sort(); },
+    contents: contents,
+    book: {load: bookLoad, update: bookUpdate},
     listen: function (f) { listeners.push(f); }
   };
 })();
