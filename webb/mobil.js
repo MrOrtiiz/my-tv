@@ -136,7 +136,7 @@
   // MARK: - Flikarna
 
   var VIEWS = ['hem', 'jobb', 'iptv', 'sok', 'mer'];
-  var TITLES = {hem: 'My TV', jobb: 'Jobbet', iptv: 'IPTV', sok: 'Sök', mer: 'Mer'};
+  var TITLES = {hem: 'My TV', jobb: 'Jobbet', iptv: 'Entertainment', sok: 'Sök', mer: 'Mer'};
   // Gamla adresser: #live och #film är flikarna Live och Filmer i IPTV.
   var OLD = {live: 'iptv/live', film: 'iptv/films'};
   var drawn = {}, cur = '';

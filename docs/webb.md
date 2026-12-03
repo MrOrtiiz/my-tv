@@ -60,7 +60,7 @@ iPhone och iPad öppnar mobilvyn (index.html skickar dit). Byggd för pekskärm,
   Script, samma kalendrar påslagna som på jobbets TV), restiden med bil åt båda hållen Palmbladsgatan 8 ⇄ Ritargatan 4
   (TomTom, öppnar Kartor), genvägar till O.R.T.I. (Connect), Påminnelser, Outlook och TV-vyn. Kalenderlänken och
   TomTom-nyckeln (Mer) sparas som fliken Jobbets egna (`webb.jobbet:fmtv.prefs`), så de gäller i båda vyerna.
-- **IPTV** (`mobil-iptv.js`): **samma app som IPTV på The Frame**, för pek. Samma flikar i samma ordning – Favoriter,
+- **Entertainment** (`mobil-iptv.js`, hette IPTV): **samma app som IPTV på The Frame**, för pek. Samma flikar i samma ordning – Favoriter,
   Sport, Live, TV-guide, Filmer, Serier, Inställningar – och den öppnar på Sport. Samma regler och data som `iptv/`
   (api, store, lang, search, mkv, ts laddas därifrån; sporten med sport.js regler från sport.json och barca.json):
   - 🔍 Sök först i vänsterkolumnen i alla flikar utom Inställningar (antal träffar och de första medan du skriver,
