@@ -146,6 +146,8 @@
     var sub = '';
     if (v.indexOf('iptv/') === 0) { sub = v.slice(5); v = 'iptv'; }
     if (VIEWS.indexOf(v) < 0) v = 'hem';
+    if (cur === 'iptv' && v !== 'iptv') MI.pause();
+    if (cur !== 'iptv' && v === 'iptv' && drawn.iptv) MI.resume();
     cur = v;
     VIEWS.forEach(function (x) { $('v-' + x).hidden = x !== v; });
     document.body.classList.toggle('ipon', v === 'iptv');

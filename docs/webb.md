@@ -78,11 +78,14 @@ iPhone och iPad öppnar mobilvyn (index.html skickar dit). Byggd för pekskärm,
   - Inställningar: IPTV-länk, Uppdatera kanallistan, Grupper/Filmer/Serier (ordna ▲ ▼, Visas/Dold, Öppen/🔒 Låst,
     Lås alla, Dölj alla), Föräldralås (PIN med knappsats; upplåst tills webbläsaren stängs, högst 3 timmar),
     Återställ grupperna, Rensa senast sedda.
+  - Förhandsvisning (som appen) i Sport, TV-guiden och Favoriter → Kanaler: det markerade spelas litet, utan ljud
+    tills du trycker 🔇. Första trycket på en match/kanal markerar och förhandsvisar, andra trycket spelar (som OK).
+    En ström åt gången: den stoppas när spelaren öppnas, när du byter vy eller lämnar appen, och startar igen efteråt.
   - Påminnelser: kortet överst en minut före start (även över spelaren), "Byt kanal". My TV behöver vara öppen.
   - Spelaren: 🔊-knappen visar ljud och undertext när strömmen har flera (hls.js eller Safaris egna spår); valet
     sparas per språk som i appen.
   - iPhone: en kolumn; vänsterkolumnen är en knapprad (Sport, Favoriter) eller en lista överst. iPad/dator (≥ 900
-    punkter): kolumnerna bredvid varandra som på TV:n. Ingen förhandsvisning (den tar en anslutning till).
+    punkter): kolumnerna bredvid varandra som på TV:n.
   - Favoriter, grupper, lås, PIN och påminnelser ligger under `webb.iptv:` och delas med TV-vyns IPTV i samma
     webbläsare (inte med The Frame: de ligger på TV:n).
   - Gamla länkar `#live` och `#film` öppnar Live och Filmer; `#iptv/sport`, `#iptv/guide` osv. en viss flik.

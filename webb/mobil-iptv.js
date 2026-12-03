@@ -8,8 +8,9 @@
  *   Sporten kommer från sport.json (grenen sport-data) och data/barca.json, med appens regler (iptv/sport.js).
  * - iPhone: vänsterkolumnen är en knapprad (Sport, Favoriter) eller en lista du öppnar överst; kanalens panel (appens
  *   högra kolumn) öppnas med ⋯. iPad och dator (minst 900 punkter breda): kolumnerna bredvid varandra som på TV:n.
- * - Tryck gör det OK gör på TV:n: en kanal spelas, ett senare program i TV-guiden får en påminnelse, en match visar
- *   sina kanaler. Ingen förhandsvisning (den skulle ta en anslutning till och mobildata).
+ * - Tryck gör det OK gör på TV:n: en kanal spelas, ett senare program i TV-guiden får en påminnelse. I Sport och
+ *   TV-guiden markerar första trycket (och förhandsvisar, som appen), andra trycket spelar. Förhandsvisningen är en
+ *   ström åt gången: den stoppas när spelaren öppnas och startar igen när den stängs.
  * Byggs av mobil.js: MobilIptv(U) med mobilvyns verktyg (el, svg, img, toast, Player, link, api …).
  */
 window.MobilIptv = function (U) {
@@ -495,7 +496,7 @@ window.MobilIptv = function (U) {
         hide();
         var ch = (have && find(rem.ch.name, rem.ch.epg)) || rem.ch;
         if (U.Player.isOpen()) U.Player.close();
-        U.Player.open([ch], 0, {title: rem.title});
+        playerOpen([ch], 0, {title: rem.title});
         Store.reminders(Store.reminders().filter(function (x) { return x.key !== rem.key; }));
       });
       btn(b, '', 'Stäng', null, hide);
@@ -508,6 +509,118 @@ window.MobilIptv = function (U) {
     setInterval(check, 20000);
     setTimeout(check, 3000);
     return {list: list, has: has, toggle: toggle};
+  })();
+
+  // MARK: - Förhandsvisningen (som appens i TV-guiden och Sport): det markerade spelas litet, en ström åt gången
+
+  /** Öppnar spelaren i fullskärm: förhandsvisningen stängs först (abonnemanget kan ha en enda anslutning) och
+   *  startar igen när spelaren stängs. */
+  function playerOpen(list, at, o) {
+    o = o || {};
+    Pv.pause();
+    var cb = o.onClose;
+    o.onClose = function (c) { if (cb) cb(c); Pv.resume(); };
+    U.Player.open(list, at, o);
+  }
+
+  var Pv = (function () {
+    var box = null, video = null, msg = null, tEl = null, sEl = null, hls = null, mts = null, cur = null, timer = 0, sound = false, playFn = null, paused = false;
+    function lib(name, url, done) {
+      if (window[name]) { done(); return; }
+      var sc = document.createElement('script');
+      sc.src = url;
+      sc.onload = done;
+      sc.onerror = function () { if (msg) msg.textContent = 'Förhandsvisningen gick inte att ladda.'; };
+      document.head.appendChild(sc);
+    }
+    /** Rutan: bilden med ljudknappen, och vad som visas med Spela. */
+    function mount(parent, before) {
+      unmount();
+      var b = el('div', 'ippv');
+      if (before) parent.insertBefore(b, before); else parent.appendChild(b);
+      var v = el('div', 'pvv', b);
+      video = el('video', '', v);
+      video.muted = !sound; video.playsInline = true; video.autoplay = true;
+      video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
+      msg = el('div', 'pvmsg', v, '');
+      var snd = el('button', 'pvsnd', v, sound ? '🔊' : '🔇');
+      snd.setAttribute('aria-label', 'Ljud i förhandsvisningen');
+      snd.onclick = function (e) { e.stopPropagation(); sound = !sound; video.muted = !sound; snd.textContent = sound ? '🔊' : '🔇'; if (sound) video.play().catch(function () {}); };
+      v.onclick = function () { if (playFn) playFn(); };
+      var t = el('div', 'pvt', b);
+      el('div', 'pvh', t, 'Förhandsvisning');
+      tEl = el('b', '', t, '');
+      sEl = el('span', '', t, '');
+      var go = btn(t, 'gold', 'Spela', I.play, function () { if (playFn) playFn(); });
+      go.className += ' small';
+      box = b;
+      return b;
+    }
+    /** Visar ch (efter en kort stund, så att det inte startar för varje tryck). want = det som ska visas, cur = det
+     *  som spelas just nu; paused = spelaren eller ett ark är öppet, så det väntar. */
+    var want = null;
+    function show(ch, title, sub, onPlay) {
+      if (!box) return;
+      clearTimeout(timer);
+      playFn = onPlay || null;
+      tEl.textContent = title || (ch ? ch.name : '');
+      sEl.textContent = sub || '';
+      box.classList.toggle('empty', !ch);
+      want = ch || null;
+      if (!ch) { stopStream(); cur = null; msg.textContent = ''; return; }
+      if (paused || (cur && cur.id === ch.id)) return;
+      timer = setTimeout(function () { start(ch); }, 650);
+    }
+    function start(ch) {
+      stopStream();
+      cur = null;
+      if (!box || !box.isConnected || paused || document.hidden || U.Player.isOpen() || want !== ch) return;
+      cur = ch;
+      msg.textContent = 'Startar…';
+      var mine = ch, native = !!video.canPlayType('application/vnd.apple.mpegurl');
+      function ok() { if (cur === mine) msg.textContent = ''; }
+      video.onplaying = ok;
+      video.onerror = function () { if (cur === mine) msg.textContent = 'Går inte att förhandsvisa.'; };
+      if (ch.hls && native) { video.src = ch.hls; video.play().catch(function () {}); return; }
+      if (ch.hls) {
+        lib('Hls', 'https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js', function () {
+          if (cur !== mine || !window.Hls || !Hls.isSupported()) return;
+          hls = new Hls({maxBufferLength: 8, capLevelToPlayerSize: true, startLevel: 0});
+          hls.on(Hls.Events.ERROR, function (e, d) { if (d && d.fatal && cur === mine) { stopStream(); tsFallback(mine); } });
+          hls.loadSource(ch.hls);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.MANIFEST_PARSED, function () { video.play().catch(function () {}); });
+        });
+        return;
+      }
+      tsFallback(ch);
+    }
+    function tsFallback(ch) {
+      if (!ch.ts) { msg.textContent = 'Går inte att förhandsvisa.'; return; }
+      lib('mpegts', 'https://cdn.jsdelivr.net/npm/mpegts.js@1.8.0/dist/mpegts.js', function () {
+        if (cur !== ch) return;
+        if (!window.mpegts || !mpegts.isSupported()) { msg.textContent = 'Går inte att förhandsvisa här.'; return; }
+        mts = mpegts.createPlayer({type: 'mpegts', isLive: true, url: ch.ts}, {enableWorker: false, liveBufferLatencyChasing: true});
+        mts.attachMediaElement(video);
+        mts.on(mpegts.Events.ERROR, function () { if (cur === ch) msg.textContent = 'Går inte att förhandsvisa.'; });
+        mts.load(); mts.play();
+      });
+    }
+    function stopStream() {
+      if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+      if (mts) { try { mts.destroy(); } catch (e) {} mts = null; }
+      if (video) { try { video.pause(); } catch (e) {} video.removeAttribute('src'); try { video.load(); } catch (e) {} }
+    }
+    function stop() { clearTimeout(timer); stopStream(); cur = null; want = null; paused = false; }
+    function pause() { clearTimeout(timer); stopStream(); cur = null; paused = true; }
+    function resume() {
+      paused = false;
+      clearTimeout(timer);
+      if (want && box && box.isConnected) { var c = want; timer = setTimeout(function () { start(c); }, 400); }
+    }
+    function unmount() { stop(); if (box && box.parentNode) box.parentNode.removeChild(box); box = null; }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); else resume(); });
+    return {mount: mount, show: show, stop: stop, pause: pause, resume: resume, unmount: unmount};
   })();
 
   // MARK: - Skalet: flikarna överst, vänsterkolumnen, listor som ritas efter hand
@@ -535,6 +648,7 @@ window.MobilIptv = function (U) {
   function leave() {
     clearInterval(V.gTimer); clearTimeout(V.trTimer); clearInterval(V.sTimer);
     Sport.leave();
+    Pv.unmount();
     (V.ios || []).forEach(function (o) { o.disconnect(); });
     try { Ts.abort(); Mkv.abort(); } catch (e) {}
     V = {};
@@ -599,17 +713,19 @@ window.MobilIptv = function (U) {
       paint();
       if (opts.after) opts.after(api.items[i], i);
     }
+    // Egna lådor i kolumnerna, så att det som ligger under (statusraden, förhandsvisningen) får vara kvar.
+    var lh = el('div', 'iplh', P.left), sh = el('div', 'iplh', P.sel);
     function paint() {
-      P.left.textContent = '';
-      var l = el('div', 'iplist', P.left);
+      lh.textContent = '';
+      var l = el('div', 'iplist', lh);
       api.items.forEach(function (it, i) {
         var r = el('button', 'iprow pick' + (i === api.at ? ' on' : '') + (it.cls ? ' ' + it.cls : ''), l);
         opts.render(it, r);
         r.onclick = function () { choose(i); };
       });
-      P.sel.textContent = '';
+      sh.textContent = '';
       if (opts.chips) {
-        var ch = el('div', 'ipchips', P.sel);
+        var ch = el('div', 'ipchips', sh);
         api.items.forEach(function (it, i) {
           var b = el('button', 'ipchip' + (i === api.at ? ' on' : '') + (it.cls ? ' ' + it.cls : ''), ch);
           opts.render(it, b);
@@ -618,7 +734,7 @@ window.MobilIptv = function (U) {
         var on = ch.querySelector('.on');
         if (on) setTimeout(function () { if (on.offsetLeft + on.offsetWidth > ch.scrollLeft + ch.clientWidth) ch.scrollLeft = on.offsetLeft + on.offsetWidth - ch.clientWidth + 24; }, 0);
       } else {
-        var cur = api.items[api.at], d = el('button', 'ipdrop', P.sel);
+        var cur = api.items[api.at], d = el('button', 'ipdrop', sh);
         if (cur) opts.render(cur, d);
         svg(I.down, d);
         d.onclick = list;
@@ -829,7 +945,7 @@ window.MobilIptv = function (U) {
     clearTimeout(V.trTimer);
     Ts.abort();
     var ch = list[at];
-    U.Player.open(list, at, {pick: pickOf(trOf[ch.id]), onClose: function (c) {
+    playerOpen(list, at, {pick: pickOf(trOf[ch.id]), onClose: function (c) {
       if (tab !== 'live' || !V.P) return;
       markSel(c);
       if (wide()) side(c);
@@ -870,8 +986,23 @@ window.MobilIptv = function (U) {
     var t0 = floorStep(Date.now()), CH = wide() ? 210 : 118;
     var ppm = wide() ? Math.max(6, (h.clientWidth - CH - 20) / 150) : 5.4, W = Math.round(SPAN / 60000 * ppm);
     function px(t) { return (t - t0) / 60000 * ppm; }
-    el('p', 'iphint', h, 'Tryck på det som går nu för att se kanalen, på ett senare program för en påminnelse (🔔). Svep i sidled för senare.');
+    el('p', 'iphint', h, 'Tryck på kanalen för att förhandsvisa den (igen: spela eller favorit). Tryck på det som går nu för att se kanalen, på ett senare program för en påminnelse (🔔). Svep i sidled för senare.');
     var sc = el('div', 'ipgscroll', h), wrap = el('div', 'ipgwrap', sc);
+    // Förhandsvisningen: i vänsterkolumnen på en stor skärm, annars ovanför rutnätet.
+    if (wide() && V.P) Pv.mount(V.P.left); else Pv.mount(h, sc);
+    var sel = 0;
+    function preview(i) {
+      sel = i;
+      [].forEach.call(gbody.querySelectorAll('.ipgrow'), function (r) { r.classList.toggle('sel', r._i === i); });
+      var ch = rows[i];
+      if (!ch) { Pv.show(null); return; }
+      Pv.show(ch, ch.name, '', function () { playRows(rows, i, ch); });
+      guideOf(ch, function (list) {
+        if (sel !== i) return;
+        var now = Date.now();
+        for (var k = 0; k < list.length; k++) if (list[k].start <= now && now < list[k].stop) { Pv.show(ch, ch.name, 'Nu: ' + list[k].title, function () { playRows(rows, i, ch); }); break; }
+      });
+    }
     wrap.style.width = (CH + W) + 'px';
     var head = el('div', 'ipghead', wrap), corner = el('div', 'ipgcorner', head, 'Idag');
     corner.style.width = CH + 'px';
@@ -885,12 +1016,13 @@ window.MobilIptv = function (U) {
     }, {rootMargin: '200px'}) : null;
     if (io) (V.ios = V.ios || []).push(io);
     fill(gbody, rows, function (ch, i, parent) {
-      var r = el('div', 'ipgrow', parent), c = el('button', 'ipgch', r);
+      var r = el('div', 'ipgrow' + (i === sel ? ' sel' : ''), parent), c = el('button', 'ipgch', r);
+      r._i = i;
       c.style.width = CH + 'px';
       logo(c, ch.logo, ch.name);
       el('span', 'nm', c, ch.name);
       if (Store.isFav(ch)) el('span', 'star', c, '★');
-      c.onclick = function () { chanPop(ch, rows, i, fixed); };
+      c.onclick = function () { if (sel === i) chanPop(ch, rows, i, fixed); else preview(i); };
       var lane = el('div', 'iplane', r);
       lane.style.width = W + 'px';
       r._load = function () {
@@ -911,6 +1043,7 @@ window.MobilIptv = function (U) {
       };
       if (io) setTimeout(function () { io.observe(r); }, 0); else r._load();
     }, 60, empty);
+    preview(0);
   }
 
   /** Ett program: titel, tid, beskrivning; Spela om det går nu, annars påminnelsen (som OK i appens TV-guide). */
@@ -944,7 +1077,7 @@ window.MobilIptv = function (U) {
   }
   function playRows(rows, i, ch) {
     if (rows[i] !== ch) i = Math.max(0, rows.indexOf(ch));
-    U.Player.open(rows, i, {});
+    playerOpen(rows, i, {});
   }
 
   // MARK: - Sport (som sport.js: sport.json från GitHub-jobbet, Barça och Sirius först)
@@ -1058,6 +1191,7 @@ window.MobilIptv = function (U) {
       // Statusraden sist i vänsterkolumnen, och på telefonen under knappraden.
       P.left.appendChild(S.status);
       S.status2 = el('div', 'ipstatus m', P.sel);
+      if (wide()) Pv.mount(P.left); else Pv.mount(P.content);
       S.list = el('div', 'iplist events', P.content);
       el('div', 'spin', S.list);
       status();
@@ -1229,6 +1363,9 @@ window.MobilIptv = function (U) {
       var empty = S.loading ? 'Hämtar sporten…' : !S.fromFeed && S.read < S.chans.length ? 'Läser tablån för sportkanalerna…'
         : f === 'search' ? searchHint(q, 'sändningar') : !S.fromFeed && !S.chans.length ? 'Hittade inga sportkanaler i din lista.' : 'Inget i tablån de närmaste timmarna.';
       fill(S.list, evs, row, 80, empty);
+      // Förhandsvisningen: den markerade sändningen (från början den första med en kanal).
+      if (!S.sel || evs.indexOf(S.sel) < 0) S.sel = evs.filter(function (e) { return e.channels.length; })[0] || null;
+      mark();
       status();
     }
 
@@ -1244,16 +1381,27 @@ window.MobilIptv = function (U) {
       var sub = [ev.desc, names.length ? names.join(' · ') + (ev.channels.length > 3 ? ' +' + (ev.channels.length - 3) : '') : (ev.next ? 'Kanalerna kommer dagen före matchen' : '')].filter(function (x) { return x; }).join('  ·  ');
       el('span', '', t, sub);
       if (ev.live) progressBar(t, {start: ev.start, stop: ev.stop});
-      r.onclick = function () { play(ev); };
+      r._ev = ev;
+      if (ev === S.sel) r.className += ' on';
+      // Som appen: första trycket markerar (och förhandsvisar), andra trycket är OK.
+      r.onclick = function () { if (S.sel === ev) play(ev); else { S.sel = ev; mark(); } };
     }
 
+    function mark() {
+      if (!S) return;
+      [].forEach.call(S.list.querySelectorAll('.iprow.ev'), function (r) { r.classList.toggle('on', r._ev === S.sel); });
+      var ev = S.sel;
+      if (!ev || !ev.channels.length) { Pv.show(null, ev ? ev.title : '', ev && ev.next ? 'Kanalerna kommer dagen före matchen' : ''); return; }
+      var c = ev.channels[0], tg = Lang.tag(c.name, c.epg);
+      Pv.show(c, ev.title, (ev.live ? 'Pågår · ' : hm(ev.start) + ' · ') + (tg ? tg + ' ' : '') + bare(c.name) + (ev.channels.length > 1 ? ' · +' + (ev.channels.length - 1) + ' kanaler' : ''), function () { play(ev); });
+    }
     function play(ev) {
       if (!ev.channels.length) { toast(ev.next ? 'Kanalerna för matchen fylls i dagen före.' : 'Ingen kanal hittades.'); return; }
       var soon = !ev.live && ev.start - Date.now() > 10 * 60000;
       if (ev.channels.length === 1 && !soon) { playFrom(ev, 0); return; }
       pick(ev, soon);
     }
-    function playFrom(ev, at) { U.Player.open(ev.channels, at, {title: ev.title, match: ev.channels.length > 1}); }
+    function playFrom(ev, at) { playerOpen(ev.channels, at, {title: ev.title, match: ev.channels.length > 1}); }
 
     /** En match: alla kanaler den går på (ES, EN, SV, övriga) med vad de visar nu, och påminnelsen när den är senare. */
     function pick(ev, soon) {
@@ -1282,6 +1430,8 @@ window.MobilIptv = function (U) {
         });
       });
       el('p', 'iphint', p.box, 'Tryck på en kanal för att se matchen. I spelaren byter Förra/Nästa och knapparna under bilden mellan matchens kanaler.');
+      p.onclose = function () { Pv.resume(); };
+      Pv.pause();
     }
 
     return {build: build, leave: function () { S = null; }};
@@ -1411,7 +1561,7 @@ window.MobilIptv = function (U) {
     function play(list, at) {
       var it = list[at], pk = st.item === it ? pickOf(st.tr) : null;
       Mkv.abort();
-      U.Player.open(list, at, {pick: pk, onClose: function () { if (p.open) { p.onclose = null; p.close(); openDetail(item); } }});
+      playerOpen(list, at, {pick: pk, onClose: function () { if (p.open) { p.onclose = null; p.close(); openDetail(item); } }});
     }
     function favBtn() {
       var f = btn(btns, '', Store.isFav(item) ? '★  Ta bort från favoriter' : '☆  Lägg till i favoriter', null, function () {
@@ -1565,10 +1715,10 @@ window.MobilIptv = function (U) {
     if (it.kind === 'live') {
       var lives = [], at = 0;
       items.forEach(function (x) { if (x.kind === 'live') { if (x === it) at = lives.length; lives.push(find(x.name, x.epg) || x); } });
-      U.Player.open(lives, at, {onClose: function () { showSection(); }});
+      playerOpen(lives, at, {onClose: function () { showSection(); }});
       return;
     }
-    if (it.kind === 'episode') { U.Player.open([it], 0, {onClose: function () { showSection(); }}); return; }
+    if (it.kind === 'episode') { playerOpen([it], 0, {onClose: function () { showSection(); }}); return; }
     openDetail(it);
   }
 
@@ -1629,6 +1779,7 @@ window.MobilIptv = function (U) {
 
   return {
     draw: draw, open: open, openDetail: openDetail, reset: reset, tab: function () { return tab; },
+    pause: function () { Pv.pause(); }, resume: function () { Pv.resume(); },
     base: base, trackName: trackName,
     find: function (n, e) { return have ? find(n, e) : null; }
   };
