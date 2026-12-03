@@ -2,6 +2,8 @@
 // får inte hämta http, och IPTV-servrar skickar inga CORS-huvuden. TV:arna behöver den inte.
 //
 //   GET /<hemlighet>/                         {"ok":true,"version":1}  (skalet provar raden med den)
+//   GET /<hemlighet>/_diag/<http|https>/<värd[:port]>/<sökväg>?<frågor>
+//                                             felsökning (v4): varje steg (status, värd, utvalda huvuden) och början av svaret som JSON
 //   GET /<hemlighet>/<http|https>/<värd[:port]>/<sökväg>?<frågor>
 //                                             hämtar adressen och skickar svaret vidare med CORS-huvuden
 //
@@ -11,7 +13,7 @@
 // Range skickas vidare (spola i filmer). Bara hemligheten öppnar proxyn, så att den inte blir ett öppet relä.
 // Inga adresser i hemnätet eller på servern själv (127.0.0.1, 192.168.x, 10.x …).
 
-const VERSION = 3;
+const VERSION = 4;
 const MAX_LIST = 1500000;   // HLS-listor är små; det här läses in och skrivs om
 
 function cors(h) {
@@ -72,13 +74,14 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/' || url.pathname === '') return reply('My TV – strömproxy.\n', 200);
 
-    const m = /^\/([^\/]+)\/(?:(https?)\/([^\/]+)(\/[^]*)?)?$/.exec(url.pathname);
+    const m = /^\/([^\/]+)\/(_diag\/)?(?:(https?)\/([^\/]+)(\/[^]*)?)?$/.exec(url.pathname);
     if (!m || !env.SECRET || !same(decodeURIComponent(m[1]), env.SECRET)) return reply('Fel hemlighet.', 403);
-    if (!m[2]) return reply(JSON.stringify({ok: true, version: VERSION}) + '\n', 200, 'application/json');
+    const diag = !!m[2];
+    if (!m[3]) return reply(JSON.stringify({ok: true, version: VERSION}) + '\n', 200, 'application/json');
 
-    const host = m[3].replace(/:\d+$/, '');
+    const host = m[4].replace(/:\d+$/, '');
     if (PRIVATE.test(host)) return reply('Adresser i hemnätet går inte via proxyn.', 403);
-    const target = named(m[2] + '://' + m[3] + (m[4] || '/') + url.search);
+    const target = named(m[3] + '://' + m[4] + (m[5] || '/') + url.search);
 
     const h = new Headers();
     const range = request.headers.get('Range');
@@ -89,11 +92,16 @@ export default {
 
     // Omdirigeringar följs för hand: IPTV-servrar skickar ofta strömmen vidare till en annan server som bara har en
     // IP-adress (http://1.2.3.4:8080/…?token=…), och den måste också gå via <ip>.sslip.io (v3, 2026-12-03).
-    let res, at = target, hops = [];
+    let res, at = target, hops = [], steps = [];
     try {
       for (let n = 0; n < 6; n++) {
         res = await fetch(at, {method: request.method, headers: h, redirect: 'manual'});
         hops.push(res.status + ' ' + new URL(at).host);
+        if (diag) {
+          const hd = {};
+          res.headers.forEach(function (v, k) { if (!/^(set-cookie|cf-|report-to|nel)/i.test(k)) hd[k] = v; });
+          steps.push({status: res.status, statusText: res.statusText, url: at, headers: hd});
+        }
         const loc = res.status >= 300 && res.status < 400 && res.headers.get('Location');
         if (!loc) break;
         const nextUrl = new URL(loc, at);
@@ -102,6 +110,24 @@ export default {
       }
     } catch (e) {
       return reply('Servern gick inte att nå: ' + (e && e.message || 'fel') + (hops.length ? ' (' + hops.join(' → ') + ')' : ''), 502);
+    }
+
+    if (diag) {
+      let body = '';
+      try {
+        const r = res.body ? res.body.getReader() : null;
+        if (r) { const c = await r.read(); r.cancel(); body = c.value ? new TextDecoder('latin1').decode(c.value.slice(0, 600)) : ''; }
+      } catch (e) { body = 'fel vid läsning: ' + e.message; }
+      return reply(JSON.stringify({version: VERSION, steps: steps, body: body}, null, 1), 200, 'application/json');
+    }
+
+    // 407 (och 401 med Proxy-Authenticate) från IPTV-servern får inte gå vidare som de är: Chrome tror då att
+    // webbläsarens egen proxy vill ha inloggning och visar bara "Failed to fetch" (ERR_UNEXPECTED_PROXY_AUTH).
+    // Skickas som 502 med en text som My TV kan visa (v4, 2026-12-03).
+    if (res.status === 407) {
+      let txt = '';
+      try { txt = (await res.text()).slice(0, 300); } catch (e) {}
+      return reply('IPTV-servern svarade 407 (' + hops.join(' -> ') + ')' + (txt ? ': ' + txt : ''), 502);
     }
 
     const out = new Headers();
