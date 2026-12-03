@@ -56,6 +56,9 @@ säger Yuri det, och då görs det i alla tre mapparna (se CLAUDE.md).
   mikrofon, tänker medan Claude svarar, pratar med röstens nivå), med segmenterad HUD-ring och statuslampor:
   [docs/karna.md](docs/karna.md).
 
+- O.R.T.I.-introt (supernovan → ORTI, 4,40 s) när appen startar, i `tv/`, `kontor/` och `phone/`: ett eget lager
+  ovanpå startsidan, som inte ändras: [docs/intro.md](docs/intro.md).
+
 - Hemma: skärmsläckarna **O.R.T.I. – Kärnan** (atomen) och **O.R.T.I. – Command Center** (huset, med Home Assistant):
   [docs/hemma.md](docs/hemma.md).
 
