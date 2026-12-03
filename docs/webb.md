@@ -218,7 +218,8 @@ sätts upp en gång med
 
     bash <(curl -fsSL https://raw.githubusercontent.com/MrOrtiiz/my-tv/main/proxy/hem/satt-upp.command)
 
-Inget ändras i My TV. Macen måste vara vaken; annars spelar inte strömmarna på webben.
+Inget ändras i My TV. Reläets dator måste vara vaken. **Inte uppsatt än:** väntar på Mac minin (2026-12-03); tills dess
+visar webben listor, tablå och Sport men spelar inte strömmar.
 
 Begränsningar:
 - iPhone spelar HLS (`.m3u8`) men inte rå MPEG-TS (`.ts`) – kanaler som bara finns som `.ts` spelar på Macen men
