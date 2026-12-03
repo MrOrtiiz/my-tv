@@ -17,6 +17,19 @@
   var PRE = 'webb.' + FLIK + ':';
   var DELAT = 'webb.delat';
 
+  // Hemma på webben har knappen Mobilen (koppla.js: QR-kod och kopplingskod till O.R.T.I. Connect) uppe till höger,
+  // som The Frame. tv/home.js visar den bara på The Frame (Tizen-modellen), eller när CONFIG.phoneButton är true:
+  // det sätts här när tv/config.js lägger in CONFIG, utan att röra TV-koden. Namnet i kopplingsfönstret blir fliken
+  // (samma namn som connect-webb.js ger den i Connect), inte förhandsvisningens låtsasmodell.
+  if (FLIK === 'hemma') {
+    var cfgObj;
+    try {
+      Object.defineProperty(window, 'CONFIG', {configurable: true, enumerable: true,
+        get: function () { return cfgObj; },
+        set: function (v) { cfgObj = v; if (v && typeof v === 'object') { if (v.phoneButton === undefined) v.phoneButton = true; if (!v.tvName) v.tvName = 'My TV Hemma (webb)'; } }});
+    } catch (e) {}
+  }
+
   // MARK: - Storleken (WebKit): ramen har sin riktiga storlek och sidan zoomas, men TV-koden ser 1920 × 1080
 
   var P = null;
