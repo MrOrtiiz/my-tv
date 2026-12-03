@@ -58,6 +58,28 @@ window.MobilHud = (function () {
     g.strokeStyle = color; g.lineWidth = w;
     g.beginPath(); g.moveTo(x + c * r1, y + s * r1); g.lineTo(x + c * r2, y + s * r2); g.stroke();
   }
+  /** Text längs en ring runt (cx, cy), centrerad på vinkeln deg (0° uppåt, medurs), som TV:arnas Kontrollrum v5
+   * (arcText i tv/holo4.js och kontor/holo4.js). På ringens nedre halva vänds den, så att den läses från vänster. */
+  function arcTextAt(g, cx, cy, s, r, deg, size, color, weight, spacing) {
+    g.font = (weight || 600) + ' ' + size + 'px ' + FONT;
+    g.fillStyle = color;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    var w = [], tot = 0, i, d = ((deg % 360) + 360) % 360, bottom = d > 90 && d < 270, dir = bottom ? -1 : 1, sp = spacing || 0;
+    for (i = 0; i < s.length; i++) { w.push(g.measureText(s.charAt(i)).width + sp); tot += w[i]; }
+    tot -= sp;
+    var a0 = rad(deg) - dir * tot / 2 / r, cum = 0;
+    for (i = 0; i < s.length; i++) {
+      var aa = a0 + dir * (cum + (w[i] - sp) / 2) / r;
+      g.save();
+      g.translate(cx + Math.cos(aa) * r, cy + Math.sin(aa) * r);
+      g.rotate(aa + (bottom ? -Math.PI / 2 : Math.PI / 2));
+      g.fillText(s.charAt(i), 0, 0);
+      g.restore();
+      cum += w[i];
+    }
+  }
+
   function text(g, s, x, y, size, color, align, weight, spacing) {
     g.font = (weight || 600) + ' ' + size + 'px ' + FONT;
     g.fillStyle = color;
@@ -198,7 +220,7 @@ window.MobilHud = (function () {
         var wd = (i + 1) % 7, from = i * (360 / 7) + 1.6, to = (i + 1) * (360 / 7) - 1.6, now = wd === t.day;
         arc(g, R.week, from, to, now ? 4 : 1.6, rgba(now ? C.acc : C.dim, now ? 0.95 : 0.7));
         p = at(R.week + 9 * k, (from + to) / 2);
-        if (now) text(g, DAYS[wd] + ' ' + t.now.getDate() + ' ' + MON3[t.now.getMonth()], p[0], p[1], fs(9.5), rgba(C.ice, 1), 'center', 700, 1.2);
+        if (now) arcTextAt(g, CX, CY, DAYS[wd] + ' ' + t.now.getDate() + ' ' + MON3[t.now.getMonth()], R.week + 9 * k, (from + to) / 2, fs(9.5), rgba(C.ice, 1), 700, 1.2);
         else text(g, DAYS[wd], p[0], p[1], fs(8), rgba(C.acc, 0.5), 'center', 600, 1);
       }
 
@@ -211,13 +233,8 @@ window.MobilHud = (function () {
       p = at(R.day, t.dayFrac * 360);
       g.fillStyle = rgba(C.ice, 1);
       g.beginPath(); g.arc(p[0], p[1], 2.8 * k, 0, Math.PI * 2); g.fill();
-      // Tiden vid nu-punkten, på en mörk platta (TV:n: tiden står på dygnsringen)
-      var tp = at(R.day + 17 * k, t.dayFrac * 360), ts = hm(t.now.getTime()), tf = fs(12);
-      g.font = '500 ' + tf + 'px ' + FONT;
-      var tw = g.measureText(ts).width + 10;
-      g.fillStyle = 'rgba(6, 15, 26, 0.9)'; g.fillRect(tp[0] - tw / 2, tp[1] - tf * 0.75, tw, tf * 1.5);
-      g.strokeStyle = rgba(C.acc, 0.55); g.lineWidth = 1; g.strokeRect(tp[0] - tw / 2 + 0.5, tp[1] - tf * 0.75 + 0.5, tw - 1, tf * 1.5 - 1);
-      text(g, ts, tp[0], tp[1] + 0.5, tf, rgba(C.ice, 1), 'center', 500);
+      // Tiden böjd längs dygnsringen vid nu-punkten, i samma stil som datumet (som TV:arnas Kontrollrum v5).
+      arcTextAt(g, CX, CY, hm(t.now.getTime()), R.day + 17 * k, t.dayFrac * 360, fs(9.5), rgba(C.ice, 1), 700, 1.2);
 
       // Utemätaren (höger, 50°–130°): −20…+30 °C, dagens min–max som ett band, visaren och värdet.
       arc(g, R.gauge, 50, 130, 1, rgba(C.dim, 0.9));
