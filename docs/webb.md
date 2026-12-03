@@ -115,6 +115,12 @@ vara öppen där. "Via Connect" gör samma sak för hand (System → Samma inst�
 minns varje hämtad TV (`webb.tvnycklar`, utan värden). "Använd i webben" tar över dem (fyller i, tar inte bort) och
 synkar valvet. TV:arna ändras inte.
 
+Kalenderlänken hör till TV:n den kommer från: från jobbets TV (Kontor på stickan: Android, eller Office-inställningar)
+hamnar den under Jobbet (`webb.jobbet:fmtv.prefs`), från en TV hemma (The Frame m.fl.) under Hemma
+(`webb.hemma:fmtv.prefs`, den privata). Valvet har båda (`jobb.kal.*` och `hemma.kal.*`). 2026-12-03 hade The Frames
+privata kalender hamnat under Jobbet; den flyttas till Hemma en gång när sidan öppnas (`webb.tvnycklar.kalflytt`), och
+jobbets sparade kalenderkopia tas bort. Jobbets kalender kommer när stickan hämtas.
+
 ## Styrning
 
 Klicka/tryck på det du vill öppna. Piltangenterna, Enter och Esc (Tillbaka) fungerar som fjärrkontrollen, även när

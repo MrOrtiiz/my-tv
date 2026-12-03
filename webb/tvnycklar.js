@@ -7,7 +7,9 @@
  */
 var TvNycklar = (function () {
   'use strict';
-  var LS = window.localStorage, JP = 'webb.jobbet:fmtv.prefs', SEEN = 'webb.tvnycklar';
+  var LS = window.localStorage, JP = 'webb.jobbet:fmtv.prefs', HP = 'webb.hemma:fmtv.prefs', SEEN = 'webb.tvnycklar';
+  // Kalendern hör till TV:n den kommer från: jobbets TV (Kontor på stickan) → fliken Jobbet, TV:arna hemma → Hemma.
+  var KAL = ['kal.url', 'kal.on'];
   // Connects nycklar (orti.connect, fmtv.snap) läses utan shim.js förled (mobilvyn har shim.js i sidan).
   function rawGet(k) { return window.WEBB_raw ? window.WEBB_raw.get(k) : LS.getItem(k); }
   function read(k, d) { try { var v = JSON.parse(rawGet(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
@@ -27,6 +29,15 @@ var TvNycklar = (function () {
     ['Fish-rösten', function (s) { return s.prefs['orti.fishKey'] || s.prefs['orti.fishServer']; }, '']
   ];
   var JOBB_EXTRA = ['kal.on', 'orti.fishServer', 'orti.azureRegion', 'orti.azureVoice', 'orti.azureVoiceEn', 'orti.engine', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'];
+
+  /** Är det jobbets TV? Kontor på stickan är en Android-app och har Office-inställningarna; The Frame är Tizen. */
+  function isOffice(s) {
+    if (!s) return false;
+    if (/android/i.test(String(s.platform || ''))) return true;
+    return Object.keys(s.prefs || {}).some(function (k) { return /^(office|hul)\./.test(k); });
+  }
+  /** En TV som bara finns i listan (namn, utan värden): jobbets om den sparats så, eller heter så. */
+  function seenOffice(name, x) { return x && x.office !== undefined ? !!x.office : /kontor|jobb|office|stick|android/i.test(name || ''); }
 
   /** Den senast hämtade TV:n från Connect: {name, at, s} eller null. */
   function latest() {
@@ -48,7 +59,7 @@ var TvNycklar = (function () {
   function remember(t) {
     if (!t) return;
     var seen = read(SEEN, {});
-    seen[t.name] = {at: t.at, items: items(t.s).map(function (i) { return [i.label, i.have, i.hint]; })};
+    seen[t.name] = {at: t.at, office: isOffice(t.s), items: items(t.s).map(function (i) { return [i.label + (i.label === 'Kalenderlänk' ? (isOffice(t.s) ? ' (Jobbet)' : ' (Hemma)') : ''), i.have, i.hint]; })};
     write(SEEN, seen);
   }
   function all() {
@@ -60,17 +71,23 @@ var TvNycklar = (function () {
 
   /** Tar över det TV:n har till webben (fyller i och ersätter; tar aldrig bort något som saknas på TV:n). */
   function take(t) {
-    var s = t.s, d = read('webb.delat', {}), j = read(JP, {}) || {}, n = 0;
+    var s = t.s, d = read('webb.delat', {}), j = read(JP, {}) || {}, h = read(HP, {}) || {}, n = 0, office = isOffice(s);
     FIELDS.forEach(function (f) {
       var v = f[1](s);
       if (!filled(v)) return;
-      if (f[2].indexOf('jobb:') === 0) j[f[2].slice(5)] = v;
+      var k = f[2].indexOf('jobb:') === 0 ? f[2].slice(5) : '';
+      if (k && KAL.indexOf(k) >= 0 && !office) h[k] = v;   // kalendern från en TV hemma är den privata
+      else if (k) j[k] = v;
       else if (f[2]) d[f[2]] = v;
       n++;
     });
-    JOBB_EXTRA.forEach(function (k) { if (filled(s.prefs[k])) j[k] = s.prefs[k]; });
+    JOBB_EXTRA.forEach(function (k) {
+      if (!filled(s.prefs[k])) return;
+      if (KAL.indexOf(k) >= 0 && !office) h[k] = s.prefs[k]; else j[k] = s.prefs[k];
+    });
     write('webb.delat', d);
     write(JP, j);
+    write(HP, h);
     if (filled(s.prefs.iptv)) write('webb.iptv:iptv.link', s.prefs.iptv);
     return n;
   }
@@ -161,6 +178,29 @@ var TvNycklar = (function () {
     var l = latest();
     return l && l.name === name ? l : null;
   }
+
+  // MARK: - En gång (2026-12-03): kalendern som hämtades från The Frame hamnade under Jobbet. Den är den privata, så
+  // den flyttas till Hemma, om ingen TV på jobbet har hämtats med en kalender (då kan den inte komma därifrån).
+  (function flytta() {
+    var DONE = 'webb.tvnycklar.kalflytt';
+    if (read(DONE, false)) return;
+    var j = read(JP, {}) || {}, h = read(HP, {}) || {}, seen = read(SEEN, {}), home = false, office = false;
+    Object.keys(seen).forEach(function (name) {
+      var x = seen[name], kal = (x.items || []).some(function (i) { return /^Kalenderlänk/.test(i[0]) && i[1]; });
+      if (!kal) return;
+      if (seenOffice(name, x)) office = true; else home = true;
+    });
+    var snap = latest();
+    if (snap && !isOffice(snap.s) && filled(snap.s.prefs['kal.url']) && snap.s.prefs['kal.url'] === j['kal.url']) { home = true; office = false; }
+    if (filled(j['kal.url']) && home && !office) {
+      KAL.forEach(function (k) { if (filled(j[k])) { if (!filled(h[k])) h[k] = j[k]; delete j[k]; } });
+      write(JP, j);
+      write(HP, h);
+      // Det som visades under Jobbet var den privata kalendern: bort med den sparade kopian där.
+      try { LS.removeItem('webb.jobbet:fmtv.kalender'); } catch (e) {}
+    }
+    write(DONE, true);
+  })();
 
   return {paired: paired, fetchAll: fetchAll, withValues: withValues, latest: latest, all: all, take: take, items: items, ago: ago, listen: listen,
     // Connect öppnad på System-fliken, där "Samma inställningar på alla TV:ar → Hämta från …" finns.
