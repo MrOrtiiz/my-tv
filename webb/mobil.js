@@ -430,8 +430,8 @@
   var Rutor = (function () {
     var KEY = 'webb.mobil.rutor';   // {hem: {order: [id], hide: [id]}, jobb: {…}}; bara den här webbläsaren
     var NAMN = {FC: 'FC Barcelona', 'ATMOSFÄR': 'Atmosfär', SYSTEM: 'System', CYKLER: 'Cykler', VECKA: 'Vecka', FAVORITER: 'Favoriter',
-      AGENDA: 'Agenda', MISSION: 'Mission Control', SPOTIFY: 'Spotify', TRAFIKEN: 'Trafiken'};
-    var DEF = {hem: ['FC', 'ATMOSFÄR', 'SYSTEM', 'CYKLER', 'VECKA', 'FAVORITER'], jobb: ['AGENDA', 'MISSION', 'ATMOSFÄR', 'SPOTIFY', 'TRAFIKEN', 'FAVORITER']};
+      AGENDA: 'Agenda', MISSION: 'Mission Control', SPOTIFY: 'Spotify', TRAFIKEN: 'Trafiken', 'ÅRSHJUL': 'Årshjul', 'HUL-ÄRENDEN': 'HUL-ärenden'};
+    var DEF = {hem: ['FC', 'ATMOSFÄR', 'SYSTEM', 'CYKLER', 'VECKA', 'FAVORITER'], jobb: ['AGENDA', 'ÅRSHJUL', 'MISSION', 'HUL-ÄRENDEN', 'ATMOSFÄR', 'FC', 'TRAFIKEN', 'SPOTIFY', 'FAVORITER']};
     var VY = {hem: 'v-hem', jobb: 'v-jobb'}, RUBRIK = {hem: 'Hem', jobb: 'Jobbet'};
 
     function conf(view) { var a = read(KEY, {}) || {}, c = a[view] || {}; return {order: c.order || [], hide: c.hide || []}; }
@@ -804,6 +804,30 @@
     return {open: open, close: close, isOpen: function () { return !$('player').hidden; }};
   })();
 
+  // MARK: - HUL:s årshjul (som kontor/arshjul.js): hämtas från årshjulsskriptet med TV-vyns länk 'hul.url'
+
+  var Hul = (function () {
+    var CACHE = 'webb.mobil.hul', data = read(CACHE, null), err = '', busy = false, last = 0, subs = [];
+    function link() { return String(jpref('hul.url', '') || '').trim(); }
+    function emit() { subs.forEach(function (f) { try { f(); } catch (e) {} }); }
+    function load(force) {
+      var u = link();
+      if (!u) { err = 'nolink'; emit(); return; }
+      if (busy || (!force && NOW() - last < 60000)) return;
+      busy = true; last = NOW();
+      fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + 'd=hul&t=' + NOW()).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (j) {
+        if (!j || j.error) throw new Error(j && j.error ? String(j.error) : 'tomt svar');
+        if (!j.hul || j.hul.v !== 2) throw new Error('svaret är inte från årshjulsskriptet');
+        data = {hul: j.hul, at: NOW()}; write(CACHE, data); err = '';
+      }).catch(function (e) { err = String(e && e.message || e).slice(0, 120); }).then(function () { busy = false; emit(); });
+    }
+    return {load: load, on: function (f) { subs.push(f); }, doc: function () { return data && data.hul; }, at: function () { return data && data.at; },
+      err: function () { return err; }, link: link};
+  })();
+
   // MARK: - Jobbet (som O.R.T.I. Office på jobbets TV, för telefonen)
 
   /**
@@ -920,7 +944,7 @@
   // MARK: - Jobbet (som fliken Jobbet på TV:n: O.R.T.I. Office i Kontrollrum v5)
 
   var Jobb = (function () {
-    var top = null, plate = null, agendaP = null, missionP = null, timer = 0, tick = 0, events = [], drawWx = null;
+    var top = null, plate = null, agendaP = null, missionP = null, timer = 0, tick = 0, events = [], drawWx = null, drawBarcaJ = null, hjulP = null, arP = null;
     var DAY = {start: '07:00', end: '16:00', days: [1, 2, 3, 4, 5]};   // kontor/office.js
 
     function draw() {
@@ -941,6 +965,11 @@
       var sp = HUD.panel(v, 'SPOTIFY', {cls: 'hspot'});
       spotify(sp.body);
       traffic(HUD.panel(v, 'TRAFIKEN').body);
+      drawBarcaJ = barcaPanel(v);
+      hjulP = HUD.panel(v, 'ÅRSHJUL');
+      arP = HUD.panel(v, 'HUL-ÄRENDEN');
+      hul();
+      Hul.load();
       dock(v, 'kontor');
       Rutor.apply('jobb');
 
@@ -968,9 +997,97 @@
         top.label.textContent = today ? 'BARÇA INTELLIGENCE  ·  MATCHDAG  ·  MÉS QUE UN CLUB' : "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE";
         top.core.update({match: m ? {start: m.start} : null, matchDay: !!today});
         drawNodes(top, d, 'kontor');
+        if (drawBarcaJ) drawBarcaJ(d);
       });
       work();
+      Hul.load();
     }
+
+    // Årshjulet och HUL-ärendena (som rutorna ÅRSHJUL och HUL-ÄRENDEN i TV-vyns Jobbet)
+    var HJUL_URL = 'https://claude.ai/artifact/DKBw7fNRDwkyS4hJQs31BR';
+    function hjulBtn(body) {
+      var b = el('button', 'hbtn wide', body);
+      svg(ICON.arshjul, b); el('span', '', b, 'Öppna årshjulet');
+      b.onclick = function () { window.open(HJUL_URL, '_blank', 'noopener'); };
+    }
+    function hul() {
+      if (!hjulP || !arP) return;
+      var d = Hul.doc(), e = Hul.err();
+      [hjulP, arP].forEach(function (p) { p.body.textContent = ''; });
+      if (!d) {
+        var msg = e === 'nolink' ? 'Årshjulslänken saknas här. Logga in i valvet eller hämta TV-nycklarna från jobbets TV (Mer → Valvet).'
+          : e ? 'Årshjulet kunde inte hämtas: ' + e : 'Hämtar årshjulet…';
+        el('p', 'hint', hjulP.body, msg); hjulBtn(hjulP.body);
+        el('p', 'hint', arP.body, e ? 'Ärendena kommer från årshjulet.' : 'Hämtar ärendena…');
+        return;
+      }
+      var rings = {}, i;
+      (d.rings || []).forEach(function (r, k) { rings[r.id] = {c: r.c || '#7FA6DE', k: k, name: r.name}; });
+      var now = new Date(), y = now.getFullYear(), t0 = new Date(y, now.getMonth(), now.getDate());
+      function dt(s) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+      function kort(x) { return x.getDate() + '/' + (x.getMonth() + 1); }
+      var acts = (d.acts || []).map(function (a) { return {t: a.title || '', f: dt(a.from), to: dt(a.to || a.from), r: rings[a.ring], fast: a.status === 'fast'}; })
+        .filter(function (a) { return a.f && a.to && a.r; });
+      // Hjulet: månaderna och områdenas ringar för i år, linjen för idag
+      var cv = el('canvas', 'hjulc', hjulP.body), W = 260, dpr = window.devicePixelRatio || 1;
+      cv.width = W * dpr; cv.height = W * dpr; cv.style.width = W + 'px'; cv.style.height = W + 'px';
+      var g = cv.getContext('2d'); g.scale(dpr, dpr);
+      var cx = W / 2, cy = W / 2, R0 = 118, n = new Date(y, 1, 29).getMonth() === 1 ? 366 : 365;
+      function doy(x) { return Math.round((new Date(x.getFullYear(), x.getMonth(), x.getDate()) - new Date(x.getFullYear(), 0, 1)) / 864e5); }
+      function ang(v) { return v / n * Math.PI * 2 - Math.PI / 2; }
+      g.lineCap = 'butt';
+      for (i = 0; i < 12; i++) {
+        g.strokeStyle = 'rgba(172,208,225,' + (now.getMonth() === i ? .8 : i % 2 ? .16 : .28) + ')'; g.lineWidth = 9;
+        g.beginPath(); g.arc(cx, cy, R0, ang(doy(new Date(y, i, 1))) + .01, ang(doy(new Date(y, i + 1, 0)) + 1) - .01); g.stroke();
+      }
+      g.font = '600 8px system-ui'; g.fillStyle = 'rgba(172,208,225,.7)'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      'JFMAMJJASOND'.split('').forEach(function (ch, k) { var a = ang(doy(new Date(y, k, 15))); g.fillText(ch, cx + Math.cos(a) * R0, cy + Math.sin(a) * R0); });
+      var w = 10;
+      (d.rings || []).forEach(function (r, k) {   // spåren
+        g.strokeStyle = 'rgba(172,208,225,.07)'; g.lineWidth = w; g.beginPath(); g.arc(cx, cy, R0 - 18 - k * (w + 3), 0, Math.PI * 2); g.stroke();
+      });
+      acts.forEach(function (a) {
+        if (a.f.getFullYear() !== y) return;
+        var rr = R0 - 18 - a.r.k * (w + 3);
+        g.strokeStyle = a.r.c; g.globalAlpha = a.fast ? 1 : .45; g.lineWidth = w;
+        g.beginPath(); g.arc(cx, cy, rr, ang(doy(a.f)) + .004, Math.max(ang(doy(a.to) + 1) - .004, ang(doy(a.f)) + .02)); g.stroke();
+        g.globalAlpha = 1;
+      });
+      var an = ang(doy(now) + .5);
+      g.strokeStyle = '#FB923C'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + Math.cos(an) * 30, cy + Math.sin(an) * 30); g.lineTo(cx + Math.cos(an) * (R0 + 6), cy + Math.sin(an) * (R0 + 6)); g.stroke();
+      g.fillStyle = '#EBF5FA'; g.font = '300 22px system-ui'; g.fillText(String(y), cx, cy);
+      // De närmaste aktiviteterna
+      var up = acts.filter(function (a) { return a.to >= t0; }).sort(function (p, q) { return p.f - q.f || p.r.k - q.r.k; });
+      el('div', 'jday', hjulP.body, up.length ? 'NÄRMAST' : 'INGET PLANERAT FRAMÖVER');
+      up.slice(0, 5).forEach(function (a) {
+        var row = el('div', 'hrow hjr', hjulP.body), on = a.f <= t0;
+        var dot = el('i', 'hjd', row); dot.style.background = a.r.c; dot.style.opacity = a.fast ? 1 : .5;
+        var tx = el('div', 'hjx', row);
+        el('b', '', tx, a.t);
+        el('span', on ? 'hjon' : '', tx, (on ? 'PÅGÅR → ' + kort(a.to) : +a.f === +a.to ? kort(a.f) : kort(a.f) + ' – ' + kort(a.to)) + '  ·  ' + a.r.name.toUpperCase());
+      });
+      hjulBtn(hjulP.body);
+      // HUL-ärendena: öppna, viktigast först
+      var td = y + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      var ars = (d.arenden || []).filter(function (a) { return a.status !== 'Klar' && a.status !== 'Avbruten'; })
+        .sort(function (p, q) { return (p.prio || 9) - (q.prio || 9) || String(p.dl || '9').localeCompare(String(q.dl || '9')) || String(p.code).localeCompare(String(q.code)); });
+      arP.root.querySelector('.hn') && (arP.root.querySelector('.hn').textContent = 'HUL-ÄRENDEN  ::  ' + ars.length + ' ÖPPNA');
+      if (!ars.length) el('p', 'hint', arP.body, 'Inga öppna ärenden.');
+      ars.slice(0, 6).forEach(function (a) {
+        var late = a.dl && a.dl < td, row = el('div', 'hrow hjr' + (late ? ' late' : ''), arP.body);
+        el('i', 'hjd bar', row);
+        var tx = el('div', 'hjx', row);
+        el('b', '', tx, a.code + '  ' + a.title);
+        var m = [a.owner ? a.owner.toUpperCase() : 'EJ TILLDELAD', (a.status || 'INGEN STATUS').toUpperCase()];
+        if (a.total) m.push(a.done + '/' + a.total);
+        if (a.prio) m.push('P' + a.prio);
+        if (a.dl) m.push((late ? 'FÖRSENAD ' : 'KLART ') + a.dl.slice(8) + '/' + (+a.dl.slice(5, 7)));
+        el('span', late ? 'hjlate' : '', tx, m.join('  ·  '));
+      });
+      if (ars.length > 6) el('p', 'hint', arP.body, '+ ' + (ars.length - 6) + ' till i årshjulet');
+      hjulBtn(arP.body);
+    }
+    Hul.on(function () { if (cur === 'jobb') hul(); });
 
     function mins(s) { var m = /^(\d+):(\d+)/.exec(s); return +m[1] * 60 + +m[2]; }
     /** Arbetsdagen (kontor/prestanda.js: ring): förloppet, dagens möten och uppdragen, i kärnan och plattan under. */

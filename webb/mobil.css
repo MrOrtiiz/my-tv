@@ -844,3 +844,15 @@ img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px rgba(2
 .rbtn:disabled { opacity: .25; }
 .racts { display: flex; gap: 10px; }
 .racts .btn { flex: 1; }
+
+/* Årshjulet och HUL-ärendena i Jobbet (som TV-vyns Jobbet) */
+.hp .hjulc { display: block; margin: 6px auto 4px; }
+.hp .hjr { align-items: flex-start; gap: 10px; }
+.hp .hjd { flex: 0 0 9px; height: 9px; margin-top: 5px; border-radius: 2px; }
+.hp .hjd.bar { flex: 0 0 3px; height: 30px; margin-top: 1px; border-radius: 0; background: rgba(var(--acc), .9); }
+.hp .hjr.late .hjd.bar { background: #FF5C52; }
+.hp .hjx { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hp .hjx b { font-size: 14.5px; font-weight: 500; color: rgb(var(--icec)); overflow-wrap: anywhere; }
+.hp .hjx span { font-size: 10px; font-weight: 600; letter-spacing: .14em; color: rgba(var(--acc), .75); }
+.hp .hjx span.hjon { color: #F2B34C; }
+.hp .hjx span.hjlate { color: #FF7A70; }
