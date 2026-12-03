@@ -1,6 +1,7 @@
 /*
  * Spotify på jobbets TV (bara kontor/): när Spotify spelar på stickan visas en ruta på startsidan med låten, artisten,
- * omslaget och hur långt låten har kommit, och ringen runt klockan rör sig med musiken. O.R.T.I. pausar musiken för
+ * omslaget och hur långt låten har kommit, och ringen runt klockan rör sig med musiken (i Kontrollrum v5: kärnan i atomen,
+ * så att tiden och datumet på ringarna syns). O.R.T.I. pausar musiken för
  * mötespåminnelserna och fortsätter den efteråt (Spotify.hold/release, anropas från orti.js).
  *
  * Allt kommer från appen (Kontor 1.8.0, android/src/.../MediaBridge.java):
@@ -181,9 +182,24 @@ var Spotify = (function () {
     else clear();
   }
 
+  /** Kontrollrum v5 med atomen: musiken går till kärnan (karna.js), ringen ritas inte (den skulle täcka tiden och
+   *  datumet på ringarna). Inte när en skärmsläckare syns, där ringen följer mitten som förut. */
+  function core() {
+    return window.OrtiKarna && OrtiKarna.music && (' ' + document.body.className + ' ').indexOf(' v5 ') >= 0
+      && !document.querySelector('#hud.on, #saver.on, #ambient.on');
+  }
+
   function draw(t) {
     if (!g) return;
     var talking = (' ' + document.body.className + ' ').indexOf(' orti-talk ') >= 0;
+    if (core()) {
+      g.clearRect(0, 0, 720, 720);
+      glow.style.opacity = '0';
+      // Basen ger slaget, hela nivån resten. O.R.T.I.:s röst går före (karna.js tar bara musiken i vila).
+      var bass = ((smooth[0] || 0) + (smooth[1] || 0) + (smooth[2] || 0)) / 3;
+      OrtiKarna.music(talking || !levelsOk ? 0 : Math.min(1, 0.55 * bass + 0.45 * lv));
+      return;
+    }
     var c = center();
     canvas.style.left = (c[0] - 360) + 'px';
     canvas.style.top = (c[1] - 360) + 'px';
@@ -216,6 +232,7 @@ var Spotify = (function () {
 
   function clear() {
     if (g) g.clearRect(0, 0, 720, 720);
+    if (window.OrtiKarna && OrtiKarna.music) OrtiKarna.music(0);
     if (glow) glow.style.opacity = '0';
     if (window.OrtiSaver && OrtiSaver.level && (' ' + document.body.className + ' ').indexOf(' orti-talk ') < 0) OrtiSaver.level(0);
     lv = 0;

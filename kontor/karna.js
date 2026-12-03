@@ -8,6 +8,8 @@
  *                 (OrtiVoice.java eller Fish-ljudet via Web Audio); nivån läses här i takt med uppspelningen. Inget eget
  *                 ljud, ingen egen analys: samma kurva som rösten redan har. voice(lv) finns kvar som reserv.
  *   mic.*         mobilens mikrofon (O.R.T.I. Connect → koppla.js → orti.js): på, nivåer var 40:e ms i paket, av
+ *   music(lv)     Spotify (spotify.js): musikens nivå 0–1 ur stickans ljudutgång. Kärnan slår med musiken i vila; rösten
+ *                 och mikrofonen går före. Kommer inget på 0,5 s räknas det som tyst.
  *
  * Lägena: idle (vila), listening (mikrofonen är på), thinking (Claude bearbetar, Fish skapar ljudet), speaking (talet
  * spelas), error. Lägena tonas in och ut (vikter i w), så att inget hoppar. Vila kommer 0,25 s efter de andra, så att
@@ -30,9 +32,10 @@ var OrtiKarna = (function () {
   var w = {idle: 1, listening: 0, thinking: 0, speaking: 0, error: 0};
   var voiceT = 0, voiceS = 0, voiceAt = 0;
   var micQ = [], micS = 0, micCur = 0, micAcc = 0, micHas = false, hist = [], histAcc = 0;
+  var musicT = 0, musicS = 0, musicAt = 0;
   var env = null, envT0 = 0, dev = null;   // dev: utvecklingsläget (#karnadev), aldrig i det vanliga gränssnittet
   var phase = 0, spin = 1, pulse = 0.2, act = 0, calmStep = 0, ringPh = 0, arcPh = 0;
-  var snap = {state: 'idle', w: w, pulse: 0.2, act: 0, voice: 0, mic: 0, micLevels: false, phase: 0, spin: 1, calm: false, hist: hist, ring: 0, arcs: 0};
+  var snap = {state: 'idle', w: w, pulse: 0.2, act: 0, voice: 0, mic: 0, music: 0, micLevels: false, phase: 0, spin: 1, calm: false, hist: hist, ring: 0, arcs: 0};
   for (var hi = 0; hi < HIST; hi++) hist.push(0);
 
   var mq = null;
@@ -66,6 +69,8 @@ var OrtiKarna = (function () {
   /** Talets ljudnivå just nu (orti.js Visual). Kommer inget på 0,4 s räknas det som tyst. */
   function voice(lv) { voiceT = clamp(+lv || 0); voiceAt = now(); }
   /** Talet som spelas nu: kurvan och när uppspelningen började. null = talet slut. */
+  /** Musikens nivå just nu (spotify.js, ca 30 gånger i sekunden). */
+  function music(lv) { musicT = clamp(+lv || 0); musicAt = now(); }
   function voiceEnv(e) { env = e && e.length ? e : null; envT0 = now(); if (!env) voiceT = 0; }
 
   /** Mikrofonen (mobilen): nivåerna kommer i paket om 15 värden 0–99 med en halv sekunds fördröjning; de spelas upp i
@@ -116,6 +121,11 @@ var OrtiKarna = (function () {
 
     for (i = 0; i < STATES.length; i++) w[STATES[i]] = ease(w[STATES[i]], weightTarget(STATES[i]), dt, 0.35);
 
+    // Musiken: snabbt upp på slaget, lugnare ner. Bara i vila (w.idle), så att rösten och mikrofonen tar över mjukt.
+    if (t - musicAt > 500) musicT = 0;
+    musicS = ease(musicS, musicT, dt, musicT > musicS ? 0.04 : 0.16);
+    var mus = c ? 0 : w.idle * musicS;
+
     // Varvtakten: lugn i vila, jämn och snabbare när den tänker, följer rösten och mikrofonen.
     var spinT = w.idle * 1 + w.listening * (1.25 + 0.9 * micS) + w.thinking * 2.3 + w.speaking * (1.1 + 1.3 * voiceS) + w.error * 0.5;
     spin = ease(spin, spinT, dt, 0.5);
@@ -129,7 +139,7 @@ var OrtiKarna = (function () {
 
     // Kärnans puls, i takt med fasen: andas i vila (två andetag per elektronvarv), samlade pulser när den tänker.
     var breath = 0.5 + 0.5 * Math.sin(phase * 4), gather = 0.5 + 0.5 * Math.sin(phase * 6);
-    var p = w.idle * (0.18 + 0.12 * breath) + w.listening * (0.24 + 0.7 * micS)
+    var p = w.idle * ((0.18 + 0.12 * breath) * (1 - musicS) + musicS * (0.2 + 0.8 * musicT)) + w.listening * (0.24 + 0.7 * micS)
       + w.thinking * (0.32 + 0.38 * gather * gather * gather) + w.speaking * (0.26 + 0.74 * voiceS) + w.error * 0.12;
     var a = w.listening * micS + w.thinking * 0.45 + w.speaking * voiceS;
     if (c) {   // minskad rörelse: lugna steg, högst fyra gånger i sekunden, ingen andning
@@ -141,7 +151,7 @@ var OrtiKarna = (function () {
       }
     } else { pulse = p; act = a; }
 
-    snap.state = state; snap.pulse = clamp(pulse); snap.act = clamp(act); snap.voice = voiceS; snap.mic = micS;
+    snap.state = state; snap.pulse = clamp(pulse); snap.act = clamp(act); snap.voice = voiceS; snap.mic = micS; snap.music = mus;
     snap.micLevels = micHas; snap.phase = phase; snap.spin = spin; snap.calm = c; snap.ring = ringPh; snap.arcs = arcPh;
     return snap;
   }
@@ -178,6 +188,7 @@ var OrtiKarna = (function () {
     status: status,
     voice: voice,
     voiceEnv: voiceEnv,
+    music: music,
     /** Utvecklingsläget: {state: 'idle'|'listening'|'thinking'|'speaking', paused} eller null (tillbaka till de riktiga
      *  händelserna). Bara från utvecklingspanelen (#karnadev). */
     dev: function (o) { dev = o && STATES.indexOf(o.state) >= 0 ? {state: o.state, paused: !!o.paused} : null; if (!dev) { micQ = []; micHas = false; status(raw); } },
@@ -190,7 +201,7 @@ var OrtiKarna = (function () {
     debug: function () {
       return {state: state, raw: raw, since: changedAt, w: {idle: +w.idle.toFixed(2), listening: +w.listening.toFixed(2), thinking: +w.thinking.toFixed(2),
         speaking: +w.speaking.toFixed(2), error: +w.error.toFixed(2)}, pulse: +pulse.toFixed(3), act: +act.toFixed(3), voice: +voiceS.toFixed(3),
-        mic: +micS.toFixed(3), micQueue: micQ.length, spin: +spin.toFixed(2), calm: calm(), dev: !!dev, wave: +Math.max.apply(null, hist).toFixed(3)};
+        mic: +micS.toFixed(3), music: +musicS.toFixed(3), micQueue: micQ.length, spin: +spin.toFixed(2), calm: calm(), dev: !!dev, wave: +Math.max.apply(null, hist).toFixed(3)};
     }
   };
   return OrtiKarnaApi;

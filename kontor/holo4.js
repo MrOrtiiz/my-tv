@@ -1122,11 +1122,12 @@ var Holo4 = (function () {
     }
     // Kärnan: puls, mjuk glöd och små rörelser, ur samma fas som elektronerna. Ingen ljushetsfilter: kärnan bränns
     // aldrig vit, glöden är ett svagt diffust guld bakom den.
-    var p = f.pulse;
-    css(atomCore, 'cs', 'transform', 'scale(' + (0.985 + 0.05 * p).toFixed(3) + ')');
+    // Spelar Spotify (f.music) slår kärnan och glöden med musiken, i stället för ringen runt tiden (spotify.js).
+    var p = f.pulse, m = f.music || 0;
+    css(atomCore, 'cs', 'transform', 'scale(' + (0.985 + 0.05 * p + 0.16 * m * p).toFixed(3) + ')');
     css(atomCore, 'co', 'opacity', (0.84 + 0.16 * p).toFixed(2));
-    css(atomGlow, 'go', 'opacity', (0.12 + 0.5 * p).toFixed(2));
-    css(atomGlow, 'gs', 'transform', 'scale(' + (0.88 + 0.22 * p).toFixed(3) + ')');
+    css(atomGlow, 'go', 'opacity', Math.min(0.9, 0.12 + 0.5 * p + 0.35 * m * p).toFixed(2));
+    css(atomGlow, 'gs', 'transform', 'scale(' + (0.88 + 0.22 * p + 0.3 * m * p).toFixed(3) + ')');
     css(atomFil, 'fr', 'transform', 'rotate(' + (atomPhase * 180 / Math.PI * 0.37 % 360).toFixed(1) + 'deg)');
     css(atomOrb, 'oo', 'opacity', (0.82 + 0.18 * Math.max(act, p * 0.6)).toFixed(2));
     css(atomWrap, 'ws', 'transform', act > 0.01 ? 'scale(' + (1 + 0.03 * act).toFixed(3) + ')' : '');
