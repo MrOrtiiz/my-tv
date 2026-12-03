@@ -991,14 +991,26 @@ img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px rgba(2
 /* Kartan (Leaflet + OpenStreetMap), mörkad för att passa O.R.T.I. */
 .bmap { position: relative; height: 240px; margin: 0 0 6px; overflow: hidden; background: #081627; box-shadow: inset 0 0 0 1px rgba(var(--acc), .35);
   clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px); }
-.bmap .leaflet-tile-pane { filter: invert(1) hue-rotate(185deg) brightness(.85) contrast(.9) saturate(.6); }
+/* Temat O.R.T.I.: CARTO:s mörka karta tonad mot paletten (midnatt, stålblått, guldiga vägar) */
+.bmap.t-orti .leaflet-tile-pane { filter: sepia(.55) hue-rotate(170deg) saturate(2.2) brightness(1.15) contrast(1.05); }
+.bmap.t-ljus .leaflet-tile-pane, .bmap.t-osm .leaflet-tile-pane { filter: saturate(.85); }
+.bmthemes { position: absolute; z-index: 500; top: 8px; right: 8px; display: flex; gap: 4px; }
+.bmthemes button { height: 24px; padding: 0 8px; border: 0; background: rgba(2, 6, 13, .78); color: rgba(var(--acc), .85);
+  font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; box-shadow: inset 0 0 0 1px rgba(var(--acc), .35); }
+.bmthemes button.on { background: rgb(var(--amb)); color: #07121E; box-shadow: none; }
 .bmap .leaflet-container, .bmap.leaflet-container { background: #081627; font: inherit; }
 .bmap.leaflet-container .leaflet-control-attribution { background: rgba(2, 6, 13, .7); color: rgba(var(--acc), .7); font-size: 9px; }
 .bmap.leaflet-container .leaflet-control-attribution a { color: rgba(var(--acc), .9); }
 .bmap .bpin { border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 2px #07121E; }
 .bmap .bpin b { font: 700 11px system-ui; color: #07121E; }
 .bmap .bpin.me { background: #9FD3E6; box-shadow: 0 0 0 5px rgba(159, 211, 230, .35); }
-.bmap .bpin.car { background: rgb(var(--icec)); border-radius: 4px; }
+.bmap .bpin.car { background: none; box-shadow: none; border-radius: 0; filter: drop-shadow(0 0 6px rgba(var(--amb), .55)) drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
+.bmap .bpin.car svg { width: 50px; height: 30px; display: block; overflow: visible; }
+.bmap .bpin.car .sh { fill: rgb(var(--icec)); stroke: rgb(var(--amb)); stroke-width: 1.4; stroke-linejoin: round; }
+.bmap .bpin.car .ws { fill: #0C2033; }
+.bmap .bpin.car .wh { fill: #07121E; stroke: rgb(var(--icec)); stroke-width: 1.2; }
+.bmap .bpin.car .hub { fill: rgb(var(--amb)); }
+.bmap .bpin.car .lt { stroke: rgb(var(--amb)); stroke-width: 1.8; stroke-linecap: round; }
 .bmap .bpin.st { background: rgba(var(--acc), .9); } .bmap .bpin.st.best { background: rgb(var(--amb)); }
 /* sju flikar */
 #tabbar button span { letter-spacing: .06em; font-size: 8.5px; white-space: nowrap; }

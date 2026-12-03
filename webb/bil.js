@@ -570,16 +570,49 @@ window.MobilBil = function (api) {
     });
     return leafletP;
   }
+  // Kartteman (riktiga kartor, gratis, inget konto). Valet sparas i den här webbläsaren.
+  var THEMES = {
+    orti: {namn: 'O.R.T.I.', url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', attr: '© OpenStreetMap © CARTO'},
+    mork: {namn: 'Mörk', url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', attr: '© OpenStreetMap © CARTO'},
+    ljus: {namn: 'Ljus', url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', attr: '© OpenStreetMap © CARTO'},
+    satellit: {namn: 'Satellit', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attr: 'Bilder © Esri, Maxar, Earthstar Geographics'},
+    osm: {namn: 'Vanlig', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '© OpenStreetMap'}
+  };
+  var TEMA = 'webb.bil.karta';
+  function tema() { try { var t = localStorage.getItem(TEMA); return THEMES[t] ? t : 'orti'; } catch (e) { return 'orti'; } }
   function mapIn(p, center, zoom) {
     var box = el('div', 'bmap', p);
     return leaflet().then(function (L) {
-      var m = L.map(box, {zoomControl: false, attributionControl: true}).setView(center, zoom || 14);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(m);
+      var m = L.map(box, {zoomControl: false, attributionControl: true}).setView(center, zoom || 14), layer = null;
+      function use(t) {
+        if (layer) m.removeLayer(layer);
+        var th = THEMES[t];
+        layer = L.tileLayer(th.url, {maxZoom: 19, subdomains: 'abcd', attribution: th.attr, detectRetina: t !== 'satellit'}).addTo(m);
+        Object.keys(THEMES).forEach(function (k) { box.classList.toggle('t-' + k, k === t); });
+        [].forEach.call(bar.children, function (c) { c.classList.toggle('on', c.getAttribute('data-t') === t); });
+        try { localStorage.setItem(TEMA, t); } catch (e) {}
+      }
+      var bar = el('div', 'bmthemes', box);
+      Object.keys(THEMES).forEach(function (k) {
+        var b = el('button', '', bar, THEMES[k].namn); b.setAttribute('data-t', k);
+        b.onclick = function (e) { e.stopPropagation(); use(k); };
+      });
+      L.DomEvent.disableClickPropagation(bar);
+      use(tema());
       setTimeout(function () { m.invalidateSize(); }, 250);
       return {L: L, m: m};
     }, function (e) { box.textContent = e.message; return null; });
   }
-  function dot(L, cls, label) { return L.divIcon({className: 'bpin ' + cls, html: label ? '<b>' + label + '</b>' : '', iconSize: [24, 24], iconAnchor: [12, 12]}); }
+  // Bilen på kartan: en bil från sidan (fastback som 408:an), i O.R.T.I.:s isblå med guldkant.
+  var CAR_SVG = '<svg viewBox="0 0 50 30"><path class="sh" d="M4 20.5c0-3 2-4.2 5-4.8l6-1.4c3.2-4.2 7.4-6.3 13-6.3 6.2 0 10.4 2.2 14.2 6.4 2.8.6 4.3 2.1 4.3 4.3v3.3c0 1-.8 1.8-1.8 1.8h-3.2a4.8 4.8 0 0 0-9.4 0H19.4a4.8 4.8 0 0 0-9.4 0H5.8c-1 0-1.8-.8-1.8-1.8z"/>' +
+    '<path class="ws" d="M17.5 14.4c2.4-3 5.3-4.3 9.5-4.4v4.4zM29 10c4.2.1 7.3 1.4 10.3 4.4H29z"/>' +
+    '<circle class="wh" cx="14.7" cy="23.8" r="3.6"/><circle class="wh" cx="38.2" cy="23.8" r="3.6"/>' +
+    '<circle class="hub" cx="14.7" cy="23.8" r="1.3"/><circle class="hub" cx="38.2" cy="23.8" r="1.3"/>' +
+    '<path class="lt" d="M43.8 17.4h2"/></svg>';
+  function dot(L, cls, label) {
+    if (cls === 'car') return L.divIcon({className: 'bpin car', html: CAR_SVG, iconSize: [50, 30], iconAnchor: [25, 24]});
+    return L.divIcon({className: 'bpin ' + cls, html: label ? '<b>' + label + '</b>' : '', iconSize: [24, 24], iconAnchor: [12, 12]});
+  }
   function here() {
     return new Promise(function (ok) {
       if (!navigator.geolocation) { ok(null); return; }
