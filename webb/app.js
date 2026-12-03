@@ -417,7 +417,9 @@
   // MARK: - O.R.T.I. Connect (phone/index.html, samma app och samma kopplingar som Connect i den här webbläsaren)
 
   var CONNECT = '../phone/index.html';
+  var connectIntro = false;   // O.R.T.I.-introt första gången Connect öppnas (intro.js; ramen hoppar över sitt eget)
   function openConnect(hash) {
+    if (!connectIntro && window.OrtiIntro && OrtiIntro.again) connectIntro = OrtiIntro.again() || connectIntro;
     var f = $('c-frame');
     if (hash || !f.getAttribute('src')) f.src = CONNECT + (hash || '');
     $('connect').hidden = false;

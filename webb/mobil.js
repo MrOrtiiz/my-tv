@@ -1584,7 +1584,9 @@
   $('c-frame').addEventListener('load', function () { setTimeout(function () { if (cur === 'connect') Inbyggd.start(); }, 50); });
   // Webben är alltid kopplad i Connect, och Connects TV:ar följer med valvet (connect-webb.js).
   if (window.ConnectWebb) ConnectWebb.ensure();
+  var connectIntro = false;   // O.R.T.I.-introt första gången Connect öppnas (intro.js; ramen hoppar över sitt eget)
   function openConnect(hash) {
+    if (!connectIntro && window.OrtiIntro && OrtiIntro.again) connectIntro = OrtiIntro.again() || connectIntro;
     Inbyggd.load(hash);
     show('connect');
   }

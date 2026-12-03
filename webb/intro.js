@@ -1,6 +1,8 @@
 /*
- * Webbens kopia (webb/index.html = TV-vyn, webb/mobil.html = mobilvyn): samma som phone/intro.js, bara videons
- * adress skiljer. Flikarnas ramar (tv/, kontor/) hoppar själva över introt, så det spelas en gång, i skalet.
+ * Webbens kopia (webb/index.html = TV-vyn, webb/mobil.html = mobilvyn): som phone/intro.js, men med videon från
+ * ../phone/intro/ och OrtiIntro.again(), som spelar introt igen i skalet. Ramarna (tv/, kontor/, Connect) hoppar själva
+ * över sitt intro, så skalet spelar det: när My TV öppnas och första gången O.R.T.I. Connect öppnas (Yuris önskan
+ * 2026-12-03).
  *
  * O.R.T.I.-introt (2026-12-03): Yuris video intro/orti-intro.mp4 (supernovan → ORTI, 4,40 s, 3840 × 2160, 30 fps,
  * utan ljud) en gång när appen startar, som ett eget lager ovanpå allt. Samma fil i tv/, kontor/ och phone/.
@@ -23,7 +25,18 @@
   'use strict';
 
   var w = window, d = document;
-  if (w.OrtiIntro) return;   // bara en gång per sidladdning
+  if (w.OrtiIntro) return;   // skriptet bara en gång per sidladdning; en gång till via OrtiIntro.again()
+
+  /** Webben: introt spelas igen i skalet (O.R.T.I. Connect öppnas, mobil.js/app.js). true när det visas (också om det
+   *  redan visades), false när det hoppades över (reducerad rörelse, dold sida). */
+  function again() {
+    var s = w.OrtiIntro && w.OrtiIntro.state;
+    if (s === 'loading' || s === 'playing' || s === 'closing') return true;
+    run();
+    return w.OrtiIntro.state !== 'skipped';
+  }
+
+  function run() {
 
   var SRC = '../phone/intro/orti-intro.mp4';   // webben: samma video som mobilappen (ingen egen kopia i webb/)
   var BG = '#02060D';
@@ -32,7 +45,7 @@
   var STALL_MAX = 3000;    // vakt: videon står still mitt i
   var HARD_MAX = 20000;    // vakt: lagret ligger aldrig kvar längre än så
 
-  var api = w.OrtiIntro = { state: 'off', reason: '', skip: function () {} };
+  var api = w.OrtiIntro = { state: 'off', reason: '', skip: function () {}, again: again };
 
   function reducedMotion() {
     try { return !!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
@@ -190,4 +203,7 @@
       });
     }
   } catch (e) { finish('error'); }
+  }
+
+  run();
 })();

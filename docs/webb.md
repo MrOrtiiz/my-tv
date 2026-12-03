@@ -44,8 +44,9 @@ Adress (gren `main`): https://raw.githack.com/MrOrtiiz/my-tv/main/webb/index.htm
 Videon (supernovan → ORTI, 4,40 s) spelas en gång när TV-vyn (`index.html`) eller mobilvyn (`mobil.html`) öppnas,
 som i TV-apparna och mobilappen. `webb/intro.js` är `phone/intro.js` med en annan adress till videon
 (`../phone/intro/orti-intro.mp4`, ingen egen kopia). Flikarnas ramar (`ram.html` med tv/ och kontor/) hoppar själva över
-sitt intro (`framed`), så det syns bara en gång. Hoppas över med reducerad rörelse; ett tryck eller en tangent hoppar
-över det. Mer i `docs/intro.md`.
+sitt intro (`framed`), så skalet spelar det: när My TV öppnas och **första gången O.R.T.I. Connect öppnas** (`OrtiIntro.again()`
+från `openConnect` i `mobil.js` och `app.js`, Yuris önskan 2026-12-03). Hoppas över med reducerad rörelse; ett tryck
+eller en tangent hoppar över det. Mer i `docs/intro.md`.
 
 ## O.R.T.I. Connect inbyggd (Inställningar → O.R.T.I. Connect)
 
