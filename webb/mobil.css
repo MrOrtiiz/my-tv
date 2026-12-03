@@ -307,3 +307,263 @@ h2.sec small { margin-left: auto; font-size: 12px; letter-spacing: 0; text-trans
 .tvki .m { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: rgba(196, 228, 242, .08); flex: 0 0 auto; }
 .tvki.on { color: var(--ice); }
 .tvki.on .m { background: rgba(76, 195, 138, .25); color: #9FE3B5; }
+
+/* MARK: - IPTV (mobil-iptv.js): IPTV-appens utseende från The Frame (iptv/style.css), för pek.
+   Natthimmel med blått och rött, glaspaneler, vit text, guldring på det valda, ES/EN/SV-taggar, Barça i blaugrana. */
+
+body.ipon { background: radial-gradient(900px 520px at 10% -12%, rgba(0, 77, 152, .45), transparent 70%),
+  radial-gradient(800px 560px at 105% 110%, rgba(165, 0, 68, .36), transparent 70%), linear-gradient(#0B0B12, #050507) fixed; }
+body.ipon #top .brand img { filter: none; }
+body.ipon #tabbar { background: rgba(5, 5, 7, .8); border-top-color: rgba(255, 255, 255, .08); }
+body.ipon #tabbar button[aria-selected="true"] svg { color: #EDBB00; }
+.ipview { --ipgold: #EDBB00; --iptext: #F5F5F7; --ipdim: rgba(245, 245, 247, .6); --ipglass: linear-gradient(rgba(255, 255, 255, .11), rgba(255, 255, 255, .05));
+  --ipline: rgba(255, 255, 255, .09); color: var(--iptext); padding-top: 0; }
+.ipview .spin { border-color: rgba(255, 255, 255, .18); border-top-color: #fff; }
+.spin.small { width: 20px; height: 20px; margin: 16px auto; }
+
+/* Flikarna överst, som appens #tabs */
+.iptabs { position: sticky; top: 0; z-index: 4; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--pad)) 0;
+  padding: 6px var(--pad) 12px; background: linear-gradient(rgba(8, 8, 14, .96) 75%, rgba(8, 8, 14, 0)); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.iptabs::-webkit-scrollbar { display: none; }
+.iptab { flex: 0 0 auto; height: 38px; padding: 0 16px; border-radius: 19px; font-size: 15px; font-weight: 600; color: rgba(245, 245, 247, .6); white-space: nowrap; }
+.iptab.on { color: #111; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .4), 0 0 0 2px rgba(237, 187, 0, .95); }
+.iptab:active { transform: scale(.96); }
+
+/* Kolumnerna: på telefonen bara mitten */
+.ipleft, .ipside { display: none; }
+.ipsel:empty { display: none; }
+.ipsel { margin-bottom: 10px; }
+.ipcontent { min-height: 40vh; }
+.ipstatus { font-size: 12.5px; color: var(--ipdim); padding: 6px 4px 0; }
+.ipstatus.m { padding: 2px 4px 0; }
+
+.ipchips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin: 0 -2px; }
+.ipchips::-webkit-scrollbar { display: none; }
+.ipchip { flex: 0 0 auto; display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 18px; background: var(--ipglass);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px var(--ipline); font-size: 14px; font-weight: 600; color: rgba(245, 245, 247, .85); white-space: nowrap; }
+.ipchip .n { font-weight: 500; opacity: .6; font-size: 12.5px; }
+.ipchip.on { background: #fff; color: #111; box-shadow: 0 0 0 2px rgba(237, 187, 0, .95); }
+.ipchip.barca { background: linear-gradient(90deg, rgba(0, 77, 152, .7), rgba(165, 0, 68, .65)); color: #fff; }
+.ipchip.barca.on { background: linear-gradient(90deg, #004D98, #A50044); color: #fff; }
+.ipdrop { width: 100%; display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 14px 0 16px; border-radius: 16px; background: var(--ipglass);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px var(--ipline); text-align: left; font-size: 16px; font-weight: 650; }
+.ipdrop .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ipdrop .n { font-size: 13px; color: var(--ipdim); font-weight: 500; }
+.ipdrop svg { width: 18px; height: 18px; color: var(--ipgold); }
+
+/* Rader, som appens .row */
+.iplist { display: flex; flex-direction: column; gap: 4px; }
+.iprow { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 8px 10px; border-radius: 16px; text-align: left; color: var(--iptext); }
+.iprow:active { background: rgba(255, 255, 255, .08); }
+.iprow.on { background: #fff; color: #111; box-shadow: 0 8px 22px rgba(0, 0, 0, .35), 0 0 0 2px rgba(237, 187, 0, .95); }
+.iprow .nm { flex: 1; min-width: 0; font-size: 15.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iprow .n { font-size: 13px; color: var(--ipdim); flex: 0 0 auto; }
+.iprow.on .n { color: rgba(0, 0, 0, .5); }
+.iprow .tx { flex: 1; min-width: 0; }
+.iprow .tx b { display: block; font-size: 15.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iprow .tx span { display: block; font-size: 12.5px; color: var(--ipdim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.iprow.on .tx span { color: rgba(0, 0, 0, .55); }
+.iprow .star { color: var(--ipgold); font-size: 16px; flex: 0 0 auto; }
+.iprow.set { min-height: 58px; border-bottom: 1px solid var(--ipline); border-radius: 0; }
+.iprow.set svg { width: 16px; height: 16px; color: rgba(245, 245, 247, .4); }
+.iprow.pick { min-height: 48px; }
+.iptag { flex: 0 0 auto; padding: 0 6px; border-radius: 6px; font-size: 10.5px; font-weight: 800; line-height: 19px; letter-spacing: .04em; color: #fff; background: #6E6E73; }
+.iptag.t-es { background: #C60B1E; } .iptag.t-en { background: #012169; } .iptag.t-sv { background: #006AA7; color: #FECC02; }
+.iplogo { position: relative; width: 58px; height: 40px; flex: 0 0 auto; border-radius: 10px; background: rgba(255, 255, 255, .08); overflow: hidden;
+  display: grid; place-items: center; font-size: 10.5px; font-weight: 800; color: rgba(245, 245, 247, .45); }
+.iplogo img { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: contain; }
+.iprow.on .iplogo { background: rgba(0, 0, 0, .06); color: rgba(0, 0, 0, .4); }
+.iplogo.big { width: 88px; height: 60px; border-radius: 14px; }
+.iplogo.poster { width: 40px; height: 58px; }
+.iplogo.poster img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ipicon { width: 40px; height: 40px; flex: 0 0 auto; border-radius: 20px; display: grid; place-items: center; color: rgba(245, 245, 247, .7); }
+.ipicon:active { background: rgba(255, 255, 255, .12); }
+.ipicon:disabled { opacity: .25; }
+.iprow.on .ipicon { color: rgba(0, 0, 0, .55); }
+.ipempty { padding: 40px 18px; text-align: center; color: var(--ipdim); font-size: 15px; line-height: 1.5; }
+.iphint { font-size: 13px; color: var(--ipdim); margin: 8px 4px; line-height: 1.45; }
+.iphint.center { text-align: center; }
+.ipnote { font-size: 12.5px; color: var(--ipdim); margin: 6px 0; }
+.ipmore { display: block; margin: 14px auto; padding: 10px 18px; border-radius: 14px; background: rgba(255, 255, 255, .08); font-size: 14px; font-weight: 600; color: var(--ipdim); }
+.ipgrab { position: sticky; top: 58px; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px; border-radius: 16px;
+  background: rgba(30, 26, 10, .96); box-shadow: inset 0 0 0 1px rgba(237, 187, 0, .6); font-size: 14px; }
+.ipgrab span { flex: 1; }
+
+/* Knappar och spår, som appens .button och .dtracks */
+.ipbtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.ipbtns.col { flex-direction: column; }
+.ipbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 23px; font-size: 15px; font-weight: 650;
+  background: rgba(255, 255, 255, .12); color: var(--iptext); box-shadow: inset 0 0 0 1px var(--ipline); }
+.ipbtn svg { width: 18px; height: 18px; }
+.ipbtn.gold { background: #fff; color: #111; box-shadow: 0 0 0 2px rgba(237, 187, 0, .95); }
+.ipbtn.danger { color: #FF8A80; }
+.ipbtn:active { transform: scale(.97); }
+.iptracks:empty { display: none; }
+.iptrline { margin: 10px 0 0; }
+.iptrlabel { font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(245, 245, 247, .45); margin-bottom: 6px; }
+.iptrpills { display: flex; flex-wrap: wrap; gap: 6px; }
+.iptrpills .tp { height: 34px; padding: 0 14px; border-radius: 17px; font-size: 13.5px; background: rgba(255, 255, 255, .1); color: rgba(245, 245, 247, .85); }
+.iptrpills .tp.sel { background: rgba(237, 187, 0, .22); color: var(--ipgold); font-weight: 700; }
+.ipprogress { height: 4px; margin-top: 6px; border-radius: 2px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.ipprogress i { display: block; height: 100%; background: var(--ipgold); }
+
+/* Kanalens panel och tablån */
+.iphead { display: flex; gap: 14px; align-items: center; margin-bottom: 4px; }
+.iphead .ht { flex: 1; min-width: 0; }
+.iphead h3 { margin: 0; font-size: 20px; line-height: 1.25; color: #fff; }
+.iphead span { font-size: 13px; color: var(--ipdim); }
+.ipprogs { margin-top: 10px; }
+.ipprog { position: relative; padding: 9px 0 9px 58px; border-top: 1px solid var(--ipline); }
+.ipprog .time { position: absolute; left: 0; top: 10px; font-size: 13px; color: rgba(245, 245, 247, .5); font-variant-numeric: tabular-nums; }
+.ipprog .pt { font-size: 15px; color: rgba(245, 245, 247, .88); }
+.ipprog.now .pt { font-weight: 700; color: #fff; }
+.ipprog.now .time { color: var(--ipgold); }
+.ipprog .pd { margin-top: 6px; font-size: 13px; line-height: 1.45; color: rgba(245, 245, 247, .6); }
+
+/* Ark (appens överlägg) */
+.ippop { position: fixed; inset: 0; z-index: 26; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .5);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: ipfade .2s ease; }
+@keyframes ipfade { from { opacity: 0; } }
+.ipbox { position: relative; width: 100%; max-width: 640px; max-height: 90vh; max-height: 90dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  background: linear-gradient(rgba(36, 36, 48, .98), rgba(16, 16, 24, .99)); color: #F5F5F7; border-radius: 26px 26px 0 0;
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, .5), inset 0 1.5px 0 rgba(255, 255, 255, .16);
+  padding: 8px calc(18px + var(--sar)) calc(var(--sab) + 22px) calc(18px + var(--sal)); animation: up .28s cubic-bezier(.2, .7, .2, 1);
+  --ipgold: #EDBB00; --iptext: #F5F5F7; --ipdim: rgba(245, 245, 247, .6); --ipglass: linear-gradient(rgba(255, 255, 255, .11), rgba(255, 255, 255, .05)); --ipline: rgba(255, 255, 255, .09); }
+.iptop { position: sticky; top: -8px; z-index: 3; display: flex; align-items: center; gap: 10px; margin: 0 -6px 4px; padding: 8px 6px 6px; background: rgb(35, 35, 47); }
+.ipbox.ipdetail .iptop { position: absolute; left: 14px; right: 14px; top: 10px; background: none; margin: 0; padding: 0; }
+.iptitle { flex: 1; min-width: 0; font-size: 19px; font-weight: 750; line-height: 1.25; }
+.ipx { width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; background: rgba(255, 255, 255, .12); flex: 0 0 auto; }
+.ipx svg { width: 18px; height: 18px; }
+.ipsub { font-size: 13.5px; color: var(--ipdim); margin: 2px 0 6px; }
+.ipsub.err { color: #FF8A80; }
+.ipplot { font-size: 14.5px; line-height: 1.5; color: rgba(245, 245, 247, .82); margin: 12px 0; }
+.ipfield { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-radius: 16px; background: rgba(255, 255, 255, .1); margin: 8px 0; }
+.ipfield input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: #fff; font-size: 17px; }
+.ipfield svg { width: 19px; height: 19px; color: rgba(245, 245, 247, .5); }
+.ipcount { font-size: 13.5px; color: var(--ipdim); margin: 4px 4px 8px; }
+.ipcount.some { color: var(--ipgold); font-weight: 650; }
+.iphit { display: block; width: 100%; text-align: left; padding: 9px 6px; border-top: 1px solid var(--ipline); }
+.iphit b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iphit span { font-size: 12.5px; color: var(--ipdim); }
+.iphit.more { color: var(--ipdim); font-size: 13px; }
+.iplistpop .iplist { padding-bottom: 6px; }
+
+/* Filmer och serier */
+.ipposters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 10px; }
+.ipposter { position: relative; text-align: left; min-width: 0; color: var(--iptext); }
+.ipposter .pic { aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: linear-gradient(160deg, #24243A, #0E0E16); display: grid; place-items: center;
+  font-size: 12px; color: rgba(245, 245, 247, .5); padding: 8px; text-align: center; box-shadow: 0 8px 20px rgba(0, 0, 0, .4); }
+.ipposter .pic.has { padding: 0; }
+.ipposter .pic img { width: 100%; height: 100%; object-fit: cover; }
+.ipposter b { display: block; margin-top: 6px; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ipposter span { font-size: 11.5px; color: var(--ipdim); }
+.ipposter .star { position: absolute; right: 6px; top: 6px; font-size: 15px; color: var(--ipgold); text-shadow: 0 1px 4px #000; }
+.ipposter:active .pic { transform: scale(.97); }
+.ipback { margin: -8px -18px 0; height: 200px; background: #14141E center / cover no-repeat; position: relative; }
+.ipback.none { height: 64px; background: none; }
+.ipback.none + .iphead2 { margin-top: -6px; }
+.ipback.none + .iphead2 .pic { width: 84px; }
+.ipback::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 25%, rgba(30, 30, 40, .98)); }
+.iphead2 { display: flex; gap: 14px; align-items: flex-end; position: relative; z-index: 1; margin-top: -70px; }
+.iphead2 .pic { width: 96px; flex: 0 0 auto; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: #1A1A26; box-shadow: 0 12px 30px rgba(0, 0, 0, .5); }
+.iphead2 .pic img { width: 100%; height: 100%; object-fit: cover; }
+.iphead2 .ht { flex: 1; min-width: 0; padding-bottom: 4px; }
+.iphead2 h3 { margin: 0 0 4px; font-size: 21px; line-height: 1.2; color: #fff; }
+.iphead2 span { font-size: 13px; color: var(--ipdim); }
+.ipeps .ipchips { margin-top: 6px; }
+.iprow.ep .no { width: 32px; height: 32px; border-radius: 16px; display: grid; place-items: center; background: rgba(255, 255, 255, .1); font-size: 13px; font-weight: 700; flex: 0 0 auto; }
+.iprow.on.ep .no { background: rgba(0, 0, 0, .08); }
+
+/* Sport, som appens .events */
+.iprow.ev { min-height: 66px; padding: 9px 12px; background: rgba(255, 255, 255, .04); }
+.iprow.ev .etime { width: 62px; flex: 0 0 auto; font-size: 17px; font-weight: 750; color: rgba(245, 245, 247, .78); font-variant-numeric: tabular-nums; }
+.iprow.ev .etime .eday { font-size: 11px; font-weight: 600; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iprow.ev .etime.live { color: #FF453A; }
+.iprow.ev .tx span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.iprow.ev.barca { background: linear-gradient(90deg, rgba(0, 77, 152, .5), rgba(165, 0, 68, .45)); }
+.iprow.ev.fav { background: linear-gradient(90deg, rgba(237, 187, 0, .22), rgba(255, 255, 255, .05)); }
+.iprow.ev.sirius { background: linear-gradient(90deg, rgba(0, 0, 0, .8), rgba(0, 86, 179, .55)); box-shadow: inset 5px 0 0 #0A5FC4; }
+.ipleft .iprow.pick.barca { background: linear-gradient(90deg, rgba(0, 77, 152, .5), rgba(165, 0, 68, .45)); }
+.ipleft .iprow.pick.barca.on { background: #fff; }
+
+/* TV-guiden: rutnätet, kanalerna fasta till vänster, tiden rullar i sidled */
+.ipgscroll { position: relative; overflow: auto; max-height: calc(100vh - 290px); max-height: calc(100dvh - 350px - var(--sab)); border-radius: 18px;
+  background: rgba(255, 255, 255, .03); box-shadow: inset 0 0 0 1px var(--ipline); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.ipgwrap { position: relative; }
+.ipghead { position: sticky; top: 0; z-index: 3; height: 32px; background: rgba(12, 12, 18, .97); }
+.ipghead .tick { position: absolute; top: 7px; font-size: 12.5px; font-weight: 650; color: rgba(245, 245, 247, .6); padding-left: 6px; border-left: 1px solid rgba(255, 255, 255, .15); }
+.ipgcorner { position: sticky; left: 0; z-index: 2; height: 32px; line-height: 32px; padding-left: 12px; font-size: 12.5px; font-weight: 700; color: var(--ipgold); background: rgba(12, 12, 18, .97); }
+.ipnow { position: absolute; top: 32px; bottom: 0; width: 2px; margin-left: -1px; background: var(--ipgold); box-shadow: 0 0 8px rgba(237, 187, 0, .6); z-index: 1; pointer-events: none; }
+.ipgrow { display: flex; height: 60px; border-top: 1px solid rgba(255, 255, 255, .05); }
+.ipgch { position: sticky; left: 0; z-index: 2; flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 8px; text-align: left;
+  background: rgba(16, 16, 24, .97); box-shadow: 1px 0 0 var(--ipline); color: var(--iptext); }
+.ipgch .iplogo { width: 40px; height: 30px; border-radius: 7px; }
+.ipgch .nm { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ipgch .star { position: absolute; right: 4px; top: 2px; font-size: 11px; color: var(--ipgold); }
+.iplane { position: relative; flex: 0 0 auto; height: 60px; }
+.iplane .cell { position: absolute; top: 4px; height: 52px; border-radius: 10px; background: rgba(255, 255, 255, .08); overflow: hidden; text-align: left; color: rgba(245, 245, 247, .85); }
+.iplane .cell.now { background: rgba(255, 255, 255, .17); color: #fff; }
+.iplane .cell.rem { box-shadow: inset 0 0 0 1.5px rgba(237, 187, 0, .8); }
+.iplane .cell.none { left: 4px; padding-left: 12px; line-height: 52px; font-size: 12.5px; color: rgba(245, 245, 247, .4); background: rgba(255, 255, 255, .03); }
+.iplane .cell .ct { display: block; padding: 0 9px; line-height: 52px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iplane .cell:active { background: #fff; color: #111; }
+
+/* Föräldralåset: PIN-knappsatsen */
+.ipdots { display: flex; justify-content: center; gap: 18px; margin: 18px 0 20px; }
+.ipdots span { width: 16px; height: 16px; border-radius: 8px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5); }
+.ipdots span.on { background: var(--ipgold); box-shadow: none; }
+.ippad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 300px; margin: 0 auto 8px; }
+.ippad .pk { height: 62px; border-radius: 20px; background: rgba(255, 255, 255, .1); font-size: 26px; font-weight: 600; color: #fff; }
+.ippad .pk.fn { font-size: 20px; color: var(--ipgold); }
+.ippad .pk:active { background: #fff; color: #111; }
+.ippin .ipsub { text-align: center; }
+.ipmbtns { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 4px; }
+
+/* Ordna, dölj och lås */
+.iplist.ed { gap: 2px; }
+.iprow.edrow { gap: 6px; padding: 6px 4px 6px 10px; border-bottom: 1px solid var(--ipline); border-radius: 0; }
+.iprow.edrow.off .tx b { opacity: .45; }
+.iprow.edrow .ipicon { width: 34px; height: 34px; }
+.ippill { flex: 0 0 auto; height: 30px; padding: 0 10px; border-radius: 15px; font-size: 12px; font-weight: 700; background: rgba(255, 255, 255, .08); color: rgba(245, 245, 247, .55); }
+.ippill.on { background: rgba(255, 255, 255, .16); color: #fff; }
+.ippill.lock { background: rgba(237, 187, 0, .22); color: var(--ipgold); }
+
+/* Påminnelsen: kortet överst, även över spelaren */
+#iprem { position: fixed; z-index: 48; left: 12px; right: 12px; top: calc(var(--sat) + 10px); max-width: 520px; margin: 0 auto; padding: 16px 18px 6px; border-radius: 22px;
+  background: rgba(24, 24, 32, .97); color: #F5F5F7; box-shadow: 0 20px 50px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(237, 187, 0, .5);
+  transform: translateY(-140%); opacity: 0; transition: transform .3s cubic-bezier(.2, .7, .2, 1), opacity .3s; pointer-events: none; }
+#iprem.on { transform: none; opacity: 1; pointer-events: auto; }
+#iprem .rt { font-size: 13px; font-weight: 700; color: #EDBB00; }
+#iprem .rn { margin-top: 4px; font-size: 18px; font-weight: 700; }
+#iprem .ipbtn { min-height: 40px; font-size: 14px; }
+#iprem .ipbtn.gold { background: #fff; color: #111; box-shadow: 0 0 0 2px rgba(237, 187, 0, .95); }
+
+/* Spelaren: ljud och undertext */
+#p-tr svg { width: 20px; height: 20px; }
+#p-tracks { position: absolute; right: 10px; top: 10px; z-index: 2; max-width: 300px; max-height: calc(100% - 20px); overflow-y: auto; padding: 8px; border-radius: 16px;
+  background: rgba(20, 20, 28, .95); box-shadow: 0 12px 30px rgba(0, 0, 0, .6); }
+#p-tracks .th { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(245, 245, 247, .5); padding: 8px 10px 4px; }
+#p-tracks .tr { display: block; width: 100%; text-align: left; padding: 9px 10px; border-radius: 10px; font-size: 14px; color: #F5F5F7; }
+#p-tracks .tr.on { color: #EDBB00; font-weight: 700; }
+#p-tracks .tr:active { background: rgba(255, 255, 255, .1); }
+
+/* iPad och dator: kolumnerna bredvid varandra, som på TV:n */
+@media (min-width: 900px) {
+  .ipcols { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .ipcols.hasside { grid-template-columns: 290px minmax(0, 1fr) 360px; }
+  .ipcols.ipsport, .ipcols.ipfavs { grid-template-columns: 250px minmax(0, 1fr); }
+  .ipleft, .ipside { display: block; position: sticky; top: 64px; max-height: calc(100vh - 150px); overflow-y: auto; padding: 10px; border-radius: 26px;
+    background: linear-gradient(rgba(255, 255, 255, .09), rgba(255, 255, 255, .04)); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .08); overscroll-behavior: contain; }
+  .ipside { padding: 18px; }
+  .ipsel { display: none; }
+  .ipcontent { padding: 4px 0; }
+  .ipposters { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 20px 14px; }
+  .ipbox { border-radius: 26px; max-width: 680px; margin-bottom: 4vh; max-height: 86vh; }
+  .ippop { align-items: center; }
+  .ipbox.ipeditor, .ipbox.iplistpop { max-width: 760px; }
+  .ipgscroll { max-height: calc(100vh - 230px); }
+  .ipgrow, .ipgch, .iplane { height: 64px; }
+  .iplane .cell { height: 56px; } .iplane .cell .ct, .iplane .cell.none { line-height: 56px; font-size: 14px; }
+  .ipgch .nm { font-size: 14px; }
+  .iptab { height: 42px; padding: 0 20px; font-size: 16px; }
+}

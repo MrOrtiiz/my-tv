@@ -317,7 +317,7 @@
   // Mobilvyn (mobil.html): byggd för iPhone och iPad, men går att öppna här också. På pekskärmar finns knappen i listen.
   // Till mobilvyn med den flik som hör ihop med den som syns: Jobbet → Jobbet, IPTV → Live.
   $('b-mobil').hidden = false;
-  $('b-mobil').addEventListener('click', function () { location.href = 'mobil.html#' + (cur === 'jobbet' ? 'jobb' : cur === 'iptv' ? 'live' : 'hem'); });
+  $('b-mobil').addEventListener('click', function () { location.href = 'mobil.html#' + (cur === 'jobbet' ? 'jobb' : cur === 'iptv' ? 'iptv' : 'hem'); });
   $('s-mobil').addEventListener('click', function () { location.href = 'mobil.html'; });
   $('s-reload').addEventListener('click', function () { reloadAll(); closeSheet(); });
   $('s-forget').addEventListener('click', function () {

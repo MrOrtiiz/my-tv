@@ -60,16 +60,38 @@ iPhone och iPad öppnar mobilvyn (index.html skickar dit). Byggd för pekskärm,
   Script, samma kalendrar påslagna som på jobbets TV), restiden med bil åt båda hållen Palmbladsgatan 8 ⇄ Ritargatan 4
   (TomTom, öppnar Kartor), genvägar till O.R.T.I. (Connect), Påminnelser, Outlook och TV-vyn. Kalenderlänken och
   TomTom-nyckeln (Mer) sparas som fliken Jobbets egna (`webb.jobbet:fmtv.prefs`), så de gäller i båda vyerna.
-- **Live**: grupperna som chips (din ordning från fliken IPTV, dolda och låsta grupper syns inte), favoriter och
-  senast sedda först, sök kanal. Spelaren visar tablån, byter kanal (Förra/Nästa) och sparar favoriter.
-- **Filmer & serier** (Xtream): kategorier, affischer, film med handling, serier med säsonger och avsnitt,
-  "Fortsätt titta" där du slutade (samma historik som fliken IPTV).
-- **Sök** (förstoringsglaset uppe till höger): kanaler, filmer och serier i din IPTV, och TMDB (med nyckel): var titeln finns i Sverige (öppnar tjänsten),
+- **IPTV** (`mobil-iptv.js`): **samma app som IPTV på The Frame**, för pek. Samma flikar i samma ordning – Favoriter,
+  Sport, Live, TV-guide, Filmer, Serier, Inställningar – och den öppnar på Sport. Samma regler och data som `iptv/`
+  (api, store, lang, search, mkv, ts laddas därifrån; sporten med sport.js regler från sport.json och barca.json):
+  - 🔍 Sök först i vänsterkolumnen i alla flikar utom Inställningar (antal träffar och de första medan du skriver,
+    "Visa alla träffar" lägger sökningen i fliken). Filmer/Serier söker i hela katalogen.
+  - Live: grupperna i din ordning (dolda borta, ES/EN/SV-taggar, 🔒), Favoriter, Senast sedda, Alla kanaler,
+    ✎ Ordna, dölj och lås. Tryck på en kanal spelar den; ⋯ öppnar kanalens panel (appens högra kolumn): tablån,
+    Spela, ☆ favorit, ↕ Flytta i listan (▲ ▼, Klar) och ljud/undertext (läses ur strömmen som i appen).
+  - TV-guide: rutnätet med guldlinjen för nu, 6 timmar framåt (svep i sidled). Tryck på det som går nu = spela,
+    på ett senare program = påminnelse (🔔). Tryck på kanalen = Spela / favorit.
+  - Sport: Sök, Barça, Fotboll, F1 … som knapprad; Barça i blaugrana, Sirius svart/blå, ★ favoriter först. Tryck på en
+    match = dess kanaler (ES, EN, SV, övriga) med vad de visar nu, och "Påminn mig" när den är senare.
+  - Filmer/Serier: kategorier i din ordning, affischer, sidan med Fortsätt från N min / Spela från början, favorit,
+    LJUD och UNDERTEXT (MKV-filens spår), säsonger och avsnitt.
+  - Favoriter: Kanaler (som TV-guiden), Filmer, Serier, Senast sedda, Påminnelser.
+  - Inställningar: IPTV-länk, Uppdatera kanallistan, Grupper/Filmer/Serier (ordna ▲ ▼, Visas/Dold, Öppen/🔒 Låst,
+    Lås alla, Dölj alla), Föräldralås (PIN med knappsats; upplåst tills webbläsaren stängs, högst 3 timmar),
+    Återställ grupperna, Rensa senast sedda.
+  - Påminnelser: kortet överst en minut före start (även över spelaren), "Byt kanal". My TV behöver vara öppen.
+  - Spelaren: 🔊-knappen visar ljud och undertext när strömmen har flera (hls.js eller Safaris egna spår); valet
+    sparas per språk som i appen.
+  - iPhone: en kolumn; vänsterkolumnen är en knapprad (Sport, Favoriter) eller en lista överst. iPad/dator (≥ 900
+    punkter): kolumnerna bredvid varandra som på TV:n. Ingen förhandsvisning (den tar en anslutning till).
+  - Favoriter, grupper, lås, PIN och påminnelser ligger under `webb.iptv:` och delas med TV-vyns IPTV i samma
+    webbläsare (inte med The Frame: de ligger på TV:n).
+  - Gamla länkar `#live` och `#film` öppnar Live och Filmer; `#iptv/sport`, `#iptv/guide` osv. en viss flik.
+- **Sök** (fliken längst ner): kanaler, filmer och serier i din IPTV, och TMDB (med nyckel): var titeln finns i Sverige (öppnar tjänsten),
   trailer, och "Spela från IPTV" när den finns där.
 - **Mer**: TV-vyn (Hemma, Jobbet, IPTV-appen som på TV:n: `index.html?vy=tv`), O.R.T.I. Connect, IPTV-länk,
   strömproxy, TMDB-nyckel, uppdatera kanallistan, **Startvy** (mobil eller TV-vy på den enheten), glöm allt.
 - TV-vyn har en mobilknapp i listen på pekskärmar, tillbaka till mobilvyn.
-- iPad: Hem i två spalter, fler affischer och kanaler per rad; spelaren med tablån bredvid när iPaden ligger.
+- iPad: Hem i två spalter, IPTV i kolumner som på TV:n; spelaren med tablån bredvid när iPaden ligger.
 - Spelaren: iPhone spelar HLS själv (AirPlay till Apple TV fungerar); annars hls.js. MKV och rå MPEG-TS spelar inte på iPhone.
 - IPTV via `iptv/api.js` + `iptv/store.js` och `shim.js` (proxyn, lagringen som fliken IPTV). Apparna i `appar.js`
   (delas med TV-vyn). På Macen: Inställningar → Mobilvy.

@@ -2,7 +2,7 @@
  * My TV på webben: nätet först, sparad kopia när nätet inte svarar (så att appen startar även utan nät).
  * Gäller allt från samma ställe (skalet, tv/, kontor/, iptv/), inte andra sajter (väder, TMDB, IPTV-servern).
  */
-var CACHE = 'mytv-webb-2';
+var CACHE = 'mytv-webb-3';
 
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {

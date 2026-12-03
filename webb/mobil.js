@@ -1,8 +1,8 @@
 /*
  * My TV – mobilvyn för iPhone och iPad (webb/mobil.html). Samma data som TV:arna, byggd för pekskärm:
  *   Hem     klockan, vädret i Uppsala, Barças matcher (Titta spelar matchen från IPTV), snabbval och favoriterna
- *   Live    IPTV-kanalerna per grupp, sök, favoriter och senast sedda; spelaren visar tablån
- *   Filmer  filmer och serier från IPTV (Xtream), med säsonger, avsnitt och fortsätt där du slutade
+ *   IPTV    samma app som IPTV på The Frame, för pekskärm (mobil-iptv.js): Favoriter, Sport, Live, TV-guide,
+ *           Filmer, Serier och Inställningar, med sök, föräldralås, påminnelser, ljud och undertext
  *   Sök     IPTV:ns kanaler, filmer och serier, och TMDB: var en titel finns (streamingtjänsterna) och trailer
  *   Mer     TV-vyn (Hemma, Jobbet, IPTV som på TV:n), O.R.T.I. Connect och inställningarna
  * IPTV-listan läses med iptv/api.js och iptv/store.js (samma favoriter, grupper och historik som fliken IPTV),
@@ -43,8 +43,11 @@
     check: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/>',
     mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
     phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
-    work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4.5h6V7M3 12.5h18"/>'
+    work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4.5h6V7M3 12.5h18"/>',
+    sport: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.6l3.9 2.8-1.5 4.6H9.6l-1.5-4.6zM12 3.5v4.1M15.9 10.4l4.2-1.5M14.4 15l2.6 3.6M9.6 15L7 18.6M8.1 10.4L3.9 8.9"/>',
+    audio: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'
   };
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
   var ROOT = (window.WEBB && WEBB.rot) || '../';
   var CITY = {name: 'Uppsala', lat: 59.8586, lon: 17.6389};
@@ -132,16 +135,29 @@
 
   // MARK: - Flikarna
 
-  var VIEWS = ['hem', 'jobb', 'live', 'film', 'sok', 'mer'];
-  var TITLES = {hem: 'My TV', jobb: 'Jobbet', live: 'Live', film: 'Filmer & serier', sok: 'Sök', mer: 'Mer'};
+  var VIEWS = ['hem', 'jobb', 'iptv', 'sok', 'mer'];
+  var TITLES = {hem: 'My TV', jobb: 'Jobbet', iptv: 'IPTV', sok: 'Sök', mer: 'Mer'};
+  // Gamla adresser: #live och #film är flikarna Live och Filmer i IPTV.
+  var OLD = {live: 'iptv/live', film: 'iptv/films'};
   var drawn = {}, cur = '';
+  /** Visar en vy; 'iptv/live' öppnar IPTV på fliken Live (som appen öppnar IPTV på Sport). */
   function show(v) {
+    v = OLD[v] || v;
+    var sub = '';
+    if (v.indexOf('iptv/') === 0) { sub = v.slice(5); v = 'iptv'; }
     if (VIEWS.indexOf(v) < 0) v = 'hem';
     cur = v;
     VIEWS.forEach(function (x) { $('v-' + x).hidden = x !== v; });
+    document.body.classList.toggle('ipon', v === 'iptv');
     var b = $('tabbar').children;
     for (var i = 0; i < b.length; i++) b[i].setAttribute('aria-selected', b[i].getAttribute('data-v') === v ? 'true' : 'false');
     $('title').textContent = TITLES[v];
+    if (v === 'iptv') {
+      if (!drawn.iptv) { drawn.iptv = true; MI.draw($('v-iptv'), sub); }
+      else if (sub && sub !== MI.tab()) MI.open(sub);
+      else history.replaceState(null, '', '#iptv/' + MI.tab());
+      return;
+    }
     if (!drawn[v]) { drawn[v] = true; DRAW[v](); }
     else if (v === 'hem') Hem.tick();
     if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
@@ -205,9 +221,8 @@
 
       el('h2', 'sec', left, 'Snabbval');
       var q = el('div', 'quick', left);
-      [['Live', 'live', function () { show('live'); }], ['Filmer', 'film', function () { show('film'); }],
-        ['Sök', 'sok', function () { show('sok'); setTimeout(function () { var i = $('sok-q'); if (i) i.focus(); }, 60); }],
-        ['Connect', 'connect', openConnect]].forEach(function (x) {
+      [['Sport', 'sport', function () { show('iptv/sport'); }], ['Live', 'live', function () { show('iptv/live'); }],
+        ['Filmer', 'film', function () { show('iptv/films'); }], ['Connect', 'connect', openConnect]].forEach(function (x) {
         var b = el('button', '', q);
         svg(ICON[x[1]], b);
         el('span', '', b, x[0]);
@@ -290,7 +305,7 @@
     (window.WEBB_APPAR || []).forEach(function (a) {
       var isIptv = a[2] === 'flik:iptv';
       var x = el(isIptv ? 'button' : 'a', 'app', box);
-      if (isIptv) x.onclick = function () { show('live'); };
+      if (isIptv) x.onclick = function () { show('iptv'); };
       else { x.href = a[2]; x.target = '_blank'; x.rel = 'noopener'; }
       var ic = el('div', 'ic', x);
       // Loggan på mörkt glas med en ton av märkets färg (som favoriterna på TV:n); utan logga namnet på färgen.
@@ -342,105 +357,10 @@
     });
   }
 
-  // MARK: - Live
-
-  var Live = (function () {
-    var list = null, head = null, chips = null, q = '', group = '', shown = 0, items = [];
-
-    function draw() {
-      var v = $('v-live');
-      v.textContent = '';
-      if (!iptvReady()) { needIptv(v); return; }
-      head = el('div', 'search', v);
-      var f = el('label', 'field', head);
-      svg(ICON.sok, f);
-      var inp = el('input', '', f);
-      inp.type = 'search';
-      inp.placeholder = 'Sök kanal';
-      inp.autocomplete = 'off';
-      inp.oninput = function () { q = inp.value.trim(); render(); };
-      chips = el('div', 'chips', head);
-      list = el('div', 'chlist', v);
-      el('div', 'spin', list);
-      channels(function (err) {
-        if (err) { list.textContent = ''; var c = el('div', 'card empty', list); el('b', '', c, 'Kanallistan gick inte att läsa'); el('div', '', c, err.message); return; }
-        var favs = Store.favs().filter(function (x) { return x.kind === 'live'; });
-        group = favs.length ? '*fav' : (GROUPS[0] && GROUPS[0].id) || '';
-        drawChips();
-        render();
-      });
-    }
-
-    function drawChips() {
-      chips.textContent = '';
-      var favs = Store.favs().filter(function (x) { return x.kind === 'live'; });
-      var rec = Store.recent().filter(function (x) { return x.kind === 'live'; });
-      var all = [];
-      if (favs.length) all.push({id: '*fav', name: '★ Favoriter', n: favs.length});
-      if (rec.length) all.push({id: '*rec', name: 'Senast', n: rec.length});
-      all = all.concat(GROUPS);
-      all.forEach(function (g) {
-        var b = el('button', 'chip' + (g.id === group ? ' on' : ''), chips, g.name);
-        if (g.n) el('span', 'n', b, g.n);
-        b.onclick = function () {
-          group = g.id;
-          [].forEach.call(chips.children, function (c) { c.classList.toggle('on', c === b); });
-          $('v-live').scrollTo({top: 0});
-          render();
-        };
-      });
-    }
-
-    function current() {
-      if (q) {
-        var n = norm(q);
-        return LIVE.filter(function (ch) { return groupOk(ch.cat) && norm(ch.name).indexOf(n) >= 0; }).slice(0, 300);
-      }
-      if (group === '*fav') return Store.favs().filter(function (x) { return x.kind === 'live'; });
-      if (group === '*rec') return Store.recent().filter(function (x) { return x.kind === 'live'; });
-      var own = Store.chanOrder(group), l = LIVE.filter(function (ch) { return ch.cat === group; });
-      if (own) { var pos = {}; own.forEach(function (id, i) { pos[id] = i; }); l.sort(function (a, b) { return (pos.hasOwnProperty(a.id) ? pos[a.id] : 1e6) - (pos.hasOwnProperty(b.id) ? pos[b.id] : 1e6); }); }
-      return l;
-    }
-
-    function render() {
-      items = current();
-      shown = 0;
-      list.textContent = '';
-      if (!items.length) { el('div', 'empty', list, q ? 'Ingen kanal heter så.' : 'Inga kanaler här.'); return; }
-      more();
-    }
-    function more() {
-      var old = list.querySelector('.more');
-      if (old) old.remove();
-      var end = Math.min(items.length, shown + 150);
-      for (var i = shown; i < end; i++) chRow(items, i);
-      shown = end;
-      if (shown < items.length) {
-        var b = el('button', 'btn more', list, 'Visa fler (' + (items.length - shown) + ')');
-        b.onclick = more;
-      }
-    }
-    function chRow(arr, i) {
-      var ch = arr[i], r = el('button', 'ch', list), lg = el('div', 'logo', r);
-      if (ch.logo) img(ch.logo, lg); else lg.textContent = (ch.name || '').replace(/^[A-Z]{2,3}\s*[|:]\s*/, '').slice(0, 4).toUpperCase();
-      var n = el('div', 'nm', r);
-      el('b', '', n, ch.name);
-      var tag = Lang.tag(ch.name, ch.epg);
-      if (tag) el('span', '', n, tag);
-      var s = svg(ICON.star, r);
-      s.setAttribute('class', 'star' + (Store.isFav(ch) ? '' : ' off'));
-      r.onclick = function () { Player.open(arr, i, {}); };
-    }
-
-    return {draw: draw, refresh: function () { if (drawn.live) { drawn.live = false; if (cur === 'live') { drawn.live = true; draw(); } } }, chips: function () { if (chips) drawChips(); }};
-  })();
-
   // MARK: - Spelaren
 
   var Player = (function () {
     var arr = [], i = 0, opts = {}, hls = null, ts = null, saveAt = 0, video = $('p-video');
-    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     var native = !!video.canPlayType('application/vnd.apple.mpegurl');
 
     function msg(t) { $('p-msg').textContent = t || ''; }
@@ -470,8 +390,11 @@
       remember();
       stop();
       $('player').hidden = true;
+      $('p-tracks').hidden = true;
       document.body.style.overflow = '';
-      Live.chips();
+      var cb = opts.onClose, it = item();
+      opts = {};
+      if (cb) cb(it);
     }
 
     function item() { return arr[i]; }
@@ -482,7 +405,9 @@
       stop();
       msg('Startar…');
       $('p-name').textContent = opts.match ? opts.title : (it.kind === 'episode' ? it.seriesName : it.name || it.title);
-      $('p-sub').textContent = opts.match ? it.name : it.kind === 'episode' ? 'S' + it.season + ' · A' + it.n + ' · ' + it.title : it.kind === 'film' ? (it.year || 'Film') : 'Live';
+      $('p-sub').textContent = opts.match ? it.name : it.kind === 'episode' ? 'S' + it.season + ' · A' + it.n + ' · ' + it.title : it.kind === 'film' ? (it.year || 'Film') : opts.title ? 'Live · ' + opts.title : 'Live';
+      $('p-tr').hidden = true;
+      $('p-tracks').hidden = true;
       $('p-fav').classList.toggle('on', Store.isFav(it.kind === 'episode' ? {kind: 'series', id: it.series} : it));
       $('p-fav').hidden = it.kind === 'episode';
       $('p-prev').disabled = i <= 0;
@@ -506,7 +431,7 @@
       function bad() { if (!done) { done = true; failed(); } }
       video.onplaying = ok;
       video.onerror = bad;
-      video.onloadedmetadata = function () { if (start > 30) { try { video.currentTime = start; } catch (e) {} } };
+      video.onloadedmetadata = function () { if (start > 30) { try { video.currentTime = start; } catch (e) {} } if (!hls) setTimeout(prefs, 300); };
       var hlsUrl = /\.m3u8(\?|$)/i.test(url);
       if (isTs && !native) {
         lib('mpegts', 'https://cdn.jsdelivr.net/npm/mpegts.js@1.8.0/dist/mpegts.js', function () {
@@ -524,7 +449,9 @@
           hls.on(Hls.Events.ERROR, function (e, d) { if (d && d.fatal) bad(); });
           hls.loadSource(url);
           hls.attachMedia(video);
-          hls.on(Hls.Events.MANIFEST_PARSED, function () { video.play().catch(function () {}); });
+          hls.on(Hls.Events.MANIFEST_PARSED, function () { video.play().catch(function () {}); setTimeout(prefs, 300); });
+          hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, trButton);
+          hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, trButton);
         });
       } else {
         video.src = url;
@@ -532,6 +459,63 @@
       }
       setTimeout(function () { if (!done && video.readyState < 2) bad(); }, 20000);
     }
+
+    // MARK: Ljud och undertext: valet från kanalens eller filmens sida (opts.pick), annars dina sparade språk (som
+    // IPTV-appen). Knappen 🔊 i spelarens list visar spåren när det finns fler än ett ljud eller några undertexter.
+    function tracks() {
+      var audio = [], subs = [], k, t;
+      if (hls) {
+        (hls.audioTracks || []).forEach(function (x, n) { audio.push({name: MI.trackName({lang: x.lang, name: x.name}, n), lang: x.lang, on: hls.audioTrack === n, pick: function () { hls.audioTrack = n; }}); });
+        (hls.subtitleTracks || []).forEach(function (x, n) { subs.push({name: MI.trackName({lang: x.lang, name: x.name}, n), lang: x.lang, on: hls.subtitleDisplay && hls.subtitleTrack === n, pick: function () { hls.subtitleDisplay = true; hls.subtitleTrack = n; }}); });
+        if (subs.length) subs.unshift({name: 'Av', lang: 'off', on: hls.subtitleTrack < 0 || !hls.subtitleDisplay, pick: function () { hls.subtitleTrack = -1; }});
+        return {audio: audio, subs: subs};
+      }
+      var at = video.audioTracks, tt = video.textTracks;
+      if (at && at.length) for (k = 0; k < at.length; k++) (function (n) {
+        audio.push({name: MI.trackName({lang: at[n].language, name: at[n].label}, n), lang: at[n].language, on: at[n].enabled, pick: function () { for (var j = 0; j < at.length; j++) at[j].enabled = j === n; }});
+      })(k);
+      var texts = [];
+      if (tt) for (k = 0; k < tt.length; k++) if (/subtitles|captions/.test(tt[k].kind)) texts.push(tt[k]);
+      texts.forEach(function (x, n) {
+        subs.push({name: MI.trackName({lang: x.language, name: x.label}, n), lang: x.language, on: x.mode === 'showing', pick: function () { texts.forEach(function (y) { y.mode = y === x ? 'showing' : 'disabled'; }); }});
+      });
+      if (subs.length) subs.unshift({name: 'Av', lang: 'off', on: !texts.some(function (y) { return y.mode === 'showing'; }), pick: function () { texts.forEach(function (y) { y.mode = 'disabled'; }); }});
+      return {audio: audio, subs: subs};
+    }
+    function prefs() {
+      var t = tracks(), want = Store.tracks(), pk = opts.pick || {}, n;
+      var a = pk.audio && pk.audio.lang ? MI.base(pk.audio.lang) : want.audio;
+      var sb = pk.sub === 'off' ? 'off' : pk.sub && pk.sub.lang ? MI.base(pk.sub.lang) : want.sub;
+      if (a) for (n = 0; n < t.audio.length; n++) if (MI.base(t.audio[n].lang) === a) { if (!t.audio[n].on) t.audio[n].pick(); break; }
+      if (sb && t.subs.length) for (n = 0; n < t.subs.length; n++) if (sb === 'off' ? t.subs[n].lang === 'off' : MI.base(t.subs[n].lang) === sb) { if (!t.subs[n].on) t.subs[n].pick(); break; }
+      trButton();
+    }
+    function trButton() { var t = tracks(); $('p-tr').hidden = !(t.audio.length > 1 || t.subs.length > 1); }
+    function trMenu() {
+      var box = $('p-tracks');
+      if (!box.hidden) { box.hidden = true; return; }
+      box.textContent = '';
+      var t = tracks();
+      [['Ljud', t.audio, 'audio'], ['Undertext', t.subs, 'sub']].forEach(function (g) {
+        if (g[1].length < 2) return;
+        el('div', 'th', box, g[0]);
+        g[1].forEach(function (x) {
+          var b = el('button', 'tr' + (x.on ? ' on' : ''), box, (x.on ? '✓  ' : '') + x.name);
+          b.onclick = function () {
+            x.pick();
+            var w = Store.tracks();
+            w[g[2]] = x.lang === 'off' ? 'off' : MI.base(x.lang);
+            Store.tracks(w);
+            box.hidden = true;
+            setTimeout(trButton, 200);
+          };
+        });
+      });
+      box.hidden = false;
+    }
+    $('p-tr').onclick = trMenu;
+    if (video.audioTracks && video.audioTracks.addEventListener) video.audioTracks.addEventListener('addtrack', trButton);
+    if (video.textTracks && video.textTracks.addEventListener) video.textTracks.addEventListener('addtrack', trButton);
 
     function remember() {
       var it = item();
@@ -545,7 +529,7 @@
       var box = $('p-info'), it = item();
       box.textContent = '';
       if (opts.match) {
-        el('div', 'prog', box).appendChild(document.createTextNode('Matchens kanaler i din IPTV-lista (spanska först):'));
+        el('div', 'prog', box).appendChild(document.createTextNode('Matchens kanaler (spanska, engelska, svenska först):'));
         var cs = el('div', 'chans', box);
         arr.forEach(function (ch, k) {
           var b = el('button', 'chip' + (k === i ? ' on' : ''), cs, ch.name);
@@ -761,169 +745,9 @@
     if (sub) el('span', '', t, sub);
   }
 
-  function openFilm(f) {
-    var body = Sheet.open();
-    header(body, f.name, [f.year, f.rating ? '★ ' + f.rating : ''].filter(Boolean).join(' · '), f.poster);
-    var acts = el('div', 'sacts', body), pos = Store.position(f);
-    var p = el('button', 'btn gold', acts);
-    svg(ICON.play, p);
-    p.appendChild(document.createTextNode(pos ? 'Fortsätt (' + Math.floor(pos / 60) + ' min)' : 'Spela'));
-    p.onclick = function () { Sheet.close(); Player.open([f], 0, {}); };
-    favButton(acts, f);
-    var plot = el('p', 'splot', body, '');
-    Api.filmInfo(f, function (err, i) {
-      if (!i) return;
-      if (i.backdrop) body.querySelector('.sback').style.backgroundImage = 'url("' + String(i.backdrop).replace(/"/g, '') + '")';
-      plot.textContent = i.plot || '';
-      f.plot = i.plot || '';
-      var meta = [i.year, i.genre, i.duration].filter(Boolean).join(' · ');
-      if (meta) body.querySelector('.shead span').textContent = meta;
-    });
-  }
-
-  function openSeries(s) {
-    var body = Sheet.open();
-    header(body, s.name, [s.year, s.rating ? '★ ' + s.rating : ''].filter(Boolean).join(' · '), s.poster);
-    var acts = el('div', 'sacts', body);
-    favButton(acts, s);
-    el('p', 'splot', body, s.plot || '');
-    var box = el('div', '', body);
-    el('div', 'spin', box);
-    Api.seriesInfo(s, function (err, seasons, info) {
-      box.textContent = '';
-      if (err || !seasons || !seasons.length) { el('p', 'hint', box, 'Serien har inga avsnitt.'); return; }
-      if (info && info.backdrop) body.querySelector('.sback').style.backgroundImage = 'url("' + String(info.backdrop).replace(/"/g, '') + '")';
-      if (info && info.plot) body.querySelector('.splot').textContent = info.plot;
-      // Fortsätt: det senaste avsnittet du såg av serien.
-      var last = Store.recent().filter(function (x) { return x.kind === 'episode' && x.series === s.id; })[0];
-      var chips = el('div', 'chips', box), eps = el('div', 'eps', box), sel = 0;
-      if (last) seasons.forEach(function (se, k) { if (se.n === last.season) sel = k; });
-      function list() {
-        eps.textContent = '';
-        var se = seasons[sel];
-        se.episodes.forEach(function (e, k) {
-          var r = el('button', 'ep', eps);
-          el('div', 'no', r, e.n);
-          el('b', '', r, e.title);
-          var p = Store.position(e);
-          if (p) el('span', 'badge', r, Math.floor(p / 60) + ' min');
-          r.onclick = function () { Sheet.close(); Player.open(se.episodes, k, {}); };
-        });
-      }
-      seasons.forEach(function (se, k) {
-        var b = el('button', 'chip' + (k === sel ? ' on' : ''), chips, 'Säsong ' + se.n);
-        b.onclick = function () { sel = k; [].forEach.call(chips.children, function (c) { c.classList.toggle('on', c === b); }); list(); };
-      });
-      if (last) {
-        var go = el('button', 'btn gold', acts);
-        svg(ICON.play, go);
-        go.appendChild(document.createTextNode('Fortsätt S' + last.season + ' A' + last.n));
-        go.onclick = function () {
-          var se = seasons[sel], k = 0;
-          se.episodes.forEach(function (e, x) { if (e.id === last.id) k = x; });
-          Sheet.close();
-          Player.open(se.episodes, k, {});
-        };
-      }
-      list();
-    });
-  }
-
-  function favButton(parent, it) {
-    var b = el('button', 'btn', parent);
-    function draw() { b.textContent = Store.isFav(it) ? '★ Favorit' : '☆ Spara'; }
-    draw();
-    b.onclick = function () { Store.toggleFav(it); draw(); };
-  }
-
-  // MARK: - Filmer och serier
-
-  var Film = (function () {
-    var kind = 'film', cats = {}, cat = {}, grid = null, chips = null, items = [], shown = 0;
-    function draw() {
-      var v = $('v-film');
-      v.textContent = '';
-      if (!iptvReady()) { needIptv(v); return; }
-      api();
-      if (!isXtream()) { var c = el('div', 'card empty', v); el('b', '', c, 'Filmer och serier kräver en Xtream-inloggning'); el('div', '', c, 'Din IPTV-länk är en vanlig M3U-lista; den har bara live-kanaler.'); return; }
-      var head = el('div', 'search', v), seg = el('div', 'seg', head);
-      [['film', 'Filmer'], ['series', 'Serier']].forEach(function (k) {
-        var b = el('button', k[0] === kind ? 'on' : '', seg, k[1]);
-        b.onclick = function () { kind = k[0]; [].forEach.call(seg.children, function (x) { x.classList.toggle('on', x === b); }); load(); };
-      });
-      chips = el('div', 'chips', head);
-      grid = el('div', 'posters', v);
-      load();
-    }
-    function load() {
-      chips.textContent = '';
-      grid.textContent = '';
-      el('div', 'spin', grid);
-      var get = kind === 'film' ? Api.filmCats : Api.seriesCats;
-      if (cats[kind]) { drawChips(); return; }
-      get(function (err, l) {
-        if (err) { grid.textContent = ''; el('div', 'empty', grid, err.message); return; }
-        var hidden = Store.hidden(), locks = Store.locks();
-        cats[kind] = (l || []).filter(function (c) { return !ADULT.test(c.name) && !locks[c.id] && !hidden[(kind === 'film' ? 'films:' : 'series:') + c.id]; });
-        drawChips();
-      });
-    }
-    function drawChips() {
-      chips.textContent = '';
-      var favs = Store.favs().filter(function (x) { return x.kind === kind; });
-      var rec = Store.recent().filter(function (x) { return kind === 'film' ? x.kind === 'film' && x.pos : x.kind === 'episode'; });
-      var list = [];
-      if (rec.length) list.push({id: '*rec', name: 'Fortsätt titta'});
-      if (favs.length) list.push({id: '*fav', name: '★ Sparade'});
-      list = list.concat(cats[kind]);
-      if (!cat[kind] || !list.some(function (c) { return c.id === cat[kind]; })) cat[kind] = list[0] && list[0].id;
-      list.forEach(function (c) {
-        var b = el('button', 'chip' + (c.id === cat[kind] ? ' on' : ''), chips, c.name);
-        b.onclick = function () { cat[kind] = c.id; [].forEach.call(chips.children, function (x) { x.classList.toggle('on', x === b); }); $('v-film').scrollTo({top: 0}); fill(); };
-      });
-      fill();
-    }
-    function fill() {
-      grid.textContent = '';
-      var c = cat[kind];
-      if (!c) { el('div', 'empty', grid, 'Inga kategorier.'); return; }
-      if (c === '*fav') { show2(Store.favs().filter(function (x) { return x.kind === kind; })); return; }
-      if (c === '*rec') {
-        var seen = {}, r = Store.recent().filter(function (x) {
-          if (kind === 'film') return x.kind === 'film' && x.pos;
-          if (x.kind !== 'episode' || seen[x.series]) return false;
-          seen[x.series] = true;
-          return true;
-        }).map(function (x) { return x.kind === 'episode' ? {kind: 'series', id: x.series, name: x.seriesName, poster: x.poster || ''} : x; });
-        show2(r);
-        return;
-      }
-      el('div', 'spin', grid);
-      (kind === 'film' ? Api.films : Api.series)(c, function (err, l) {
-        if (cat[kind] !== c) return;
-        grid.textContent = '';
-        if (err) { el('div', 'empty', grid, err.message); return; }
-        show2(l || []);
-      });
-    }
-    function show2(l) { items = l; shown = 0; grid.textContent = ''; if (!l.length) { el('div', 'empty', grid, 'Tomt här.'); return; } more(); }
-    function more() {
-      var old = $('v-film').querySelector('.more');
-      if (old) old.remove();
-      var end = Math.min(items.length, shown + 90);
-      for (var k = shown; k < end; k++) poster(items[k]);
-      shown = end;
-      if (shown < items.length) { var b = el('button', 'btn more', $('v-film'), 'Visa fler (' + (items.length - shown) + ')'); b.onclick = more; }
-    }
-    function poster(it) {
-      var b = el('button', 'poster', grid), p = el('div', 'pic', b);
-      if (it.poster) { p.className += ' has'; img(it.poster, p, it.name); } else p.textContent = it.name;
-      el('b', '', b, it.name);
-      el('span', '', b, [it.year, it.rating ? '★ ' + it.rating : ''].filter(Boolean).join(' · '));
-      b.onclick = function () { if (it.kind === 'series') openSeries(it); else openFilm(it); };
-    }
-    return {draw: draw};
-  })();
+  // Filmer och serier öppnas på samma sida som i IPTV (mobil-iptv.js).
+  function openFilm(f) { MI.openDetail(f); }
+  function openSeries(x) { MI.openDetail(x); }
 
   // MARK: - Sök
 
@@ -1026,7 +850,7 @@
         var b = el('button', 'btn gold', acts);
         svg(ICON.play, b);
         b.appendChild(document.createTextNode('Spela från IPTV'));
-        b.onclick = function () { Sheet.close(); if (tv) openSeries(hit); else Player.open([hit], 0, {}); };
+        b.onclick = function () { Sheet.close(); if (tv) openSeries(hit); else openFilm(hit); };
         acts.insertBefore(b, acts.firstChild);
       });
       var where = el('div', '', body);
@@ -1084,7 +908,7 @@
       var l = el('div', 'list', v);
       row(l, ICON.tv, 'Hemma', 'Hela TV-hemskärmen (liggande)', function () { tvView('hemma'); });
       row(l, ICON.work, 'Jobbet', 'O.R.T.I. Office v5', function () { tvView('jobbet'); });
-      row(l, ICON.live, 'IPTV-appen', 'Som på TV:n, med fjärrkontroll', function () { tvView('iptv'); });
+      row(l, ICON.live, 'IPTV-appen', 'Som på TV:n, med fjärrkontrollens knappar (liggande)', function () { tvView('iptv'); });
 
       el('h2', 'sec', v, 'O.R.T.I.');
       var o = el('div', 'list', v);
@@ -1113,7 +937,7 @@
         if (!iptvReady()) { toast('Lägg in IPTV-länken och strömproxyn först.'); return; }
         toast('Hämtar kanallistan…');
         LIVE = null;
-        channels(function (err, list) { toast(err ? 'Gick inte: ' + err.message : list.length + ' kanaler.'); Live.refresh(); }, true);
+        channels(function (err, list) { toast(err ? 'Gick inte: ' + err.message : list.length + ' kanaler.'); MI.reset(); }, true);
       });
       var start = row(s, ICON.phone, 'Startvy', 'Vad My TV öppnar med på den här enheten', function () {
         var sk = read('webb.skal', {});
@@ -1165,7 +989,7 @@
       Store.link(val);
       setDelat('iptv', val);
       Store.forget();
-      LIVE = null; GROUPS = null; useAt = ''; drawn.live = false; drawn.film = false;
+      LIVE = null; GROUPS = null; useAt = ''; MI.reset();
       msg(val ? 'Sparad.' : 'Borttagen.', 'ok');
       done();
     }
@@ -1185,7 +1009,7 @@
       }).catch(function () { msg('Proxyn svarade inte med den hemligheten.', 'err'); });
     }
 
-    return {draw: draw, open: function (id) { if (!drawn.mer) show('mer'); setTimeout(function () { if (edits[id]) edits[id](true); }, 30); }};
+    return {draw: draw, saveIptv: saveIptv, open: function (id) { if (!drawn.mer) show('mer'); setTimeout(function () { if (edits[id]) edits[id](true); }, 30); }};
   })();
 
   // MARK: - Nycklarna på TV:arna (tvnycklar.js): vad TV:arna har, hämtat via Connect, och ta över dem hit
@@ -1329,10 +1153,17 @@
 
   // MARK: - Start
 
-  var DRAW = {hem: Hem.draw, jobb: Jobb.draw, live: Live.draw, film: Film.draw, sok: Sok.draw, mer: Mer.draw};
-  // Till TV-vyn med den flik som hör ihop med det du tittar på: Jobbet → Jobbet (O.R.T.I. Office), Live/Filmer → IPTV.
-  $('t-tv').onclick = function () { tvView(cur === 'jobb' ? 'jobbet' : cur === 'live' || cur === 'film' ? 'iptv' : 'hemma'); };
-  $('t-sok').onclick = function () { show('sok'); setTimeout(function () { var i = $('sok-q'); if (i) i.focus(); }, 60); };
+  // IPTV: samma app som på The Frame (mobil-iptv.js), med mobilvyns verktyg.
+  var MI = window.MobilIptv({
+    el: el, svg: svg, ICON: ICON, img: img, toast: toast, hhmm: hhmm, Player: Player, ios: ios,
+    link: link, api: api, iptvReady: iptvReady, needIptv: needIptv,
+    saveIptv: function (v, msg, done) { Mer.saveIptv(v, msg, function () { if (window.Valv && Valv.on()) Valv.sync(); done(); }); },
+    changed: function () { LIVE = null; GROUPS = null; }
+  });
+
+  var DRAW = {hem: Hem.draw, jobb: Jobb.draw, sok: Sok.draw, mer: Mer.draw};
+  // Till TV-vyn med den flik som hör ihop med det du tittar på: Jobbet → Jobbet (O.R.T.I. Office), IPTV → IPTV.
+  $('t-tv').onclick = function () { tvView(cur === 'jobb' ? 'jobbet' : cur === 'iptv' ? 'iptv' : 'hemma'); };
   // #hamta: hämtar nycklarna från alla kopplade TV:ar och tar över dem direkt (en länk som gör allt på en gång).
   var autoFetch = /^#hamta\b/.test(location.hash || '');
   show(autoFetch ? 'mer' : (location.hash || '').slice(1) || 'hem');
@@ -1365,7 +1196,8 @@
     Valv.listen(function (st) {
       if (!st.ok || !st.changed || st.reload) return;
       LIVE = null; GROUPS = null; useAt = '';
-      Object.keys(drawn).forEach(function (k) { if (k !== cur) drawn[k] = false; });
+      Object.keys(drawn).forEach(function (k) { if (k !== cur && k !== 'iptv') drawn[k] = false; });
+      MI.reset();
       toast('Nycklarna uppdaterades från valvet.');
     });
     Valv.auto(function () { location.reload(); });
