@@ -120,7 +120,9 @@
   function barUp() {
     root.classList.remove('gomd');
     clearTimeout(hideAt);
-    if (!dockad) hideAt = setTimeout(function () { if (!$('sheet').hidden || barHover) return barUp(); root.classList.add('gomd'); }, 3500);
+    // Listen göms bara på pekskärmar och i helskärm; på Macen i ett fönster ligger den kvar (annars syns inte flikarna).
+    var full = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    if (!dockad && (touch || full)) hideAt = setTimeout(function () { if (!$('sheet').hidden || barHover) return barUp(); root.classList.add('gomd'); }, 3500);
   }
   var barHover = false;
   $('bar').addEventListener('pointerenter', function () { barHover = true; barUp(); });
@@ -312,8 +314,9 @@
   $('s-rotate').addEventListener('change', function () { skal.rotate = this.checked; saveSkal(); place(); });
   $('s-remote').addEventListener('change', function () { skal.remote = this.checked; saveSkal(); remote(this.checked); });
   // Mobilvyn (mobil.html): byggd för iPhone och iPad, men går att öppna här också. På pekskärmar finns knappen i listen.
-  if (touch || ios) $('b-mobil').hidden = false;
-  $('b-mobil').addEventListener('click', function () { location.href = 'mobil.html'; });
+  // Till mobilvyn med den flik som hör ihop med den som syns: Jobbet → Jobbet, IPTV → Live.
+  $('b-mobil').hidden = false;
+  $('b-mobil').addEventListener('click', function () { location.href = 'mobil.html#' + (cur === 'jobbet' ? 'jobb' : cur === 'iptv' ? 'live' : 'hem'); });
   $('s-mobil').addEventListener('click', function () { location.href = 'mobil.html'; });
   $('s-reload').addEventListener('click', function () { reloadAll(); closeSheet(); });
   $('s-forget').addEventListener('click', function () {

@@ -1273,6 +1273,8 @@
   // MARK: - Start
 
   var DRAW = {hem: Hem.draw, jobb: Jobb.draw, live: Live.draw, film: Film.draw, sok: Sok.draw, mer: Mer.draw};
+  // Till TV-vyn med den flik som hör ihop med det du tittar på: Jobbet → Jobbet (O.R.T.I. Office), Live/Filmer → IPTV.
+  $('t-tv').onclick = function () { tvView(cur === 'jobb' ? 'jobbet' : cur === 'live' || cur === 'film' ? 'iptv' : 'hemma'); };
   $('t-sok').onclick = function () { show('sok'); setTimeout(function () { var i = $('sok-q'); if (i) i.focus(); }, 60); };
   show((location.hash || '').slice(1) || 'hem');
 
