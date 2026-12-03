@@ -105,7 +105,7 @@
     skal.flik = f;
     saveSkal();
     if (location.hash !== '#' + f) history.replaceState(null, '', '#' + f);
-    document.title = 'My TV · ' + NAMN[f];
+    document.title = 'O.R.T.I. · ' + NAMN[f];
     Vakt.start();
     if (focus !== false && !touch) setTimeout(function () { try { el.contentWindow.focus(); } catch (e) {} }, 50);
     tell(f, {webb: 'vakna'});
