@@ -1,5 +1,5 @@
 {
- "updated": 1796308571233,
+ "updated": 1796318339114,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -70,18 +70,15 @@
  ],
  "guide": {
   "channels": 5657,
-  "programmes": 286111,
-  "barca_listings": 22,
-  "until": "2026-12-04T15:31:00+01:00"
+  "programmes": 284064,
+  "barca_listings": 23,
+  "until": "2026-12-04T17:29:59+01:00"
  },
  "barca_titles_seen": [
   "12-04 08:00 | Košarka – Euroleague: Efes – Valencia  | 120 min",
   "12-04 10:00 | Fudbal – Španska liga: Valencia – Osasuna  | 120 min",
-  "12-03 14:55 | Moto GP Valencia: Moto 2 - UTRKA  | 60 min",
-  "12-03 15:55 | Moto GP Valencia: Moto GP - UTRKA  | 75 min",
   "12-04 01:15 | Euroleague: Efes - Valencia  | 95 min",
   "12-03 18:30 | UŽIVO: Euroleague: Efes - Valencia  | 135 min",
-  "12-03 17:00 | MotoGP '26: Valencia Moto2  | 60 min",
   "12-03 18:00 | MotoGP '26: Valencia Moto3  | 60 min",
   "12-04 10:15 | MotoGP '26: Valencia Moto3  | 60 min",
   "12-04 11:15 | MotoGP '26: Valencia Moto2  | 60 min",
@@ -97,6 +94,9 @@
   "12-03 21:00 | ŠPANSKI KUP: Real Jaen - Valencia, fudbal  | 120 min",
   "12-03 21:00 | Fudbal – Kup Španije: Real Jaen – Valencia  | 120 min",
   "12-04 04:00 | LaLiga EA Sports: Valencia - Osasuna  | 120 min",
+  "12-03 18:45 | Moto GP - Valencia GP - Qualifying  | 46 min",
+  "12-03 19:31 | Moto GP - Valencia GP - Sprint Race  | 66 min",
+  "12-03 20:37 | Moto GP - Valencia GP - Main Race  | 83 min",
   "12-03 18:45 | Moto GP - Valencia GP - Qualifying  | 46 min",
   "12-03 19:31 | Moto GP - Valencia GP - Sprint Race  | 66 min",
   "12-03 20:37 | Moto GP - Valencia GP - Main Race  | 83 min"
