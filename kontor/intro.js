@@ -62,7 +62,9 @@
     '#orti-intro.orti-intro-out{opacity:0}' +
     '#orti-intro video{display:block;position:static;width:100%;height:100%;margin:0;padding:0;border:0;outline:0;' +
     'background:' + BG + ';-o-object-fit:contain;object-fit:contain;object-position:50% 50%;' +
-    'transform:none;filter:none;opacity:1;pointer-events:none}' +
+    'transform:none;filter:none;opacity:0;pointer-events:none}' +
+    // videon syns först när den spelar: stickans WebView visar annars en egen bild med en stor spelknapp
+    '#orti-intro.orti-intro-on video{opacity:1}' +
     '#orti-intro video::-webkit-media-controls{display:none !important}' +
     '#orti-intro video::-webkit-media-controls-start-playback-button{display:none !important;-webkit-appearance:none}' +
     '#orti-intro video::-webkit-media-controls-overlay-play-button{display:none !important}';
@@ -78,6 +80,8 @@
   v.setAttribute('webkit-playsinline', '');
   v.setAttribute('autoplay', '');
   v.setAttribute('preload', 'auto');
+  // Genomskinlig affisch: annars visar Androids WebView sin grå bild med en spelknapp tills videon har startat
+  v.setAttribute('poster', 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');
   v.setAttribute('disablepictureinpicture', '');
   v.setAttribute('disableremoteplayback', '');
   v.setAttribute('x-webkit-airplay', 'deny');
@@ -128,7 +132,7 @@
     offAll();
     if (swallowUp) holdKeyUp();
     if (reason === 'hidden' || reason === 'pagehide') { removeLayer(); return; }
-    box.className = 'orti-intro-out';   // sista bilden står kvar under toningen
+    box.className = (started ? 'orti-intro-on ' : '') + 'orti-intro-out';   // sista bilden står kvar under toningen
     setTimeout(removeLayer, FADE + 40);
   }
   api.skip = function () { finish('skip'); };
@@ -148,6 +152,7 @@
 
   on(v, 'playing', function () {
     if (!started) { started = true; api.state = 'playing'; }
+    if (!done) box.className = 'orti-intro-on';
     lastMove = Date.now();
   });
   on(v, 'timeupdate', function () {
