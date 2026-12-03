@@ -96,6 +96,7 @@
     if (FLIKAR.indexOf(f) < 0) f = 'hemma';
     var el = frame(f);
     cur = f;
+    rumColor();
     // iPhone/iPad: bara fliken som syns ligger kvar i minnet (telefonen orkar inte tre hemskärmar samtidigt).
     if (ios) for (var o in frames) if (o !== f) { frames[o].remove(); delete frames[o]; }
     for (var k in frames) frames[k].classList.toggle('on', k === f);
@@ -125,6 +126,13 @@
   // MARK: - Storleken: ramen skalas till det som finns; telefonen stående vrider allt
 
   var dockad = true;
+  // Kanterna runt TV-bilden (när skärmen inte är 16:9) får rummets färg från fliken som syns, inte svart.
+  var rumFor = {};
+  window.WEBB_rum = function (w, c) {
+    for (var k in frames) { try { if (frames[k].contentWindow === w) rumFor[k] = c; } catch (e) {} }
+    rumColor();
+  };
+  function rumColor() { var st = $('stage'); if (st) st.style.backgroundColor = rumFor[cur] || '#02060D'; }
   function place() {
     var vw = window.innerWidth, vh = window.innerHeight;
     var vrid = skal.rotate && touch && vh > vw;
@@ -150,7 +158,10 @@
         st.transform = 'translate(' + x + 'px,' + y + 'px)';
         try { if (frames[k].contentWindow.WEBB_zoom) frames[k].contentWindow.WEBB_zoom(s); } catch (e) {}
       } else st.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+      // Skärpan efter den nya storleken (tv-web.js: kontrollrummet ritas i den upplösning som syns).
+      try { if (frames[k].contentWindow.WEBB_res) frames[k].contentWindow.WEBB_res(); } catch (e) {}
     }
+    rumColor();
     if (dockad) root.classList.remove('gomd');
   }
   window.addEventListener('resize', place);

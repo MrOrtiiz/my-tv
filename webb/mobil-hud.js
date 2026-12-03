@@ -147,6 +147,13 @@ window.MobilHud = (function () {
   // MARK: - Kärnan: ringarna, mätarna och atomen
 
   var cores = [];
+  /** Kärnans största storlek: 440 på en telefon; på iPad och Mac så stor som skärmens höjd tillåter (högst 640),
+   * så att hela toppen (knapparna, kärnan, noderna) får plats ovanför flikraden. Canvasarna ritas i skärmens täthet. */
+  function coreMax() {
+    var w = window.innerWidth, h = window.innerHeight;
+    if (w < 700) return 440;
+    return Math.max(360, Math.min(640, h - 330));
+  }
 
   /**
    * opts: {work: true} på jobbet (arbetsdagen i den nedre bågen). Data via update({temp, max, min, rise, set, match,
@@ -155,7 +162,7 @@ window.MobilHud = (function () {
   function Core(parent, opts) {
     opts = opts || {};
     var wrap = el('div', 'hcore', parent);
-    var S = Math.min(440, Math.max(300, wrap.clientWidth || parent.clientWidth || 360)), k = S / 390, H = S;
+    var S = Math.min(coreMax(), Math.max(300, wrap.clientWidth || parent.clientWidth || 360)), k = S / 390, H = S;
     wrap.style.height = H + 'px';
     if ((wrap.clientWidth || 0) > S + 1) { wrap.style.width = S + 'px'; wrap.style.marginLeft = wrap.style.marginRight = 'auto'; }
     var CX = S / 2, CY = H / 2;
@@ -477,6 +484,8 @@ window.MobilHud = (function () {
     text(g, label, right ? x0 - 7 : x0 + total + 7, 7.5, 9, rgba(C.amb, 0.9), right ? 'right' : 'left', 600, 1);
   }
 
-  return {panel: panel, bar: bar, Core: Core, cycles: cycles, weekLine: weekLine, cells: cells, time: time, setBarca: setBarca,
+  return {coreSize: function () { var w = window.innerWidth, pad = w >= 700 ? 56 : 0, col = w >= 1000 && w > window.innerHeight ? (Math.min(w, 1400) - 84) * 0.5 : Math.min(w - pad, 720); return Math.round(Math.min(coreMax(), Math.max(300, col))); },
+    stopCores: function () { cores.forEach(function (c) { try { c.stop(); } catch (e) {} }); cores.length = 0; },
+    panel: panel, bar: bar, Core: Core, cycles: cycles, weekLine: weekLine, cells: cells, time: time, setBarca: setBarca,
     rgba: rgba, color: function () { return C; }};
 })();

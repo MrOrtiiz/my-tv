@@ -64,7 +64,7 @@ html.flytande.gomd #peek { display: block; }
 
 /* MARK: - Scenen: varje flik är en ram på 1920 × 1080 som skalas (app.js) */
 
-#stage { position: absolute; left: 0; right: 0; bottom: 0; top: 0; overflow: hidden; background: #000; }
+#stage { position: absolute; left: 0; right: 0; bottom: 0; top: 0; overflow: hidden; background: #02060D; transition: background-color .4s; }
 #stage iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0;
   background: var(--midnight); visibility: hidden; }
 #stage iframe.on { visibility: visible; }

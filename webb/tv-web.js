@@ -206,4 +206,74 @@
     }
     if (n < 40) setTimeout(function () { spotifyRows(n + 1); }, 250);
   })(0);
+
+  // MARK: - Skärmen: skärpan och prestandan efter skärmen det öppnas på (Yuris val 2026-12-03)
+  //
+  // Fliken ritas som en TV-bild på 1920 × 1080 och skalas till skärmen (skalet: app.js). Kontrollrummets canvasar
+  // ritas annars i 1920 × 1080 oavsett skärm: suddigt på en stor eller skarp skärm, onödigt tungt på en liten. Här får
+  // fliken skärmens verkliga täthet (skalan gånger skärmens devicePixelRatio), så ritas allt i den upplösning som
+  // faktiskt syns. Grafiken (Prefs holoQuality) står den på Auto väljer webben: Hög på en dator som orkar när skärmen
+  // behöver mer än 1920 × 1080, annars Auto (som sänker bilder/s själv). Hinner datorn inte med på Hög går den
+  // tillbaka till Auto. Ett eget val under Hemskärm → Grafik gäller som vanligt.
+  var PW = null;
+  try { PW = window.parent !== window ? window.parent : null; } catch (e) { PW = null; }
+  if (PW && PW.WEBB_scale) {
+    var realDpr = PW.devicePixelRatio || 1;
+    var need = function () { return Math.max(1, Math.min(3, (PW.WEBB_scale() || 1) * realDpr)); };
+    try { Object.defineProperty(window, 'devicePixelRatio', {configurable: true, get: need}); } catch (e) {}
+    var strong = !('ontouchstart' in window) && (navigator.hardwareConcurrency || 4) >= 8;
+    var weak = false;
+    try { weak = sessionStorage.getItem('webb.grafik.svag') === '1'; } catch (e) {}
+    (function wrapQuality(n) {
+      if (window.Prefs && Prefs.holoQuality && !Prefs._webbQ) {
+        var own = Prefs.holoQuality;
+        Prefs.holoQuality = function () {
+          var v = own();
+          if (v !== 'auto') return v;
+          return strong && !weak && need() > 1.15 ? 'high' : 'auto';
+        };
+        Prefs._webbQ = true;
+        // Kontrollrummet läser grafiken när det startar; startade det före den här raden sätts den nu.
+        (function apply(m) {
+          if (window.Holo4 && Holo4.setQuality && Holo4.isRunning && Holo4.isRunning()) { try { Holo4.setQuality(Prefs.holoQuality()); } catch (e) {} return; }
+          if (m < 60) setTimeout(function () { apply(m + 1); }, 500);
+        })(0);
+        return;
+      }
+      if (n < 40) setTimeout(function () { wrapQuality(n + 1); }, 250);
+    })(0);
+    // Hinner den inte med på Hög (under 40 bilder/s i fyra sekunder medan kontrollrummet syns): Auto resten av besöket.
+    var frames = 0, since = 0;
+    (function meter(t) {
+      if (!weak && window.Prefs && Prefs._webbQ && Prefs.holoQuality() === 'high' && !document.hidden && window.Holo4 && Holo4.isRunning && Holo4.isRunning()) {
+        if (!since) since = t;
+        frames++;
+        if (t - since > 4000) {
+          if (frames / ((t - since) / 1000) < 40) {
+            weak = true;
+            try { sessionStorage.setItem('webb.grafik.svag', '1'); } catch (e) {}
+            try { Holo4.setQuality(Prefs.holoQuality()); } catch (e) {}
+          }
+          frames = 0; since = 0;
+        }
+      } else { frames = 0; since = 0; }
+      if (!weak) requestAnimationFrame(meter);
+    })(0);
+    // Skalet säger till när skärmen ändrat storlek: upplösningen ritas om (en gång när storleken har satt sig).
+    var resT = 0;
+    window.WEBB_res = function () {
+      clearTimeout(resT);
+      resT = setTimeout(function () { try { if (window.Holo4 && Holo4.setQuality && window.Prefs) Holo4.setQuality(Prefs.holoQuality()); } catch (e) {} }, 350);
+    };
+    // Kanterna runt bilden får rummets bakgrund (skalet fyller dem), så att bilden fyller skärmen utan att ändra form.
+    var rum = function () {
+      try {
+        var st = document.getElementById('stage') || document.body, c = getComputedStyle(st).backgroundColor;
+        if (!c || /rgba\(0, 0, 0, 0\)|transparent/.test(c)) c = getComputedStyle(document.body).backgroundColor;
+        if (PW.WEBB_rum && c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) PW.WEBB_rum(window, c);
+      } catch (e) {}
+    };
+    setTimeout(rum, 800);
+    setInterval(rum, 5000);
+  }
 })();

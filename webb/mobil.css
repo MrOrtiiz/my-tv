@@ -792,10 +792,17 @@ body.barca .wnow .cond { color: rgb(var(--icec)); }
 .edit label { color: var(--hdr); font-weight: 500; }
 .btn { border-radius: 0; }
 
-/* Stora skärmar: HUD-vyerna i en smal spalt i mitten, som en telefon */
+/* Stora skärmar: HUD-vyerna fyller skärmen. iPad stående: en bredare spalt i mitten. Liggande (iPad, Macen):
+   toppen med kärnan till vänster (står kvar när panelerna till höger rullas), panelerna till höger. */
 @media (min-width: 700px) {
-  #v-hem, #v-jobb { padding-left: max(var(--pad), calc(50% - 300px)); padding-right: max(var(--pad), calc(50% - 300px)); }
+  #v-hem, #v-jobb { padding-left: max(var(--pad), calc(50% - 360px)); padding-right: max(var(--pad), calc(50% - 360px)); }
   #v-hem .hcore, #v-jobb .hcore { margin-left: 0; margin-right: 0; }
+}
+@media (min-width: 1000px) and (orientation: landscape) {
+  #v-hem:not([hidden]), #v-jobb:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start;
+    padding-left: max(var(--pad), calc(50% - 700px)); padding-right: max(var(--pad), calc(50% - 700px)); }
+  #v-hem > .htop, #v-jobb > .htop { grid-column: 1; grid-row: 1 / span 60; position: sticky; top: 0; }
+  #v-hem > :not(.htop), #v-jobb > :not(.htop) { grid-column: 2; }
 }
 #v-sok .field, #v-mer .field, #sheet .field { border-radius: 0; border: 0; background: rgba(6, 15, 26, .7); box-shadow: inset 0 0 0 1px rgba(var(--acc), .4); }
 #v-sok .field svg, #v-mer .field svg { color: rgba(var(--acc), .8); }

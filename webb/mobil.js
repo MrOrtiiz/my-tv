@@ -303,7 +303,10 @@
   // MARK: - Delarna i båda vyerna
 
   /** Statusraden, knapparna under den och kärnan. */
-  function hudTop(v, label, buttons, opts) {
+  function hudTop(v0, label, buttons, opts) {
+    // Toppen (raden, knapparna, kärnan, noderna) i en egen behållare: på stora liggande skärmar står den i vänstra
+    // spalten och panelerna i den högra (mobil.css), så att vyn fyller skärmen.
+    var v = el('div', 'htop', v0);
     var lab = HUD.bar(v, label);
     var bt = el('div', 'hbtns', v);
     buttons.forEach(function (x) {
@@ -1612,6 +1615,23 @@
   });
 
   var DRAW = {hem: Hem.draw, jobb: Jobb.draw, sok: Sok.draw, mer: Mer.draw};
+  // Skärmen ändrar storlek (iPad vrids, fönstret på Macen dras): kärnan ritas om i den storlek som nu får plats,
+  // med skärmens upplösning, så att vyn alltid fyller skärmen utan att ändra form.
+  (function () {
+    var t = 0, was = HUD.coreSize();
+    function again() {
+      var now = HUD.coreSize();
+      if (Math.abs(now - was) < 24) return;
+      was = now;
+      if (cur === 'hem') Hem.leave();
+      if (cur === 'jobb') Jobb.leave();
+      HUD.stopCores();
+      drawn.hem = drawn.jobb = false;
+      if (cur === 'hem' || cur === 'jobb') { var v = cur; cur = ''; show(v); }
+    }
+    window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(again, 300); });
+    window.addEventListener('orientationchange', function () { clearTimeout(t); t = setTimeout(again, 500); });
+  })();
   // Till TV-vyn med den flik som hör ihop med det du tittar på: Jobbet → Jobbet (O.R.T.I. Office), IPTV → IPTV.
   $('t-tv').onclick = function () { tvView(cur === 'jobb' ? 'jobbet' : cur === 'iptv' ? 'iptv' : 'hemma'); };
   // #hamta: hämtar nycklarna från alla kopplade TV:ar och tar över dem direkt (en länk som gör allt på en gång).

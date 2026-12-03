@@ -254,3 +254,15 @@ GitHub: senast kända commit, annars grenens egen kopia.
 **Länken `https://raw.githack.com/MrOrtiiz/my-tv/webb/webb/index.html` (och mobil.html) ska alltid fungera** – Yuri har
 den som genväg på iPhone, iPad och Mac. Grenen `webb` tas aldrig bort; när allt flyttas till main sätts
 `FOLLOW = {webb: 'main'}` i pin.js på grenen webb.
+
+## Skärmen: fyller ut, rätt skärpa och prestanda (2026-12-03, Yuris val "Rummet fyller kanterna")
+
+- **TV-vyn** behåller 16:9 (TV-koden är 1920 × 1080) och står i mitten; kanterna får rummets färg från fliken som syns
+  (`tv-web.js` → `WEBB_rum`), inte svart. TV-mapparna ändras inte.
+- **Skärpan**: i fliken är `devicePixelRatio` skalan gånger skärmens täthet (1–3), så kontrollrummets canvasar ritas i
+  den upplösning som syns. Grafik = Auto (Prefs holoQuality) blir **Hög** på en dator (≥ 8 kärnor, ingen pekskärm) när
+  skärmen behöver mer än 1920 × 1080; under 40 bilder/s i 4 s → Auto resten av besöket (`webb.grafik.svag`). Eget val
+  under Hemskärm → Grafik gäller. Skalet säger till vid ny storlek (`WEBB_res`).
+- **Mobilvyn**: kärnan så stor som skärmen tillåter (telefon 440, iPad/Mac upp till 640 efter höjden); iPad stående en
+  bredare spalt (720), liggande ≥ 1000 px två spalter (toppen med kärnan till vänster, sticky; panelerna till höger).
+  Vid ny storlek (vridning, fönster) ritas Hem/Jobbet om i den nya storleken.
