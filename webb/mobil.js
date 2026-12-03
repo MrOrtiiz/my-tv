@@ -362,24 +362,12 @@
   // MARK: - Spelaren
 
   var Player = (function () {
-    var arr = [], i = 0, opts = {}, hls = null, ts = null, saveAt = 0, video = $('p-video');
-    var native = !!video.canPlayType('application/vnd.apple.mpegurl');
+    var arr = [], i = 0, opts = {}, hls = null, eng = null, saveAt = 0, video = $('p-video');
 
     function msg(t) { $('p-msg').textContent = t || ''; }
     function stop() {
-      if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
-      if (ts) { try { ts.destroy(); } catch (e) {} ts = null; }
-      try { video.pause(); } catch (e) {}
-      video.removeAttribute('src');
-      try { video.load(); } catch (e) {}
-    }
-    function lib(name, url, done) {
-      if (window[name]) { done(); return; }
-      var s = document.createElement('script');
-      s.src = url;
-      s.onload = done;
-      s.onerror = function () { msg('Spelaren gick inte att ladda.'); };
-      document.head.appendChild(s);
+      if (eng) { eng.stop(); eng = null; }
+      hls = null;
     }
 
     function open(list, at, o) {
@@ -417,49 +405,18 @@
       info();
       var start = kind() === 'live' ? 0 : Store.position(it);
       if (kind() === 'live') Store.watched(it);
-      var url = it.hls || it.url || it.ts;
-      if (/\.mkv(\?|$)/i.test(url) && ios) msg('Filmen är en MKV-fil, som iPhone inte spelar. Prova på Macen.');
-      load(url, start, function () {
-        if (it.ts && url !== it.ts) load(it.ts, 0, function () {
-          msg(ios ? 'Kanalen gick inte att spela. Den finns kanske bara som MPEG-TS, som iPhone inte spelar.' : 'Kanalen gick inte att spela.');
-        }, true);
-        else msg('Det gick inte att spela. Kontrollera strömproxyn under Mer.');
-      });
-    }
-
-    function load(url, start, failed, isTs) {
-      var done = false;
-      function ok() { if (!done) { done = true; msg(''); } }
-      function bad() { if (!done) { done = true; failed(); } }
-      video.onplaying = ok;
-      video.onerror = bad;
+      var url = it.hls || it.url || it.ts, live = kind() === 'live';
+      if (/\.mkv(\?|$)/i.test(url) && ios) { msg('Filmen är en MKV-fil, som iPhone inte spelar. Prova på Macen.'); return; }
       video.onloadedmetadata = function () { if (start > 30) { try { video.currentTime = start; } catch (e) {} } if (!hls) setTimeout(prefs, 300); };
-      var hlsUrl = /\.m3u8(\?|$)/i.test(url);
-      if (isTs && !native) {
-        lib('mpegts', 'https://cdn.jsdelivr.net/npm/mpegts.js@1.8.0/dist/mpegts.js', function () {
-          if (!window.mpegts || !mpegts.isSupported()) { bad(); return; }
-          ts = mpegts.createPlayer({type: 'mpegts', isLive: true, url: url}, {enableWorker: false, liveBufferLatencyChasing: true});
-          ts.attachMediaElement(video);
-          ts.on(mpegts.Events.ERROR, bad);
-          ts.load();
-          ts.play();
-        });
-      } else if (hlsUrl && !native) {
-        lib('Hls', 'https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js', function () {
-          if (!window.Hls || !Hls.isSupported()) { video.src = url; return; }
-          hls = new Hls({maxBufferLength: 30});
-          hls.on(Hls.Events.ERROR, function (e, d) { if (d && d.fatal) bad(); });
-          hls.loadSource(url);
-          hls.attachMedia(video);
-          hls.on(Hls.Events.MANIFEST_PARSED, function () { video.play().catch(function () {}); setTimeout(prefs, 300); });
-          hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, trButton);
-          hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, trButton);
-        });
-      } else {
-        video.src = url;
-        video.play().catch(function () {});
-      }
-      setTimeout(function () { if (!done && video.readyState < 2) bad(); }, 20000);
+      // Safaris egen HLS → hls.js → MPEG-TS (mpegts.js, även iPhone/iPad från iOS 17.1), tills något spelar.
+      eng = MobilStrom.play(video, MobilStrom.plan(url, live ? it.ts : '', video), {
+        wait: live ? 12000 : 25000, hlsConfig: {maxBufferLength: 30},
+        parsed: function (h) { hls = h; h.on(Hls.Events.AUDIO_TRACKS_UPDATED, trButton); h.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, trButton); setTimeout(prefs, 300); },
+        ok: function () { msg(''); },
+        fail: function (tried) {
+          msg((live ? 'Kanalen gick inte att spela' : 'Det gick inte att spela') + (tried.length ? ' (provade ' + tried.join(', ') + ')' : '') + '. Prova en annan kanal, eller kontrollera strömproxyn under Mer.');
+        }
+      });
     }
 
     // MARK: Ljud och undertext: valet från kanalens eller filmens sida (opts.pick), annars dina sparade språk (som

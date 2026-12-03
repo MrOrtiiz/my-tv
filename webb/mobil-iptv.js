@@ -13,6 +13,87 @@
  *   ström åt gången: den stoppas när spelaren öppnas och startar igen när den stängs.
  * Byggs av mobil.js: MobilIptv(U) med mobilvyns verktyg (el, svg, img, toast, Player, link, api …).
  */
+/*
+ * Strömmen till ett video-element, för spelaren (mobil.js) och förhandsvisningen (mobil-iptv.js). Provar i tur och
+ * ordning tills något spelar: webbläsarens egen HLS (Safari) → hls.js → MPEG-TS med mpegts.js. hls.js och mpegts.js
+ * går också på iPhone och iPad från iOS 17.1 (ManagedMediaSource), så en kanal som bara finns som .ts kan spelas där.
+ */
+window.MobilStrom = (function () {
+  'use strict';
+  var HLS = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js', TS = 'https://cdn.jsdelivr.net/npm/mpegts.js@1.8.0/dist/mpegts.js';
+  var NAMES = {native: 'HLS', hlsjs: 'hls.js', ts: 'MPEG-TS'};
+  function lib(name, url, done, fail) {
+    if (window[name]) { done(); return; }
+    var sc = document.createElement('script');
+    sc.src = url;
+    sc.onload = done;
+    sc.onerror = fail;
+    document.head.appendChild(sc);
+  }
+  /** Vad som ska provas för en adress (+ kanalens .ts-adress): [{kind, url}]. */
+  function plan(url, ts, video) {
+    var out = [], native = !!video.canPlayType('application/vnd.apple.mpegurl'), isHls = /\.m3u8(\?|$)/i.test(url || ''), isTs = /\.ts(\?|$)/i.test(url || '');
+    if (url && isHls) { if (native) out.push({kind: 'native', url: url}); out.push({kind: 'hlsjs', url: url}); }
+    else if (url && !isTs) out.push({kind: 'native', url: url});   // filmer: mp4, mkv
+    var t = isTs ? url : ts;
+    if (t) out.push({kind: 'ts', url: t, live: !!ts || isTs});
+    return out;
+  }
+  /** Spelar; o: {wait (ms per försök), hlsConfig, parsed(hls), ok(kind), fail(provade namn)}. Svarar {stop()}. */
+  function play(video, list, o) {
+    o = o || {};
+    var h = {hls: null, ts: null, stopped: false, ok: false}, at = -1, timer = 0, tried = [];
+    function cleanup() {
+      clearTimeout(timer);
+      if (h.hls) { try { h.hls.destroy(); } catch (e) {} h.hls = null; }
+      if (h.ts) { try { h.ts.destroy(); } catch (e) {} h.ts = null; }
+      try { video.pause(); } catch (e) {}
+      video.removeAttribute('src');
+      try { video.load(); } catch (e) {}
+    }
+    function next() {
+      if (h.stopped) return;
+      cleanup();
+      at++;
+      if (at >= list.length) { if (o.fail) o.fail(tried); return; }
+      var a = list[at], mine = at;
+      tried.push(NAMES[a.kind]);
+      function bad() { if (mine === at && !h.stopped && !h.ok) next(); }
+      video.onplaying = function () { if (mine === at && !h.ok) { h.ok = true; clearTimeout(timer); if (o.ok) o.ok(a.kind); } };
+      video.onerror = bad;
+      timer = setTimeout(function () { if (video.readyState < 2) bad(); }, o.wait || 12000);
+      if (a.kind === 'native') { video.src = a.url; video.play().catch(function () {}); return; }
+      if (a.kind === 'hlsjs') {
+        lib('Hls', HLS, function () {
+          if (mine !== at || h.stopped) return;
+          if (!window.Hls || !Hls.isSupported()) { bad(); return; }
+          h.hls = new Hls(o.hlsConfig || {});
+          h.hls.on(Hls.Events.ERROR, function (e, d) { if (d && d.fatal) bad(); });
+          h.hls.on(Hls.Events.MANIFEST_PARSED, function () { video.play().catch(function () {}); if (o.parsed) o.parsed(h.hls); });
+          h.hls.loadSource(a.url);
+          h.hls.attachMedia(video);
+        }, bad);
+        return;
+      }
+      lib('mpegts', TS, function () {
+        if (mine !== at || h.stopped) return;
+        if (!window.mpegts || !mpegts.isSupported()) { bad(); return; }
+        try { video.disableRemotePlayback = true; } catch (e) {}   // krävs av ManagedMediaSource på iPhone
+        h.ts = mpegts.createPlayer({type: 'mpegts', isLive: a.live !== false, url: a.url}, {enableWorker: false, liveBufferLatencyChasing: a.live !== false});
+        h.ts.attachMediaElement(video);
+        h.ts.on(mpegts.Events.ERROR, bad);
+        h.ts.load();
+        var pp = h.ts.play();
+        if (pp && pp.catch) pp.catch(function () {});
+      }, bad);
+    }
+    h.stop = function () { h.stopped = true; cleanup(); try { video.disableRemotePlayback = false; } catch (e) {} };
+    next();
+    return h;
+  }
+  return {plan: plan, play: play};
+})();
+
 window.MobilIptv = function (U) {
   'use strict';
   var el = U.el, svg = U.svg, ICON = U.ICON, toast = U.toast, hm = U.hhmm;
@@ -524,15 +605,7 @@ window.MobilIptv = function (U) {
   }
 
   var Pv = (function () {
-    var box = null, video = null, msg = null, tEl = null, sEl = null, hls = null, mts = null, cur = null, timer = 0, sound = false, playFn = null, paused = false;
-    function lib(name, url, done) {
-      if (window[name]) { done(); return; }
-      var sc = document.createElement('script');
-      sc.src = url;
-      sc.onload = done;
-      sc.onerror = function () { if (msg) msg.textContent = 'Förhandsvisningen gick inte att ladda.'; };
-      document.head.appendChild(sc);
-    }
+    var box = null, video = null, msg = null, tEl = null, sEl = null, eng = null, cur = null, timer = 0, sound = false, playFn = null, paused = false;
     /** Rutan: bilden med ljudknappen, och vad som visas med Spela. */
     function mount(parent, before) {
       unmount();
@@ -577,40 +650,14 @@ window.MobilIptv = function (U) {
       if (!box || !box.isConnected || paused || document.hidden || U.Player.isOpen() || want !== ch) return;
       cur = ch;
       msg.textContent = 'Startar…';
-      var mine = ch, native = !!video.canPlayType('application/vnd.apple.mpegurl');
-      function ok() { if (cur === mine) msg.textContent = ''; }
-      video.onplaying = ok;
-      video.onerror = function () { if (cur === mine) msg.textContent = 'Går inte att förhandsvisa.'; };
-      if (ch.hls && native) { video.src = ch.hls; video.play().catch(function () {}); return; }
-      if (ch.hls) {
-        lib('Hls', 'https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js', function () {
-          if (cur !== mine || !window.Hls || !Hls.isSupported()) return;
-          hls = new Hls({maxBufferLength: 8, capLevelToPlayerSize: true, startLevel: 0});
-          hls.on(Hls.Events.ERROR, function (e, d) { if (d && d.fatal && cur === mine) { stopStream(); tsFallback(mine); } });
-          hls.loadSource(ch.hls);
-          hls.attachMedia(video);
-          hls.on(Hls.Events.MANIFEST_PARSED, function () { video.play().catch(function () {}); });
-        });
-        return;
-      }
-      tsFallback(ch);
-    }
-    function tsFallback(ch) {
-      if (!ch.ts) { msg.textContent = 'Går inte att förhandsvisa.'; return; }
-      lib('mpegts', 'https://cdn.jsdelivr.net/npm/mpegts.js@1.8.0/dist/mpegts.js', function () {
-        if (cur !== ch) return;
-        if (!window.mpegts || !mpegts.isSupported()) { msg.textContent = 'Går inte att förhandsvisa här.'; return; }
-        mts = mpegts.createPlayer({type: 'mpegts', isLive: true, url: ch.ts}, {enableWorker: false, liveBufferLatencyChasing: true});
-        mts.attachMediaElement(video);
-        mts.on(mpegts.Events.ERROR, function () { if (cur === ch) msg.textContent = 'Går inte att förhandsvisa.'; });
-        mts.load(); mts.play();
+      var mine = ch;
+      eng = MobilStrom.play(video, MobilStrom.plan(ch.hls || ch.ts, ch.ts, video), {
+        wait: 10000, hlsConfig: {maxBufferLength: 8, capLevelToPlayerSize: true, startLevel: 0},
+        ok: function () { if (cur === mine) msg.textContent = ''; },
+        fail: function (tried) { if (cur === mine) msg.textContent = 'Går inte att förhandsvisa' + (tried.length ? ' (provade ' + tried.join(', ') + ')' : '') + '.'; }
       });
     }
-    function stopStream() {
-      if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
-      if (mts) { try { mts.destroy(); } catch (e) {} mts = null; }
-      if (video) { try { video.pause(); } catch (e) {} video.removeAttribute('src'); try { video.load(); } catch (e) {} }
-    }
+    function stopStream() { if (eng) { eng.stop(); eng = null; } }
     function stop() { clearTimeout(timer); stopStream(); cur = null; want = null; paused = false; }
     function pause() { clearTimeout(timer); stopStream(); cur = null; paused = true; }
     function resume() {

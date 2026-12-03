@@ -82,6 +82,10 @@ iPhone och iPad öppnar mobilvyn (index.html skickar dit). Byggd för pekskärm,
     tills du trycker 🔇. Första trycket på en match/kanal markerar och förhandsvisar, andra trycket spelar (som OK).
     En ström åt gången: den stoppas när spelaren öppnas, när du byter vy eller lämnar appen, och startar igen efteråt.
   - Påminnelser: kortet överst en minut före start (även över spelaren), "Byt kanal". My TV behöver vara öppen.
+  - Strömmen (`MobilStrom` överst i `mobil-iptv.js`, för spelaren och förhandsvisningen): provar Safaris egen HLS →
+    hls.js → MPEG-TS med mpegts.js tills något spelar (12 s per försök för live). hls.js och mpegts.js går på iPhone
+    och iPad från iOS 17.1 (ManagedMediaSource), så kanaler som bara finns som .ts kan spelas där. Går inget visas
+    vad som provades ("provade HLS, hls.js, MPEG-TS").
   - Spelaren: 🔊-knappen visar ljud och undertext när strömmen har flera (hls.js eller Safaris egna spår); valet
     sparas per språk som i appen.
   - iPhone: en kolumn; vänsterkolumnen är en knapprad (Sport, Favoriter) eller en lista överst. iPad/dator (≥ 900
