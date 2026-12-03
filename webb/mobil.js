@@ -41,6 +41,7 @@
     star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
     key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
     budget: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M3.5 9.5h17M7 14.5h4"/><circle cx="16.5" cy="14.5" r="1.3"/>',
     arshjul: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.8"/><path d="M12 3.5v4.7M20.5 12h-4.7M12 20.5v-4.7"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
@@ -432,9 +433,9 @@
 
   var Rutor = (function () {
     var KEY = 'webb.mobil.rutor';   // {hem: {order: [id], hide: [id]}, jobb: {…}}; bara den här webbläsaren
-    var NAMN = {FC: 'FC Barcelona', 'ATMOSFÄR': 'Atmosfär', SYSTEM: 'System', CYKLER: 'Cykler', VECKA: 'Vecka', FAVORITER: 'Favoriter',
+    var NAMN = {KALENDER: 'Kalender (privat)', FC: 'FC Barcelona', 'ATMOSFÄR': 'Atmosfär', SYSTEM: 'System', CYKLER: 'Cykler', VECKA: 'Vecka', FAVORITER: 'Favoriter',
       AGENDA: 'Agenda', MISSION: 'Mission Control', SPOTIFY: 'Spotify', TRAFIKEN: 'Trafiken', 'ÅRSHJUL': 'Årshjul', 'HUL-ÄRENDEN': 'HUL-ärenden'};
-    var DEF = {hem: ['FC', 'ATMOSFÄR', 'SYSTEM', 'CYKLER', 'VECKA', 'FAVORITER'], jobb: ['AGENDA', 'ÅRSHJUL', 'MISSION', 'HUL-ÄRENDEN', 'ATMOSFÄR', 'FC', 'TRAFIKEN', 'SPOTIFY', 'FAVORITER']};
+    var DEF = {hem: ['KALENDER', 'FC', 'ATMOSFÄR', 'SYSTEM', 'CYKLER', 'VECKA', 'FAVORITER'], jobb: ['AGENDA', 'ÅRSHJUL', 'MISSION', 'HUL-ÄRENDEN', 'ATMOSFÄR', 'FC', 'TRAFIKEN', 'SPOTIFY', 'FAVORITER']};
     var VY = {hem: 'v-hem', jobb: 'v-jobb'}, RUBRIK = {hem: 'Hem', jobb: 'Jobbet'};
 
     function conf(view) { var a = read(KEY, {}) || {}, c = a[view] || {}; return {order: c.order || [], hide: c.hide || []}; }
@@ -513,7 +514,7 @@
   // MARK: - Hem (som fliken Hemma på TV:n: Kontrollrum v5)
 
   var Hem = (function () {
-    var top = null, sys = null, cyc = null, wk = null, timer = 0, opened = NOW(), wx = null, drawBarca = null, drawWx = null;
+    var top = null, sys = null, cyc = null, wk = null, timer = 0, opened = NOW(), wx = null, drawBarca = null, drawWx = null, kalP = null, kalN = 0;
 
     function draw() {
       var v = $('v-hem');
@@ -522,6 +523,7 @@
         ['Sport', ICON.sport, function () { show('iptv/sport'); }], ['Live', ICON.live, function () { show('iptv/live'); }],
         ['Filmer', ICON.film, function () { show('iptv/films'); }], ['Budget', ICON.budget, function () { show('budget'); }],
         ['Connect', 'emblem', openConnect], ['Starta om', ICON.sync, restart]]);
+      kalP = HUD.panel(v, 'KALENDER  ::  PRIVAT');
       drawBarca = barcaPanel(v);
       drawWx = wxPanel(v);
       sys = HUD.panel(v, 'SYSTEM  ::  HEMMA');
@@ -539,6 +541,7 @@
     }
 
     function refresh() {
+      if (kalN++ % 5 === 0) kalender();   // var femte minut
       weather(function (w) { wx = w; top.core.update(coreWx(w)); if (drawWx) drawWx(w); renderSys(); });
       barca(function (d) {
         var today = matchToday(d), m = upcoming(d)[0];
@@ -549,6 +552,70 @@
         drawBarca(d);
         drawNodes(top, d, 'hemma');
       });
+    }
+
+    /**
+     * Den privata kalendern (som The Frames, tv/kalender.js): Yuris egen länk till kalenderskriptet, skild från jobbets.
+     * Ligger i webb.hemma:fmtv.prefs ('kal.url', 'kal.on'), följer med valvet (hemma.kal.*) och delas med TV-vyns Hemma.
+     */
+    function kalender() {
+      if (!kalP) return;
+      var u = String(hpref('kal.url', '') || '').trim(), box = kalP.body;
+      if (!u) {
+        box.textContent = '';
+        kalP.stamp.textContent = 'SAKNAS';
+        el('p', 'hint', box, 'Din privata kalender är inte kopplad. Samma länk som på TV:n hemma (ditt kalenderskript), inte jobbets.');
+        var b = el('button', 'hbtn wide', box, 'Lägg in kalenderlänken');
+        b.onclick = function () { show('mer'); Mer.open('hkal'); };
+        return;
+      }
+      fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + 't=' + NOW()).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.ok || !j.calendars) throw new Error(j && j.error || 'inget svar från kalenderskriptet');
+        try { localStorage.setItem(HKAL, JSON.stringify({calendars: j.calendars, events: j.events || [], at: NOW()})); } catch (e) {}
+        drawKal(j);
+      }).catch(function (e) {
+        var old = read(HKAL, null);
+        if (old && old.events) { drawKal(old); el('p', 'hint', box, 'Visar det som hämtades ' + hhmm(old.at) + ' (' + e.message + ').'); return; }
+        box.textContent = '';
+        kalP.stamp.textContent = 'FEL';
+        el('p', 'hint', box, 'Kalendern gick inte att hämta (' + e.message + ').');
+      });
+    }
+    function drawKal(j) {
+      var on = hpref('kal.on', null), cals = {}, now = NOW(), box = kalP.body;
+      (j.calendars || []).forEach(function (c) { cals[c.id] = c; });
+      function isOn(id) { if (on && typeof on === 'object' && (on[id] === true || on[id] === false)) return on[id]; return !cals[id] || !!cals[id].on; }
+      function dayMs(s, fb) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).getTime() : fb; }
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var until = today.getTime() + 7 * 86400000;
+      var evs = (j.events || []).filter(function (e) { return isOn(e.cal) && !e.cancelled; }).map(function (e) {
+        var st = e.allDay ? dayMs(e.from, e.start) : e.start, en = e.allDay ? dayMs(e.to, e.end) : e.end;
+        return {title: String(e.title || '').trim() || 'Namnlöst', start: st, end: en, allDay: !!e.allDay, where: e.where || ''};
+      }).filter(function (e) { return e.end > (e.allDay ? today.getTime() : now) && e.start < until; })
+        .sort(function (a, b) { return a.start - b.start || (b.allDay ? 1 : 0) - (a.allDay ? 1 : 0); });
+      box.textContent = '';
+      var todays = evs.filter(function (e) { return e.start < today.getTime() + 86400000; }).length;
+      kalP.stamp.textContent = todays ? todays + ' IDAG' : 'INGET IDAG';
+      if (!evs.length) el('p', 'hint', box, 'Inget i kalendern den närmaste veckan.');
+      var day = '', MAX = 8;
+      evs.slice(0, MAX).forEach(function (e) {
+        var dl = dayLabel(Math.max(e.start, today.getTime()));
+        if (dl !== day) { day = dl; el('div', 'jday', box, dl.toUpperCase()); }
+        var live = !e.allDay && e.start <= now && now < e.end;
+        var r = el('div', 'jev' + (live ? ' now' : ''), box);
+        el('div', 'jt', r, e.allDay ? 'HELDAG' : hhmm(e.start) + '\n' + hhmm(e.end));
+        var t = el('div', 'jx', r);
+        el('b', '', t, e.title);
+        var sub = live ? 'Pågår · ' + Math.max(1, Math.round((e.end - now) / 60000)) + ' min kvar' + (e.where ? ' · ' + e.where : '') : e.where;
+        if (sub) el('span', '', t, sub);
+      });
+      if (evs.length > MAX) el('div', 'hint', box, '+ ' + (evs.length - MAX) + ' till den närmaste veckan');
+      // Länken till kalendern själv: appen Kalender på iPhone/iPad, annars Google Kalender.
+      var b = el('button', 'hbtn wide', box, 'Öppna kalendern');
+      b.onclick = function () {
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) location.href = 'calshow:';
+        else window.open('https://calendar.google.com/calendar/r', '_blank', 'noopener');
+      };
     }
 
     function renderSys() {
@@ -840,6 +907,10 @@
    */
   var JP = 'webb.jobbet:fmtv.prefs';
   function jpref(k, d) { var o = read(JP, {}) || {}; return o[k] === undefined || o[k] === null ? d : o[k]; }
+  // Hemmas privata kalender (som The Frames): webb.hemma:fmtv.prefs, samma som TV-vyns Hemma och valvets hemma.kal.*.
+  var HP = 'webb.hemma:fmtv.prefs', HKAL = 'webb.hemma:fmtv.kalender';
+  function hpref(k, d) { var o = read(HP, {}) || {}; return o[k] === undefined || o[k] === null ? d : o[k]; }
+  function setHpref(k, v) { var o = read(HP, {}) || {}; if (v === '' || v === null || v === undefined) delete o[k]; else o[k] = v; write(HP, o); }
   function setJpref(k, v) { var o = read(JP, {}) || {}; if (v === '' || v === null || v === undefined) delete o[k]; else o[k] = v; write(JP, o); }
   // Sträckan från android/kontor.js (CONFIG.traffic).
   var ROUTE = {a: {name: 'Palmbladsgatan 8', at: [59.8600155, 17.7018762]}, b: {name: 'Ritargatan 4', at: [59.8731401, 17.6755244]}};
@@ -1537,6 +1608,13 @@
       editRow(s, 'tmdb', ICON.key, 'TMDB-nyckel', function () { return delat().tmdb ? '•••• ' + String(delat().tmdb).slice(-4) : 'saknas'; },
         'API-nyckel eller token från themoviedb.org', function () { return delat().tmdb || ''; }, function (val, msg, done) {
           setDelat('tmdb', val); msg('Sparad.', 'ok'); done();
+        });
+      editRow(s, 'hkal', ICON.cal, 'Kalenderlänk (Hemma, privat)', function () { return hpref('kal.url', '') ? 'inlagd' : 'saknas'; },
+        'https://script.google.com/macros/s/…/exec', function () { return hpref('kal.url', ''); }, function (val, msg, done) {
+          if (val && !/^https:\/\//.test(val)) { msg('Länken ska börja med https://.', 'err'); return; }
+          setHpref('kal.url', val); drawn.hem = false; msg(val ? 'Sparad.' : 'Borttagen.', 'ok');
+          if (window.Valv && Valv.on()) Valv.sync();
+          done();
         });
       editRow(s, 'kal', ICON.work, 'Kalenderlänk (Jobbet)', function () { return jpref('kal.url', '') ? 'inlagd' : 'saknas'; },
         'https://script.google.com/macros/s/…/exec', function () { return jpref('kal.url', ''); }, function (val, msg, done) {

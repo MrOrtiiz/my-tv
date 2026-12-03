@@ -70,10 +70,10 @@
     },
     {
       "id": "kalender", "namn": "Kalenderskriptet (Outlook + Google)", "kategori": "jobb", "status": "aktiv",
-      "vad": "Ditt Google Apps Script lämnar ut jobbets Outlook-kalender och dina Google-kalendrar till agendan, påminnelserna och O.R.T.I.:s hälsning. Hemma har en egen, privat kalenderlänk.",
+      "vad": "Ditt Google Apps Script lämnar ut jobbets Outlook-kalender och dina Google-kalendrar till agendan, påminnelserna och O.R.T.I.:s hälsning. Hemma har en egen, privat kalenderlänk. Den privata kalendern (hemma.kal.*) syns också som rutan Kalender i mobilvyns Hem, med knappen Öppna kalendern; länken läggs in under Mer → Kalenderlänk (Hemma, privat).",
       "var": ["Jobb-TV", "Hemma-TV", "Webb", "Mobil"], "konto": "Google-kontot som äger skriptet (script.google.com)",
       "nycklar": ["jobb.kal.url", "jobb.kal.on", "hemma.kal.url", "hemma.kal.on"], "utanforValvet": "Outlooks publicerade ICS-länk ligger bara i skriptets egenskaper.",
-      "filer": ["kontor/kalender-script.gs", "kontor/kalender.js", "tv/kalender.js"], "registrerad": "2026-12-03"
+      "filer": ["kontor/kalender-script.gs", "kontor/kalender.js", "tv/kalender.js", "webb/mobil.js"], "registrerad": "2026-12-03"
     },
     {
       "id": "budget", "namn": "Hushållsbudgeten", "kategori": "server", "status": "aktiv",
