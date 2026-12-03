@@ -181,6 +181,14 @@ Cloudflare Worker (`proxy/strom/`, se dess README). Sätts upp en gång från Ma
 Raden den skriver ut klistras in i My TV → Inställningar → Strömproxy för IPTV, en gång per webbläsare. Vid Spara
 provas proxyn och, om IPTV-länken finns, även IPTV-servern genom den.
 
+**Hemreläet (2026-12-03):** IPTV-leverantören nekar strömmar som kommer från Cloudflare (407 Proxy Authentication
+Required) men inte kanallistan. Strömmarna går därför via reläet på Macen hemma (`proxy/hem/`, se dess README), som
+sätts upp en gång med
+
+    bash <(curl -fsSL https://raw.githubusercontent.com/MrOrtiiz/my-tv/main/proxy/hem/satt-upp.command)
+
+Inget ändras i My TV. Macen måste vara vaken; annars spelar inte strömmarna på webben.
+
 Begränsningar:
 - iPhone spelar HLS (`.m3u8`) men inte rå MPEG-TS (`.ts`) – kanaler som bara finns som `.ts` spelar på Macen men
   kanske inte på iPhone.

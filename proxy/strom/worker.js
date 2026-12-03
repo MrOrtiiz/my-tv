@@ -12,8 +12,15 @@
 // en annan server. Stora M3U-kanallistor och videoströmmar skickas vidare som de är, utan att läsas in.
 // Range skickas vidare (spola i filmer). Bara hemligheten öppnar proxyn, så att den inte blir ett öppet relä.
 // Inga adresser i hemnätet eller på servern själv (127.0.0.1, 192.168.x, 10.x …).
+//
+// Hemreläet (v5, 2026-12-03): vissa IPTV-leverantörer nekar strömmar från datacenter (Cloudflare) med 407, medan
+// kanallistan går igenom. Är reläet på Macen hemma igång (proxy/hem/) har det anmält sin tunnel här:
+//   POST /_hem  {url: "https://….trycloudflare.com"}   med huvudet X-Hem: <HEM_SECRET>   (url "" = avanmäld)
+// Då hämtas allt via reläet, alltså från hemadressen; svarar det inte hämtas det direkt som förut. Tunneladressen
+// sparas i KV (bindningen HEM) och räknas som levande i 15 minuter efter senaste anmälan (reläet anmäler var 5:e).
+//   GET /<hemlighet>/_hem                     {hem: true|false, alder: sekunder}  (My TV och felsökning)
 
-const VERSION = 4;
+const VERSION = 5;
 const MAX_LIST = 1500000;   // HLS-listor är små; det här läses in och skrivs om
 
 function cors(h) {
@@ -67,21 +74,70 @@ function rewrite(text, base, prefix) {
   }).join('\n');
 }
 
+const HEM_TTL = 15 * 60 * 1000;
+let hemCache = null, hemCacheAt = 0;
+
+/** Hemreläets tunneladress om det har anmält sig de senaste 15 minuterna, annars null. Läses högst var 30:e s. */
+async function hemUrl(env) {
+  if (!env.HEM || !env.HEM_SECRET) return null;
+  if (Date.now() - hemCacheAt > 30000) {
+    try { hemCache = JSON.parse(await env.HEM.get('hem') || 'null'); } catch (e) { hemCache = null; }
+    hemCacheAt = Date.now();
+  }
+  return hemCache && hemCache.url && Date.now() - hemCache.t < HEM_TTL ? hemCache.url : null;
+}
+
+async function anmal(request, env) {
+  if (!env.HEM || !env.HEM_SECRET) return reply('Hemreläet är inte uppsatt (HEM/HEM_SECRET saknas).', 501);
+  if (request.method !== 'POST') return reply('Bara POST.', 405);
+  if (!same(request.headers.get('X-Hem'), env.HEM_SECRET)) return reply('Fel hemlighet.', 403);
+  let o = {};
+  try { o = await request.json(); } catch (e) { return reply('Fel format.', 400); }
+  const u = String(o.url || '');
+  if (u && !/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i.test(u)) return reply('Bara en trycloudflare.com-adress.', 400);
+  await env.HEM.put('hem', JSON.stringify(u ? {url: u, t: Date.now()} : {url: '', t: 0}));
+  hemCache = u ? {url: u, t: Date.now()} : null; hemCacheAt = Date.now();
+  return reply(JSON.stringify({ok: true, url: !!u}) + '\n', 200, 'application/json');
+}
+
+/** Hämtar via hemreläet. Ger {res, at, hops} eller null om reläet inte svarade (då hämtas det direkt). */
+async function viaHem(base, target, method, h, env) {
+  const hh = new Headers(h);
+  hh.set('X-Hem', env.HEM_SECRET);
+  let r;
+  try {
+    r = await fetch(base + '/fetch?u=' + encodeURIComponent(target), {method: method, headers: hh, redirect: 'manual'});
+  } catch (e) { return null; }
+  // Tunneln nere (Cloudflare 530/1033, 502/503/504 utan relä bakom): hämta direkt i stället.
+  if (!r.headers.get('X-Hem-Final')) return null;
+  return {res: r, at: r.headers.get('X-Hem-Final'), hops: ['hem'].concat((r.headers.get('X-Hem-Hops') || '').split(' -> ').filter(Boolean))};
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: cors()});
-    if (request.method !== 'GET' && request.method !== 'HEAD') return reply('Bara GET.', 405);
     const url = new URL(request.url);
+    if (url.pathname === '/_hem') return anmal(request, env);
+    if (request.method !== 'GET' && request.method !== 'HEAD') return reply('Bara GET.', 405);
     if (url.pathname === '/' || url.pathname === '') return reply('My TV – strömproxy.\n', 200);
 
-    const m = /^\/([^\/]+)\/(_diag\/)?(?:(https?)\/([^\/]+)(\/[^]*)?)?$/.exec(url.pathname);
+    const m = /^\/([^\/]+)\/(_diag\/|_hem$)?(?:(https?)\/([^\/]+)(\/[^]*)?)?$/.exec(url.pathname);
     if (!m || !env.SECRET || !same(decodeURIComponent(m[1]), env.SECRET)) return reply('Fel hemlighet.', 403);
-    const diag = !!m[2];
+    if (m[2] === '_hem') {
+      const hu = await hemUrl(env);
+      return reply(JSON.stringify({hem: !!hu, alder: hu ? Math.round((Date.now() - hemCache.t) / 1000) : null}) + '\n', 200, 'application/json');
+    }
+    const diag = m[2] === '_diag/';
     if (!m[3]) return reply(JSON.stringify({ok: true, version: VERSION}) + '\n', 200, 'application/json');
 
     const host = m[4].replace(/:\d+$/, '');
     if (PRIVATE.test(host)) return reply('Adresser i hemnätet går inte via proxyn.', 403);
-    const target = named(m[3] + '://' + m[4] + (m[5] || '/') + url.search);
+    // ?_direkt (felsökning) hoppar över hemreläet; tas bort innan adressen hämtas.
+    const direkt = url.searchParams.has('_direkt');
+    let search = url.search;
+    if (direkt) { const sp = new URLSearchParams(url.search); sp.delete('_direkt'); search = sp.toString() ? '?' + sp.toString() : ''; }
+    const original = m[3] + '://' + m[4] + (m[5] || '/') + search;
+    const target = named(original);
 
     const h = new Headers();
     const range = request.headers.get('Range');
@@ -90,35 +146,45 @@ export default {
     // Många IPTV-servrar svarar bara spelare: samma User-Agent som VLC.
     h.set('User-Agent', env.USER_AGENT || 'VLC/3.0.21 LibVLC/3.0.21');
 
-    // Omdirigeringar följs för hand: IPTV-servrar skickar ofta strömmen vidare till en annan server som bara har en
-    // IP-adress (http://1.2.3.4:8080/…?token=…), och den måste också gå via <ip>.sslip.io (v3, 2026-12-03).
     let res, at = target, hops = [], steps = [];
-    try {
-      for (let n = 0; n < 6; n++) {
-        res = await fetch(at, {method: request.method, headers: h, redirect: 'manual'});
-        hops.push(res.status + ' ' + new URL(at).host);
-        if (diag) {
-          const hd = {};
-          res.headers.forEach(function (v, k) { if (!/^(set-cookie|cf-|report-to|nel)/i.test(k)) hd[k] = v; });
-          steps.push({status: res.status, statusText: res.statusText, url: at, headers: hd});
-        }
-        const loc = res.status >= 300 && res.status < 400 && res.headers.get('Location');
-        if (!loc) break;
-        const nextUrl = new URL(loc, at);
-        if (PRIVATE.test(nextUrl.hostname)) return reply('Servern skickade vidare till en adress i hemnätet.', 403);
-        at = named(nextUrl.href);
+    const hem = direkt ? null : await hemUrl(env);
+    const viaHome = hem ? await viaHem(hem, original, request.method, h, env) : null;
+    if (viaHome) {
+      res = viaHome.res; at = viaHome.at; hops = viaHome.hops;
+      if (diag) {
+        const hd = {};
+        res.headers.forEach(function (v, k) { if (!/^(set-cookie|cf-|report-to|nel)/i.test(k)) hd[k] = v; });
+        steps.push({via: 'hem', status: res.status, statusText: res.statusText, url: at, headers: hd});
       }
-    } catch (e) {
-      return reply('Servern gick inte att nå: ' + (e && e.message || 'fel') + (hops.length ? ' (' + hops.join(' → ') + ')' : ''), 502);
+    } else {
+      // Omdirigeringar följs för hand: IPTV-servrar skickar ofta strömmen vidare till en annan server som bara har en
+      // IP-adress (http://1.2.3.4:8080/…?token=…), och den måste också gå via <ip>.sslip.io (v3, 2026-12-03).
+      try {
+        for (let n = 0; n < 6; n++) {
+          res = await fetch(at, {method: request.method, headers: h, redirect: 'manual'});
+          hops.push(res.status + ' ' + new URL(at).host);
+          if (diag) {
+            const hd = {};
+            res.headers.forEach(function (v, k) { if (!/^(set-cookie|cf-|report-to|nel)/i.test(k)) hd[k] = v; });
+            steps.push({via: 'direkt', status: res.status, statusText: res.statusText, url: at, headers: hd});
+          }
+          const loc = res.status >= 300 && res.status < 400 && res.headers.get('Location');
+          if (!loc) break;
+          const nextUrl = new URL(loc, at);
+          if (PRIVATE.test(nextUrl.hostname)) return reply('Servern skickade vidare till en adress i hemnätet.', 403);
+          at = named(nextUrl.href);
+        }
+      } catch (e) {
+        return reply('Servern gick inte att nå: ' + (e && e.message || 'fel') + (hops.length ? ' (' + hops.join(' → ') + ')' : ''), 502);
+      }
     }
-
     if (diag) {
       let body = '';
       try {
         const r = res.body ? res.body.getReader() : null;
         if (r) { const c = await r.read(); r.cancel(); body = c.value ? new TextDecoder('latin1').decode(c.value.slice(0, 600)) : ''; }
       } catch (e) { body = 'fel vid läsning: ' + e.message; }
-      return reply(JSON.stringify({version: VERSION, steps: steps, body: body}, null, 1), 200, 'application/json');
+      return reply(JSON.stringify({version: VERSION, hem: !!hem, steps: steps, body: body}, null, 1), 200, 'application/json');
     }
 
     // 407 (och 401 med Proxy-Authenticate) från IPTV-servern får inte gå vidare som de är: Chrome tror då att
@@ -127,7 +193,8 @@ export default {
     if (res.status === 407) {
       let txt = '';
       try { txt = (await res.text()).slice(0, 300); } catch (e) {}
-      return reply('IPTV-servern svarade 407 (' + hops.join(' -> ') + ')' + (txt ? ': ' + txt : ''), 502);
+      return reply('IPTV-servern nekar strömmar via Cloudflare (407, ' + hops.join(' -> ') + ')' + (txt ? ': ' + txt : '') +
+        (hem ? '' : '. Hemreläet på Macen är inte igång.'), 502);
     }
 
     const out = new Headers();

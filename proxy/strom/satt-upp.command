@@ -43,6 +43,12 @@ say "1/4  Logga in hos Cloudflare (webbläsaren öppnas; godkänn där och kom t
 $W whoami 2>/dev/null | grep -qi "logged in" || $W login || fail "Inloggningen hos Cloudflare blev inte klar."
 
 say "2/4  Lägger upp proxyn"
+# Finns hemreläets lagring (proxy/hem/satt-upp.command har skapat den) följer den med, annars tappar proxyn reläet.
+HEMKV=$($W kv namespace list 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const l=JSON.parse(s.slice(s.indexOf("[")));const n=l.find(x=>/orti-strom-hem$/.test(x.title));process.stdout.write(n?n.id:"")}catch(e){}})')
+if [ -n "$HEMKV" ]; then
+  printf '\n[[kv_namespaces]]\nbinding = "HEM"\nid = "%s"\n' "$HEMKV" >> wrangler.toml
+  echo "Hemreläets lagring följer med."
+fi
 script -q "$D/deploy.log" $W deploy
 URL=$(grep -o 'https://[A-Za-z0-9.-]*\.workers\.dev' "$D/deploy.log" | head -1)
 [ -n "$URL" ] || fail "Hittade ingen adress i svaret från Cloudflare (se ovan)."
