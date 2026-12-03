@@ -27,7 +27,9 @@ var TvNycklar = (function () {
     ['Kalenderlänk', function (s) { return s.prefs['kal.url']; }, 'jobb:kal.url'],
     ['Azure-rösten', function (s) { return s.prefs['orti.azureKey']; }, 'jobb:orti.azureKey'],
     ['Årshjulslänk', function (s) { return s.prefs['hul.url']; }, 'jobb:hul.url'],
-    ['Fish-rösten', function (s) { return s.prefs['orti.fishKey'] || s.prefs['orti.fishServer']; }, '']
+    ['Fish-rösten', function (s) { return s.prefs['orti.fishKey'] || s.prefs['orti.fishServer']; }, ''],
+    // Mission Control: stickans ämne (kontor/search.js snapshot().rem, sedan 2026-12-03) → webbens Jobbet och valvet
+    ['Mission Control-ämne', function (s) { return s.rem; }, 'rem']
   ];
   var JOBB_EXTRA = ['kal.on', 'orti.fishServer', 'orti.azureRegion', 'orti.azureVoice', 'orti.azureVoiceEn', 'orti.engine', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'];
 
@@ -76,6 +78,7 @@ var TvNycklar = (function () {
     FIELDS.forEach(function (f) {
       var v = f[1](s);
       if (!filled(v)) return;
+      if (f[2] === 'rem') { if (office && setRemTopic(v)) n++; return; }   // sparas i webbens Jobbet (REMK), valvet läser det där
       var k = f[2].indexOf('jobb:') === 0 ? f[2].slice(5) : '';
       if (k && KAL.indexOf(k) >= 0 && !office) h[k] = v;   // kalendern från en TV hemma är den privata
       else if (k) j[k] = v;

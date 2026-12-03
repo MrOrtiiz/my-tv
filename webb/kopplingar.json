@@ -84,10 +84,10 @@
     },
     {
       "id": "mission", "namn": "Mission Control (påminnelser)", "kategori": "jobb", "status": "aktiv",
-      "vad": "Påminnelserna och uppdragen på jobb-TV:n, synkade med mobilen och webben genom stickans eget ämne i reläet.",
+      "vad": "Påminnelserna och uppdragen på jobb-TV:n, synkade med mobilen och webben genom stickans eget ämne i reläet. Ämnet kommer till webben och valvet när nycklarna hämtas från stickan (Mer → Hämta från … → Använd i webben och valvet).",
       "var": ["Jobb-TV", "Webb", "Mobil"], "konto": "Inget eget (går via reläet)",
       "nycklar": ["jobb.remTopic"], "utanforValvet": "",
-      "filer": ["kontor/uppdrag.js"], "registrerad": "2026-12-03"
+      "filer": ["kontor/uppdrag.js", "kontor/search.js", "webb/tvnycklar.js"], "registrerad": "2026-12-03"
     },
     {
       "id": "spotify", "namn": "Spotify", "kategori": "media", "status": "aktiv",
