@@ -1,5 +1,5 @@
 {
- "updated": 1796275900962,
+ "updated": 1796287989178,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -67,7 +67,7 @@
  ],
  "guide": {
   "channels": 5657,
-  "programmes": 282763,
+  "programmes": 280833,
   "barca_listings": 16,
   "until": "2026-12-04T07:44:59+01:00"
  },
@@ -81,8 +81,6 @@
   "12-03 17:00 | MotoGP '26: Valencia Moto2  | 60 min",
   "12-03 18:00 | MotoGP '26: Valencia Moto3  | 60 min",
   "12-04 04:00 | LaLiga EA Sports: Valencia - Osasuna  | 120 min",
-  "12-03 07:30 | MotoGP '26: Valencia Moto2  | 60 min",
-  "12-03 08:30 | MotoGP '26: Valencia MotoGP  | 60 min",
   "12-03 18:30 | UŽIVO: Euroleague: Efes - Valencia  | 135 min",
   "12-03 18:00 | UŽIVO: COPA DEL REY: REAL JAEN - VALENCIA, nogomet  | 120 min",
   "12-04 04:00 | LaLiga EA Sports: Valencia - Osasuna  | 120 min",
@@ -96,7 +94,9 @@
   "12-03 20:37 | Moto GP - Valencia GP - Main Race  | 83 min",
   "12-03 18:45 | Moto GP - Valencia GP - Qualifying  | 46 min",
   "12-03 19:31 | Moto GP - Valencia GP - Sprint Race  | 66 min",
-  "12-03 20:37 | Moto GP - Valencia GP - Main Race  | 83 min"
+  "12-03 20:37 | Moto GP - Valencia GP - Main Race  | 83 min",
+  "12-03 18:45 | Moto GP - Valencia GP - Qualifying  | 46 min",
+  "12-03 19:31 | Moto GP - Valencia GP - Sprint Race  | 66 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -349,7 +349,7 @@
   {
    "name": "Raphinha",
    "team": "Barcelona",
-   "goals": 18,
+   "goals": 19,
    "barca": false
   },
   {
@@ -359,15 +359,15 @@
    "barca": false
   },
   {
-   "name": "Yassir Zabiri",
-   "team": "Racing Santander",
+   "name": "Lamine Yamal",
+   "team": "Barcelona",
    "goals": 12,
    "barca": false
   },
   {
-   "name": "Lamine Yamal",
-   "team": "Barcelona",
-   "goals": 11,
+   "name": "Yassir Zabiri",
+   "team": "Racing Santander",
+   "goals": 12,
    "barca": false
   },
   {
