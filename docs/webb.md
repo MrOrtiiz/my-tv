@@ -152,3 +152,13 @@ Begränsningar:
 I Chrome (headless) på Mac-storlek (1440 × 900) och iPhone-storlek liggande och stående: alla tre flikarna startar,
 favoriterna, IPTV-rutan byter flik, de delade nycklarna syns i alla flikar, och en M3U-lista med en HLS-kanal spelar
 genom en låtsad strömproxy. Inte provat mot den riktiga IPTV-servern eller på en riktig iPhone än.
+
+## Jobbet på webben: Mission Control och Spotify
+
+- Mission Control (kontor/uppdrag.js) visar påminnelserna som iPhonens Genväg skickar till **stickans** ämne
+  (`orti-rem-…`). Webbens Jobbet skapar annars ett eget ämne som ingen skickar till. Inställningar → Mission Control
+  (TV-vyn) eller Mer → Mission Control (mobilvyn): klistra in adressen stickan visar; den sparas i
+  `webb.jobbet:fmtv.office.rem` (`satt: true`) och i valvet (`jobb.remTopic`). Bara ett ämne som lagts in för hand
+  synkas, aldrig ett som webben skapat själv.
+- Årshjulslänken (`hul.url`) följer med när stickans nycklar tas över, och i valvet.
+- Spotify-rutan läser Spotifys mediasession på stickan (Android); på webben står "Bara på stickan" (tv-web.js).
