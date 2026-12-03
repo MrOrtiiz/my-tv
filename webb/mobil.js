@@ -1319,7 +1319,12 @@
     else if (!f.getAttribute('src')) f.src = ROOT + 'phone/index.html';
     $('connect').hidden = false;
   }
-  $('c-close').onclick = function () { $('connect').hidden = true; };
+  // Tillbaka från Connect: en TV kan ha kopplats eller hämtats där, så Mer ritas om (knappen blir "Hämta från …").
+  $('c-close').onclick = function () {
+    $('connect').hidden = true;
+    drawn.mer = false;
+    if (cur === 'mer') { drawn.mer = true; Mer.draw(); }
+  };
   $('t-connect').onclick = openConnect;
 
   // MARK: - Start

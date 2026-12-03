@@ -356,6 +356,7 @@
   }
   function closeConnect() {
     $('connect').hidden = true;
+    drawTvKeys();
     if (!touch) try { frames[cur].contentWindow.focus(); } catch (e) {}
   }
   $('c-close').addEventListener('click', closeConnect);
