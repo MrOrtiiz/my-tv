@@ -520,7 +520,7 @@
       v.textContent = '';
       top = hudTop(v, "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE", [
         ['Sport', ICON.sport, function () { show('iptv/sport'); }], ['Live', ICON.live, function () { show('iptv/live'); }],
-        ['Filmer', ICON.film, function () { show('iptv/films'); }], ['Årshjul', ICON.arshjul, openArshjul], ['Budget', ICON.budget, function () { show('budget'); }],
+        ['Filmer', ICON.film, function () { show('iptv/films'); }], ['Budget', ICON.budget, function () { show('budget'); }],
         ['Connect', 'emblem', openConnect]]);
       drawBarca = barcaPanel(v);
       drawWx = wxPanel(v);
@@ -958,6 +958,7 @@
         ['O.R.T.I.', 'emblem', openConnect],
         ['Påminn.', ICON.check, function () { location.href = 'x-apple-reminderkit://'; }],
         ['Outlook', ICON.mail, function () { location.href = 'ms-outlook://'; }],
+        ['Årshjul', ICON.arshjul, openArshjul],
         ['TV-vyn', ICON.tv, function () { tvView('jobbet'); }]], {work: true, music: function () { return window.WebMusik ? WebMusik.levels() : null; }});
       plate = el('div', 'hplate');
       top.core.el.after(plate);

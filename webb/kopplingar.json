@@ -84,7 +84,7 @@
     },
     {
       "id": "arshjul", "namn": "Årshjulet (HUL)", "kategori": "jobb", "status": "aktiv",
-      "vad": "Läser och sparar årshjulet för HUL genom ett eget Apps Script, så att det syns på jobb-TV:n och kan ändras från O.R.T.I. Connect. Knappen Årshjul på webben (TV-vyn och mobilvyns Hem) öppnar årshjulet i Claude.",
+      "vad": "Läser och sparar årshjulet för HUL genom ett eget Apps Script, så att det syns på jobb-TV:n och kan ändras från O.R.T.I. Connect. Knappen Årshjul på webben (TV-vyns flik Jobbet och mobilvyns Jobbet) öppnar årshjulet i Claude.",
       "var": ["Jobb-TV", "Connect", "Webb"], "konto": "Google-kontot som äger årshjulsfilen",
       "nycklar": ["jobb.hul.url"], "utanforValvet": "",
       "filer": ["kontor/hul-script.gs", "kontor/arshjul.js"], "registrerad": "2026-12-03"

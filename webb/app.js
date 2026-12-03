@@ -104,6 +104,8 @@
     for (var i = 0; i < tabs.length; i++) tabs[i].setAttribute('aria-selected', tabs[i].getAttribute('data-flik') === f ? 'true' : 'false');
     skal.flik = f;
     saveSkal();
+    // Årshjulet hör till jobbet: knappen syns bara på fliken Jobbet.
+    $('b-arshjul').hidden = f !== 'jobbet';
     if (location.hash !== '#' + f) history.replaceState(null, '', '#' + f);
     document.title = 'O.R.T.I. · ' + NAMN[f];
     Vakt.start();
