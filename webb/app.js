@@ -422,7 +422,7 @@
       box.appendChild(c);
     });
     $('tk-take').hidden = !last;
-    if (last) $('tk-take').textContent = 'Använd nycklarna från ' + last.name + (window.Valv && Valv.on() ? ' och valvet' : '');
+    if (last) $('tk-take').textContent = 'Använd nycklarna från ' + last.name + (window.Valv && Valv.on() ? ' (sparas i valvet)' : '');
     $('tk-get').textContent = tvs.length ? 'Hämta från en annan TV' : 'Hämta från en TV';
   }
   $('tk-get').addEventListener('click', function () {
