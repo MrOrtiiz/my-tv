@@ -404,6 +404,8 @@
   $('s-remote').addEventListener('change', function () { skal.remote = this.checked; saveSkal(); remote(this.checked); });
   // Mobilvyn (mobil.html): byggd för iPhone och iPad, men går att öppna här också. På pekskärmar finns knappen i listen.
   // Till mobilvyn med den flik som hör ihop med den som syns: Jobbet → Jobbet, IPTV → Live.
+  // HUL:s årshjul i Claude (sidan med hjulet, ärendena och importen från Excel) i en ny flik
+  $('b-arshjul').addEventListener('click', function () { window.open('https://claude.ai/artifact/DKBw7fNRDwkyS4hJQs31BR', '_blank', 'noopener'); });
   $('b-mobil').hidden = false;
   $('b-mobil').addEventListener('click', function () { location.href = (window.WEBB_home || String)('mobil.html') + '#' + (cur === 'jobbet' ? 'jobb' : cur === 'iptv' ? 'iptv' : 'hem'); });
   $('s-mobil').addEventListener('click', function () { location.href = (window.WEBB_home || String)('mobil.html'); });
