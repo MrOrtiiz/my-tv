@@ -35,10 +35,17 @@
     },
     {
       "id": "strom", "namn": "Strömproxyn", "kategori": "server", "status": "aktiv",
-      "vad": "Låter My TV på webben spela IPTV: hämtar http-strömmar och listor åt webbläsaren och lägger till CORS.",
+      "vad": "Låter My TV på webben spela IPTV: hämtar http-strömmar och listor åt webbläsaren och lägger till CORS. Strömmarna går via hemreläet när det är igång (v5).",
       "var": ["Webb", "Mobil"], "konto": "Cloudflare (Worker orti-strom)",
       "nycklar": ["strom"], "utanforValvet": "Hemligheten finns också som variabel i Cloudflare.",
-      "filer": ["proxy/strom/"], "registrerad": "2026-12-03"
+      "filer": ["proxy/strom/", "proxy/hem/"], "registrerad": "2026-12-03"
+    },
+    {
+      "id": "hemrela", "namn": "Hemreläet på Macen", "kategori": "server", "status": "aktiv",
+      "vad": "IPTV-leverantören nekar strömmar från Cloudflare (407). Reläet på Macen hämtar kanaler och filmer från hemadressen åt strömproxyn, genom en Cloudflare Tunnel (cloudflared, tillfällig trycloudflare.com-adress som anmäls till strömproxyn var 5:e minut). Bara när Macen är vaken; annars hämtar strömproxyn direkt.",
+      "var": ["Webb", "Mobil", "Macen hemma"], "konto": "Cloudflare (Tunnel utan konto + KV orti-strom-hem i Worker orti-strom)",
+      "nycklar": [], "utanforValvet": "Reläets hemlighet ligger i ~/Library/Application Support/ORTI-hemrela/config.json på Macen och som HEM_SECRET i Cloudflare.",
+      "filer": ["proxy/hem/"], "registrerad": "2026-12-03"
     },
     {
       "id": "fishproxy", "namn": "Fish Audio-mellanservern", "kategori": "server", "status": "aktiv",

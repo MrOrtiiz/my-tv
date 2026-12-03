@@ -18,6 +18,12 @@ den inte.
 Att köra skriptet igen uppdaterar proxyn och behåller hemligheten (raden i My TV gäller fortfarande); `NY=1` före
 kommandot ger en ny hemlighet.
 
+**Hemreläet (v5):** IPTV-leverantören nekar strömmar från Cloudflare (407), så när reläet på Macen är igång
+(`proxy/hem/`) går strömmarna via hemadressen. Strömproxyn skickar vidare till reläets tunnel (lagringen `HEM`,
+hemligheten `HEM_SECRET`), annars hämtar den direkt. `GET /<hemlighet>/_hem` visar om reläet lever;
+`/<hemlighet>/_diag/http/…` visar varje steg; `?_direkt` hoppar över reläet. En 407 skickas som 502 med text (Chrome
+visar annars bara "Failed to fetch"). `satt-upp.command` tar med lagringen `orti-strom-hem` om den finns.
+
 Att tänka på:
 - Cloudflare låter inte en Worker hämta från en IP-adress direkt (fel 1003). En IPTV-server som bara har en IP-adress
   nås därför via `<ip>.sslip.io`, ett namn som pekar på samma adress (sedan version 2).
