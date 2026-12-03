@@ -804,3 +804,12 @@ body.con #t-connect { display: none; }
 /* Sex flikar: bredden efter namnet, så att Entertainment får plats */
 #tabbar { padding-left: calc(4px + var(--sal)); padding-right: calc(4px + var(--sar)); }
 #tabbar button { flex: 1 1 auto; min-width: 0; max-width: none; letter-spacing: .08em; font-size: 8.5px; }
+
+/* MARK: - O.R.T.I.:s emblem (atomen, ikoner/emblem.png = tv/orti-emblem.png): samma bild överallt där O.R.T.I. visas */
+img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px rgba(217, 164, 65, .35)); }
+.hbar img.em { width: 30px; height: 30px; margin: -6px -4px -6px -6px; flex: 0 0 auto; }
+.hbtn img.em { width: 26px; height: 26px; margin: -3px 0; }
+.row .ri img.em { width: 26px; height: 26px; }
+#top .round img.em { width: 28px; height: 28px; }
+#tabbar button img.em { width: 24px; height: 24px; opacity: .55; filter: grayscale(.4); }
+#tabbar button[aria-selected="true"] img.em { opacity: 1; filter: drop-shadow(0 0 6px rgba(217, 164, 65, .5)); }

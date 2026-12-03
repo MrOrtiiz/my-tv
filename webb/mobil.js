@@ -308,7 +308,8 @@
     var bt = el('div', 'hbtns', v);
     buttons.forEach(function (x) {
       var b = el('button', 'hbtn', bt);
-      svg(x[1], b);
+      if (x[1] === 'emblem') el('img', 'em', b).src = 'ikoner/emblem.png';   // O.R.T.I.: emblemet, samma överallt
+      else svg(x[1], b);
       el('span', '', b, x[0]);
       b.onclick = x[2];
     });
@@ -429,7 +430,7 @@
       v.textContent = '';
       top = hudTop(v, "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE", [
         ['Sport', ICON.sport, function () { show('iptv/sport'); }], ['Live', ICON.live, function () { show('iptv/live'); }],
-        ['Filmer', ICON.film, function () { show('iptv/films'); }], ['Connect', ICON.connect, openConnect]]);
+        ['Filmer', ICON.film, function () { show('iptv/films'); }], ['Connect', 'emblem', openConnect]]);
       drawBarca = barcaPanel(v);
       drawWx = wxPanel(v);
       sys = HUD.panel(v, 'SYSTEM  ::  HEMMA');
@@ -513,7 +514,7 @@
   function row(list, icon, title, sub, onclick, value) {
     var r = el('button', 'row', list);
     var ri = el('div', 'ri', r);
-    svg(icon, ri);
+    if (icon === 'emblem') el('img', 'em', ri).src = 'ikoner/emblem.png'; else svg(icon, ri);
     var t = el('div', 'rt', r);
     el('b', '', t, title);
     if (sub) el('span', '', t, sub);
@@ -822,7 +823,7 @@
       var v = $('v-jobb');
       v.textContent = '';
       top = hudTop(v, "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE", [
-        ['O.R.T.I.', ICON.connect, openConnect],
+        ['O.R.T.I.', 'emblem', openConnect],
         ['Påminn.', ICON.check, function () { location.href = 'x-apple-reminderkit://'; }],
         ['Outlook', ICON.mail, function () { location.href = 'ms-outlook://'; }],
         ['TV-vyn', ICON.tv, function () { tvView('jobbet'); }]], {work: true});
@@ -1268,7 +1269,7 @@
 
       el('h2', 'sec', v, 'O.R.T.I.');
       var o = el('div', 'list', v);
-      row(o, ICON.connect, 'O.R.T.I. Connect', 'Styr TV:arna, sök och prata med O.R.T.I.', openConnect);
+      row(o, 'emblem', 'O.R.T.I. Connect', 'Styr TV:arna, sök och prata med O.R.T.I.', openConnect);
 
       el('h2', 'sec', v, 'Inställningar');
       var s = el('div', 'list', v);

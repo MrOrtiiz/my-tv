@@ -321,6 +321,9 @@ details.sum[open] summary::before { content: '▾ '; }
   background: radial-gradient(circle, rgba(var(--acc), 0.35) 0%, rgba(8, 23, 38, 0.98) 62%); border: 1px solid rgba(var(--acc), 0.7);
   box-shadow: 0 0 0 5px var(--bg0), var(--glow); }
 #nav .core .disc svg { width: 54px; height: 54px; stroke: rgb(var(--acc)); stroke-width: 1.2; }
+/* O.R.T.I.:s emblem (atomen) i mitten av ringarna, samma bild som överallt annars (identiteten: claude/orti-identitet.md) */
+#nav .core .disc::after { content: ''; position: absolute; inset: 22%; background: url(icons/orti-emblem.png) center / contain no-repeat; pointer-events: none; }
+#nav .core .disc svg circle:last-child { display: none; }
 #nav .core.on::before { display: none; }
 #nav .core.on .disc { box-shadow: 0 0 0 5px var(--bg0), 0 0 26px rgba(var(--acc), 0.75); }
 #nav .core .spin { animation-duration: 18s; }

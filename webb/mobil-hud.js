@@ -114,6 +114,9 @@ window.MobilHud = (function () {
   /** Statusraden överst: [O.R.T.I.] och vad rummet är. */
   function bar(parent, label) {
     var b = el('div', 'hbar', parent);
+    // Som raden överst på TV:n (v5): emblemet, sedan namnet i ett fyllt band.
+    var em = el('img', 'em', b);
+    em.alt = ''; em.src = 'ikoner/emblem.png';
     el('span', 'tag', b, 'O.R.T.I.');
     var l = el('span', 'l', b, label);
     return l;

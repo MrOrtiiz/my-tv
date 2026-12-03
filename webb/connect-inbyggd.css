@@ -15,10 +15,14 @@ html.inbyggd body:not(.desk) #nav button.on svg { filter: none; color: rgb(var(-
 html.inbyggd body:not(.desk) #nav button.on::before { top: auto; bottom: -1px; left: 22%; right: 22%; height: 2px; border-radius: 0; background: rgb(var(--amber)); box-shadow: none; }
 /* O.R.T.I.-knappen: kärnan liten, med namnet under som de andra */
 html.inbyggd body:not(.desk) #nav .core { margin-top: 0; }
-html.inbyggd body:not(.desk) #nav .core .disc { width: 24px; height: 24px; border-width: 1px; box-shadow: none; }
-html.inbyggd body:not(.desk) #nav .core .disc svg { width: 22px; height: 22px; }
-html.inbyggd body:not(.desk) #nav .core::after { content: 'O.R.T.I.'; }
+html.inbyggd body:not(.desk) #nav .core .disc { width: 24px; height: 24px; border: 0; box-shadow: none; background: none; }
+/* Bara emblemet (samma bild som i My TV:s flikrad), utan ringarna, så stor som de andra ikonerna */
+html.inbyggd body:not(.desk) #nav .core .disc svg { display: none; }
+html.inbyggd body:not(.desk) #nav .core .disc::after { content: ''; position: absolute; inset: -2px; pointer-events: none;
+  background: url(ikoner/emblem.png) center / contain no-repeat; }
 html.inbyggd body:not(.desk) #nav .core.on::before { display: block; }
-html.inbyggd body:not(.desk) #nav .core.on .disc { box-shadow: 0 0 10px rgba(var(--amber), 0.6); border-color: rgb(var(--amber)); }
+html.inbyggd body:not(.desk) #nav .core .lbl { display: inline; }
+html.inbyggd body:not(.desk) #nav .core:not(.on) .disc { opacity: 0.6; }
+html.inbyggd body:not(.desk) #nav .core.on .disc { box-shadow: none; }
 html.inbyggd body:not(.desk) main { top: var(--top-real) !important; bottom: 0; }
 /* Datorläget (≥ 960 punkter, iPad på bredden): Connects egen meny till vänster, som den är. */
