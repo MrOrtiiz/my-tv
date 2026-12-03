@@ -69,12 +69,13 @@
       <section>
         <h3>O.R.T.I.-valvet</h3>
         <p id="v-info">Alla nycklar och länkar på ett ställe, krypterade med din huvudfras: en ny webbläsare behöver bara frasen.</p>
-        <div id="v-login">
-          <div class="field"><input id="v-p1" type="password" placeholder="Huvudfras" autocomplete="current-password"></div>
+        <form id="v-login" autocomplete="on">
+          <div class="field" style="margin-bottom:8px"><input id="v-user" name="username" type="text" autocomplete="username" value="O.R.T.I.-valvet" readonly aria-label="Konto"></div>
+          <div class="field"><input id="v-p1" name="password" type="password" placeholder="Huvudfras" autocomplete="current-password"></div>
           <div class="field" id="v-f2" hidden style="margin-top:8px"><input id="v-p2" type="password" placeholder="Skriv huvudfrasen igen" autocomplete="new-password"></div>
           <div class="field" id="v-f3" hidden style="margin-top:8px"><input id="v-url" type="text" placeholder="Valvets adress" autocapitalize="off" spellcheck="false"></div>
-          <div class="actions" style="margin-top:10px"><button id="v-go" class="primary">Logga in</button><button id="v-adv">Valvets adress</button></div>
-        </div>
+          <div class="actions" style="margin-top:10px"><button id="v-go" type="submit" class="primary">Logga in</button><button id="v-adv" type="button">Valvets adress</button></div>
+        </form>
         <div id="v-in" class="actions" hidden><button id="v-sync" class="primary">Synka nu</button><button id="v-out">Logga ut här</button></div>
         <p id="v-msg" class="msg"></p>
       </section>

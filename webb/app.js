@@ -402,7 +402,9 @@
     $('v-url').placeholder = window.Valv ? Valv.defaultUrl : '';
   }
   $('v-adv').addEventListener('click', function () { $('v-f3').hidden = !$('v-f3').hidden; });
-  $('v-go').addEventListener('click', function () {
+  $('v-login').addEventListener('submit', function (e) { e.preventDefault(); });
+  $('v-go').addEventListener('click', function (e) {
+    e.preventDefault();
     var p = $('v-p1').value;
     if (vCreating && $('v-p2').value !== p) { vmsg('Fraserna är inte lika.', 'err'); return; }
     vmsg(vCreating ? 'Skapar valvet…' : 'Låser upp…');

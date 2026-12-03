@@ -1211,9 +1211,17 @@
       });
       return;
     }
-    var box = el('div', 'edit', card);
+    // Ett riktigt formulär med ett fast kontonamn, så att Lösenord/nyckelringen (och andra lösenordshanterare) kan
+    // spara huvudfrasen och fylla i den nästa gång.
+    var box = el('form', 'edit', card);
+    box.setAttribute('autocomplete', 'on');
+    box.onsubmit = function (e) { e.preventDefault(); };
     el('p', 'hint', box, 'Skriv din huvudfras så hämtas IPTV-länken, strömproxyn, TMDB, Claude, TomTom, kalenderlänken och O.R.T.I.:s röst från valvet. Första gången skapas valvet med det som finns här.');
+    var f0 = el('div', 'field', box), un = el('input', '', f0);
+    un.type = 'text'; un.name = 'username'; un.autocomplete = 'username'; un.value = 'O.R.T.I.-valvet'; un.readOnly = true;
+    un.setAttribute('aria-label', 'Konto');
     var f1 = el('div', 'field', box), p1 = el('input', '', f1);
+    p1.name = 'password';
     p1.type = 'password'; p1.placeholder = 'Huvudfras'; p1.autocomplete = 'current-password';
     var f2 = el('div', 'field', box), p2 = el('input', '', f2);
     p2.type = 'password'; p2.placeholder = 'Skriv huvudfrasen igen'; p2.autocomplete = 'new-password';
@@ -1225,9 +1233,12 @@
     f3.hidden = true;
     adv.onclick = function () { f3.hidden = !f3.hidden; };
     var acts = el('div', 'acts', box), go = el('button', 'btn primary', acts, 'Logga in'), m = el('p', 'msg', box);
+    go.type = 'submit';
+    adv.type = 'button';
     function msg(t, c) { m.textContent = t; m.className = 'msg' + (c ? ' ' + c : ''); }
     var creating = false;
-    go.onclick = function () {
+    go.onclick = function (e) {
+      if (e && e.preventDefault) e.preventDefault();
       var phrase = p1.value;
       if (creating && p2.value !== phrase) { msg('Fraserna är inte lika.', 'err'); return; }
       go.disabled = true;
