@@ -100,6 +100,20 @@
         <p id="s-connect-msg" class="msg"></p>
       </section>
 
+      <section id="s-spotify-sec">
+        <h3>Spotify</h3>
+        <p>Spotify-rutan i Jobbet visar det som spelas på ditt Spotify-konto, var det än spelas, och kan pausa och
+          byta låt. Det kräver en egen Spotify-app (gratis, ditt konto behöver Premium):
+          <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>
+          → Create app → Redirect URI: <code id="s-spotify-redirect"></code> → välj Web API. Klistra in appens Client ID här.</p>
+        <div class="field">
+          <input id="s-spotify-id" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Client ID (32 tecken)">
+          <button id="s-spotify-save" class="primary">Spara</button>
+        </div>
+        <div class="field"><button id="s-spotify-login">Logga in på Spotify</button></div>
+        <p id="s-spotify-msg" class="msg"></p>
+      </section>
+
       <section>
         <h3>Mission Control (Jobbet)</h3>
         <p>Påminnelserna från iPhonen går till stickans eget ämne. Klistra in adressen som stickan visar
@@ -156,6 +170,7 @@
 </div>
 <script src="valv.js"></script>
 <script src="tvnycklar.js"></script>
+<script src="spotify-web.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

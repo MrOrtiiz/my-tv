@@ -161,4 +161,11 @@ genom en låtsad strömproxy. Inte provat mot den riktiga IPTV-servern eller på
   `webb.jobbet:fmtv.office.rem` (`satt: true`) och i valvet (`jobb.remTopic`). Bara ett ämne som lagts in för hand
   synkas, aldrig ett som webben skapat själv.
 - Årshjulslänken (`hul.url`) följer med när stickans nycklar tas över, och i valvet.
-- Spotify-rutan läser Spotifys mediasession på stickan (Android); på webben står "Bara på stickan" (tv-web.js).
+- **Spotify** (`webb/spotify-web.js`, `webb/spotify.html`): på stickan läser rutan Spotifys mediasession i Android; på
+  webben kommer samma uppgifter från Spotifys Web API, så rutan fungerar i TV-vyns Jobbet (tv-web.js ger
+  kontor/spotify.js `mediaState`, `mediaCover`, `mediaControl`) och som kort i mobilvyns Jobbet (spela/pausa, förra,
+  nästa, vilken enhet). Kräver en egen Spotify-app i Development Mode (developer.spotify.com/dashboard; kontoägaren
+  måste ha Premium, högst fem användare): Redirect URI = `…/webb/spotify.html` på samma adress som My TV (lägg in både
+  `webb/webb/` och `main/webb/`), Web API. Client ID i `webb.delat.spotifyId` (och valvet); inloggningen (PKCE, ingen
+  hemlighet) en gång per webbläsare, nycklarna i `webb.spotify`. Ringen som följer musiken finns bara på stickan
+  (Spotify ger ingen ljudnivå).

@@ -593,3 +593,20 @@ body.ipon #tabbar button[aria-selected="true"] svg { color: #EDBB00; }
   .ipleft .ippv .pvv { width: 100%; }
   .ipleft .ippv .pvt { padding: 0 4px 4px; }
 }
+
+/* Spotify i Jobbet (spotify-web.js), som rutan på stickan */
+.spcard { padding: 14px; }
+.sptop { display: flex; gap: 12px; align-items: center; }
+.spart { width: 64px; height: 64px; flex: 0 0 auto; border-radius: 10px; overflow: hidden; background: rgba(30, 215, 96, .12); }
+.spart img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.spinfo { flex: 1; min-width: 0; }
+.spinfo b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spinfo span { display: block; font-size: 13px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sphead { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #1ed760; margin-bottom: 2px; }
+.spidle { font-size: 14px; opacity: .7; margin-top: 4px; }
+.spbar { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .14); margin: 12px 0 4px; overflow: hidden; }
+.spbar i { display: block; height: 100%; background: #1ed760; }
+.spctl { display: flex; justify-content: center; gap: 18px; margin-top: 8px; }
+.spctl button { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; background: rgba(255, 255, 255, .08); }
+.spctl button svg { width: 20px; height: 20px; }
+.spctl button.main { width: 52px; height: 52px; border-radius: 26px; background: #1ed760; color: #000; }

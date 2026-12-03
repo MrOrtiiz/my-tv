@@ -33,6 +33,10 @@
     connect: '<rect x="7" y="2.5" width="10" height="19" rx="5"/><circle cx="12" cy="8.5" r="2.2"/><path d="M10 14h4M10 17h4"/>',
     tv: '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/>',
     play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',
+    pause: '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none"/>',
+    next: '<path d="M6 5.5v13l9-6.5zM16.5 5.5h2v13h-2z" fill="currentColor" stroke="none"/>',
+    prev: '<path d="M18 5.5v13l-9-6.5zM5.5 5.5h2v13h-2z" fill="currentColor" stroke="none"/>',
+    music: '<path d="M9 18.5V6l11-2v12.5"/><circle cx="6.5" cy="18.5" r="2.5"/><circle cx="17.5" cy="16.5" r="2.5"/>',
     star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
     key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
@@ -147,6 +151,8 @@
     if (v.indexOf('iptv/') === 0) { sub = v.slice(5); v = 'iptv'; }
     if (VIEWS.indexOf(v) < 0) v = 'hem';
     if (cur === 'iptv' && v !== 'iptv') MI.pause();
+    if (cur === 'jobb' && v !== 'jobb') Jobb.leave();
+    if (cur !== 'jobb' && v === 'jobb' && drawn.jobb) Jobb.again();
     if (cur !== 'iptv' && v === 'iptv' && drawn.iptv) MI.resume();
     cur = v;
     VIEWS.forEach(function (x) { $('v-' + x).hidden = x !== v; });
@@ -555,6 +561,9 @@
       box = el('div', '', left);
       el('div', 'spin', box);
 
+      el('h2', 'sec', right, 'Spotify');
+      spotify(el('div', '', right));
+
       el('h2', 'sec', right, 'Trafiken');
       traffic(el('div', '', right));
 
@@ -657,6 +666,58 @@
     }
 
     /** Restiden med bil just nu (TomTom, med köer), åt båda hållen; tryck öppnar vägbeskrivningen i Kartor. */
+    // Spotify-rutan som på stickan (kontor/spotify.js), från Spotifys Web API (spotify-web.js): det som spelas på
+    // kontot, var det än spelas, med paus/spela och byt låt.
+    var spOff = null, spTick = 0, spAt = null;
+    function spotify(parent) {
+      spAt = parent;
+      if (spOff) { spOff(); spOff = null; }
+      clearInterval(spTick);
+      parent.textContent = '';
+      if (!WebSpotify.connected()) {
+        var c0 = el('div', 'card empty', parent);
+        el('b', '', c0, WebSpotify.configured() ? 'Logga in på Spotify' : 'Koppla Spotify');
+        el('div', '', c0, 'Visar det som spelas på ditt Spotify-konto, på stickan, mobilen eller datorn.');
+        var b0 = el('button', 'btn primary', c0, WebSpotify.configured() ? 'Logga in' : 'Koppla');
+        b0.style.marginTop = '14px';
+        b0.onclick = function () { if (WebSpotify.configured()) WebSpotify.login(location.href); else { show('mer'); Mer.open('spotify'); } };
+        return;
+      }
+      var c = el('div', 'card spcard', parent);
+      function paint(st) {
+        st = WebSpotify.state();
+        c.textContent = '';
+        if (!st.active) {
+          el('div', 'sphead', c, 'Spotify');
+          el('div', 'spidle', c, WebSpotify.error() || 'Inget spelas just nu.');
+          return;
+        }
+        var top = el('div', 'sptop', c), art = el('div', 'spart', top);
+        if (WebSpotify.cover()) img(WebSpotify.cover(), art);
+        var info = el('div', 'spinfo', top);
+        el('div', 'sphead', info, (st.playing ? 'Spelar' : 'Pausad') + (st.device ? ' · ' + st.device : ''));
+        el('b', '', info, st.title);
+        el('span', '', info, st.artist || st.album);
+        if (st.duration > 0) {
+          var bar = el('div', 'spbar', c), f = el('i', '', bar);
+          f.style.width = Math.min(100, 100 * st.position / st.duration) + '%';
+        }
+        var ctl = el('div', 'spctl', c);
+        [['prev', 'previous', 'Förra'], [st.playing ? 'pause' : 'play', 'toggle', st.playing ? 'Pausa' : 'Spela'], ['next', 'next', 'Nästa']].forEach(function (x) {
+          var b = el('button', x[1] === 'toggle' ? 'main' : '', ctl);
+          svg(ICON[x[0]], b);
+          b.setAttribute('aria-label', x[2]);
+          b.onclick = function () { WebSpotify.control(x[1]); setTimeout(function () { paint(); }, 50); };
+        });
+        if (WebSpotify.error()) el('div', 'spidle', c, WebSpotify.error());
+      }
+      paint();
+      spOff = WebSpotify.use(function () { if (c.isConnected) paint(); });
+      spTick = setInterval(function () { if (c.isConnected && cur === 'jobb') paint(); }, 1000);
+    }
+    function leave() { if (spOff) { spOff(); spOff = null; } clearInterval(spTick); }
+    function again() { if (spAt && spAt.isConnected) spotify(spAt); }
+
     function traffic(parent) {
       var key = String(jpref('tomtomKey', '') || '').trim();
       if (!key) {
@@ -685,7 +746,7 @@
       });
     }
 
-    return {draw: draw};
+    return {draw: draw, leave: leave, again: again};
   })();
 
   // MARK: - Ark (film, serie, sökträff)
@@ -890,6 +951,16 @@
           if (val && !/^https:\/\//.test(val)) { msg('Länken ska börja med https://.', 'err'); return; }
           setJpref('kal.url', val); drawn.jobb = false; msg(val ? 'Sparad.' : 'Borttagen.', 'ok'); done();
         });
+      editRow(s, 'spotify', ICON.music, 'Spotify (Client ID)', function () { return WebSpotify.connected() ? 'inloggad' : WebSpotify.configured() ? 'inte inloggad' : 'saknas'; },
+        'Client ID från developer.spotify.com (32 tecken)', function () { return WebSpotify.clientId(); }, function (val, msg, done) {
+          if (val && !/^[0-9a-f]{32}$/i.test(val)) { msg('Client ID är 32 tecken (0–9, a–f), från Spotify-appens Settings.', 'err'); return; }
+          WebSpotify.setClientId(val);
+          if (!val) { msg('Borttagen.', 'ok'); done(); return; }
+          msg('Sparad. Loggar in på Spotify…', 'ok'); done();
+          setTimeout(function () { WebSpotify.login(location.href.replace(/#.*$/, '') + '#jobb'); }, 700);
+        });
+      el('p', 'hint', s, 'Spotify-appen: developer.spotify.com/dashboard → Create app → Redirect URI ' + WebSpotify.redirect() + ' → Web API. Ditt konto behöver Premium.');
+      if (WebSpotify.connected()) row(s, ICON.music, 'Logga ut från Spotify', 'Bara i den här webbläsaren', function () { WebSpotify.logout(); drawn.mer = false; drawn.jobb = false; show('mer'); });
       editRow(s, 'rem', ICON.work, 'Mission Control (Jobbet)', function () { return TvNycklar.remTopic() ? 'inlagd' : 'saknas'; },
         'Adressen stickan visar: …/orti-rem-…', function () { return TvNycklar.remTopic(); }, function (val, msg, done) {
           var t = TvNycklar.setRemTopic(val);

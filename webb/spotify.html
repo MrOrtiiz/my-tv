@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotify · My TV</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #07090f; color: #eef3f7; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  main { min-height: 100%; display: grid; place-items: center; padding: 24px; box-sizing: border-box; text-align: center; }
+  b { display: block; font-size: 20px; margin-bottom: 8px; }
+  a { color: #1ed760; }
+</style>
+</head>
+<body>
+<!-- Spotify skickar tillbaka hit efter inloggningen (Redirect URI i Yuris Spotify-app). Se webb/spotify-web.js. -->
+<main><div><b id="t">Kopplar Spotify…</b><span id="m"></span></div></main>
+<script src="spotify-web.js"></script>
+<script>
+  WebSpotify.finish(new URLSearchParams(location.search)).then(function (back) {
+    document.getElementById('t').textContent = 'Spotify är kopplat';
+    document.getElementById('m').textContent = 'Tillbaka till My TV…';
+    setTimeout(function () { location.replace(back || 'index.html'); }, 600);
+  }).catch(function (e) {
+    document.getElementById('t').textContent = 'Spotify gick inte att koppla';
+    var m = document.getElementById('m');
+    m.textContent = e.message + ' ';
+    var a = document.createElement('a');
+    a.href = 'mobil.html#mer';
+    a.textContent = 'Tillbaka till My TV';
+    m.appendChild(a);
+  });
+</script>
+</body>
+</html>

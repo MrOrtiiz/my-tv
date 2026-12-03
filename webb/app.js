@@ -192,6 +192,7 @@
     if (!d || d.webb !== 'skal') return;
     if (d.typ === 'flik' && FLIKAR.indexOf(d.flik) >= 0) show(d.flik);
     else if (d.typ === 'lank' && /^https:\/\//.test(d.url)) toast((d.titel || 'Sidan') + ' öppnas i en ny flik.', 'Öppna', d.url);
+    else if (d.typ === 'spotify') { openSheet(); setTimeout(function () { var x = $('s-spotify-sec'); if (x) x.scrollIntoView({block: 'start'}); }, 60); }
   });
 
   var toastAt = 0;
@@ -225,6 +226,7 @@
     $('s-strom-msg').className = 'msg' + (st ? ' ok' : '');
     $('s-rotate').checked = !!skal.rotate;
     $('s-remote').checked = !!skal.remote;
+    drawSpotify();
     var rt = window.TvNycklar ? TvNycklar.remTopic() : '';
     $('s-rem').value = rt;
     $('s-rem-msg').textContent = rt ? 'Inlagd: Jobbet lyssnar på ' + rt + '.' : 'Inte inlagd: Jobbet här har ett eget ämne som iPhonen inte skickar till.';
@@ -264,6 +266,27 @@
     var m = /^\s*(https:\/\/[^\s#]+?)\/?#([A-Za-z0-9_-]{16,128})\s*$/.exec(line || '');
     return m ? {url: m[1] + '/', secret: m[2]} : null;
   }
+
+  // MARK: Spotify (spotify-web.js): Client ID från Yuris Spotify-app, inloggning en gång per webbläsare
+  function drawSpotify() {
+    $('s-spotify-id').value = WebSpotify.clientId();
+    $('s-spotify-redirect').textContent = WebSpotify.redirect();
+    var m = $('s-spotify-msg'), on = WebSpotify.connected();
+    m.textContent = !WebSpotify.configured() ? 'Inte kopplad.' : on ? 'Inloggad. Rutan visar det som spelas på ditt Spotify-konto.' + (WebSpotify.error() ? ' ' + WebSpotify.error() : '') : 'Client ID inlagt, inte inloggad.';
+    m.className = 'msg' + (on ? ' ok' : '');
+    $('s-spotify-login').textContent = on ? 'Logga ut' : 'Logga in på Spotify';
+  }
+  $('s-spotify-save').addEventListener('click', function () {
+    var id = $('s-spotify-id').value.trim();
+    if (id && !/^[0-9a-f]{32}$/i.test(id)) { $('s-spotify-msg').textContent = 'Client ID är 32 tecken (0–9, a–f), från Spotify-appens Settings.'; $('s-spotify-msg').className = 'msg err'; return; }
+    WebSpotify.setClientId(id);
+    if (window.Valv && Valv.on()) Valv.sync();
+    drawSpotify();
+  });
+  $('s-spotify-login').addEventListener('click', function () {
+    if (WebSpotify.connected()) { WebSpotify.logout(); drawSpotify(); reloadAll(); return; }
+    WebSpotify.login(location.href).catch(function (e) { $('s-spotify-msg').textContent = e.message; $('s-spotify-msg').className = 'msg err'; });
+  });
 
   $('s-rem-save').addEventListener('click', function () {
     var msg = $('s-rem-msg'), t = TvNycklar.setRemTopic($('s-rem').value);

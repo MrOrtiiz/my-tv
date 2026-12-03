@@ -18,7 +18,7 @@ var Valv = (function () {
 
   var DEFAULT_URL = 'https://orti-valv.ynafcop90.workers.dev';
   var KEY = 'webb.valv', SNAP = 'webb.valv.snap';
-  var DELAT = ['iptv', 'tmdb', 'claude', 'plex', 'stremio'];
+  var DELAT = ['iptv', 'tmdb', 'claude', 'plex', 'stremio', 'spotifyId'];
   var JOBB = ['kal.url', 'kal.on', 'tomtomKey', 'orti.azureKey', 'orti.azureRegion', 'orti.azureVoice', 'orti.azureVoiceEn',
     'orti.engine', 'orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel', 'hul.url'];
   // Mission Control (kontor/uppdrag.js): stickans ämne för påminnelserna, bara om det lagts in för hand (satt).

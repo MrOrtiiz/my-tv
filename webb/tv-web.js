@@ -162,17 +162,33 @@
     if (synth && synth.onvoiceschanged !== undefined) synth.onvoiceschanged = function () {};
   }
 
-  // Spotify-rutan läser Spotifys mediasession på stickan (Android). En webbläsare har ingen sådan: säg det rakt ut
-  // i stället för "Kräver appen 1.8".
-  (function spotify(n) {
+  // Spotify-rutan (kontor/spotify.js) läser på stickan Spotifys mediasession i Android. Här kommer samma uppgifter från
+  // Spotifys Web API via skalets WebSpotify (webb/spotify-web.js): mediaState/mediaCover/mediaControl som på stickan.
+  var WS = null;
+  try { WS = window.parent !== window && window.parent.WebSpotify ? window.parent.WebSpotify : null; } catch (e) { WS = null; }
+  if (WS && window.FMTVAndroid && !window.FMTVAndroid.mediaState) {
+    var used = false;
+    window.FMTVAndroid.mediaState = function () { if (!used) { used = true; WS.use(); } return JSON.stringify(WS.state()); };
+    window.FMTVAndroid.mediaCover = function () { return WS.cover(); };
+    window.FMTVAndroid.mediaControl = function (action) { return WS.control(action); };
+  }
+  (function spotifyRows(n) {
     if (window.Spotify && Spotify.settingRows && !Spotify._webb) {
       var orig = Spotify.settingRows;
       Spotify.settingRows = function () {
-        return orig().map(function (r) { return r.value === 'Kräver appen 1.8' ? {label: r.label, value: 'Bara på stickan', step: r.step} : r; });
+        if (!WS) return [{label: 'Spotify-ruta', value: 'Öppna My TV i TV-vyn', step: function () {}}];
+        var rows = orig().filter(function (r) { return r.label !== 'Ringen följer musiken'; });   // ingen ljudnivå från Spotify
+        if (!WS.connected()) {
+          rows = [{label: 'Spotify-ruta', value: WS.configured() ? 'Logga in på Spotify' : 'Koppla i Inställningar', step: function () {
+            if (WS.configured()) WS.login(window.parent.location.href);
+            else if (window.WEBB_tell) window.WEBB_tell({typ: 'spotify'});
+          }}];
+        } else if (WS.error()) rows.push({label: 'Spotify', value: WS.error(), step: function () {}});
+        return rows;
       };
       Spotify._webb = true;
       return;
     }
-    if (n < 40) setTimeout(function () { spotify(n + 1); }, 250);
+    if (n < 40) setTimeout(function () { spotifyRows(n + 1); }, 250);
   })(0);
 })();
