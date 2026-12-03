@@ -75,7 +75,8 @@ iPhone och iPad öppnar mobilvyn (index.html skickar dit). Byggd för pekskärm,
 - **Connect kommer ihåg TV:arna, och webben är alltid kopplad** (`connect-webb.js`, 2026-12-03): My TV på webben
   (Hemma = tv/, Jobbet = kontor/) har samma sök- och fjärrämnen i alla webbläsare (valvet: `webb.topics`) och står
   alltid i Connect som "My TV Hemma (webb)" och "My TV Jobbet (webb)", utan QR-kod; den webbläsare som har My TV
-  öppen svarar. TV:arna som kopplas i Connect (Hemma, Jobbet; inte kompisens projektor) följer med valvet
+  öppen svarar, också med fliken stängd: skalet (app.js: Vakt) lyssnar på en ostartad fliks kanaler och startar
+  den i bakgrunden när Connect hör av sig. TV:arna som kopplas i Connect (Hemma, Jobbet; inte kompisens projektor) följer med valvet
   (`connect.tvs`, trevägs: kopplad på ett ställe = kopplad överallt, borttagen = borta överallt; en äldre version
   utan listan tar aldrig bort något). Vilken TV som används väljs i Connect, per enhet. Den fristående Connect-appen
   på hemskärmen har sitt eget minne (iPhonen skiljer på hemskärmsappar).

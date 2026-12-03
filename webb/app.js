@@ -42,8 +42,37 @@
 
   var frames = {}, cur = '';
 
+  /**
+   * Webben alltid kopplad i Connect (connect-webb.js): en flik som inte är startad lyssnar inte själv. Skalet lyssnar
+   * på flikens sök- och fjärrkanal (reläet och reserven ntfy.sh) och startar fliken i bakgrunden när Connect hör av
+   * sig. Fliken läser sedan de senaste minuternas meddelanden (since) och svarar, utan att den syns.
+   */
+  var Vakt = (function () {
+    var RELAYS = ['https://orti-relay.ynafcop90.workers.dev/', 'https://ntfy.sh/'], es = {};
+    function stop(f) { (es[f] || []).forEach(function (x) { try { x.close(); } catch (e) {} }); delete es[f]; }
+    function start() {
+      if (!window.ConnectWebb || !window.EventSource) return;
+      var t = ConnectWebb.topics();
+      ['hemma', 'jobbet'].forEach(function (f) {
+        if (frames[f] || es[f] || !t[f]) return;
+        var ch = t[f].s + '-tv,' + t[f].r + '-tv';
+        es[f] = RELAYS.map(function (rl) {
+          var x = new EventSource(rl + ch + '/sse');
+          x.onmessage = function (e) {
+            var m = null;
+            try { m = JSON.parse(e.data); } catch (y) { return; }
+            if (m && m.event === 'message' && !frames[f]) frame(f);
+          };
+          return x;
+        });
+      });
+    }
+    return {start: start, stop: stop, restart: function () { Object.keys(es).forEach(stop); start(); }};
+  })();
+
   function frame(f) {
     if (frames[f]) return frames[f];
+    Vakt.stop(f);
     var el = document.createElement('iframe');
     el.src = 'ram.html?flik=' + f;
     el.title = NAMN[f];
@@ -68,6 +97,7 @@
     saveSkal();
     if (location.hash !== '#' + f) history.replaceState(null, '', '#' + f);
     document.title = 'My TV · ' + NAMN[f];
+    Vakt.start();
     if (focus !== false && !touch) setTimeout(function () { try { el.contentWindow.focus(); } catch (e) {} }, 50);
     tell(f, {webb: 'vakna'});
   }
@@ -566,6 +596,7 @@
     Valv.listen(function (st) {
       if (!(st.ok && st.changed && !st.reload)) return;
       reloadAll();
+      Vakt.restart();   // nya ämnen från valvet
       // Connect (om den har öppnats): läs om listan med TV:arna när den inte syns.
       var cf = $('c-frame');
       if (cf.getAttribute('src') && $('connect').hidden) cf.src = cf.src;
