@@ -240,6 +240,25 @@ async def main():
         await ph.evaluate("document.querySelector('#officeCtl details:nth-of-type(4)').scrollIntoView()")
         await ph.screenshot(path='/tmp/office-shots/phone-office-2.png')
 
+        # Kodlåset: välj en knappföljd i mobilen, TV:n sparar den; fel kod på TV:n blir en notis här
+        await ph.evaluate("""(function(){ var d = Array.prototype.filter.call(document.querySelectorAll('#officeCtl details'), function(x){return x.querySelector('summary').textContent.indexOf('Kodlås')>=0;})[0];
+          d.open = true; ['lk-U','lk-U','lk-D','lk-L','lk-O'].forEach(function(c){ d.querySelector('.lockpad .' + c).click(); }); })()""")
+        await ph.wait_for_timeout(300)
+        seq = await ph.evaluate("document.querySelector('#officeCtl .lockseq').textContent")
+        await ph.evaluate("Array.prototype.filter.call(document.querySelectorAll('#officeCtl .btn'), function(b){return b.textContent==='Spara koden';})[0].click()")
+        await ph.wait_for_timeout(2500)
+        ks = await kt.evaluate("[Kodlas.state().set, Kodlas.state().len, localStorage.getItem('fmtv.office.lock').indexOf('UUDLO') < 0]")
+        rec('Kodlås: knappföljden från mobilen sparas på TV:n (bara som hash)', seq == '↑  ↑  ↓  ←  OK' and ks == [True, 5, True], [seq, ks])
+        await ph.evaluate("document.querySelector('#officeCtl .lockpad').scrollIntoView()")
+        await ph.screenshot(path='/tmp/office-shots/phone-kodlas.png')
+        await kt.evaluate("Lagen.choose('off', false)")
+        await kt.evaluate("""(function(){ function k(c){var e=document.createEvent('Event');e.initEvent('keydown',true,true);Object.defineProperty(e,'keyCode',{get:function(){return c}});document.dispatchEvent(e);}
+          k(39); for (var i=0;i<5;i++) k(38); })()""")
+        await ph.wait_for_timeout(3000)
+        toast = await ph.evaluate("document.getElementById('toast').textContent")
+        rec('Kodlås: fel kod på TV:n blir en notis i mobilen', 'fel kod' in toast and '1 fel' in toast, toast)
+        await kt.evaluate("Kodlas.clear(); Kodlas.clearLog(); Lagen.choose('auto', false)")
+
         # Tillbaka till TV:n hemma: sektionen göms
         await ph.evaluate("h => { location.hash = h; }", '#' + h_st + '&r=' + h_rt + '&tab=orti')
         await ph.wait_for_timeout(3000)

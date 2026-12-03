@@ -1385,7 +1385,10 @@ var Search = (function () {
     if (!o || !o.t) return;
     phoneConnected = true;
     phoneAt = Date.now();
-    if (window.FreeMyTV && FreeMyTV.poke) FreeMyTV.poke();
+    // Väcker skärmen bara för det som syns på TV:n: en mobil, iPad eller dator som bara frågar efter läget (hemifrån,
+    // var som helst) ska inte stänga Command Center eller skärmsläckaren.
+    var quiet = {hello: 1, tvprefs: 1, getprefs: 1, fest: 1, festget: 1};
+    if (!quiet[o.t] && window.FreeMyTV && FreeMyTV.poke) FreeMyTV.poke();
     if (o.t === 'hello') {
       phoneAt = Date.now();
       tellPhone({t: 'note', say: 'Ansluten till ' + tvName() + '.', claude: claudeOn(), plex: plexOn(), tv: tvName(), platform: TV.name,

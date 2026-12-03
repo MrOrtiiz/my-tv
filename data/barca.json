@@ -1,59 +1,8 @@
 {
- "updated": 1796242425744,
+ "updated": 1796275888059,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
-  {
-   "title": "Barcelona – Atlético Madrid",
-   "competition": "LaLiga",
-   "rival_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png",
-   "start": 1796243400000,
-   "stop": 1796250600000,
-   "live": true,
-   "channels": [
-    "DAZN La Liga HD",
-    "SuperSport La Liga",
-    "ESPN Deportes US",
-    "beIN SPORTS 1 EN FHD",
-    "Premier Sports 2 UK",
-    "Premier Sports 2 Ireland UK",
-    "Prima Sport 4K/UHD RO [Only On 4K Devices]",
-    "Eleven Sports 1 FHD PT",
-    "Go3 Sport FHD LT",
-    "Spiler 2 HD HU",
-    "Nova Sport 4 FHD CZ",
-    "VIP beIN SPORTS 1 FHD"
-   ],
-   "channel_ids": [
-    "daznlaliga.es",
-    "supersportlaliga.za",
-    "espndeportes.us",
-    "beinsports1en.qa",
-    "premiersports2.uk",
-    "premiersports2.ie",
-    "prima4k.ro",
-    "elevensports1.pt",
-    "go3sport.lt",
-    "spiler2.hu",
-    "6123",
-    "beinsports1.qa"
-   ],
-   "channel_langs": [
-    "es",
-    "en",
-    "en",
-    "en",
-    "en",
-    "en",
-    "xx",
-    "xx",
-    "xx",
-    "xx",
-    "xx",
-    "xx"
-   ],
-   "more": 8
-  },
   {
    "title": "Barcelona – Celta Vigo",
    "competition": "LaLiga",
@@ -102,37 +51,37 @@
   "thesportsdb: HTTPError"
  ],
  "guide": {
-  "channels": 5658,
-  "programmes": 280340,
-  "barca_listings": 104,
-  "until": "2026-12-03T22:45:00+01:00"
+  "channels": 5657,
+  "programmes": 282763,
+  "barca_listings": 59,
+  "until": "2026-12-04T02:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-03 00:00 | Košarka – Španska liga: Barcelona – Obradoiro  | 120 min",
-  "12-03 04:00 | Fudbal – Španska liga: Deportivo – Barcelona  | 120 min",
-  "12-03 02:50 | Španjolska liga: Barcelona - Atletico Madrid  | 110 min",
+  "12-04 00:00 | Košarka – Španska liga: Tenerife – Barcelona  | 120 min",
+  "12-03 16:00 | Fudbal – Španska liga: Barcelona – Atletico Madrid  | 120 min",
+  "12-03 20:45 | Rukomet – EHF Liga šampiona: Sporting – Barca  | 105 min",
   "12-03 06:10 | Španjolska liga: Barcelona - Atletico Madrid  | 105 min",
-  "12-02 21:30 | UŽIVO: Španjolska liga: Barcelona - Atletico Madrid  | 120 min",
-  "12-02 21:30 | Barcelona-Atl Madrid  | 120 min",
-  "12-03 04:00 | Barcelona-Atl Madrid  | 120 min",
+  "12-03 15:15 | Španjolska liga: Barcelona - Atletico Madrid  | 105 min",
+  "12-03 20:45 | UŽIVO: Euroleague: Real Madrid - Barcelona  | 120 min",
   "12-03 10:00 | Barcelona-Atl Madrid  | 120 min",
   "12-03 09:00 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Atletico Madryt  | 140 min",
   "12-03 14:45 | Futboll: Liga e Kampioneve Sabah - Barcelona  | 135 min",
-  "12-02 21:30 | Barcelona-Atl Madrid  | 120 min",
-  "12-03 04:00 | Barcelona-Atl Madrid  | 120 min",
+  "12-03 20:40 | Koszykówka mężczyzn: Euroliga - mecz: Real Madryt - Barca  | 120 min",
   "12-03 10:00 | Barcelona-Atl Madrid  | 120 min",
   "12-03 20:40 | EHF Men's Champions League: Sporting Lissabon - FC Barcelona  | 125 min",
-  "12-03 14:05 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Valencia Basket  | 135 min",
+  "12-03 13:55 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Valencia Basket  | 145 min",
+  "12-04 00:45 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 175 min",
+  "12-04 06:00 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 155 min",
   "12-03 20:35 | Live Basketball: Real Madrid - FC Barcelona  | 155 min",
   "12-03 06:00 | Sabah Baku (Aze) vs. Barcelona (Esp)  | 120 min",
-  "12-02 21:25 | LaLiga: Barcelona – Atlético Madrid | 125 min",
-  "12-02 21:25 | LaLiga: Barcelona – Atlético Madrid | 125 min",
-  "12-03 01:25 | Euroleague: Barcelona - Fenerbahce  | 95 min",
-  "12-02 21:30 | UŽIVO: Španjolska liga: Barcelona - Atletico Madrid  | 120 min",
+  "12-03 15:15 | Španjolska liga: Barcelona - Atletico Madrid  | 105 min",
+  "12-03 20:45 | UŽIVO: Euroleague: Real Madrid - Barcelona  | 120 min",
   "12-03 20:40 | EHF Men's Champions League: Sporting Lissabon - FC Barcelona  | 125 min",
   "12-03 20:40 | EHF Men's Champions League: Sporting Lissabon - FC Barcelona  | 125 min",
-  "12-02 21:20 | La Liga EA Sports 2026-27 - Barcelona x At. Madrid (Direto)  | 130 min",
-  "12-02 21:20 | La Liga EA Sports 2026-27 - Barcelona x At. Madrid (Direto)  | 130 min"
+  "12-03 23:30 | UEFA Champions League 26/27 - Sabah x Barcelona  | 115 min",
+  "12-03 23:30 | UEFA Champions League 26/27 - Sabah x Barcelona  | 115 min",
+  "12-03 23:30 | UEFA Champions League 26/27 - Sabah x Barcelona  | 115 min",
+  "12-03 20:35 | Andebol Liga Dos Campeões - Sporting Cp x Fc Barcelona (Main Round X 3.ªj) (Direto)  | 115 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -142,9 +91,9 @@
     "team": "Barcelona",
     "short": "Barcelona",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
-    "points": 39,
-    "played": 14,
-    "gd": 40,
+    "points": 42,
+    "played": 15,
+    "gd": 41,
     "barca": true
    },
    {
@@ -163,8 +112,8 @@
     "short": "Atlético",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png",
     "points": 34,
-    "played": 14,
-    "gd": 17,
+    "played": 15,
+    "gd": 16,
     "barca": false
    },
    {
@@ -341,14 +290,6 @@
  },
  "form": [
   {
-   "date": "2026-11-03T20:00Z",
-   "res": "V",
-   "opp": "Aston Villa",
-   "home": true,
-   "comp": "Champions League",
-   "score": "3–0"
-  },
-  {
    "date": "2026-11-08T20:00Z",
    "res": "V",
    "opp": "Atlético",
@@ -379,6 +320,14 @@
    "home": false,
    "comp": "LaLiga",
    "score": "5–1"
+  },
+  {
+   "date": "2026-12-02T20:30Z",
+   "res": "V",
+   "opp": "Atlético",
+   "home": true,
+   "comp": "LaLiga",
+   "score": "2–1"
   }
  ],
  "scorers": [

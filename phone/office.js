@@ -92,7 +92,7 @@ var OfficeControl = (function () {
       el('p', 'hint', off, 'O.R.T.I. Office är avstängt på TV:n. Startsidan är som förut.');
       var ob = el('button', 'btn pri wide', off, 'Slå på O.R.T.I. Office'); ob.onclick = function () { set('on', true); };
     }
-    dash(S); modes(); focus(S); taskSection(); hulSection(); cmdSection(S); modules(S); schedule(S); voice(S); rotation(S); system(S);
+    dash(S); modes(); focus(S); taskSection(); hulSection(); cmdSection(S); modules(S); schedule(S); lockSection(S); voice(S); rotation(S); system(S);
     window.scrollTo(0, y);
   }
 
@@ -633,9 +633,71 @@ var OfficeControl = (function () {
     draw();
   }
 
+  // MARK: - Kodlåset (kontor/kodlas.js): i Off Duty frågar TV:n efter en knappföljd innan något händer
+
+  var lockSeq = '';
+  var ARROW = {U: '↑', D: '↓', L: '←', R: '→', O: 'OK'};
+  function seqText(q) { return q.split('').map(function (c) { return ARROW[c]; }).join('  '); }
+  function when(ms) {
+    var d = new Date(ms), t = new Date(), y = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 1);
+    var day = d.toDateString() === t.toDateString() ? 'i dag' : d.toDateString() === y.toDateString() ? 'i går' : d.getDate() + '/' + (d.getMonth() + 1);
+    return day + ' ' + hm(ms);
+  }
+  function lockSection(S) {
+    var L = st.lock;
+    if (!L) return;
+    var b = section('lock', 'Kodlås');
+    var stt = !L.set ? 'Ingen kod vald: låset gör inget.' : !L.active ? 'Gäller inte nu (inte Off Duty).' : L.locked ? 'Låst nu.' : L.until ? 'Upplåst till ' + hm(L.until) + ' (sedan låst igen).' : 'Upplåst.';
+    el('p', 'hint', b, 'I Off Duty frågar TV:n efter din kod när någon trycker på fjärrkontrollen. Koden är en knappföljd med pilarna och OK. Din fjärr här i mobilen går alltid igenom. ' + stt);
+    if (L.set && !L.app) el('p', 'hint', b, 'Jobbappen behöver version 1.13.0 för att låset också ska stoppa Hem-, app- och Google TV-knapparna. Utan den gäller låset bara i Free My TV.');
+    if (L.pause) el('div', 'note bad', b, 'För många fel: TV:n väntar ' + L.pause + ' sekunder innan nästa försök.');
+    sw(b, 'Kodlås i Off Duty', S.lock.on !== false, function (v) { set('lock.on', v); }, 'Både enligt schemat och när Off Duty väljs för hand');
+    sel(b, 'Låses igen efter', [[1, '1 minut utan tryck'], [2, '2 minuter'], [5, '5 minuter'], [10, '10 minuter'], [15, '15 minuter'], [30, '30 minuter']], S.lock.idle, function (v) { set('lock.idle', +v); });
+
+    el('div', 'osubh', b, L.set ? 'BYT KOD (NU ' + L.len + ' TRYCK)' : 'VÄLJ KOD');
+    var shown = el('div', 'lockseq', b, lockSeq ? seqText(lockSeq) : 'Tryck 4–8 knappar');
+    if (!lockSeq) shown.classList.add('dim');
+    var kr = el('div', 'lockpad', b);
+    ['U', 'L', 'O', 'R', 'D'].forEach(function (c) {
+      var k = el('button', 'btn lk-' + c, kr, ARROW[c]);
+      k.setAttribute('aria-label', {U: 'Upp', D: 'Ner', L: 'Vänster', R: 'Höger', O: 'OK'}[c]);
+      k.onclick = function () { if (lockSeq.length < 8) { lockSeq += c; draw(); } };
+    });
+    var br = el('div', 'btnrow', b);
+    var save = el('button', 'btn pri', br, 'Spara koden');
+    save.disabled = lockSeq.length < 4;
+    save.onclick = function () { send({a: 'lock', op: 'set', seq: lockSeq}); lockSeq = ''; draw(); };
+    var clr = el('button', 'btn ghost', br, 'Rensa'); clr.onclick = function () { lockSeq = ''; draw(); };
+
+    if (L.set) {
+      var ar = el('div', 'btnrow', b);
+      var now = el('button', 'btn', ar, 'Lås nu'); now.onclick = function () { send({a: 'lock', op: 'now'}); };
+      var opn = el('button', 'btn', ar, 'Lås upp'); opn.onclick = function () { send({a: 'lock', op: 'open'}); };
+      var rm = el('button', 'btn danger', ar, 'Ta bort koden');
+      rm.onclick = function () { if (confirm('Ta bort koden? Då frågar TV:n inte efter någon kod förrän du väljer en ny.')) send({a: 'lock', op: 'clear'}); };
+    }
+    el('div', 'osubh', b, 'FÖRSÖK MED FEL KOD');
+    if (!L.log || !L.log.length) el('p', 'hint', b, 'Inga.');
+    else {
+      L.log.slice().reverse().forEach(function (x) { var r = el('div', 'row', b); el('div', 'lab', r, when(x.at)); el('div', 's', r, x.n + (x.n === 1 ? ' fel' : ' fel i följd')); });
+      var cl = el('button', 'btn ghost', b, 'Rensa listan'); cl.onclick = function () { send({a: 'lock', op: 'clearlog'}); };
+    }
+  }
+  /** Fel kod på TV:n sedan förra gången: en notis i appen (också när Office inte är öppet). */
+  function lockAlert(d, s) {
+    var L = s && s.lock, last = L && L.log && L.log[L.log.length - 1];
+    if (!last || !last.at) return;
+    var k = 'fmtv.lockseen.' + d.id, seen = 0;
+    try { seen = +localStorage.getItem(k) || 0; } catch (e) {}
+    if (last.at <= seen) return;
+    try { localStorage.setItem(k, String(last.at)); } catch (e) {}
+    if (C.UI && C.UI.toast) C.UI.toast('Någon slog fel kod på ' + d.name + ' ' + when(last.at) + ' (' + last.n + ' fel).', true);
+  }
+
   // MARK: - Från TV:n
 
   function fromTv(d, o) {
+    if (o.t === 'office' && o.s && typeof o.s === 'object') lockAlert(d, o.s);
     if (!dev || d !== dev) { if (o.t === 'office' && o.s) d._office = o.s; return; }
     if (o.t === 'hulh' || o.t === 'huli' || o.t === 'hulr') { hulFromTv(o); return; }
     if (o.t === 'office') {

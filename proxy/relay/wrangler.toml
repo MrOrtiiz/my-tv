@@ -5,7 +5,7 @@ compatibility_date = "2026-11-01"
 
 [vars]
 PREFIXES = "fmtv-,orti-"   # bara ämnen som börjar så tas emot
-PER_MINUTE = "120"         # högst så många meddelanden per minut från samma adress
+PER_MINUTE = "300"         # högst så många meddelanden per minut från samma adress (dator, iPad och mobil hemma delar adress)
 
 [[durable_objects.bindings]]
 name = "HUB"

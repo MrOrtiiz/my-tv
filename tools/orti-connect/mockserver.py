@@ -74,6 +74,8 @@ class H(SimpleHTTPRequestHandler):
                 return
         if u.path.startswith('/ntfy/') and u.path.endswith('/sse'):
             topics = u.path[len('/ntfy/'):-len('/sse')].split(',')
+            if len(topics) > 8:   # som det egna reläet (proxy/relay/worker.js, topicsOf) före 2026-12-03
+                self.send_response(404); self.cors(); self.end_headers(); return
             since = (parse_qs(u.query).get('since') or [''])[0]
             self.send_response(200); self.cors()
             self.send_header('Content-Type', 'text/event-stream'); self.end_headers()
