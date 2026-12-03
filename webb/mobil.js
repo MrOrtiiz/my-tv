@@ -853,20 +853,36 @@
       write(STORE, db);
       subs.forEach(function (f) { f(); });
     }
+    // Påminnelserna kommer från iPhonens genväg och jobb-Macens skript. De skickar till ntfy.sh, stickan också till
+    // det egna reläet: lyssna på båda (som kontor/uppdrag.js), den senaste listan vinner (receive jämför tiden).
+    // Först en hämtning av det senaste (12 timmar bakåt), sedan en öppen anslutning för det som kommer.
+    var SOURCES = [RELAY, 'https://ntfy.sh/'], lastTopic = '';
+    function handle(m) {
+      if (!m || m.event !== 'message') return;
+      var at = m.time ? m.time * 1000 : NOW();
+      if (m.attachment && /^https:\/\//.test(m.attachment.url || '')) fetch(m.attachment.url).then(function (r) { return r.text(); }).then(function (t) { receive(t, at); }).catch(function () {});
+      else receive(m.message, at);
+    }
     function listen() {
       var topic = TvNycklar.remTopic();
+      if (topic !== lastTopic) stop();
       if (!topic || !window.EventSource || es) return;
-      es = new EventSource(RELAY + topic + '/sse?since=12h');
-      es.onmessage = function (e) {
-        var m = null;
-        try { m = JSON.parse(e.data); } catch (x) { return; }
-        if (!m || m.event !== 'message') return;
-        var at = m.time ? m.time * 1000 : NOW();
-        if (m.attachment && /^https:\/\//.test(m.attachment.url || '')) fetch(m.attachment.url).then(function (r) { return r.text(); }).then(function (t) { receive(t, at); }).catch(function () {});
-        else receive(m.message, at);
-      };
+      lastTopic = topic;
+      es = [];
+      SOURCES.forEach(function (base) {
+        var c = window.AbortController ? new AbortController() : null;
+        if (c) setTimeout(function () { try { c.abort(); } catch (e) {} }, 8000);
+        fetch(base + topic + '/json?poll=1&since=12h', {cache: 'no-store', signal: c ? c.signal : undefined}).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+          String(t || '').split('\n').forEach(function (l) { if (!l) return; try { handle(JSON.parse(l)); } catch (e) {} });
+        }).catch(function () {});
+        try {
+          var x = new EventSource(base + topic + '/sse?since=12h');
+          x.onmessage = function (e) { try { handle(JSON.parse(e.data)); } catch (er) {} };
+          es.push(x);
+        } catch (e) {}
+      });
     }
-    function stop() { if (es) { es.close(); es = null; } }
+    function stop() { if (es) { es.forEach(function (x) { try { x.close(); } catch (e) {} }); es = null; } }
     function status(x, t) {
       if (x.s === 'done') return 'done';
       if (x.due && x.due < t) return 'late';
@@ -1416,7 +1432,8 @@
         'Adressen stickan visar: …/orti-rem-…', function () { return TvNycklar.remTopic(); }, function (val, msg, done) {
           var t = TvNycklar.setRemTopic(val);
           if (t === null) { msg('Hittar inget orti-rem-… i det du klistrade in. Kopiera hela raden som stickan visar.', 'err'); return; }
-          msg(t ? 'Sparad. TV-vyns Jobbet visar nu stickans uppgifter.' : 'Borttagen.', 'ok'); done();
+          msg(t ? 'Sparad. Jobbet visar nu stickans uppgifter.' : 'Borttagen.', 'ok'); done();
+          Mission.listen();
         });
       editRow(s, 'tomtom', ICON.key, 'TomTom-nyckel (Jobbet)', function () { return jpref('tomtomKey', '') ? '•••• ' + String(jpref('tomtomKey', '')).slice(-4) : 'saknas'; },
         'Nyckel från developer.tomtom.com', function () { return jpref('tomtomKey', ''); }, function (val, msg, done) {
