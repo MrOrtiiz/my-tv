@@ -39,6 +39,14 @@ Adress (gren `main`): https://raw.githack.com/MrOrtiiz/my-tv/main/webb/index.htm
   nyckeln från inställningarna; Fish Audio som vanligt) och skärmen vaken (Wake Lock).
 - `sw.js` – sparar det som laddats, så att My TV startar även utan nät. `manifest.json`, `ikoner/` – appen.
 
+## O.R.T.I.-introt (`intro.js`, 2026-12-03)
+
+Videon (supernovan → ORTI, 4,40 s) spelas en gång när TV-vyn (`index.html`) eller mobilvyn (`mobil.html`) öppnas,
+som i TV-apparna och mobilappen. `webb/intro.js` är `phone/intro.js` med en annan adress till videon
+(`../phone/intro/orti-intro.mp4`, ingen egen kopia). Flikarnas ramar (`ram.html` med tv/ och kontor/) hoppar själva över
+sitt intro (`framed`), så det syns bara en gång. Hoppas över med reducerad rörelse; ett tryck eller en tangent hoppar
+över det. Mer i `docs/intro.md`.
+
 ## O.R.T.I. Connect inbyggd (Inställningar → O.R.T.I. Connect)
 
 - **Öppna Connect** visar `phone/index.html` (samma Connect som på mobilen, senaste versionen från main) i en panel
