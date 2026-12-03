@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "uppdaterad": "2026-12-03",
+  "uppdaterad": "2026-12-04",
   "om": "Alla kopplingar i O.R.T.I. (Free My TV, My TV på webben, O.R.T.I. Connect och servrarna). Repot är publikt: här står bara vad kopplingen gör och vilka valvnycklar den använder, aldrig nycklar, lösenord eller e-post. Konto, e-post och anteckningar skrivs in på sidan Valvet och kopplingar och sparas krypterat i valvet. Regel: varje ny koppling läggs till här samma dag (CLAUDE.md).",
   "kategorier": [
     {"id": "server", "namn": "Egna servrar (Cloudflare)"},
@@ -8,6 +8,7 @@
     {"id": "jobb", "namn": "Kalender och jobbet"},
     {"id": "media", "namn": "Film, TV och musik"},
     {"id": "data", "namn": "Sport, väder och trafik"},
+    {"id": "bil", "namn": "Bilarna"},
     {"id": "drift", "namn": "Kod, byggen och drift"},
     {"id": "claude", "namn": "Kopplingar i Claude"},
     {"id": "planerat", "namn": "Planerat"}
@@ -174,7 +175,7 @@
     },
     {
       "id": "tomtom", "namn": "TomTom (trafiken)", "kategori": "data", "status": "aktiv",
-      "vad": "Restiden med bil åt båda hållen mellan Palmbladsgatan 8 och Ritargatan 4, med köer.",
+      "vad": "Restiden med bil åt båda hållen mellan Palmbladsgatan 8 och Ritargatan 4, med köer. Används också av fliken Bilen (pendlingens kostnad och Räkna en resa).",
       "var": ["Jobb-TV", "Webb", "Mobil"], "konto": "TomTom developer-kontot",
       "nycklar": ["jobb.tomtomKey"], "utanforValvet": "",
       "filer": ["kontor/trafik.js"], "registrerad": "2026-12-03"
@@ -228,13 +229,43 @@
       "var": ["Claude"], "konto": "Spotify-kontot", "nycklar": [], "utanforValvet": "Styrs under Inställningar → Kopplingar i Claude.", "registrerad": "2026-12-03"
     },
     {
+      "id": "bilservern", "namn": "O.R.T.I.-bilen (bilservern)", "kategori": "server", "status": "aktiv",
+      "vad": "Hämtar bilarna från MyPeugeot och MyToyota var 15:e minut, även när O.R.T.I. är stängt, och lämnar dem till fliken Bilen i webbversionen (bara webben, inte TV-apparna). Upptäcker tankningar (bränslet stiger) och skickar Toyota-kommandon (lås, varningsblinkers, lampor, tuta) med PIN. Undantag från valvets regel (Yuris beslut 2026-12-03): servern har en egen krypterad kopia av bilinloggningarna (sin egen nyckel BIL_KEY) så att den kan hämta när appen är stängd; allt den sparar är krypterat. Kontot hos servern räknas fram ur huvudfrasen. Sätts upp med proxy/bil/satt-upp.command, som också hämtar appernas id:n från de öppna Home Assistant-projekten (de ligger aldrig i repot).",
+      "var": ["Webb", "Mobil"], "konto": "Cloudflare (Worker orti-bil + KV-lagring + schema var 15:e minut)",
+      "nycklar": [], "utanforValvet": "Serverns hemligheter BIL_KEY, PEUGEOT_APP och TOYOTA_APP ligger bara hos Cloudflare (Worker orti-bil).",
+      "filer": ["proxy/bil/", "webb/bil.js"], "registrerad": "2026-12-04"
+    },
+    {
+      "id": "mypeugeot", "namn": "MyPeugeot (Stellantis)", "kategori": "bil", "status": "aktiv",
+      "vad": "Peugeot 408 GT: bränsle, räckvidd, mätare, position, lås, dörrar, larm, service, olje- och kylvätsketemperatur, 12V-batteriet, snittförbrukning och varningslampor. Inofficiellt (Stellantis har ingen öppen API för privatpersoner): samma inloggning som MyPeugeot-appen, som Home Assistant-integrationen Stellantis Vehicles. Kopplas en gång med en kod från Peugeots inloggning på Macen i Chrome. Lås och tuta kräver Mac minin (MQTT + SMS-kod). Inloggningen (refresh-token) ligger i valvet, i posten bil.",
+      "var": ["Webb", "Mobil"], "konto": "MyPeugeot-kontot",
+      "nycklar": [], "utanforValvet": "",
+      "uppgifter": [{"id": "epost", "label": "E-post för MyPeugeot-kontot", "viktig": true}],
+      "filer": ["proxy/bil/worker.js", "webb/bil.js"], "registrerad": "2026-12-04"
+    },
+    {
+      "id": "mytoyota", "namn": "MyToyota (Toyota Connected Europe)", "kategori": "bil", "status": "aktiv",
+      "vad": "Toyota bZ4X och Yaris: bränsle eller batteri, räckvidd, laddning, mätare, position, lås, dörrar, fönster, varningslampor och månadens körning. Kommandon: lås, lås upp, varningsblinkers, lampor och tuta (kräver Toyotas fjärrtjänster, PIN i O.R.T.I.). Inofficiellt: samma inloggning som MyToyota-appen, som pytoyoda/ha_toyota. E-post och lösenord ligger i valvet, i posten bil.",
+      "var": ["Webb", "Mobil"], "konto": "MyToyota-kontot",
+      "nycklar": [], "utanforValvet": "",
+      "uppgifter": [{"id": "epost", "label": "E-post för MyToyota-kontot", "viktig": true}],
+      "filer": ["proxy/bil/worker.js", "webb/bil.js"], "registrerad": "2026-12-04"
+    },
+    {
+      "id": "openstreetmap", "namn": "OpenStreetMap (karta, stationer och laddare)", "kategori": "bil", "status": "aktiv",
+      "vad": "Kartan i fliken Bilen (Leaflet med OpenStreetMaps kartbilder) och närmaste bensinstationer och laddare (Overpass). Gratis, inget konto. Vägbeskrivningen öppnas i Apple Kartor. Bensinpriset fyller Yuri i själv när han tankar (inga automatiska priser, beslut 2026-12-03).",
+      "var": ["Webb", "Mobil"], "konto": "Inget konto",
+      "nycklar": [], "utanforValvet": "",
+      "filer": ["webb/bil.js"], "registrerad": "2026-12-04"
+    },
+    {
       "id": "jira", "namn": "Jira-fönster", "kategori": "planerat", "status": "planerad",
       "vad": "Ett fönster i O.R.T.I. som säger vilka Jira-ärenden på jobbet som har uppdaterats.",
       "var": ["Jobb-TV"], "konto": "", "nycklar": [], "utanforValvet": "", "registrerad": "2026-12-03"
     },
     {
       "id": "homeassistant", "namn": "Home Assistant", "kategori": "planerat", "status": "planerad",
-      "vad": "Smarta hemmet med Claude som hjärna: The Frame, lampor och högtalare, med röst och app. Körs på Macen tills servern finns.",
+      "vad": "Smarta hemmet med Claude som hjärna: The Frame, lampor och högtalare, med röst och app. Körs på Macen tills servern finns. Planerat där också: Peugeots lås och tuta (Stellantis Vehicles, MQTT).",
       "var": ["Hemma"], "konto": "", "nycklar": [], "utanforValvet": "", "registrerad": "2026-12-03"
     },
     {

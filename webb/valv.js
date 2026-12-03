@@ -340,6 +340,19 @@ var Valv = (function () {
     };
   }
 
+  /**
+   * Ett eget konto hos en annan O.R.T.I.-server (t.ex. bilservern, webb/bil.js): id och token härledda ur valvets, så
+   * att samma huvudfras räcker överallt. Servern ser aldrig valvets nyckel: svarar {id, token} (ingen nyckel).
+   */
+  function ident(name) {
+    var c = cfg();
+    if (!c) return Promise.reject(new Error('inte inloggad i valvet'));
+    return Promise.all([
+      crypto.subtle.digest('SHA-256', enc.encode('orti-server:' + name + ':' + c.id)),
+      crypto.subtle.digest('SHA-256', enc.encode('orti-server-token:' + name + ':' + c.token))
+    ]).then(function (b) { return {id: hex(b[0]).slice(0, 32), token: hex(b[1])}; });
+  }
+
   /** Det som ligger i valvet efter senaste synken (värdena stannar i den här webbläsaren, som de andra nycklarna). */
   function contents() { return read(SNAP, {}) || {}; }
 
@@ -364,6 +377,7 @@ var Valv = (function () {
     contents: contents,
     book: {load: bookLoad, update: bookUpdate},
     post: post,
+    ident: ident,
     listen: function (f) { listeners.push(f); }
   };
 })();

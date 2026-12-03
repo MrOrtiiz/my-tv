@@ -1,0 +1,9 @@
+# O.R.T.I.-bilen (worker.js). Sätts upp med satt-upp.command, som lägger till KV-lagringen nedan ([[kv_namespaces]] med
+# bindningen BIL) och hemligheterna BIL_KEY, PEUGEOT_APP och TOYOTA_APP. Inga hemligheter här (repot är publikt).
+name = "orti-bil"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# Hämtar bilarna var 15:e minut, även när O.R.T.I. är stängt.
+[triggers]
+crons = ["*/15 * * * *"]

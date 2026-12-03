@@ -180,6 +180,16 @@ Kreditkort (abonnemangen ger kortets budget), Året (diagram, månad för månad
   **Spara en kopia** laddar ner samma format, okrypterat.
 - Två enheter samtidigt: sparar den andra emellan visas den senaste versionen och ändringen görs om.
 
+## Fliken Bilen (`bil.js`, `proxy/bil/`, 2026-12-04)
+
+Egen flik mellan Hem och Jobbet i mobilvyn (bara webbversionen, inte TV-apparna): bilarna från MyPeugeot och MyToyota,
+hämtade av bilservern `orti-bil` var 15:e minut. Bilväljare (alla bilar på kontona), snabbknappar (Tanka/Ladda, Tankat,
+Resor, Karta, Detaljer, Styr), panelerna Bilen, Hälsa och Resor, och arken Lägg till bil, Stationer/Laddare (karta från
+OpenStreetMap, vägbeskrivning i Apple Kartor), Tankning (station, liter, kr/liter; upptäcks själv när bränslet stiger),
+Resor och kostnad (kr/km, pendlingen och Räkna en resa med TomTom-nyckeln, tankningar per månad), Detaljer och Styr
+(Toyota-kommandon med PIN). Inloggningarna och tankningsloggen ligger i valvet (`Valv.post('bil')`); bilservern har en
+egen krypterad kopia av inloggningarna (Yuris beslut 2026-12-03). Se `proxy/bil/README.md`.
+
 ## Nycklar på TV:arna (`tvnycklar.js`)
 
 Mobilvyn: Mer → Nycklar på TV:arna. TV-vyn: Inställningar → Nycklar på TV:arna. "Hämta från alla TV:ar" frågar

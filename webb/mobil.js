@@ -1,6 +1,7 @@
 /*
  * My TV – mobilvyn för iPhone och iPad (webb/mobil.html). Samma data som TV:arna, byggd för pekskärm:
  *   Hem     klockan, vädret i Uppsala, Barças matcher (Titta spelar matchen från IPTV), snabbval och favoriterna
+ *   Bilen   bilarna från MyPeugeot och MyToyota (bil.js, bilservern proxy/bil): bränsle, hälsa, stationer, tankningar, resor
  *   IPTV    samma app som IPTV på The Frame, för pekskärm (mobil-iptv.js): Favoriter, Sport, Live, TV-guide,
  *           Filmer, Serier och Inställningar, med sök, föräldralås, påminnelser, ljud och undertext
  *   Sök     IPTV:ns kanaler, filmer och serier, och TMDB: var en titel finns (streamingtjänsterna) och trailer
@@ -143,8 +144,8 @@
 
   // MARK: - Flikarna
 
-  var VIEWS = ['hem', 'jobb', 'iptv', 'connect', 'sok', 'mer', 'budget'];
-  var TITLES = {hem: 'My TV', jobb: 'Jobbet', iptv: 'Entertainment', connect: 'Connect', sok: 'Sök', mer: 'Mer', budget: 'Budget'};
+  var VIEWS = ['hem', 'bil', 'jobb', 'iptv', 'connect', 'sok', 'mer', 'budget'];
+  var TITLES = {hem: 'My TV', bil: 'Bilen', jobb: 'Jobbet', iptv: 'Entertainment', connect: 'Connect', sok: 'Sök', mer: 'Mer', budget: 'Budget'};
   // Gamla adresser: #live och #film är flikarna Live och Filmer i IPTV.
   var OLD = {live: 'iptv/live', film: 'iptv/films'};
   var drawn = {}, cur = '';
@@ -179,6 +180,7 @@
     if (v === 'connect') { Inbyggd.start(); if (location.hash !== '#connect') history.replaceState(null, '', '#connect'); return; }
     if (!drawn[v]) { drawn[v] = true; DRAW[v](); }
     else if (v === 'hem') Hem.tick();
+    else if (v === 'bil') Bil.again();
     if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
   }
   $('tabbar').addEventListener('click', function (e) {
@@ -2180,7 +2182,10 @@
     changed: function () { LIVE = null; GROUPS = null; }
   });
 
-  var DRAW = {hem: Hem.draw, jobb: Jobb.draw, sok: Sok.draw, mer: Mer.draw};
+  // Bilen (bil.js): MyPeugeot och MyToyota via bilservern (proxy/bil). Bara webbversionen, inte TV-apparna.
+  var Bil = window.MobilBil({el: el, toast: toast, HUD: HUD, Sheet: Sheet, show: show, jpref: jpref, ROUTE: ROUTE, hhmm: hhmm});
+
+  var DRAW = {hem: Hem.draw, bil: Bil.draw, jobb: Jobb.draw, sok: Sok.draw, mer: Mer.draw};
   // Skärmen ändrar storlek (iPad vrids, fönstret på Macen dras): kärnan ritas om i den storlek som nu får plats,
   // med skärmens upplösning, så att vyn alltid fyller skärmen utan att ändra form.
   (function () {
