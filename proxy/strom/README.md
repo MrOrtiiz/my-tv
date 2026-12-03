@@ -15,7 +15,12 @@ den inte.
   Raden den skriver ut (`https://orti-strom.….workers.dev#hemlighet`) klistras in i My TV → Inställningar →
   Strömproxy för IPTV, en gång per webbläsare. Att köra skriptet igen ger en ny hemlighet (den gamla slutar gälla).
 
+Att köra skriptet igen uppdaterar proxyn och behåller hemligheten (raden i My TV gäller fortfarande); `NY=1` före
+kommandot ger en ny hemlighet.
+
 Att tänka på:
+- Cloudflare låter inte en Worker hämta från en IP-adress direkt (fel 1003). En IPTV-server som bara har en IP-adress
+  nås därför via `<ip>.sslip.io`, ett namn som pekar på samma adress (sedan version 2).
 - Cloudflare skickar bara vidare till port 80 och 443 på https; på http fungerar andra portar (8080 m.fl.) enligt
   det som är känt, men en ovanlig port kan stoppas. My TV provar IPTV-länken genom proxyn när raden sparas.
 - Gratisnivån: 100 000 anrop per dygn. En HLS-kanal är ungefär ett anrop per segment (6–10 s), alltså några hundra

@@ -4,7 +4,7 @@
 #   bash <(curl -fsSL https://raw.githubusercontent.com/MrOrtiiz/my-tv/main/proxy/strom/satt-upp.command)
 #
 # Hämtar worker.js och wrangler.toml från repot till en tillfällig mapp, loggar in hos Cloudflare (webbläsaren), lägger
-# upp proxyn, skapar en ny hemlighet (en tidigare slutar gälla), provar proxyn och visar raden till My TV
+# upp proxyn, skapar en hemlighet första gången (sedan behålls den; NY=1 ger en ny), provar proxyn och visar raden till My TV
 # (Inställningar → Strömproxy för IPTV). Hemligheten sparas bara hos Cloudflare och i urklipp.
 
 set -u
@@ -47,9 +47,22 @@ script -q "$D/deploy.log" $W deploy
 URL=$(grep -o 'https://[A-Za-z0-9.-]*\.workers\.dev' "$D/deploy.log" | head -1)
 [ -n "$URL" ] || fail "Hittade ingen adress i svaret från Cloudflare (se ovan)."
 
-say "3/4  Ny hemlighet"
-S=$(openssl rand -hex 24)
-printf '%s' "$S" | $W secret put SECRET >/dev/null || fail "Kunde inte spara hemligheten hos Cloudflare."
+say "3/4  Hemligheten"
+# Finns den redan behålls den (samma rad som förut fungerar), om du inte ber om en ny: NY=1 före kommandot.
+HAS=$($W secret list 2>/dev/null | grep -c '"SECRET"')
+if [ "${NY:-0}" != "1" ] && [ "$HAS" -gt 0 ]; then
+  S=""
+  echo "Hemligheten är kvar – raden du redan har i My TV gäller fortfarande."
+else
+  S=$(openssl rand -hex 24)
+  printf '%s' "$S" | $W secret put SECRET >/dev/null || fail "Kunde inte spara hemligheten hos Cloudflare."
+fi
+
+if [ -z "$S" ]; then
+  say "Klart – proxyn är uppdaterad"
+  echo "Inget behöver ändras i My TV. Ladda om sidan."
+  exit 0
+fi
 
 say "4/4  Provar proxyn"
 ok=0

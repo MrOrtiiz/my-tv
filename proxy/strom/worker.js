@@ -11,7 +11,7 @@
 // Range skickas vidare (spola i filmer). Bara hemligheten öppnar proxyn, så att den inte blir ett öppet relä.
 // Inga adresser i hemnätet eller på servern själv (127.0.0.1, 192.168.x, 10.x …).
 
-const VERSION = 1;
+const VERSION = 2;
 const MAX_LIST = 1500000;   // HLS-listor är små; det här läses in och skrivs om
 
 function cors(h) {
@@ -70,7 +70,11 @@ export default {
 
     const host = m[3].replace(/:\d+$/, '');
     if (PRIVATE.test(host)) return reply('Adresser i hemnätet går inte via proxyn.', 403);
-    const target = m[2] + '://' + m[3] + (m[4] || '/') + url.search;
+    // Cloudflare låter inte en Worker hämta från en IP-adress direkt (fel 1003). En IPTV-server som bara har en
+    // IP-adress (195.128.27.253:8080) nås i stället via ett namn som pekar på samma adress: <ip>.sslip.io.
+    const ip = /^(\d{1,3}(?:\.\d{1,3}){3})(:\d+)?$/.exec(m[3]);
+    const hostPart = ip ? ip[1] + '.sslip.io' + (ip[2] || '') : m[3];
+    const target = m[2] + '://' + hostPart + (m[4] || '/') + url.search;
 
     const h = new Headers();
     const range = request.headers.get('Range');
