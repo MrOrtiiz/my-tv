@@ -34,10 +34,11 @@ server, borttagen lagring) skickar webbläsaren den dit igen.
 
 ## Koppla
 
-- **MyPeugeot**: på Macen i Chrome. Fliken Bilen → Lägg till bil → Öppna Peugeots inloggning, öppna konsolen (⌥⌘J),
-  logga in. Sidan går till `mymap://oauth2redirect/se?code=…` (MyPeugeot-appens adress) och konsolen visar raden i
-  rött. Klistra in raden (eller koden) och tryck Koppla. Koden gäller några minuter. I mobilen går det inte: där öppnar
-  MyPeugeot-appen adressen och tar koden.
+- **MyPeugeot**: på Macen i Chrome. Fliken Bilen → Lägg till bil → Öppna Peugeots inloggning. I den nya fliken, innan
+  inloggningen: utvecklarverktygen (⌥⌘I) → Nätverk → kryssa i Bevara logg, filtrera på `code=`. Logga in; sidan går till
+  `mymap://oauth2redirect/se?code=…` (MyPeugeot-appens adress) och blir tom. Högerklicka raden → Kopiera → Kopiera URL
+  (eller Rubriker → `location`), klistra in och tryck Koppla direkt (koden gäller några minuter, och bara en gång).
+  Konsolen visar ofta ingenting eftersom den töms när sidan byts. I mobilen går det inte: där tar MyPeugeot-appen koden.
 - **MyToyota**: e-post och lösenord i Lägg till bil. Servern provar inloggningen innan något sparas.
 - **PIN för kommandon** (Toyota): väljs i Lägg till bil. Fem fel PIN spärrar kommandon i 15 minuter.
 

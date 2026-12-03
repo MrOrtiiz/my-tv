@@ -452,9 +452,9 @@ window.MobilBil = function (api) {
     var pSec = el('div', 'bsec', b, 'MYPEUGEOT');
     var pinfo = el('ol', 'bsteps', b);
     ['Gör det här på Macen i Chrome (inte i mobilen: där öppnas MyPeugeot-appen och tar koden).',
-      'Tryck Öppna Peugeots inloggning. Öppna konsolen (⌥⌘J) i den nya fliken innan du loggar in.',
-      'Logga in med ditt MyPeugeot-konto och godkänn. Sidan blir tom, och i konsolen syns en röd rad med mymap://oauth2redirect/se?code=…',
-      'Kopiera hela raden (eller bara koden) och klistra in nedan. Koden gäller bara några minuter.'
+      'Tryck Öppna Peugeots inloggning. I den nya fliken: öppna utvecklarverktygen (⌥⌘I), fliken Nätverk, kryssa i Bevara logg och skriv code= i filtret – innan du loggar in.',
+      'Logga in med ditt MyPeugeot-konto och godkänn. Sidan blir tom. I Nätverk syns en rad med oauth2redirect (eller authorize med status 302).',
+      'Högerklicka raden → Kopiera → Kopiera URL (eller öppna den: Rubriker → location: mymap://oauth2redirect/se?code=…). Klistra in nedan och tryck Koppla direkt – koden gäller bara några minuter.'
     ].forEach(function (t) { el('li', '', pinfo, t); });
     var pa = el('div', 'bacts', b);
     btn(pa, 'bbtn', 'ÖPPNA PEUGEOTS INLOGGNING', function () {
