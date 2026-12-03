@@ -13,6 +13,7 @@
  *   jobb.<fält>                          webb.jobbet:fmtv.prefs: kalenderlänken, kalendrarna, TomTom, O.R.T.I.:s röst
  *   webb.topics                          webbens sök- och fjärrämnen (connect-webb.js): webben är samma enhet överallt
  *   connect.tvs                          TV:arna som kopplats i Connect (Hemma, Jobbet), trevägs: borttagen = borta överallt
+ *   connect.hus                          hushållets hemliga kanal där TV:arna anmäler sig (connect-webb.js)
  * Bara TV:ns webbversion: TV-apparna (The Frame, projektorn, jobbstickan) har kvar sina egna inställningar.
  */
 var Valv = (function () {
@@ -95,6 +96,7 @@ var Valv = (function () {
     if (window.ConnectWebb) {
       o['webb.topics'] = ConnectWebb.topics();
       o['connect.tvs'] = ConnectWebb.tvs();   // också tom: "inga TV:ar" är något annat än "okänt" (äldre versioner)
+      o['connect.hus'] = ConnectWebb.hus();
     }
     return o;
   }
@@ -118,6 +120,7 @@ var Valv = (function () {
     // Connect: webbens ämnen (samma enhet överallt) och TV:arna som kopplats någon annanstans.
     if (window.ConnectWebb) {
       if (filled(o['webb.topics'])) ConnectWebb.setTopics(o['webb.topics']);
+      if (filled(o['connect.hus']) && ConnectWebb.setHus(o['connect.hus'])) ConnectWebb.listen();
       if (Array.isArray(o['connect.tvs'])) ConnectWebb.applyTvs(o['connect.tvs']);
       ConnectWebb.devices();
     }
@@ -155,7 +158,7 @@ var Valv = (function () {
           [local, snap, remote].forEach(function (o) { Object.keys(o || {}).forEach(function (k) { keys[k] = 1; }); });
           Object.keys(keys).forEach(function (k) {
             // Connect sköts nedan; en sida utan connect-webb.js rör inte de nycklarna alls.
-            if (k === 'connect.tvs' || (k === 'webb.topics' && !window.ConnectWebb)) return;
+            if (k === 'connect.tvs' || ((k === 'webb.topics' || k === 'connect.hus') && !window.ConnectWebb)) return;
             if (!same(local[k], snap[k])) { mine = true; if (filled(local[k])) merged[k] = local[k]; else delete merged[k]; }
           });
           // Connects TV:ar läggs ihop i stället (kopplad på två ställen = båda finns kvar).

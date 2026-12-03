@@ -1381,8 +1381,37 @@ var Search = (function () {
     })});
   }
 
+  // MARK: - O.R.T.I. Connect hittar TV:n själv (2026-12-03)
+  //
+  // Hushållets hemliga kanal (fmtv-hus-…) kommer från My TV på webben ({t: 'hus'} på sökkanalen, webb/connect-webb.js)
+  // och sparas här (fmtv.hus). Med den anmäler sig TV:n när Free My TV startar, när den kommer tillbaka och var femte
+  // minut: sina två ämnen, namnet och gruppen. Connect i My TV lägger då till och kopplar TV:n utan QR-kod, och vet att
+  // den är på. Kanalen finns bara i Yuris valv och på TV:arna (kompisens projektor har inte den här koden).
+  var HUS = /^fmtv-hus-[A-Za-z0-9]{24}$/, husTimer = 0, husAt = 0;
+  function hus() { try { var h = localStorage.getItem('fmtv.hus') || ''; return HUS.test(h) ? h : ''; } catch (e) { return ''; } }
+  function announce() {
+    var h = hus();
+    if (!h) return;
+    husAt = Date.now();
+    var body = JSON.stringify({t: 'here', s: ensureTopic(), r: window.Koppla && Koppla.ensure ? Koppla.ensure() : '', n: tvName(), g: GROUP, p: TV.name, at: husAt});
+    var list = relays();
+    for (var i = 0; i < list.length; i++) http('POST', list[i] + h + '-ann', {}, body, 10000, function () {});
+  }
+  function startHus() {
+    clearInterval(husTimer);
+    if (!hus()) return;
+    announce();
+    husTimer = setInterval(announce, 300000);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && hus() && Date.now() - husAt > 60000) announce(); });
+  setTimeout(startHus, 4000);
+
   function fromPhone(o) {
     if (!o || !o.t) return;
+    if (o.t === 'hus') {   // kanalen från My TV på webben: spara och anmäl TV:n där
+      if (HUS.test(o.h || '') && o.h !== hus()) { try { localStorage.setItem('fmtv.hus', o.h); } catch (e) {} startHus(); }
+      return;
+    }
     phoneConnected = true;
     phoneAt = Date.now();
     // Väcker skärmen bara för det som syns på TV:n: en mobil, iPad eller dator som bara frågar efter läget (hemifrån,

@@ -35,6 +35,7 @@
   }).then(function (html) {
     var before = '<base href="' + root + dir + '">'
       + '<script>window.WEBB = ' + JSON.stringify({flik: flik, strom: strom, rot: root}).replace(/</g, '\\u003c') + ';<\/script>'
+      + '<script src="' + root + 'webb/lokal.js"><\/script>'   // Connect i samma webbläsare: direkt, utöver reläet
       + '<script src="' + root + 'webb/shim.js"><\/script>';
     html = html.replace(/<head>/i, '<head>' + before);
     if (flik === 'jobbet') {

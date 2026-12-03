@@ -85,7 +85,16 @@ iPhone och iPad öppnar mobilvyn (index.html skickar dit). Byggd för pekskärm,
   (Hemma = tv/, Jobbet = kontor/) har samma sök- och fjärrämnen i alla webbläsare (valvet: `webb.topics`) och står
   alltid i Connect som "My TV Hemma (webb)" och "My TV Jobbet (webb)", utan QR-kod; den webbläsare som har My TV
   öppen svarar, också med fliken stängd: skalet (app.js: Vakt) lyssnar på en ostartad fliks kanaler och startar
-  den i bakgrunden när Connect hör av sig. TV:arna som kopplas i Connect (Hemma, Jobbet; inte kompisens projektor) följer med valvet
+  den i bakgrunden när Connect hör av sig. I samma webbläsare pratar Connect och flikarna direkt (`lokal.js`,
+  BroadcastChannel, inlagd i flikarna och i `connect-ram.html`), så Connect i My TV är kopplad till webben också när
+  nätet stoppar reläet. TV-vyns Connect väljer fliken som syns; mobilvyns väljer den TV som är på.
+- **TV:arna anmäler sig själva** (2026-12-03): hushållets hemliga kanal `fmtv-hus-…` ligger i valvet (`connect.hus`).
+  My TV lär TV:arna den (`{t: 'hus'}` på deras sökkanal, sparat i reläet tills TV:n startar), och TV:arna
+  (`tv/search.js`, `kontor/search.js`; inte kompisens) anmäler sig där vid start, när de kommer tillbaka och var femte
+  minut. Webben lyssnar: en ny TV läggs till i Connect, en omkopplad får sina nya ämnen, och den som hörts av inom tio
+  minuter räknas som på. En TV som aldrig varit kopplad i My TV:s Connect behöver kanalen en gång (koppla den en gång
+  här, eller vänta tills den kopplas); sedan sköter den sig själv. TV-delen gäller när webb-grenen ligger på main.
+  TV:arna som kopplas i Connect (Hemma, Jobbet; inte kompisens projektor) följer med valvet
   (`connect.tvs`, trevägs: kopplad på ett ställe = kopplad överallt, borttagen = borta överallt; en äldre version
   utan listan tar aldrig bort något). Vilken TV som används väljs i Connect, per enhet. Den fristående Connect-appen
   på hemskärmen har sitt eget minne (iPhonen skiljer på hemskärmsappar).

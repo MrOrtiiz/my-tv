@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>O.R.T.I. Connect</title>
+<style>html,body{margin:0;background:#02060D;color:#C4E4F2;font:15px -apple-system,system-ui,sans-serif}
+#ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;opacity:.6;letter-spacing:.3em}</style>
+<!--
+  O.R.T.I. Connect inne i My TV på webben (mobilvyns flik Connect och TV-vyns Connect). Samma laddare som
+  phone/index.html: appen (phone/app.html med connect.js) från jsDelivr på senaste commiten i main, eller bredvid
+  (../phone/) utanför githack. Skillnaden: webb/lokal.js läggs in först, så att Connect och webbens flikar i samma
+  webbläsare pratar direkt med varandra, också när nätet stoppar reläet. Samma adress (raw.githack.com), så samma
+  kopplingar (localStorage) som Connect på den här enheten. Adressens #… följer med till appen.
+-->
+</head>
+<body>
+<div id="ld">O.R.T.I.</div>
+<script>
+(function () {
+  var REPO = 'MrOrtiiz/my-tv', KEY = 'fmtv.phone.sha';
+  var phone = new URL('../phone/', location.href).href, lokal = new URL('lokal.js', location.href).href;
+  var remote = /(^|\.)githack\.com$/.test(location.hostname) && !/[?&]local=1/.test(location.search);
+
+  function stored() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function store(sha) { try { localStorage.setItem(KEY, sha); } catch (e) {} }
+  function get(url, timeout, headers, done) {
+    var x = new XMLHttpRequest(), over = false;
+    function end(text) { if (over) return; over = true; done(text); }
+    try {
+      x.open('GET', url, true);
+      x.timeout = timeout;
+      for (var h in headers) if (headers.hasOwnProperty(h)) x.setRequestHeader(h, headers[h]);
+      x.onreadystatechange = function () { if (x.readyState === 4) end(x.status === 200 ? x.responseText : null); };
+      x.ontimeout = x.onerror = function () { end(null); };
+      x.send();
+    } catch (e) { end(null); }
+  }
+  function show(html, base, commit) {
+    var info = '<base href="' + base + '"><script src="' + lokal + '"><\/script><script>window.ORTI_LOADER = {commit: "' + commit + '"};<\/script>';
+    html = html.replace(/<head>/i, '<head>' + info);
+    document.open();
+    document.write(html);
+    document.close();
+  }
+  function local() {
+    get(phone + 'app.html', 15000, {}, function (html) {
+      if (html) { show(html, phone, 'lokal'); return; }
+      document.getElementById('ld').textContent = 'Kunde inte ladda O.R.T.I. Connect. Kontrollera nätet och försök igen.';
+    });
+  }
+  function open(sha, otherwise) {
+    var base = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + sha + '/phone/';
+    get(base + 'app.html', 10000, {}, function (html) {
+      if (!html || html.indexOf('connect.js') < 0) { otherwise(); return; }
+      store(sha);
+      show(html, base, sha.slice(0, 7));
+    });
+  }
+
+  if (!remote) { local(); return; }
+  var last = stored();
+  get('https://api.github.com/repos/' + REPO + '/commits/main', 5000, {Accept: 'application/vnd.github.sha'}, function (sha) {
+    sha = sha && /^[0-9a-f]{40}$/.test(sha.trim()) ? sha.trim() : '';
+    if (sha) open(sha, function () { if (last && last !== sha) open(last, local); else local(); });
+    else if (last) open(last, local);
+    else local();
+  });
+})();
+</script>
+</body>
+</html>

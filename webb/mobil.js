@@ -1537,7 +1537,8 @@
   // MARK: - O.R.T.I. Connect (phone/, samma kopplingar som Connect i den här webbläsaren)
 
   /**
-   * O.R.T.I. Connect inbyggd som en flik (phone/index.html i en ram, samma adress och samma kopplingar som förut).
+   * O.R.T.I. Connect inbyggd som en flik (connect-ram.html: phone/ i en ram, samma adress och samma kopplingar som förut,
+   * med webb/lokal.js så att den pratar direkt med webbens flikar i samma webbläsare).
    * Connects egna flikar flyttas upp under TV-väljaren och loggan överst tas bort, så att My TV:s flikrad är den enda
    * längst ner: webb/connect-inbyggd.css läggs in i ramen (samma ursprung). Laddaren skriver om sidan när appen har
    * hämtats, så ramen kollas tills appen finns och lagret sitter på plats. Inget i phone/ ändras för webbens skull.
@@ -1566,13 +1567,15 @@
       fit(doc);
     }
     function load(hash) {
-      if (typeof hash === 'string' && hash) f.src = ROOT + 'phone/index.html' + hash;
-      else if (!f.getAttribute('src')) f.src = ROOT + 'phone/index.html';
+      if (typeof hash === 'string' && hash) f.src = 'connect-ram.html' + hash;
+      else if (!f.getAttribute('src')) f.src = 'connect-ram.html';
     }
     var stale = false;
     return {
       load: load,
       start: function () {
+        // Den TV som är på (anmält sig nyss, webben också) väljs om den valda inte är det.
+        if (window.ConnectWebb && ConnectWebb.select() && f.getAttribute('src')) stale = true;
         if (stale && f.getAttribute('src')) { stale = false; f.src = f.src; }
         load(); check(); clearInterval(timer); timer = setInterval(check, 400);
       },
@@ -1582,8 +1585,14 @@
     };
   })();
   $('c-frame').addEventListener('load', function () { setTimeout(function () { if (cur === 'connect') Inbyggd.start(); }, 50); });
-  // Webben är alltid kopplad i Connect, och Connects TV:ar följer med valvet (connect-webb.js).
-  if (window.ConnectWebb) ConnectWebb.ensure();
+  // Webben är alltid kopplad i Connect, och Connects TV:ar följer med valvet (connect-webb.js). TV:arna som anmäler
+  // sig läggs till direkt.
+  if (window.ConnectWebb) {
+    ConnectWebb.ensure();
+    setTimeout(function () {
+      ConnectWebb.listen(function () { if (window.Valv && Valv.on()) Valv.sync(); Inbyggd.changed(); });
+    }, 1500);
+  }
   var connectIntro = false;   // O.R.T.I.-introt första gången Connect öppnas (intro.js; ramen hoppar över sitt eget)
   function openConnect(hash) {
     if (!connectIntro && window.OrtiIntro && OrtiIntro.again) connectIntro = OrtiIntro.again() || connectIntro;

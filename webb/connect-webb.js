@@ -160,7 +160,110 @@ var ConnectWebb = (function () {
     return changed;
   }
 
+  // MARK: - TV:arna anmäler sig själva (tv/search.js och kontor/search.js: announce)
+  //
+  // Hushållets hemliga kanal fmtv-hus-<24 tecken> ligger i valvet (connect.hus). My TV lär TV:arna den ({t: 'hus'} på
+  // deras sökkanal, sparat i reläet så att en avstängd TV får den när den startar), och TV:arna anmäler sig sedan där
+  // med sina ämnen. Här lyssnar webben: en ny TV läggs till i Connect, en TV med nya ämnen får dem, och den som hörts
+  // av nyss räknas som på (webb.connect.sedd). Webbens egna flikar anmäler sig också, så att mobilen vet att de är på.
+
+  var HUS = /^fmtv-hus-[A-Za-z0-9]{24}$/, RELAYS = ['https://orti-relay.ynafcop90.workers.dev/', 'https://ntfy.sh/'];
+  var ON = 10 * 60000;   // hörd av inom tio minuter = på
+  function mine() { return read('webb.connect', {}) || {}; }
+  function hus() {
+    var m = mine();
+    if (!HUS.test(m.hus || '')) { m.hus = 'fmtv-hus-' + rid(24); write('webb.connect', m); }
+    Object.keys(FLIK).forEach(function (f) { if (rawGet('webb.' + f + ':fmtv.hus') !== m.hus) rawSet('webb.' + f + ':fmtv.hus', m.hus); });
+    return m.hus;
+  }
+  function setHus(h) {
+    if (!HUS.test(h || '')) return false;
+    var m = mine();
+    if (m.hus === h) return false;
+    m.hus = h; m.lart = {};   // ny kanal: TV:arna behöver lära sig den igen
+    write('webb.connect', m);
+    hus();
+    return true;
+  }
+  function seen() { return read('webb.connect.sedd', {}) || {}; }
+  function active(d) { var t = seen(), a = Math.max(t[d.s] || 0, t[d.r] || 0); return Date.now() - a < ON ? a : 0; }
+
+  /** En anmälan från en TV: läggs till eller får nya ämnen; svarar 'ny', 'byt' eller ''. */
+  function found(x) {
+    if (!x || x.t !== 'here' || !ST.test(x.s || '') || (x.r && !RT.test(x.r))) return '';
+    if (x.g !== 'hemma' && x.g !== 'kontor') return '';
+    var S = store(), what = '', d = null, i, name = String(x.n || 'TV').slice(0, 40);
+    for (i = 0; i < S.devices.length && !d; i++) if (S.devices[i].s === x.s || (x.r && S.devices[i].r === x.r)) d = S.devices[i];
+    if (!d) for (i = 0; i < S.devices.length && !d; i++) {
+      var o = S.devices[i];   // samma TV med nya ämnen (kopplad om): samma namn och grupp, inte webben
+      if (!isWeb(o) && o.grp === x.g && o.name === name && !(o.s && seen()[o.s] > Date.now() - ON)) d = o;
+    }
+    if (!d) { S.devices.push(make({name: name, grp: x.g, s: x.s, r: x.r, platform: String(x.p || '').slice(0, 20)})); what = 'ny'; }
+    else if (d.s !== x.s || (x.r && d.r !== x.r)) { d.s = x.s; if (x.r) d.r = x.r; what = 'byt'; }
+    if (what) write(CK, S);
+    var t = seen();
+    t[x.s] = Date.now(); if (x.r) t[x.r] = Date.now();
+    write('webb.connect.sedd', t);
+    return what;
+  }
+
+  var husEs = [], husCb = null;
+  /** Lyssnar på anmälningarna (de senaste 15 minuterna först); cb(vad) när Connects lista ändrades. */
+  function listen(cb) {
+    husCb = cb || husCb;
+    husEs.forEach(function (x) { try { x.close(); } catch (e) {} });
+    husEs = [];
+    if (!window.EventSource) return;
+    var h = hus();
+    husEs = RELAYS.map(function (rl) {
+      var x = new EventSource(rl + h + '-ann/sse?since=15m');
+      x.onmessage = function (e) {
+        var m = null, o = null;
+        try { m = JSON.parse(e.data); o = JSON.parse(m.message); } catch (y) { return; }
+        if (!m || m.event !== 'message') return;
+        var what = found(o);
+        if (what && husCb) husCb(what, o);
+      };
+      return x;
+    });
+    teach();
+    // En TV som just kopplats i Connect får kanalen inom en minut.
+    clearInterval(listen.t);
+    listen.t = setInterval(teach, 60000);
+  }
+
+  /** Lär TV:arna i Connect kanalen (en gång per dygn och TV), sparat i reläet tills TV:n startar. */
+  function teach() {
+    var h = hus(), m = mine(), lart = m.lart || {}, now = Date.now(), any = false;
+    store().devices.forEach(function (d) {
+      if (isWeb(d) || d.grp === 'kompis' || !ST.test(d.s || '')) return;
+      if (lart[d.s] && now - lart[d.s] < 86400000) return;
+      lart[d.s] = now; any = true;
+      var body = JSON.stringify({t: 'hus', h: h});
+      RELAYS.forEach(function (rl) { fetch(rl + d.s + '-tv', {method: 'POST', body: body, cache: 'no-store', referrerPolicy: 'no-referrer'}).catch(function () {}); });
+    });
+    if (any) { m.lart = lart; write('webb.connect', m); }
+  }
+
+  /** Väljer enheten i Connect: webbens flik (TV-vyn), annars den som är på. Svarar true om valet ändrades. */
+  function select(flik) {
+    var S = store(), d = null, i;
+    if (flik) for (i = 0; i < S.devices.length && !d; i++) if (S.devices[i].webb === flik) d = S.devices[i];
+    if (!flik) {
+      var cur = null;
+      for (i = 0; i < S.devices.length && !cur; i++) if (S.devices[i].id === S.current) cur = S.devices[i];
+      if (cur && active(cur)) return false;
+      var best = 0;
+      S.devices.forEach(function (o) { var a = active(o); if (a > best) { best = a; d = o; } });
+    }
+    if (!d || S.current === d.id) return false;
+    S.current = d.id;
+    write(CK, S);
+    return true;
+  }
+
   return {topics: topics, setTopics: setTopics, devices: devices, tvs: tvs, mergeTvs: mergeTvs, applyTvs: applyTvs,
+    hus: hus, setHus: setHus, listen: listen, found: found, select: select, active: active, teach: teach,
     /** Vid start: webbens ämnen finns och webben står i Connect. */
-    ensure: function () { try { return devices(); } catch (e) { return false; } }};
+    ensure: function () { try { hus(); return devices(); } catch (e) { return false; } }};
 })();

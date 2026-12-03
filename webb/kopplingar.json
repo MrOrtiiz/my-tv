@@ -15,14 +15,14 @@
   "kopplingar": [
     {
       "id": "valvet", "namn": "O.R.T.I.-valvet", "kategori": "server", "status": "aktiv",
-      "vad": "Sparar alla nycklar och länkar krypterade med din huvudfras, så att en ny webbläsare bara behöver frasen. Kopplingsboken på den här sidan (konton, e-post, anteckningar) ligger också där, krypterad på samma sätt. Sedan 2026-12-03 också O.R.T.I. Connect: TV:arna som kopplats (Hemma och Jobbet, inte kompisens projektor) och webbens egna kopplingskoder, så att Connect i My TV kommer ihåg samma TV:ar överallt och webben alltid är kopplad (webb/connect-webb.js).",
+      "vad": "Sparar alla nycklar och länkar krypterade med din huvudfras, så att en ny webbläsare bara behöver frasen. Kopplingsboken på den här sidan (konton, e-post, anteckningar) ligger också där, krypterad på samma sätt. Sedan 2026-12-03 också O.R.T.I. Connect: TV:arna som kopplats (Hemma och Jobbet, inte kompisens projektor) och webbens egna kopplingskoder, så att Connect i My TV kommer ihåg samma TV:ar överallt och webben alltid är kopplad (webb/connect-webb.js), och hushållets hemliga kanal där TV:arna (Hemma och Jobbet) anmäler sig så att Connect hittar dem själv.",
       "var": ["Webb", "Mobil"], "konto": "Cloudflare (Worker orti-valv + KV-lagring)",
       "nycklar": [], "utanforValvet": "Huvudfrasen: bara i din lösenordshanterare (kontonamn O.R.T.I.-valvet).",
       "filer": ["proxy/valv/", "webb/valv.js", "webb/connect-webb.js"], "registrerad": "2026-12-03"
     },
     {
       "id": "relay", "namn": "O.R.T.I.-reläet", "kategori": "server", "status": "aktiv",
-      "vad": "Bär meddelandena mellan mobilen (O.R.T.I. Connect) och TV:arna: fjärrkontrollen, sökningar, kopplingskoden, Mission Control och inställningar som skickas mellan TV:arna. Ersatte ntfy.sh som huvudväg 2026-12-01.",
+      "vad": "Bär meddelandena mellan mobilen (O.R.T.I. Connect) och TV:arna: fjärrkontrollen, sökningar, kopplingskoden, Mission Control och inställningar som skickas mellan TV:arna. Sedan 2026-12-03 också TV:arnas anmälningar på hushållets kanal (tv/ och kontor/ search.js), så att Connect i My TV hittar dem utan QR-kod. Ersatte ntfy.sh som huvudväg 2026-12-01.",
       "var": ["Hemma-TV", "Jobb-TV", "Kompisens projektor", "Connect", "Webb"], "konto": "Cloudflare (Worker orti-relay)",
       "nycklar": [], "utanforValvet": "",
       "filer": ["proxy/relay/"], "registrerad": "2026-12-03"

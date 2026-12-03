@@ -8,6 +8,14 @@
 
   // Webben är alltid kopplad i Connect (connect-webb.js): samma ämnen i alla webbläsare, innan flikarna startar.
   if (window.ConnectWebb) ConnectWebb.ensure();
+  // TV:arna som anmäler sig (Hemma, Jobbet): nya läggs till i Connect och följer med valvet.
+  if (window.ConnectWebb) setTimeout(function () {
+    ConnectWebb.listen(function () {
+      if (window.Valv && Valv.on()) Valv.sync();
+      var cf = document.getElementById('c-frame'), box = document.getElementById('connect');
+      if (cf && cf.getAttribute('src') && box && box.hidden) cf.src = cf.src;
+    });
+  }, 1500);
 
   var FLIKAR = ['hemma', 'jobbet', 'iptv'];
   var NAMN = {hemma: 'Hemma', jobbet: 'Jobbet', iptv: 'IPTV'};
@@ -414,14 +422,18 @@
     return '';
   }
 
-  // MARK: - O.R.T.I. Connect (phone/index.html, samma app och samma kopplingar som Connect i den här webbläsaren)
+  // MARK: - O.R.T.I. Connect (connect-ram.html: samma app och samma kopplingar som Connect i den här webbläsaren, och
+  // med webb/lokal.js direkt kopplad till flikarna här, också när nätet stoppar reläet)
 
-  var CONNECT = '../phone/index.html';
+  var CONNECT = 'connect-ram.html';
   var connectIntro = false;   // O.R.T.I.-introt första gången Connect öppnas (intro.js; ramen hoppar över sitt eget)
   function openConnect(hash) {
     if (!connectIntro && window.OrtiIntro && OrtiIntro.again) connectIntro = OrtiIntro.again() || connectIntro;
     var f = $('c-frame');
+    // Connect styr webben du har öppen: fliken som syns (IPTV: Hemma). Byts valet läses Connect om.
+    var changed = window.ConnectWebb && ConnectWebb.select(cur === 'jobbet' ? 'jobbet' : 'hemma');
     if (hash || !f.getAttribute('src')) f.src = CONNECT + (hash || '');
+    else if (changed) f.src = f.src;
     $('connect').hidden = false;
     closeSheet();
   }
