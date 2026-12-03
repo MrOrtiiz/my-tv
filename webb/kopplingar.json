@@ -76,6 +76,13 @@
       "filer": ["kontor/kalender-script.gs", "kontor/kalender.js", "tv/kalender.js"], "registrerad": "2026-12-03"
     },
     {
+      "id": "budget", "namn": "Hushållsbudgeten", "kategori": "server", "status": "aktiv",
+      "vad": "Hushållets budget (budget mot utfall per månad, kreditkortets abonnemang, året) i O.R.T.I. Hem: knappen Budget i mobilvyns Hem och i TV-vyn. Beloppen ligger bara i valvet, krypterade med huvudfrasen, en egen post per år; repot har bara koden och webbläsaren sparar inga belopp. Flyttad från Claude-artifacten Hushållsbudget med Importera fil.",
+      "var": ["Webb", "Mobil"], "konto": "Inget eget (O.R.T.I.-valvet)",
+      "nycklar": [], "utanforValvet": "",
+      "filer": ["webb/budget.html", "webb/budget.js", "webb/budget.css", "webb/valv.js"], "registrerad": "2026-12-03"
+    },
+    {
       "id": "arshjul", "namn": "Årshjulet (HUL)", "kategori": "jobb", "status": "aktiv",
       "vad": "Läser och sparar årshjulet för HUL genom ett eget Apps Script, så att det syns på jobb-TV:n och kan ändras från O.R.T.I. Connect. Knappen Årshjul på webben (TV-vyn och mobilvyns Hem) öppnar årshjulet i Claude.",
       "var": ["Jobb-TV", "Connect", "Webb"], "konto": "Google-kontot som äger årshjulsfilen",

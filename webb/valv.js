@@ -287,6 +287,57 @@ var Valv = (function () {
     });
   }
 
+  // MARK: - Egna poster (t.ex. hushållsbudgeten, webb/budget.js)
+  //
+  // Som kopplingsboken: en egen post per namn i samma valv, med id och token härledda ur valvets och krypterad med
+  // samma nyckel. Innehållet stannar inte i webbläsaren (bara i minnet medan sidan är öppen), och det publika repot
+  // har bara koden. Valvet tar högst 64 kB per post, så stora saker delas upp (budgeten: en post per år).
+
+  function postCfg(c, name) {
+    return Promise.all([
+      crypto.subtle.digest('SHA-256', enc.encode('orti-valv-post:' + name + ':' + c.id)),
+      crypto.subtle.digest('SHA-256', enc.encode('orti-valv-post-token:' + name + ':' + c.token))
+    ]).then(function (b) { return {id: hex(b[0]).slice(0, 32), token: hex(b[1]), key: c.key, url: c.url}; });
+  }
+  /**
+   * En egen post: load() → {data (null om posten inte finns), rev}; save(data, rev) → {rev, at}. Hann en annan enhet
+   * spara emellan blir felet {konflikt: true, data, rev} med det som ligger i valvet nu.
+   */
+  function post(name) {
+    function pc() {
+      var c = cfg();
+      return c ? postCfg(c, name) : Promise.reject(new Error('inte inloggad i valvet'));
+    }
+    return {
+      load: function () {
+        return pc().then(function (p) {
+          return req(p, 'GET').then(function (r) {
+            if (r.status === 404) return {data: null, rev: undefined};
+            if (r.status !== 200) throw new Error(r.error || 'valvet svarade ' + r.status);
+            return open(p, r).then(function (d) { return {data: d, rev: r.rev, at: r.at}; });
+          });
+        });
+      },
+      save: function (data, rev) {
+        return pc().then(function (p) {
+          return seal(p, data).then(function (b) {
+            b.rev = rev;
+            return req(p, 'PUT', b);
+          }).then(function (w) {
+            if (w.status === 409) {
+              return open(p, w).then(function (d) {
+                var e = new Error('ändrad på en annan enhet'); e.konflikt = true; e.data = d; e.rev = w.rev; throw e;
+              });
+            }
+            if (w.status === 413) throw new Error('för stort för valvet');
+            if (!w.ok) throw new Error(w.error || 'valvet sparade inte (' + w.status + ')');
+            return {rev: w.rev, at: w.at};
+          });
+        });
+      }
+    };
+  }
+
   /** Det som ligger i valvet efter senaste synken (värdena stannar i den här webbläsaren, som de andra nycklarna). */
   function contents() { return read(SNAP, {}) || {}; }
 
@@ -310,6 +361,7 @@ var Valv = (function () {
     names: function () { var o = contents(); return Object.keys(o).filter(function (k) { return filled(o[k]); }).sort(); },
     contents: contents,
     book: {load: bookLoad, update: bookUpdate},
+    post: post,
     listen: function (f) { listeners.push(f); }
   };
 })();

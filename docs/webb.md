@@ -156,6 +156,21 @@ Mobilvyn: Mer → O.R.T.I.-valvet. TV-vyn: Inställningar → O.R.T.I.-valvet. S
 allt; finns det inte (första gången) skapas det med nycklarna i den här webbläsaren efter att frasen skrivits två
 gånger. Krypterat i webbläsaren, se `proxy/valv/README.md`. Bara webben; TV-apparna påverkas inte.
 
+## Hushållsbudgeten (`budget.html`, `budget.js`, `budget.css`, 2026-12-03)
+
+Claude-artifacten Hushållsbudget inbakad i O.R.T.I. Hem: knappen Budget i mobilvyns Hem (vyn `#budget`, en ram som
+Connect) och i TV-vyns verktygsrad, plus Mer → Hushållsbudget. Samma funktioner: Månad (budget mot utfall per rad),
+Kreditkort (abonnemangen ger kortets budget), Året (diagram, månad för månad, per kategori), år Okt–dec 2026 och 2027
+(nytt år: `YEARS` i `budget.js`).
+
+- **Privat:** repot är publikt, så här finns bara koden. Beloppen ligger krypterade med huvudfrasen i valvet, en egen
+  post per år (`Valv.post('budget-<år>')`, id och token härledda ur valvets, max 64 kB per post). De hålls bara i minnet
+  medan sidan är öppen; service workern cachar inte valvet. Utan inloggning visas bara inloggningsrutan.
+- **Dölj** suddar ut alla belopp (när någon tittar på skärmen); valet kommer ihåg.
+- **Importera fil** läser `Hushallsbudget.json` (`{years: {"2026": …, "2027": …}}`, eller artifactens `{y2026, main}`).
+  **Spara en kopia** laddar ner samma format, okrypterat.
+- Två enheter samtidigt: sparar den andra emellan visas den senaste versionen och ändringen görs om.
+
 ## Nycklar på TV:arna (`tvnycklar.js`)
 
 Mobilvyn: Mer → Nycklar på TV:arna. TV-vyn: Inställningar → Nycklar på TV:arna. "Hämta från alla TV:ar" frågar

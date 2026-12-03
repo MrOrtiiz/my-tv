@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<script src="pin.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02060D">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>O.R.T.I. – Hushållsbudget</title>
+<link rel="icon" type="image/png" sizes="192x192" href="ikoner/mytv-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="O.R.T.I.">
+<link rel="apple-touch-icon" sizes="180x180" href="ikoner/mytv-180.png">
+<link rel="stylesheet" href="budget.css">
+</head>
+<body>
+<!--
+  Hushållsbudgeten i O.R.T.I. Hem. Det här repot är publikt: här finns bara koden. Alla belopp ligger krypterade med
+  huvudfrasen i O.R.T.I.-valvet (webb/valv.js, Valv.post), en post per år, och hålls bara i minnet medan sidan är öppen.
+-->
+<div id="app">
+  <header id="top">
+    <a id="back" href="mobil.html#hem" aria-label="Tillbaka till O.R.T.I. Hem">‹</a>
+    <img src="ikoner/emblem.png" alt="">
+    <div class="ttl">
+      <h1>Hushållsbudget</h1>
+      <p id="state" aria-live="polite">Privat · krypterad i valvet</p>
+    </div>
+    <button id="hide" class="ghost" aria-pressed="false" title="Dölj beloppen när någon tittar">Dölj</button>
+  </header>
+
+  <section id="login" class="card" hidden>
+    <h2>Lås upp budgeten</h2>
+    <p class="dim">Budgeten ligger krypterad i O.R.T.I.-valvet. Skriv samma huvudfras som i My TV. Utan den kan ingen läsa beloppen, inte ens på GitHub.</p>
+    <form id="lf" autocomplete="on">
+      <input id="lu" name="username" type="text" autocomplete="username" value="O.R.T.I.-valvet" readonly aria-label="Konto">
+      <input id="lp" name="password" type="password" placeholder="Huvudfras" autocomplete="current-password" aria-label="Huvudfras">
+      <button id="lgo" type="submit" class="pri">Lås upp</button>
+    </form>
+    <p id="lmsg" class="msg"></p>
+  </section>
+
+  <div id="budget" hidden></div>
+  <div id="sheet-root"></div>
+  <input id="imp-file" type="file" accept="application/json,.json" hidden>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="connect-webb.js"></script>
+<script src="valv.js"></script>
+<script src="budget.js"></script>
+</body>
+</html>

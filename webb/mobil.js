@@ -41,6 +41,7 @@
     star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
     key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+    budget: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M3.5 9.5h17M7 14.5h4"/><circle cx="16.5" cy="14.5" r="1.3"/>',
     arshjul: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.8"/><path d="M12 3.5v4.7M20.5 12h-4.7M12 20.5v-4.7"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     cloud: '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/>',
@@ -141,8 +142,8 @@
 
   // MARK: - Flikarna
 
-  var VIEWS = ['hem', 'jobb', 'iptv', 'connect', 'sok', 'mer'];
-  var TITLES = {hem: 'My TV', jobb: 'Jobbet', iptv: 'Entertainment', connect: 'Connect', sok: 'Sök', mer: 'Mer'};
+  var VIEWS = ['hem', 'jobb', 'iptv', 'connect', 'sok', 'mer', 'budget'];
+  var TITLES = {hem: 'My TV', jobb: 'Jobbet', iptv: 'Entertainment', connect: 'Connect', sok: 'Sök', mer: 'Mer', budget: 'Budget'};
   // Gamla adresser: #live och #film är flikarna Live och Filmer i IPTV.
   var OLD = {live: 'iptv/live', film: 'iptv/films'};
   var drawn = {}, cur = '';
@@ -172,6 +173,8 @@
       else history.replaceState(null, '', '#iptv/' + MI.tab());
       return;
     }
+    // Budgeten (budget.html, krypterad i valvet): hämtar det senaste när den visas igen.
+    if (v === 'budget') { Budget.show(); if (location.hash !== '#budget') history.replaceState(null, '', '#budget'); return; }
     if (v === 'connect') { Inbyggd.start(); if (location.hash !== '#connect') history.replaceState(null, '', '#connect'); return; }
     if (!drawn[v]) { drawn[v] = true; DRAW[v](); }
     else if (v === 'hem') Hem.tick();
@@ -517,7 +520,8 @@
       v.textContent = '';
       top = hudTop(v, "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE", [
         ['Sport', ICON.sport, function () { show('iptv/sport'); }], ['Live', ICON.live, function () { show('iptv/live'); }],
-        ['Filmer', ICON.film, function () { show('iptv/films'); }], ['Årshjul', ICON.arshjul, openArshjul], ['Connect', 'emblem', openConnect]]);
+        ['Filmer', ICON.film, function () { show('iptv/films'); }], ['Årshjul', ICON.arshjul, openArshjul], ['Budget', ICON.budget, function () { show('budget'); }],
+        ['Connect', 'emblem', openConnect]]);
       drawBarca = barcaPanel(v);
       drawWx = wxPanel(v);
       sys = HUD.panel(v, 'SYSTEM  ::  HEMMA');
@@ -1520,6 +1524,7 @@
       el('h2', 'sec', v, 'O.R.T.I.');
       var o = el('div', 'list', v);
       row(o, 'emblem', 'O.R.T.I. Connect', 'Styr TV:arna, sök och prata med O.R.T.I.', openConnect);
+      row(o, ICON.budget, 'Hushållsbudget', 'Privat, krypterad i valvet', function () { show('budget'); });
 
       el('h2', 'sec', v, 'Inställningar');
       var s = el('div', 'list', v);
@@ -1822,6 +1827,15 @@
     }, 1500);
   }
   var connectIntro = false;   // O.R.T.I.-introt första gången Connect öppnas (intro.js; ramen hoppar över sitt eget)
+  /** Hushållsbudgeten (budget.html) i en ram, som Connect. Beloppen ligger krypterade i valvet, aldrig i repot. */
+  var Budget = {
+    show: function () {
+      var f = $('b-frame');
+      if (!f.getAttribute('src')) f.src = 'budget.html?inbyggd=1';
+      else try { f.contentWindow.postMessage('budget:visas', location.origin); } catch (e) {}
+    }
+  };
+
   /** HUL:s årshjul i Claude (hjulet, ärendena och importen från Excel), i en ny flik. */
   function openArshjul() { window.open('https://claude.ai/artifact/DKBw7fNRDwkyS4hJQs31BR', '_blank', 'noopener'); }
 
