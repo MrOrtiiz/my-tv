@@ -38,7 +38,9 @@
     ['jobb.orti.fishVoice', 'Fish-röst', 'val', 'O.R.T.I.:s röst'],
     ['jobb.orti.fishModel', 'Fish-modell', 'val', 'O.R.T.I.:s röst'],
     ['hemma.kal.url', 'Kalenderlänk (privat)', 'länk', 'Hemma'],
-    ['hemma.kal.on', 'Valda kalendrar', 'val', 'Hemma']
+    ['hemma.kal.on', 'Valda kalendrar', 'val', 'Hemma'],
+    ['connect.tvs', 'TV:arna som kopplats i Connect', 'val', 'O.R.T.I. Connect'],
+    ['webb.topics', 'Webbens kopplingskoder (samma i alla webbläsare)', 'val', 'O.R.T.I. Connect']
   ];
   var LABEL = {};
   FIELDS.forEach(function (f) { LABEL[f[0]] = f[1]; });

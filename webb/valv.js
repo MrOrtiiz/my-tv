@@ -11,6 +11,8 @@
  *   iptv, tmdb, claude, plex, stremio   webb.delat (delas av flikarna och mobilvyn)
  *   strom                                webb.strom (strömproxyn)
  *   jobb.<fält>                          webb.jobbet:fmtv.prefs: kalenderlänken, kalendrarna, TomTom, O.R.T.I.:s röst
+ *   webb.topics                          webbens sök- och fjärrämnen (connect-webb.js): webben är samma enhet överallt
+ *   connect.tvs                          TV:arna som kopplats i Connect (Hemma, Jobbet), trevägs: borttagen = borta överallt
  * Bara TV:ns webbversion: TV-apparna (The Frame, projektorn, jobbstickan) har kvar sina egna inställningar.
  */
 var Valv = (function () {
@@ -90,6 +92,10 @@ var Valv = (function () {
     HEMMA.forEach(function (k) { if (filled(h[k])) o['hemma.' + k] = h[k]; });
     var r = read(REMK, null);
     if (r && r.satt && r.topic) o['jobb.remTopic'] = r.topic;
+    if (window.ConnectWebb) {
+      o['webb.topics'] = ConnectWebb.topics();
+      o['connect.tvs'] = ConnectWebb.tvs();   // också tom: "inga TV:ar" är något annat än "okänt" (äldre versioner)
+    }
     return o;
   }
   /** Skriver valvets innehåll till webbläsaren; svarar true om strömproxyn ändrades (då behöver sidan laddas om). */
@@ -109,6 +115,12 @@ var Valv = (function () {
     if (JSON.stringify(ns) !== JSON.stringify(s && s.url ? {url: s.url, secret: s.secret} : null)) { write('webb.strom', ns); stromChanged = true; }
     // IPTV-länken finns också som fliken IPTV:s egen (iptv/store.js); den följer med.
     if (filled(o.iptv)) write('webb.iptv:iptv.link', o.iptv); else LS.removeItem('webb.iptv:iptv.link');
+    // Connect: webbens ämnen (samma enhet överallt) och TV:arna som kopplats någon annanstans.
+    if (window.ConnectWebb) {
+      if (filled(o['webb.topics'])) ConnectWebb.setTopics(o['webb.topics']);
+      if (Array.isArray(o['connect.tvs'])) ConnectWebb.applyTvs(o['connect.tvs']);
+      ConnectWebb.devices();
+    }
     return stromChanged;
   }
   function same(a, b) { return JSON.stringify(sortKeys(a)) === JSON.stringify(sortKeys(b)); }
@@ -142,8 +154,16 @@ var Valv = (function () {
           var keys = {};
           [local, snap, remote].forEach(function (o) { Object.keys(o || {}).forEach(function (k) { keys[k] = 1; }); });
           Object.keys(keys).forEach(function (k) {
+            // Connect sköts nedan; en sida utan connect-webb.js rör inte de nycklarna alls.
+            if (k === 'connect.tvs' || (k === 'webb.topics' && !window.ConnectWebb)) return;
             if (!same(local[k], snap[k])) { mine = true; if (filled(local[k])) merged[k] = local[k]; else delete merged[k]; }
           });
+          // Connects TV:ar läggs ihop i stället (kopplad på två ställen = båda finns kvar).
+          if (window.ConnectWebb) {
+            var tvs = ConnectWebb.mergeTvs(local['connect.tvs'], remote['connect.tvs'], snap['connect.tvs']);
+            if (!same(local['connect.tvs'], snap['connect.tvs'])) mine = true;
+            merged['connect.tvs'] = tvs;
+          }
           var changed = !same(merged, local), reload = changed ? apply(merged) : false;
           var push = r.status === 404 || !same(merged, remote);
           if (!push) { write(SNAP, merged); return {ok: true, changed: changed, reload: reload, at: r.at}; }
@@ -199,6 +219,10 @@ var Valv = (function () {
           // Första gången på enheten: valvet vinner där båda har något; det som bara finns här skickas till valvet.
           var local = collect(), merged = JSON.parse(JSON.stringify(remote));
           Object.keys(local).forEach(function (k) { if (!filled(merged[k])) merged[k] = local[k]; });
+          // Connects TV:ar: både de som finns här och de i valvet.
+          if (window.ConnectWebb) {
+            merged['connect.tvs'] = ConnectWebb.mergeTvs(local['connect.tvs'], remote['connect.tvs'], []);
+          }
           var reload = apply(merged);
           write(SNAP, remote);
           return sync().then(function (st) { st.reload = st.reload || reload; st.changed = true; st.loggedIn = true; return st; });

@@ -6,6 +6,9 @@
 (function () {
   'use strict';
 
+  // Webben är alltid kopplad i Connect (connect-webb.js): samma ämnen i alla webbläsare, innan flikarna startar.
+  if (window.ConnectWebb) ConnectWebb.ensure();
+
   var FLIKAR = ['hemma', 'jobbet', 'iptv'];
   var NAMN = {hemma: 'Hemma', jobbet: 'Jobbet', iptv: 'IPTV'};
   var touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -560,7 +563,13 @@
 
   // Valvet: synka vid start och när My TV kommer tillbaka; kom något nytt laddas flikarna om (de läser nycklarna då).
   if (window.Valv) {
-    Valv.listen(function (st) { if (st.ok && st.changed && !st.reload) reloadAll(); });
+    Valv.listen(function (st) {
+      if (!(st.ok && st.changed && !st.reload)) return;
+      reloadAll();
+      // Connect (om den har öppnats): läs om listan med TV:arna när den inte syns.
+      var cf = $('c-frame');
+      if (cf.getAttribute('src') && $('connect').hidden) cf.src = cf.src;
+    });
     Valv.auto(function () { location.reload(); });
   }
 

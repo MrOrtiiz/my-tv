@@ -1546,13 +1546,21 @@
       if (typeof hash === 'string' && hash) f.src = ROOT + 'phone/index.html' + hash;
       else if (!f.getAttribute('src')) f.src = ROOT + 'phone/index.html';
     }
+    var stale = false;
     return {
       load: load,
-      start: function () { load(); check(); clearInterval(timer); timer = setInterval(check, 400); },
-      stop: function () { clearInterval(timer); }
+      start: function () {
+        if (stale && f.getAttribute('src')) { stale = false; f.src = f.src; }
+        load(); check(); clearInterval(timer); timer = setInterval(check, 400);
+      },
+      stop: function () { clearInterval(timer); },
+      /** Connects lista ändrades utanför (valvet): ramen läses om nästa gång fliken visas, eller nu om den inte syns. */
+      changed: function () { if (!f.getAttribute('src')) return; if (cur === 'connect') stale = true; else f.src = f.src; }
     };
   })();
   $('c-frame').addEventListener('load', function () { setTimeout(function () { if (cur === 'connect') Inbyggd.start(); }, 50); });
+  // Webben är alltid kopplad i Connect, och Connects TV:ar följer med valvet (connect-webb.js).
+  if (window.ConnectWebb) ConnectWebb.ensure();
   function openConnect(hash) {
     Inbyggd.load(hash);
     show('connect');
@@ -1606,6 +1614,7 @@
       LIVE = null; GROUPS = null; useAt = '';
       Object.keys(drawn).forEach(function (k) { if (k !== cur && k !== 'iptv') drawn[k] = false; });
       MI.reset();
+      Inbyggd.changed();
       toast('Nycklarna uppdaterades från valvet.');
     });
     Valv.auto(function () { location.reload(); });

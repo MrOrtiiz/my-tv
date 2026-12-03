@@ -72,6 +72,13 @@ iPhone och iPad öppnar mobilvyn (index.html skickar dit). Byggd för pekskärm,
   kopplingar som `phone/index.html`, i en ram. `webb/connect-inbyggd.css` läggs in i ramen (samma ursprung): loggan
   överst bort, TV-väljaren kvar och Connects flikar (Kontroll, Sök, O.R.T.I., Sparat, System) uppflyttade under den,
   så att My TV:s flikrad är den enda längst ner. Datorläget (≥ 960 punkter) lämnas som det är. `phone/` ändras inte.
+- **Connect kommer ihåg TV:arna, och webben är alltid kopplad** (`connect-webb.js`, 2026-12-03): My TV på webben
+  (Hemma = tv/, Jobbet = kontor/) har samma sök- och fjärrämnen i alla webbläsare (valvet: `webb.topics`) och står
+  alltid i Connect som "My TV Hemma (webb)" och "My TV Jobbet (webb)", utan QR-kod; den webbläsare som har My TV
+  öppen svarar. TV:arna som kopplas i Connect (Hemma, Jobbet; inte kompisens projektor) följer med valvet
+  (`connect.tvs`, trevägs: kopplad på ett ställe = kopplad överallt, borttagen = borta överallt; en äldre version
+  utan listan tar aldrig bort något). Vilken TV som används väljs i Connect, per enhet. Den fristående Connect-appen
+  på hemskärmen har sitt eget minne (iPhonen skiljer på hemskärmsappar).
 - **Nedräkningen** läser listan från O.R.T.I. Connect om webben har den (`fmtv.fest`), annars samma premiärer och
   födelsedagar som `tv/festive.js` (kopierade i mobil.js: ändras de där, ändra här också).
 - **Entertainment** (`mobil-iptv.js`, hette IPTV): **samma app som IPTV på The Frame**, för pek. Samma flikar i samma ordning – Favoriter,
