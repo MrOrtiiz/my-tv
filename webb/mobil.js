@@ -524,6 +524,7 @@
         ['Filmer', ICON.film, function () { show('iptv/films'); }], ['Budget', ICON.budget, function () { show('budget'); }],
         ['Connect', 'emblem', openConnect], ['Starta om', ICON.sync, restart]]);
       kalP = HUD.panel(v, 'KALENDER  ::  PRIVAT');
+      kalN = 0;   // ny ruta: hämta kalendern direkt
       drawBarca = barcaPanel(v);
       drawWx = wxPanel(v);
       sys = HUD.panel(v, 'SYSTEM  ::  HEMMA');
@@ -560,8 +561,8 @@
      */
     function kalender() {
       if (!kalP) return;
-      var u = String(hpref('kal.url', '') || '').trim(), box = kalP.body;
-      if (!u) {
+      var u = String(hpref('kal.url', '') || '').trim(), box = kalP.body, extra = KalExtra.list();
+      if (!u && !extra.length) {
         box.textContent = '';
         kalP.stamp.textContent = 'SAKNAS';
         el('p', 'hint', box, 'Din privata kalender är inte kopplad. Samma länk som på TV:n hemma (ditt kalenderskript), inte jobbets.');
@@ -569,10 +570,19 @@
         b.onclick = function () { show('mer'); Mer.open('hkal'); };
         return;
       }
-      fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + 't=' + NOW()).then(function (r) { return r.json(); }).then(function (j) {
-        if (!j || !j.ok || !j.calendars) throw new Error(j && j.error || 'inget svar från kalenderskriptet');
-        try { localStorage.setItem(HKAL, JSON.stringify({calendars: j.calendars, events: j.events || [], at: NOW()})); } catch (e) {}
-        drawKal(j);
+      var main = !u ? Promise.resolve({calendars: [], events: []}) :
+        fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + 't=' + NOW()).then(function (r) { return r.json(); }).then(function (j) {
+          if (!j || !j.ok || !j.calendars) throw new Error(j && j.error || 'inget svar från kalenderskriptet');
+          return j;
+        });
+      // De egna länkarna (lag, Formel 1 …) via strömproxyn; ett fel i en av dem stoppar inte resten.
+      Promise.all([main.catch(function (e) { return {failed: e}; }), KalExtra.load()]).then(function (r) {
+        var j = r[0], x = r[1];
+        if (j.failed && !x.calendars.length) throw j.failed;
+        var all = {calendars: (j.calendars || []).concat(x.calendars), events: (j.events || []).concat(x.events),
+          errors: (j.failed ? ['Kalenderskriptet: ' + j.failed.message] : []).concat(x.errors), at: NOW()};
+        try { localStorage.setItem(HKAL, JSON.stringify(all)); } catch (e) {}
+        drawKal(all);
       }).catch(function (e) {
         var old = read(HKAL, null);
         if (old && old.events) { drawKal(old); el('p', 'hint', box, 'Visar det som hämtades ' + hhmm(old.at) + ' (' + e.message + ').'); return; }
@@ -590,7 +600,8 @@
       var until = today.getTime() + 7 * 86400000;
       var evs = (j.events || []).filter(function (e) { return isOn(e.cal) && !e.cancelled; }).map(function (e) {
         var st = e.allDay ? dayMs(e.from, e.start) : e.start, en = e.allDay ? dayMs(e.to, e.end) : e.end;
-        return {title: String(e.title || '').trim() || 'Namnlöst', start: st, end: en, allDay: !!e.allDay, where: e.where || ''};
+        return {title: String(e.title || '').trim() || 'Namnlöst', start: st, end: en, allDay: !!e.allDay, where: e.where || '',
+          cal: cals[e.cal] && cals[e.cal].extra ? cals[e.cal].name : ''};
       }).filter(function (e) { return e.end > (e.allDay ? today.getTime() : now) && e.start < until; })
         .sort(function (a, b) { return a.start - b.start || (b.allDay ? 1 : 0) - (a.allDay ? 1 : 0); });
       box.textContent = '';
@@ -606,10 +617,12 @@
         el('div', 'jt', r, e.allDay ? 'HELDAG' : hhmm(e.start) + '\n' + hhmm(e.end));
         var t = el('div', 'jx', r);
         el('b', '', t, e.title);
-        var sub = live ? 'Pågår · ' + Math.max(1, Math.round((e.end - now) / 60000)) + ' min kvar' + (e.where ? ' · ' + e.where : '') : e.where;
+        var w = [e.where, e.cal].filter(Boolean).join(' · ');
+        var sub = live ? 'Pågår · ' + Math.max(1, Math.round((e.end - now) / 60000)) + ' min kvar' + (w ? ' · ' + w : '') : w;
         if (sub) el('span', '', t, sub);
       });
       if (evs.length > MAX) el('div', 'hint', box, '+ ' + (evs.length - MAX) + ' till den närmaste veckan');
+      (j.errors || []).forEach(function (m) { el('p', 'hint', box, m); });
       // Välj vilka kalendrar som syns (som Inställningar → Hemskärm på The Frame), och länken till kalendern själv.
       var acts = el('div', 'kacts', box);
       var v = el('button', 'hbtn wide', acts, 'Välj kalendrar');
@@ -629,32 +642,76 @@
     function pickCals(j) {
       var b = Sheet.open();
       function isOn(c) { var p = hpref('kal.on', null) || {}; return p[c.id] === true || p[c.id] === false ? p[c.id] : !!c.on; }
+      function cur() { var o = read(HKAL, null); return o && o.calendars ? o : j; }
+      function redraw() { drawKal(cur()); }
+      function toggleRow(list, c) {
+        var on = isOn(c), r = el('div', 'rrow' + (on ? '' : ' off'), list);
+        el('b', '', r, c.name || c.id);
+        if (c.extra) {
+          var x = el('button', 'rbtn', r, '✕');
+          x.setAttribute('aria-label', 'Ta bort ' + (c.name || 'kalendern'));
+          x.onclick = function () {
+            if (!confirm('Ta bort ' + (c.name || 'kalendern') + '?')) return;
+            KalExtra.remove(c.extraId);
+            var o = cur(); o.calendars = o.calendars.filter(function (k) { return k.id !== c.id; });
+            o.events = o.events.filter(function (e) { return e.cal !== c.id; });
+            try { localStorage.setItem(HKAL, JSON.stringify(o)); } catch (e) {}
+            redraw(); paint();
+          };
+        }
+        var t = el('button', 'rbtn eye', r, on ? 'Visas' : 'Dold');
+        t.setAttribute('aria-pressed', on ? 'true' : 'false');
+        t.setAttribute('aria-label', (on ? 'Dölj ' : 'Visa ') + (c.name || c.id));
+        t.onclick = function () {
+          var p = {}, cu = hpref('kal.on', null) || {};
+          for (var k in cu) if (cu.hasOwnProperty(k)) p[k] = cu[k];
+          p[c.id] = !isOn(c);
+          setHpref('kal.on', p);
+          redraw();   // rutan bakom arket ändras direkt
+          paint();
+        };
+      }
       function paint() {
         b.textContent = '';
+        var o = cur(), groups = {}, order = [];
         el('h3', 'rtitle', b, 'Välj kalendrar · Privat');
         el('p', 'hint', b, 'Det du väljer här syns i Hem och i TV-vyns Hemma, och följer med valvet till dina andra enheter. The Frame väljer du på TV:n (Inställningar → Hemskärm).');
-        var list = el('div', 'list rlist', b);
-        (j.calendars || []).forEach(function (c) {
-          var on = isOn(c), r = el('div', 'rrow' + (on ? '' : ' off'), list);
-          el('b', '', r, c.name || c.id);
-          var t = el('button', 'rbtn eye', r, on ? 'Visas' : 'Dold');
-          t.setAttribute('aria-pressed', on ? 'true' : 'false');
-          t.setAttribute('aria-label', (on ? 'Dölj ' : 'Visa ') + (c.name || c.id));
-          t.onclick = function () {
-            var p = {}, cur = hpref('kal.on', null) || {};
-            for (var k in cur) if (cur.hasOwnProperty(k)) p[k] = cur[k];
-            p[c.id] = !isOn(c);
-            setHpref('kal.on', p);
-            drawKal(read(HKAL, null) || j);   // rutan bakom arket ändras direkt
-            paint();
-          };
+        (o.calendars || []).forEach(function (c) {
+          var g = c.extra ? (c.grupp || 'Egna') : 'Google-kalendern';
+          if (!groups[g]) { groups[g] = []; order.push(g); }
+          groups[g].push(c);
         });
-        if (!(j.calendars || []).length) el('p', 'hint', b, 'Kalenderskriptet skickade inga kalendrar.');
+        order.sort(function (a, c) { return (a === 'Google-kalendern') - (c === 'Google-kalendern'); });
+        order.forEach(function (g) {
+          el('div', 'jday', b, g.toUpperCase());
+          var list = el('div', 'list rlist', b);
+          groups[g].forEach(function (c) { toggleRow(list, c); });
+        });
+        if (!order.length) el('p', 'hint', b, 'Inga kalendrar än.');
+        addForm();
         var acts = el('div', 'racts', b);
         var done = el('button', 'btn primary', acts, 'Klar');
         done.onclick = function () {
           Sheet.close();
-          drawKal(read(HKAL, null) || j);
+          redraw();
+          if (window.Valv && Valv.on()) Valv.sync();
+        };
+      }
+      /** Lägg till en egen länk (.ics, webcal:// eller ett lags Forza-adress) under en grupp, t.ex. Yuri. */
+      function addForm() {
+        el('div', 'jday', b, 'LÄGG TILL EN KALENDERLÄNK');
+        var f = el('div', 'kadd', b);
+        var n = el('input', '', f); n.placeholder = 'Namn (t.ex. Fotbollslaget)'; n.autocomplete = 'off';
+        var u = el('input', '', f); u.placeholder = 'Länk: .ics, webcal:// eller Forza'; u.inputMode = 'url'; u.autocapitalize = 'off'; u.spellcheck = false;
+        var g = el('input', '', f); g.placeholder = 'Grupp'; g.value = 'Yuri'; g.autocomplete = 'off';
+        var m = el('p', 'hint', f, 'Länken sparas bara i den här webbläsaren och krypterad i valvet, aldrig i repot. Den hämtas via strömproxyn.');
+        var add = el('button', 'btn', f, 'Lägg till');
+        add.onclick = function () {
+          var r = KalExtra.add({namn: n.value, url: u.value, grupp: g.value});
+          if (r.error) { m.textContent = r.error; return; }
+          m.textContent = 'Hämtar…';
+          kalender();
+          setTimeout(function () { paint(); }, 2500);
           if (window.Valv && Valv.on()) Valv.sync();
         };
       }
@@ -1965,6 +2022,135 @@
     setTimeout(function () { location.reload(); }, 400);
   }
 
+  /**
+   * Egna kalenderlänkar i den privata kalendern (Yuri 2026-12-03: Formel 1, lagens kalendrar …): .ics/webcal-länkar och
+   * ett lags matcher från Forza. Ligger i webb.hemma:fmtv.prefs 'kal.extra' = [{id, namn, url, grupp}] och följer med
+   * valvet (hemma.kal.extra), aldrig i repot. Hämtas via strömproxyn (sajterna skickar inga CORS-huvuden) och läses
+   * med webb/ics.js. Kalendrarna heter 'x:<id>' i 'kal.on' och visas under sin grupp i Välj kalendrar.
+   */
+  var KalExtra = (function () {
+    var DAYS = 14;
+    function list() { var a = hpref('kal.extra', null); return Array.isArray(a) ? a : []; }
+    function save(a) { setHpref('kal.extra', a.length ? a : null); }
+    function norm(u) { return String(u || '').trim().replace(/^webcals?:\/\//i, 'https://'); }
+    function add(o) {
+      var u = norm(o.url);
+      if (!/^https?:\/\/[^\s]+$/i.test(u)) return {error: 'Länken ska börja med https://, http:// eller webcal://.'};
+      var a = list();
+      if (a.some(function (x) { return norm(x.url) === u; })) return {error: 'Den länken finns redan.'};
+      var id = 'k' + NOW().toString(36) + Math.random().toString(36).slice(2, 5);
+      a.push({id: id, namn: String(o.namn || '').trim(), url: u, grupp: String(o.grupp || '').trim() || 'Yuri'});
+      save(a);
+      return {id: id};
+    }
+    function remove(id) {
+      save(list().filter(function (x) { return x.id !== id; }));
+      var p = hpref('kal.on', null);
+      if (p && p['x:' + id] !== undefined) { delete p['x:' + id]; setHpref('kal.on', p); }
+    }
+    function via(u) {
+      var s = read('webb.strom', null);
+      if (!s || !s.url || !s.secret) return null;
+      var a = new URL(u);
+      return s.url.replace(/\/+$/, '') + '/' + encodeURIComponent(s.secret) + '/' + a.protocol.replace(':', '') + '/' + a.host + a.pathname + a.search;
+    }
+    function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return 'Kalender'; } }
+
+    /** Forza: lagets matcher (JSON). Formatet är inte dokumenterat, så matcherna letas upp: objekt med en tid och två lag. */
+    function forza(j, from, to) {
+      var out = [], teams = {};
+      function nm(t) { return !t ? '' : typeof t === 'string' ? t : t.name || t.short_name || t.shortName || t.display_name || ''; }
+      function when(o) {
+        var keys = ['kickoff_at', 'kickoffAt', 'kickoff', 'kick_off', 'start_time', 'startTime', 'starts_at', 'start', 'date', 'match_time', 'scheduled_at', 'time'];
+        for (var i = 0; i < keys.length; i++) {
+          var v = o[keys[i]];
+          if (v === undefined || v === null || v === '') continue;
+          if (typeof v === 'number') return v < 1e12 ? v * 1000 : v;
+          var t = Date.parse(v);
+          if (!isNaN(t)) return t;
+        }
+        return null;
+      }
+      (function walk(o, depth) {
+        if (!o || typeof o !== 'object' || depth > 6) return;
+        if (Array.isArray(o)) { o.forEach(function (x) { walk(x, depth + 1); }); return; }
+        var h = nm(o.home_team || o.homeTeam || o.home), a = nm(o.away_team || o.awayTeam || o.away), t = when(o);
+        if (h && a && t) {
+          teams[h] = (teams[h] || 0) + 1; teams[a] = (teams[a] || 0) + 1;
+          if (t + 2 * 3600000 > from && t < to) {
+            var tour = o.tournament || o.competition || o.league || {};
+            out.push({title: h + ' – ' + a, where: nm(tour) || (o.venue && nm(o.venue)) || '', start: t, end: t + 2 * 3600000, allDay: false,
+              cancelled: /postpon|cancel/i.test(String(o.status || o.match_status || ''))});
+          }
+          return;
+        }
+        Object.keys(o).forEach(function (k) { walk(o[k], depth + 1); });
+      })(j, 0);
+      var best = '', n = 0;
+      Object.keys(teams).forEach(function (k) { if (teams[k] > n) { n = teams[k]; best = k; } });
+      return {events: out, name: best};
+    }
+
+    /** Hämtar alla länkar: {calendars, events, errors}. */
+    function load() {
+      var a = list(), today = new Date();
+      today.setHours(0, 0, 0, 0);
+      var from = today.getTime(), to = from + DAYS * 86400000;
+      if (!a.length) return Promise.resolve({calendars: [], events: [], errors: []});
+      return Promise.all(a.map(function (x) {
+        var id = 'x:' + x.id, cal = {id: id, name: x.namn || host(x.url), on: true, extra: true, extraId: x.id, grupp: x.grupp || 'Yuri'};
+        var p = via(x.url);
+        if (!p) return {cal: cal, events: [], error: (cal.name) + ': strömproxyn behövs (Mer → Strömproxy).'};
+        return fetch(p, {cache: 'no-store'}).then(function (r) {
+          if (!r.ok) throw new Error('svarade ' + r.status);
+          return r.text();
+        }).then(function (t) {
+          var evs;
+          if (t.indexOf('BEGIN:VCALENDAR') >= 0) {
+            evs = IcsWeb.events(t, from, to);
+            if (!x.namn) cal.name = IcsWeb.name(t) || cal.name;
+          } else {
+            var j;
+            try { j = JSON.parse(t); } catch (e) { throw new Error('länken gav ingen kalender'); }
+            var f = forza(j, from, to);
+            if (!f.name && !f.events.length) throw new Error('hittade inga matcher i svaret');
+            evs = f.events;
+            if (!x.namn && f.name) cal.name = f.name;
+          }
+          evs.forEach(function (e) { e.cal = id; });
+          return {cal: cal, events: evs};
+        }).catch(function (e) { return {cal: cal, events: [], error: cal.name + ': ' + e.message}; });
+      })).then(function (rs) {
+        var out = {calendars: [], events: [], errors: []};
+        rs.forEach(function (r) { out.calendars.push(r.cal); out.events = out.events.concat(r.events); if (r.error) out.errors.push(r.error); });
+        return out;
+      });
+    }
+
+    /**
+     * Länkar från en länk i chatten: mobil.html#kalendrar=<base64url av [{namn, url, grupp}]>. Delen efter # skickas
+     * aldrig till någon server; länkarna läggs in här och i valvet, och adressen blir #hem igen.
+     */
+    function fromHash() {
+      var m = /^#kalendrar=([A-Za-z0-9_\-]+)/.exec(location.hash || '');
+      if (!m) return false;
+      history.replaceState(null, '', '#hem');
+      var arr;
+      try {
+        var b = m[1].replace(/-/g, '+').replace(/_/g, '/');
+        while (b.length % 4) b += '=';
+        arr = JSON.parse(decodeURIComponent(escape(atob(b))));
+      } catch (e) { toast('Kalenderlänken gick inte att läsa.'); return false; }
+      var n = 0, g = '';
+      (Array.isArray(arr) ? arr : []).forEach(function (o) { if (!add(o).error) { n++; g = o.grupp || 'Yuri'; } });
+      toast(n ? n + (n === 1 ? ' kalender tillagd' : ' kalendrar tillagda') + ' under ' + g + '.' : 'Kalendrarna fanns redan.');
+      if (n && window.Valv && Valv.on()) Valv.sync();
+      return true;
+    }
+
+    return {list: list, add: add, remove: remove, load: load, fromHash: fromHash, forza: forza};
+  })();
+
   /** Hushållsbudgeten (budget.html) i en ram, som Connect. Beloppen ligger krypterade i valvet, aldrig i repot. */
   var Budget = {
     show: function () {
@@ -2015,6 +2201,8 @@
   // Till TV-vyn med den flik som hör ihop med det du tittar på: Jobbet → Jobbet (O.R.T.I. Office), IPTV → IPTV.
   $('t-tv').onclick = function () { tvView(cur === 'jobb' ? 'jobbet' : cur === 'iptv' ? 'iptv' : 'hemma'); };
   // #hamta: hämtar nycklarna från alla kopplade TV:ar och tar över dem direkt (en länk som gör allt på en gång).
+  KalExtra.fromHash();   // #kalendrar=… från en länk i chatten: egna kalenderlänkar läggs in, sedan Hem
+  window.addEventListener('hashchange', function () { if (KalExtra.fromHash()) { drawn.hem = false; cur = ''; show('hem'); } });
   var autoFetch = /^#hamta\b/.test(location.hash || '');
   show(autoFetch ? 'mer' : (location.hash || '').slice(1) || 'hem');
   if (autoFetch) {

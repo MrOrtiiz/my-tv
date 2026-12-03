@@ -83,6 +83,13 @@
       "filer": ["webb/budget.html", "webb/budget.js", "webb/budget.css", "webb/valv.js"], "registrerad": "2026-12-03"
     },
     {
+      "id": "egna-kalendrar", "namn": "Egna kalenderlänkar (lag, Formel 1 …)", "kategori": "jobb", "status": "aktiv",
+      "vad": "Den privata kalendern i mobilvyns Hem läser också egna länkar: .ics/webcal (laget.se, SportAdmin, ecal för Formel 1 …) och ett lags matcher från Forza. Länkarna ligger bara i webbläsaren och krypterade i valvet, grupperade (t.ex. Yuri), och hämtas via strömproxyn. Läggs till och tas bort under Hem → Kalender → Välj kalendrar.",
+      "var": ["Webb", "Mobil"], "konto": "Inget eget (lagens och tjänsternas publika kalenderlänkar)",
+      "nycklar": ["hemma.kal.extra"], "utanforValvet": "",
+      "filer": ["webb/mobil.js", "webb/ics.js"], "registrerad": "2026-12-03"
+    },
+    {
       "id": "arshjul", "namn": "Årshjulet (HUL)", "kategori": "jobb", "status": "aktiv",
       "vad": "Läser och sparar årshjulet för HUL genom ett eget Apps Script, så att det syns på jobb-TV:n och kan ändras från O.R.T.I. Connect. Knappen Årshjul på webben (TV-vyns flik Jobbet och mobilvyns Jobbet) öppnar årshjulet i Claude.",
       "var": ["Jobb-TV", "Connect", "Webb"], "konto": "Google-kontot som äger årshjulsfilen",

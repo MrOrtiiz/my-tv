@@ -156,6 +156,15 @@ Mobilvyn: Mer → O.R.T.I.-valvet. TV-vyn: Inställningar → O.R.T.I.-valvet. S
 allt; finns det inte (första gången) skapas det med nycklarna i den här webbläsaren efter att frasen skrivits två
 gånger. Krypterat i webbläsaren, se `proxy/valv/README.md`. Bara webben; TV-apparna påverkas inte.
 
+## Den privata kalendern i mobilvyns Hem (2026-12-03)
+
+Rutan Kalender (privat) först i Hem: den privata kalenderlänken (som The Frame, `hemma.kal.url`) plus **egna länkar**
+(`hemma.kal.extra` = `[{id, namn, url, grupp}]`, i valvet, aldrig i repot): `.ics`/`webcal://` (läses med `ics.js`,
+samma läsare som kalenderskriptet) och Forza-lag (JSON, matcherna letas upp: tid + hemma/borta-lag). Hämtas via
+strömproxyn. **Välj kalendrar** visar kalendrarna per grupp (t.ex. Yuri, Google-kalendern) med Visas/Dold (`kal.on`,
+egna heter `x:<id>`), ✕ tar bort en egen, och Lägg till en kalenderlänk. En länk `mobil.html#kalendrar=<base64url av
+[{namn, url, grupp}]>` lägger in flera på en gång (delen efter # går aldrig till någon server).
+
 ## Hushållsbudgeten (`budget.html`, `budget.js`, `budget.css`, 2026-12-03)
 
 Claude-artifacten Hushållsbudget inbakad i O.R.T.I. Hem: knappen Budget i mobilvyns Hem (vyn `#budget`, en ram som

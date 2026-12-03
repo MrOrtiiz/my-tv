@@ -39,6 +39,7 @@
     ['jobb.orti.fishModel', 'Fish-modell', 'val', 'O.R.T.I.:s röst'],
     ['hemma.kal.url', 'Kalenderlänk (privat)', 'länk', 'Hemma'],
     ['hemma.kal.on', 'Valda kalendrar', 'val', 'Hemma'],
+    ['hemma.kal.extra', 'Egna kalenderlänkar (lag, Formel 1 …)', 'länk', 'Hemma'],
     ['connect.tvs', 'TV:arna som kopplats i Connect', 'val', 'O.R.T.I. Connect'],
     ['webb.topics', 'Webbens kopplingskoder (samma i alla webbläsare)', 'val', 'O.R.T.I. Connect'],
     ['connect.hus', 'Kanalen där TV:arna anmäler sig', 'val', 'O.R.T.I. Connect']
@@ -57,7 +58,7 @@
     'orti.azureVoiceEn', 'orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'].forEach(function (k) {
     TVMAP.push({v: 'jobb.' + k, p: k, g: 'jobbet'});
   });
-  var WEB_ONLY = {strom: 1, spotifyId: 1, 'jobb.remTopic': 1};
+  var WEB_ONLY = {strom: 1, spotifyId: 1, 'jobb.remTopic': 1, 'hemma.kal.extra': 1};
 
   // Privata uppgifter per koppling (kopplingsboken). En koppling kan lägga till egna i kopplingar.json (uppgifter).
   var PRIV = [{id: 'konto', label: 'Konto / användarnamn'}, {id: 'epost', label: 'E-post'}, {id: 'anteckning', label: 'Anteckning', multi: true}];

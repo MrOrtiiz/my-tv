@@ -14,6 +14,8 @@
  *   webb.topics                          webbens sök- och fjärrämnen (connect-webb.js): webben är samma enhet överallt
  *   connect.tvs                          TV:arna som kopplats i Connect (Hemma, Jobbet), trevägs: borttagen = borta överallt
  *   connect.hus                          hushållets hemliga kanal där TV:arna anmäler sig (connect-webb.js)
+ *   hemma.kal.*                          den privata kalendern: länken, valda kalendrar och egna länkar (kal.extra:
+ *                                        lagkalendrar, Formel 1 … som mobilvyns Hem läser via strömproxyn)
  * Bara TV:ns webbversion: TV-apparna (The Frame, projektorn, jobbstickan) har kvar sina egna inställningar.
  */
 var Valv = (function () {
@@ -28,7 +30,7 @@ var Valv = (function () {
   var REMK = 'webb.jobbet:fmtv.office.rem';
   var JP = 'webb.jobbet:fmtv.prefs';
   // Hemmas egen kalender (fliken Hemma, tv/kalender.js): den privata, skild från jobbets.
-  var HEMMA = ['kal.url', 'kal.on'], HP = 'webb.hemma:fmtv.prefs';
+  var HEMMA = ['kal.url', 'kal.on', 'kal.extra'], HP = 'webb.hemma:fmtv.prefs';
   var ITER = 310000;
 
   // Rå lagring: shim.js låter webb.* vara som de är, men här behövs inget förled alls.
