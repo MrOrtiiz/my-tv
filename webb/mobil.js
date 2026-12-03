@@ -1333,7 +1333,24 @@
   // Till TV-vyn med den flik som hör ihop med det du tittar på: Jobbet → Jobbet (O.R.T.I. Office), Live/Filmer → IPTV.
   $('t-tv').onclick = function () { tvView(cur === 'jobb' ? 'jobbet' : cur === 'live' || cur === 'film' ? 'iptv' : 'hemma'); };
   $('t-sok').onclick = function () { show('sok'); setTimeout(function () { var i = $('sok-q'); if (i) i.focus(); }, 60); };
-  show((location.hash || '').slice(1) || 'hem');
+  // #hamta: hämtar nycklarna från alla kopplade TV:ar och tar över dem direkt (en länk som gör allt på en gång).
+  var autoFetch = /^#hamta\b/.test(location.hash || '');
+  show(autoFetch ? 'mer' : (location.hash || '').slice(1) || 'hem');
+  if (autoFetch) {
+    history.replaceState(null, '', '#mer');
+    var pd = TvNycklar.paired();
+    if (!pd.length) toast('Inga TV:ar är kopplade i den här webbläsarens Connect.');
+    else {
+      toast('Hämtar från ' + pd.map(function (d) { return d.name; }).join(', ') + '…');
+      TvNycklar.fetchAll(null, function (r) {
+        var n = 0, names = [];
+        pd.forEach(function (d) { var t = TvNycklar.withValues(d.name); if (t) { n += TvNycklar.take(t); names.push(d.name); } });
+        if (!names.length) { toast('Ingen TV svarade. Free My TV behöver vara öppen på TV:n.'); drawn.mer = false; show('mer'); return; }
+        var done = function () { toast(n + ' nycklar och länkar från ' + names.join(' och ') + ' är nu i webben' + (Valv.on() ? ' och valvet.' : '.')); setTimeout(function () { location.reload(); }, 2500); };
+        if (Valv.on()) Valv.sync().then(done); else done();
+      });
+    }
+  }
 
   // Connect hämtade en TV:s inställningar: visa dem under Mer.
   TvNycklar.listen(function (t) {
