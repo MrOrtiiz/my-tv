@@ -826,3 +826,21 @@ img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px rgba(2
 #top .round img.em { width: 28px; height: 28px; }
 #tabbar button img.em { width: 24px; height: 24px; opacity: .55; filter: grayscale(.4); }
 #tabbar button[aria-selected="true"] img.em { opacity: 1; filter: drop-shadow(0 0 6px rgba(217, 164, 65, .5)); }
+
+/* Ordna rutorna (mobil.js Rutor): knappen sist i Hem och Jobbet, och arket med upp/ner/visa */
+.rordna { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; margin: 4px 0 18px;
+  border: 1px dashed rgba(var(--acc), .35); color: rgba(var(--acc), .85); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+.rordna svg { width: 16px; height: 16px; }
+.rordna:active { background: rgba(196, 228, 242, .08); }
+.rtitle { margin: 2px 0 4px; font-size: 20px; color: var(--white); }
+.rlist { margin: 12px 0 16px; }
+.rrow { display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 6px 8px 6px 14px; border-top: 1px solid rgba(72, 124, 156, .2); }
+.rrow:first-child { border-top: 0; }
+.rrow b { flex: 1; font-weight: 600; color: var(--white); }
+.rrow.off b { color: var(--dim); text-decoration: line-through; text-decoration-color: rgba(196, 228, 242, .3); }
+.rbtn { min-width: 44px; height: 40px; border-radius: 12px; border: 1px solid var(--line); color: var(--ice); font-size: 17px; }
+.rbtn.eye { min-width: 64px; font-size: 13px; }
+.rrow.off .rbtn.eye { color: var(--dim); }
+.rbtn:disabled { opacity: .25; }
+.racts { display: flex; gap: 10px; }
+.racts .btn { flex: 1; }

@@ -27,6 +27,7 @@
     return s;
   }
   var ICON = {
+    sort: '<path d="M7 4v16M3.5 7.5L7 4l3.5 3.5M17 20V4M13.5 16.5L17 20l3.5-3.5"/>',
     live: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M8 2.5l4 3.5 4-3.5"/>',
     film: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M4 16h16M9 3v5M15 3v5M9 16v5M15 16v5"/>',
     sok: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
@@ -423,6 +424,88 @@
     apps(el('div', 'apps', p.body), list);
   }
 
+  // MARK: - Ordna rutorna (Hem och Jobbet): ordningen och vilka som syns, som Rutor på TV:arna
+
+  var Rutor = (function () {
+    var KEY = 'webb.mobil.rutor';   // {hem: {order: [id], hide: [id]}, jobb: {…}}; bara den här webbläsaren
+    var NAMN = {FC: 'FC Barcelona', 'ATMOSFÄR': 'Atmosfär', SYSTEM: 'System', CYKLER: 'Cykler', VECKA: 'Vecka', FAVORITER: 'Favoriter',
+      AGENDA: 'Agenda', MISSION: 'Mission Control', SPOTIFY: 'Spotify', TRAFIKEN: 'Trafiken'};
+    var DEF = {hem: ['FC', 'ATMOSFÄR', 'SYSTEM', 'CYKLER', 'VECKA', 'FAVORITER'], jobb: ['AGENDA', 'MISSION', 'ATMOSFÄR', 'SPOTIFY', 'TRAFIKEN', 'FAVORITER']};
+    var VY = {hem: 'v-hem', jobb: 'v-jobb'}, RUBRIK = {hem: 'Hem', jobb: 'Jobbet'};
+
+    function conf(view) { var a = read(KEY, {}) || {}, c = a[view] || {}; return {order: c.order || [], hide: c.hide || []}; }
+    function save(view, c) { var a = read(KEY, {}) || {}; a[view] = c; write(KEY, a); }
+    /** Rutornas ordning: den sparade först, sedan nya rutor i standardordningen. */
+    function order(view) {
+      var o = conf(view).order.filter(function (id) { return DEF[view].indexOf(id) >= 0; });
+      DEF[view].forEach(function (id) { if (o.indexOf(id) < 0) o.push(id); });
+      return o;
+    }
+    function panels(v) { return [].slice.call(v.children).filter(function (c) { return c.classList && c.classList.contains('hp'); }); }
+    function idOf(p) {
+      if (!p.getAttribute('data-ruta')) p.setAttribute('data-ruta', ((p.querySelector('.hn') || {}).textContent || '').trim().split(/\s+/)[0].toUpperCase());
+      return p.getAttribute('data-ruta');
+    }
+
+    /** Ordnar vyns rutor (efter draw) och lägger knappen Ordna rutorna sist. */
+    function apply(view) {
+      var v = $(VY[view]);
+      if (!v) return;
+      var o = order(view), hide = conf(view).hide, ps = panels(v);
+      ps.forEach(function (p, i) { p._i = i; idOf(p); });
+      ps.sort(function (a, b) {
+        var x = o.indexOf(idOf(a)), y = o.indexOf(idOf(b));
+        return (x < 0 ? 99 + a._i : x) - (y < 0 ? 99 + b._i : y);
+      });
+      var btn = v.querySelector(':scope > .rordna');
+      ps.forEach(function (p) { v.insertBefore(p, btn); p.style.display = hide.indexOf(idOf(p)) >= 0 ? 'none' : ''; });
+      if (!btn) {
+        btn = el('button', 'rordna', v);
+        svg(ICON.sort, btn);
+        btn.appendChild(document.createTextNode('Ordna rutorna'));
+        btn.onclick = function () { open(view); };
+      }
+    }
+
+    /** Arket: rutorna i ordning, med upp, ner och visa/dölj. Ändringarna syns direkt bakom arket. */
+    function open(view) {
+      var b = Sheet.open();
+      function paint() {
+        b.textContent = '';
+        el('h3', 'rtitle', b, 'Ordna rutorna · ' + RUBRIK[view]);
+        el('p', 'hint', b, 'Flytta upp och ner, och välj vilka som syns. Gäller mobilvyn i den här webbläsaren.');
+        var o = order(view), hide = conf(view).hide, list = el('div', 'list rlist', b);
+        o.forEach(function (id, i) {
+          var r = el('div', 'rrow' + (hide.indexOf(id) >= 0 ? ' off' : ''), list);
+          el('b', '', r, NAMN[id] || id);
+          var up = el('button', 'rbtn', r, '↑'), dn = el('button', 'rbtn', r, '↓'), eye = el('button', 'rbtn eye', r, hide.indexOf(id) >= 0 ? 'Dold' : 'Visas');
+          up.setAttribute('aria-label', 'Flytta upp ' + (NAMN[id] || id)); dn.setAttribute('aria-label', 'Flytta ner ' + (NAMN[id] || id));
+          up.disabled = i === 0; dn.disabled = i === o.length - 1;
+          up.onclick = function () { move(i, -1); };
+          dn.onclick = function () { move(i, 1); };
+          eye.onclick = function () {
+            var c = conf(view), k = c.hide.indexOf(id);
+            if (k >= 0) c.hide.splice(k, 1); else c.hide.push(id);
+            c.order = order(view); save(view, c); apply(view); paint();
+          };
+        });
+        var acts = el('div', 'racts', b);
+        var reset = el('button', 'btn', acts, 'Standardordning');
+        reset.onclick = function () { save(view, {order: [], hide: []}); apply(view); paint(); };
+        var done = el('button', 'btn primary', acts, 'Klar');
+        done.onclick = Sheet.close;
+      }
+      function move(i, d) {
+        var c = conf(view), o = order(view), t = o[i];
+        o[i] = o[i + d]; o[i + d] = t;
+        c.order = o; save(view, c); apply(view); paint();
+      }
+      paint();
+    }
+
+    return {apply: apply, open: open};
+  })();
+
   // MARK: - Hem (som fliken Hemma på TV:n: Kontrollrum v5)
 
   var Hem = (function () {
@@ -443,6 +526,7 @@
       wk = HUD.weekLine(wp.body);
       wk.panel = wp;
       dock(v, 'hemma');
+      Rutor.apply('hem');
       refresh();
       tick();
       clearInterval(timer);
@@ -841,6 +925,7 @@
       spotify(sp.body);
       traffic(HUD.panel(v, 'TRAFIKEN').body);
       dock(v, 'kontor');
+      Rutor.apply('jobb');
 
       Mission.on(function () { if (missionP) mission(); work(); });
       Mission.listen();
@@ -1292,6 +1377,11 @@
       row(l, ICON.tv, 'Hemma', 'Hela TV-hemskärmen (liggande)', function () { tvView('hemma'); });
       row(l, ICON.work, 'Jobbet', 'O.R.T.I. Office v5', function () { tvView('jobbet'); });
       row(l, ICON.live, 'IPTV-appen', 'Som på TV:n, med fjärrkontrollens knappar (liggande)', function () { tvView('iptv'); });
+
+      el('h2', 'sec', v, 'Rutorna');
+      var ru = el('div', 'list', v);
+      row(ru, ICON.tv, 'Ordna rutorna i Hem', 'Ordningen och vilka som syns', function () { show('hem'); Rutor.open('hem'); });
+      row(ru, ICON.work, 'Ordna rutorna i Jobbet', 'Ordningen och vilka som syns', function () { show('jobb'); Rutor.open('jobb'); });
 
       el('h2', 'sec', v, 'O.R.T.I.');
       var o = el('div', 'list', v);

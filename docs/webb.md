@@ -39,6 +39,13 @@ Adress (gren `main`): https://raw.githack.com/MrOrtiiz/my-tv/main/webb/index.htm
   nyckeln från inställningarna; Fish Audio som vanligt) och skärmen vaken (Wake Lock).
 - `sw.js` – sparar det som laddats, så att My TV startar även utan nät. `manifest.json`, `ikoner/` – appen.
 
+## Ordna rutorna i mobilvyn (`mobil.js` Rutor, 2026-12-03)
+
+Hem och Jobbet har knappen **Ordna rutorna** sist (och Mer → Rutorna): ett ark med rutorna i ordning, upp/ner och
+Visas/Dold, som Rutor på TV:arna. Ändringen syns direkt bakom arket. Sparas i den här webbläsaren (`webb.mobil.rutor`,
+{hem|jobb: {order, hide}}); nya rutor hamnar sist i standardordningen. Rutornas id är första ordet i rubriken
+(`data-ruta`, t.ex. FC, ATMOSFÄR, MISSION). Toppen med kärnan och knapparna står kvar överst.
+
 ## O.R.T.I.-introt (`intro.js`, 2026-12-03)
 
 Videon (supernovan → ORTI, 4,40 s) spelas en gång när TV-vyn (`index.html`) eller mobilvyn (`mobil.html`) öppnas,
