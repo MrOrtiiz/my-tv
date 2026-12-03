@@ -1349,7 +1349,11 @@ var Search = (function () {
   function snapshot() {
     var p = savedPrefs();
     delete p.shelfConfig;
-    return {v: 1, at: Date.now(), from: tvName(), platform: TV.name, prefs: p, claude: cfg.claude || '', plex: plexOn() ? cfg.plex : null, stremio: stremioOn() ? cfg.stremio : null};
+    // rem: Mission Controls ämne (uppdrag.js, fmtv.office.rem), så att webben kan lyssna på samma påminnelser och lägga
+    // ämnet i valvet (webb/tvnycklar.js). Inte i prefs: det följer inte med när inställningar kopieras till en annan TV.
+    var rem = '';
+    try { rem = (JSON.parse(localStorage.getItem('fmtv.office.rem')) || {}).topic || ''; } catch (e) { rem = ''; }
+    return {v: 1, at: Date.now(), from: tvName(), platform: TV.name, prefs: p, claude: cfg.claude || '', plex: plexOn() ? cfg.plex : null, stremio: stremioOn() ? cfg.stremio : null, rem: rem};
   }
 
   function applyPrefs(s) {
