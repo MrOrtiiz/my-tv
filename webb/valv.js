@@ -70,7 +70,10 @@ var Valv = (function () {
   function req(c, method, body) {
     return fetch(base(c) + '/v/' + c.id, {method: method, cache: 'no-store',
       headers: body ? {'X-Valv': c.token, 'Content-Type': 'application/json'} : {'X-Valv': c.token},
-      body: body ? JSON.stringify(body) : undefined}).then(function (r) {
+      body: body ? JSON.stringify(body) : undefined}).catch(function () {
+      // Nätverksfel (inget svar alls): oftast ett nät som stoppar workers.dev, som jobbets filter.
+      throw new Error('når inte valvet (' + base(c).replace(/^https?:\/\//, '') + '). Nätet här verkar stoppa workers.dev – prova via mobilens nät eller hemma');
+    }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; });
     });
   }
