@@ -82,8 +82,10 @@ gånger. Krypterat i webbläsaren, se `proxy/valv/README.md`. Bara webben; TV-ap
 
 ## Nycklar på TV:arna (`tvnycklar.js`)
 
-Mobilvyn: Mer → Nycklar på TV:arna. TV-vyn: Inställningar → Nycklar på TV:arna. "Hämta från en TV" öppnar Connect på
-System; där väljs TV:n och Samma inställningar på alla TV:ar → Hämta från … (getprefs). Connect sparar svaret som
+Mobilvyn: Mer → Nycklar på TV:arna. TV-vyn: Inställningar → Nycklar på TV:arna. "Hämta från alla TV:ar" frågar
+samtidigt varje TV som är kopplad i den här webbläsarens Connect (`orti.connect`): getprefs till `<ämne>-tv` på reläet
+(orti-relay, ntfy.sh som reserv), svaret (i delar om det är stort) på `<ämne>-ph`; 12 sekunder per TV, Free My TV måste
+vara öppen där. "Via Connect" gör samma sak för hand (System → Samma inställningar → Hämta från …). Connect sparar svaret som
 `fmtv.snap` i webbläsaren; My TV visar vilka nycklar och länkar TV:n har (✓/–, länkarnas värd, aldrig nycklarna) och
 minns varje hämtad TV (`webb.tvnycklar`, utan värden). "Använd i webben" tar över dem (fyller i, tar inte bort) och
 synkar valvet. TV:arna ändras inte.

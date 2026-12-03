@@ -421,16 +421,29 @@
       c.appendChild(ul);
       box.appendChild(c);
     });
-    $('tk-take').hidden = !last;
-    if (last) $('tk-take').textContent = 'Använd nycklarna från ' + last.name + (window.Valv && Valv.on() ? ' (sparas i valvet)' : '');
-    $('tk-get').textContent = tvs.length ? 'Hämta från en annan TV' : 'Hämta från en TV';
+    // "Använd": den senast hämtade TV:n som har värden kvar (knappen här eller Connect).
+    takeFrom = null;
+    tvs.some(function (t) { var f = TvNycklar.withValues(t.name); if (f) takeFrom = f; return !!f; });
+    $('tk-take').hidden = !takeFrom;
+    if (takeFrom) $('tk-take').textContent = 'Använd nycklarna från ' + takeFrom.name + (window.Valv && Valv.on() ? ' (sparas i valvet)' : '');
+    var pd = TvNycklar.paired();
+    $('tk-get').textContent = pd.length ? 'Hämta från ' + (pd.length === 1 ? pd[0].name : 'alla ' + pd.length + ' TV:ar') : 'Koppla TV:arna i Connect';
   }
+  var takeFrom = null;
   $('tk-get').addEventListener('click', function () {
-    openConnect(TvNycklar.connectHash);
-    toast('I Connect: välj TV:n överst → Samma inställningar på alla TV:ar → Hämta från …');
+    var pd = TvNycklar.paired();
+    if (!pd.length) { openConnect(''); toast('Koppla TV:n i Connect (QR-koden på TV:n), sen tillbaka hit.'); return; }
+    $('tk-msg').textContent = 'Frågar ' + pd.map(function (d) { return d.name; }).join(', ') + '… (Free My TV ska vara öppen på TV:n)';
+    $('tk-msg').className = 'msg';
+    TvNycklar.fetchAll(null, function (r) {
+      var miss = r.asked - r.answered;
+      $('tk-msg').textContent = r.answered ? r.answered + ' av ' + r.asked + ' svarade.' + (miss ? ' De andra: är Free My TV öppen där?' : '') : 'Ingen TV svarade. Free My TV behöver vara öppen på TV:n.';
+      $('tk-msg').className = 'msg' + (r.answered ? ' ok' : ' err');
+      drawTvKeys();
+    });
   });
   $('tk-take').addEventListener('click', function () {
-    var last = TvNycklar.latest();
+    var last = takeFrom;
     if (!last) return;
     var n = TvNycklar.take(last);
     $('tk-msg').textContent = n + ' nycklar och länkar från ' + last.name + ' är nu i webben. Laddar om…';

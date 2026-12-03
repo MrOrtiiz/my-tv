@@ -87,7 +87,79 @@ var TvNycklar = (function () {
     window.addEventListener('storage', function (e) { if (e.key === 'fmtv.snap') { var t = latest(); remember(t); cb(t); } });
   }
 
-  return {latest: latest, all: all, take: take, items: items, ago: ago, listen: listen,
+
+  // MARK: - Hämta från alla TV:ar med en knapp (samma väg som Connect: getprefs till TV:n, svaret på <ämne>-ph)
+
+  var RELAY = 'https://orti-relay.ynafcop90.workers.dev/', BACKUP = 'https://ntfy.sh/';
+  var got = {};   // namn → senaste snapshot med värden (bara i minnet, för "Använd i webben")
+
+  /** TV:arna som är kopplade i den här webbläsarens Connect: [{name, s, rl}]. */
+  function paired() {
+    var c = read('orti.connect', null);
+    return (c && c.devices || []).filter(function (d) { return d && d.s; })
+      .map(function (d) { return {name: d.name || 'TV', s: d.s, rl: d.rl || ''}; });
+  }
+
+  /** Frågar en TV (Free My TV måste vara öppen där); done(snapshot eller null) inom 12 sekunder. */
+  function ask(d, done) {
+    var relays = [d.rl || RELAY].concat([RELAY, BACKUP]).filter(function (r, i, a) { return r && a.indexOf(r) === i; });
+    var es = [], parts = {}, over = false;
+    function end(snap) {
+      if (over) return;
+      over = true;
+      es.forEach(function (x) { try { x.close(); } catch (e) {} });
+      done(snap);
+    }
+    function join(o) {
+      if (!o.id || !(o.n > 0) || o.n > 20) return null;
+      var p = parts[o.id] || (parts[o.id] = []);
+      p[o.i] = String(o.d || '');
+      for (var i = 0; i < o.n; i++) if (p[i] === undefined) return null;
+      try { return JSON.parse(p.join('')); } catch (e) { return null; }
+    }
+    relays.forEach(function (rl) {
+      var x;
+      try { x = new EventSource(rl + d.s + '-ph/sse'); } catch (e) { return; }
+      es.push(x);
+      x.onopen = function () {
+        fetch(rl + d.s + '-tv?cache=no', {method: 'POST', body: JSON.stringify({t: 'getprefs'}), cache: 'no-store', referrerPolicy: 'no-referrer'}).catch(function () {});
+      };
+      x.onmessage = function (e) {
+        var m, o;
+        try { m = JSON.parse(e.data); o = JSON.parse(m.message); } catch (er) { return; }
+        if (o && o.t === 'part') o = join(o);
+        if (o && o.t === 'prefs' && o.s && o.s.v === 1 && o.s.prefs) end(o.s);
+      };
+    });
+    setTimeout(function () { end(null); }, 12000);
+  }
+
+  /** Frågar alla kopplade TV:ar samtidigt. progress(namn, ok) för varje; done({frågade, svarade}). */
+  function fetchAll(progress, done) {
+    var list = paired(), left = list.length, ok = 0;
+    if (!left) { done({asked: 0, answered: 0}); return; }
+    list.forEach(function (d) {
+      ask(d, function (snap) {
+        if (snap) {
+          var t = {name: d.name, at: snap.at || Date.now(), s: snap};
+          got[d.name] = t;
+          remember(t);
+          ok++;
+        }
+        if (progress) progress(d.name, !!snap);
+        if (!--left) done({asked: list.length, answered: ok});
+      });
+    });
+  }
+
+  /** Den senaste hämtningen med värden för en TV (från knappen här eller från Connect), eller null. */
+  function withValues(name) {
+    if (got[name]) return got[name];
+    var l = latest();
+    return l && l.name === name ? l : null;
+  }
+
+  return {paired: paired, fetchAll: fetchAll, withValues: withValues, latest: latest, all: all, take: take, items: items, ago: ago, listen: listen,
     // Connect öppnad på System-fliken, där "Samma inställningar på alla TV:ar → Hämta från …" finns.
     connectHash: '#tab=system'};
 })();

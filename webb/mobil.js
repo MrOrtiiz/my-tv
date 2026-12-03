@@ -1192,36 +1192,50 @@
 
   function tvKeysSection(v) {
     el('h2', 'sec', v, 'Nycklar på TV:arna');
-    var box = el('div', '', v), tvs = TvNycklar.all(), last = TvNycklar.latest();
-    if (!tvs.length) el('p', 'hint', box, 'Hämta en TV:s inställningar med Connect så syns här vilka nycklar och länkar den har, och du kan ta över dem till webben.');
-    tvs.forEach(function (t) {
-      var c = el('div', 'card tvk', box), h = el('div', 'tvkh', c);
-      el('b', '', h, t.name);
-      el('span', '', h, 'hämtad ' + TvNycklar.ago(t.at));
-      var g = el('div', 'tvkg', c);
-      t.items.forEach(function (i) {
-        var x = el('div', 'tvki' + (i[1] ? ' on' : ''), g);
-        el('span', 'm', x, i[1] ? '✓' : '–');
-        el('span', '', x, i[0] + (i[2] ? ' · ' + i[2] : ''));
+    var box = el('div', '', v);
+    function draw(note) {
+      box.textContent = '';
+      var tvs = TvNycklar.all(), paired = TvNycklar.paired();
+      if (!tvs.length) el('p', 'hint', box, 'Tryck Hämta så frågar My TV dina TV:ar vilka nycklar och länkar de har. Nycklarna själva visas aldrig.');
+      tvs.forEach(function (t) {
+        var c = el('div', 'card tvk', box), h = el('div', 'tvkh', c);
+        el('b', '', h, t.name);
+        el('span', '', h, 'hämtad ' + TvNycklar.ago(t.at));
+        var g = el('div', 'tvkg', c);
+        t.items.forEach(function (i) {
+          var x = el('div', 'tvki' + (i[1] ? ' on' : ''), g);
+          el('span', 'm', x, i[1] ? '✓' : '–');
+          el('span', '', x, i[0] + (i[2] ? ' · ' + i[2] : ''));
+        });
+        var full = TvNycklar.withValues(t.name);
+        if (full) {
+          var b = el('button', 'btn primary', c, 'Använd i webben' + (Valv.on() ? ' och valvet' : ''));
+          b.style.marginTop = '12px';
+          b.onclick = function () {
+            var n = TvNycklar.take(full);
+            toast(n + ' nycklar och länkar från ' + full.name + ' är nu i webben.');
+            var done = function () { setTimeout(function () { location.reload(); }, 900); };
+            if (Valv.on()) Valv.sync().then(done); else done();
+          };
+        }
       });
-      if (last && last.name === t.name) {
-        var b = el('button', 'btn primary', c, 'Använd i webben' + (Valv.on() ? ' och valvet' : ''));
-        b.style.marginTop = '12px';
-        b.onclick = function () {
-          var n = TvNycklar.take(last);
-          toast(n + ' nycklar och länkar från ' + last.name + ' är nu i webben.');
-          var done = function () { setTimeout(function () { location.reload(); }, 900); };
-          if (Valv.on()) Valv.sync().then(done); else done();
-        };
-      }
-    });
-    var get = el('button', 'btn' + (tvs.length ? '' : ' primary'), box, tvs.length ? 'Hämta från en annan TV' : 'Hämta från en TV');
-    get.style.marginTop = '10px';
-    get.onclick = function () {
-      openConnect(TvNycklar.connectHash);
-      toast('Välj TV:n överst i Connect → Samma inställningar på alla TV:ar → Hämta från …');
-    };
-    el('p', 'hint', box, 'Free My TV behöver vara öppen på TV:n. Nycklarna själva visas aldrig här.');
+      var acts = el('div', 'acts', box);
+      acts.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
+      var get = el('button', 'btn primary', acts, paired.length ? 'Hämta från ' + (paired.length === 1 ? paired[0].name : 'alla ' + paired.length + ' TV:ar') : 'Koppla TV:arna i Connect');
+      get.onclick = function () {
+        if (!paired.length) { openConnect(''); toast('Koppla TV:n i Connect (QR-koden på TV:n), sen tillbaka hit.'); return; }
+        get.disabled = true;
+        draw('Frågar ' + paired.map(function (d) { return d.name; }).join(', ') + '… (Free My TV ska vara öppen på TV:n)');
+        TvNycklar.fetchAll(null, function (r) {
+          var miss = r.asked - r.answered;
+          draw(r.answered ? r.answered + ' av ' + r.asked + ' svarade.' + (miss ? ' De andra: är Free My TV öppen där?' : '') : 'Ingen TV svarade. Free My TV behöver vara öppen på TV:n.');
+        });
+      };
+      var via = el('button', 'btn', acts, 'Via Connect');
+      via.onclick = function () { openConnect(TvNycklar.connectHash); toast('Välj TV:n överst → Samma inställningar på alla TV:ar → Hämta från …'); };
+      el('p', 'hint', box, note || (paired.length ? 'Kopplade här: ' + paired.map(function (d) { return d.name; }).join(', ') + '.' : 'Inga TV:ar är kopplade i den här webbläsarens Connect än.'));
+    }
+    draw();
   }
 
   // MARK: - O.R.T.I.-valvet (webb/valv.js): alla nycklar och länkar på ett ställe, krypterade med huvudfrasen
