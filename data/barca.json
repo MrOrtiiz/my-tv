@@ -1,5 +1,5 @@
 {
- "updated": 1796297948439,
+ "updated": 1796308554947,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -52,18 +52,24 @@
  ],
  "guide": {
   "channels": 5657,
-  "programmes": 279805,
-  "barca_listings": 41,
-  "until": "2026-12-04T10:45:00+01:00"
+  "programmes": 286111,
+  "barca_listings": 58,
+  "until": "2026-12-04T17:00:00+01:00"
  },
  "barca_titles_seen": [
   "12-04 00:00 | Košarka – Španska liga: Tenerife – Barcelona  | 120 min",
   "12-03 16:00 | Fudbal – Španska liga: Barcelona – Atletico Madrid  | 120 min",
   "12-03 20:45 | Rukomet – EHF Liga šampiona: Sporting – Barca  | 105 min",
+  "12-04 12:00 | Fudbal – Španska liga: Barcelona – Atletico Madrid  | 120 min",
+  "12-04 04:25 | Euroleague: Real Madrid - Barcelona  | 105 min",
   "12-03 15:15 | Španjolska liga: Barcelona - Atletico Madrid  | 105 min",
   "12-03 20:45 | UŽIVO: Euroleague: Real Madrid - Barcelona  | 120 min",
+  "12-04 02:00 | Barcelona-Atl Madrid  | 120 min",
+  "12-04 10:00 | Barcelona-Atl Madrid  | 120 min",
   "12-03 14:45 | Futboll: Liga e Kampioneve Sabah - Barcelona  | 135 min",
   "12-03 20:40 | Koszykówka mężczyzn: Euroliga - mecz: Real Madryt - Barca  | 120 min",
+  "12-04 02:00 | Barcelona-Atl Madrid  | 120 min",
+  "12-04 10:00 | Barcelona-Atl Madrid  | 120 min",
   "12-03 20:40 | EHF Men's Champions League: Sporting Lissabon - FC Barcelona  | 125 min",
   "12-03 13:55 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Valencia Basket  | 145 min",
   "12-04 00:45 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 175 min",
@@ -73,15 +79,9 @@
   "12-03 20:45 | UŽIVO: Euroleague: Real Madrid - Barcelona  | 120 min",
   "12-03 20:40 | EHF Men's Champions League: Sporting Lissabon - FC Barcelona  | 125 min",
   "12-03 20:40 | EHF Men's Champions League: Sporting Lissabon - FC Barcelona  | 125 min",
-  "12-03 23:30 | UEFA Champions League 26/27 - Sabah x Barcelona  | 115 min",
-  "12-03 23:30 | UEFA Champions League 26/27 - Sabah x Barcelona  | 115 min",
-  "12-03 23:30 | UEFA Champions League 26/27 - Sabah x Barcelona  | 115 min",
-  "12-03 20:35 | Andebol Liga Dos Campeões - Sporting Cp x Fc Barcelona (Main Round X 3.ªj) (Direto)  | 115 min",
-  "12-03 15:00 | Barcelona vs Alaves  | 119 min",
-  "12-04 07:00 | Barcelona vs Alaves  | 119 min",
-  "12-03 13:00 | Sabah FK vs. Barcelona  | 120 min",
-  "12-03 20:45 | UŽIVO: EHF LIGA PRVAKA: SPORTING - BARCELONA, rukomet  | 135 min",
-  "12-04 00:30 | Rukomet – EHF Liga šampiona: Sporting – Barca  | 90 min"
+  "12-03 20:40 | EuroLeague - Real Madrid x Barcelona (Direto)  | 122 min",
+  "12-03 20:40 | EuroLeague - Real Madrid x Barcelona (Direto)  | 122 min",
+  "12-03 20:40 | EuroLeague - Real Madrid x Barcelona (Direto)  | 122 min"
  ],
  "table": {
   "league": "LaLiga",
