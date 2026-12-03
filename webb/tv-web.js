@@ -172,12 +172,27 @@
     window.FMTVAndroid.mediaCover = function () { return WS.cover(); };
     window.FMTVAndroid.mediaControl = function (action) { return WS.control(action); };
   }
+  // Ringen och staplarna som följer musiken: skalets WebMusik (webb/musik.js) i stället för Androids Visualizer.
+  // Mikrofonen när Yuri slagit på den och den hör musiken, annars lugn rörelse medan något spelas.
+  var WM = null;
+  try { WM = window.parent !== window && window.parent.WebMusik ? window.parent.WebMusik : null; } catch (e) { WM = null; }
+  if (WS && WM && window.FMTVAndroid && !window.FMTVAndroid.musicMeter) {
+    window.FMTVAndroid.musicMeter = function (on) { return WM.meter(on); };
+    window.FMTVAndroid.musicLevels = function () { var x = WM.levels(); return x ? JSON.stringify(x) : 'null'; };
+  }
   (function spotifyRows(n) {
     if (window.Spotify && Spotify.settingRows && !Spotify._webb) {
       var orig = Spotify.settingRows;
       Spotify.settingRows = function () {
         if (!WS) return [{label: 'Spotify-ruta', value: 'Öppna My TV i TV-vyn', step: function () {}}];
-        var rows = orig().filter(function (r) { return r.label !== 'Ringen följer musiken'; });   // ingen ljudnivå från Spotify
+        var rows = orig().filter(function (r) { return r.label !== 'Ringen följer musiken'; });
+        if (WM) {   // webbens egna: lugn eller i takt via mikrofonen (stickans rad handlar om Androids ljudbehörighet)
+          var o = WM.options();
+          rows.splice(1, 0, {label: 'Ringen följer musiken', value: WM.label(), step: function () {
+            if (!o.anim) WM.setAnim(true); else WM.setAnim(false);
+            if (window.Prefs) Prefs.set('spotify.ring', WM.options().anim);
+          }}, {label: 'I takt via mikrofonen', toggle: o.mic, step: function () { WM.toggleMic(); }});
+        }
         if (!WS.connected()) {
           rows = [{label: 'Spotify-ruta', value: WS.configured() ? 'Logga in på Spotify' : 'Koppla i Inställningar', step: function () {
             if (WS.configured()) WS.login(window.parent.location.href);

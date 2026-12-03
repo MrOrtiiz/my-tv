@@ -91,10 +91,10 @@
     },
     {
       "id": "spotify", "namn": "Spotify", "kategori": "media", "status": "aktiv",
-      "vad": "Spotify-rutan: visar vad som spelas och kan pausa, spela och byta låt. På stickan läses Android-mediasessionen; på webben och mobilen frågar My TV Spotifys Web API med din egen Spotify-app (kräver Premium).",
+      "vad": "Spotify-rutan: visar vad som spelas och kan pausa, spela och byta låt. På stickan läses Android-mediasessionen; på webben och mobilen frågar My TV Spotifys Web API med din egen Spotify-app (kräver Premium). Ringen och staplarna rör sig med musiken: på stickan från ljudet som går ut, på webben i takt via mikrofonen när du slagit på den, annars lugnt.",
       "var": ["Jobb-TV", "Webb", "Mobil"], "konto": "Spotify-kontot + din app på developer.spotify.com",
       "nycklar": ["spotifyId"], "utanforValvet": "Inloggningen (Spotify-token) stannar i varje webbläsare, eftersom Spotify byter den hela tiden.",
-      "filer": ["kontor/spotify.js", "webb/spotify-web.js", "webb/spotify.html"], "registrerad": "2026-12-03"
+      "filer": ["kontor/spotify.js", "webb/spotify-web.js", "webb/spotify.html", "webb/musik.js"], "registrerad": "2026-12-03"
     },
     {
       "id": "iptv", "namn": "IPTV", "kategori": "media", "status": "aktiv",

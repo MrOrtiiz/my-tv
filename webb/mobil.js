@@ -826,7 +826,7 @@
         ['O.R.T.I.', 'emblem', openConnect],
         ['Påminn.', ICON.check, function () { location.href = 'x-apple-reminderkit://'; }],
         ['Outlook', ICON.mail, function () { location.href = 'ms-outlook://'; }],
-        ['TV-vyn', ICON.tv, function () { tvView('jobbet'); }]], {work: true});
+        ['TV-vyn', ICON.tv, function () { tvView('jobbet'); }]], {work: true, music: function () { return window.WebMusik ? WebMusik.levels() : null; }});
       plate = el('div', 'hplate');
       top.core.el.after(plate);
 
@@ -1046,6 +1046,29 @@
           b.onclick = function () { WebSpotify.control(x[1]); setTimeout(function () { paint(); }, 50); };
         });
         if (WebSpotify.error()) el('div', 'spidle', c, WebSpotify.error());
+        // Animationen (webb/musik.js): staplarna följer samma nivåer som ringen runt kärnan; knappen slår på takten.
+        if (window.WebMusik && st.playing) {
+          var mrow = el('div', 'spmus', c), eq = el('span', 'speq', mrow);
+          for (var q = 0; q < 5; q++) el('i', '', eq);
+          var mb = el('button', 'spmic' + (WebMusik.options().mic ? ' on' : ''), mrow, WebMusik.label());
+          mb.onclick = function () { mb.textContent = 'Frågar om mikrofonen…'; WebMusik.toggleMic().then(function () { paint(); }); };
+          eqLoop(eq);
+        }
+      }
+      var eqRaf = 0;
+      function eqLoop(eq) {
+        cancelAnimationFrame(eqRaf);
+        var bars = eq.querySelectorAll('i'), pick = [1, 4, 8, 13, 18], sm = [0, 0, 0, 0, 0];
+        (function f() {
+          if (!eq.isConnected || document.hidden) return;
+          var x = WebMusik.levels();
+          for (var j = 0; j < 5; j++) {
+            var v = x ? x.b[pick[j]] || 0 : 0;
+            sm[j] += (v - sm[j]) * (v > sm[j] ? 0.55 : 0.2);
+            bars[j].style.height = Math.round(3 + 17 * sm[j]) + 'px';
+          }
+          eqRaf = requestAnimationFrame(f);
+        })();
       }
       paint();
       spOff = WebSpotify.use(function () { if (c.isConnected) paint(); });

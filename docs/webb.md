@@ -207,3 +207,17 @@ https://raw.githack.com/MrOrtiiz/my-tv/webb/webb/valvet.html (`#valv`, `#kopp`, 
   delat + allt under jobb.*), skickad som setprefs (`?cache=no`); TV:n behåller allt annat och startar om. Gruppen tas
   från Connect; Kompisen får aldrig något. Ta TV:ns nycklar till valvet = TvNycklar.take + synk.
 - Ny koppling: se CLAUDE.md (Kopplingsregistret).
+
+## Spotify-animationen på webben (`musik.js`, Yuris val 2026-12-03: "Båda")
+
+Stickan läser ljudet som går ut (Androids Visualizer). En webbläsare kan inte läsa Spotifys ljud, och Spotify stängde
+Audio Analysis/Audio Features för nya appar 2024-11-27, så det finns ingen takt att hämta. `WebMusik` ger samma form
+som stickans `musicLevels()` ({age, l, b[24], src}):
+- **I takt via mikrofonen**: bara när Yuri slagit på den (knappen i mobilens Spotify-kort, eller TV-vyns Inställningar
+  → Hemskärm → I takt via mikrofonen) och bara medan Spotify spelar och sidan syns. Inget spelas in eller skickas.
+  Hör mikrofonen inget i 4 s (hörlurar, tyst rum) blir det lugnt. På iPhone kan mikrofonen störa musik som spelas på
+  telefonen själv.
+- **Lugn**: mjuk rörelse medan något spelas; följer inte låten. Inställning `webb.musik` = {anim, mic}.
+- TV-vyns Jobbet: `tv-web.js` lägger `musicMeter/musicLevels` på FMTVAndroid, så `kontor/spotify.js` ritar ringen,
+  staplarna och skärmsläckarnas puls som på stickan. Mobilvyns Jobbet: staplar runt kärnans yttre ring och kärnan som
+  slår med basen (`mobil-hud.js`, opts.music), och staplar i Spotify-kortet.

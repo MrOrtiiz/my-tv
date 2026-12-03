@@ -139,6 +139,9 @@ window.MobilHud = (function () {
     var CX = S / 2, CY = H / 2;
     var R = {week: 98 * k, day: 120 * k, gauge: 150 * k, outer: 178 * k};
     var stat = canvas(wrap, S, H, 'hc-static');
+    // Spotify-ringen (bara Jobbet, opts.music → WebMusik.levels()): 72 staplar utanför den yttre ringen, som stickans
+    // ring runt klockan, och kärnan som slår med basen. Lugn rörelse eller i takt via mikrofonen (webb/musik.js).
+    var mus = opts.music ? canvas(wrap, S, H, 'hc-music') : null, mlv = 0, msm = [];
     var ATOM = Math.round(230 * k), HUD = Math.round(196 * k);
     var hud = canvas(wrap, HUD, HUD, 'hc-hud');
     hud.c.style.left = (CX - HUD / 2) + 'px'; hud.c.style.top = (CY - HUD / 2) + 'px';
@@ -298,6 +301,35 @@ window.MobilHud = (function () {
       var x = Math.cos(a) * ARX, y = Math.sin(a) * ARY, h = ATOM / 2;
       return [h + x * Math.cos(AROT) - y * Math.sin(AROT), h + x * Math.sin(AROT) + y * Math.cos(AROT)];
     }
+    function drawMusic() {
+      if (!mus) return;
+      var x = null;
+      try { x = opts.music(); } catch (e) { x = null; }
+      var target = x ? x.l : 0, bands = x ? x.b : [], g = mus.g, i;
+      mlv += (target - mlv) * (target > mlv ? 0.6 : 0.18);
+      var any = mlv > 0.005;
+      for (i = 0; i < 24; i++) {
+        var b = bands[i] || 0, m = msm[i] || 0;
+        msm[i] = m + (b - m) * (b > m ? 0.55 : 0.2);
+        if (msm[i] > 0.005) any = true;
+      }
+      g.clearRect(0, 0, S, H);
+      if (!any) return;
+      var n = 72, r0 = R.outer - 6 * k, max = Math.min(CX, CY) - r0 - 2;
+      g.lineCap = 'round';
+      g.lineWidth = Math.max(2, 2.6 * k);
+      for (i = 0; i < n; i++) {
+        var half = i < n / 2 ? i : n - 1 - i, band = Math.min(23, Math.floor(half / (n / 2) * 24));
+        var v = msm[band] || 0, len = 1.5 * k + v * max;
+        var ang = (i / n) * Math.PI * 2 + Math.PI / 2, ca = Math.cos(ang), sa = Math.sin(ang);
+        g.strokeStyle = rgba(C.acc, (0.3 + 0.65 * v).toFixed(2));
+        g.beginPath();
+        g.moveTo(CX + ca * r0, CY + sa * r0);
+        g.lineTo(CX + ca * (r0 + len), CY + sa * (r0 + len));
+        g.stroke();
+      }
+    }
+
     function drawAtom(ts) {
       var dt = lastT ? Math.min(0.25, (ts - lastT) / 1000) : 0, g = elc.g, kk, j;
       lastT = ts;
@@ -321,9 +353,9 @@ window.MobilHud = (function () {
       g.globalCompositeOperation = 'source-over';
       // Kärnan andas långsamt och filamenten vrids med elektronerna (som karna.js i vila)
       var p = 0.5 + 0.5 * Math.sin(ts / 1000 * Math.PI * 2 / 7);
-      imgs.core.style.transform = 'scale(' + (0.985 + 0.04 * p).toFixed(3) + ')';
-      imgs.core.style.opacity = (0.86 + 0.14 * p).toFixed(2);
-      imgs.glow.style.opacity = (0.12 + 0.4 * p).toFixed(2);
+      imgs.core.style.transform = 'scale(' + (0.985 + 0.04 * p + 0.1 * mlv).toFixed(3) + ')';
+      imgs.core.style.opacity = Math.min(1, 0.86 + 0.14 * p + 0.2 * mlv).toFixed(2);
+      imgs.glow.style.opacity = Math.min(1, 0.12 + 0.4 * p + 0.5 * mlv).toFixed(2);
       imgs.fil.style.transform = 'rotate(' + (phase * 180 / Math.PI * 0.37 % 360).toFixed(1) + 'deg)';
     }
 
@@ -334,6 +366,7 @@ window.MobilHud = (function () {
       if (ts - last >= 33) {
         last = ts;
         drawHud(ts);
+        drawMusic();
         drawAtom(ts);
         var m = Math.floor(Date.now() / 60000);
         if (m !== minute) { minute = m; paint(); }
