@@ -230,3 +230,17 @@ som stickans `musicLevels()` ({age, l, b[24], src}):
 - TV-vyns Jobbet: `tv-web.js` lägger `musicMeter/musicLevels` på FMTVAndroid, så `kontor/spotify.js` ritar ringen,
   staplarna och skärmsläckarnas puls som på stickan. Mobilvyns Jobbet: staplar runt kärnans yttre ring och kärnan som
   slår med basen (`mobil-hud.js`, opts.music), och staplar i Spotify-kortet.
+
+## Alltid senaste versionen på samma länk (`pin.js`, 2026-12-03)
+
+raw.githack ligger ofta 10–15 min efter GitHub för en gren. `pin.js` laddas först i index.html, mobil.html,
+valvet.html och spotify.html: på grenens adress frågar den GitHub (`api.github.com/repos/MrOrtiiz/my-tv/commits/<gren>`,
+högst en gång i minuten, `webb.pin.<gren>`) efter senaste commit, hämtar sidan från `…/my-tv/<sha>/webb/` och skriver in
+den med `<base>` mot commiten (som ram.html). Adressen ändras aldrig: genvägarna, lagringen, Spotifys Redirect URI och
+hemskärmsappen gäller som förut. `history.replaceState('#…')` och `#`-länkar pekas på den riktiga adressen; länkar
+mellan sidorna går via `WEBB_home('mobil.html')`, och service workern registreras på grenens adress. Når den inte
+GitHub: senast kända commit, annars grenens egen kopia.
+
+**Länken `https://raw.githack.com/MrOrtiiz/my-tv/webb/webb/index.html` (och mobil.html) ska alltid fungera** – Yuri har
+den som genväg på iPhone, iPad och Mac. Grenen `webb` tas aldrig bort; när allt flyttas till main sätts
+`FOLLOW = {webb: 'main'}` i pin.js på grenen webb.

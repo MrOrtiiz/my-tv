@@ -524,7 +524,7 @@
     return r;
   }
 
-  function tvView(flik) { location.href = 'index.html?vy=tv#' + flik; }
+  function tvView(flik) { location.href = (window.WEBB_home || String)('index.html') + '?vy=tv#' + flik; }
 
   /** Matchens kanaler i din IPTV-lista (tablå-id först, sedan namnet), i barca.json:s ordning (spanska först). */
   function playMatch(m) {
@@ -1475,7 +1475,7 @@
         });
       }, when);
       row(card, ICON.key, 'Valvet och kopplingar', 'Vilka nycklar som finns, alla kopplingar och konton, och TV:arna', function () {
-        location.href = 'valvet.html';
+        location.href = (window.WEBB_home || String)('valvet.html');
       });
       var out = row(card, ICON.trash, 'Logga ut på den här enheten', 'Valvet och de andra enheterna påverkas inte', function () {
         if (!out.dataset.sure) { out.dataset.sure = '1'; out.querySelector('.rt b').textContent = 'Tryck igen för att logga ut'; return; }
@@ -1649,5 +1649,5 @@
     else if (cur === 'jobb' && drawn.jobb) Jobb.again();
   });
 
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register((window.WEBB_home || String)('sw.js')).catch(function () {});
 })();

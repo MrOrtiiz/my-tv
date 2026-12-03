@@ -574,6 +574,7 @@
     Valv.book.load().then(function (r) { BOOK = r.data; bookErr = ''; draw(); }, function (e) { bookErr = e.message; draw(); });
   }
 
+  $('back').href = (window.WEBB_home || String)('index.html');
   $('lf').addEventListener('submit', function (e) { e.preventDefault(); });
   $('lgo').addEventListener('click', function (e) {
     e.preventDefault();

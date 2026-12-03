@@ -26,6 +26,8 @@ Yuris Free My TV-hemskärm. Läs README.md för hur repot hänger ihop.
   `iptv/` (IPTV) i en webbläsare. En ändring i `tv/` eller `kontor/` syns därför även på webben: säg det när det spelar roll.
 - Det som bara gäller webben ändras i `webb/` (skalet, `shim.js`, `tv-web.js`), aldrig i TV-mapparna "för webbens skull".
   Säger Yuri "på webben"/"på Macen"/"på mobilen" om My TV: ändra i `webb/`.
+- Yuris genväg är `https://raw.githack.com/MrOrtiiz/my-tv/webb/webb/index.html` (iPhone, iPad, Mac): den ska alltid
+  fungera. Ta aldrig bort grenen `webb`; `webb/pin.js` laddar senaste commit på den adressen (se `docs/webb.md`).
 - `webb/` körs bara i moderna webbläsare (inte ES5-kravet). Strömproxyn för IPTV ligger i `proxy/strom/`. Se `docs/webb.md`.
 
 ## Kopplingsregistret (`webb/kopplingar.json`) – logga varje ny koppling

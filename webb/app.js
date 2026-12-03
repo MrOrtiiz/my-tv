@@ -386,8 +386,8 @@
   // Mobilvyn (mobil.html): byggd för iPhone och iPad, men går att öppna här också. På pekskärmar finns knappen i listen.
   // Till mobilvyn med den flik som hör ihop med den som syns: Jobbet → Jobbet, IPTV → Live.
   $('b-mobil').hidden = false;
-  $('b-mobil').addEventListener('click', function () { location.href = 'mobil.html#' + (cur === 'jobbet' ? 'jobb' : cur === 'iptv' ? 'iptv' : 'hem'); });
-  $('s-mobil').addEventListener('click', function () { location.href = 'mobil.html'; });
+  $('b-mobil').addEventListener('click', function () { location.href = (window.WEBB_home || String)('mobil.html') + '#' + (cur === 'jobbet' ? 'jobb' : cur === 'iptv' ? 'iptv' : 'hem'); });
+  $('s-mobil').addEventListener('click', function () { location.href = (window.WEBB_home || String)('mobil.html'); });
   $('s-reload').addEventListener('click', function () { reloadAll(); closeSheet(); });
   $('s-forget').addEventListener('click', function () {
     var b = this;
@@ -528,6 +528,8 @@
   });
 
   // MARK: - O.R.T.I.-valvet (valv.js): nycklarna och länkarna på ett ställe
+  // Länken till Valvet och kopplingar på grenens adress (pin.js), inte commitens.
+  if ($('v-valvet')) $('v-valvet').href = (window.WEBB_home || String)('valvet.html');
 
   function vmsg(t, c) { $('v-msg').textContent = t || ''; $('v-msg').className = 'msg' + (c ? ' ' + c : ''); }
   var vCreating = false;
@@ -605,6 +607,6 @@
   }
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
+    navigator.serviceWorker.register((window.WEBB_home || String)('sw.js')).catch(function () {});
   }
 })();

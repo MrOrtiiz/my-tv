@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="sv">
 <head>
+<script src="pin.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>My TV</title>
@@ -21,7 +22,7 @@
     var vy = '';
     try { vy = (JSON.parse(localStorage.getItem('webb.skal') || '{}') || {}).vy || ''; } catch (e) {}
     if (/[?&]vy=tv/.test(location.search)) return;
-    if (vy === 'mobil' || (ios && vy !== 'tv')) location.replace('mobil.html');
+    if (vy === 'mobil' || (ios && vy !== 'tv')) location.replace((window.WEBB_home || String)('mobil.html'));
   })();
 </script>
 </head>
@@ -78,7 +79,7 @@
           <div class="actions" style="margin-top:10px"><button id="v-go" type="submit" class="primary">Logga in</button><button id="v-adv" type="button">Valvets adress</button></div>
         </form>
         <div id="v-in" class="actions" hidden><button id="v-sync" class="primary">Synka nu</button><button id="v-out">Logga ut här</button></div>
-        <div class="actions" style="margin-top:8px"><a class="btnlink" href="valvet.html" target="_blank" rel="noopener">Valvet och kopplingar ↗</a></div>
+        <div class="actions" style="margin-top:8px"><a class="btnlink" id="v-valvet" href="valvet.html" target="_blank" rel="noopener">Valvet och kopplingar ↗</a></div>
         <p id="v-msg" class="msg"></p>
       </section>
 
