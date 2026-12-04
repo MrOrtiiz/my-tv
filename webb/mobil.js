@@ -626,7 +626,7 @@
       var day = '', MAX = 8;
       evs.slice(0, MAX).forEach(function (e) {
         var dl = dayLabel(Math.max(e.start, today.getTime()));
-        if (dl !== day) { day = dl; el('div', 'jday', box, dl.toUpperCase()); }
+        if (dl !== day) { day = dl; el('div', 'jday', box, dl); }
         var live = !e.allDay && e.start <= now && now < e.end;
         var r = el('div', 'jev' + (live ? ' now' : ''), box);
         el('div', 'jt', r, e.allDay ? 'HELDAG' : hhmm(e.start) + '\n' + hhmm(e.end));
@@ -698,7 +698,7 @@
         });
         order.sort(function (a, c) { return (a === 'Google-kalendern') - (c === 'Google-kalendern'); });
         order.forEach(function (g) {
-          el('div', 'jday', b, g.toUpperCase());
+          el('div', 'jday', b, g);
           var list = el('div', 'list rlist', b);
           groups[g].forEach(function (c) { toggleRow(list, c); });
         });
@@ -714,7 +714,7 @@
       }
       /** Lägg till en egen länk (.ics, webcal:// eller ett lags Forza-adress) under en grupp, t.ex. Yuri. */
       function addForm() {
-        el('div', 'jday', b, 'LÄGG TILL EN KALENDERLÄNK');
+        el('div', 'jday', b, 'Lägg till en kalenderlänk');
         var f = el('div', 'kadd', b);
         var n = el('input', '', f); n.placeholder = 'Namn (t.ex. Fotbollslaget)'; n.autocomplete = 'off';
         var u = el('input', '', f); u.placeholder = 'Länk: .ics, webcal:// eller Forza'; u.inputMode = 'url'; u.autocapitalize = 'off'; u.spellcheck = false;
@@ -1249,7 +1249,7 @@
       g.fillStyle = '#EBF5FA'; g.font = '300 22px system-ui'; g.fillText(String(y), cx, cy);
       // De närmaste aktiviteterna
       var up = acts.filter(function (a) { return a.to >= t0; }).sort(function (p, q) { return p.f - q.f || p.r.k - q.r.k; });
-      el('div', 'jday', hjulP.body, up.length ? 'NÄRMAST' : 'INGET PLANERAT FRAMÖVER');
+      el('div', 'jday', hjulP.body, up.length ? 'Närmast' : 'Inget planerat framöver');
       up.slice(0, 5).forEach(function (a) {
         var row = el('div', 'hrow hjr', hjulP.body), on = a.f <= t0;
         var dot = el('i', 'hjd', row); dot.style.background = a.r.c; dot.style.opacity = a.fast ? 1 : .5;
@@ -1385,7 +1385,7 @@
       var day = '';
       events.forEach(function (e) {
         var dl = dayLabel(Math.max(e.start, today.getTime()));
-        if (dl !== day) { day = dl; el('div', 'jday', box, dl.toUpperCase()); }
+        if (dl !== day) { day = dl; el('div', 'jday', box, dl); }
         var live = !e.allDay && e.start <= now && now < e.end, done = !e.allDay && e.end <= now;
         var r = el('div', 'jev' + (live ? ' now' : '') + (done ? ' done' : ''), box);
         el('div', 'jt', r, e.allDay ? 'HELDAG' : hhmm(e.start) + '\n' + hhmm(e.end));

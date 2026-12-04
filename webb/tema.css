@@ -165,6 +165,23 @@ html.tema-byte body, html.tema-byte body *:not(.hcore *), html.tema-byte body *:
 [data-design=ny] .sbar #s-x { color: var(--t-text); }
 [data-design=ny] .sbar { background: var(--t-bg); }
 
+/* MARK: - Under flikraden (iPhone som app på hemskärmen): ytan under flikraden får flikradens färg, inte ett mörkt band */
+html { background-color: var(--t-bar, var(--t-bg)); }
+html[data-design=ny] { --t-bar: color-mix(in srgb, var(--t-panel) 88%, var(--t-bg)); }
+html[data-design=ny]:has(body.ipon) { --t-bar: color-mix(in srgb, var(--s-panel) 88%, var(--s-bg)); }
+html[data-design=kontrollrum] { --t-bar: color-mix(in srgb, var(--t-deep) 90%, var(--t-bg)); }
+html[data-design=kontrollrum]:has(body.ipon) { --t-bar: #050507; }
+#tabbar { box-shadow: 0 120px 0 0 var(--t-bar, transparent); }
+html[data-design=ny]:has(body.ipon) #tabbar { box-shadow: 0 120px 0 0 var(--t-bar); }
+/* Flytande flikrader (iOS 27, Holographic) ska sväva fritt */
+[data-tema=iosconcept][data-lage=dark] #tabbar, [data-tema=holo] #tabbar, html[data-tema=holo]:has(body.ipon) #tabbar, html[data-tema=iosconcept]:has(body.ipon) #tabbar { box-shadow: none; }
+html[data-tema=iosconcept], html[data-tema=holo] { --t-bar: var(--t-bg); }
+
+/* Dagar och grupper i listor (kalendern, årshjulet): läsbara i alla teman. Kontrollrum behåller versalerna. */
+[data-design=ny] .jday { color: var(--t-muted); text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 650; }
+[data-design=ny] .jday::first-letter { text-transform: uppercase; }
+[data-design=ny] .hp .jday { color: var(--t-muted); font-size: 12.5px; letter-spacing: 0; }
+
 /* MARK: - Utseende (webb/utseende-vy.js) */
 .ut { padding-bottom: 8px; }
 .ut h3 { margin: 22px 2px 10px; font-family: var(--t-head-font); font-size: 17px; font-weight: 650; color: var(--t-text); }

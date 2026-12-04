@@ -1096,7 +1096,8 @@ img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px color-
 
 /* Arket: Tillbaka/Stäng överst (följer med när man scrollar), och flikraden syns alltid under arket */
 #sheet { bottom: calc(var(--tab) + var(--sab)); }
-#sheet .sbox { max-height: min(88vh, calc(100% - 12px)); }
+/* Arket stannar under statusraden (iPhone: annars hamnar Stäng under klockan och iOS suddar ut det) */
+#sheet .sbox { max-height: min(88vh, calc(100% - var(--sat) - 12px)); }
 .sbar { position: sticky; top: -10px; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   margin: -10px calc(-18px - var(--sar)) 8px calc(-18px - var(--sal)); padding: 10px calc(18px + var(--sar)) 10px calc(18px + var(--sal)); background: linear-gradient(180deg, var(--t-panel) 75%, rgba(14, 36, 56, 0)); }
 .sbar button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 8px; border: 0; background: color-mix(in srgb, var(--t-deep) 70%, transparent);
