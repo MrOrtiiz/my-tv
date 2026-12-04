@@ -307,7 +307,7 @@ var Orti = (function () {
         if (en) { say(en, o2); return; }
         // Sedan 2026-12-04 (Yuri: "blandar svenska och engelska"): i engelskt läge aldrig den svenska rösten. Den svenska
         // texten syns på skärmen (och går till mobilen som svar); O.R.T.I. säger en kort fast mening på engelska.
-        vlog('-', 'en', 'Claude skrev inte om: ' + why, text);
+        vlog('-', 'en', 'Claude skrev inte om: ' + claudeWhy(why), text);
         if (opt.reply) opt.reply(text);
         o2.reply = null;
         o2.show = text;
@@ -826,6 +826,13 @@ var Orti = (function () {
     try { localStorage.setItem(EN_CACHE, JSON.stringify(enCache)); } catch (e) {}
   }
 
+  /** Begriplig orsak när Claude inte svarar (loggen, kontrollen). */
+  function claudeWhy(w) {
+    var m = /HTTP (\d+)/.exec(w || ''), c = m ? +m[1] : -1;
+    return c === 401 || c === 403 ? 'nyckeln godtas inte, HTTP ' + c : c === 400 ? 'Claude nekade frågan, HTTP 400' : c === 429 ? 'för många frågor eller slut på krediter, HTTP 429'
+      : c === 529 || c >= 500 ? 'Claude är överbelastat, HTTP ' + c : c === 0 || w === 'nätet' ? 'nätet' : w || 'okänt';
+  }
+
   /** Omskrivningen med ett nytt försök (nätet, tidsgräns, 429 och 5xx); done(engelska, '') eller done('', orsak). */
   function restyle(text, done) {
     var hit = cacheGet(text);
@@ -1192,6 +1199,26 @@ var Orti = (function () {
       }});
     rows.push({label: 'Claude-nyckel', value: ck ? '•••• ' + ck.slice(-4) : 'Inte angiven', opens: true, dim: dim,
       step: function (d) { if (d >= 0 && openClaude) openClaude(); }});
+    // Röstloggen på TV:n (2026-12-04): de senaste replikerna (röst, språk, varför den bytte) och en kontroll av Claude
+    // i textrutan under klockan i en minut. "Status" besvaras av Office (systemstatus), så loggen syns här.
+    rows.push({label: 'Röstlogg och Claude-kontroll', value: 'Visa ›', dim: dim,
+      step: function (d) {
+        if (d < 0) return;
+        if (closeAll) closeAll();
+        setTimeout(function () {
+          build();
+          var head = 'Röst nu: ' + (fishReady(true) ? fishVoiceName() + ', reserv ' + (engine() === 'azure' ? 'Azure' : 'Googles röst') : (engine() === 'azure' ? 'Azure' : 'Googles röst')) + '.';
+          function show(claude) {
+            var lg = voiceLog(5);
+            caption(head + '  Claude: ' + claude + '.  ' + (lg.length ? 'Senaste:  ' + lg.join('  ·  ') : 'Inga repliker loggade än.'));
+            clearTimeout(capTimer);
+            capTimer = setTimeout(function () { capOn(false); }, 60000);
+          }
+          if (!claudeKey()) { show('ingen nyckel'); return; }
+          show('kontrollerar …');
+          restyleOnce('Det här är ett test av rösten.', 12000, function (en, why) { show(en ? 'fungerar' : 'fungerar inte (' + claudeWhy(why) + ')'); });
+        }, 400);
+      }});
     var k = azureKey();
     rows.push({label: 'Azure-nyckel', value: k ? '•••• ' + k.slice(-4) : 'Från mobilen', dim: dim,
       step: function (d) { if (d >= 0 && openKoppla) openKoppla(); }});
