@@ -956,6 +956,7 @@ img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px rgba(2
 .bcars { display: flex; gap: 8px; margin: 0 -16px 12px 0; padding-right: 16px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .bcars::-webkit-scrollbar { display: none; }
 .bcars button { flex: 0 0 auto; width: 158px; }
+.bcars button:not(.add) { width: 204px; }
 .bcars button.add { width: 78px; }
 .bcars button { min-width: 0; text-align: left; padding: 9px 10px; border: 0; background: rgba(6, 15, 26, .6); box-shadow: inset 0 0 0 1px rgba(var(--acc), .3); color: rgb(var(--icec));
   clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
@@ -1007,12 +1008,12 @@ img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px rgba(2
 .bmap .bpin b { font: 700 11px system-ui; color: #07121E; }
 .bmap .bpin.me { background: #9FD3E6; box-shadow: 0 0 0 5px rgba(159, 211, 230, .35); }
 .bmap .bpin.car { background: none; box-shadow: none; border-radius: 0; filter: drop-shadow(0 0 6px rgba(var(--amb), .55)) drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
-.bmap .bpin.car svg { width: 50px; height: 30px; display: block; overflow: visible; }
-.bmap .bpin.car .sh { fill: var(--car, rgb(var(--icec))); stroke: rgb(var(--amb)); stroke-width: 1.4; stroke-linejoin: round; }
-.bmap .bpin.car .ws { fill: #0C2033; }
-.bmap .bpin.car .wh { fill: #07121E; stroke: rgb(var(--icec)); stroke-width: 1.2; }
-.bmap .bpin.car .hub { fill: rgb(var(--amb)); }
-.bmap .bpin.car .lt { stroke: rgb(var(--amb)); stroke-width: 1.8; stroke-linecap: round; }
+.bpin.car svg { width: 50px; height: 30px; display: block; overflow: visible; }
+.bpin.car .sh { fill: var(--car, rgb(var(--icec))); stroke: rgb(var(--amb)); stroke-width: 1.4; stroke-linejoin: round; }
+.bpin.car .ws { fill: #0C2033; }
+.bpin.car .wh { fill: #07121E; stroke: rgb(var(--icec)); stroke-width: 1.2; }
+.bpin.car .hub { fill: rgb(var(--amb)); }
+.bpin.car .lt { stroke: rgb(var(--amb)); stroke-width: 1.8; stroke-linecap: round; }
 .bmap .bpin.st { background: rgba(var(--acc), .9); } .bmap .bpin.st.best { background: rgb(var(--amb)); }
 /* GPS-linjen (vägen på kartan): guld i O.R.T.I.-temana, rosa neon i Neon */
 /* Leaflets eget svg-lager får inte krympas av den allmänna svg-regeln (22 px) */
@@ -1049,16 +1050,16 @@ img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px rgba(2
 .bmap.t-neon .bpin.car .hub, .bmap.t-neon .bpin.car .lt { fill: #00E5FF; stroke: #00E5FF; }
 
 /* Bil-ikonerna att välja mellan: tecknade bilar med tjock mörk kontur (lite i Waze-andan, egna ritningar) */
-.bmap .bpin.car .bcarsvg { display: block; width: 50px; height: 30px; }
-.bmap .bpin.car .cartoon .sh { stroke: #0D1622; stroke-width: 2.2; stroke-linejoin: round; }
-.bmap .bpin.car .cartoon .ws { fill: #CDEBFA; stroke: #0D1622; stroke-width: 1.2; stroke-linejoin: round; }
-.bmap .bpin.car .cartoon .wh { fill: #0D1622; stroke: #0D1622; stroke-width: 1; }
-.bmap .bpin.car .cartoon .hub { fill: #E9EEF3; stroke: none; }
-.bmap .bpin.car .cartoon .gl { fill: none; stroke: #FFFFFF; stroke-opacity: .7; stroke-width: 1.8; stroke-linecap: round; }
-.bmap .bpin.car .cartoon .lt { stroke: #FFE07A; stroke-width: 2; stroke-linecap: round; }
-.bmap .bpin.car .f-bricka .sh { stroke: #FFFFFF; stroke-width: 2.4; }
-.bmap .bpin.car .f-bricka .gy { fill: var(--glyph, #0D1622); stroke: none; }
-.bmap .bpin.car .f-pil .gl { stroke-opacity: .55; }
+.bpin.car .bcarsvg { display: block; width: 50px; height: 30px; }
+.bpin.car .bcarsvg.cartoon .sh { stroke: #0D1622; stroke-width: 2.2; stroke-linejoin: round; }
+.bpin.car .bcarsvg.cartoon .ws { fill: #CDEBFA; stroke: #0D1622; stroke-width: 1.2; stroke-linejoin: round; }
+.bpin.car .bcarsvg.cartoon .wh { fill: #0D1622; stroke: #0D1622; stroke-width: 1; }
+.bpin.car .bcarsvg.cartoon .hub { fill: #E9EEF3; stroke: none; }
+.bpin.car .bcarsvg.cartoon .gl { fill: none; stroke: #FFFFFF; stroke-opacity: .7; stroke-width: 1.8; stroke-linecap: round; }
+.bpin.car .bcarsvg.cartoon .lt { stroke: #FFE07A; stroke-width: 2; stroke-linecap: round; }
+.bpin.car .bcarsvg.f-bricka .sh { stroke: #FFFFFF; stroke-width: 2.4; }
+.bpin.car .bcarsvg.f-bricka .gy { fill: var(--glyph, #0D1622); stroke: none; }
+.bpin.car .bcarsvg.f-pil .gl { stroke-opacity: .55; }
 /* arket Bilens ikon */
 .bikonprev { height: 120px; display: grid; place-items: center; background: radial-gradient(circle at 50% 55%, #1A2C40, #081627 70%); }
 .bikonprev.t-neon { background: radial-gradient(circle at 50% 55%, #3A1650, #14081F 70%); }
@@ -1078,6 +1079,16 @@ img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px rgba(2
 .bfarger .bfarg { width: 34px; height: 34px; margin: 0; padding: 0; border: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); cursor: pointer; }
 .bfarger .bfarg.auto { background: conic-gradient(rgb(var(--icec)) 0 50%, rgb(var(--amb)) 0); color: #07121E; font-size: 11px; font-weight: 800; }
 .bfarger .bfarg.on { box-shadow: 0 0 0 2px #07121E, 0 0 0 4px rgb(var(--amb)); }
+
+/* Bilens ikon i bilväljaren och i arket Bilens ikon */
+.bcars button:not(.add) { display: flex; align-items: center; gap: 8px; }
+.bcars button .t { min-width: 0; flex: 1; }
+.bmini { flex: 0 0 auto; width: 36px; height: 30px; display: grid; place-items: center; }
+.bmini .bpin.car { display: block; width: 50px; height: 30px; transform: scale(.72); transform-origin: 0 50%; filter: drop-shadow(0 0 4px rgba(var(--amb), .45)); }
+.bmini.t-neon .bpin.car { filter: drop-shadow(0 0 4px #FF3BD4); }
+.bmini.t-neon .bpin.car .bcarsvg:not(.cartoon) .sh { fill: var(--car, #FFFFFF); stroke: #FF3BD4; }
+.bcars .bmini { display: block; margin: 0; overflow: visible; } .bcars .bmini span { margin: 0; overflow: visible; }
+.bikonbilar { margin-bottom: 14px; }
 
 /* sju flikar */
 #tabbar button span { letter-spacing: .06em; font-size: 8.5px; white-space: nowrap; }

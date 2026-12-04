@@ -268,19 +268,31 @@ window.MobilBil = function (api) {
     call('POST', '/hamta?djup=1').then(function (v) { view = v; render(); toast('Uppdaterat ' + hhmm(v.at) + '.'); }, function (e) { toast(e.message); });
   }
 
+  /** Bilens egen ikon i liten storlek (bilväljaren och arket Bilens ikon), i kart-temats färger. */
+  function mini(p, x, val) {
+    var w = el('span', 'bmini t-' + tema(), p), i = el('span', 'bpin car', w);
+    i.innerHTML = bilIkon(x, val).html;
+    return w;
+  }
   function valjare(p, list, cur) {
     var w = el('div', 'bcars');
     p.appendChild(w);
     list.forEach(function (x) {
       var b = el('button', x === cur ? 'on' : '', w);
       var twin = list.filter(function (y) { return y.namn === x.namn; }).length > 1;
-      el('b', '', b, x.namn.toUpperCase() + (twin ? ' …' + String(x.vin).slice(-4) : ''));
+      mini(b, x);
+      var t = el('div', 't', b);
+      el('b', '', t, x.namn.toUpperCase() + (twin ? ' …' + String(x.vin).slice(-4) : ''));
       var lvl = x.bransle && x.bransle.procent != null ? x.bransle.procent : x.el && x.el.procent;
-      el('span', '', b, (x.konto === 'peugeot' ? 'MYPEUGEOT' : 'MYTOYOTA') + (lvl != null ? ' · ' + lvl + ' %' : ''));
+      el('span', '', t, (x.konto === 'peugeot' ? 'MYPEUGEOT' : 'MYTOYOTA') + (lvl != null ? ' · ' + lvl + ' %' : ''));
       b.onclick = function () { setVald(x.bil); render(); };
     });
     var add = el('button', 'add', w); el('b', '', add, '+'); el('span', '', add, 'LÄGG TILL');
     add.onclick = laggTill;
+    synlig(w);
+  }
+  /** Rullar bilraden så att den valda bilen syns. */
+  function synlig(w) {
     setTimeout(function () {
       var on = w.querySelector('.on');
       if (!on) return;
@@ -966,6 +978,18 @@ window.MobilBil = function (api) {
   function ikon(b) {
     var s = Sheet.open(function () { ikon(b); }), cur = ikonAv(named(b));
     shead(s, 'BILENS IKON', b.namn.toUpperCase() + ' PÅ KARTAN');
+    // Varje bil har sin egen ikon: välj bil här uppe, sedan form och färg för just den.
+    var alla = bilar();
+    if (alla.length > 1) {
+      var rad = el('div', 'bcars bikonbilar', s);
+      alla.forEach(function (x) {
+        var o = el('button', x.bil === b.bil ? 'on' : '', rad);
+        var ic = mini(o, x); if (x.bil === b.bil) ic.setAttribute('data-nu', '1');
+        var t = el('div', 't', o); el('b', '', t, x.namn.toUpperCase()); el('span', '', t, (x.konto === 'peugeot' ? 'MYPEUGEOT' : 'MYTOYOTA'));
+        o.onclick = function () { if (x.bil === b.bil) return; Sheet.pop(); ikon(x); };
+      });
+      synlig(rad);
+    }
     var prev = el('div', 'bmap t-' + tema() + ' bikonprev', s), pin = el('div', 'bpin car', prev);
     var lbl = el('div', 'bgpsinfo', prev);
     sec(s, 'FORM');
@@ -975,6 +999,7 @@ window.MobilBil = function (api) {
     el('p', 'bnote', s, 'Valet sparas i valvet och gäller den här bilen på alla kartor. Du kan också trycka på bilen på kartan för att komma hit.');
     function paint() {
       pin.innerHTML = bilIkon(b, cur).html;
+      var nu = s.querySelector('.bikonbilar [data-nu] .bpin'); if (nu) nu.innerHTML = bilIkon(b, cur).html;
       lbl.textContent = FORMER[cur.form].namn.toUpperCase() + ' · ' + ((FARGER.filter(function (x) { return x.id === cur.farg; })[0] || FARGER[0]).namn).toUpperCase();
       formGrid.textContent = ''; fargRad.textContent = '';
       Object.keys(FORMER).forEach(function (k) {
