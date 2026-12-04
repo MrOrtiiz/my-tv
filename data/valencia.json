@@ -1,5 +1,5 @@
 {
- "updated": 1796358862909,
+ "updated": 1796370212563,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -40,8 +40,8 @@
  ],
  "guide": {
   "channels": 5657,
-  "programmes": 282573,
-  "barca_listings": 14,
+  "programmes": 280339,
+  "barca_listings": 10,
   "until": "2026-12-04T18:00:00+01:00"
  },
  "barca_titles_seen": [
@@ -50,16 +50,13 @@
   "12-04 10:15 | MotoGP '26: Valencia Moto3  | 60 min",
   "12-04 11:15 | MotoGP '26: Valencia Moto2  | 60 min",
   "12-04 12:15 | MotoGP '26: Valencia MotoGP  | 60 min",
-  "12-04 04:00 | LaLiga EA Sports: Valencia - Osasuna  | 120 min",
   "12-04 13:00 | Euroleague: Efes - Valencia  | 95 min",
   "12-04 13:30 | Ravel: L'heure Espagnole - Puccini: Gianni Schicchi - Palau De Les Arts, Valencia  | 121 min",
-  "12-04 04:00 | LaLiga EA Sports: Valencia - Osasuna  | 120 min",
   "12-04 16:00 | ŠPANSKI KUP: Real Jaen - Valencia, snimak 03.12., fudbal  | 120 min",
-  "12-04 04:00 | LaLiga EA Sports: Valencia - Osasuna  | 120 min",
+  "12-05 07:13 | Premier Padel Valencia P1 – Highlights  | 31 min",
   "12-04 13:30 | Ravel : L'Heure espagnole - Puccini : Gianni Schicchi - Palau de les Arts Valencia  | 121 min",
   "12-04 13:00 | Fotbal Spania: Valencia - Osasuna  | 120 min",
   "12-04 15:45 | Cupa Spaniei: Real Jaen-Valencia Turul 2  | 104 min",
-  "12-04 04:15 | Cupa Spaniei: Real Jaen-Valencia Turul 2  | 209 min",
   "12-04 13:00 | Fotbal Spania: Valencia - Osasuna  | 120 min",
   "12-04 18:15 | MotoGP - Valencia Moto3  | 60 min",
   "12-04 19:15 | MotoGP - Valencia Moto2  | 60 min",
@@ -69,7 +66,10 @@
   "12-04 12:00 | Košarka – Euroleague: Efes – Valencia  | 120 min",
   "12-04 11:00 | Motul Grand Prix of Valencia (397)  | 60 min",
   "12-04 12:00 | Motul Grand Prix of Valencia (393)  | 45 min",
-  "12-04 12:45 | Motul Grand Prix of Valencia (398)  | 60 min"
+  "12-04 12:45 | Motul Grand Prix of Valencia (398)  | 60 min",
+  "12-04 13:45 | Motul Grand Prix of Valencia (Sprint race MotoGP) (394)  | 60 min",
+  "12-04 14:45 | Motul Grand Prix of Valencia (závod MotoGP) (22)  | 90 min",
+  "12-04 10:00 | EUROLEAGUE: Anadolu Efes - Valencia, snimak 03.12., košarka  | 120 min"
  ],
  "table": {
   "league": "LaLiga",

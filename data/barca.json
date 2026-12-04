@@ -1,5 +1,5 @@
 {
- "updated": 1796358843526,
+ "updated": 1796370195216,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -52,21 +52,21 @@
  ],
  "guide": {
   "channels": 5657,
-  "programmes": 282573,
-  "barca_listings": 54,
+  "programmes": 280339,
+  "barca_listings": 51,
   "until": "2026-12-05T05:15:00+01:00"
  },
  "barca_titles_seen": [
   "12-04 12:00 | Fudbal – Španska liga: Barcelona – Atletico Madrid  | 120 min",
-  "12-04 04:25 | Euroleague: Real Madrid - Barcelona  | 105 min",
   "12-04 16:15 | Euroleague: Real Madrid - Barcelona  | 105 min",
   "12-04 10:00 | Barcelona-Atl Madrid  | 120 min",
   "12-04 15:40 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Atletico Madryt  | 140 min",
   "12-05 00:00 | Motorsport: FIA-Langstrecken-WM - 6 Stunden von Barcelona  | 120 min",
+  "12-05 07:00 | Koszykówka mężczyzn: Euroliga - mecz: Real Madryt - Barca  | 120 min",
   "12-04 10:00 | Barcelona-Atl Madrid  | 120 min",
   "12-05 00:05 | LaLiga EA Sports: Barcelona - Atlético  | 120 min",
-  "12-04 06:00 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 155 min",
   "12-04 18:15 | Koszykówka mężczyzn: Superpuchar Hiszpanii - mecz półfinałowy: Valencia Basket - Barca  | 185 min",
+  "12-05 08:00 | Barcelona vs. Celta de Vigo  | 63 min",
   "12-05 01:20 | Euroleague: Real Madrid - Barcelona  | 95 min",
   "12-04 19:00 | La Liga EA Sports 2026-27 - Barcelona x At. Madrid  | 110 min",
   "12-04 19:00 | La Liga EA Sports 2026-27 - Barcelona x At. Madrid  | 110 min",
