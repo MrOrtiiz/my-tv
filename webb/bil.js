@@ -481,7 +481,12 @@ window.MobilBil = function (api) {
     if (!key) return Promise.reject(new Error('TomTom-nyckeln saknas (Mer → TomTom-nyckel)'));
     return fetch('https://api.tomtom.com/routing/1/calculateRoute/' + from.join(',') + ':' + to.join(',') + '/json?traffic=true&travelMode=car&routeType=fastest&key=' + encodeURIComponent(key))
       .then(function (r) { if (!r.ok) throw new Error('TomTom ' + r.status); return r.json(); })
-      .then(function (j) { var s = j.routes && j.routes[0] && j.routes[0].summary; if (!s) throw new Error('ingen väg'); return {km: s.lengthInMeters / 1000, min: Math.round(s.travelTimeInSeconds / 60)}; });
+      .then(function (j) {
+        var r = j.routes && j.routes[0], s = r && r.summary; if (!s) throw new Error('ingen väg');
+        var pts = [];
+        (r.legs || []).forEach(function (l) { (l.points || []).forEach(function (q) { pts.push([q.latitude, q.longitude]); }); });
+        return {km: s.lengthInMeters / 1000, min: Math.round(s.travelTimeInSeconds / 60), pts: pts};
+      });
   }
   function commute(p, b) {
     var k = krKm(b);
@@ -641,6 +646,8 @@ window.MobilBil = function (api) {
   // mobil.css), Satellit är Esri World Imagery. (CARTO kräver nyckel sedan 2026 och används inte.)
   var THEMES = {
     orti: {namn: 'O.R.T.I.', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '© OpenStreetMap'},
+    // Neon: eget tema i stil med en spel-GPS (mörk lila stad, turkost vatten, rosa GPS-linje). Inga spelkartor eller symboler.
+    neon: {namn: 'Neon', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '© OpenStreetMap'},
     mork: {namn: 'Mörk', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '© OpenStreetMap'},
     ljus: {namn: 'Ljus', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '© OpenStreetMap'},
     satellit: {namn: 'Satellit', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attr: 'Bilder © Esri, Maxar, Earthstar Geographics'}
@@ -667,7 +674,7 @@ window.MobilBil = function (api) {
       L.DomEvent.disableClickPropagation(bar);
       use(tema());
       setTimeout(function () { m.invalidateSize(); }, 250);
-      return {L: L, m: m};
+      return {L: L, m: m, box: box, gps: []};
     }, function (e) { box.textContent = e.message; return null; });
   }
   // Bilen på kartan: en bil från sidan (fastback som 408:an), i O.R.T.I.:s isblå med guldkant.
@@ -679,6 +686,30 @@ window.MobilBil = function (api) {
   function dot(L, cls, label) {
     if (cls === 'car') return L.divIcon({className: 'bpin car', html: CAR_SVG, iconSize: [50, 30], iconAnchor: [25, 24]});
     return L.divIcon({className: 'bpin ' + cls, html: label ? '<b>' + label + '</b>' : '', iconSize: [24, 24], iconAnchor: [12, 12]});
+  }
+  /** GPS-linjen: vägen från → till ritad på kartan (TomTom), som en glödande linje. Utan nyckel: fågelvägen, streckad. */
+  function gps(mp, from, to, label) {
+    if (!mp) return Promise.resolve(null);
+    mp.gps.forEach(function (x) { mp.m.removeLayer(x); }); mp.gps = [];
+    var info = mp.box.querySelector('.bgpsinfo') || el('div', 'bgpsinfo', mp.box);
+    info.textContent = 'GPS · RÄKNAR VÄGEN…';
+    var tok = mp.tok = (mp.tok || 0) + 1;
+    function draw(pts, dashed) {
+      var line = function (cls, w) { return mp.L.polyline(pts, {className: 'bgps ' + cls, weight: w, lineCap: 'round', lineJoin: 'round', dashArray: dashed ? '2 10' : null, interactive: false}).addTo(mp.m); };
+      mp.gps = dashed ? [line('core', 3)] : [line('halo', 14), line('glow', 8), line('core', 4), line('tube', 1.5)];
+      mp.m.fitBounds(pts, {padding: [36, 36], maxZoom: 16});
+    }
+    return route(from, to).then(function (r) {
+      if (tok !== mp.tok) return null;
+      draw(r.pts.length > 1 ? r.pts : [from, to], r.pts.length < 2);
+      info.textContent = (label ? label + ' · ' : '') + nf(r.km, 1) + ' KM · ' + r.min + ' MIN';
+      return r;
+    }, function () {
+      if (tok !== mp.tok) return null;
+      draw([from, to], true);
+      info.textContent = (label ? label + ' · ' : '') + 'FÅGELVÄGEN ' + nf(km(from, to), 1) + ' KM';
+      return null;
+    });
   }
   function here() {
     return new Promise(function (ok) {
@@ -722,18 +753,25 @@ window.MobilBil = function (api) {
           st.forEach(function (x, i) { mp.L.marker([x.lat, x.lon], {icon: dot(mp.L, i === 0 ? 'st best' : 'st', i + 1)}).addTo(mp.m); });
           if (st.length) mp.m.fitBounds(st.slice(0, 5).map(function (x) { return [x.lat, x.lon]; }).concat([at]), {padding: [24, 24]});
         }
+        var rowsEl = [];
+        function vald(i) {
+          rowsEl.forEach(function (r, j) { r.classList.toggle('vald', j === i); });
+          gps(mp, at, [st[i].lat, st[i].lon], 'TILL ' + (i + 1));
+        }
         list.textContent = '';
         sec(list, 'NÄRMAST ' + from.toUpperCase());
         if (!st.length) el('p', 'hint', list, 'Hittade inga ' + (isCharge ? 'laddare' : 'stationer') + ' inom 5 km.');
         st.forEach(function (x, i) {
           var r0 = el('div', 'bstn' + (i === 0 ? ' best' : ''), list);
+          rowsEl.push(r0); r0.onclick = function () { vald(i); };
           el('span', 'nr', r0, String(i + 1));
           var t = el('div', 't', r0); el('b', '', t, x.namn); el('span', '', t, [x.adress, nf(x.km, 1) + ' km', x.uttag].filter(Boolean).join(' · '));
           var pr = el('div', 'p', r0);
           if (!isCharge) { var mp0 = myPrice(x.id); el('b', '', pr, mp0 ? nf(mp0.pris, 2) + ' kr/l' : '—'); el('span', '', pr, mp0 ? 'du betalade ' + day(mp0.at) : 'inget pris än'); }
-          btn(r0, 'bgo', 'KÖR', function () { location.href = appleMaps(x.lat, x.lon, x.namn); });
+          btn(r0, 'bgo', 'KÖR', function (e) { e.stopPropagation(); location.href = appleMaps(x.lat, x.lon, x.namn); });
         });
-        el('p', 'bnote', list, (isCharge ? 'Laddarna' : 'Stationerna') + ' kommer från OpenStreetMap. ' + (isCharge ? '' : 'Priset är det du själv fyllde i senast där. ') + 'KÖR öppnar Apple Kartor med vägbeskrivning.');
+        if (st.length && mp) vald(0);
+        el('p', 'bnote', list, (isCharge ? 'Laddarna' : 'Stationerna') + ' kommer från OpenStreetMap. ' + (isCharge ? '' : 'Priset är det du själv fyllde i senast där. ') + 'Tryck på en station för att se vägen dit på kartan. KÖR öppnar Apple Kartor med vägbeskrivning.');
         if (!isCharge) btn(el('div', 'bacts', list), 'hplay', 'JAG HAR TANKAT', function () { tankning(b, null, st); });
       });
     }).catch(function (e) { list.textContent = ''; el('p', 'hint', list, 'Kunde inte hämta ' + (isCharge ? 'laddare' : 'stationer') + ': ' + e.message + '.'); });
@@ -742,8 +780,13 @@ window.MobilBil = function (api) {
     var s = Sheet.open(function () { karta(b); });
     shead(s, b.namn.toUpperCase(), b.pos ? 'STOD HÄR ' + when(b.pos.at || b.at).toUpperCase() : 'POSITIONEN SAKNAS');
     if (!b.pos) { el('p', 'hint', s, 'Bilen har inte skickat någon position.'); return; }
-    var box = el('div', '', s);
-    mapIn(box, [b.pos.lat, b.pos.lon], 15).then(function (mp) { if (mp) mp.L.marker([b.pos.lat, b.pos.lon], {icon: dot(mp.L, 'car')}).addTo(mp.m); });
+    var box = el('div', '', s), car = [b.pos.lat, b.pos.lon];
+    Promise.all([mapIn(box, car, 15), here()]).then(function (r) {
+      var mp = r[0], me = r[1];
+      if (!mp) return;
+      mp.L.marker(car, {icon: dot(mp.L, 'car')}).addTo(mp.m);
+      if (me && km(me, car) > 0.05) { mp.L.marker(me, {icon: dot(mp.L, 'me')}).addTo(mp.m); gps(mp, me, car, 'TILL BILEN'); }
+    });
     platsRow(s, b);
     rows(s, [['AVSTÅND HEM', nf(km([b.pos.lat, b.pos.lon], HOME.at), 1) + ' KM']]);
     btn(el('div', 'bacts', s), 'hplay', 'NAVIGERA TILL BILEN', function () { location.href = appleMaps(b.pos.lat, b.pos.lon, b.namn); });

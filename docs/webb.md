@@ -180,7 +180,7 @@ Kreditkort (abonnemangen ger kortets budget), Året (diagram, månad för månad
   **Spara en kopia** laddar ner samma format, okrypterat.
 - Två enheter samtidigt: sparar den andra emellan visas den senaste versionen och ändringen görs om.
 
-## Fliken Bilen (`bil.js`, `proxy/bil/`, 2026-12-04)
+## Fliken Garage, tidigare Bilen (`bil.js`, `proxy/bil/`, 2026-12-04)
 
 Egen flik mellan Hem och Jobbet i mobilvyn (bara webbversionen, inte TV-apparna): bilarna från MyPeugeot och MyToyota,
 hämtade av bilservern `orti-bil` var 15:e minut. Bilväljare (alla bilar på kontona), snabbknappar (Tanka/Ladda, Tankat,
@@ -189,6 +189,13 @@ OpenStreetMap, vägbeskrivning i Apple Kartor), Tankning (station, liter, kr/lit
 Resor och kostnad (kr/km, pendlingen och Räkna en resa med TomTom-nyckeln, tankningar per månad), Detaljer och Styr
 (Toyota-kommandon med PIN). Inloggningarna och tankningsloggen ligger i valvet (`Valv.post('bil')`); bilservern har en
 egen krypterad kopia av inloggningarna (Yuris beslut 2026-12-03). Se `proxy/bil/README.md`.
+
+Kartorna (Leaflet, OpenStreetMap tonad med CSS-filter, Esri för satellit) har fem teman som väljs direkt på kartan och sparas
+i `webb.bil.karta`: O.R.T.I., Neon, Mörk, Ljus och Satellit. Neon är ett eget tema i stil med en spel-GPS (mörk lila stad,
+turkost vatten, rosa glödande GPS-linje, vita markörer); inga kartor, symboler eller logotyper från något spel. GPS-linjen
+(`gps()` i `bil.js`) ritar vägen från TomTom: i Stationer till station 1 direkt och till den station man trycker på, i den
+stora kartan från där du är till bilen (om du är mer än 50 m från den). Utan TomTom-nyckel blir det fågelvägen, streckad.
+Obs: den allmänna regeln `svg { width: 22px }` i `mobil.css` måste inte nå Leaflets svg-lager (`.bmap .leaflet-pane svg`).
 
 ## Nycklar på TV:arna (`tvnycklar.js`)
 

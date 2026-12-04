@@ -995,7 +995,8 @@ img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px rgba(2
 .bmap.t-orti .leaflet-tile-pane { filter: invert(1) grayscale(.3) hue-rotate(185deg) saturate(1.5) brightness(.72) contrast(1.15); }
 .bmap.t-mork .leaflet-tile-pane { filter: invert(1) grayscale(1) brightness(.8) contrast(1.1); }
 .bmap.t-ljus .leaflet-tile-pane { filter: saturate(.85); }
-.bmthemes { position: absolute; z-index: 500; top: 8px; right: 8px; display: flex; gap: 4px; }
+.bmthemes { position: absolute; z-index: 500; top: 8px; right: 8px; left: 8px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; pointer-events: none; }
+.bmthemes button { pointer-events: auto; }
 .bmthemes button { height: 24px; padding: 0 8px; border: 0; background: rgba(2, 6, 13, .78); color: rgba(var(--acc), .85);
   font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; box-shadow: inset 0 0 0 1px rgba(var(--acc), .35); }
 .bmthemes button.on { background: rgb(var(--amb)); color: #07121E; box-shadow: none; }
@@ -1013,6 +1014,40 @@ img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px rgba(2
 .bmap .bpin.car .hub { fill: rgb(var(--amb)); }
 .bmap .bpin.car .lt { stroke: rgb(var(--amb)); stroke-width: 1.8; stroke-linecap: round; }
 .bmap .bpin.st { background: rgba(var(--acc), .9); } .bmap .bpin.st.best { background: rgb(var(--amb)); }
+/* GPS-linjen (vägen på kartan): guld i O.R.T.I.-temana, rosa neon i Neon */
+/* Leaflets eget svg-lager får inte krympas av den allmänna svg-regeln (22 px) */
+.bmap .leaflet-pane svg { width: auto; height: auto; max-width: none; }
+.bmap .bgps { fill: none; stroke: rgb(var(--amb)); }
+.bmap .bgps.halo { stroke-opacity: .12; } .bmap .bgps.glow { stroke-opacity: .3; } .bmap .bgps.core { stroke-opacity: .95; }
+.bmap .bgps.tube { stroke: #FFF6E0; stroke-opacity: .85; }
+.bgpsinfo { position: absolute; z-index: 500; left: 8px; bottom: 8px; max-width: calc(100% - 110px); padding: 5px 9px; font-size: 10px; font-weight: 700; letter-spacing: .12em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(2, 6, 13, .82); color: rgb(var(--amb)); box-shadow: inset 2px 0 0 rgb(var(--amb)); pointer-events: none; }
+.bstn { cursor: pointer; } .bstn.vald { background: rgba(var(--amb), .1); box-shadow: inset 2px 0 0 rgb(var(--amb)); }
+
+/* Kart-tema Neon: eget tema i stil med en spel-GPS. Mörk lila stad, turkost vatten, vita gator i stan och en glödande rosa GPS-linje.
+   Inga kartor, symboler eller logotyper från något spel: bara OpenStreetMap tonad med CSS. */
+.bmap.t-neon, .bmap.t-neon.leaflet-container { background: #14081F; }
+.bmap.t-neon .leaflet-tile-pane { filter: invert(1) hue-rotate(270deg) sepia(.6) hue-rotate(230deg) saturate(4) brightness(1.1); }
+.bmap.t-neon::after { content: ''; position: absolute; inset: 0; z-index: 450; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(20, 0, 40, .55) 100%), linear-gradient(180deg, rgba(255, 59, 212, .08), transparent 30%, transparent 70%, rgba(0, 220, 255, .08)); }
+.bmap.t-neon .bgps { stroke: #FF3BD4; } .bmap.t-neon .bgps.halo { stroke-opacity: .16; } .bmap.t-neon .bgps.glow { stroke-opacity: .4; }
+.bmap.t-neon .bgps.tube { stroke: #FFE6FA; stroke-opacity: .95; }
+.bmap.t-neon .bgpsinfo { color: #FF7BE3; background: rgba(20, 6, 32, .86); box-shadow: inset 2px 0 0 #FF3BD4, 0 0 14px rgba(255, 59, 212, .25); }
+.bmap.t-neon .bmthemes button { background: rgba(20, 6, 32, .82); color: #F6C8FF; box-shadow: inset 0 0 0 1px rgba(255, 59, 212, .45); }
+.bmap.t-neon .bmthemes button.on { background: #FF3BD4; color: #14081F; box-shadow: 0 0 12px rgba(255, 59, 212, .6); }
+.bmap.t-neon .leaflet-control-attribution { background: rgba(20, 6, 32, .75); color: rgba(246, 200, 255, .7); }
+.bmap.t-neon .leaflet-control-attribution a { color: #F6C8FF; }
+.bmap.t-neon .bpin { background: #1A0B2A; box-shadow: 0 0 0 2px #FFFFFF, 0 0 10px rgba(255, 59, 212, .6); }
+.bmap.t-neon .bpin b { color: #FFFFFF; }
+.bmap.t-neon .bpin.st.best { background: #FF3BD4; box-shadow: 0 0 0 2px #FFFFFF, 0 0 16px rgba(255, 59, 212, .9); }
+.bmap.t-neon .bpin.st.best b { color: #14081F; }
+.bmap.t-neon .bpin.me { background: #FFFFFF; border-radius: 0; box-shadow: none; clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%); }
+.bmap.t-neon .bpin.car { background: none; box-shadow: none; filter: drop-shadow(0 0 5px #FF3BD4) drop-shadow(0 0 10px rgba(255, 59, 212, .6)) drop-shadow(0 2px 3px rgba(0, 0, 0, .7)); }
+.bmap.t-neon .bpin.car .sh { fill: #FFFFFF; stroke: #FF3BD4; }
+.bmap.t-neon .bpin.car .ws { fill: #2A0F45; }
+.bmap.t-neon .bpin.car .wh { fill: #14081F; stroke: #FFFFFF; }
+.bmap.t-neon .bpin.car .hub, .bmap.t-neon .bpin.car .lt { fill: #00E5FF; stroke: #00E5FF; }
+
 /* sju flikar */
 #tabbar button span { letter-spacing: .06em; font-size: 8.5px; white-space: nowrap; }
 .bmapwrap .bmap { height: 200px; }
