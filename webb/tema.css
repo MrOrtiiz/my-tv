@@ -1,0 +1,349 @@
+/*
+ * O.R.T.I. – designlagret för webben (mobilvyn, iPad och dator). Läses efter mobil.css.
+ *
+ * Värdena kommer från data/orti-teman.js via webb/utseende.js (variablerna --t-*, --s-* på <html>). Reglerna här gäller
+ * de nya temana (html[data-design=ny]); temat Kontrollrum behåller mobil.css:s tidigare utseende.
+ * Mockuperna: orti-inspired-themes.html (helheten, de tolv referensinspirerade temana), orti-ten-themes.html (de tio
+ * första). Rörelsetider härifrån är mockupens egna (navigeringsmarkering 380 ms, tryck 220 ms, färgbyte 360/300 ms).
+ * Originalanimationerna (HUD-urtavlan, atomen, introvideon) får bara färg, yta, skala och placering.
+ */
+
+/* MARK: - Standardvärden (temat Kontrollrum, om utseende.js inte hunnit) */
+:root {
+  --t-bg: #02060D; --t-panel: #0C2033; --t-text: #C4E4F2; --t-muted: #8FB0C0; --t-line: #2A4A5E; --t-accent: #D9A441;
+  --t-ink: #07121E; --t-head: #FFF1CF; --t-deep: #06111E; --t-radius: 14px; --t-radius-s: 9px;
+  --t-font: Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif; --t-head-font: var(--t-font);
+  --t-ok: #6fd39a; --t-varn: #f2c46b; --t-fel: #ff8a7a; --t-info: #8cc8ff; --t-focus: #e3bd70;
+  --s-bg: #02060D; --s-panel: #0C2033; --s-text: #C4E4F2; --s-muted: #8FB0C0; --s-line: #2A4A5E; --s-accent: #D9A441; --s-ink: #07121E;
+  --t-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Mjukt byte av tema och färgläge (mockupen: bakgrund .36 s, text och kanter .3 s). Bara under själva bytet. */
+html.tema-byte body, html.tema-byte body *:not(.hcore *), html.tema-byte body *:not(.hcore *)::before, html.tema-byte body *:not(.hcore *)::after {
+  transition: background-color .36s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease, fill .3s ease, stroke .3s ease !important;
+}
+
+/* Tydlig fokusmarkering i alla teman och båda lägena */
+:focus-visible { outline: 2px solid var(--t-focus); outline-offset: 3px; border-radius: 6px; }
+
+/* MARK: - Grund */
+[data-design=ny] body { background: var(--t-bg); color: var(--t-text); font-family: var(--t-font); }
+[data-design=ny][data-lage=dark] body {
+  background: radial-gradient(120% 55% at 50% -8%, color-mix(in srgb, var(--t-accent) 9%, var(--t-bg)) 0%, var(--t-bg) 62%) fixed; }
+[data-design=ny] .hint a, [data-design=ny] .link { color: var(--t-accent); }
+
+/* MARK: - Överst: titel, sök, assistenten, Connect */
+[data-design=ny] #top { gap: 8px; padding-bottom: 12px; }
+[data-design=ny] .brand { gap: 12px; }
+[data-design=ny] .brand img { width: 32px; height: 32px; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--t-accent) 35%, transparent)); }
+[data-design=ny] .brand span { font-family: var(--t-head-font); font-size: 28px; font-weight: 700; letter-spacing: -.02em; text-transform: none; color: var(--t-head); }
+[data-design=ny] #top .round { width: 42px; height: 42px; border-radius: 50%; background: var(--t-panel); border: 1px solid var(--t-line); box-shadow: none; color: var(--t-text); }
+[data-design=ny] #top .round svg { width: 20px; height: 20px; }
+[data-design=ny] #top .round:active { background: color-mix(in srgb, var(--t-accent) 22%, var(--t-panel)); color: var(--t-text); }
+[data-design=ny] #top .pillbtn { width: auto; padding: 0 14px; border-radius: 21px; gap: 6px; }
+#top .pillbtn span { display: none; }
+@media (min-width: 700px) { #top .pillbtn span { display: inline; font-size: 14px; font-weight: 600; } }
+
+/* MARK: - Flikraden: fem flikar, glidande markering (mockupen: 380 ms, cubic-bezier(.22,.85,.25,1)) */
+[data-design=ny] #tabbar { isolation: isolate; justify-content: stretch; padding-top: 6px; background: color-mix(in srgb, var(--t-panel) 88%, transparent);
+  border-top: 1px solid var(--t-line); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); }
+[data-design=ny] #tabbar::before { content: ""; position: absolute; z-index: -1; top: 6px; left: calc(8px + var(--sal)); height: 46px;
+  width: calc((100% - 16px - var(--sal) - var(--sar)) / 5); border-radius: calc(var(--t-radius-s) + 4px);
+  background: color-mix(in srgb, var(--t-accent) 13%, transparent); transform: translateX(calc(var(--tab-i, 0) * 100%));
+  transition: transform .38s cubic-bezier(.22, .85, .25, 1), background-color .3s ease, opacity .2s ease; }
+[data-design=ny] #tabbar[data-ingen]::before { opacity: 0; }
+[data-design=ny] #tabbar button { max-width: none; height: 46px; justify-content: center; font-size: 11px; font-weight: 600; letter-spacing: 0;
+  text-transform: none; color: var(--t-muted); }
+[data-design=ny] #tabbar button::before { display: none; }
+[data-design=ny] #tabbar button svg { color: inherit; transition: translate .3s var(--t-ease), scale .3s var(--t-ease); }
+[data-design=ny] #tabbar button[aria-selected="true"] { color: var(--t-accent); }
+[data-design=ny] #tabbar button[aria-selected="true"] svg { color: var(--t-accent); translate: 0 -1px; scale: 1.04; }
+
+/* Tryck: lätt komprimering och återgång (mockupen: 220 ms, .975 och ikonknappar .94) */
+[data-design=ny] button { touch-action: manipulation; }
+[data-design=ny] :is(.btn, .row, .hbtn, .chip, .card, .list > button, #tabbar button) { transition: scale .22s var(--t-ease), background-color .3s ease, color .25s ease, border-color .25s ease; }
+[data-design=ny] :is(.btn, .row, .card):active { scale: .975; transform: none; }
+[data-design=ny] :is(.round, .hbtn, #tabbar button):active { scale: .94; }
+
+/* MARK: - Ytor, listor, knappar */
+[data-design=ny] .card, [data-design=ny] .list { background: var(--t-panel); border: 1px solid var(--t-line); border-radius: var(--t-radius); }
+[data-design=ny] .row { border-top-color: var(--t-line); min-height: 56px; }
+[data-design=ny] .row .ri { border-radius: var(--t-radius-s); background: color-mix(in srgb, var(--t-accent) 14%, transparent); color: var(--t-accent); }
+[data-design=ny] .row .rt b { color: var(--t-text); }
+[data-design=ny] .row .rt span, [data-design=ny] .row .rv { color: var(--t-muted); }
+[data-design=ny] .row .rv.ok, [data-design=ny] .msg.ok { color: var(--t-ok); }
+[data-design=ny] .msg.err { color: var(--t-fel); }
+[data-design=ny] .row > svg:last-child { color: var(--t-muted); }
+[data-design=ny] .edit label { color: var(--t-muted); letter-spacing: 0; text-transform: none; font-size: 13px; }
+[data-design=ny] h2.sec { font-family: var(--t-head-font); color: var(--t-text); font-size: 20px; font-weight: 650; letter-spacing: -.01em;
+  text-transform: none; border-bottom: 0; padding-bottom: 0; margin-top: 28px; }
+[data-design=ny] h2.sec small { color: var(--t-muted); letter-spacing: 0; text-transform: none; font-size: 13px; font-weight: 500; }
+[data-design=ny] .btn { border-radius: var(--t-radius-s); background: color-mix(in srgb, var(--t-text) 7%, var(--t-panel)); border-color: var(--t-line); color: var(--t-text); }
+[data-design=ny] .btn.primary, [data-design=ny] .btn.gold { background: var(--t-accent); border-color: var(--t-accent); color: var(--t-ink); }
+[data-design=ny] .chip { background: var(--t-panel); border-color: var(--t-line); color: var(--t-muted); }
+[data-design=ny] .chip.on { background: var(--t-accent); border-color: var(--t-accent); color: var(--t-ink); }
+[data-design=ny] .field { background: var(--t-panel); border-color: var(--t-line); border-radius: var(--t-radius-s); }
+[data-design=ny] .field input { color: var(--t-text); }
+[data-design=ny] .field input::placeholder { color: var(--t-muted); }
+[data-design=ny] .search { background: linear-gradient(var(--t-bg) 70%, transparent); }
+[data-design=ny] .empty { color: var(--t-muted); }
+[data-design=ny] .empty b { color: var(--t-text); }
+[data-design=ny] .spin { border-color: color-mix(in srgb, var(--t-text) 18%, transparent); border-top-color: var(--t-accent); }
+[data-design=ny] .sbox { background: var(--t-bg); border-color: var(--t-line); }
+[data-design=ny] #sheet { background: color-mix(in srgb, var(--t-bg) 55%, transparent); }
+[data-design=ny] #toast { background: var(--t-panel); border-color: var(--t-line); color: var(--t-text); box-shadow: 0 12px 30px rgba(0, 0, 0, .25); }
+
+/* MARK: - Statusraden och snabbvalen (Hem och Jobbet) */
+[data-design=ny] .hbar { margin: 0 0 14px; padding: 10px 14px; border-radius: var(--t-radius); background: var(--t-panel); border: 1px solid var(--t-line);
+  font-size: 13px; letter-spacing: 0; color: var(--t-muted); font-weight: 500; }
+[data-design=ny] .hbar .tag { background: transparent; color: var(--t-text); padding: 0; letter-spacing: .02em; font-weight: 700; }
+[data-design=ny] .hbar .l { text-transform: none; }
+[data-design=ny] .hbtns { gap: 8px; }
+[data-design=ny] .hbtn { height: 64px; border-radius: var(--t-radius); background: var(--t-panel); box-shadow: none; border: 1px solid var(--t-line);
+  color: var(--t-text); font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+[data-design=ny] .hbtn svg { color: var(--t-accent); }
+[data-design=ny] .hbtn:active { background: color-mix(in srgb, var(--t-accent) 16%, var(--t-panel)); color: var(--t-text); }
+[data-design=ny] .hbtn:active svg { color: var(--t-accent); }
+[data-design=ny] .hbtns:has(> .hbtn:nth-child(6)) .hbtn { font-size: 10px; }
+
+/* MARK: - Scenen: HUD-urtavlan med atomen (originalanimationen, bara ny yta och färger) */
+[data-design=ny] .hcore { margin: 2px 0 14px; border-radius: var(--t-radius); background: radial-gradient(ellipse at 50% 46%, color-mix(in srgb, var(--s-accent) 10%, var(--s-panel)) 0%, var(--s-bg) 68%);
+  border: 1px solid color-mix(in srgb, var(--s-line) 80%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--s-text) 6%, transparent); }
+[data-design=ny] .hnodes, [data-design=ny] .hplate { color: var(--t-text); }
+[data-design=ny] .ntag { color: var(--t-muted); letter-spacing: .02em; font-size: 12px; }
+[data-design=ny] .hnode b { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 600; color: var(--t-text); }
+[data-design=ny] .nsub { color: var(--t-muted); letter-spacing: 0; font-size: 12.5px; font-weight: 500; }
+[data-design=ny] .hplate { background: var(--t-panel); border-left: 3px solid var(--t-accent); border-radius: var(--t-radius-s); }
+[data-design=ny] .hplate .t, [data-design=ny] .hplate .s { letter-spacing: .02em; color: var(--t-muted); }
+[data-design=ny] .hplate b { color: var(--t-text); }
+
+/* MARK: - Panelerna: lugna ytor i stället för avfasade ramar */
+[data-design=ny] .hp { padding: 0; clip-path: none; background: none; margin-bottom: 14px; }
+[data-design=ny] .hpi { clip-path: none; background: var(--t-panel); border: 1px solid var(--t-line); border-radius: var(--t-radius); padding: 14px 16px 16px; }
+[data-design=ny] .hpi::before { display: none; }
+[data-design=ny] .hh { border-bottom: 0; margin-bottom: 6px; padding: 0 0 4px; }
+[data-design=ny] .hn { font-family: var(--t-head-font); font-size: 16px; font-weight: 650; letter-spacing: -.005em; color: var(--t-text); background: none; padding: 0; }
+[data-design=ny] .hn .hn2 { margin-left: 8px; font-family: var(--t-font); font-size: 13px; font-weight: 500; color: var(--t-muted); }
+[data-design=ny] .hs { color: var(--t-muted); letter-spacing: .04em; font-size: 11px; }
+[data-design=ny] .hp .hint { color: var(--t-muted); }
+.hn .hn2::before { content: none; }
+[data-design=kontrollrum] .hn { text-transform: uppercase; }
+[data-design=kontrollrum] .hn .hn2 { margin-left: 0; color: inherit; font: inherit; }
+[data-design=kontrollrum] .hn .hn2::before { content: "  ::  "; white-space: pre; }
+
+/* Kontrollrum i ljust läge: mobil.css:s mörka himmel byts mot temats bakgrund */
+[data-design=kontrollrum][data-lage=light] body { background: var(--t-bg); }
+[data-design=kontrollrum][data-lage=light] .hcore { background: radial-gradient(ellipse at 50% 46%, var(--s-panel), var(--s-bg) 68%); }
+[data-design=kontrollrum][data-lage=light] #tabbar { background: color-mix(in srgb, var(--t-panel) 92%, transparent); }
+
+/* MARK: - Ljust läge: texter och linjer som canvas ritar ligger på scenen eller i panelerna */
+[data-lage=light] .hp canvas { filter: none; }
+[data-design=ny][data-lage=light] .hcore { box-shadow: 0 10px 26px color-mix(in srgb, var(--s-bg) 18%, transparent); }
+
+/* MARK: - Nöje (IPTV-appen, mobil-iptv.js): en mörk mediayta i båda lägena, i temats mörka palett, så att bilder och
+   video får plats. Appens egna variabler (--ip*) tar temats färger i stället för The Frames. */
+[data-design=ny][data-lage=light] body.ipon { --t-bg: var(--s-bg); --t-panel: var(--s-panel); --t-text: var(--s-text); --t-muted: var(--s-muted);
+  --t-line: var(--s-line); --t-accent: var(--s-accent); --t-ink: var(--s-ink); --t-head: var(--s-text); --t-deep: var(--s-bg); color-scheme: dark; }
+[data-design=ny] body.ipon { background: radial-gradient(110% 50% at 50% -10%, color-mix(in srgb, var(--s-accent) 12%, var(--s-bg)), var(--s-bg) 65%) fixed; }
+[data-design=ny] body.ipon #tabbar { background: color-mix(in srgb, var(--t-panel) 88%, transparent); border-top-color: var(--t-line); }
+[data-design=ny] body.ipon #tabbar button[aria-selected="true"] svg { color: var(--t-accent); }
+[data-design=ny] .ipview { --ipgold: var(--t-accent); --iptext: var(--t-text); --ipdim: var(--t-muted);
+  --ipglass: linear-gradient(color-mix(in srgb, var(--t-panel) 92%, transparent), color-mix(in srgb, var(--t-panel) 70%, transparent)); --ipline: var(--t-line); }
+[data-design=ny] .iptabs { background: linear-gradient(var(--t-bg) 75%, transparent); }
+[data-design=ny] .iptab { color: var(--t-muted); }
+[data-design=ny] .iptab.on { color: var(--t-ink); background: var(--t-accent); box-shadow: none; }
+
+/* Knapparna i Bilen och panelerna */
+[data-design=ny] .hplay { border-radius: var(--t-radius-s); background: var(--t-accent); color: var(--t-ink); clip-path: none; letter-spacing: 0; text-transform: none; font-size: 14px; font-weight: 650; height: 38px; }
+[data-design=ny] .hbtn.wide { font-size: 14px; }
+[data-design=kontrollrum] .hplay { text-transform: uppercase; }
+
+/* MARK: - Arkets list (Stäng, Tillbaka) */
+[data-design=ny] .sbar button { clip-path: none; border-radius: 18px; background: var(--t-panel); border: 1px solid var(--t-line); color: var(--t-text);
+  letter-spacing: 0; text-transform: none; font-size: 14px; font-weight: 600; box-shadow: none; }
+[data-design=ny] .sbar button svg { stroke: var(--t-accent); }
+[data-design=ny] .sbar #s-x { color: var(--t-text); }
+[data-design=ny] .sbar { background: var(--t-bg); }
+
+/* MARK: - Utseende (webb/utseende-vy.js) */
+.ut { padding-bottom: 8px; }
+.ut h3 { margin: 22px 2px 10px; font-family: var(--t-head-font); font-size: 17px; font-weight: 650; color: var(--t-text); }
+.ut h3:first-child { margin-top: 4px; }
+.ut .ut-sub { margin: -4px 2px 12px; font-size: 13px; color: var(--t-muted); }
+.ut-serie { margin: 14px 2px 8px; font-size: 13px; color: var(--t-muted); font-weight: 600; }
+.ut-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+.ut-tema { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 10px; border-radius: 16px; text-align: left;
+  background: var(--t-panel); border: 1px solid var(--t-line); color: var(--t-text); }
+.ut-tema[aria-checked="true"] { border-color: var(--t-accent); box-shadow: 0 0 0 2px var(--t-accent); }
+.ut-tema .pv { position: relative; height: 84px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(127, 127, 127, .25); }
+.ut-tema .pv i { position: absolute; display: block; }
+.ut-tema .pv .p1 { left: 8px; right: 8px; top: 10px; height: 26px; }
+.ut-tema .pv .p2 { left: 8px; width: 46%; top: 42px; height: 30px; }
+.ut-tema .pv .p3 { right: 8px; width: 34%; top: 42px; height: 30px; }
+.ut-tema .pv .dot { left: 14px; top: 17px; width: 12px; height: 12px; border-radius: 50%; }
+.ut-tema .pv .bar { left: 32px; top: 19px; width: 40%; height: 4px; border-radius: 2px; opacity: .75; }
+.ut-tema .pv .bar2 { left: 32px; top: 26px; width: 26%; height: 3px; border-radius: 2px; opacity: .45; }
+.ut-tema b { font-size: 13.5px; font-weight: 650; line-height: 1.2; }
+.ut-tema small { font-size: 11.5px; color: var(--t-muted); }
+.ut-tema .bock { position: absolute; top: 14px; right: 14px; width: 22px; height: 22px; border-radius: 50%; display: none; place-items: center;
+  background: var(--t-accent); color: var(--t-ink); }
+.ut-tema .bock svg { width: 14px; height: 14px; stroke-width: 2.6; }
+.ut-tema[aria-checked="true"] .bock { display: grid; }
+.seg { display: flex; padding: 3px; gap: 3px; border-radius: 14px; background: var(--t-panel); border: 1px solid var(--t-line); }
+.seg button { flex: 1; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 11px;
+  font-size: 14px; font-weight: 600; color: var(--t-muted); transition: background-color .32s ease, color .25s ease, scale .2s ease; }
+.seg button svg { width: 17px; height: 17px; }
+.seg button[aria-checked="true"] { background: var(--t-accent); color: var(--t-ink); }
+.ut-rad { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 54px; border-top: 1px solid var(--t-line); }
+.ut-rad:first-child { border-top: 0; }
+.ut-rad > span { flex: 1; min-width: 0; }
+.ut-rad b { display: block; font-size: 15px; font-weight: 600; color: var(--t-text); }
+.ut-rad small { display: block; font-size: 12.5px; color: var(--t-muted); }
+.ut-rad select { font: inherit; font-size: 15px; color: var(--t-text); background: var(--t-bg); border: 1px solid var(--t-line); border-radius: 10px; padding: 8px 10px; max-width: 52%; }
+.vxl { position: relative; flex: 0 0 auto; width: 51px; height: 31px; border-radius: 16px; background: color-mix(in srgb, var(--t-muted) 35%, transparent); transition: background-color .25s ease; }
+.vxl::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .25); transition: transform .25s var(--t-ease); }
+.vxl[aria-checked="true"] { background: var(--t-accent); }
+.vxl[aria-checked="true"]::after { transform: translateX(20px); }
+.ut-knappar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px 14px; border-top: 1px solid var(--t-line); }
+
+/* Eget ark (TV-vyn, utseende-vy.js) */
+.ut-ark { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: color-mix(in srgb, var(--t-bg) 60%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font-family: var(--t-font); }
+.ut-box { width: min(760px, 94vw); max-height: 88vh; overflow-y: auto; padding: 0 22px 26px; border-radius: 22px; background: var(--t-bg); color: var(--t-text);
+  border: 1px solid var(--t-line); box-shadow: 0 30px 80px rgba(0, 0, 0, .35); }
+.ut-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 16px 0 10px; background: var(--t-bg); }
+.ut-bar b { font-family: var(--t-head-font); font-size: 22px; }
+.ut-box .list { background: var(--t-panel); border: 1px solid var(--t-line); border-radius: var(--t-radius); overflow: hidden; }
+.ut-box .btn { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--t-radius-s); background: color-mix(in srgb, var(--t-text) 7%, var(--t-panel));
+  border: 1px solid var(--t-line); color: var(--t-text); font-weight: 600; cursor: pointer; }
+
+/* MARK: - Dator och stora skärmar: sidonavigering (mockupens fem flikar, vertikalt) */
+@media (min-width: 1100px) and (orientation: landscape) {
+  [data-design=ny] #app { display: grid; grid-template-columns: 232px 1fr; grid-template-rows: auto 1fr; }
+  [data-design=ny] #top { grid-column: 2; grid-row: 1; padding-left: 32px; padding-right: 32px; }
+  [data-design=ny] #views { grid-column: 2; grid-row: 2; }
+  [data-design=ny] .view { padding-left: 32px; padding-right: 32px; padding-bottom: 40px; }
+  [data-design=ny] #tabbar { position: relative; grid-column: 1; grid-row: 1 / 3; height: auto; flex-direction: column; justify-content: flex-start;
+    gap: 4px; padding: 84px 14px 20px; border-top: 0; border-right: 1px solid var(--t-line); background: color-mix(in srgb, var(--t-panel) 55%, var(--t-bg)); }
+  [data-design=ny] #tabbar::before { left: 14px; top: 84px; width: calc(100% - 28px); height: 48px; transform: translateY(calc(var(--tab-i, 0) * 52px)); }
+  [data-design=ny] #tabbar button { flex: 0 0 48px; height: 48px; flex-direction: row; justify-content: flex-start; gap: 14px; padding: 0 14px; font-size: 15px; }
+  [data-design=ny] #tabbar button svg { width: 22px; height: 22px; }
+  [data-design=ny] #toast { bottom: 24px; }
+}
+
+/* MARK: - Temanas egna uttryck (mockuperna). Mörka specialfärger bara i mörkt läge, där mockupen inte gav ljusa. */
+
+/* Serie 1 */
+[data-tema=nordic] :is(.card, .list, .hpi, .hbar) { box-shadow: 0 4px 14px #1e294308; }
+[data-tema=graphite] :is(.hpi, .card) { padding-top: 12px; padding-bottom: 12px; }
+[data-tema=graphite] .brand span { font-size: 25px; }
+[data-tema=aurora] .hbar { background: linear-gradient(115deg, var(--t-panel), color-mix(in srgb, var(--t-accent) 18%, var(--t-panel))); padding: 16px 15px; }
+[data-tema=ocean] .hcore { background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--s-accent) 16%, var(--s-panel)), var(--s-bg) 70%); }
+[data-tema=sage] .brand span { font-weight: 500; }
+[data-tema=sage] .hbar { border: 0; padding: 14px 18px; }
+[data-tema=sage] .hbtn { border-radius: 30px; }
+[data-tema=sage] .hpi { padding-top: 20px; padding-bottom: 20px; }
+[data-tema=sandstone] .brand span, [data-tema=sandstone] h2.sec { font-weight: 400; letter-spacing: -.03em; }
+[data-tema=sandstone] .brand span { font-size: 32px; }
+[data-tema=sandstone] .hbtn { background: transparent; border-width: 0 0 1px; border-radius: 0; }
+[data-tema=mission] .hcore, [data-tema=mission] .hpi { border: 1px solid var(--t-line); }
+[data-tema=mission] #top { border-bottom: 1px solid var(--t-line); }
+[data-tema=mission] .hbar { border-left: 3px solid var(--t-accent); }
+[data-tema=mission] .brand span { font-size: 24px; letter-spacing: -.04em; }
+[data-tema=cinema] .brand span { font-size: 34px; letter-spacing: -.05em; }
+[data-tema=cinema] .hcore { background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--s-accent) 26%, var(--s-panel)), var(--s-bg) 68%); }
+[data-tema=pure] :is(.hpi, .card, .list, .hbar, .hcore) { border-radius: 12px; }
+[data-tema=pure] .hbar, [data-tema=pure] .hpi { border: 0; }
+[data-tema=pure] .hbtn { background: transparent; border: 0; }
+
+/* Serie 2: Iron Man – pansarrött, maskinbearbetat guld */
+[data-tema=ironman] .brand span { text-transform: uppercase; font-style: italic; letter-spacing: -.03em; font-size: 25px; }
+[data-tema=ironman] :is(.hpi, .card, .list) { border-top: 2px solid #93643c; }
+[data-tema=ironman] .hbar { border-left: 3px solid #bd443e; }
+[data-tema=ironman] .hcore { border-color: #90603d; border-width: 1px 5px; }
+[data-tema=ironman][data-lage=dark] #top { border-bottom: 2px solid #8e292c; background: linear-gradient(105deg, #3b171c, #170e12); }
+[data-tema=ironman][data-lage=dark] .hcore { background: linear-gradient(125deg, #4c1a21, #201218 60%); }
+/* JARVIS – cyanfärgade instrument och ett tyst rutnät */
+[data-tema=jarvis] .brand span { font-weight: 400; letter-spacing: .04em; font-size: 24px; }
+[data-tema=jarvis] .hcore { border-left: 0; border-right: 0; border-radius: 0; }
+[data-tema=jarvis] .hbtn { background: transparent; border-radius: 4px; }
+[data-tema=jarvis] .hbar { border-radius: 5px; }
+[data-tema=jarvis][data-lage=dark] .hcore { background: radial-gradient(ellipse at center, #113f54, var(--s-bg) 65%); }
+[data-tema=jarvis][data-lage=dark] :is(.hpi, .card, .list) { border-color: #22495a; border-top-color: #487e93; }
+/* FC Barcelona – tröjans rytm, sportig typografi, återhållsamt guld */
+[data-tema=barca] .brand span { font-weight: 800; }
+[data-tema=barca] .hbtn { border-bottom: 3px solid #9c3458; }
+[data-tema=barca][data-lage=dark] #top { background: linear-gradient(100deg, #132c5c 0 42%, #761a3e 42% 60%, #132c5c 60%); }
+[data-tema=barca] .hcore { background: linear-gradient(0deg, #101a37e6, #101a37b0), repeating-linear-gradient(90deg, #17356b 0 45px, #8c2443 45px 90px); border: 0; }
+/* iOS 27 · koncept – mjukt glas, svävande kontroller */
+[data-tema=iosconcept][data-lage=light] body { background: linear-gradient(150deg, #edf3ff 5%, #ece7f6 40%, #e0f0f3 90%) fixed; }
+[data-tema=iosconcept][data-lage=dark] body { background: linear-gradient(145deg, #121a2d, #1b2034 55%, #132933) fixed; }
+[data-tema=iosconcept][data-lage=light] :is(.hpi, .card, .list, .hbar, .hbtn) { background: linear-gradient(135deg, #ffffff, #f0f5fc); border-color: #fff; box-shadow: 0 6px 20px #5068900b; }
+[data-tema=iosconcept][data-lage=dark] :is(.hpi, .card, .list, .hbar, .hbtn) { background: linear-gradient(135deg, #232d43, #1b263b); border-color: #3a465e; }
+[data-tema=iosconcept] #tabbar { left: 12px; right: 12px; bottom: calc(var(--sab) + 6px); height: var(--tab); padding-bottom: 6px; border: 1px solid var(--t-line); border-radius: 30px; }
+[data-tema=iosconcept][data-lage=light] #tabbar { background: #f6f9ffe6; border-color: #fff; box-shadow: 0 7px 22px #677c9a1f; }
+[data-tema=iosconcept] #tabbar::before { border-radius: 22px; }
+[data-tema=iosconcept][data-lage=light] #top .round { background: #f9fbff; border-color: #fff; }
+/* GTA VI – solnedgång, affischtypografi, neonskyltar */
+[data-tema=vice] .brand span { font-style: italic; font-weight: 800; text-shadow: 2px 2px #a35083; }
+[data-tema=vice][data-lage=light] .brand span { text-shadow: 2px 2px #e6bed5; }
+[data-tema=vice] :is(.hpi, .card, .list) { border-bottom: 2px solid color-mix(in srgb, var(--t-accent) 50%, var(--t-line)); }
+[data-tema=vice][data-lage=dark] .hbtn { color: #a1e5e9; }
+[data-tema=vice][data-lage=dark] .hbar { background: linear-gradient(110deg, #4a2d50, #2e2540); border-color: #97618b; }
+[data-tema=vice] .hcore { background: linear-gradient(#24162fcc, #24162fee), linear-gradient(#6c3287 0%, #cf6c9e 43%, #f6b192 70%, #322848 71%, #1f1b3c 100%); border: 0; }
+[data-tema=vice][data-lage=dark] .btn.primary { background: linear-gradient(110deg, #ffbdce, #ffc695); }
+/* F1 – depåväggens ordning och racingrött */
+[data-tema=racing] .brand span { font-style: italic; font-weight: 800; text-transform: uppercase; font-size: 25px; }
+[data-tema=racing] #top { border-bottom: 3px solid #e24a40; }
+[data-tema=racing] :is(.hpi, .card, .list) { border-top: 2px solid color-mix(in srgb, var(--t-line) 60%, var(--t-muted)); }
+[data-tema=racing] .hbtn { border-radius: 4px; border-bottom: 2px solid #e14a3f; }
+[data-tema=racing] .hbar { border-left: 4px solid #ef5548; }
+[data-tema=racing] .hcore { border: 0; border-left: 5px solid #e14a3f; }
+/* Holographic AI – blå och violett holografi */
+[data-tema=holo] .hcore { background: radial-gradient(ellipse at center, #1d3c76 0%, #141335 40%, #0b1028 72%); border-color: #3a4675; }
+[data-tema=holo][data-lage=dark] :is(.hpi, .card, .list) { background: linear-gradient(135deg, #19264a, #171b38); border-color: #334675; }
+[data-tema=holo][data-lage=dark] .hbar { border-color: #7169ae; background: linear-gradient(110deg, #1e2750, #251d43); }
+[data-tema=holo] #tabbar { left: 12px; right: 12px; bottom: calc(var(--sab) + 6px); height: var(--tab); padding-bottom: 6px; border: 1px solid color-mix(in srgb, var(--t-accent) 40%, var(--t-line)); border-radius: 25px; }
+/* Dot Matrix – punktmatris och orange statuslampor */
+[data-tema=matrix] .brand span { font-weight: 400; text-transform: uppercase; letter-spacing: .08em; font-size: 22px; }
+[data-tema=matrix] :is(.hpi, .card, .list) { box-shadow: 3px 4px 0 color-mix(in srgb, var(--t-bg) 70%, #000); }
+[data-tema=matrix] .hbtn { border-radius: 5px; }
+[data-tema=matrix] .hbar { border-left: 3px solid #ee7b5b; border-radius: 4px; }
+[data-tema=matrix] .hcore { background: radial-gradient(#b8b2a119 .8px, transparent .8px), #252523; background-size: 5px 5px; }
+/* Amber Command – bärnstensfärgade instrument */
+[data-tema=amber] .brand span, [data-tema=amber] h2.sec, [data-tema=amber] .hn { font-weight: 400; }
+[data-tema=amber] .hcore { background: radial-gradient(ellipse at center, #8c6a2d20, #17201b 66%); border-color: #4e573f; }
+[data-tema=amber][data-lage=dark] :is(.hpi, .card, .list) { border-color: #42503c; box-shadow: inset 0 1px 0 #a6b08410, 0 4px 10px #00000020; }
+[data-tema=amber][data-lage=dark] #top { border-bottom: 1px solid #465139; }
+/* Obsidian Soft – skulpterade mjuka ytor med violett */
+[data-tema=obsidian][data-lage=dark] :is(.hpi, .card, .list, .hbtn, .hbar) { border-color: #3c4050; box-shadow: 5px 5px 13px #161a23, -3px -3px 9px #3b4050; }
+[data-tema=obsidian][data-lage=light] :is(.hpi, .card, .list, .hbtn, .hbar) { border-color: #e3e0ee; box-shadow: 5px 5px 13px #c5c2d5, -4px -4px 10px #fff; }
+[data-tema=obsidian] .hcore { border: 0; background: #292c38; box-shadow: inset 4px 4px 10px #161922, inset -4px -4px 10px #3e4352; }
+[data-tema=obsidian][data-lage=dark] #tabbar { box-shadow: inset 2px 2px 8px #151923; background: #2c303c; }
+/* Data Core – skarpt blått datagränssnitt */
+[data-tema=datacore] .hcore { border: 1px solid #2d487f; border-top: 3px solid #416bc7; background: radial-gradient(ellipse at center, #163678, #0c142f 65%); }
+[data-tema=datacore] :is(.hpi, .card, .list) { border-top: 2px solid color-mix(in srgb, var(--t-accent) 55%, var(--t-line)); }
+[data-tema=datacore] .hbtn { border-radius: 4px; }
+[data-tema=datacore] .brand span { font-weight: 500; letter-spacing: .01em; }
+/* Prismatic Glass – färgat glas på dämpat blått */
+[data-tema=prism][data-lage=dark] body { background: radial-gradient(ellipse at 0% 40%, #355c62 0, transparent 40%), radial-gradient(ellipse at 100% 62%, #61425c, transparent 43%), #253349 fixed; }
+[data-tema=prism][data-lage=dark] :is(.hpi, .card, .list) { background: linear-gradient(115deg, #385367, #44445a); border-color: #6c7d91; box-shadow: inset 0 1px 0 #dce5f51a; }
+[data-tema=prism][data-lage=dark] .hbar { background: linear-gradient(110deg, #426276, #60465c); border-color: #8a8295; }
+[data-tema=prism] .hcore { background: linear-gradient(120deg, #4e6a80, #574761 52%, #355a69); border-color: #8398aa; }
+[data-tema=prism][data-lage=dark] #tabbar { background: #304155e6; }
+
+/* Flytande flikrader (iOS 27, Holographic): vyerna slutar ovanför dem */
+@media (max-width: 1099px), (orientation: portrait) {
+  [data-tema=iosconcept] .view, [data-tema=holo] .view { padding-bottom: calc(var(--tab) + var(--sab) + 34px); }
+}
+@media (min-width: 1100px) and (orientation: landscape) {
+  [data-tema=iosconcept] #tabbar, [data-tema=holo] #tabbar { left: auto; right: auto; bottom: auto; height: auto; margin: 12px; border-radius: 26px; }
+}
+
+/* MARK: - Minskad rörelse (enheten eller Mer → Utseende): inga övergångar eller tryckanimationer */
+html[data-lugn] *, html[data-lugn] *::before, html[data-lugn] *::after { transition: none !important; }
+html[data-lugn] :is(.btn, .row, .card, .round, .hbtn, #tabbar button):active { scale: 1; }
+html[data-pausad] *, html[data-pausad] *::before, html[data-pausad] *::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  [data-design=ny] *, [data-design=ny] *::before, [data-design=ny] *::after { transition: none !important; }
+}

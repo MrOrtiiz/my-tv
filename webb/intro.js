@@ -205,5 +205,24 @@
   } catch (e) { finish('error'); }
   }
 
-  run();
+  // Mer → Utseende → Intro (webb/utseende.js, sparat i webb.utseende): när det visas och vilken startsekvens.
+  // Originalvideon spelas som förut; ett annat val spelas av webb/vila.js (laddas direkt efter den här filen).
+  // OrtiIntro.again() (förhandsvisningen, Connect) påverkas inte.
+  function choice() {
+    var c = null;
+    try { c = JSON.parse(localStorage.getItem('webb.utseende') || 'null'); } catch (e) { c = null; }
+    var i = (c && c.intro) || {};
+    return {val: i.val || 'original', nar: i.nar || 'kall'};
+  }
+  function seen() { try { return !!localStorage.getItem('webb.intro.sett'); } catch (e) { return false; } }
+  var ch = choice();
+  if (ch.nar === 'aldrig' || (ch.nar === 'forsta' && seen())) {
+    w.OrtiIntro = { state: 'skipped', reason: 'setting', skip: function () {}, again: again };
+  } else if (ch.val !== 'original') {
+    w.OrtiIntro = { state: 'skipped', reason: 'other-intro', skip: function () {}, again: again, val: ch.val };
+    w.ORTI_INTRO_VAL = ch.val;
+  } else {
+    run();
+  }
+  try { if (w.OrtiIntro.reason !== 'setting' && !w.frameElement) localStorage.setItem('webb.intro.sett', '1'); } catch (e) {}
 })();

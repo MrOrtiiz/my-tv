@@ -145,7 +145,9 @@
   // MARK: - Flikarna
 
   var VIEWS = ['hem', 'bil', 'jobb', 'iptv', 'connect', 'sok', 'mer', 'budget'];
-  var TITLES = {hem: 'My TV', bil: 'Garage', jobb: 'Jobbet', iptv: 'Entertainment', connect: 'Connect', sok: 'Sök', mer: 'Mer', budget: 'Budget'};
+  var TITLES = {hem: 'Hem', bil: 'Bilen', jobb: 'Jobbet', iptv: 'Nöje', connect: 'Connect', sok: 'Sök', mer: 'Mer', budget: 'Budget'};
+  // Huvudnavigeringen (Hem, Bilen, Jobbet, Nöje, Mer); Sök, O.R.T.I. och Connect nås överst i hela appen.
+  var TABS = ['hem', 'bil', 'jobb', 'iptv', 'mer'];
   // Gamla adresser: #live och #film är flikarna Live och Filmer i IPTV.
   var OLD = {live: 'iptv/live', film: 'iptv/films'};
   var drawn = {}, cur = '';
@@ -166,8 +168,15 @@
     VIEWS.forEach(function (x) { $('v-' + x).hidden = x !== v; });
     document.body.classList.toggle('ipon', v === 'iptv');
     document.body.classList.toggle('con', v === 'connect');
-    var b = $('tabbar').children;
-    for (var i = 0; i < b.length; i++) b[i].setAttribute('aria-selected', b[i].getAttribute('data-v') === v ? 'true' : 'false');
+    var b = $('tabbar').children, ti = TABS.indexOf(v === 'budget' ? 'hem' : v);
+    for (var i = 0; i < b.length; i++) {
+      var sel = b[i].getAttribute('data-v') === v;
+      b[i].setAttribute('aria-selected', sel ? 'true' : 'false');
+      if (sel) b[i].setAttribute('aria-current', 'page'); else b[i].removeAttribute('aria-current');
+    }
+    // Den glidande markeringen (tema.css): ingen när Sök eller Connect är öppna (de hör inte till flikraden).
+    $('tabbar').style.setProperty('--tab-i', String(Math.max(0, ti)));
+    $('tabbar').toggleAttribute('data-ingen', ti < 0);
     $('title').textContent = TITLES[v];
     if (v === 'iptv') {
       if (!drawn.iptv) { drawn.iptv = true; MI.draw($('v-iptv'), sub); }
@@ -338,6 +347,8 @@
     if (m) {
       var left = Math.max(0, m.start - NOW());
       el('b', '', n, shortTitle(m.title));
+      // Skärmsläckaren Matchkväll visar samma riktiga match (vila.js); utan match visar den sitt reservläge.
+      if (window.OrtiVila) OrtiVila.match({title: m.title, when: isLive(m) ? 'Pågår nu' : dayLabel(m.start) + ' ' + hhmm(m.start)});
       el('span', 'nsub', n, isLive(m) ? 'PÅGÅR NU' : dayLabel(m.start).toUpperCase() + ' ' + hhmm(m.start));
       if (left >= 86400000) HUD.cells(el('div', 'ncell', n), 14, Math.ceil(left / 86400000), Math.ceil(left / 86400000) + ' D', true);
       else if (left >= 3600000) HUD.cells(el('div', 'ncell', n), 24, Math.ceil(left / 3600000), Math.floor(left / 3600000) + ' H ' + pad2(Math.floor(left / 60000) % 60) + ' MIN', true);
@@ -749,7 +760,7 @@
       cyc.paint();
       wk.paint();
       var t = HUD.time();
-      wk.panel.name.textContent = 'VECKA ' + t.week + '  ::  ' + Math.round(t.weekFrac * 100) + ' %';
+      HUD.title(wk.panel.name, 'VECKA ' + t.week + '  ::  ' + Math.round(t.weekFrac * 100) + ' %');
       barca(function (d) { drawNodes(top, d, 'hemma'); });
     }
     function leave() { if (top) top.core.stop(); }
@@ -1711,6 +1722,16 @@
       var v = $('v-mer');
       v.textContent = '';
 
+      // Utseende först: tema, ljust/mörkt, rörelse, skärmsläckare och intro (webb/utseende-vy.js)
+      if (window.OrtiUtseendeVy) {
+        el('h2', 'sec', v, 'Utseende');
+        var ul = el('div', 'list', v);
+        var us = OrtiUtseende.state();
+        var ur = row(ul, '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" stroke="none"/>', 'Tema och färgläge', us.tema.namn + ', ' + ({auto: 'följer enheten', light: 'ljust', dark: 'mörkt'})[us.cfg.lage], function () {
+          OrtiUtseendeVy.open({sheet: Sheet, toast: toast, el: el, svg: svg, ICON: ICON, after: function () { drawn.mer = false; }});
+        });
+      }
+
       valvSection(v);
       tvKeysSection(v);
 
@@ -1999,10 +2020,18 @@
       nav.style.top = h + 'px';
       doc.documentElement.style.setProperty('--top-real', (h + nav.offsetHeight) + 'px');
     }
+    var wantTab = '', wantTries = 0;
     function check() {
       var doc = null;
       try { doc = f.contentDocument; } catch (e) { return; }
       if (!doc || !doc.getElementById('nav')) return;
+      // Assistentknappen: Connects flik O.R.T.I. Klickas tills Connect har tagit emot det (connect.js kan starta efter #nav).
+      if (wantTab) {
+        var tb = doc.querySelector('#nav [data-tab="' + wantTab + '"]');
+        if (!tb || tb.classList.contains('on') || ++wantTries > 25) { wantTab = ''; wantTries = 0; }
+        else tb.click();
+      }
+      if (window.OrtiUtseende && window.OrtiTemaRam) OrtiTemaRam(doc);
       if (!doc.getElementById('webb-inbyggd')) {
         var l = doc.createElement('link');
         l.id = 'webb-inbyggd'; l.rel = 'stylesheet'; l.href = CSS;
@@ -2019,6 +2048,7 @@
     var stale = false;
     return {
       load: load,
+      wantTab: function (t) { wantTab = t; wantTries = 0; },
       start: function () {
         // Den TV som är på (anmält sig nyss, webben också) väljs om den valda inte är det.
         if (window.ConnectWebb && ConnectWebb.select() && f.getAttribute('src')) stale = true;
@@ -2201,7 +2231,10 @@
     Inbyggd.load(hash);
     show('connect');
   }
-  $('t-connect').onclick = openConnect;
+  $('t-connect').onclick = function () { openConnect(); };
+  $('t-sok').onclick = function () { if (!$('sheet').hidden) Sheet.close(); show('sok'); };
+  // Assistenten: Connects flik O.R.T.I. (prata, mikrofonen, svaren) – samma som förut, nu ett tryck från varje vy.
+  $('t-orti').onclick = function () { Inbyggd.wantTab('orti'); openConnect(); };
 
   // MARK: - Start
 

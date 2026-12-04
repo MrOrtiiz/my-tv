@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>O.R.T.I.</title>
 <meta name="theme-color" content="#02060D">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,7 +16,11 @@
 <link rel="icon" type="image/png" sizes="512x512" href="ikoner/mytv-512.png">
 <link rel="apple-touch-icon" sizes="180x180" href="ikoner/mytv-180.png">
 <link rel="apple-touch-icon" sizes="512x512" href="ikoner/mytv-512.png">
+<script src="../data/orti-teman.js"></script>
+<script src="utseende.js"></script>
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="tema.css">
+<link rel="stylesheet" href="vila.css">
 <script>
   // iPhone och iPad öppnar mobilvyn (mobil.html), om du inte valt TV-vyn som start (Mer → Startvy) eller kommer
   // därifrån (?vy=tv).
@@ -30,9 +35,10 @@
 </head>
 <body>
 <script src="intro.js"></script>
+<script src="vila.js"></script>
 <div id="app">
   <header id="bar">
-    <div class="brand"><img src="ikoner/emblem.png" alt=""><span>MY&nbsp;TV</span></div>
+    <div class="brand"><img src="ikoner/emblem.png" alt=""><span>O.R.T.I.</span></div>
     <nav id="tabs" role="tablist">
       <button role="tab" data-flik="hemma">Hemma</button>
       <button role="tab" data-flik="jobbet">Jobbet</button>
@@ -45,6 +51,7 @@
       <button id="b-back" title="Tillbaka (Esc)" aria-label="Tillbaka"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button id="b-remote" title="Fjärrkontroll" aria-label="Fjärrkontroll"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="5"/><circle cx="12" cy="8.5" r="2.2"/><path d="M10 14h4M10 17h4"/></svg></button>
       <button id="b-full" title="Helskärm" aria-label="Helskärm"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button id="b-utseende" title="Utseende: tema, ljust/mörkt, skärmsläckare, intro" aria-label="Utseende"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" stroke="none"/></svg></button>
       <button id="b-set" title="Inställningar" aria-label="Inställningar"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
     </div>
   </header>
@@ -181,5 +188,11 @@
 <script src="spotify-web.js"></script>
 <script src="musik.js"></script>
 <script src="app.js"></script>
+<script src="utseende-vy.js"></script>
+<script>
+  // Utseende i TV-vyn: samma sida som Mer → Utseende i mobilvyn, i ett eget ark.
+  document.getElementById('b-utseende').onclick = function () { OrtiUtseendeVy.open(); };
+  document.getElementById('c-frame').addEventListener('load', function () { try { OrtiTemaRam(this.contentDocument); } catch (e) {} });
+</script>
 </body>
 </html>

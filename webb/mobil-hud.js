@@ -16,13 +16,25 @@ window.MobilHud = (function () {
     std: {acc: '172, 208, 225', dim: '58, 103, 132', ice: '236, 246, 251', amb: '218, 167, 70', gold: '217, 164, 65', blue: '111, 160, 190'},
     barca: {acc: '96, 150, 255', dim: '150, 30, 80', ice: '255, 246, 226', amb: '255, 198, 41', gold: '255, 198, 41', blue: '96, 150, 255'}
   };
-  var C = PAL.std;
+  var C = PAL.std, barcaOn = false;
   function rgba(c, a) { return 'rgba(' + c + ', ' + a + ')'; }
-  function setBarca(on) {
-    C = on ? PAL.barca : PAL.std;
-    document.body.classList.toggle('barca', !!on);
+  function repaint() {
     cores.forEach(function (c) { c.paint(); });
     extras.forEach(function (f) { f(); });
+  }
+  function setBarca(on) {
+    barcaOn = !!on;
+    C = on ? PAL.barca : PAL.std;
+    document.body.classList.toggle('barca', !!on);
+    repaint();
+  }
+  // Temat (webb/utseende.js) byter bara färgerna: PAL.std blir temats urtavla, rörelsen och geometrin är desamma.
+  // null = O.R.T.I.:s ursprungliga palett (temat Kontrollrum). Matchdagens Barça-palett går före, som förut.
+  var STD0 = PAL.std;
+  function setPalette(p) {
+    PAL.std = p || STD0;
+    if (!barcaOn) C = PAL.std;
+    repaint();
   }
   var extras = [];
 
@@ -30,6 +42,13 @@ window.MobilHud = (function () {
   var MON3 = ['JAN', 'FEB', 'MARS', 'APR', 'MAJ', 'JUNI', 'JULI', 'AUG', 'SEP', 'OKT', 'NOV', 'DEC'];
   var FONT = 'Inter, -apple-system, system-ui, sans-serif';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Mer → Utseende → Rörelse (minskad/pausad) gör samma sak som enhetens "minska rörelse": det befintliga stilla läget.
+  function setLugn(on) {
+    on = !!on || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (on === reduce) return;
+    reduce = on;
+    cores.forEach(function (c) { if (c.running()) { c.stop(); c.start(); } });
+  }
 
   function el(tag, cls, parent, text) {
     var e = document.createElement(tag);
@@ -127,10 +146,27 @@ window.MobilHud = (function () {
     var root = el('section', 'hp' + (opts.cls ? ' ' + opts.cls : ''), parent);
     var inn = el('div', 'hpi', root);
     var head = el('div', 'hh', inn);
-    var name = el('span', 'hn', head, title);
+    var name = el('span', 'hn', head);
+    title_(name, title);
     var stamp = el('span', 'hs', head, opts.stamp || '');
     var body = el('div', 'hb', inn);
     return {root: root, head: head, name: name, stamp: stamp, body: body};
+  }
+
+  /**
+   * Panelens rubrik: TV:ns versaler ("KALENDER  ::  PRIVAT") blir "Kalender" + en dämpad del ("Privat") i de nya temana;
+   * temat Kontrollrum visar den som förut med versaler och "::" (tema.css).
+   */
+  var NAMN = {fc: 'FC', 'o.r.t.i.': 'O.R.T.I.', hul: 'HUL', 'barça': 'Barça', barcelona: 'Barcelona', uppsala: 'Uppsala', outlook: 'Outlook',
+    spotify: 'Spotify', tomtom: 'TomTom', iptv: 'IPTV', tv: 'TV', ac: 'AC'};
+  function nice(t) {
+    var w = String(t).trim().toLowerCase().split(/\s+/).map(function (x) { return NAMN[x] || x.replace(/^hul(?=-)/, 'HUL'); }).join(' ');
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }
+  function title_(name, title) {
+    var parts = String(title || '').split(/\s*::\s*/);
+    name.textContent = nice(parts[0]);
+    if (parts.length > 1 && parts[1]) el('small', 'hn2', name, nice(parts.slice(1).join(' ')));
   }
 
   /** Statusraden överst: [O.R.T.I.] och vad rummet är. */
@@ -410,7 +446,7 @@ window.MobilHud = (function () {
     paint();
     drawHud(0);
     var api = {
-      el: wrap, start: start, stop: stop, paint: paint,
+      el: wrap, start: start, stop: stop, paint: paint, running: function () { return on; },
       update: function (o) { for (var key in o) if (Object.prototype.hasOwnProperty.call(o, key)) model[key] = o[key]; paint(); }
     };
     cores.push(api);
@@ -486,6 +522,8 @@ window.MobilHud = (function () {
 
   return {coreSize: function () { var w = window.innerWidth, pad = w >= 700 ? 56 : 0, col = w >= 1000 && w > window.innerHeight ? (Math.min(w, 1400) - 84) * 0.5 : Math.min(w - pad, 720); return Math.round(Math.min(coreMax(), Math.max(300, col))); },
     stopCores: function () { cores.forEach(function (c) { try { c.stop(); } catch (e) {} }); cores.length = 0; },
-    panel: panel, bar: bar, Core: Core, cycles: cycles, weekLine: weekLine, cells: cells, time: time, setBarca: setBarca,
+    panel: panel, bar: bar, Core: Core, cycles: cycles, weekLine: weekLine, cells: cells, time: time, setBarca: setBarca, setPalette: setPalette, setLugn: setLugn, title: title_,
     rgba: rgba, color: function () { return C; }};
 })();
+// Temat (webb/utseende.js laddas i <head>): urtavlans färger och rörelseval från början.
+if (window.OrtiUtseende) OrtiUtseende.apply(false);

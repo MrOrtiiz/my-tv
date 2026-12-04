@@ -102,6 +102,8 @@
     for (var k in frames) frames[k].classList.toggle('on', k === f);
     var tabs = $('tabs').children;
     for (var i = 0; i < tabs.length; i++) tabs[i].setAttribute('aria-selected', tabs[i].getAttribute('data-flik') === f ? 'true' : 'false');
+    // Hemma (tv/) har TV:ns egna skärmsläckare (O.R.T.I. – Kärnan, Command Center): webbens väntar då (vila.js).
+    if (window.OrtiVila) OrtiVila.block('hemma-tv', f === 'hemma');
     skal.flik = f;
     saveSkal();
     // Årshjulet hör till jobbet: knappen syns bara på fliken Jobbet.

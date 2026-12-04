@@ -189,7 +189,7 @@ window.MobilBil = function (api) {
       bar(root, 'GARAGET');
       var p = HUD.panel(root, 'BILEN  ::  VALVET');
       el('p', 'hint', p.body, 'Bilarna kopplas via O.R.T.I.-valvet: logga in med huvudfrasen först (Mer → O.R.T.I.-valvet).');
-      btn(el('div', 'bacts', p.body), 'hplay', 'TILL VALVET', function () { api.show('mer'); });
+      btn(el('div', 'bacts', p.body), 'hplay', 'Till valvet', function () { api.show('mer'); });
       return;
     }
     bar(root, 'GARAGET');
@@ -202,7 +202,7 @@ window.MobilBil = function (api) {
       var p = HUD.panel(root, 'BILEN  ::  FEL');
       el('p', 'hint', p.body, 'Bilarna kunde inte hämtas: ' + e.message + '.');
       var a = el('div', 'bacts', p.body);
-      btn(a, 'hplay', 'FÖRSÖK IGEN', draw);
+      btn(a, 'hplay', 'Försök igen', draw);
       btn(a, 'bbtn', 'BILSERVERNS ADRESS', laggTill);
     });
   }
@@ -224,7 +224,7 @@ window.MobilBil = function (api) {
       var p = HUD.panel(root, 'BILEN  ::  INGA BILAR ÄN');
       el('p', 'hint', p.body, 'Koppla MyPeugeot och MyToyota, så hämtas alla bilar på kontona hit.');
       kontoFel(p.body);
-      btn(el('div', 'bacts', p.body), 'hplay', 'LÄGG TILL BIL', laggTill);
+      btn(el('div', 'bacts', p.body), 'hplay', 'Lägg till bil', laggTill);
       return;
     }
     snabb(root, b);
@@ -250,7 +250,7 @@ window.MobilBil = function (api) {
     mapIn(box, [b.pos.lat, b.pos.lon], 15).then(function (mp) { if (mp) mp.L.marker([b.pos.lat, b.pos.lon], {icon: dot(mp.L, 'car', b)}).on('click', function () { ikon(b); }).addTo(mp.m); });
     platsRow(h.body, b);
     var a = el('div', 'bacts', h.body);
-    btn(a, 'hplay', 'NAVIGERA TILL BILEN', function () { location.href = appleMaps(b.pos.lat, b.pos.lon, b.namn); });
+    btn(a, 'hplay', 'Navigera till bilen', function () { location.href = appleMaps(b.pos.lat, b.pos.lon, b.namn); });
     btn(a, 'bbtn', 'STÖRRE KARTA', function () { karta(b); });
     return h;
   }
@@ -392,7 +392,7 @@ window.MobilBil = function (api) {
     platsRow(body, b);
     var a = el('div', 'bacts', body);
     if (fuelCar(b)) btn(a, 'hplay', low(b) ? 'HITTA STATION' : 'TANKA', function () { stationer(b, 'fuel'); });
-    else btn(a, 'hplay', 'HITTA LADDARE', function () { stationer(b, 'charge'); });
+    else btn(a, 'hplay', 'Hitta laddare', function () { stationer(b, 'charge'); });
     if (b.pos) btn(a, 'bbtn', 'NAVIGERA TILL BILEN', function () { location.href = appleMaps(b.pos.lat, b.pos.lon, b.namn); });
     if (anyCmd(b)) btn(a, 'bbtn', 'STYR BILEN', function () { kommandon(b); });
     else if (b.konto === 'peugeot') btn(a, 'bbtn dis', 'LÅS · MED MAC MINI', function () { toast('Peugeots lås och tuta kräver Mac minin (Home Assistant).'); });
@@ -566,7 +566,7 @@ window.MobilBil = function (api) {
     var pf = el('div', 'bform', b);
     var code = field(pf, 'KOD', '', {area: true, ph: 'mymap://oauth2redirect/se?code=…'});
     var pb = el('div', 'bacts', b);
-    btn(pb, 'hplay', 'KOPPLA MYPEUGEOT', function () {
+    btn(pb, 'hplay', 'Koppla MyPeugeot', function () {
       if (!code.value.trim()) { toast('Klistra in koden först.'); return; }
       toast('Kopplar MyPeugeot …');
       call('POST', '/peugeot', {kod: code.value}).then(function (r) {
@@ -582,7 +582,7 @@ window.MobilBil = function (api) {
     var tp = field(tf, 'LÖSENORD', '', {type: 'password', auto: 'current-password'});
     el('p', 'bnote', b, 'Samma inloggning som i MyToyota-appen. Den sparas i valvet (krypterad med huvudfrasen) och som en krypterad kopia hos bilservern, så att bilarna hämtas även när O.R.T.I. är stängt.');
     var tb = el('div', 'bacts', b);
-    btn(tb, 'hplay', 'KOPPLA MYTOYOTA', function () {
+    btn(tb, 'hplay', 'Koppla MyToyota', function () {
       if (!te.value.trim() || !tp.value) { toast('Fyll i e-post och lösenord.'); return; }
       toast('Loggar in hos Toyota …');
       var cred = {epost: te.value.trim(), losen: tp.value};
@@ -622,7 +622,7 @@ window.MobilBil = function (api) {
     shead(s, 'STYR ' + b.namn.toUpperCase(), 'KRÄVER TOYOTAS FJÄRRTJÄNSTER · PIN');
     if (!view.pin) {
       el('p', 'hint', s, 'Välj en PIN för kommandon först.');
-      btn(el('div', 'bacts', s), 'hplay', 'VÄLJ PIN', laggTill);
+      btn(el('div', 'bacts', s), 'hplay', 'Välj PIN', laggTill);
       return;
     }
     var f = el('div', 'bform', s);
@@ -823,7 +823,7 @@ window.MobilBil = function (api) {
         });
         if (st.length && mp) vald(0);
         el('p', 'bnote', list, (isCharge ? 'Laddarna' : 'Stationerna') + ' kommer från OpenStreetMap. ' + (isCharge ? '' : 'Priset är det du själv fyllde i senast där. ') + 'Tryck på en station för att se vägen dit på kartan. KÖR öppnar Apple Kartor med vägbeskrivning.');
-        if (!isCharge) btn(el('div', 'bacts', list), 'hplay', 'JAG HAR TANKAT', function () { tankning(b, null, st); });
+        if (!isCharge) btn(el('div', 'bacts', list), 'hplay', 'Jag har tankat', function () { tankning(b, null, st); });
       });
     }).catch(function (e) { list.textContent = ''; el('p', 'hint', list, 'Kunde inte hämta ' + (isCharge ? 'laddare' : 'stationer') + ': ' + e.message + '.'); });
   }
@@ -840,7 +840,7 @@ window.MobilBil = function (api) {
     });
     platsRow(s, b);
     rows(s, [['AVSTÅND HEM', nf(km([b.pos.lat, b.pos.lon], HOME.at), 1) + ' KM']]);
-    btn(el('div', 'bacts', s), 'hplay', 'NAVIGERA TILL BILEN', function () { location.href = appleMaps(b.pos.lat, b.pos.lon, b.namn); });
+    btn(el('div', 'bacts', s), 'hplay', 'Navigera till bilen', function () { location.href = appleMaps(b.pos.lat, b.pos.lon, b.namn); });
   }
 
   // MARK: - Ark: tankning
@@ -891,7 +891,7 @@ window.MobilBil = function (api) {
       e.onclick = function () { [].forEach.call(seg.children, function (c) { c.classList.remove('on'); }); e.classList.add('on'); typ = x; };
     });
     var a = el('div', 'bacts', s);
-    btn(a, 'hplay', 'SPARA TANKNINGEN', function () {
+    btn(a, 'hplay', 'Spara tankningen', function () {
       var l = numIn(lit.value), p = numIn(kr.value), t = numIn(sum.value);
       if (!p && l && t) p = Math.round(t / l * 100) / 100;
       if (!t && l && p) t = Math.round(l * p * 100) / 100;
@@ -1035,7 +1035,7 @@ window.MobilBil = function (api) {
       ['KONTO', b.konto === 'peugeot' ? 'MYPEUGEOT' : 'MYTOYOTA'], ['DRIVMEDEL', b.drivmedel.toUpperCase()],
       b.vin ? ['VIN (SLUTET)', '…' + String(b.vin).slice(-6)] : null, b.modell ? ['MODELL', String(b.modell).toUpperCase()] : null]);
     var a = el('div', 'bacts', s);
-    if (b.pos) btn(a, 'hplay', 'NAVIGERA TILL BILEN', function () { location.href = appleMaps(b.pos.lat, b.pos.lon, b.namn); });
+    if (b.pos) btn(a, 'hplay', 'Navigera till bilen', function () { location.href = appleMaps(b.pos.lat, b.pos.lon, b.namn); });
     btn(a, 'bbtn', 'BILENS IKON', function () { ikon(b); });
     btn(a, 'bbtn', 'BYT NAMN', function () {
       var n = prompt('Vad ska bilen heta i O.R.T.I.?', b.namn);
