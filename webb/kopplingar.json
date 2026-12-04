@@ -260,6 +260,21 @@
       "filer": ["webb/bil.js"], "registrerad": "2026-12-04"
     },
     {
+      "id": "orti-konto", "namn": "O.R.T.I.-kontot (Google)", "kategori": "drift", "status": "planerad",
+      "vad": "Ett eget Google-konto för O.R.T.I. (beslut 2026-12-04). Dess e-post blir inloggningen för tjänstekontona (GitHub, Cloudflare, Anthropic, Fish, Azure, TomTom, TMDB, Spotifys utvecklarapp, Google Cloud för dörrklockan), och dess Drive har mappen O.R.T.I. med en fast struktur. Kalendrarna, Levande, MyPeugeot, MyToyota och Spotify-kontot stannar på Yuris privata konto. Skapas i etapp 0a (4–13 dec 2026).",
+      "var": ["Alla"], "konto": "O.R.T.I.-kontot (e-posten skrivs bara i kopplingsboken)",
+      "nycklar": [], "utanforValvet": "Lösenord, tvåstegsverifiering och återställningskoder: lösenordshanteraren och nödpärmen.",
+      "uppgifter": [{"id": "epost", "label": "E-post för O.R.T.I.-kontot", "viktig": true}],
+      "filer": ["tools/orti-konto/"], "registrerad": "2026-12-04"
+    },
+    {
+      "id": "mappkartan", "namn": "Mappkartan (Apps Script i O.R.T.I.-kontot)", "kategori": "drift", "status": "planerad",
+      "vad": "Skapar mappstrukturen O.R.T.I. i O.R.T.I.-kontots Drive och skriver Google-dokumentet Mappkartan: alla mappar, filerna i dem, vad de är till för och vad de är kopplade till (mappens beskrivning och raden \"Kopplad till:\"). Uppdateras av sig självt var 15:e minut när något ändrats, och mejlar O.R.T.I.-kontot när en ny mapp skapas.",
+      "var": ["O.R.T.I.-kontots Drive"], "konto": "O.R.T.I.-kontot (Google Apps Script)",
+      "nycklar": [], "utanforValvet": "",
+      "filer": ["tools/orti-konto/mappkarta.gs", "tools/orti-konto/test.mjs"], "registrerad": "2026-12-04"
+    },
+    {
       "id": "jira", "namn": "Jira-fönster", "kategori": "planerat", "status": "planerad",
       "vad": "Ett fönster i O.R.T.I. som säger vilka Jira-ärenden på jobbet som har uppdaterats.",
       "var": ["Jobb-TV"], "konto": "", "nycklar": [], "utanforValvet": "", "registrerad": "2026-12-03"
