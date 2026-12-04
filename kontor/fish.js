@@ -14,7 +14,9 @@
 var FishVoice = (function () {
   'use strict';
 
-  var FIRST_TIMEOUT = 8000, NEXT_TIMEOUT = 15000, AHEAD = 2;
+  // Gratismodellen (s2.1-pro-free) är ibland långsam: 8 s räckte inte och den vanliga rösten tog över (Yuri 2026-12-04:
+  // "olika röster"). Den första meningen får nu 18 s.
+  var FIRST_TIMEOUT = 18000, NEXT_TIMEOUT = 20000, AHEAD = 2;
 
   function pref(k, d) { return typeof Prefs !== 'undefined' && Prefs.orti ? Prefs.orti(k, d) : d; }
   function server() { return String(pref('fishServer', '') || '').replace(/\/+$/, ''); }

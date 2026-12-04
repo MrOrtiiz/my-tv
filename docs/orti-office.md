@@ -163,3 +163,19 @@ node tools/office/hul_script_test.js  # årshjulsskriptets ändringar i filen, o
 python3 tools/office/loader_test.py   # säkerhetsnätet i laddaren (13)
 python3 tools/orti-connect/test.py http://localhost:8800   # mobilappen, regression (51)
 ```
+
+## Språk och röst (2026-12-04, Yuri: "använder olika röster och blandar svenska och engelska")
+
+Orsakerna: (1) de svenska raderna skrivs om till engelska av Claude; när det inte gick inom 12 s (nätet, 429, 529)
+sades den svenska raden med den svenska rösten. (2) Fish fick bara 8 s på sig för första meningen (gratismodellen är
+ibland långsammare); då tog Googles röst över och Fish vilade 3 min.
+Ändrat i `kontor/orti.js` och `kontor/fish.js`:
+- Engelskt läge: omskrivningen får ett nytt försök (nätet, tidsgräns, 429, 5xx) och sparas (`fmtv.orti.encache`, 80
+  rader). Går det ändå inte säger O.R.T.I. "Sir, there is a notice for you on the screen." (svar på frågor: en kort
+  ursäkt, den svenska texten till mobilen) och visar den svenska texten. Aldrig den svenska rösten i engelskt läge.
+- Fish: första meningen 18 s (orti.js vakt 22 s), ett nytt försök med Fish innan reserven, vila bara efter 429 (1 min)
+  eller två fel i följd (2 min).
+- Röstloggen (`fmtv.orti.vlog`, 20 rader): röst, språk och orsak per replik. "Status" säger rösten (Fish Jarvis med
+  ID:ts början, eller Googles brittiska röst) och de tre senaste replikerna; `Orti.voiceLog(n)`.
+Test: låtsad Claude/Fish/app-röst, 11/11 (Claude ok, sparad rad, 529 en gång, Claude nere, Fish ok, Fish fel en gång,
+Fish nere, vila, loggen, inga fel). tools/office/karna_test.py: samma 18 godkända som före ändringen.

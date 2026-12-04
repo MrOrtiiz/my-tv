@@ -49,7 +49,9 @@ var Orti = (function () {
 
   /** Röstleverantören (Hemskärm → Röstleverantör): 'standard' (appens röst, Android eller Azure) eller 'fish' (fish.js). */
   function provider() { return pref('provider', 'standard') === 'fish' ? 'fish' : 'standard'; }
-  var fishPause = 0;   // efter ett fel: den vanliga rösten en stund (429: en minut, annars tre), så att inget väntar 8 s i onödan
+  // Efter fel: den vanliga rösten en stund, så att inget väntar i onödan. Sedan 2026-12-04 (Yuri: "olika röster") vilar
+  // Fish bara efter 429 (en minut) eller två fel i följd (två minuter); ett enstaka fel ger ett nytt försök med Fish.
+  var fishPause = 0, fishFails = 0;
   function fishReady(force) {
     return provider() === 'fish' && !!window.FishVoice && FishVoice.configured() && (force || Date.now() >= fishPause);
   }
@@ -175,8 +177,10 @@ var Orti = (function () {
     if (window.FMTV_LOADER) parts.push('Version ' + FMTV_LOADER.version + '.');
     var up = Math.floor((Date.now() - startedAt) / 60000);
     parts.push('Upptid ' + (up >= 60 ? Math.floor(up / 60) + ' timmar och ' : '') + minutes(up % 60) + '.');
-    parts.push('Röst: ' + (fishReady(true) ? 'Fish Audio' + (A ? ', med ' + (engine() === 'azure' ? 'Azure' : 'Android') + ' som reserv' : '')
-      : A ? (engine() === 'azure' ? 'Azure' : 'Android') : 'saknas, appen behöver version 1.5') + '.');
+    parts.push('Röst: ' + (fishReady(true) ? fishVoiceName() + (A ? ', med ' + (engine() === 'azure' ? 'Azure' : 'Googles röst') + ' som reserv' : '')
+      : A ? (engine() === 'azure' ? 'Azure' : 'Googles röst') : 'saknas, appen behöver version 1.5') + '.');
+    var lg = voiceLog(3);
+    if (lg.length) parts.push('Senaste: ' + lg.join('. ') + '.');
     return parts.join(' ');
   }
 
@@ -242,6 +246,40 @@ var Orti = (function () {
     return out.join(' ');
   }
 
+  // MARK: - Röstloggen (sedan 2026-12-04): vilken röst och vilket språk varje replik fick, och varför den bytte
+
+  var VLOG = 'fmtv.orti.vlog', vl = null;
+  function vlLoad() { if (!vl) { try { vl = JSON.parse(localStorage.getItem(VLOG)) || []; } catch (e) { vl = []; } } }
+  /** v: 'fish' | 'android' | 'azure' | '-' (inget sagt av Claude); why: varför (tomt = som det ska). */
+  function vlog(v, lg, why, text) {
+    vlLoad();
+    vl.unshift([Date.now(), v, lg || '', why || '', String(text || '').slice(0, 60)]);
+    if (vl.length > 20) vl.length = 20;
+    try { localStorage.setItem(VLOG, JSON.stringify(vl)); } catch (e) {}
+  }
+  var JARVIS_ID = '14129c3e320149449d6bada6862f7338';   // Yuris Fish-röst "Jarvis" (fish.audio/m/…, han valde den 2026-11-30)
+  function fishVoiceName() {
+    var id = String(pref('fishVoice', '') || '');
+    return !id ? 'Fish standardröst' : id === JARVIS_ID ? 'Fish Jarvis (' + id.slice(0, 8) + ')' : 'Fish-röst ' + id.slice(0, 8);
+  }
+  function voiceLabel(v, lg) {
+    if (v === 'fish') return fishVoiceName();
+    if (v === 'azure') return lg === 'en' ? 'Azure Ryan' : 'Azure svenska';
+    if (v === 'android') return lg === 'en' ? 'Googles brittiska röst' : 'Googles svenska röst';
+    return 'ingen röst';
+  }
+  /** De senaste n replikerna i klartext (statusen, mobilen). */
+  function voiceLog(n) {
+    vlLoad();
+    var out = [];
+    for (var i = 0; i < vl.length && out.length < (n || 3); i++) {
+      var e = vl[i], d = new Date(e[0]);
+      out.push(two(d.getHours()) + ':' + two(d.getMinutes()) + ' ' + voiceLabel(e[1], e[2]) + (e[2] === 'en' ? ', engelska' : e[2] === 'sv' ? ', svenska' : '')
+        + (e[3] ? ' (' + e[3] + ')' : ''));
+    }
+    return out;
+  }
+
   // MARK: - Kö och regler
 
   var queue = [], current = null, seq = 0, startedAt = Date.now(), status = 'redo', lastError = '', voiceOkAt = 0, voiceErrAt = 0;
@@ -264,7 +302,18 @@ var Orti = (function () {
       if (opt.auto && (inQuiet() || document.hidden)) return false;
       if (opt.key) remember(opt.key);
       var o2 = {reply: opt.reply, prio: opt.prio, auto: opt.auto, force: opt.force, test: opt.test, quiet: opt.quiet};   // typen är redan prövad
-      restyle(text, function (en) { o2.lang = en ? 'en' : 'sv'; say(en || text, o2); });
+      restyle(text, function (en, why) {
+        o2.lang = 'en';
+        if (en) { say(en, o2); return; }
+        // Sedan 2026-12-04 (Yuri: "blandar svenska och engelska"): i engelskt läge aldrig den svenska rösten. Den svenska
+        // texten syns på skärmen (och går till mobilen som svar); O.R.T.I. säger en kort fast mening på engelska.
+        vlog('-', 'en', 'Claude skrev inte om: ' + why, text);
+        if (opt.reply) opt.reply(text);
+        o2.reply = null;
+        o2.show = text;
+        say(opt.reply ? 'My apologies, Sir. I could not put that into English just now. The details are on your phone.'
+          : 'Sir, there is a notice for you on the screen.', o2);
+      });
       return true;
     }
     if (opt.key && since(opt.key) < (opt.gap || 3600000)) return false;
@@ -274,7 +323,7 @@ var Orti = (function () {
     if (opt.auto && (inQuiet() || document.hidden)) return false;
     if (pref('media', true) !== false && (mediaPlaying() || (document.hidden && !opt.reply))) return false;
     if (opt.key) remember(opt.key);
-    queue.push({id: 'o' + (++seq), text: text, prio: opt.prio || 0, lang: opt.lang === 'en' ? 'en' : 'sv', forceFish: !!opt.test});
+    queue.push({id: 'o' + (++seq), text: text, show: opt.show || '', prio: opt.prio || 0, lang: opt.lang === 'en' ? 'en' : 'sv', forceFish: !!opt.test});
     queue.sort(function (a, b) { return b.prio - a.prio; });
     if (queue.length > 4) queue.length = 4;   // det som inte hann sägas är inte aktuellt längre
     pump();
@@ -285,7 +334,7 @@ var Orti = (function () {
     if (current || !queue.length || mic.on) return;   // medan mobilens mikrofon är på väntar det som ska sägas
     current = queue.shift();
     current.at = Date.now();
-    caption(current.text);
+    caption(current.show || current.text);
     if (!sim && !current.noFish && fishReady(current.forceFish)) { speakFish(current); return; }
     // TALAR först när ljudet faktiskt börjar spela (appens start-händelse); tills dess skapas rösten.
     setStatus('genererar');
@@ -316,12 +365,23 @@ var Orti = (function () {
     var id = item.id, over = false;
     function mine() { return !over && current && current.id === id; }
     setStatus('genererar');
-    var watch = setTimeout(function () { if (mine() && !item.started) { FishVoice.stop(); failed('Fish Audio svarade inte i tid.', false); } }, 12000);
+    var watch = setTimeout(function () { if (mine() && !item.started) { FishVoice.stop(); failed('Fish Audio svarade inte i tid.', false); } }, 22000);
     function failed(msg, started) {
       over = true;
       clearTimeout(watch);
       lastError = 'Fish Audio: ' + msg;
-      fishPause = Date.now() + (/429|upptaget/.test(msg) ? 60000 : 180000);
+      var busy = /429|upptaget/.test(msg), fatal = /nyckel|Pro-modellen|betalning|401/.test(msg);
+      fishFails++;
+      // Ett nytt försök med Fish (samma röst) innan den vanliga rösten tar över, om felet kan gå över av sig självt.
+      if (!started && !busy && !fatal && !item.fishRetry && fishFails < 2) {
+        item.fishRetry = true;
+        vlog('fish', item.lang, 'nytt försök: ' + msg, item.text);
+        setTimeout(function () { if (current && current.id === id) speakFish(item); }, 600);
+        return;
+      }
+      if (busy) fishPause = Date.now() + 60000;
+      else if (fishFails >= 2 || fatal) fishPause = Date.now() + 120000;
+      vlog('fish', item.lang, 'fel: ' + msg, item.text);
       if (!started && fishFallback() && A) {
         if (since('fish-fallback') > 1800000 || item.forceFish) {
           remember('fish-fallback');
@@ -336,7 +396,7 @@ var Orti = (function () {
       done(id, msg);
     }
     FishVoice.speak(forFish(item.text, item.lang), {lang: item.lang, volume: +pref('volume', 0.9), rate: +pref('rate', 0.95)}, {
-      start: function (env, ms) { if (!mine()) return; item.started = true; clearTimeout(watch); setStatus('talar'); Visual.start(env, ms); },
+      start: function (env, ms) { if (!mine()) return; item.started = true; fishFails = 0; clearTimeout(watch); setStatus('talar'); Visual.start(env, ms); vlog('fish', item.lang, '', item.text); },
       next: function (env, ms) { if (mine()) Visual.start(env, ms); },
       end: function () { if (!mine()) return; over = true; clearTimeout(watch); done(id); },
       error: function (msg, started) { if (mine()) failed(msg, started); }
@@ -373,7 +433,10 @@ var Orti = (function () {
   /** Händelser från appen (OrtiVoice.java): start med längd och ljudkurva, slut, fel. */
   function fromNative(o) {
     if (!o || !current || o.id !== current.id) return;
-    if (o.ev === 'start') { current.started = true; setStatus('talar'); Visual.start(o.env || [], o.dur || 0); }
+    if (o.ev === 'start') {
+      current.started = true; setStatus('talar'); Visual.start(o.env || [], o.dur || 0);
+      vlog(engine(), current.lang, current.noFish ? 'reserv för Fish' : '', current.text);
+    }
     else if (o.ev === 'end') done(o.id);
     else if (o.ev === 'error') done(o.id, o.msg || 'Okänt fel.');
   }
@@ -749,37 +812,63 @@ var Orti = (function () {
   }
 
   /** En svensk rad (hälsning, trafik, Barça, väder) på engelska i O.R.T.I.:s stil; done('') om det inte går. */
+  // Färdiga omskrivningar sparas (de senaste 80), så att samma rad inte behöver gå till Claude igen.
+  var EN_CACHE = 'fmtv.orti.encache', enCache = null;
+  function cacheGet(sv) {
+    if (!enCache) { try { enCache = JSON.parse(localStorage.getItem(EN_CACHE)) || []; } catch (e) { enCache = []; } }
+    for (var i = 0; i < enCache.length; i++) if (enCache[i][0] === sv) return enCache[i][1];
+    return '';
+  }
+  function cachePut(sv, en) {
+    if (!enCache) cacheGet('');
+    enCache.unshift([sv, en]);
+    if (enCache.length > 80) enCache.length = 80;
+    try { localStorage.setItem(EN_CACHE, JSON.stringify(enCache)); } catch (e) {}
+  }
+
+  /** Omskrivningen med ett nytt försök (nätet, tidsgräns, 429 och 5xx); done(engelska, '') eller done('', orsak). */
   function restyle(text, done) {
+    var hit = cacheGet(text);
+    if (hit) { done(hit, ''); return; }
+    restyleOnce(text, 12000, function (en, why, again) {
+      if (en || !again) { if (en) cachePut(text, en); done(en, why); return; }
+      setTimeout(function () {
+        restyleOnce(text, 18000, function (en2, why2) { if (en2) cachePut(text, en2); done(en2, why2 || why); });
+      }, 1500);
+    });
+  }
+  function restyleOnce(text, ms, done) {
     var x = new XMLHttpRequest(), over = false, my = thinking(x);
-    function end(t) {
+    function end(t, why, again) {
       if (over) return;
       over = true;
       thought(x);
       if (my !== gen) { settle(); return; }   // avbrutet (tyst/stopp) medan Claude skrev om: inget sägs
-      done(t || '');
+      done(t || '', why || '', !!again);
       settle();
     }
     try {
       x.open('POST', 'https://api.anthropic.com/v1/messages', true);
-      x.timeout = 12000;
+      x.timeout = ms;
       x.setRequestHeader('x-api-key', claudeKey());
       x.setRequestHeader('anthropic-version', '2023-06-01');
       x.setRequestHeader('content-type', 'application/json');
       x.setRequestHeader('anthropic-dangerous-direct-browser-access', 'true');
       x.onreadystatechange = function () {
         if (x.readyState !== 4) return;
-        if (x.status !== 200) { end(''); return; }
+        if (x.status !== 200) { end('', 'HTTP ' + x.status, x.status === 0 || x.status === 429 || x.status >= 500); return; }
         var o = null, txt = '';
         try { o = JSON.parse(x.responseText); } catch (e) {}
         for (var i = 0; o && o.content && i < o.content.length; i++) if (o.content[i].type === 'text') txt += o.content[i].text;
-        end(txt.replace(/[*_#`"]+/g, '').replace(/\s+/g, ' ').trim());
+        end(txt.replace(/[*_#`"]+/g, '').replace(/\s+/g, ' ').trim(), 'tomt svar', false);
       };
-      x.ontimeout = x.onerror = function () { end(''); };
+      x.ontimeout = function () { end('', 'tidsgränsen', true); };
+      x.onerror = function () { end('', 'nätet', true); };
       x.send(JSON.stringify({model: pref('aiModel', AI_MODEL), max_tokens: 200,
         system: persona() + 'Rewrite the announcement you are given, which is in Swedish, as what you would say to Sir in English. '
           + 'Keep every fact, number, name and time exactly; add nothing else. Reply with the spoken text only.',
         messages: [{role: 'user', content: text}]}));
-    } catch (e) { end(''); }
+    } catch (e) { end('', e.message, false); }
   }
 
   /** Frågan till Claude; svaret sägs (r). Går det inte (nätet, nyckeln): fallback(). */
@@ -940,11 +1029,11 @@ var Orti = (function () {
     function start(e, d) {
       build();
       // O.R.T.I. Office: ljudvisualiseringen kan slås av (Office Control → Moduler); rösten hörs ändå.
-      if (window.Office && Office.enabled && Office.enabled() && !Office.mod('viz')) { caption(current ? current.text : ''); return; }
+      if (window.Office && Office.enabled && Office.enabled() && !Office.mod('viz')) { caption(current ? current.show || current.text : ''); return; }
       // Kärnan i v5 (karna.js) läser samma kurva i takt med uppspelningen: bara riktiga kurvor ur ljudet (inte en
       // reservkurva ur texten), och ingen egen bildloop här medan v5 ritar (holo4.js har den enda loopen).
       if (window.OrtiKarna) OrtiKarna.voiceEnv(e && e.length && !e.text ? e : null);
-      if (v5live()) { caption(current ? current.text : ''); setClass(document.body, 'orti-talk', true); return; }
+      if (v5live()) { caption(current ? current.show || current.text : ''); setClass(document.body, 'orti-talk', true); return; }
       env = e && e.length ? e : [0.6];
       t0 = Date.now();
       dur = d || env.length * 20;
@@ -1227,7 +1316,8 @@ var Orti = (function () {
     /** För tester i en webbläsare: samma bild utan röst. */
     _sim: function (yes, delay) { sim = !!yes; simDelay = Math.max(0, +delay || 0); setStatus(status); },
     /** För tester: läget just nu och senaste felet. */
-    _state: function () { return {status: status, current: current && {id: current.id, noFish: !!current.noFish, started: !!current.started}, queue: queue.length, lastError: lastError, fishPause: fishPause}; },
+    voiceLog: function (n) { return voiceLog(n || 10); },
+    _state: function () { return {status: status, current: current && {id: current.id, noFish: !!current.noFish, started: !!current.started, text: current.text, show: current.show || '', lang: current.lang}, queue: queue.length, lastError: lastError, fishPause: fishPause}; },
     /** För tester: ankomsten som om ntfy just levererat den (at: när), och länken. */
     _arrive: function (at) { pendingArrive = at || Date.now(); tryArrive(); return arriveUrl(); }
   };
