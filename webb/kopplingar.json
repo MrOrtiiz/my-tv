@@ -64,9 +64,10 @@
     },
     {
       "id": "azure", "namn": "Azure Speech (O.R.T.I.:s röst)", "kategori": "ai", "status": "aktiv",
-      "vad": "Läser upp O.R.T.I. med Azures svenska röst (Mattias) och en engelsk röst. Utan nyckel används TV:ns eller webbläsarens egen talsyntes.",
-      "var": ["Jobb-TV", "Webb"], "konto": "Microsoft Azure",
+      "vad": "Läser upp O.R.T.I. med Azures svenska röst (Mattias) och den brittiska rösten Ryan. Med Fish (Jarvis) som röst är Azure reserven när Fish är upptaget. Utan nyckel används TV:ns eller webbläsarens egen talsyntes (Google GBD). Gratisnivån F0 räcker: 0,5 miljoner tecken i månaden. Nyckeln skickas från Connect (Jobbet → System → Azure-nyckel) och sparas bara på TV:n.",
+      "var": ["Jobb-TV", "Webb"], "konto": "Microsoft Azure (Speech-resurs, nivå F0)",
       "nycklar": ["jobb.orti.azureKey", "jobb.orti.azureRegion", "jobb.orti.azureVoice", "jobb.orti.azureVoiceEn", "jobb.orti.engine"], "utanforValvet": "",
+      "uppgifter": [{"id": "epost", "label": "E-post för Microsoft-kontot (Azure)", "viktig": true}],
       "filer": ["kontor/orti.js", "webb/tv-web.js"], "registrerad": "2026-12-03"
     },
     {
