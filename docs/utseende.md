@@ -43,6 +43,18 @@ På telefoner finns **Håll skärmen tänd** (Screen Wake Lock) så att skärmsl
 ändringen i temat Kontrollrum; de rörliga lagren och atomens rotation har samma hastighet (25,6° per 5 s i båda),
 skillnaden är bara bildfasen vid start (< 0,4 % av punkterna, ≤ 0,3°). Övriga teman: samma kod och geometri, andra färger.
 
+## Barça-läget på matchdag och TV:ns skärmsläckare (2026-12-04)
+
+Yuri: "på The Frame och hemma har jag massa Barça-animationer och tema när Barça har matchdag, ha även med det".
+- **Barça-läge på matchdag** (Mer → Utseende → Matchdag, på som standard, följer med valvet): samma dag som The Frame
+  byter till Barça (mobil.js `matchToday`) får hela appen Barças färger i alla teman (`OrtiTeman.matchdag`: TV:ns blå,
+  guld och gräddvitt på nattblått; ljust läge = temat FC Barcelonas ljusa), tröjans ränder i listen och scenen, och
+  urtavlan sina Barça-färger som förut. Kontrollrum gör som förut (body.barca i mobil.css).
+- **TV:ns egna skärmsläckare** på webben: O.R.T.I. – Kärnan och O.R.T.I. – Barça. vila.js laddar TV:ns Hemma-app
+  (`ram.html?flik=hemma`) i en ram på 1920 × 1080, skalad till skärmen, och anropar `OrtiSaver.show('orti'|'barca')`.
+  All grafik och rörelse är TV:ns kod (3D-kärnan, stadion, liveställning, mål och konfetti). O.R.T.I. – Kärnan är
+  standardvalet. På matchdag startar O.R.T.I. – Barça, som på The Frame. Utan WebGL: Levande kärna i stället.
+
 ## Från mockuperna (nya val, ersätter inget)
 
 - **Skärmsläckare:** Levande kärna (70 × 14 punkter på en torus), Lugn horisont, Matchkväll (Barcelona, riktig nästa match

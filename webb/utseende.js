@@ -21,10 +21,11 @@ window.OrtiUtseende = (function () {
   var DEF = {
     tema: T.standard, lage: 'auto', rorelse: 'auto',        // rorelse: auto (följer enheten) | full | minskad | pausad
     intro: {val: 'original', nar: 'kall'},                   // val: original | karnan | glas | fart; nar: kall | forsta | aldrig
-    saver: {val: 'karna', min: 5, av: null},           // av: null = enhetens standard (av på telefoner)
-    synk: true                                               // false = lokalt undantag på den här enheten
+    saver: {val: 'tv-karna', min: 5, av: null},           // av: null = enhetens standard (av på telefoner)
+    synk: true,                                              // false = lokalt undantag på den här enheten
+    barcaDag: true                                           // Barça-läge på matchdag (tema + Barça-skärmsläckaren), som The Frame
   };
-  var listeners = [], syncRev, syncTimer = 0;
+  var listeners = [], syncRev, syncTimer = 0, matchOn = false;
 
   // MARK: - Lagring
 
@@ -69,8 +70,10 @@ window.OrtiUtseende = (function () {
       amb: trip(d.accent), gold: trip(d.accent), blue: trip(mix(d.muted, d.accent, 0.3))};
   }
 
+  /** Matchdag med Barça-läget på (inte i Kontrollrum: där gör mobil.css som förut, body.barca). */
+  function barcaNu(t) { return matchOn && cfg.barcaDag !== false && t.id !== 'kontrollrum'; }
   function vars(t, m) {
-    var p = t[m], d = t.dark, st = T.status[m], light = m === 'light';
+    var bar = barcaNu(t), p = bar ? T.matchdag[m] : t[m], d = bar ? T.matchdag.dark : t.dark, st = T.status[m], light = m === 'light';
     var v = {
       '--t-bg': p.bg, '--t-panel': p.panel, '--t-text': p.text, '--t-muted': p.muted, '--t-line': p.line,
       '--t-accent': p.accent, '--t-ink': p.ink, '--t-head': p.text,
@@ -106,15 +109,28 @@ window.OrtiUtseende = (function () {
     h.toggleAttribute('data-lugn', lugn());
     h.toggleAttribute('data-pausad', cfg.rorelse === 'pausad');
     h.toggleAttribute('data-full', cfg.rorelse === 'full');
+    h.toggleAttribute('data-matchdag', barcaNu(t));
     h.style.colorScheme = m;
     metaColor = metaColor || document.querySelector('meta[name="theme-color"]');
     metaScheme = metaScheme || document.querySelector('meta[name="color-scheme"]');
     if (metaColor) metaColor.setAttribute('content', t[m].bg);
     if (metaScheme) metaScheme.setAttribute('content', m);
-    if (window.MobilHud && MobilHud.setPalette) { MobilHud.setLugn(lugn()); MobilHud.setPalette(hudPal(t)); }
+    if (window.MobilHud && MobilHud.setPalette) {
+      MobilHud.setLugn(lugn());
+      MobilHud.setPalette(hudPal(t));
+      MobilHud.setBarca(matchOn && cfg.barcaDag !== false);   // urtavlans Barça-färger på matchdag (som förut)
+    }
     listeners.forEach(function (f) { try { f(state()); } catch (e) {} });
   }
-  function state() { var t = T.hamta(cfg.tema); return {tema: t, lage: lage(), lugn: lugn(), cfg: cfg}; }
+  function state() { var t = T.hamta(cfg.tema); return {tema: t, lage: lage(), lugn: lugn(), cfg: cfg, matchdag: barcaNu(t)}; }
+  /** mobil.js: i dag är det Barça-match (samma regel som förut). */
+  function matchdag(on) {
+    on = !!on;
+    if (window.OrtiVila && OrtiVila.matchdag) OrtiVila.matchdag(on);
+    if (on === matchOn) return;
+    matchOn = on;
+    apply(true);
+  }
 
   function set(patch, opts) {
     Object.keys(patch).forEach(function (k) {
@@ -128,7 +144,7 @@ window.OrtiUtseende = (function () {
 
   // MARK: - Synk via valvet (samma tema på alla enheter)
 
-  function shared() { return {tema: cfg.tema, lage: cfg.lage, rorelse: cfg.rorelse, intro: cfg.intro, at: Date.now()}; }
+  function shared() { return {tema: cfg.tema, lage: cfg.lage, rorelse: cfg.rorelse, intro: cfg.intro, barcaDag: cfg.barcaDag, at: Date.now()}; }
   function canSync() { return cfg.synk && window.Valv && Valv.on && Valv.on() && Valv.post; }
   function pull() {
     if (!canSync()) return Promise.resolve(false);
@@ -136,12 +152,14 @@ window.OrtiUtseende = (function () {
       syncRev = r.rev;
       var d = r.data;
       if (!d || !cfg.synk) return false;
-      var ch = d.tema !== cfg.tema || d.lage !== cfg.lage || d.rorelse !== cfg.rorelse || JSON.stringify(d.intro) !== JSON.stringify(cfg.intro);
+      var ch = d.tema !== cfg.tema || d.lage !== cfg.lage || d.rorelse !== cfg.rorelse || JSON.stringify(d.intro) !== JSON.stringify(cfg.intro) ||
+        (typeof d.barcaDag === 'boolean' && d.barcaDag !== cfg.barcaDag);
       if (!ch) return false;
       if (T.finns(d.tema)) cfg.tema = d.tema;
       if (d.lage) cfg.lage = d.lage;
       if (d.rorelse) cfg.rorelse = d.rorelse;
       if (d.intro) cfg.intro = Object.assign({}, cfg.intro, d.intro);
+      if (typeof d.barcaDag === 'boolean') cfg.barcaDag = d.barcaDag;
       write(); apply(true);
       return true;
     }).catch(function () { return false; });
@@ -166,10 +184,10 @@ window.OrtiUtseende = (function () {
   function ram(doc) {
     if (!doc || !doc.documentElement) return;
     if (ramar.indexOf(doc) < 0) ramar.push(doc);
-    var t = T.hamta(cfg.tema), st = doc.getElementById('webb-tema');
+    var t = T.hamta(cfg.tema), st = doc.getElementById('webb-tema'), bar = barcaNu(t);
     if (t.id === 'kontrollrum') { if (st) st.remove(); return; }
     if (!st) { st = doc.createElement('style'); st.id = 'webb-tema'; (doc.head || doc.documentElement).appendChild(st); }
-    var d = t.dark;
+    var d = bar ? T.matchdag.dark : t.dark;
     st.textContent = ':root{--acc:' + trip(mix(d.muted, d.text, 0.35)) + ';--acc2:' + trip(d.text) + ';--dimc:' + trip(d.line) +
       ';--amber:' + trip(d.accent) + ';--bg0:' + d.bg + ';--bg1:' + hex(mix(d.bg, d.panel, 0.5)) + ';--bg2:' + d.panel + '}';
   }
@@ -185,7 +203,7 @@ window.OrtiUtseende = (function () {
   window.addEventListener('load', function () { setTimeout(pull, 1500); });
 
   return {
-    state: state, set: set, apply: apply, lage: lage, lugn: lugn, enhetLugn: enhetLugn, hudPal: hudPal, pull: pull, push: push,
+    state: state, set: set, apply: apply, matchdag: matchdag, lage: lage, lugn: lugn, enhetLugn: enhetLugn, hudPal: hudPal, pull: pull, push: push,
     cfg: function () { return cfg; },
     on: function (f) { listeners.push(f); },
     sett: function () { try { return !!localStorage.getItem(SEEN); } catch (e) { return false; } },

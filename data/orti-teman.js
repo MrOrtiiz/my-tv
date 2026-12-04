@@ -124,6 +124,13 @@
     }
   };
 
+  // Barça-läget på matchdag (som The Frame: holo4barca.css / body.barca): Barças blå, guld och gräddvitt på en djup
+  // nattblå botten. Mörkt läge från TV:n; ljust läge = temat FC Barcelonas ljusa palett.
+  var MATCHDAG = {
+    dark: {bg: '#0A0618', panel: '#1B1640', text: '#FFF6E2', muted: '#A9C6FF', line: '#2E3A78', accent: '#FFC629', ink: '#140A00'},
+    light: null
+  };
+
   var TEMAN = [], BY = {};
   for (var i = 0; i < LISTA.length; i++) {
     var r = LISTA[i], t = {id: r[0], namn: r[1], serie: r[2], radie: r[3], typsnitt: TYPSNITT[r[4]], rubrik: RUBRIK[r[4]],
@@ -133,7 +140,10 @@
     BY[t.id] = t;
   }
 
+  MATCHDAG.light = BY.barca.light;
+
   root.OrtiTeman = {
+    matchdag: MATCHDAG,
     lista: TEMAN,
     hamta: function (id) { return BY[id] || BY.midnight; },
     finns: function (id) { return !!BY[id]; },

@@ -75,7 +75,7 @@ window.OrtiVila = (function () {
     match: '<div class="ss-screen ss-match"><div class="ss-stadium-glow"></div><div class="ss-corner-brand">O.R.T.I.<span>AFTER HOURS</span></div><div class="ss-match-content"><span class="ss-overline">DIN KLUBB. DIN KVÄLL.</span><h2>FC BARCELONA</h2><p>Més que un club.</p><div class="ss-match-line"></div><span class="ss-fixture"></span></div><time class="ss-match-clock"></time><div class="ss-screen-bottom"><span>SPORT</span><span class="ss-wake">Tryck för att väcka</span></div></div>',
     instrument: '<div class="ss-screen ss-instrument"><div class="ss-instrument-grid"></div><div class="ss-corner-brand">O.R.T.I.<span>STANDBY INTERFACE</span></div><div class="ss-dial"><span class="ss-ring ss-ring-a"></span><span class="ss-ring ss-ring-b"></span><div class="ss-dial-time"><time></time><span>ALL SYSTEMS CALM</span></div></div><div class="ss-screen-bottom"><span>VILA · REDO NÄR DU ÄR</span><span class="ss-wake">Tryck för att väcka</span></div></div>'
   };
-  var NAMN = {karna: 'Levande kärna', horisont: 'Lugn horisont', match: 'Matchkväll', instrument: 'Instrument'};
+  var NAMN = {'tv-karna': 'O.R.T.I. – Kärnan', 'tv-barca': 'O.R.T.I. – Barça', karna: 'Levande kärna', horisont: 'Lugn horisont', match: 'Matchkväll', instrument: 'Instrument'};
 
   var saverRoot = null, raf = 0, last = 0, elapsed = 0, clockTimer = 0, k = 1, color = '#92d8f6';
 
@@ -140,8 +140,61 @@ window.OrtiVila = (function () {
   }
   function swallowAfter(e) { if (Date.now() < swallow) eat(e); }
 
+  // MARK: - TV:ns egna skärmsläckare (O.R.T.I. – Kärnan och O.R.T.I. – Barça), oförändrade
+  // TV:ns Hemma-app (ram.html?flik=hemma, samma som TV-vyns flik Hemma) laddas i en osynlig ram på 1920 × 1080 och
+  // ombeds visa sin skärmsläckare (tv/ortihud.js OrtiSaver.show). Allt ritas av TV:ns egen kod: 3D-kärnan, Barça-läget
+  // med stadion, liveställning, mål och konfetti. Ramen skalas proportionellt till skärmen. Tryck och tangenter når inte
+  // ramen; de väcker här.
+  var TV = {'tv-karna': 'orti', 'tv-barca': 'barca'};
+  function showTvSaver(kind, opts) {
+    var root = el('div', 'ss-root ss-tv', d.body);
+    root.dataset.saver = kind;
+    root.dataset.kind = 'saver';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-label', 'Skärmsläckare: ' + NAMN[kind] + '. Tryck eller använd en knapp för att väcka.');
+    root.tabIndex = -1;
+    var f = el('iframe', 'ss-tvram', root);
+    f.setAttribute('aria-hidden', 'true');
+    f.setAttribute('tabindex', '-1');
+    function fitTv() {
+      var kk = Math.min(w.innerWidth / 1920, w.innerHeight / 1080);
+      f.style.transform = 'translate(-50%, -50%) scale(' + kk + ')';
+    }
+    fitTv();
+    root.fitTv = fitTv;
+    saverRoot = root;
+    var tries = 0, mode = TV[kind];
+    root.poll = setInterval(function () {
+      if (saverRoot !== root) { clearInterval(root.poll); return; }
+      var cw = null;
+      try { cw = f.contentWindow; } catch (e) { cw = null; }
+      var ready = cw && cw.OrtiSaver && cw.document && cw.document.body && (mode !== 'barca' || cw.OrtiBarca);
+      if (ready) {
+        clearInterval(root.poll);
+        var ok = false;
+        try { ok = cw.OrtiSaver.show(mode); } catch (e) { ok = false; }
+        if (ok) { root.classList.add('ss-redo'); return; }
+      }
+      // Kan inte (ingen WebGL, eller TV-appen laddas inte på 20 s): mockupens Levande kärna i stället
+      if (ready || ++tries > 66) { clearInterval(root.poll); r0(root); showSaver('karna', opts); }
+    }, 300);
+    f.src = 'ram.html?flik=hemma&vila=' + mode;
+    root.focus({preventScroll: true});
+    if (opts && opts.forhand) idle.last = Date.now();
+    return true;
+  }
+  function r0(root) { if (saverRoot === root) saverRoot = null; clearInterval(root.poll); root.remove(); }
+
+  var matchdag = false;
+  function aktuell() {
+    var s = U() ? U().cfg() : {saver: {val: 'tv-karna'}, barcaDag: true};
+    // Matchdag med Barça-läget på: TV:ns Barça-skärmsläckare, som på The Frame
+    return matchdag && s.barcaDag !== false ? 'tv-barca' : s.saver.val;
+  }
+
   function showSaver(kind, opts) {
     if (saverRoot || framed()) return false;
+    if (TV[kind]) return showTvSaver(kind, opts);
     kind = MARKUP[kind] ? kind : 'karna';
     var root = el('div', 'ss-root', d.body);
     root.dataset.saver = kind;
@@ -171,8 +224,9 @@ window.OrtiVila = (function () {
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
     clearInterval(clockTimer);
+    clearInterval(r.poll);
     idle.last = Date.now();
-    if (lugn()) { r.remove(); return; }
+    if (lugn() || r.classList.contains('ss-tv')) { r.remove(); return; }
     r.classList.add('ss-ut');
     setTimeout(function () { r.remove(); }, 320);
   }
@@ -195,7 +249,7 @@ window.OrtiVila = (function () {
   }
   /** Ramar med samma ursprung (TV-vyns flikar, Connect): tryck och tangenter där räknas också som aktivitet. */
   function frames() {
-    d.querySelectorAll('iframe').forEach(function (f) {
+    d.querySelectorAll('iframe:not(.ss-tvram)').forEach(function (f) {
       try { if (f.contentDocument && f.contentDocument.documentElement) listen(f.contentDocument); } catch (e) {}
     });
   }
@@ -203,7 +257,7 @@ window.OrtiVila = (function () {
     try {
       var vs = doc.querySelectorAll('video, audio');
       for (var i = 0; i < vs.length; i++) if (!vs[i].paused && !vs[i].ended && vs[i].readyState > 2) return true;
-      var fs = doc.querySelectorAll('iframe');
+      var fs = doc.querySelectorAll('iframe:not(.ss-tvram)');
       for (var j = 0; j < fs.length; j++) { try { if (fs[j].contentDocument && playing(fs[j].contentDocument)) return true; } catch (e) {} }
     } catch (e) {}
     return false;
@@ -228,7 +282,7 @@ window.OrtiVila = (function () {
     var s = U() ? U().cfg().saver : {min: 5};
     if (Date.now() - idle.last >= Math.max(1, s.min || 5) * 60000) {
       if (blocked()) { idle.last = Date.now(); return; }
-      showSaver(s.val);
+      showSaver(aktuell());
     }
   }
 
@@ -328,7 +382,11 @@ window.OrtiVila = (function () {
   function start() {
     listen(d);
     idle.timer = setInterval(tick, 15000);
-    w.addEventListener('resize', function () { if (saverRoot) { k = fit(saverRoot); draw(); } if (introRoot) fit(introRoot); });
+    w.addEventListener('resize', function () {
+      if (saverRoot && saverRoot.fitTv) saverRoot.fitTv();
+      else if (saverRoot) { k = fit(saverRoot); draw(); }
+      if (introRoot) fit(introRoot);
+    });
     d.addEventListener('visibilitychange', function () { if (d.hidden) idle.last = Date.now(); schedule(); vaken(); });
     if (U() && U().on) U().on(function () { vaken(); });
     vaken();
@@ -342,7 +400,8 @@ window.OrtiVila = (function () {
   }
 
   return {
-    saver: function (kind, opts) { return showSaver(kind || (U() ? U().cfg().saver.val : 'karna'), opts); },
+    saver: function (kind, opts) { return showSaver(kind || aktuell(), opts); },
+    matchdag: function (on) { matchdag = !!on; },
     stang: hideSaver,
     intro: intro,
     match: function (m) { match = m && m.title ? m : null; if (saverRoot) fixture(saverRoot); },

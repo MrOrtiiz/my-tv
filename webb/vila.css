@@ -88,3 +88,9 @@
 .ss-root[data-saver=match]::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#0b172b55,#0a1426c9);}
 .ss-root .ss-match:after{display:none;}
 .ss-root[data-intro=glas]{background:radial-gradient(ellipse at 30% 20%,color-mix(in srgb,var(--ss-accent) 18%,var(--ss-bg)),var(--ss-bg) 75%);}
+
+/* TV:ns egna skärmsläckare (vila.js showTvSaver): TV-appen i en ram på 1920 × 1080, skalad till skärmen. Svart tills
+   TV:ns skärmsläckare har startat; den tonar sedan in på sitt eget sätt. */
+.ss-root.ss-tv{background:#000;}
+.ss-root .ss-tvram{position:absolute;left:50%;top:50%;width:1920px;height:1080px;border:0;transform-origin:50% 50%;pointer-events:none;background:#000;opacity:0;}
+.ss-root.ss-redo .ss-tvram{opacity:1;}

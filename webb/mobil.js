@@ -561,7 +561,7 @@
       weather(function (w) { wx = w; top.core.update(coreWx(w)); if (drawWx) drawWx(w); renderSys(); });
       barca(function (d) {
         var today = matchToday(d), m = upcoming(d)[0];
-        HUD.setBarca(!!today);
+        if (window.OrtiUtseende) OrtiUtseende.matchdag(!!today); else HUD.setBarca(!!today);
         top.label.textContent = today ? 'BARÇA INTELLIGENCE  ·  MATCHDAG  ·  MÉS QUE UN CLUB' : "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE";
         top.core.update({match: m ? {start: m.start} : null, matchDay: !!today});
         wk.match(m ? {start: m.start} : null);
@@ -1184,7 +1184,7 @@
       weather(function (w) { top.core.update(coreWx(w)); drawWx(w); });
       barca(function (d) {
         var today = matchToday(d), m = upcoming(d)[0];
-        HUD.setBarca(!!today);
+        if (window.OrtiUtseende) OrtiUtseende.matchdag(!!today); else HUD.setBarca(!!today);
         top.label.textContent = today ? 'BARÇA INTELLIGENCE  ·  MATCHDAG  ·  MÉS QUE UN CLUB' : "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE";
         top.core.update({match: m ? {start: m.start} : null, matchDay: !!today});
         drawNodes(top, d, 'kontor');

@@ -349,6 +349,14 @@ html[data-tema=iosconcept], html[data-tema=holo] { --t-bar: var(--t-bg); }
 [data-tema=prism] .hcore { background: linear-gradient(120deg, #4e6a80, #574761 52%, #355a69); border-color: #8398aa; }
 [data-tema=prism][data-lage=dark] #tabbar { background: #304155e6; }
 
+/* MARK: - Barça-läget på matchdag (som The Frame): Barças färger i alla teman (utseende.js byter paletten), tröjans
+   ränder i listen och scenen, granatröd kant under snabbvalen. Av under Mer → Utseende → Barça-läge på matchdag. */
+[data-matchdag][data-lage=dark] #top { background: linear-gradient(100deg, #132c5c 0 42%, #761a3e 42% 60%, #132c5c 60%); }
+[data-matchdag] .hcore { background: linear-gradient(0deg, #0a0618e0, #0a0618a8), repeating-linear-gradient(90deg, #17356b 0 45px, #8c2443 45px 90px); border-color: #2e3a78; }
+[data-matchdag] .hbtn { border-bottom: 3px solid #a50044; }
+[data-matchdag] .hbar { border-left: 3px solid #ffc629; }
+[data-matchdag][data-lage=dark] body { background: radial-gradient(ellipse at 50% 26%, #1c1446 0%, #120b2c 45%, #0a0618 100%) fixed; }
+
 /* Flytande flikrader (iOS 27, Holographic): vyerna slutar ovanför dem */
 @media (max-width: 1099px), (orientation: portrait) {
   [data-tema=iosconcept] .view, [data-tema=holo] .view { padding-bottom: calc(var(--tab) + var(--sab) + 34px); }
