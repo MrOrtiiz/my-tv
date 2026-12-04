@@ -1,5 +1,5 @@
 // O.R.T.I.-bilen (Cloudflare Worker + KV + Cron): hämtar bilarna från MyPeugeot och MyToyota var 15:e minut, även när
-// O.R.T.I. är stängt, och lämnar dem till fliken Bilen i webbversionen (webb/bil.js).
+// O.R.T.I. är stängt, och lämnar dem till fliken Garage i webbversionen (webb/bil.js).
 //
 // Varför en egen server: Peugeot och Toyota har inga öppna API:er för privatpersoner. Servern loggar in som apparna gör
 // (samma väg som Home Assistant-integrationerna Stellantis Vehicles och pytoyoda) och sparar svaren åt dig.

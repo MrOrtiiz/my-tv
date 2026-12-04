@@ -1,7 +1,7 @@
 /*
  * My TV – mobilvyn för iPhone och iPad (webb/mobil.html). Samma data som TV:arna, byggd för pekskärm:
  *   Hem     klockan, vädret i Uppsala, Barças matcher (Titta spelar matchen från IPTV), snabbval och favoriterna
- *   Bilen   bilarna från MyPeugeot och MyToyota (bil.js, bilservern proxy/bil): bränsle, hälsa, stationer, tankningar, resor
+ *   Garage  bilarna från MyPeugeot och MyToyota (bil.js, bilservern proxy/bil): bränsle, hälsa, stationer, tankningar, resor
  *   IPTV    samma app som IPTV på The Frame, för pekskärm (mobil-iptv.js): Favoriter, Sport, Live, TV-guide,
  *           Filmer, Serier och Inställningar, med sök, föräldralås, påminnelser, ljud och undertext
  *   Sök     IPTV:ns kanaler, filmer och serier, och TMDB: var en titel finns (streamingtjänsterna) och trailer
@@ -145,7 +145,7 @@
   // MARK: - Flikarna
 
   var VIEWS = ['hem', 'bil', 'jobb', 'iptv', 'connect', 'sok', 'mer', 'budget'];
-  var TITLES = {hem: 'My TV', bil: 'Bilen', jobb: 'Jobbet', iptv: 'Entertainment', connect: 'Connect', sok: 'Sök', mer: 'Mer', budget: 'Budget'};
+  var TITLES = {hem: 'My TV', bil: 'Garage', jobb: 'Jobbet', iptv: 'Entertainment', connect: 'Connect', sok: 'Sök', mer: 'Mer', budget: 'Budget'};
   // Gamla adresser: #live och #film är flikarna Live och Filmer i IPTV.
   var OLD = {live: 'iptv/live', film: 'iptv/films'};
   var drawn = {}, cur = '';
@@ -435,10 +435,11 @@
 
   var Rutor = (function () {
     var KEY = 'webb.mobil.rutor';   // {hem: {order: [id], hide: [id]}, jobb: {…}}; bara den här webbläsaren
-    var NAMN = {KALENDER: 'Kalender (privat)', FC: 'FC Barcelona', 'ATMOSFÄR': 'Atmosfär', SYSTEM: 'System', CYKLER: 'Cykler', VECKA: 'Vecka', FAVORITER: 'Favoriter',
+    var NAMN = {BILEN: 'Bilen (vald bil)', KARTA: 'Karta', 'HÄLSA': 'Hälsa och service', 'DÖRRAR': 'Dörrar och fönster', RESOR: 'Resor och kostnad',
+      KALENDER: 'Kalender (privat)', FC: 'FC Barcelona', 'ATMOSFÄR': 'Atmosfär', SYSTEM: 'System', CYKLER: 'Cykler', VECKA: 'Vecka', FAVORITER: 'Favoriter',
       AGENDA: 'Agenda', MISSION: 'Mission Control', SPOTIFY: 'Spotify', TRAFIKEN: 'Trafiken', 'ÅRSHJUL': 'Årshjul', 'HUL-ÄRENDEN': 'HUL-ärenden'};
-    var DEF = {hem: ['KALENDER', 'FC', 'ATMOSFÄR', 'SYSTEM', 'CYKLER', 'VECKA', 'FAVORITER'], jobb: ['AGENDA', 'ÅRSHJUL', 'MISSION', 'HUL-ÄRENDEN', 'ATMOSFÄR', 'FC', 'TRAFIKEN', 'SPOTIFY', 'FAVORITER']};
-    var VY = {hem: 'v-hem', jobb: 'v-jobb'}, RUBRIK = {hem: 'Hem', jobb: 'Jobbet'};
+    var DEF = {bil: ['BILEN', 'KARTA', 'HÄLSA', 'DÖRRAR', 'RESOR'], hem: ['KALENDER', 'FC', 'ATMOSFÄR', 'SYSTEM', 'CYKLER', 'VECKA', 'FAVORITER'], jobb: ['AGENDA', 'ÅRSHJUL', 'MISSION', 'HUL-ÄRENDEN', 'ATMOSFÄR', 'FC', 'TRAFIKEN', 'SPOTIFY', 'FAVORITER']};
+    var VY = {hem: 'v-hem', jobb: 'v-jobb', bil: 'v-bil'}, RUBRIK = {hem: 'Hem', jobb: 'Jobbet', bil: 'Garage'};
 
     function conf(view) { var a = read(KEY, {}) || {}, c = a[view] || {}; return {order: c.order || [], hide: c.hide || []}; }
     function save(view, c) { var a = read(KEY, {}) || {}; a[view] = c; write(KEY, a); }
@@ -1694,6 +1695,7 @@
       var ru = el('div', 'list', v);
       row(ru, ICON.tv, 'Ordna rutorna i Hem', 'Ordningen och vilka som syns', function () { show('hem'); Rutor.open('hem'); });
       row(ru, ICON.work, 'Ordna rutorna i Jobbet', 'Ordningen och vilka som syns', function () { show('jobb'); Rutor.open('jobb'); });
+      row(ru, ICON.sort, 'Ordna rutorna i Garage', 'Ordningen och vilka som syns', function () { show('bil'); Rutor.open('bil'); });
 
       el('h2', 'sec', v, 'O.R.T.I.');
       var o = el('div', 'list', v);
@@ -2182,8 +2184,8 @@
     changed: function () { LIVE = null; GROUPS = null; }
   });
 
-  // Bilen (bil.js): MyPeugeot och MyToyota via bilservern (proxy/bil). Bara webbversionen, inte TV-apparna.
-  var Bil = window.MobilBil({el: el, toast: toast, HUD: HUD, Sheet: Sheet, show: show, jpref: jpref, ROUTE: ROUTE, hhmm: hhmm});
+  // Garage (bil.js, flik-id 'bil'): MyPeugeot och MyToyota via bilservern (proxy/bil). Bara webbversionen, inte TV-apparna.
+  var Bil = window.MobilBil({el: el, toast: toast, HUD: HUD, Sheet: Sheet, show: show, jpref: jpref, ROUTE: ROUTE, hhmm: hhmm, rutor: Rutor.apply});
 
   var DRAW = {hem: Hem.draw, bil: Bil.draw, jobb: Jobb.draw, sok: Sok.draw, mer: Mer.draw};
   // Skärmen ändrar storlek (iPad vrids, fönstret på Macen dras): kärnan ritas om i den storlek som nu får plats,

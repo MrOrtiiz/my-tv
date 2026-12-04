@@ -1,6 +1,6 @@
-# O.R.T.I.-bilen (fliken Bilen i webbversionen)
+# O.R.T.I.-bilen (fliken Garage i webbversionen)
 
-Bilarna från **MyPeugeot** (Peugeot 408 GT) och **MyToyota** (bZ4X, Yaris) i fliken Bilen i O.R.T.I. på webben
+Bilarna från **MyPeugeot** (Peugeot 408 GT) och **MyToyota** (bZ4X, Yaris) i fliken Garage i O.R.T.I. på webben
 (`webb/bil.js`, mellan Hem och Jobbet). Bara webbversionen: TV-apparna och My TV-appen berörs inte.
 
 Peugeot och Toyota har inga öppna API:er för privatpersoner. Servern loggar in som apparna gör, samma väg som de öppna
@@ -34,7 +34,7 @@ server, borttagen lagring) skickar webbläsaren den dit igen.
 
 ## Koppla
 
-- **MyPeugeot**: på Macen i Chrome. Fliken Bilen → Lägg till bil → Öppna Peugeots inloggning. I den nya fliken, innan
+- **MyPeugeot**: på Macen i Chrome. Fliken Garage → Lägg till bil → Öppna Peugeots inloggning. I den nya fliken, innan
   inloggningen: utvecklarverktygen (⌥⌘I) → Nätverk → kryssa i Bevara logg, filtrera på `code=`. Logga in; sidan går till
   `mymap://oauth2redirect/se?code=…` (MyPeugeot-appens adress) och blir tom. Högerklicka raden → Kopiera → Kopiera URL
   (eller Rubriker → `location`), klistra in och tryck Koppla direkt (koden gäller några minuter, och bara en gång).

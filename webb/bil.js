@@ -1,5 +1,5 @@
 /*
- * Fliken Bilen i O.R.T.I. på webben (bara webbversionen: webb/mobil.html, inte TV-apparna). Bilarna från MyPeugeot och
+ * Fliken Garage (id 'bil') i O.R.T.I. på webben (bara webbversionen: webb/mobil.html, inte TV-apparna). Bilarna från MyPeugeot och
  * MyToyota, hämtade av bilservern (proxy/bil, var 15:e minut även när appen är stängd).
  *
  * Valvet (Yuris beslut 2026-12-03, väg B): inloggningarna ligger i O.R.T.I.-valvet, krypterade med huvudfrasen, i en egen
@@ -226,14 +226,41 @@ window.MobilBil = function (api) {
       return;
     }
     snabb(root, b);
-    statusPanel(root, b);
-    halsaPanel(root, b);
-    resorPanel(root, b);
+    // Rutorna (som i Hem och Jobbet): ordningen och vilka som syns väljs under Ordna rutorna (mobil.js Rutor, vyn 'bil').
+    ruta(statusPanel(root, b), 'BILEN');
+    ruta(kartaPanel(root, b), 'KARTA');
+    ruta(halsaPanel(root, b), 'HÄLSA');
+    ruta(dorrPanel(root, b), 'DÖRRAR');
+    ruta(resorPanel(root, b), 'RESOR');
+    if (api.rutor) api.rutor('bil');
     var f = el('div', 'bfoot', root);
     el('span', '', f, 'Hämtas var 15:e minut · senast ' + when(view.at));
     btn(f, 'bbtn', 'HÄMTA NU', hamta);
     root.scrollTop = top;
   }
+  function ruta(p, id) { if (p && p.root) p.root.setAttribute('data-ruta', id); }
+
+  /** Karta: var bilen står, med platsen i ord. */
+  function kartaPanel(p, b) {
+    var h = HUD.panel(p, 'KARTA  ::  ' + b.namn.toUpperCase(), {stamp: b.pos ? when(b.pos.at || b.at).toUpperCase() : 'POSITION SAKNAS'});
+    if (!b.pos) { el('p', 'hint', h.body, 'Bilen har inte skickat någon position.'); return h; }
+    var box = el('div', 'bmapwrap', h.body);
+    mapIn(box, [b.pos.lat, b.pos.lon], 15).then(function (mp) { if (mp) mp.L.marker([b.pos.lat, b.pos.lon], {icon: dot(mp.L, 'car')}).addTo(mp.m); });
+    platsRow(h.body, b);
+    var a = el('div', 'bacts', h.body);
+    btn(a, 'hplay', 'NAVIGERA TILL BILEN', function () { location.href = appleMaps(b.pos.lat, b.pos.lon, b.namn); });
+    btn(a, 'bbtn', 'STÖRRE KARTA', function () { karta(b); });
+    return h;
+  }
+  /** Dörrar och fönster: bara det bilen skickar. */
+  function dorrPanel(p, b) {
+    var open = (b.dorrar || []).filter(function (d) { return d.oppen; }).length + (b.fonster || []).filter(function (d) { return d.oppen; }).length;
+    var h = HUD.panel(p, 'DÖRRAR  ::  FÖNSTER OCH LÅS', {stamp: !(b.dorrar || []).length && !b.last ? 'SKICKAS INTE' : open ? open + ' ÖPPEN' + (open > 1 ? 'A' : '') : 'ALLT STÄNGT'});
+    if (!(b.dorrar || []).length && !(b.fonster || []).length && !b.last) { el('p', 'hint', h.body, 'Bilen skickar inte dörrar och lås.'); return h; }
+    dorrar(h.body, b);
+    return h;
+  }
+
   function hamta() {
     toast('Hämtar bilarna …');
     call('POST', '/hamta?djup=1').then(function (v) { view = v; render(); toast('Uppdaterat ' + hhmm(v.at) + '.'); }, function (e) { toast(e.message); });
@@ -342,7 +369,7 @@ window.MobilBil = function (api) {
     if (open.length) el('span', 'bchip bad', st, open.length + ' ÖPPEN' + (open.length > 1 ? 'A' : ''));
     var c = consumption(b), k = krKm(b), w2 = (b.varningar || []);
     rows(body, [
-      c ? ['SNITT' + (b.snittKalla ? ' ' + String(b.snittKalla).toUpperCase() : ''), nf(c, 1) + ' L/100 KM' + (k ? '  ·  ' + nf(k, 2) + ' KR/KM' : '')] : null,
+      c ? ['SNITT', nf(c, 1) + ' L/100 KM' + (k ? '  ·  ' + nf(k, 2) + ' KR/KM' : '')] : null,
       b.km != null ? ['MÄTARE', nf(b.km) + ' KM'] : null,
       b.service && (b.service.km != null || b.service.dagar != null) ? ['SERVICE', [b.service.km != null ? 'OM ' + nf(b.service.km) + ' KM' : '', b.service.dagar != null ? nf(b.service.dagar) + ' DAGAR' : ''].filter(Boolean).join(' · ')] : null,
       b.batteri12 != null ? ['12V-BATTERI', nf(b.batteri12) + ' %' + (b.batteri12 < 30 ? ' · LÅGT' : ' · OK'), b.batteri12 < 30 ? 'warn' : ''] : null,
@@ -356,6 +383,7 @@ window.MobilBil = function (api) {
     if (anyCmd(b)) btn(a, 'bbtn', 'STYR BILEN', function () { kommandon(b); });
     else if (b.konto === 'peugeot') btn(a, 'bbtn dis', 'LÅS · MED MAC MINI', function () { toast('Peugeots lås och tuta kräver Mac minin (Home Assistant).'); });
     kontoFel(body, b.konto);
+    return h;
   }
   function kontoFel(p, only) {
     ['peugeot', 'toyota'].forEach(function (k) {
@@ -372,6 +400,7 @@ window.MobilBil = function (api) {
     var w = b.varningar || [];
     var h = HUD.panel(p, 'HÄLSA  ::  SERVICE', {stamp: b.varningar === null ? '' : w.length ? w.length + ' VARNING' + (w.length > 1 ? 'AR' : '') : 'INGA VARNINGAR'});
     halsa(h.body, b, false);
+    return h;
   }
   function halsa(p, b, full) {
     if (b.service && (b.service.km != null || b.service.dagar != null)) {
@@ -403,25 +432,30 @@ window.MobilBil = function (api) {
     if (!full) return;
     if ((b.dorrar || []).length || (b.fonster || []).length || b.last) {
       sec(p, 'DÖRRAR, FÖNSTER OCH LARM');
-      var dr = el('div', 'bdoors', p);
-      var openIds = {};
-      (b.dorrar || []).forEach(function (d) { if (d.oppen) openIds[d.id] = 1; });
-      dr.innerHTML = '<svg viewBox="0 0 120 220"><rect x="22" y="10" width="76" height="200" rx="30" class="body"/>' +
-        '<rect x="32" y="52" width="56" height="34" rx="8" class="glass"/><rect x="32" y="140" width="56" height="26" rx="8" class="glass"/>' +
-        '<path d="M20 70v46" class="door' + (openIds.forare ? ' open' : '') + '"/><path d="M100 70v46" class="door' + (openIds.passagerare ? ' open' : '') + '"/>' +
-        '<path d="M20 122v40" class="door' + (openIds.bakvanster ? ' open' : '') + '"/><path d="M100 122v40" class="door' + (openIds.bakhoger ? ' open' : '') + '"/>' +
-        '<path d="M40 208h40" class="door' + (openIds.baklucka ? ' open' : '') + '"/><path d="M40 12h40" class="door' + (openIds.motorhuv ? ' open' : '') + '"/></svg>';
-      var dl = el('div', 'bdl', dr);
-      (b.dorrar || []).forEach(function (d) { var r = el('div', d.oppen ? 'bad' : '', dl); el('span', '', r, DOOR(d.id)); el('b', '', r, d.oppen ? 'ÖPPEN' : 'STÄNGD'); });
-      (b.fonster || []).forEach(function (d) { var r = el('div', d.oppen ? 'bad' : '', dl); el('span', '', r, 'Fönster ' + DOOR(d.id).toLowerCase()); el('b', '', r, d.oppen ? 'ÖPPET' : 'STÄNGT'); });
-      if (b.last) { var l = el('div', '', dl); el('span', '', l, 'Lås'); el('b', '', l, b.last === 'last' ? 'LÅST' : 'OLÅST'); }
-      if (b.larm != null) { var a = el('div', '', dl); el('span', '', a, 'Larm'); el('b', '', a, b.larm ? 'PÅ' : 'AV'); }
+      dorrar(p, b);
     }
+  }
+  function dorrar(p, b) {
+    var dr = el('div', 'bdoors', p);
+    var openIds = {};
+    (b.dorrar || []).forEach(function (d) { if (d.oppen) openIds[d.id] = 1; });
+    dr.innerHTML = '<svg viewBox="0 0 120 220"><rect x="22" y="10" width="76" height="200" rx="30" class="body"/>' +
+      '<rect x="32" y="52" width="56" height="34" rx="8" class="glass"/><rect x="32" y="140" width="56" height="26" rx="8" class="glass"/>' +
+      '<path d="M20 70v46" class="door' + (openIds.forare ? ' open' : '') + '"/><path d="M100 70v46" class="door' + (openIds.passagerare ? ' open' : '') + '"/>' +
+      '<path d="M20 122v40" class="door' + (openIds.bakvanster ? ' open' : '') + '"/><path d="M100 122v40" class="door' + (openIds.bakhoger ? ' open' : '') + '"/>' +
+      '<path d="M40 208h40" class="door' + (openIds.baklucka ? ' open' : '') + '"/><path d="M40 12h40" class="door' + (openIds.motorhuv ? ' open' : '') + '"/></svg>';
+    var dl = el('div', 'bdl', dr);
+    (b.dorrar || []).forEach(function (d) { var r = el('div', d.oppen ? 'bad' : '', dl); el('span', '', r, DOOR(d.id)); el('b', '', r, d.oppen ? 'ÖPPEN' : 'STÄNGD'); });
+    (b.fonster || []).forEach(function (d) { var r = el('div', d.oppen ? 'bad' : '', dl); el('span', '', r, 'Fönster ' + DOOR(d.id).toLowerCase()); el('b', '', r, d.oppen ? 'ÖPPET' : 'STÄNGT'); });
+    if (b.last) { var l = el('div', '', dl); el('span', '', l, 'Lås'); el('b', '', l, b.last === 'last' ? 'LÅST' : 'OLÅST'); }
+    if (b.larm != null) { var a = el('div', '', dl); el('span', '', a, 'Larm'); el('b', '', a, b.larm ? 'PÅ' : 'AV'); }
+
   }
 
   function resorPanel(p, b) {
     var h = HUD.panel(p, 'RESOR  ::  KOSTNAD', {stamp: lastPrice(b) ? nf(lastPrice(b), 2) + ' KR/L' : ''});
     resorBody(h.body, b, true);
+    return h;
   }
   function month(at) { var d = new Date(at); return d.getFullYear() * 12 + d.getMonth(); }
   function resorBody(p, b, kort) {

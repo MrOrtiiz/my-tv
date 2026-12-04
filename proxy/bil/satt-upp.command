@@ -18,7 +18,7 @@ W="npx -y wrangler@4"
 say() { printf '\n\033[1;36m%s\033[0m\n' "$*"; }
 fail() { printf '\n\033[1;31m%s\033[0m\n' "$*"; exit 1; }
 
-say "O.R.T.I.-bilen för fliken Bilen i webbversionen"
+say "O.R.T.I.-bilen för fliken Garage i webbversionen"
 
 D=$(mktemp -d /tmp/orti-bil.XXXXXX) || fail "Kunde inte skapa en tillfällig mapp."
 trap 'rm -rf "$D"' EXIT
@@ -98,6 +98,6 @@ echo "Bilserverns adress (ligger också i urklipp):"
 echo
 echo "  $URL"
 echo
-echo "Öppna O.R.T.I. på webben → fliken Bilen → Lägg till bil."
+echo "Öppna O.R.T.I. på webben → fliken Garage → Lägg till bil."
 echo "Är adressen en annan än https://orti-bil.ynafcop90.workers.dev: klistra in den under Bilserverns adress där."
 [ $ok = 1 ] || echo "Servern svarade inte ännu. Vänta en minut innan du provar."

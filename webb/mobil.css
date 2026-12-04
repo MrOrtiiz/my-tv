@@ -866,7 +866,7 @@ img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px rgba(2
 .hp .hjx span.hjlate { color: #FF7A70; }
 
 
-/* ===== Fliken Bilen (bil.js) – bara webbversionen ===== */
+/* ===== Fliken Garage (bil.js) – bara webbversionen ===== */
 .bnow { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .bfuel .bpct { display: block; font-size: 56px; line-height: 1; font-weight: 200; letter-spacing: -1px; color: rgb(var(--icec)); font-variant-numeric: tabular-nums; }
 .bpct.warn, .brange b.warn { color: #FF8A70 !important; }
@@ -1015,3 +1015,4 @@ img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px rgba(2
 .bmap .bpin.st { background: rgba(var(--acc), .9); } .bmap .bpin.st.best { background: rgb(var(--amb)); }
 /* sju flikar */
 #tabbar button span { letter-spacing: .06em; font-size: 8.5px; white-space: nowrap; }
+.bmapwrap .bmap { height: 200px; }

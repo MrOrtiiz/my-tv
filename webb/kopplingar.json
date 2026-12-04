@@ -175,7 +175,7 @@
     },
     {
       "id": "tomtom", "namn": "TomTom (trafiken)", "kategori": "data", "status": "aktiv",
-      "vad": "Restiden med bil åt båda hållen mellan Palmbladsgatan 8 och Ritargatan 4, med köer. Används också av fliken Bilen (pendlingens kostnad och Räkna en resa).",
+      "vad": "Restiden med bil åt båda hållen mellan Palmbladsgatan 8 och Ritargatan 4, med köer. Används också av fliken Garage (pendlingens kostnad och Räkna en resa).",
       "var": ["Jobb-TV", "Webb", "Mobil"], "konto": "TomTom developer-kontot",
       "nycklar": ["jobb.tomtomKey"], "utanforValvet": "",
       "filer": ["kontor/trafik.js"], "registrerad": "2026-12-03"
@@ -230,7 +230,7 @@
     },
     {
       "id": "bilservern", "namn": "O.R.T.I.-bilen (bilservern)", "kategori": "server", "status": "aktiv",
-      "vad": "Hämtar bilarna från MyPeugeot och MyToyota var 15:e minut, även när O.R.T.I. är stängt, och lämnar dem till fliken Bilen i webbversionen (bara webben, inte TV-apparna). Upptäcker tankningar (bränslet stiger) och skickar Toyota-kommandon (lås, varningsblinkers, lampor, tuta) med PIN. Undantag från valvets regel (Yuris beslut 2026-12-03): servern har en egen krypterad kopia av bilinloggningarna (sin egen nyckel BIL_KEY) så att den kan hämta när appen är stängd; allt den sparar är krypterat. Kontot hos servern räknas fram ur huvudfrasen. Sätts upp med proxy/bil/satt-upp.command, som också hämtar appernas id:n från de öppna Home Assistant-projekten (de ligger aldrig i repot).",
+      "vad": "Hämtar bilarna från MyPeugeot och MyToyota var 15:e minut, även när O.R.T.I. är stängt, och lämnar dem till fliken Garage i webbversionen (bara webben, inte TV-apparna). Upptäcker tankningar (bränslet stiger) och skickar Toyota-kommandon (lås, varningsblinkers, lampor, tuta) med PIN. Undantag från valvets regel (Yuris beslut 2026-12-03): servern har en egen krypterad kopia av bilinloggningarna (sin egen nyckel BIL_KEY) så att den kan hämta när appen är stängd; allt den sparar är krypterat. Kontot hos servern räknas fram ur huvudfrasen. Sätts upp med proxy/bil/satt-upp.command, som också hämtar appernas id:n från de öppna Home Assistant-projekten (de ligger aldrig i repot).",
       "var": ["Webb", "Mobil"], "konto": "Cloudflare (Worker orti-bil + KV-lagring + schema var 15:e minut)",
       "nycklar": [], "utanforValvet": "Serverns hemligheter BIL_KEY, PEUGEOT_APP och TOYOTA_APP ligger bara hos Cloudflare (Worker orti-bil).",
       "filer": ["proxy/bil/", "webb/bil.js"], "registrerad": "2026-12-04"
@@ -253,7 +253,7 @@
     },
     {
       "id": "openstreetmap", "namn": "Kartor: OpenStreetMap och Esri (karta, stationer, laddare och platsnamn)", "kategori": "bil", "status": "aktiv",
-      "vad": "Kartan i fliken Bilen (Leaflet) med fyra teman direkt på kartan: O.R.T.I. (OpenStreetMap tonad mot paletten, standard), Mörk och Ljus (OpenStreetMap) och Satellit (Esri World Imagery). Inga nycklar (CARTO valdes bort 2026-12-04: kräver nyckel). Närmaste bensinstationer och laddare från OpenStreetMap (Overpass), gatunamnet där bilen står från OpenStreetMap (Nominatim; Hemma/Jobbet inom 200 m). Temavalet sparas i webbläsaren. Vägbeskrivningen öppnas i Apple Kartor. Bensinpriset fyller Yuri i själv när han tankar (inga automatiska priser, beslut 2026-12-03). Bilen visas som en bil-ikon.",
+      "vad": "Kartan i fliken Garage (Leaflet) med fyra teman direkt på kartan: O.R.T.I. (OpenStreetMap tonad mot paletten, standard), Mörk och Ljus (OpenStreetMap) och Satellit (Esri World Imagery). Inga nycklar (CARTO valdes bort 2026-12-04: kräver nyckel). Närmaste bensinstationer och laddare från OpenStreetMap (Overpass), gatunamnet där bilen står från OpenStreetMap (Nominatim; Hemma/Jobbet inom 200 m). Temavalet sparas i webbläsaren. Vägbeskrivningen öppnas i Apple Kartor. Bensinpriset fyller Yuri i själv när han tankar (inga automatiska priser, beslut 2026-12-03). Bilen visas som en bil-ikon.",
       "var": ["Webb", "Mobil"], "konto": "Inget konto",
       "nycklar": [], "utanforValvet": "",
       "filer": ["webb/bil.js"], "registrerad": "2026-12-04"

@@ -1,4 +1,4 @@
-// Kör den riktiga bilservern lokalt mot låtsade Peugeot- och Toyota-servrar (för att prova fliken Bilen utan riktiga
+// Kör den riktiga bilservern lokalt mot låtsade Peugeot- och Toyota-servrar (för att prova fliken Garage utan riktiga
 // konton): node proxy/bil/prova-lokalt.mjs [port]. Inloggningskoden för Peugeot är GOODCODE, Toyota yuri@example.se/hemligt.
 import http from 'node:http';
 import worker from './worker.js';
