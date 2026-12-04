@@ -1,5 +1,5 @@
 {
- "updated": 1796338512345,
+ "updated": 1796351843637,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -40,14 +40,13 @@
  ],
  "guide": {
   "channels": 5657,
-  "programmes": 280298,
-  "barca_listings": 12,
-  "until": "2026-12-04T17:29:59+01:00"
+  "programmes": 284835,
+  "barca_listings": 15,
+  "until": "2026-12-04T18:00:00+01:00"
  },
  "barca_titles_seen": [
   "12-04 08:00 | Košarka – Euroleague: Efes – Valencia  | 120 min",
   "12-04 10:00 | Fudbal – Španska liga: Valencia – Osasuna  | 120 min",
-  "12-04 01:15 | Euroleague: Efes - Valencia  | 95 min",
   "12-04 10:15 | MotoGP '26: Valencia Moto3  | 60 min",
   "12-04 11:15 | MotoGP '26: Valencia Moto2  | 60 min",
   "12-04 12:15 | MotoGP '26: Valencia MotoGP  | 60 min",
@@ -55,21 +54,22 @@
   "12-04 13:00 | Euroleague: Efes - Valencia  | 95 min",
   "12-04 13:30 | Ravel: L'heure Espagnole - Puccini: Gianni Schicchi - Palau De Les Arts, Valencia  | 121 min",
   "12-04 04:00 | LaLiga EA Sports: Valencia - Osasuna  | 120 min",
+  "12-04 02:00 | ŠPANSKI KUP: Real Jaen - Valencia, snimak 03.12., fudbal  | 120 min",
+  "12-04 16:00 | ŠPANSKI KUP: Real Jaen - Valencia, snimak 03.12., fudbal  | 120 min",
   "12-04 04:00 | LaLiga EA Sports: Valencia - Osasuna  | 120 min",
   "12-04 13:30 | Ravel : L'Heure espagnole - Puccini : Gianni Schicchi - Palau de les Arts Valencia  | 121 min",
   "12-04 13:00 | Fotbal Spania: Valencia - Osasuna  | 120 min",
   "12-04 15:45 | Cupa Spaniei: Real Jaen-Valencia Turul 2  | 104 min",
   "12-04 04:15 | Cupa Spaniei: Real Jaen-Valencia Turul 2  | 209 min",
   "12-04 13:00 | Fotbal Spania: Valencia - Osasuna  | 120 min",
-  "12-04 01:00 | MotoGP - Valencia Moto2  | 60 min",
-  "12-04 02:00 | MotoGP - Valencia Moto3  | 60 min",
   "12-04 18:15 | MotoGP - Valencia Moto3  | 60 min",
   "12-04 19:15 | MotoGP - Valencia Moto2  | 60 min",
   "12-04 20:15 | MotoGP - Valencia MotoGP  | 60 min",
   "12-04 13:30 | Ravel : L'Heure espagnole - Puccini : Gianni Schicchi - Palau de les Arts, Valencia  | 120 min",
   "12-04 13:30 | Ravel : L'Heure espagnole - Puccini : Gianni Schicchi - Palau de les Arts, Valencia  | 120 min",
-  "12-03 22:30 | Košarka – Euroleague: Efes – Valencia  | 120 min",
-  "12-04 12:00 | Košarka – Euroleague: Efes – Valencia  | 120 min"
+  "12-04 12:00 | Košarka – Euroleague: Efes – Valencia  | 120 min",
+  "12-04 11:00 | Motul Grand Prix of Valencia (397)  | 60 min",
+  "12-04 12:00 | Motul Grand Prix of Valencia (393)  | 45 min"
  ],
  "table": {
   "league": "LaLiga",
