@@ -1,5 +1,5 @@
 {
- "updated": 1796351825950,
+ "updated": 1796358843526,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -52,22 +52,19 @@
  ],
  "guide": {
   "channels": 5657,
-  "programmes": 284835,
-  "barca_listings": 57,
+  "programmes": 282573,
+  "barca_listings": 54,
   "until": "2026-12-05T05:15:00+01:00"
  },
  "barca_titles_seen": [
   "12-04 12:00 | Fudbal – Španska liga: Barcelona – Atletico Madrid  | 120 min",
   "12-04 04:25 | Euroleague: Real Madrid - Barcelona  | 105 min",
   "12-04 16:15 | Euroleague: Real Madrid - Barcelona  | 105 min",
-  "12-04 02:00 | Barcelona-Atl Madrid  | 120 min",
   "12-04 10:00 | Barcelona-Atl Madrid  | 120 min",
   "12-04 15:40 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Atletico Madryt  | 140 min",
   "12-05 00:00 | Motorsport: FIA-Langstrecken-WM - 6 Stunden von Barcelona  | 120 min",
-  "12-04 02:00 | Barcelona-Atl Madrid  | 120 min",
   "12-04 10:00 | Barcelona-Atl Madrid  | 120 min",
   "12-05 00:05 | LaLiga EA Sports: Barcelona - Atlético  | 120 min",
-  "12-04 00:45 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 175 min",
   "12-04 06:00 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 155 min",
   "12-04 18:15 | Koszykówka mężczyzn: Superpuchar Hiszpanii - mecz półfinałowy: Valencia Basket - Barca  | 185 min",
   "12-05 01:20 | Euroleague: Real Madrid - Barcelona  | 95 min",
@@ -78,10 +75,13 @@
   "12-05 00:05 | LaLiga EA Sports: Barcelona - Atlético  | 120 min",
   "12-04 07:00 | Barcelona vs Alaves  | 119 min",
   "12-04 09:30 | LIGA PRVAKA M: SPORTING - BARCELONA, rukomet  | 90 min",
-  "12-04 02:00 | Barcelona-Atl Madrid  | 120 min",
   "12-04 10:00 | Barcelona-Atl Madrid  | 120 min",
   "12-04 10:00 | Házená: Sporting - Barca  | 90 min",
-  "12-04 18:00 | Házená: Sporting - Barca  | 105 min"
+  "12-04 18:00 | Házená: Sporting - Barca  | 105 min",
+  "12-05 00:25 | Basketball: Real Madrid - FC Barcelona  | 150 min",
+  "12-04 17:00 | LIGA PRVAKA: SABAH - BARCELONA, nogomet  | 120 min",
+  "12-05 00:00 | Motorsport: FIA-Langstrecken-WM - 6 Stunden von Barcelona  | 120 min",
+  "12-04 20:25 | UŽIVO: Futsal: Barcelona - Olmissum, kvalifikacije za Ligu prvaka  | 125 min"
  ],
  "table": {
   "league": "LaLiga",
