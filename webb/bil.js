@@ -68,8 +68,10 @@ window.MobilBil = function (api) {
   function dold(x) { return !!((vault.data && vault.data.bilar && vault.data.bilar[x.bil]) || {}).dold; }
   /** Bilen med Yuris eget namn (valvet: bilar[<bil>].namn) om han gett den ett. */
   function named(x) {
-    var n = ((vault.data && vault.data.bilar && vault.data.bilar[x.bil]) || {}).namn;
-    return n ? Object.assign({}, x, {namn: n}) : x;
+    var v = (vault.data && vault.data.bilar && vault.data.bilar[x.bil]) || {}, o = x;
+    if (v.namn) o = Object.assign({}, o, {namn: v.namn});
+    if (v.ikon || o.ikon) o = Object.assign({}, o, {ikon: v.ikon || null});
+    return o;
   }
   function bilar() { return ((view && view.bilar) || []).filter(function (x) { return !dold(x); }).map(named); }
   function dolda() { return ((view && view.bilar) || []).filter(dold).map(named); }
@@ -245,7 +247,7 @@ window.MobilBil = function (api) {
     var h = HUD.panel(p, 'KARTA  ::  ' + b.namn.toUpperCase(), {stamp: b.pos ? when(b.pos.at || b.at).toUpperCase() : 'POSITION SAKNAS'});
     if (!b.pos) { el('p', 'hint', h.body, 'Bilen har inte skickat någon position.'); return h; }
     var box = el('div', 'bmapwrap', h.body);
-    mapIn(box, [b.pos.lat, b.pos.lon], 15).then(function (mp) { if (mp) mp.L.marker([b.pos.lat, b.pos.lon], {icon: dot(mp.L, 'car')}).addTo(mp.m); });
+    mapIn(box, [b.pos.lat, b.pos.lon], 15).then(function (mp) { if (mp) mp.L.marker([b.pos.lat, b.pos.lon], {icon: dot(mp.L, 'car', b)}).on('click', function () { ikon(b); }).addTo(mp.m); });
     platsRow(h.body, b);
     var a = el('div', 'bacts', h.body);
     btn(a, 'hplay', 'NAVIGERA TILL BILEN', function () { location.href = appleMaps(b.pos.lat, b.pos.lon, b.namn); });
@@ -683,8 +685,45 @@ window.MobilBil = function (api) {
     '<circle class="wh" cx="14.7" cy="23.8" r="3.6"/><circle class="wh" cx="38.2" cy="23.8" r="3.6"/>' +
     '<circle class="hub" cx="14.7" cy="23.8" r="1.3"/><circle class="hub" cx="38.2" cy="23.8" r="1.3"/>' +
     '<path class="lt" d="M43.8 17.4h2"/></svg>';
+  // Fler bil-ikoner att välja mellan (Detaljer → Bilens ikon, eller tryck på bilen på kartan). Egna tecknade bilar med
+  // tjock kontur, lite i Waze-andan; inga ikoner från Waze. Valet sparas per bil i valvet: bilar[<bil>].ikon = {form, farg}.
+  var FORMER = {
+    klassisk: {namn: 'Fastback', svg: CAR_SVG},
+    bubbla: {namn: 'Bubbla', cartoon: true, svg: '<svg viewBox="0 0 50 30"><path class="sh" d="M7 21.5C7 13 14.5 6.5 25 6.5S43 13 43 21.5v.8c0 1.2-1 2.2-2.2 2.2H9.2C8 24.5 7 23.5 7 22.3z"/>' +
+      '<path class="ws" d="M14 15c1.5-3.6 5-5.6 9.5-5.9V15zM26.5 9.1c4.5.3 8 2.3 9.5 5.9h-9.5z"/><path class="gl" d="M11.6 13.2c1.6-2.4 3.7-3.8 6-4.4"/>' +
+      '<circle class="wh" cx="15" cy="24.4" r="4.3"/><circle class="wh" cx="35" cy="24.4" r="4.3"/><circle class="hub" cx="15" cy="24.4" r="1.6"/><circle class="hub" cx="35" cy="24.4" r="1.6"/>' +
+      '<path class="lt" d="M40.6 18.6h1.6"/></svg>'},
+    suv: {namn: 'SUV', cartoon: true, svg: '<svg viewBox="0 0 50 30"><path class="sh" d="M4 23v-7.5c0-1.4.9-2.4 2.3-2.7l4.2-.9 4-5.4c.6-.8 1.5-1.2 2.5-1.2h16.5c1 0 1.9.4 2.5 1.2l4.4 5.4 3.4.9c1.4.4 2.2 1.5 2.2 2.9V23c0 1-.8 1.8-1.8 1.8H5.8C4.8 24.8 4 24 4 23z"/>' +
+      '<path class="ws" d="M12.5 12.3l3.4-4.6h7.6v4.6zM26 7.7h7.6l3.7 4.6H26z"/><path class="gl" d="M8 16h5"/>' +
+      '<circle class="wh" cx="13.5" cy="24.5" r="4.3"/><circle class="wh" cx="36.5" cy="24.5" r="4.3"/><circle class="hub" cx="13.5" cy="24.5" r="1.6"/><circle class="hub" cx="36.5" cy="24.5" r="1.6"/>' +
+      '<path class="lt" d="M44.4 16.4h1.6"/></svg>'},
+    sport: {namn: 'Sport', cartoon: true, svg: '<svg viewBox="0 0 50 30"><path class="sh" d="M3 21.5c0-1.6 1-2.6 2.6-3l9-2.3c3.5-3.3 8-5 13.5-5 5 0 9 1.4 12.8 4.3l4.8 1c1.6.4 2.3 1.5 2.3 3v2.3c0 .9-.7 1.6-1.6 1.6H4.6c-.9 0-1.6-.7-1.6-1.6z"/>' +
+      '<path class="ws" d="M17.5 16.2c2.6-2 6-3 10-3.1v3.1zM29.5 13.1c3.4.2 6.1 1 8.6 3.1h-8.6z"/><path class="gl" d="M7.5 19.4l5.5-1.4"/>' +
+      '<circle class="wh" cx="13" cy="23.6" r="3.8"/><circle class="wh" cx="37.5" cy="23.6" r="3.8"/><circle class="hub" cx="13" cy="23.6" r="1.4"/><circle class="hub" cx="37.5" cy="23.6" r="1.4"/>' +
+      '<path class="lt" d="M44.4 18.8h1.8"/></svg>'},
+    bricka: {namn: 'Bricka', cartoon: true, mitt: true, svg: '<svg viewBox="0 0 50 30"><circle class="sh" cx="25" cy="15" r="12.5"/>' +
+      '<path class="gy" d="M16.5 18.6v-2.3c0-.7.5-1.2 1.1-1.3l1.7-.4 1.9-2.6c.4-.5 1-.8 1.6-.8h4.4c.6 0 1.2.3 1.6.8l1.9 2.6 1.7.4c.6.1 1.1.6 1.1 1.3v2.3c0 .4-.3.7-.7.7h-1.2a1.9 1.9 0 0 0-3.7 0h-4.6a1.9 1.9 0 0 0-3.7 0h-1.2c-.4 0-.7-.3-.7-.7z"/></svg>'},
+    pil: {namn: 'Pil', cartoon: true, mitt: true, svg: '<svg viewBox="0 0 50 30"><path class="sh" d="M25 2.5l10.5 23.2c.3.7-.5 1.4-1.1 1L25 21l-9.4 5.7c-.6.4-1.4-.3-1.1-1z"/><path class="gl" d="M24.2 7.5l-4.6 10.3"/></svg>'}
+  };
+  var FARGER = [
+    {id: '', namn: 'Temats'}, {id: '#F4F7FA', namn: 'Vit'}, {id: '#AEB8C2', namn: 'Silver'}, {id: '#2A2F38', namn: 'Svart', mork: true},
+    {id: '#E8433A', namn: 'Röd', mork: true}, {id: '#FF8A2B', namn: 'Orange'}, {id: '#FFC83D', namn: 'Gul'}, {id: '#47C46B', namn: 'Grön'},
+    {id: '#22C7D6', namn: 'Turkos'}, {id: '#2F7DF6', namn: 'Blå', mork: true}, {id: '#8C5CFF', namn: 'Lila', mork: true}, {id: '#FF5FC8', namn: 'Rosa'}
+  ];
+  function ikonAv(b) {
+    var v = (b && b.ikon) || {}, f = FORMER[v.form] ? v.form : 'klassisk';
+    var c = FARGER.filter(function (x) { return x.id === v.farg; })[0] || FARGER[0];
+    return {form: f, farg: c.id, mork: !!c.mork};
+  }
+  /** Bilens ikon som html (span med svg) och var den ska stå på kartan. */
+  function bilIkon(b, val) {
+    var v = val || ikonAv(b), f = FORMER[v.form];
+    var st = v.farg ? ' style="--car:' + v.farg + ';--glyph:' + (v.mork ? '#FFFFFF' : '#0D1622') + '"' : '';
+    return {html: '<span class="bcarsvg' + (f.cartoon ? ' cartoon' : '') + ' f-' + v.form + '"' + st + '>' + f.svg + '</span>', anchor: f.mitt ? [25, 15] : [25, 24]};
+  }
   function dot(L, cls, label) {
-    if (cls === 'car') return L.divIcon({className: 'bpin car', html: CAR_SVG, iconSize: [50, 30], iconAnchor: [25, 24]});
+    if (cls === 'car') { var ic = bilIkon(label && named(label)); // alltid valvets senaste val (arken kan öppnas igen med en äldre bil)
+      return L.divIcon({className: 'bpin car', html: ic.html, iconSize: [50, 30], iconAnchor: ic.anchor}); }
     return L.divIcon({className: 'bpin ' + cls, html: label ? '<b>' + label + '</b>' : '', iconSize: [24, 24], iconAnchor: [12, 12]});
   }
   /** GPS-linjen: vägen från → till ritad på kartan (TomTom), som en glödande linje. Utan nyckel: fågelvägen, streckad. */
@@ -749,7 +788,7 @@ window.MobilBil = function (api) {
         var st = r[0].slice(0, 8), mp = r[1];
         if (mp) {
           if (me) mp.L.marker(me, {icon: dot(mp.L, 'me')}).addTo(mp.m);
-          if (b.pos) mp.L.marker([b.pos.lat, b.pos.lon], {icon: dot(mp.L, 'car')}).addTo(mp.m);
+          if (b.pos) mp.L.marker([b.pos.lat, b.pos.lon], {icon: dot(mp.L, 'car', b)}).on('click', function () { ikon(b); }).addTo(mp.m);
           st.forEach(function (x, i) { mp.L.marker([x.lat, x.lon], {icon: dot(mp.L, i === 0 ? 'st best' : 'st', i + 1)}).addTo(mp.m); });
           if (st.length) mp.m.fitBounds(st.slice(0, 5).map(function (x) { return [x.lat, x.lon]; }).concat([at]), {padding: [24, 24]});
         }
@@ -784,7 +823,7 @@ window.MobilBil = function (api) {
     Promise.all([mapIn(box, car, 15), here()]).then(function (r) {
       var mp = r[0], me = r[1];
       if (!mp) return;
-      mp.L.marker(car, {icon: dot(mp.L, 'car')}).addTo(mp.m);
+      mp.L.marker(car, {icon: dot(mp.L, 'car', b)}).on('click', function () { ikon(b); }).addTo(mp.m);
       if (me && km(me, car) > 0.05) { mp.L.marker(me, {icon: dot(mp.L, 'me')}).addTo(mp.m); gps(mp, me, car, 'TILL BILEN'); }
     });
     platsRow(s, b);
@@ -923,6 +962,43 @@ window.MobilBil = function (api) {
       el('p', 'bnote', s, 'Tryck på en tankning för att ta bort den. Avstånd och restid från TomTom.');
     }
   }
+  /** Ark: välj hur bilen ser ut på kartan (form och färg). Förhandsvisningen följer kart-temat. */
+  function ikon(b) {
+    var s = Sheet.open(function () { ikon(b); }), cur = ikonAv(named(b));
+    shead(s, 'BILENS IKON', b.namn.toUpperCase() + ' PÅ KARTAN');
+    var prev = el('div', 'bmap t-' + tema() + ' bikonprev', s), pin = el('div', 'bpin car', prev);
+    var lbl = el('div', 'bgpsinfo', prev);
+    sec(s, 'FORM');
+    var formGrid = el('div', 'bikoner', s);
+    sec(s, 'FÄRG');
+    var fargRad = el('div', 'bfarger', s);
+    el('p', 'bnote', s, 'Valet sparas i valvet och gäller den här bilen på alla kartor. Du kan också trycka på bilen på kartan för att komma hit.');
+    function paint() {
+      pin.innerHTML = bilIkon(b, cur).html;
+      lbl.textContent = FORMER[cur.form].namn.toUpperCase() + ' · ' + ((FARGER.filter(function (x) { return x.id === cur.farg; })[0] || FARGER[0]).namn).toUpperCase();
+      formGrid.textContent = ''; fargRad.textContent = '';
+      Object.keys(FORMER).forEach(function (k) {
+        var o = el('button', 'bmap t-' + tema() + (k === cur.form ? ' on' : ''), formGrid);
+        var w = el('span', 'bpin car', o); w.innerHTML = bilIkon(b, {form: k, farg: cur.farg, mork: cur.mork}).html;
+        el('b', '', o, FORMER[k].namn);
+        o.onclick = function () { spara({form: k, farg: cur.farg, mork: cur.mork}); };
+      });
+      FARGER.forEach(function (c) {
+        var o = el('button', 'bfarg' + (c.id === cur.farg ? ' on' : '') + (c.id ? '' : ' auto'), fargRad);
+        if (c.id) o.style.background = c.id; else o.textContent = 'A';
+        o.title = c.namn; o.setAttribute('aria-label', c.namn);
+        o.onclick = function () { spara({form: cur.form, farg: c.id, mork: !!c.mork}); };
+      });
+    }
+    function spara(v) {
+      var old = cur; cur = v; paint();
+      vaultSave(function (d) {
+        d.bilar[b.bil] = Object.assign({}, d.bilar[b.bil], {ikon: v.form === 'klassisk' && !v.farg ? undefined : {form: v.form, farg: v.farg || undefined}});
+      }).then(function () { render(); }, function (e) { cur = old; paint(); toast(e.message); });
+    }
+    paint();
+  }
+
   function detaljer(b) {
     var s = Sheet.open(function () { detaljer(b); });
     shead(s, b.namn.toUpperCase(), 'UPPDATERAD ' + when(b.at).toUpperCase() + (b.ar ? ' · ' + b.ar : ''));
@@ -935,6 +1011,7 @@ window.MobilBil = function (api) {
       b.vin ? ['VIN (SLUTET)', '…' + String(b.vin).slice(-6)] : null, b.modell ? ['MODELL', String(b.modell).toUpperCase()] : null]);
     var a = el('div', 'bacts', s);
     if (b.pos) btn(a, 'hplay', 'NAVIGERA TILL BILEN', function () { location.href = appleMaps(b.pos.lat, b.pos.lon, b.namn); });
+    btn(a, 'bbtn', 'BILENS IKON', function () { ikon(b); });
     btn(a, 'bbtn', 'BYT NAMN', function () {
       var n = prompt('Vad ska bilen heta i O.R.T.I.?', b.namn);
       if (n === null) return;

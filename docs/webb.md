@@ -195,6 +195,9 @@ i `webb.bil.karta`: O.R.T.I., Neon, Mörk, Ljus och Satellit. Neon är ett eget 
 turkost vatten, rosa glödande GPS-linje, vita markörer); inga kartor, symboler eller logotyper från något spel. GPS-linjen
 (`gps()` i `bil.js`) ritar vägen från TomTom: i Stationer till station 1 direkt och till den station man trycker på, i den
 stora kartan från där du är till bilen (om du är mer än 50 m från den). Utan TomTom-nyckel blir det fågelvägen, streckad.
+Bilens ikon på kartan väljs per bil (Detaljer → Bilens ikon, eller tryck på bilen på kartan): formerna Fastback, Bubbla,
+SUV, Sport, Bricka och Pil (egna tecknade bilar med tjock kontur, lite i Waze-andan, inga Waze-ikoner) och tolv färger, där
+Temats följer kart-temat. Sparas i valvet: `bilar[<bil>].ikon = {form, farg}`.
 Obs: den allmänna regeln `svg { width: 22px }` i `mobil.css` måste inte nå Leaflets svg-lager (`.bmap .leaflet-pane svg`).
 
 ## Nycklar på TV:arna (`tvnycklar.js`)
