@@ -42,9 +42,9 @@ window.MobilHud = (function () {
   var MON3 = ['JAN', 'FEB', 'MARS', 'APR', 'MAJ', 'JUNI', 'JULI', 'AUG', 'SEP', 'OKT', 'NOV', 'DEC'];
   var FONT = 'Inter, -apple-system, system-ui, sans-serif';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Mer → Utseende → Rörelse (minskad/pausad) gör samma sak som enhetens "minska rörelse": det befintliga stilla läget.
+  // Mer → Utseende → Rörelse: utseende.js avgör (minskad/pausad = det befintliga stilla läget; Full = rörelse även
+  // när enheten har Minska rörelse på). Utan utseende.js gäller enheten som förut.
   function setLugn(on) {
-    on = !!on || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (on === reduce) return;
     reduce = on;
     cores.forEach(function (c) { if (c.running()) { c.stop(); c.start(); } });

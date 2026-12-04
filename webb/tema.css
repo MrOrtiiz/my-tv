@@ -153,7 +153,7 @@ html.tema-byte body, html.tema-byte body *:not(.hcore *), html.tema-byte body *:
 [data-design=ny] .iptab { color: var(--t-muted); }
 [data-design=ny] .iptab.on { color: var(--t-ink); background: var(--t-accent); box-shadow: none; }
 
-/* Knapparna i Bilen och panelerna */
+/* Knapparna i Garage och panelerna */
 [data-design=ny] .hplay { border-radius: var(--t-radius-s); background: var(--t-accent); color: var(--t-ink); clip-path: none; letter-spacing: 0; text-transform: none; font-size: 14px; font-weight: 650; height: 38px; }
 [data-design=ny] .hbtn.wide { font-size: 14px; }
 [data-design=kontrollrum] .hplay { text-transform: uppercase; }
@@ -362,5 +362,5 @@ html[data-lugn] *, html[data-lugn] *::before, html[data-lugn] *::after { transit
 html[data-lugn] :is(.btn, .row, .card, .round, .hbtn, #tabbar button):active { scale: 1; }
 html[data-pausad] *, html[data-pausad] *::before, html[data-pausad] *::after { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
-  [data-design=ny] *, [data-design=ny] *::before, [data-design=ny] *::after { transition: none !important; }
+  [data-design=ny]:not([data-full]) *, [data-design=ny]:not([data-full]) *::before, [data-design=ny]:not([data-full]) *::after { transition: none !important; }
 }

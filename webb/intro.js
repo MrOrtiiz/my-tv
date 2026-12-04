@@ -48,6 +48,8 @@
   var api = w.OrtiIntro = { state: 'off', reason: '', skip: function () {}, again: again };
 
   function reducedMotion() {
+    // Mer → Utseende → Rörelse → Full: Yuris eget val att visa introt ändå (webb.utseende)
+    try { if ((JSON.parse(localStorage.getItem('webb.utseende') || 'null') || {}).rorelse === 'full') return false; } catch (e) {}
     try { return !!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
   }
 

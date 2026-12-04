@@ -76,7 +76,8 @@
 @keyframes ss-spin{to{rotate:360deg;}}
 @keyframes ss-drift{from{transform:translate(0,0);}to{transform:translate(12px,-7px);}}
 @keyframes ss-horizon{from{transform:translate(-3%,-5%) scale(1);}to{transform:translate(6%,8%) scale(1.13);}}
-@media(prefers-reduced-motion:reduce){.ss-root *,.ss-root *:before,.ss-root *:after{animation:none!important;transition:none!important;}}
+/* Mockupens regel för minskad rörelse; vila.js sätter data-lugn efter Mer → Utseende → Rörelse (Följ enheten = enhetens val). */
+.ss-root[data-lugn] *,.ss-root[data-lugn] *:before,.ss-root[data-lugn] *:after{animation:none!important;transition:none!important;}
 
 /* Mjuk övergång till den riktiga appen efter ett intro (mockupen: 350 ms från .6 och 8 px) sköts i vila.js med WAAPI. */
 /* Helskärm: skärmens bakgrund ligger på hela ytan (roten), lådan är genomskinlig och klipper inte, så att det inte blir

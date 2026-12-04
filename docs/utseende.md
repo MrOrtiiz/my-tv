@@ -23,7 +23,7 @@ och `phone/` är inte ändrade, se "Kvar" nedan.
 
 ## Navigering (mobilvyn)
 
-Flikraden: Hem, Bilen, Jobbet, Nöje, Mer. Överst i hela appen: Sök, O.R.T.I. (öppnar Connect på fliken O.R.T.I.), TV-vyn
+Flikraden: Hem, Garage, Jobbet, Nöje, Mer. Överst i hela appen: Sök, O.R.T.I. (öppnar Connect på fliken O.R.T.I.), TV-vyn
 och Connect. På dator i liggande läge (≥ 1100 punkter) blir flikraden en sidonavigering till vänster.
 Nöje (IPTV-appen) är en mörk mediayta även i ljust läge, i temats mörka palett.
 
@@ -35,7 +35,9 @@ Nöje (IPTV-appen) är en mörk mediayta även i ljust läge, i temats mörka pa
 | HUD-urtavlan med atomen (30 bilder/s) | `webb/mobil-hud.js` | Bara färgerna (`MobilHud.setPalette`) och ytan runt (en mörk scen). Kontrollrum = originalpaletten. Storleken följer kolumnen via originalets egen skala (`k = S / 390`). |
 | Kärnan v5, Kontrollrummets ringar, TV:ns skärmsläckare | `kontor/`, `tv/` | Orörda. |
 
-Rörelse → Minskad/Pausad använder urtavlans befintliga stilla läge (samma som enhetens "minska rörelse").
+Rörelse → Minskad/Pausad använder urtavlans befintliga stilla läge (samma som enhetens "minska rörelse"). Rörelse →
+**Full** (2026-12-04, Yuris iPhone har Minska rörelse på): introt, skärmsläckaren och urtavlan rör sig ändå i O.R.T.I.
+På telefoner finns **Håll skärmen tänd** (Screen Wake Lock) så att skärmsläckaren hinner starta före iOS Autolås.
 
 **Kontroll 2026-12-04** (Chrome, låtsad klocka): urtavlans statiska lager är pixelidentiskt med grenen före
 ändringen i temat Kontrollrum; de rörliga lagren och atomens rotation har samma hastighet (25,6° per 5 s i båda),

@@ -145,8 +145,8 @@
   // MARK: - Flikarna
 
   var VIEWS = ['hem', 'bil', 'jobb', 'iptv', 'connect', 'sok', 'mer', 'budget'];
-  var TITLES = {hem: 'Hem', bil: 'Bilen', jobb: 'Jobbet', iptv: 'Nöje', connect: 'Connect', sok: 'Sök', mer: 'Mer', budget: 'Budget'};
-  // Huvudnavigeringen (Hem, Bilen, Jobbet, Nöje, Mer); Sök, O.R.T.I. och Connect nås överst i hela appen.
+  var TITLES = {hem: 'Hem', bil: 'Garage', jobb: 'Jobbet', iptv: 'Nöje', connect: 'Connect', sok: 'Sök', mer: 'Mer', budget: 'Budget'};
+  // Huvudnavigeringen (Hem, Garage, Jobbet, Nöje, Mer; Yuri 2026-12-04: "knappen bilen ska heta garage"); Sök, O.R.T.I. och Connect nås överst i hela appen.
   var TABS = ['hem', 'bil', 'jobb', 'iptv', 'mer'];
   // Gamla adresser: #live och #film är flikarna Live och Filmer i IPTV.
   var OLD = {live: 'iptv/live', film: 'iptv/films'};

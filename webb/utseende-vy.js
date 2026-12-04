@@ -146,15 +146,25 @@ window.OrtiUtseendeVy = (function () {
       });
 
     el('h3', '', root, 'Rörelse');
-    el('p', 'ut-sub', root, 'Minskad stoppar kärnans rotation och övergångarna; enhetens inställning för minskad rörelse gäller alltid.');
-    seg(root, 'Rörelse', [['auto', 'Följ enheten'], ['minskad', 'Minskad'], ['pausad', 'Pausad']],
-      function () { return U.cfg().rorelse; }, function (v) { U.set({rorelse: v}); });
+    var rsub = el('p', 'ut-sub', root);
+    function rText() {
+      var enh = U.enhetLugn && U.enhetLugn(), r = U.cfg().rorelse;
+      rsub.textContent = enh && r === 'auto'
+        ? 'Din enhet har Minska rörelse på (iPhone: Inställningar → Hjälpmedel → Rörelse). Därför hoppas introt över, skärmsläckaren och kärnan står still. Välj Full för att visa rörelserna i O.R.T.I. ändå.'
+        : r === 'full' ? 'Introt, skärmsläckaren och kärnan rör sig, även om enheten har Minska rörelse på.'
+        : 'Minskad och Pausad stoppar introt, kärnans rotation och övergångarna.';
+    }
+    rText();
+    seg(root, 'Rörelse', [['auto', 'Enheten'], ['full', 'Full'], ['minskad', 'Minskad'], ['pausad', 'Pausad']],
+      function () { return U.cfg().rorelse; }, function (v) { U.set({rorelse: v}); rText(); });
 
     el('h3', '', root, 'Skärmsläckare');
     var V = window.OrtiVila;
     var sl = el('div', 'list', root);
-    toggle(sl, 'Använd skärmsläckare', V && V.mobil() ? 'Inne i appen när skärmen är tänd. Telefonen låser sig ändå som vanligt.' : 'Startar inte under video, Connect eller röst.',
+    toggle(sl, 'Använd skärmsläckare', V && V.mobil() ? 'Startar när du inte rört appen på den inställda tiden. Av från början på telefoner.' : 'Startar inte under video, Connect eller röst.',
       !V || V.pa(), function (v) { U.set({saver: {av: !v}}, {noSync: true}); });
+    if (V && V.kanVaken()) toggle(sl, 'Håll skärmen tänd', 'Medan O.R.T.I. är öppen och skärmsläckaren på. Annars låser telefonen sig efter Autolås-tiden innan skärmsläckaren hinner starta.',
+      !!cfg.saver.vaken, function (v) { U.set({saver: {vaken: v}}, {noSync: true}); });
     select(sl, 'Utseende', '', [['karna', 'Levande kärna'], ['horisont', 'Lugn horisont'], ['match', 'Matchkväll'], ['instrument', 'Instrument']],
       cfg.saver.val, function (v) { U.set({saver: {val: v}}, {noSync: true}); });
     select(sl, 'Startar efter', 'Utan tryck, tangent eller fjärrkontroll', [[1, '1 minut'], [2, '2 minuter'], [5, '5 minuter'], [10, '10 minuter'], [15, '15 minuter'], [30, '30 minuter']],

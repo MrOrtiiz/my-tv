@@ -34,7 +34,7 @@ window.OrtiVila = (function () {
   }
   function framed() { try { return !!w.frameElement; } catch (e) { return true; } }
   function mobil() { return Math.min(w.innerWidth, w.innerHeight) < 700 && !!(w.matchMedia && matchMedia('(pointer: coarse)').matches); }
-  function lugn() { return reduced.matches || !!(U() && U().lugn()); }
+  function lugn() { return U() ? U().lugn() : reduced.matches; }
 
   function paint(root) {
     var t = U() ? U().state().tema : null, dk = t ? t.dark : null;
@@ -151,6 +151,7 @@ window.OrtiVila = (function () {
     root.innerHTML = MARKUP[kind];
     root.tabIndex = -1;
     if (U() && U().cfg().rorelse === 'pausad') root.dataset.paused = 'true';
+    if (lugn()) root.setAttribute('data-lugn', '');
     color = paint(root)[2];
     k = fit(root);
     saverRoot = root;
@@ -246,7 +247,7 @@ window.OrtiVila = (function () {
     var def = INTRO[val];
     if (!def || framed()) return false;
     if (introRoot) endIntro(true);
-    if (reduced.matches) { w.OrtiIntro && (w.OrtiIntro.state = 'skipped', w.OrtiIntro.reason = 'reduced-motion'); return false; }
+    if (lugn()) { w.OrtiIntro && (w.OrtiIntro.state = 'skipped', w.OrtiIntro.reason = 'reduced-motion'); return false; }
     var root = el('div', 'ss-root', d.body);
     root.dataset.kind = 'intro';
     root.dataset.intro = val;
@@ -303,13 +304,34 @@ window.OrtiVila = (function () {
     if (!skipped && !lugn() && app) anim(app, [{opacity: .6, transform: 'translateY(8px) scale(.99)'}, {opacity: 1, transform: 'translateY(0) scale(1)'}], {duration: 350, easing: EASE});
   }
 
+  // MARK: - Håll skärmen tänd (Screen Wake Lock; iPhone: iOS 16.4+, som app på hemskärmen iOS 18.4+)
+  // Bara när skärmsläckaren är på och valet "Håll skärmen tänd" är gjort (Mer → Utseende), annars låser iOS skärmen
+  // efter Autolås innan skärmsläckaren hinner starta. Släpps när sidan döljs; begärs igen när den syns.
+  var lock = null;
+  function kanVaken() { return !!(navigator.wakeLock && navigator.wakeLock.request); }
+  function vaken() {
+    var s = U() ? U().cfg().saver : {};
+    var vill = kanVaken() && pa() && !!s.vaken && !d.hidden;
+    if (vill && !lock) {
+      navigator.wakeLock.request('screen').then(function (l) {
+        lock = l;
+        l.addEventListener('release', function () { if (lock === l) lock = null; });
+      }).catch(function () { lock = null; });
+    } else if (!vill && lock) {
+      var l = lock; lock = null;
+      l.release().catch(function () {});
+    }
+  }
+
   // MARK: - Start
 
   function start() {
     listen(d);
     idle.timer = setInterval(tick, 15000);
     w.addEventListener('resize', function () { if (saverRoot) { k = fit(saverRoot); draw(); } if (introRoot) fit(introRoot); });
-    d.addEventListener('visibilitychange', function () { if (d.hidden) idle.last = Date.now(); schedule(); });
+    d.addEventListener('visibilitychange', function () { if (d.hidden) idle.last = Date.now(); schedule(); vaken(); });
+    if (U() && U().on) U().on(function () { vaken(); });
+    vaken();
     if (reduced.addEventListener) reduced.addEventListener('change', schedule);
     w.addEventListener('pagehide', function () { if (raf) cancelAnimationFrame(raf); clearInterval(clockTimer); clearInterval(idle.timer); });
   }
@@ -326,7 +348,7 @@ window.OrtiVila = (function () {
     match: function (m) { match = m && m.title ? m : null; if (saverRoot) fixture(saverRoot); },
     block: function (key, on) { blocks[key] = !!on; if (on) idle.last = Date.now(); },
     aktiv: function () { return !!saverRoot; },
-    pa: pa, mobil: mobil,
+    pa: pa, mobil: mobil, kanVaken: kanVaken,
     _state: function () { return {elapsed: elapsed, k: k, idle: Date.now() - idle.last, saver: saverRoot && saverRoot.dataset.saver, intro: !!introRoot}; }
   };
 })();

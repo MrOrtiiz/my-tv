@@ -19,7 +19,7 @@ window.OrtiUtseende = (function () {
   var T = window.OrtiTeman;
   var KEY = 'webb.utseende', SEEN = 'webb.intro.sett';
   var DEF = {
-    tema: T.standard, lage: 'auto', rorelse: 'auto',        // rorelse: auto (följer enheten) | minskad | pausad
+    tema: T.standard, lage: 'auto', rorelse: 'auto',        // rorelse: auto (följer enheten) | full | minskad | pausad
     intro: {val: 'original', nar: 'kall'},                   // val: original | karnan | glas | fart; nar: kall | forsta | aldrig
     saver: {val: 'karna', min: 5, av: null},           // av: null = enhetens standard (av på telefoner)
     synk: true                                               // false = lokalt undantag på den här enheten
@@ -57,7 +57,9 @@ window.OrtiUtseende = (function () {
   var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
   var rq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   function lage() { return cfg.lage === 'light' || cfg.lage === 'dark' ? cfg.lage : (mq && mq.matches ? 'light' : 'dark'); }
-  function lugn() { return cfg.rorelse === 'minskad' || cfg.rorelse === 'pausad' || !!(rq && rq.matches); }
+  // full: Yuri har själv valt rörelse i O.R.T.I. trots enhetens "Minska rörelse" (introt, skärmsläckaren, urtavlan).
+  function lugn() { return cfg.rorelse === 'minskad' || cfg.rorelse === 'pausad' || (cfg.rorelse !== 'full' && !!(rq && rq.matches)); }
+  function enhetLugn() { return !!(rq && rq.matches); }
 
   /** Urtavlans palett (mobil-hud.js PAL): temats mörka palett; Kontrollrum = originalet (null). */
   function hudPal(t) {
@@ -103,6 +105,7 @@ window.OrtiUtseende = (function () {
     h.setAttribute('data-stil', t.stil);
     h.toggleAttribute('data-lugn', lugn());
     h.toggleAttribute('data-pausad', cfg.rorelse === 'pausad');
+    h.toggleAttribute('data-full', cfg.rorelse === 'full');
     h.style.colorScheme = m;
     metaColor = metaColor || document.querySelector('meta[name="theme-color"]');
     metaScheme = metaScheme || document.querySelector('meta[name="color-scheme"]');
@@ -182,7 +185,7 @@ window.OrtiUtseende = (function () {
   window.addEventListener('load', function () { setTimeout(pull, 1500); });
 
   return {
-    state: state, set: set, apply: apply, lage: lage, lugn: lugn, hudPal: hudPal, pull: pull, push: push,
+    state: state, set: set, apply: apply, lage: lage, lugn: lugn, enhetLugn: enhetLugn, hudPal: hudPal, pull: pull, push: push,
     cfg: function () { return cfg; },
     on: function (f) { listeners.push(f); },
     sett: function () { try { return !!localStorage.getItem(SEEN); } catch (e) { return false; } },
