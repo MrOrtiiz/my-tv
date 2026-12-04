@@ -66,8 +66,13 @@ window.MobilBil = function (api) {
   function vald() { try { return localStorage.getItem(VALD) || ''; } catch (e) { return ''; } }
   function setVald(k) { try { localStorage.setItem(VALD, k); } catch (e) {} }
   function dold(x) { return !!((vault.data && vault.data.bilar && vault.data.bilar[x.bil]) || {}).dold; }
-  function bilar() { return ((view && view.bilar) || []).filter(function (x) { return !dold(x); }); }
-  function dolda() { return ((view && view.bilar) || []).filter(dold); }
+  /** Bilen med Yuris eget namn (valvet: bilar[<bil>].namn) om han gett den ett. */
+  function named(x) {
+    var n = ((vault.data && vault.data.bilar && vault.data.bilar[x.bil]) || {}).namn;
+    return n ? Object.assign({}, x, {namn: n}) : x;
+  }
+  function bilar() { return ((view && view.bilar) || []).filter(function (x) { return !dold(x); }).map(named); }
+  function dolda() { return ((view && view.bilar) || []).filter(dold).map(named); }
   function setDold(x, on) {
     return vaultSave(function (d) { d.bilar[x.bil] = Object.assign({}, d.bilar[x.bil], {dold: on || undefined}); })
       .then(function () { render(); }, function (e) { toast(e.message); });
@@ -78,6 +83,31 @@ window.MobilBil = function (api) {
   var WARN = {WasherFluidLow: 'Spolarvätska låg', OilLevelLow: 'Oljenivå låg', EngineOilLevelLow: 'Oljenivå låg', BrakeFluidLow: 'Bromsvätska låg',
     CoolantLevelLow: 'Kylvätska låg', TyrePressureLow: 'Lågt däcktryck', TirePressureLow: 'Lågt däcktryck', OilPressureLow: 'Oljetryck lågt'};
   function warnName(n) { return WARN[n] || String(n || 'Varning').replace(/([a-z])([A-Z])/g, '$1 $2'); }
+
+  // Var bilen står i ord: Hemma/Jobbet inom 200 m, annars gatan från OpenStreetMap (Nominatim, en gång per plats).
+  var places = {};
+  function plats(b, done) {
+    if (!b.pos) { done(''); return; }
+    var at = [b.pos.lat, b.pos.lon];
+    if (km(at, HOME.at) < 0.2) { done('Hemma · ' + HOME.name); return; }
+    if (km(at, WORK.at) < 0.2) { done('Jobbet · ' + WORK.name); return; }
+    if (b.pos.plats) { done(b.pos.plats); return; }
+    var k = at[0].toFixed(4) + ',' + at[1].toFixed(4);
+    if (places[k]) { done(places[k]); return; }
+    fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=sv&lat=' + at[0] + '&lon=' + at[1])
+      .then(function (r) { return r.json(); }).then(function (j) {
+        var a = j.address || {};
+        var street = [a.road || a.pedestrian || a.footway, a.house_number].filter(Boolean).join(' ');
+        var town = a.city_district || a.suburb || a.city || a.town || a.village || '';
+        places[k] = [street, town].filter(Boolean).join(', ') || (j.display_name || '').split(',').slice(0, 2).join(',');
+        done(places[k]);
+      }).catch(function () { done(nf(at[0], 4) + ', ' + nf(at[1], 4)); });
+  }
+  function platsRow(p, b) {
+    if (!b.pos) return;
+    var r = el('div', 'hrow', p); el('span', 'k', r, 'PLATS'); var v = el('span', 'v', r, '…');
+    plats(b, function (t) { v.textContent = String(t).toUpperCase(); });
+  }
 
   // MARK: - Valvet och bilservern
 
@@ -310,13 +340,13 @@ window.MobilBil = function (api) {
     if (open.length) el('span', 'bchip bad', st, open.length + ' ÖPPEN' + (open.length > 1 ? 'A' : ''));
     var c = consumption(b), k = krKm(b), w2 = (b.varningar || []);
     rows(body, [
-      c ? ['SNITT', nf(c, 1) + ' L/100 KM' + (k ? '  ·  ' + nf(k, 2) + ' KR/KM' : '')] : null,
+      c ? ['SNITT' + (b.snittKalla ? ' ' + String(b.snittKalla).toUpperCase() : ''), nf(c, 1) + ' L/100 KM' + (k ? '  ·  ' + nf(k, 2) + ' KR/KM' : '')] : null,
       b.km != null ? ['MÄTARE', nf(b.km) + ' KM'] : null,
       b.service && (b.service.km != null || b.service.dagar != null) ? ['SERVICE', [b.service.km != null ? 'OM ' + nf(b.service.km) + ' KM' : '', b.service.dagar != null ? nf(b.service.dagar) + ' DAGAR' : ''].filter(Boolean).join(' · ')] : null,
       b.batteri12 != null ? ['12V-BATTERI', nf(b.batteri12) + ' %' + (b.batteri12 < 30 ? ' · LÅGT' : ' · OK'), b.batteri12 < 30 ? 'warn' : ''] : null,
       b.varningar === null ? null : ['VARNINGAR', w2.length ? w2.map(function (x) { return warnName(x.namn).toUpperCase(); }).join(', ') : 'INGA', w2.length ? 'warn' : ''],
-      b.pos && b.pos.plats ? ['PLATS', b.pos.plats.toUpperCase()] : null
     ]);
+    platsRow(body, b);
     var a = el('div', 'bacts', body);
     if (fuelCar(b)) btn(a, 'hplay', low(b) ? 'HITTA STATION' : 'TANKA', function () { stationer(b, 'fuel'); });
     else btn(a, 'hplay', 'HITTA LADDARE', function () { stationer(b, 'charge'); });
@@ -354,7 +384,8 @@ window.MobilBil = function (api) {
       b.kyl != null ? ['KYLVÄTSKA', nf(b.kyl) + ' °C'] : null,
       b.batteri12 != null ? ['12V-BATTERI', nf(b.batteri12) + ' %'] : null,
       b.ute != null ? ['UTE', nf(b.ute, 0) + ' °C'] : null,
-      consumption(b) ? ['FÖRBRUKNING', nf(consumption(b), 1) + ' L/100 KM'] : null,
+      consumption(b) ? ['FÖRBRUKNING', nf(consumption(b), 1) + ' L/100 KM' + (b.snittKalla ? ' · ' + String(b.snittKalla).toUpperCase() : '')] : null,
+      b.resor30 ? ['30 DAGAR', nf(b.resor30.km) + ' KM · ' + nf(b.resor30.liter, 1) + ' L'] : null,
       b.el && b.el.km != null && b.el.kmMedAc ? ['RÄCKVIDD MED AC', nf(b.el.kmMedAc) + ' KM'] : null,
       b.manad ? ['DEN HÄR MÅNADEN', nf(b.manad.km) + ' KM' + (b.manad.liter ? ' · ' + nf(b.manad.liter, 1) + ' L' : '')] : null
     ].filter(Boolean);
@@ -570,13 +601,13 @@ window.MobilBil = function (api) {
     });
     return leafletP;
   }
-  // Kartteman (riktiga kartor, gratis, inget konto). Valet sparas i den här webbläsaren.
+  // Kartteman: riktiga kartor utan nyckel. O.R.T.I., Mörk och Ljus är OpenStreetMap (de mörka tonas med CSS i
+  // mobil.css), Satellit är Esri World Imagery. (CARTO kräver nyckel sedan 2026 och används inte.)
   var THEMES = {
-    orti: {namn: 'O.R.T.I.', url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', attr: '© OpenStreetMap © CARTO'},
-    mork: {namn: 'Mörk', url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', attr: '© OpenStreetMap © CARTO'},
-    ljus: {namn: 'Ljus', url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', attr: '© OpenStreetMap © CARTO'},
-    satellit: {namn: 'Satellit', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attr: 'Bilder © Esri, Maxar, Earthstar Geographics'},
-    osm: {namn: 'Vanlig', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '© OpenStreetMap'}
+    orti: {namn: 'O.R.T.I.', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '© OpenStreetMap'},
+    mork: {namn: 'Mörk', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '© OpenStreetMap'},
+    ljus: {namn: 'Ljus', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '© OpenStreetMap'},
+    satellit: {namn: 'Satellit', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attr: 'Bilder © Esri, Maxar, Earthstar Geographics'}
   };
   var TEMA = 'webb.bil.karta';
   function tema() { try { var t = localStorage.getItem(TEMA); return THEMES[t] ? t : 'orti'; } catch (e) { return 'orti'; } }
@@ -587,7 +618,7 @@ window.MobilBil = function (api) {
       function use(t) {
         if (layer) m.removeLayer(layer);
         var th = THEMES[t];
-        layer = L.tileLayer(th.url, {maxZoom: 19, subdomains: 'abcd', attribution: th.attr, detectRetina: t !== 'satellit'}).addTo(m);
+        layer = L.tileLayer(th.url, {maxZoom: 19, attribution: th.attr}).addTo(m);
         Object.keys(THEMES).forEach(function (k) { box.classList.toggle('t-' + k, k === t); });
         [].forEach.call(bar.children, function (c) { c.classList.toggle('on', c.getAttribute('data-t') === t); });
         try { localStorage.setItem(TEMA, t); } catch (e) {}
@@ -677,7 +708,8 @@ window.MobilBil = function (api) {
     if (!b.pos) { el('p', 'hint', s, 'Bilen har inte skickat någon position.'); return; }
     var box = el('div', '', s);
     mapIn(box, [b.pos.lat, b.pos.lon], 15).then(function (mp) { if (mp) mp.L.marker([b.pos.lat, b.pos.lon], {icon: dot(mp.L, 'car')}).addTo(mp.m); });
-    rows(s, [b.pos.plats ? ['PLATS', b.pos.plats.toUpperCase()] : null, ['AVSTÅND HEM', nf(km([b.pos.lat, b.pos.lon], HOME.at), 1) + ' KM']]);
+    platsRow(s, b);
+    rows(s, [['AVSTÅND HEM', nf(km([b.pos.lat, b.pos.lon], HOME.at), 1) + ' KM']]);
     btn(el('div', 'bacts', s), 'hplay', 'NAVIGERA TILL BILEN', function () { location.href = appleMaps(b.pos.lat, b.pos.lon, b.namn); });
   }
 
@@ -818,11 +850,19 @@ window.MobilBil = function (api) {
     gauge(s, b);
     halsa(s, b, true);
     sec(s, 'POSITION');
-    rows(s, [b.pos ? ['PLATS', b.pos.plats ? b.pos.plats.toUpperCase() : nf(b.pos.lat, 4) + ', ' + nf(b.pos.lon, 4)] : ['PLATS', 'OKÄND'], b.km != null ? ['MÄTARE', nf(b.km) + ' KM'] : null,
+    platsRow(s, b);
+    rows(s, [b.pos ? null : ['PLATS', 'OKÄND'], b.km != null ? ['MÄTARE', nf(b.km) + ' KM'] : null,
       ['KONTO', b.konto === 'peugeot' ? 'MYPEUGEOT' : 'MYTOYOTA'], ['DRIVMEDEL', b.drivmedel.toUpperCase()],
       b.vin ? ['VIN (SLUTET)', '…' + String(b.vin).slice(-6)] : null, b.modell ? ['MODELL', String(b.modell).toUpperCase()] : null]);
     var a = el('div', 'bacts', s);
     if (b.pos) btn(a, 'hplay', 'NAVIGERA TILL BILEN', function () { location.href = appleMaps(b.pos.lat, b.pos.lon, b.namn); });
+    btn(a, 'bbtn', 'BYT NAMN', function () {
+      var n = prompt('Vad ska bilen heta i O.R.T.I.?', b.namn);
+      if (n === null) return;
+      n = n.trim();
+      vaultSave(function (d) { d.bilar[b.bil] = Object.assign({}, d.bilar[b.bil], {namn: n || undefined}); })
+        .then(function () { Sheet.close(); render(); toast(n ? 'Bilen heter nu ' + n + '.' : 'Namnet från appen används igen.'); }, function (e) { toast(e.message); });
+    });
     btn(a, 'bbtn', 'DÖLJ BILEN', function () {
       if (!confirm('Dölja ' + b.namn + ' (…' + String(b.vin).slice(-6) + ') i O.R.T.I.? Den går att visa igen under Lägg till bil.')) return;
       Sheet.close(); setDold(b, true).then(function () { toast(b.namn + ' dold.'); });

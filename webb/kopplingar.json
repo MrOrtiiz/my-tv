@@ -252,8 +252,8 @@
       "filer": ["proxy/bil/worker.js", "webb/bil.js"], "registrerad": "2026-12-04"
     },
     {
-      "id": "openstreetmap", "namn": "Kartor: OpenStreetMap, CARTO och Esri (karta, stationer och laddare)", "kategori": "bil", "status": "aktiv",
-      "vad": "Kartan i fliken Bilen (Leaflet) med fem teman att välja direkt på kartan: O.R.T.I. (CARTO:s mörka karta tonad mot paletten, standard), Mörk och Ljus (CARTO), Satellit (Esri World Imagery) och Vanlig (OpenStreetMap). Närmaste bensinstationer och laddare från OpenStreetMap (Overpass). Gratis, inget konto; temavalet sparas i webbläsaren. Vägbeskrivningen öppnas i Apple Kartor. Bensinpriset fyller Yuri i själv när han tankar (inga automatiska priser, beslut 2026-12-03). Bilen visas som en bil-ikon.",
+      "id": "openstreetmap", "namn": "Kartor: OpenStreetMap och Esri (karta, stationer, laddare och platsnamn)", "kategori": "bil", "status": "aktiv",
+      "vad": "Kartan i fliken Bilen (Leaflet) med fyra teman direkt på kartan: O.R.T.I. (OpenStreetMap tonad mot paletten, standard), Mörk och Ljus (OpenStreetMap) och Satellit (Esri World Imagery). Inga nycklar (CARTO valdes bort 2026-12-04: kräver nyckel). Närmaste bensinstationer och laddare från OpenStreetMap (Overpass), gatunamnet där bilen står från OpenStreetMap (Nominatim; Hemma/Jobbet inom 200 m). Temavalet sparas i webbläsaren. Vägbeskrivningen öppnas i Apple Kartor. Bensinpriset fyller Yuri i själv när han tankar (inga automatiska priser, beslut 2026-12-03). Bilen visas som en bil-ikon.",
       "var": ["Webb", "Mobil"], "konto": "Inget konto",
       "nycklar": [], "utanforValvet": "",
       "filer": ["webb/bil.js"], "registrerad": "2026-12-04"

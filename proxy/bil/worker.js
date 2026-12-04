@@ -202,7 +202,8 @@ function peugeotNorm(v, st, maint, alerts) {
     el: el ? {procent: num(el.level), km: num(el.autonomy), laddar: ch.status === 'InProgress', kontakt: ch.plugged === true,
       kvarMin: duration(ch.remainingTime)} : null,
     km: num(get(st, ['odometer', 'mileage'])),
-    snitt: num(cons.total),
+    snitt: null,                                            // räknas på resorna (se peugeotFetch) eller mellan mätningar
+    forbrukat: num(cons.total) != null ? num(cons.total) / 100 : null,   // liter totalt enligt bilen (centiliter i API:t)
     pos: coords.length >= 2 ? {lat: num(coords[1]), lon: num(coords[0]), at: iso(get(st, ['lastPosition', 'properties', 'updatedAt']) || get(st, ['lastPosition', 'properties', 'createdAt']))} : null,
     last: locked.length ? (locked.indexOf('Unlocked') >= 0 ? 'olast' : 'last') : null,
     dorrar: (get(st, ['doorsState', 'opening']) || []).filter(d => PEUGEOT_DOOR[d.identifier]).map(d => ({id: PEUGEOT_DOOR[d.identifier], oppen: d.state === 'Open'})),
@@ -225,7 +226,19 @@ function peugeotAlerts(a) {
   const list = get(a, ['_embedded', 'alerts']) || a.alerts || (Array.isArray(a) ? a : []);
   return list.filter(x => x && (x.active !== false) && !x.end).map(x => ({namn: x.type || x.code || x.label || 'Varning', at: iso(x.start || x.createdAt)}));
 }
-async function peugeotFetch(env, cred, tokIn) {
+/** Snittet de senaste 30 dagarna ur Peugeots resor: bränsle i centiliter, sträcka i km. */
+function peugeotTripAvg(trips) {
+  const list = get(trips, ['_embedded', 'trips']) || [];
+  let km = 0, cl = 0;
+  for (const t of list) {
+    const d = num(t.distance), f = (t.energyConsumptions || []).find(e => e && e.type === 'Fuel');
+    if (d && f && num(f.consumption) != null) { km += d; cl += num(f.consumption); }
+  }
+  if (km < 10 || !cl) return null;
+  const snitt = Math.round(cl / 100 / km * 1000) / 10;
+  return snitt >= 2 && snitt <= 25 ? {snitt, km: Math.round(km), liter: Math.round(cl) / 100} : null;
+}
+async function peugeotFetch(env, cred, tokIn, deep) {
   const tok = await peugeotAccess(env, cred, tokIn);
   const list = await peugeotGet(env, tok, PEUGEOT.api + '/connectedcar/v4/user/vehicles');
   const vehicles = get(list, ['_embedded', 'vehicles']) || [];
@@ -237,7 +250,15 @@ async function peugeotFetch(env, cred, tokIn) {
     const mh = get(v, ['links', 'maintenance', 'href']);
     try { maint = mh ? await peugeotGet(env, tok, mh) : null; } catch (e) { maint = null; }
     try { alerts = peugeotAlerts(await peugeotGet(env, tok, base + '/alerts')); } catch (e) { alerts = null; }
-    out.push(peugeotNorm(v, st, maint, alerts));
+    const car = peugeotNorm(v, st, maint, alerts);
+    if (deep) {
+      const from = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 19) + 'Z';
+      try {
+        const avg = peugeotTripAvg(await peugeotGet(env, tok, base + '/trips?timestamps=' + encodeURIComponent(from) + '/&distance=0.1-'));
+        if (avg) { car.snitt = avg.snitt; car.snittKalla = '30 dagar'; car.resor30 = {km: avg.km, liter: avg.liter}; }
+      } catch (e) { /* resorna är ett tillägg */ }
+    }
+    out.push(car);
   }
   // Samma VIN två gånger (Peugeot listar ibland en bil på flera id): behåll den som har bränsle eller batteri.
   const byVin = {};
@@ -431,9 +452,23 @@ async function refresh(env, id, opts) {
     try {
       const cred = await unseal(env, k.peugeot);
       const before = cred.refresh;
-      const r = await peugeotFetch(env, cred, d.tok.peugeot);
+      const r = await peugeotFetch(env, cred, d.tok.peugeot, deep);
       d.tok.peugeot = r.tok;
       if (cred.refresh !== before) { k.peugeot = await seal(env, cred); kontoChanged = true; }
+      const oldP = {};
+      bilar.filter(b => b.konto === 'peugeot').forEach(b => { oldP[b.bil] = b; });
+      d.bas = d.bas || {};
+      r.bilar.forEach(b => {
+        const o = oldP[b.bil];
+        if (b.snitt == null && o && o.snitt != null && o.snittKalla === '30 dagar') { b.snitt = o.snitt; b.snittKalla = o.snittKalla; b.resor30 = o.resor30; }
+        // Reserv: bilens eget totalt förbrukade mellan O.R.T.I.:s mätningar (minst 50 km).
+        if (b.forbrukat != null && b.km != null) {
+          const base = d.bas[b.bil] || (d.bas[b.bil] = {l: b.forbrukat, km: b.km});
+          const dk = b.km - base.km, dl = b.forbrukat - base.l;
+          if (b.snitt == null && dk >= 50 && dl > 0) { const v = Math.round(dl / dk * 1000) / 10; if (v >= 2 && v <= 25) { b.snitt = v; b.snittKalla = 'sedan ' + new Date(base.t || Date.now()).toISOString().slice(0, 10); } }
+          if (!base.t) base.t = Date.now();
+        }
+      });
       bilar = bilar.filter(b => b.konto !== 'peugeot').concat(r.bilar);
       d.fel.peugeot = '';
       d.okAt = Object.assign({}, d.okAt, {peugeot: Date.now()});
@@ -628,4 +663,4 @@ export default {
 };
 
 // För testerna (node --test proxy/bil/test.mjs).
-export const _test = {peugeotCode, peugeotNorm, toyotaNorm, detect, jwtUuid, refresh, view};
+export const _test = {peugeotCode, peugeotNorm, peugeotTripAvg, toyotaNorm, detect, jwtUuid, refresh, view};

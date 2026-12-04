@@ -37,6 +37,11 @@ test('peugeotCode tar ut koden ur det som klistras in', () => {
   assert.equal(_test.peugeotCode('hej'), '');
 });
 
+test('Peugeots resor ger snittet (centiliter och km)', () => {
+  assert.deepEqual(_test.peugeotTripAvg({_embedded: {trips: [{distance: 50, energyConsumptions: [{type: 'Fuel', consumption: 310}]}, {distance: 0.05}]}}), {snitt: 6.2, km: 50, liter: 3.1});
+  assert.equal(_test.peugeotTripAvg({_embedded: {trips: [{distance: 3, energyConsumptions: [{type: 'Fuel', consumption: 20}]}]}}), null);
+});
+
 test('konto: skapas, fel nyckel nekas, okänd adress', async () => {
   const env = ENV();
   assert.equal((await j(await req(env, 'GET', '/'))).bil, 1);
@@ -64,7 +69,7 @@ test('Peugeot: koden byts mot token, bilen hämtas och normaliseras, refresh-tok
   assert.equal(b.namn, 'Peugeot 408 GT');
   assert.equal(b.drivmedel, 'bensin');
   assert.deepEqual(b.bransle, {procent: 62, km: 412});
-  assert.equal(b.snitt, 6.4); assert.equal(b.last, 'last'); assert.equal(b.batteri12, 87); assert.equal(b.olja, 18);
+  assert.equal(b.snitt, 6.2); assert.equal(b.snittKalla, '30 dagar'); assert.equal(b.forbrukat, 1484.476); assert.equal(b.last, 'last'); assert.equal(b.batteri12, 87); assert.equal(b.olja, 18);
   assert.equal(b.pos.lat, 59.86); assert.equal(b.dorrar.length, 5);
   assert.deepEqual(b.varningar.map(v => v.namn), ['WasherFluidLow']);
   assert.equal(r.konton.peugeot.on, true); assert.equal(r.konton.peugeot.fel, '');

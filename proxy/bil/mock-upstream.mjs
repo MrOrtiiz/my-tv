@@ -11,7 +11,7 @@ const PSTATUS = () => ({
   odometer: {mileage: 18437.4},
   kinetic: {speed: 0, moving: false},
   ignition: {type: 'Stop'},
-  energies: [{type: 'Fuel', level: state.fuel, autonomy: 412, extension: {fuel: {consumptions: {total: 6.4, instant: 0}}}}],
+  energies: [{type: 'Fuel', level: state.fuel, autonomy: 412, extension: {fuel: {consumptions: {total: 148447.6, instant: 0}}}}],
   doorsState: {lockedStates: ['Locked'], opening: ['Driver', 'Passenger', 'RearLeft', 'RearRight', 'Trunk'].map(n => ({identifier: n, state: 'Closed'}))},
   engines: [{extension: {thermic: {oil: {temp: 18}, coolant: {temp: 16}}}}],
   alarm: {status: {activation: 'Activated'}},
@@ -38,6 +38,7 @@ export async function fakeFetch(url, opt) {
     assert.ok(url.includes('client_id=pid') && url.includes('locale=sv-SE'));
     assert.equal(opt.headers['x-introspect-realm'], 'clientsB2CPeugeot');
     if (url.includes('/status')) return respond(PSTATUS());
+    if (url.includes('/trips')) return respond({_embedded: {trips: [{distance: 120, energyConsumptions: [{type: 'Fuel', consumption: 744}]}]}});
     if (url.includes('/alerts')) return respond({_embedded: {alerts: [{type: 'WasherFluidLow', active: true, start: '2026-12-01T10:00:00Z'}]}});
     return respond({_embedded: {vehicles: [{id: 'V1', vin: 'VR3PEUGEOT408', brand: 'Peugeot', label: '408 GT', links: {maintenance: {href: 'https://api.groupe-psa.com/connectedcar/v4/user/vehicles/V1/maintenance'}}}]}});
   }
