@@ -1,5 +1,5 @@
 {
- "updated": 1796370195216,
+ "updated": 1796379756875,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -52,9 +52,9 @@
  ],
  "guide": {
   "channels": 5657,
-  "programmes": 280339,
-  "barca_listings": 51,
-  "until": "2026-12-05T05:15:00+01:00"
+  "programmes": 279914,
+  "barca_listings": 44,
+  "until": "2026-12-05T11:00:00+01:00"
  },
  "barca_titles_seen": [
   "12-04 12:00 | Fudbal – Španska liga: Barcelona – Atletico Madrid  | 120 min",
@@ -73,15 +73,15 @@
   "12-04 19:00 | La Liga EA Sports 2026-27 - Barcelona x At. Madrid  | 110 min",
   "12-05 00:00 | WEC - 6 Horas de Barcelona - Corrida  | 120 min",
   "12-05 00:05 | LaLiga EA Sports: Barcelona - Atlético  | 120 min",
-  "12-04 07:00 | Barcelona vs Alaves  | 119 min",
-  "12-04 09:30 | LIGA PRVAKA M: SPORTING - BARCELONA, rukomet  | 90 min",
   "12-04 10:00 | Barcelona-Atl Madrid  | 120 min",
   "12-04 10:00 | Házená: Sporting - Barca  | 90 min",
   "12-04 18:00 | Házená: Sporting - Barca  | 105 min",
   "12-05 00:25 | Basketball: Real Madrid - FC Barcelona  | 150 min",
   "12-04 17:00 | LIGA PRVAKA: SABAH - BARCELONA, nogomet  | 120 min",
   "12-05 00:00 | Motorsport: FIA-Langstrecken-WM - 6 Stunden von Barcelona  | 120 min",
-  "12-04 20:25 | UŽIVO: Futsal: Barcelona - Olmissum, kvalifikacije za Ligu prvaka  | 125 min"
+  "12-04 20:25 | UŽIVO: Futsal: Barcelona - Olmissum, kvalifikacije za Ligu prvaka  | 125 min",
+  "12-04 20:25 | UŽIVO: Futsal: Barcelona - Olmissum, kvalifikacije za Ligu prvaka  | 125 min",
+  "12-05 00:00 | Barcelona 6 Saat  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
