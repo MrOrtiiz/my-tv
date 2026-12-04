@@ -72,12 +72,12 @@ export async function fakeFetch(url, opt) {
     if (path === '/v3/telemetry') return respond({payload: h.vin === 'JTBZ4X'
       ? {fuelType: 'E', odometer: {value: 23000, unit: 'km'}, batteryLevel: 71, distanceToEmpty: {value: 290, unit: 'km'}, timestamp: '2026-12-03T22:00:00Z'}
       : {fuelType: 'H', odometer: {value: 54000, unit: 'km'}, fuelLevel: 40, distanceToEmpty: {value: 380, unit: 'km'}, timestamp: '2026-12-03T21:00:00Z'}});
-    if (path === '/v1/location') return respond({payload: {vehicleLocation: {latitude: 59.85, longitude: 17.64, displayName: 'Uppsala'}}});
+    if (path === '/v1/location') return respond({payload: {vehicleLocation: {latitude: 59.85, longitude: 17.64, displayName: h.vin === 'JTYARIS' ? 'Last Parked' : 'Uppsala'}}});
     if (path === '/v1/vehicle/status') {
       if (state.toyotaStatus !== 200) return respond({}, state.toyotaStatus);
       return respond({payload: {overallWarningCounts: 0, doors: {driver: {lockStatus: {status: 'locked'}, openStatus: {status: 'close'}}, passenger: {lockStatus: {status: 'locked'}, openStatus: {status: 'close'}}}, windows: {driver: {status: 'close'}}}});
     }
-    if (path === '/v1/vehiclehealth/status') return respond({payload: {warning: [], quantityOfEngOilIcon: []}});
+    if (path === '/v1/vehiclehealth/status') return respond({payload: {warning: h.vin === 'JTYARIS' ? [{name: 'Low fuel', status: 'on', category: 'fuel'}, {name: 'ABS', status: 'off'}] : [], quantityOfEngOilIcon: []}});
     if (path === '/v1/vehicle/electric/status') return respond({payload: {batteryLevel: 71, evRange: {value: 290, unit: 'km'}, chargingStatus: 'none'}});
     if (path.startsWith('/v1/trips')) return respond({payload: {summary: [{year: 2026, month: 12, summary: {length: 320000, fuelConsumption: 14400}}]}});
     if (path === '/v1/global/remote/command') { assert.deepEqual(JSON.parse(opt.body), {command: 'door-lock', beepCount: 0}); return respond({status: {messages: []}}); }

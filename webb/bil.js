@@ -81,7 +81,9 @@ window.MobilBil = function (api) {
   function fuelCar(b) { return b && b.drivmedel !== 'el'; }
   function DOOR(id) { return {forare: 'Förardörr', passagerare: 'Passagerare', bakvanster: 'Bak vänster', bakhoger: 'Bak höger', baklucka: 'Baklucka', motorhuv: 'Motorhuv'}[id] || id; }
   var WARN = {WasherFluidLow: 'Spolarvätska låg', OilLevelLow: 'Oljenivå låg', EngineOilLevelLow: 'Oljenivå låg', BrakeFluidLow: 'Bromsvätska låg',
-    CoolantLevelLow: 'Kylvätska låg', TyrePressureLow: 'Lågt däcktryck', TirePressureLow: 'Lågt däcktryck', OilPressureLow: 'Oljetryck lågt'};
+    CoolantLevelLow: 'Kylvätska låg', TyrePressureLow: 'Lågt däcktryck', TirePressureLow: 'Lågt däcktryck', OilPressureLow: 'Oljetryck lågt',
+    'Low fuel': 'Lite bränsle', 'Low Fuel': 'Lite bränsle', 'Low fuel level': 'Lite bränsle', 'Check engine': 'Motorlampan', 'Tire pressure': 'Däcktryck', 'Low tire pressure': 'Lågt däcktryck',
+    'Washer fluid': 'Spolarvätska', 'Low washer fluid': 'Spolarvätska låg', 'Oil': 'Olja', 'Low oil pressure': 'Oljetryck lågt', 'Brake': 'Bromsar', 'Battery': 'Batteri', 'Maintenance': 'Service'};
   function warnName(n) { return WARN[n] || String(n || 'Varning').replace(/([a-z])([A-Z])/g, '$1 $2'); }
 
   // Var bilen står i ord: Hemma/Jobbet inom 200 m, annars gatan från OpenStreetMap (Nominatim, en gång per plats).
@@ -91,7 +93,7 @@ window.MobilBil = function (api) {
     var at = [b.pos.lat, b.pos.lon];
     if (km(at, HOME.at) < 0.2) { done('Hemma · ' + HOME.name); return; }
     if (km(at, WORK.at) < 0.2) { done('Jobbet · ' + WORK.name); return; }
-    if (b.pos.plats) { done(b.pos.plats); return; }
+    if (b.pos.plats && !/^last parked$/i.test(b.pos.plats)) { done(b.pos.plats); return; }
     var k = at[0].toFixed(4) + ',' + at[1].toFixed(4);
     if (places[k]) { done(places[k]); return; }
     fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=sv&lat=' + at[0] + '&lon=' + at[1])
@@ -386,8 +388,8 @@ window.MobilBil = function (api) {
       b.ute != null ? ['UTE', nf(b.ute, 0) + ' °C'] : null,
       consumption(b) ? ['FÖRBRUKNING', nf(consumption(b), 1) + ' L/100 KM' + (b.snittKalla ? ' · ' + String(b.snittKalla).toUpperCase() : '')] : null,
       b.resor30 ? ['30 DAGAR', nf(b.resor30.km) + ' KM · ' + nf(b.resor30.liter, 1) + ' L'] : null,
-      b.el && b.el.km != null && b.el.kmMedAc ? ['RÄCKVIDD MED AC', nf(b.el.kmMedAc) + ' KM'] : null,
-      b.manad ? ['DEN HÄR MÅNADEN', nf(b.manad.km) + ' KM' + (b.manad.liter ? ' · ' + nf(b.manad.liter, 1) + ' L' : '')] : null
+      b.el && b.el.km != null && b.el.kmMedAc ? ['MED AC', nf(b.el.kmMedAc) + ' KM'] : null,
+      b.manad ? ['I MÅNADEN', nf(b.manad.km) + ' KM' + (b.manad.liter ? ' · ' + nf(b.manad.liter, 1) + ' L' : '')] : null
     ].filter(Boolean);
     if (m.length) { sec(p, b.drivmedel === 'el' ? 'BATTERI OCH KÖRNING' : 'MOTOR OCH BATTERI'); rows(p, m); }
     sec(p, 'VARNINGSLAMPOR');

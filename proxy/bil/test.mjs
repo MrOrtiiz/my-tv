@@ -91,6 +91,7 @@ test('Toyota: inloggning, båda bilarna (bZ4X el, Yaris hybrid), kommando med PI
   const bz = r.bilar.find(b => b.vin === 'JTBZ4X'), ya = r.bilar.find(b => b.vin === 'JTYARIS');
   assert.equal(bz.drivmedel, 'el'); assert.equal(bz.snitt, null); assert.equal(bz.el.procent, 71); assert.equal(bz.el.km, 290); assert.equal(bz.bransle, null);
   assert.equal(ya.drivmedel, 'hybrid'); assert.equal(ya.bransle.procent, 40); assert.equal(ya.km, 54000);
+  assert.deepEqual(ya.varningar.map(w => w.namn), ['Low fuel']); assert.equal(ya.pos.plats, ''); assert.equal(bz.pos.plats, 'Uppsala');
   assert.equal(ya.snitt, 4.5); assert.deepEqual(ya.manad, {km: 320, liter: 14.4});
   assert.equal(ya.last, 'last'); assert.equal(bz.kan.las, true); assert.equal(bz.kan.blinkers, true);
   assert.ok(![...env.BIL.m.values()].some(v => v.includes('hemligt')));

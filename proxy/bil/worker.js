@@ -370,13 +370,16 @@ function toyotaNorm(v, tel, loc, st, health, elec, trips) {
     km: uv(tel.odometer),
     snitt: snitt,                     // l/100 km den här månaden (Toyotas resor)
     manad: last ? {km: Math.round((num(last.length) || 0) / 1000), liter: !isEv && last.fuelConsumption ? Math.round(last.fuelConsumption / 100) / 10 : null} : null,
-    pos: num(vl.latitude) != null ? {lat: num(vl.latitude), lon: num(vl.longitude), at: iso(vl.locationAcquisitionDatetime) || iso(get(loc, ['lastTimestamp'])), plats: vl.displayName || ''} : null,
+    pos: num(vl.latitude) != null ? {lat: num(vl.latitude), lon: num(vl.longitude), at: iso(vl.locationAcquisitionDatetime) || iso(get(loc, ['lastTimestamp'])),
+      plats: vl.displayName && !/^last parked$/i.test(String(vl.displayName).trim()) ? vl.displayName : ''} : null,
     last: lockStates.length ? (lockStates.some(s => s === 'unlocked') ? 'olast' : 'last') : null,
     dorrar: Object.keys(TOYOTA_DOOR).filter(k => get(doors, [k, 'openStatus', 'status'])).map(k => ({id: TOYOTA_DOOR[k], oppen: doors[k].openStatus.status === 'open'})),
     fonster: Object.keys(TOYOTA_WIN).filter(k => get(wins, [k, 'status'])).map(k => ({id: TOYOTA_WIN[k], oppen: wins[k].status === 'open'})),
     motor: null, rorsig: null, fart: null, ute: null, olja: null, kyl: null, batteri12: null, larm: null,
     service: null,
-    varningar: health ? (health.warning || []).map(w => ({namn: w.warningName || w.name || w.description || w.code || 'Varning', at: iso(w.occurredDate || w.date)}))
+    // Toyotas varningslampor: {name, status, category} (som ha_toyota visar dem); släckta (status off/false) räknas inte.
+    varningar: health ? (health.warning || []).filter(w => w && w.status !== false && String(w.status || '').toLowerCase() !== 'off')
+      .map(w => ({namn: w.name || w.warningName || w.description || w.code || 'Varning', kategori: w.category || '', at: iso(w.occurredDate || w.date || health.wnglastUpdTime)}))
       .concat((health.quantityOfEngOilIcon || []).length ? [{namn: 'Oljenivå', at: null}] : []) : null,
     antalVarningar: num(get(st, ['overallWarningCounts'])),
     kan: {
