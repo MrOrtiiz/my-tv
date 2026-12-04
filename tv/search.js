@@ -1320,12 +1320,16 @@ var Search = (function () {
   var tvModel = '';
   try { TV.about(function (i) { tvModel = (i && i.model) || ''; }); } catch (e) {}
 
-  /** What the phone calls this TV until it's given a name there. */
+  /** What the phone calls this TV until it's given a name there. O.R.T.I.:s namn kommer från data/orti-enheter.js
+   *  (OrtiEnheter, laddas i index.html); reserven har samma namn. Webben sätter CONFIG.tvName (webb/shim.js). */
+  function enhet(id, reserv) { try { return window.OrtiEnheter ? OrtiEnheter.namn(id, reserv) : reserv; } catch (e) { return reserv; } }
   function tvName() {
+    if (window.CONFIG && CONFIG.tvName) return CONFIG.tvName;
     var m = String(tvModel).toUpperCase();
-    if (/LS0[0-9]/.test(m)) return 'The Frame';
+    if (/LS0[0-9]/.test(m)) return enhet('home-frame', 'ORTI HOME FRAME');
     if (/FREESTYLE|LFF|^SP-/.test(m)) return 'Projektorn';
-    var kind = TV.name === 'webos' ? 'LG' : TV.name === 'tizen' ? 'Samsung' : 'TV';
+    if (TV.name === 'webos') return enhet('home-lg', 'ORTI HOME LG');   // barnens LG, den enda LG:n
+    var kind = TV.name === 'tizen' ? 'Samsung' : 'TV';
     return m ? kind + ' ' + tvModel : kind;
   }
 

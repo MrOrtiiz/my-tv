@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.6.7', BUILD = '2026-12-02';
+  var VERSION = '1.6.8', BUILD = '2026-12-04';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
   var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
@@ -172,6 +172,13 @@
     if (/^(sv-SE|es-ES|en-US)$/.test(ol)) P.searchLang = ol;
     S.migrated = true;
   }
+
+  // O.R.T.I.:s enhetsnamn (data/orti-enheter.js, laddas i app.html): tidigare namn i listan ("The Frame",
+  // "My TV Hemma (webb)" …) byts till de nya, också egna namn. Id, ämnen, grupp och favorit ligger kvar; loggen ändras inte.
+  var Enheter = window.OrtiEnheter || null;
+  try { if (Enheter) Enheter.migrera(S.devices); } catch (e) {}   // sparas med save() nedan
+  /** Beskrivningen under namnet (diskret rad), '' för enheter utan O.R.T.I.-namn. */
+  function devBes(d) { try { return Enheter ? Enheter.beskriv(d) : ''; } catch (e) { return ''; } }
 
   // MARK: - Link
 
@@ -905,6 +912,7 @@
           el('span', 'dot ' + st, p);
           var m = el('span', 'meta', p);
           el('div', 'nm', m, d.name);
+          if (devBes(d)) el('div', 'bes', m, devBes(d));
           var bits = [STATE_TEXT[st]];
           bits.push(d.s && d.r ? 'Sök + fjärr' : d.s ? 'Sök' : 'Fjärr');
           if (S.def === d.id) bits.push('standard');
@@ -1917,6 +1925,7 @@
       star.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/></svg>';
       star.onclick = function () { d.fav = !d.fav; save(); System.drawDevices(); };
       var nm = el('div', 'nm', hd, d.name + (d === Devices.cur() ? '  ·  vald' : '') + (S.def === d.id ? '  ·  standard' : ''));
+      if (devBes(d)) el('span', 'bes', nm, devBes(d));
       var s = el('span', 's', nm);
       var c1 = el('span', 'chan' + (Conn.chState(d, 's') === 'ok' ? ' on' : ''), s, (d.s ? '● ' : '○ ') + 'SÖK');
       var c2 = el('span', 'chan' + (Conn.chState(d, 'r') === 'ok' ? ' on' : ''), s, (d.r ? '● ' : '○ ') + 'FJÄRR');
@@ -1948,7 +1957,7 @@
     drawAdd: function () {
       var host = $('sysAdd'); host.innerHTML = '';
       var p = System.panel('add', 'Lägg till enhet', host);
-      el('p', 'hint', p, 'På The Frame: tryck på Mobilen uppe till höger. På jobbets TV och kompisens projektor: knappen Mobilen. På alla TV:ar: Sök → Koppla mobilen. Skanna QR-koden med kameran, eller skriv kopplingskoden här:');
+      el('p', 'hint', p, 'På ORTI HOME FRAME: tryck på Mobilen uppe till höger. På jobbets TV och kompisens projektor: knappen Mobilen. På alla TV:ar: Sök → Koppla mobilen. Skanna QR-koden med kameran, eller skriv kopplingskoden här:');
       Pair.form(p, function () { System.drawDevices(); });
       el('p', 'hint', p, 'Samma TV slås ihop om den kopplas två gånger. En länk från TV:n går också att klistra in i fältet.');
     },
@@ -2238,6 +2247,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.6.8 (2026-12-04): Enheterna heter som i resten av O.R.T.I. (ORTI HOME FRAME, ORTI HOME LG, ORTI HOME WEBB, ORTI COMMAND PANEL, ORTI COMMAND WEBB), med en kort beskrivning under namnet. Tidigare namn byts automatiskt; kopplingarna ligger kvar.',
     '1.6.7 (2026-12-03): Fungerar med många TV:ar och på flera enheter samtidigt (dator, iPad, mobil): lyssnaren delas upp i grupper om 8 ämnen, som reläet kräver. Svarar inte: frågar igen var 20:e sekund. Jobbets skärmsläckare stängs inte längre av att appen öppnas.',
     '1.6.6 (2026-12-03): Office → Kodlås: välj en knappföljd som jobbets TV frågar efter i Off Duty, lås och lås upp härifrån, och få en notis när någon slår fel kod.',
     '1.6.5 (2026-12-02): System → Högtider och nedräkning: slå av och på varje högtid, byt animation och färger, lägg till egna dagar och ändra nedräkningarna, och välj för varje sak om den ska synas hemma, på jobbet eller hos kompisen. Prova en animation på TV:n i 20 sekunder.',

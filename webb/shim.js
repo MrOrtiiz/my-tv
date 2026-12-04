@@ -19,14 +19,22 @@
 
   // Hemma på webben har knappen Mobilen (koppla.js: QR-kod och kopplingskod till O.R.T.I. Connect) uppe till höger,
   // som The Frame. tv/home.js visar den bara på The Frame (Tizen-modellen), eller när CONFIG.phoneButton är true:
-  // det sätts här när tv/config.js lägger in CONFIG, utan att röra TV-koden. Namnet i kopplingsfönstret blir fliken
-  // (samma namn som connect-webb.js ger den i Connect), inte förhandsvisningens låtsasmodell.
-  if (FLIK === 'hemma') {
-    var cfgObj;
+  // det sätts här när tv/config.js lägger in CONFIG, utan att röra TV-koden. Namnet (CONFIG.tvName, i kopplingsfönstret
+  // och i det TV-koden säger till mobilen) blir flikens enhetsnamn från data/orti-enheter.js – ORTI HOME WEBB och
+  // ORTI COMMAND WEBB, samma som connect-webb.js ger dem i Connect – inte förhandsvisningens låtsasmodell.
+  if (FLIK === 'hemma' || FLIK === 'jobbet') {
+    var cfgObj, webbNamn = FLIK === 'hemma' ? 'ORTI HOME WEBB' : 'ORTI COMMAND WEBB';
+    try { if (window.OrtiEnheter && OrtiEnheter.byWebb(FLIK)) webbNamn = OrtiEnheter.byWebb(FLIK).namn; } catch (e) {}
     try {
       Object.defineProperty(window, 'CONFIG', {configurable: true, enumerable: true,
         get: function () { return cfgObj; },
-        set: function (v) { cfgObj = v; if (v && typeof v === 'object') { if (v.phoneButton === undefined) v.phoneButton = true; if (!v.tvName) v.tvName = 'My TV Hemma (webb)'; } }});
+        set: function (v) {
+          cfgObj = v;
+          if (!v || typeof v !== 'object') return;
+          try { if (window.OrtiEnheter && OrtiEnheter.byWebb(FLIK)) webbNamn = OrtiEnheter.byWebb(FLIK).namn; } catch (e) {}
+          if (FLIK === 'hemma' && v.phoneButton === undefined) v.phoneButton = true;
+          if (!v.tvName) v.tvName = webbNamn;
+        }});
     } catch (e) {}
   }
 

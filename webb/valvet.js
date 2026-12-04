@@ -376,7 +376,7 @@
   /** TV:arna i den här webbläsarens Connect (utan webbens egna flikar), med Connects grupp. */
   function tvs() {
     var c = read('orti.connect', null);
-    return (c && c.devices || []).filter(function (d) { return d && d.s && !/\(webb\)\s*$/.test(d.name || ''); })
+    return (c && c.devices || []).filter(function (d) { return d && d.s && !(window.OrtiEnheter ? OrtiEnheter.isWebb(d) : d.webb || /\(webb\)\s*$/.test(d.name || '')); })
       .map(function (d) { return {id: d.id, name: d.name || 'TV', s: d.s, rl: d.rl || '', grp: d.grp || ''}; });
   }
   /** Hemma, Jobbet, kompis (aldrig) eller '' (inte valt). Connects grupp gäller; annars det som valts här. */
@@ -526,6 +526,8 @@
       var g = groupOf(d), card = el('div', 'card tv', v), head = el('div', 'head', card);
       el('span', 'dot' + (snaps[d.s] ? ' on' : ''), head);
       el('span', 'n', head, d.name);
+      var bes = window.OrtiEnheter ? OrtiEnheter.beskriv(d) : '';   // O.R.T.I.:s beskrivning, diskret under namnet
+      if (bes) el('div', 'bes', card, bes);
       if (g === 'kompis') {
         el('span', 'tag', head, 'Kompisen');
         el('p', 'dim', card, 'Kompisens projektor får inga nycklar från valvet.').style.margin = '8px 0 0';

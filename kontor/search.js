@@ -1322,10 +1322,14 @@ var Search = (function () {
   var tvModel = '';
   try { TV.about(function (i) { tvModel = (i && i.model) || ''; }); } catch (e) {}
 
-  /** What the phone calls this TV until it's given a name there. */
+  /** What the phone calls this TV until it's given a name there. O.R.T.I.:s namn kommer från data/orti-enheter.js
+   *  (OrtiEnheter, laddas i index.html); reserven har samma namn. Webbens flik Jobbet sätter CONFIG.tvName (webb/shim.js). */
+  function enhet(id, reserv) { try { return window.OrtiEnheter ? OrtiEnheter.namn(id, reserv) : reserv; } catch (e) { return reserv; } }
   function tvName() {
+    if (window.CONFIG && CONFIG.tvName) return CONFIG.tvName;
+    if (TV.name === 'android') return enhet('command-panel', 'ORTI COMMAND PANEL');   // stickan i RM40D, kontorets panel
     var m = String(tvModel).toUpperCase();
-    if (/LS0[0-9]/.test(m)) return 'The Frame';
+    if (/LS0[0-9]/.test(m)) return enhet('home-frame', 'ORTI HOME FRAME');
     if (/FREESTYLE|LFF|^SP-/.test(m)) return 'Projektorn';
     var kind = TV.name === 'webos' ? 'LG' : TV.name === 'tizen' ? 'Samsung' : 'TV';
     return m ? kind + ' ' + tvModel : kind;
@@ -1470,7 +1474,7 @@ var Search = (function () {
   return {
     open: open, close: close, isOpen: isOpen, ask: ask,
     /** O.R.T.I. Connect: sökämnet (koppla.js QR-kod) och livestatusen. */
-    ensure: ensureTopic, status: phoneStatus,
+    ensure: ensureTopic, status: phoneStatus, tvName: tvName,
     /** Sökfönstret med Claude-nyckeln (O.R.T.I.:s fria svar använder samma nyckel, kontor/orti.js). */
     openClaude: function () { if (!isOpen()) open(); showClaude(); },
     // For the browser preview and tests.

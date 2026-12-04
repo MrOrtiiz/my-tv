@@ -3,8 +3,11 @@
  *
  *  - Webben är alltid kopplad: My TV på webben (flikarna Hemma = tv/ och Jobbet = kontor/) har samma sökämne och
  *    fjärrämne i alla webbläsare (de ligger i valvet, webb.topics), och står alltid som enheter i Connect:
- *    "My TV Hemma (webb)" i gruppen Hemma och "My TV Jobbet (webb)" i gruppen Jobbet. Den webbläsare som har My TV
+ *    "ORTI HOME WEBB" i gruppen Hemma och "ORTI COMMAND WEBB" i gruppen Jobbet (namnen från data/orti-enheter.js;
+ *    tidigare "My TV Hemma (webb)" och "My TV Jobbet (webb)"). Den webbläsare som har My TV
  *    öppen svarar, var den än är; ingen QR-kod behövs.
+ *  - Enhetsnamnen: tidigare namn i Connects lista byts till O.R.T.I.:s namn när listan läses (OrtiEnheter.migrera);
+ *    id, ämnen och grupp ligger kvar.
  *  - Connect kommer ihåg TV:arna: de som kopplats i Connect (Hemma och Jobbet, inte kompisens projektor och inte
  *    webben själv) följer med valvet (connect.tvs) till alla webbläsare som är inloggade, så att samma TV:ar finns
  *    att välja i Connect överallt. Vilken som används väljs i Connect (TV-väljaren överst), per enhet.
@@ -16,9 +19,11 @@ var ConnectWebb = (function () {
   'use strict';
 
   var CK = 'orti.connect';
+  var E = window.OrtiEnheter || null;
+  function webbNamn(f, reserv) { try { return E && E.byWebb(f) ? E.byWebb(f).namn : reserv; } catch (e) { return reserv; } }
   var FLIK = {
-    hemma: {grp: 'hemma', namn: 'My TV Hemma (webb)'},
-    jobbet: {grp: 'kontor', namn: 'My TV Jobbet (webb)'}
+    hemma: {grp: 'hemma', namn: webbNamn('hemma', 'ORTI HOME WEBB'), forr: 'My TV Hemma (webb)'},
+    jobbet: {grp: 'kontor', namn: webbNamn('jobbet', 'ORTI COMMAND WEBB'), forr: 'My TV Jobbet (webb)'}
   };
   var ST = /^fmtv-[A-Za-z0-9]{10,}$/, RT = /^fmtv-r-[A-Za-z0-9]{24}$/;   // som phone/connect.js
 
@@ -73,9 +78,15 @@ var ConnectWebb = (function () {
     var S = read(CK, null);
     if (!S || S.v !== 1) S = {v: 1, devices: [], current: '', def: '', prefs: {}, saved: {}, migrated: false};
     if (!Array.isArray(S.devices)) S.devices = [];
+    // Tidigare enhetsnamn → O.R.T.I.:s namn (data/orti-enheter.js), sparas direkt; inget annat i posten ändras.
+    try { if (E && E.migrera(S.devices).length) write(CK, S); } catch (e) {}
     return S;
   }
-  function isWeb(d) { return !!(d && (d.webb || /\(webb\)\s*$/.test(d.name || ''))); }
+  function isWeb(d) {
+    if (!d) return false;
+    if (E && E.isWebb) return E.isWebb(d);
+    return !!(d.webb || /\(webb\)\s*$/.test(d.name || '') || d.name === FLIK.hemma.namn || d.name === FLIK.jobbet.namn);
+  }
   function make(o) {
     return {id: 'd' + rid(10), name: o.name, own: true, grp: o.grp || '', grpOwn: !!o.grp, fav: false, s: o.s || '', r: o.r || '',
       model: '', platform: o.platform || '', added: Date.now(), last: {s: 0, r: 0}, caps: {}};
@@ -87,12 +98,12 @@ var ConnectWebb = (function () {
     Object.keys(FLIK).forEach(function (f) {
       var F = FLIK[f], x = t[f], d = null, i;
       for (i = 0; i < S.devices.length && !d; i++) if (S.devices[i].webb === f) d = S.devices[i];
-      for (i = 0; i < S.devices.length && !d; i++) if (S.devices[i].name === F.namn) d = S.devices[i];
+      for (i = 0; i < S.devices.length && !d; i++) if (S.devices[i].name === F.namn || S.devices[i].name === F.forr) d = S.devices[i];
       for (i = 0; i < S.devices.length && !d; i++) if (S.devices[i].s === x.s || S.devices[i].r === x.r) d = S.devices[i];
       if (!d) { d = make({name: F.namn, grp: F.grp, s: x.s, r: x.r, platform: 'web'}); S.devices.push(d); changed = true; }
       var want = {webb: f, s: x.s, r: x.r, grp: F.grp, grpOwn: true};
       Object.keys(want).forEach(function (k) { if (d[k] !== want[k]) { d[k] = want[k]; changed = true; } });
-      if (!d.own && d.name !== F.namn) { d.name = F.namn; changed = true; }
+      if (d.name !== F.namn) { d.name = F.namn; changed = true; }   // flikens namn gäller alltid (data/orti-enheter.js)
       // Samma ämnen två gånger (en gammal koppling av fliken): den går upp i webbens enhet.
       S.devices = S.devices.filter(function (o) {
         if (o === d || !(o.s && o.s === x.s || o.r && o.r === x.r)) return true;

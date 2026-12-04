@@ -61,7 +61,7 @@ eller en tangent hoppar över det. Mer i `docs/intro.md`.
   till höger, på en smal skärm över hela skärmen. Panelen vrids aldrig med bilden. "‹ My TV" eller Esc stänger.
 - Kopplingarna sparas i webbläsaren (raw.githack.com), alltså samma som Connect öppnad i samma webbläsare. Connect
   som app på hemskärmen har egen lagring: koppla TV:arna här med QR-koden eller kopplingskoden.
-- **Lägg till Hemma/Jobbet i Connect** lägger till fliken som enhet ("My TV Hemma (webb)") med flikens sökämne och
+- **Lägg till Hemma/Jobbet i Connect** lägger till fliken som enhet ("ORTI HOME WEBB", se `docs/enheter.md`) med flikens sökämne och
   fjärrämne, som TV:ns QR-kod. Då kan Connect styra webbläsaren, och System → Samma inställningar kan hämta nycklarna
   från The Frame och skicka dem hit. Fliken lyssnar så länge My TV är öppet.
 - `phone/` är oförändrad; allt ligger i `webb/` (`index.html`, `app.js`, `app.css`).
@@ -90,7 +90,8 @@ iPhone och iPad öppnar mobilvyn (index.html skickar dit). Byggd för pekskärm,
   så att My TV:s flikrad är den enda längst ner. Datorläget (≥ 960 punkter) lämnas som det är. `phone/` ändras inte.
 - **Connect kommer ihåg TV:arna, och webben är alltid kopplad** (`connect-webb.js`, 2026-12-03): My TV på webben
   (Hemma = tv/, Jobbet = kontor/) har samma sök- och fjärrämnen i alla webbläsare (valvet: `webb.topics`) och står
-  alltid i Connect som "My TV Hemma (webb)" och "My TV Jobbet (webb)", utan QR-kod; den webbläsare som har My TV
+  alltid i Connect som "ORTI HOME WEBB" och "ORTI COMMAND WEBB" (före 2026-12-04 "My TV Hemma (webb)" och
+  "My TV Jobbet (webb)"; namnen i `data/orti-enheter.js`), utan QR-kod; den webbläsare som har My TV
   öppen svarar, också med fliken stängd: skalet (app.js: Vakt) lyssnar på en ostartad fliks kanaler och startar
   den i bakgrunden när Connect hör av sig. I samma webbläsare pratar Connect och flikarna direkt (`lokal.js`,
   BroadcastChannel, inlagd i flikarna och i `connect-ram.html`), så Connect i My TV är kopplad till webben också när

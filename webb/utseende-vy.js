@@ -160,7 +160,7 @@ window.OrtiUtseendeVy = (function () {
 
     el('h3', '', root, 'Matchdag');
     var ml = el('div', 'list', root);
-    toggle(ml, 'Barça-läge på matchdag', 'Som på The Frame: Barças färger i hela appen och Barça-skärmsläckaren den dag Barça spelar.',
+    toggle(ml, 'Barça-läge på matchdag', 'Som på ORTI HOME FRAME: Barças färger i hela appen och Barça-skärmsläckaren den dag Barça spelar.',
       cfg.barcaDag !== false, function (v) { U.set({barcaDag: v}); });
 
     el('h3', '', root, 'Skärmsläckare');
@@ -170,7 +170,7 @@ window.OrtiUtseendeVy = (function () {
       !V || V.pa(), function (v) { U.set({saver: {av: !v}}, {noSync: true}); });
     if (V && V.kanVaken()) toggle(sl, 'Håll skärmen tänd', 'Medan O.R.T.I. är öppen och skärmsläckaren på. Annars låser telefonen sig efter Autolås-tiden innan skärmsläckaren hinner starta.',
       !!cfg.saver.vaken, function (v) { U.set({saver: {vaken: v}}, {noSync: true}); });
-    select(sl, 'Utseende', 'De två första är TV:ns egna, med samma rörelser som på The Frame', [['tv-karna', 'O.R.T.I. – Kärnan (TV:ns)'], ['tv-barca', 'O.R.T.I. – Barça (TV:ns)'],
+    select(sl, 'Utseende', 'De två första är TV:ns egna, med samma rörelser som på ORTI HOME FRAME', [['tv-karna', 'O.R.T.I. – Kärnan (TV:ns)'], ['tv-barca', 'O.R.T.I. – Barça (TV:ns)'],
       ['karna', 'Levande kärna'], ['horisont', 'Lugn horisont'], ['match', 'Matchkväll'], ['instrument', 'Instrument']],
       cfg.saver.val, function (v) { U.set({saver: {val: v}}, {noSync: true}); });
     select(sl, 'Startar efter', 'Utan tryck, tangent eller fjärrkontroll', [[1, '1 minut'], [2, '2 minuter'], [5, '5 minuter'], [10, '10 minuter'], [15, '15 minuter'], [30, '30 minuter']],

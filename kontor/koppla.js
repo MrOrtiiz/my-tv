@@ -122,7 +122,7 @@ var Koppla = (function () {
     });
   }
 
-  function tvName() { return (window.CONFIG && CONFIG.tvName) || 'Projektorn'; }
+  function tvName() { return (window.CONFIG && CONFIG.tvName) || (window.Search && Search.tvName ? Search.tvName() : 'TV:n'); }
 
   function fromPhone(o) {
     lastAt = Date.now();

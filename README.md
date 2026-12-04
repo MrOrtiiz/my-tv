@@ -49,6 +49,9 @@ säger Yuri det, och då görs det i alla tre mapparna (se CLAUDE.md).
   Control). Se [docs/orti-office.md](docs/orti-office.md). Säkerhetskopia och återställning (jobbappen 1.9.0: kodkanal
   och automatisk återgång till senast fungerande version): [docs/aterstallning.md](docs/aterstallning.md).
 
+- Enhetsnamnen (ORTI HOME LG/FRAME/WEBB/MOBIL, ORTI COMMAND PANEL/WEBB/MOBIL) med korta beskrivningar kommer från en
+  gemensam källa, `data/orti-enheter.js`, som TV:arna, webben och O.R.T.I. Connect läser: [docs/enheter.md](docs/enheter.md).
+
 - O.R.T.I.:s visuella identitet (atomen som emblem, paletten isblått, stålblått, champagneguld och midnatt) gäller alla
   O.R.T.I.-delar och appikonerna: [docs/identitet.md](docs/identitet.md).
 

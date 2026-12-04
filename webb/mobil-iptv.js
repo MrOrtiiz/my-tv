@@ -1808,7 +1808,7 @@ window.MobilIptv = function (U) {
       ['Föräldralås', Store.pin() ? (Lock.open() ? 'på · upplåst nu' : 'på') : 'av', function () { Lock.settings(); }],
       ['Återställ grupperna', 'ordning och dolda', function () { Store.resetGroups(); toast('Grupperna, filmerna och serierna har sin vanliga ordning igen, inga är dolda.'); redraw(); }],
       ['Rensa senast sedda', '', function () { try { localStorage.removeItem('iptv.recent'); } catch (e) {} toast('Rensat.'); }],
-      ['Om appen', 'IPTV ' + APP + ' · mobilvyn', function () { toast('Samma app som IPTV på The Frame, för iPhone och iPad. Koden kommer från GitHub.'); }]
+      ['Om appen', 'IPTV ' + APP + ' · mobilvyn', function () { toast('Samma app som IPTV på ORTI HOME FRAME, för iPhone och iPad. Koden kommer från GitHub.'); }]
     ];
     rows.forEach(function (x) {
       var r = el('button', 'iprow set', l);

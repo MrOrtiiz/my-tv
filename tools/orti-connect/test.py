@@ -437,7 +437,7 @@ async def main():
         await op_.wait_for_timeout(4500)
         devs = await op_.evaluate("ORTIConnect.S.devices.map(d => ({n:d.name, s:!!d.s, r:!!d.r}))")
         lang = await op_.evaluate("ORTIConnect.S.prefs.searchLang")
-        rec('Migrering: befintliga parkopplingar (fmtv.tvs, fmtv.remote.topic) och språk bevaras', len(devs) >= 2 and devs[0]['n'] == 'The Frame' and lang == 'es-ES', json.dumps(devs, ensure_ascii=False) + ' ' + lang)
+        rec('Migrering: befintliga parkopplingar (fmtv.tvs, fmtv.remote.topic) och språk bevaras, The Frame → ORTI HOME FRAME', len(devs) >= 2 and devs[0]['n'] == 'ORTI HOME FRAME' and lang == 'es-ES', json.dumps(devs, ensure_ascii=False) + ' ' + lang)
         await oc.close()
 
         # Reducerad rörelse

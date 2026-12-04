@@ -690,7 +690,7 @@
         b.textContent = '';
         var o = cur(), groups = {}, order = [];
         el('h3', 'rtitle', b, 'Välj kalendrar · Privat');
-        el('p', 'hint', b, 'Det du väljer här syns i Hem och i TV-vyns Hemma, och följer med valvet till dina andra enheter. The Frame väljer du på TV:n (Inställningar → Hemskärm).');
+        el('p', 'hint', b, 'Det du väljer här syns i Hem och i TV-vyns Hemma, och följer med valvet till dina andra enheter. ORTI HOME FRAME väljer du på TV:n (Inställningar → Hemskärm).');
         (o.calendars || []).forEach(function (c) {
           var g = c.extra ? (c.grupp || 'Egna') : 'Google-kalendern';
           if (!groups[g]) { groups[g] = []; order.push(g); }

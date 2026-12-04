@@ -119,8 +119,8 @@ var TvNycklar = (function () {
   /** TV:arna som är kopplade i den här webbläsarens Connect: [{name, s, rl}]. */
   function paired() {
     var c = read('orti.connect', null);
-    // Webbens egna flikar ("My TV Hemma (webb)") är inga TV:ar att hämta från.
-    return (c && c.devices || []).filter(function (d) { return d && d.s && !/\(webb\)\s*$/.test(d.name || ''); })
+    // Webbens egna flikar (ORTI HOME WEBB, ORTI COMMAND WEBB; data/orti-enheter.js) är inga TV:ar att hämta från.
+    return (c && c.devices || []).filter(function (d) { return d && d.s && !(window.OrtiEnheter ? OrtiEnheter.isWebb(d) : d.webb || /\(webb\)\s*$/.test(d.name || '')); })
       .map(function (d) { return {name: d.name || 'TV', s: d.s, rl: d.rl || ''}; });
   }
 

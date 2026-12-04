@@ -118,6 +118,7 @@ textarea { min-height: 70px; resize: vertical; }
 /* TV:arna */
 .tv .head { display: flex; align-items: center; gap: 10px; }
 .tv .head .n { flex: 1; color: var(--white); font-weight: 700; }
+.tv .bes { margin: 2px 0 0 18px; font-size: 12px; color: var(--dim, rgba(255,255,255,.55)); }
 .tv select { width: auto; padding: 7px 10px; }
 .diff { margin-top: 10px; font-size: 13.5px; }
 .diff .tag { margin-bottom: 4px; }

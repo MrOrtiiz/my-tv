@@ -483,7 +483,8 @@
         if (!r) { msg.textContent = 'Fliken gav ingen kopplingskod.'; msg.className = 'msg err'; return; }
         msg.textContent = '';
         // k= ger enheten ett namn i Connect (samma format som Connects egen "alla TV:ar"-länk).
-        var k = btoa(unescape(encodeURIComponent(JSON.stringify([{s: st || undefined, r: r, n: 'My TV ' + NAMN[f] + ' (webb)', o: 1}]))))
+        var en = window.OrtiEnheter && OrtiEnheter.byWebb(f), namn = en ? en.namn : f === 'hemma' ? 'ORTI HOME WEBB' : 'ORTI COMMAND WEBB';
+        var k = btoa(unescape(encodeURIComponent(JSON.stringify([{s: st || undefined, r: r, n: namn, o: 1}]))))
           .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         openConnect('#' + (st ? st + '&r=' : '') + r + '&k=' + k + '&tab=kontroll');
         return;
