@@ -1016,3 +1016,14 @@ img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px rgba(2
 /* sju flikar */
 #tabbar button span { letter-spacing: .06em; font-size: 8.5px; white-space: nowrap; }
 .bmapwrap .bmap { height: 200px; }
+
+/* Arket: Tillbaka/Stäng överst (följer med när man scrollar), och flikraden syns alltid under arket */
+#sheet { bottom: calc(var(--tab) + var(--sab)); }
+#sheet .sbox { max-height: min(88vh, calc(100% - 12px)); }
+.sbar { position: sticky; top: -10px; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: -10px calc(-18px - var(--sar)) 8px calc(-18px - var(--sal)); padding: 10px calc(18px + var(--sar)) 10px calc(18px + var(--sal)); background: linear-gradient(180deg, #0E2438 75%, rgba(14, 36, 56, 0)); }
+.sbar button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 8px; border: 0; background: rgba(6, 15, 26, .7);
+  color: rgb(var(--icec)); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; box-shadow: inset 0 0 0 1px rgba(var(--acc), .45);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+.sbar button svg { width: 16px; height: 16px; fill: none; stroke: rgb(var(--amb)); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.sbar #s-x { padding: 0 12px; color: rgba(var(--acc), .85); }

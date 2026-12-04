@@ -500,7 +500,7 @@ window.MobilBil = function (api) {
   // MARK: - Ark: lägg till bil, konton, PIN
 
   function laggTill() {
-    var b = Sheet.open();
+    var b = Sheet.open(laggTill);
     shead(b, 'LÄGG TILL BIL', 'ALLA BILAR PÅ KONTONA HÄMTAS AUTOMATISKT');
     var k = (view && view.konton) || {peugeot: {}, toyota: {}};
     var l = el('div', 'bapps', b);
@@ -518,7 +518,7 @@ window.MobilBil = function (api) {
           call('DELETE', '/' + x[0]).then(function (v) {
             view = v; restored[x[0]] = 1;
             return vaultSave(function (d) { delete d[x[0]]; });
-          }).then(function () { toast(x[1] + ' borttaget.'); laggTill(); render(); }, function (e) { toast(e.message); });
+          }).then(function () { toast(x[1] + ' borttaget.'); Sheet.pop(); laggTill(); render(); }, function (e) { toast(e.message); });
         };
       }
     });
@@ -530,7 +530,7 @@ window.MobilBil = function (api) {
       hid.forEach(function (x) {
         var r = el('div', 'na', hl); el('span', '', r, x.namn + ' · …' + String(x.vin).slice(-6));
         var v = el('b', '', r, 'VISA'); v.style.cursor = 'pointer';
-        v.onclick = function () { setDold(x, false).then(laggTill); };
+        v.onclick = function () { setDold(x, false).then(function () { Sheet.pop(); laggTill(); }); };
       });
     }
     var pSec = el('div', 'bsec', b, 'MYPEUGEOT');
@@ -581,7 +581,7 @@ window.MobilBil = function (api) {
     var np = field(kf, view && view.pin ? 'NY PIN' : 'PIN', '', {type: 'password', mode: 'numeric'});
     btn(el('div', 'bacts', b), 'bbtn', view && view.pin ? 'BYT PIN' : 'SPARA PIN', function () {
       call('POST', '/pin', {pin: np.value.trim(), gammal: old ? old.value.trim() : ''}).then(function () {
-        view.pin = true; toast('PIN sparad.'); laggTill();
+        view.pin = true; toast('PIN sparad.'); Sheet.pop(); laggTill();
       }, function (e) { toast(e.message); });
     });
 
@@ -599,7 +599,7 @@ window.MobilBil = function (api) {
   // MARK: - Ark: kommandon (Toyota)
 
   function kommandon(b) {
-    var s = Sheet.open();
+    var s = Sheet.open(function () { kommandon(b); });
     shead(s, 'STYR ' + b.namn.toUpperCase(), 'KRÄVER TOYOTAS FJÄRRTJÄNSTER · PIN');
     if (!view.pin) {
       el('p', 'hint', s, 'Välj en PIN för kommandon först.');
@@ -706,7 +706,7 @@ window.MobilBil = function (api) {
     return t ? {pris: t.pris, at: t.at} : null;
   }
   function stationer(b, kind) {
-    var s = Sheet.open(), isCharge = kind === 'charge';
+    var s = Sheet.open(function () { stationer(b, kind); }), isCharge = kind === 'charge';
     var lv = level(b) || {};
     shead(s, low(b) ? (isCharge ? 'DAGS ATT LADDA' : 'DAGS ATT TANKA') : (isCharge ? 'LADDARE NÄRA DIG' : 'STATIONER NÄRA DIG'), (lv.procent != null ? lv.procent + ' % · ' : '') + (lv.km != null ? nf(lv.km) + ' KM KVAR' : ''));
     var mapBox = el('div', '', s), list = el('div', '', s);
@@ -739,7 +739,7 @@ window.MobilBil = function (api) {
     }).catch(function (e) { list.textContent = ''; el('p', 'hint', list, 'Kunde inte hämta ' + (isCharge ? 'laddare' : 'stationer') + ': ' + e.message + '.'); });
   }
   function karta(b) {
-    var s = Sheet.open();
+    var s = Sheet.open(function () { karta(b); });
     shead(s, b.namn.toUpperCase(), b.pos ? 'STOD HÄR ' + when(b.pos.at || b.at).toUpperCase() : 'POSITIONEN SAKNAS');
     if (!b.pos) { el('p', 'hint', s, 'Bilen har inte skickat någon position.'); return; }
     var box = el('div', '', s);
@@ -753,7 +753,7 @@ window.MobilBil = function (api) {
 
   function klar(ev) { return call('POST', '/handelse/' + ev.id).then(function (v) { view = v; render(); }, function () {}); }
   function tankning(b, ev, known) {
-    var s = Sheet.open();
+    var s = Sheet.open(function () { tankning(b, ev, known); });
     shead(s, ev ? 'TANKNING UPPTÄCKT' : 'JAG HAR TANKAT', ev ? when(ev.at).toUpperCase() + ' · ' + ev.fran + ' % → ' + ev.till + ' %' : b.namn.toUpperCase());
     sec(s, 'STATION');
     var pick = el('div', 'bpick', s), chosen = null;
@@ -807,7 +807,7 @@ window.MobilBil = function (api) {
       vaultSave(function (d) { d.tank = (d.tank || []).concat([entry]).slice(-500); }).then(function () {
         toast('Tankningen sparad: ' + nf(t, 2) + ' kr.');
         if (ev) klar(ev); else render();
-        resor(b);
+        Sheet.close(); resor(b);
       }, function (e) { toast('Sparades inte: ' + e.message); });
     });
     if (ev) btn(a, 'bbtn', 'INTE EN TANKNING', function () { klar(ev); Sheet.close(); });
@@ -824,7 +824,7 @@ window.MobilBil = function (api) {
   // MARK: - Ark: resor och kostnad, detaljer
 
   function resor(b) {
-    var s = Sheet.open();
+    var s = Sheet.open(function () { resor(b); });
     shead(s, 'RESOR OCH KOSTNAD', b.namn.toUpperCase() + (lastPrice(b) ? ' · SENAST ' + nf(lastPrice(b), 2) + ' KR/L' : ''));
     resorBody(s, b, false);
     sec(s, 'RÄKNA EN RESA');
@@ -863,7 +863,7 @@ window.MobilBil = function (api) {
       el('b', '', q, nf(x.liter, 1) + ' l · ' + nf(x.summa, 2) + ' kr');
       q.onclick = function () {
         if (!confirm('Ta bort tankningen ' + day(x.at) + ' (' + nf(x.summa, 2) + ' kr)?')) return;
-        vaultSave(function (d) { d.tank = d.tank.filter(function (y) { return y.id !== x.id; }); }).then(function () { resor(b); render(); }, function (e) { toast(e.message); });
+        vaultSave(function (d) { d.tank = d.tank.filter(function (y) { return y.id !== x.id; }); }).then(function () { Sheet.pop(); resor(b); render(); }, function (e) { toast(e.message); });
       };
     });
     var months = [];
@@ -881,7 +881,7 @@ window.MobilBil = function (api) {
     }
   }
   function detaljer(b) {
-    var s = Sheet.open();
+    var s = Sheet.open(function () { detaljer(b); });
     shead(s, b.namn.toUpperCase(), 'UPPDATERAD ' + when(b.at).toUpperCase() + (b.ar ? ' · ' + b.ar : ''));
     gauge(s, b);
     halsa(s, b, true);

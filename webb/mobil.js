@@ -186,6 +186,7 @@
   $('tabbar').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-v]');
     if (!b) return;
+    if (!$('sheet').hidden) Sheet.close();
     if (b.getAttribute('data-v') === cur) { var s = $('v-' + cur); s.scrollTo({top: 0, behavior: 'smooth'}); }
     show(b.getAttribute('data-v'));
   });
@@ -1510,11 +1511,39 @@
 
   // MARK: - Ark (film, serie, sökträff)
 
-  var Sheet = {
-    open: function () { var b = $('s-body'); b.textContent = ''; $('sheet').hidden = false; $('sheet').firstChild.scrollTop = 0; return b; },
-    close: function () { $('sheet').hidden = true; }
-  };
+  /**
+   * Arket (film, serie, inställningar, Garage …). Tillbaka överst går ett steg bakåt: ett ark som öppnas med
+   * Sheet.open(visaIgen) kommer ihåg vägen dit, så Tillbaka öppnar föregående ark (eller stänger det sista).
+   * Flikraden syns alltid under arket, och en flik stänger det.
+   */
+  var Sheet = (function () {
+    var stack = [];
+    function chrome() {
+      $('s-back').querySelector('span').textContent = stack.length > 1 ? 'Tillbaka' : 'Stäng';
+      $('s-x').hidden = stack.length <= 1;
+    }
+    function open(again) {
+      var b = $('s-body'); b.textContent = ''; b.className = '';
+      if ($('sheet').hidden) stack = [];
+      stack.push(typeof again === 'function' ? again : null);
+      $('sheet').hidden = false; $('sheet').firstChild.scrollTop = 0;
+      chrome();
+      return b;
+    }
+    function close() { stack = []; $('sheet').hidden = true; }
+    function back() {
+      stack.pop();
+      while (stack.length && !stack[stack.length - 1]) stack.pop();
+      var prev = stack.pop();
+      if (prev) prev(); else close();
+    }
+    /** Tar bort det översta steget utan att visa något (när ett ark ritas om med sig självt). */
+    function pop() { stack.pop(); }
+    return {open: open, close: close, back: back, pop: pop};
+  })();
   $('sheet').addEventListener('click', function (e) { if (e.target === $('sheet')) Sheet.close(); });
+  $('s-back').onclick = function () { Sheet.back(); };
+  $('s-x').onclick = function () { Sheet.close(); };
 
   function header(body, title, sub, poster, backdrop) {
     var bk = el('div', 'sback', body);
