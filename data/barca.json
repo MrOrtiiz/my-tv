@@ -1,5 +1,5 @@
 {
- "updated": 1796401143355,
+ "updated": 1796412327228,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -64,16 +64,15 @@
  ],
  "guide": {
   "channels": 5657,
-  "programmes": 284388,
+  "programmes": 279165,
   "barca_listings": 39,
-  "until": "2026-12-05T14:15:00+01:00"
+  "until": "2026-12-05T20:00:00+01:00"
  },
  "barca_titles_seen": [
   "12-05 08:00 | Košarka – Euroleague: Real Madrid – Barcelona  | 120 min",
   "12-05 08:00 | Fudbal – Španska liga: Barcelona – Atletico Madrid  | 120 min",
-  "12-04 16:15 | Euroleague: Real Madrid - Barcelona  | 105 min",
-  "12-04 15:40 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Atletico Madryt  | 140 min",
   "12-05 00:00 | Motorsport: FIA-Langstrecken-WM - 6 Stunden von Barcelona  | 120 min",
+  "12-05 18:00 | Motorsport: FIA-Langstrecken-WM - 6 Stunden von Barcelona  | 120 min",
   "12-05 10:25 | Hotel Barcelona  | 115 min",
   "12-05 12:20 | Hotel Barcelona  | 115 min",
   "12-05 07:00 | Koszykówka mężczyzn: Euroliga - mecz: Real Madryt - Barca  | 120 min",
@@ -85,15 +84,16 @@
   "12-04 19:00 | La Liga EA Sports 2026-27 - Barcelona x At. Madrid  | 110 min",
   "12-05 00:00 | WEC - 6 Horas de Barcelona - Corrida  | 120 min",
   "12-05 00:10 | LaLiga EA Sports: Barcelona - Atlético  | 115 min",
-  "12-04 18:00 | Házená: Sporting - Barca  | 105 min",
   "12-05 00:25 | Basketball: Real Madrid - FC Barcelona  | 150 min",
   "12-05 12:35 | Basketball: Real Madrid - FC Barcelona  | 150 min",
-  "12-04 17:00 | LIGA PRVAKA: SABAH - BARCELONA, nogomet  | 120 min",
   "12-05 00:00 | Motorsport: FIA-Langstrecken-WM - 6 Stunden von Barcelona  | 120 min",
+  "12-05 18:00 | Motorsport: FIA-Langstrecken-WM - 6 Stunden von Barcelona  | 120 min",
   "12-04 20:25 | UŽIVO: Futsal: Barcelona - Olmissum, kvalifikacije za Ligu prvaka  | 125 min",
   "12-04 20:25 | UŽIVO: Futsal: Barcelona - Olmissum, kvalifikacije za Ligu prvaka  | 125 min",
   "12-05 16:15 | F1 Barcelona GP Geniş Özet  | 15 min",
-  "12-05 16:15 | F1 Barcelona GP Geniş Özet  | 15 min"
+  "12-05 16:15 | F1 Barcelona GP Geniş Özet  | 15 min",
+  "12-05 16:15 | F1 Barcelona GP Geniş Özet  | 15 min",
+  "12-05 00:00 | Barcelona 6 Saat  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
