@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "uppdaterad": "2026-12-04",
+  "uppdaterad": "2026-12-05",
   "om": "Alla kopplingar i O.R.T.I. (Free My TV, My TV på webben, O.R.T.I. Connect och servrarna). Repot är publikt: här står bara vad kopplingen gör och vilka valvnycklar den använder, aldrig nycklar, lösenord eller e-post. Konto, e-post och anteckningar skrivs in på sidan Valvet och kopplingar och sparas krypterat i valvet. Regel: varje ny koppling läggs till här samma dag (CLAUDE.md).",
   "kategorier": [
     {"id": "server", "namn": "Egna servrar (Cloudflare)"},
@@ -260,6 +260,46 @@
       "filer": ["webb/bil.js"], "registrerad": "2026-12-04"
     },
     {
+      "id": "kodlaset", "namn": "Kodlåset (Off Duty) på jobbstickan", "kategori": "jobb", "status": "aktiv",
+      "vad": "I Off Duty låser jobbets TV Hem-, app- och Google TV-knapparna tills en knappföljd (4–8 pilar/OK) trycks. Följden väljs i O.R.T.I. Connect (Office → Kodlås) och sparas på TV:n.",
+      "var": ["Jobb-TV", "Connect"], "konto": "", "nycklar": [], "utanforValvet": "Knappföljden sparas bara på TV:n.", "filer": ["android/kontor.js", "docs/orti-office.md", "docs/plan-kodlas.md"], "registrerad": "2026-12-05"
+    },
+    {
+      "id": "homekeyservice", "namn": "HomeKeyService (Android-tillgänglighetstjänst)", "kategori": "drift", "status": "aktiv",
+      "vad": "Tillgänglighetstjänsten i jobbappen och projektorappen som fångar Hem-knappen så att Free My TV blir hemskärm, och som kodlåset använder (setLock). Måste slås på i Androids inställningar efter varje ny installation.",
+      "var": ["Jobb-TV", "Kompisens projektor"], "konto": "", "nycklar": [], "utanforValvet": "Påslagen i Android-inställningarna på varje enhet.", "filer": ["android/src/io/freemytv/projektor/HomeKeyService.java", "android/AndroidManifest.xml"], "registrerad": "2026-12-05"
+    },
+    {
+      "id": "ankomst", "namn": "Ankomsthälsningen (iPhone-genvägen O.R.T.I. ankomst)", "kategori": "jobb", "status": "aktiv",
+      "vad": "En automation i iPhonens Genvägar känner av kontorets wifi och skickar ett meddelande på ett eget ntfy-ämne; jobbets TV hälsar när skärmen vaknar, upp till tre timmar efter.",
+      "var": ["Jobb-TV", "Mobil"], "konto": "", "nycklar": [], "utanforValvet": "Ämnet skapas på TV:n och skrivs in i genvägen; det står aldrig i repot.", "filer": ["kontor/orti.js"], "registrerad": "2026-12-05"
+    },
+    {
+      "id": "genvagar-iphone", "namn": "iPhone-genvägen O.R.T.I. uppdrag", "kategori": "jobb", "status": "aktiv",
+      "vad": "Genväg på iPhonen (automation på kontorets wifi och vissa tider) som skickar arbetsuppgifter till jobbets TV (Mission Control) via TV:ns eget ämne. Stegen står i mobilappen.",
+      "var": ["Jobb-TV", "Mobil"], "konto": "", "nycklar": [], "utanforValvet": "Genvägen finns bara i iPhonens Genvägar.", "filer": ["docs/orti-office.md"], "registrerad": "2026-12-05"
+    },
+    {
+      "id": "samsung-cert", "namn": "Samsung-certifikaten (The Frame och projektorn)", "kategori": "drift", "status": "aktiv",
+      "vad": "Egna Samsung-certifikat låsta till varje TV:s DUID, som Free My TV och IPTV-appen signeras med vid installation från Macen (TizenBrew Installer). De egna certifikaten gäller ett år; det gamla Tizen-certifikatet går ut 2027-01-01.",
+      "var": ["Hemma-TV"], "konto": "Samsung-kontot", "nycklar": [], "utanforValvet": "Kopior på Macen och i iCloud Drive/FreeMyTV-backup, inte i repot.", "filer": [], "registrerad": "2026-12-05"
+    },
+    {
+      "id": "lg-devmode", "namn": "LG Developer Mode (barnens TV)", "kategori": "drift", "status": "aktiv",
+      "vad": "Free My TV på barnens LG är installerad via Developer Mode, som gäller 1000 timmar. lg/devmode.js förlänger tiden en gång i veckan när skärmsläckaren går; går tiden ut tar TV:n bort appen.",
+      "var": ["Barnens LG"], "konto": "LG-kontot (Developer Mode-appen)", "nycklar": [], "utanforValvet": "", "filer": ["lg/devmode.js", "lg/build.py"], "registrerad": "2026-12-05"
+    },
+    {
+      "id": "levande-mappen", "namn": "Levande-mappen (Google Drive)", "kategori": "media", "status": "aktiv",
+      "vad": "Videorna till live-bakgrunden Levande ligger i Google Drive → Min enhet → Levande, delad via länk, och är tänkta som skärmsläckare på The Frame.",
+      "var": ["Mac", "Hemma-TV"], "konto": "Yuris privata Google-konto", "nycklar": [], "utanforValvet": "Länken till mappen skrivs in där den används.", "filer": [], "registrerad": "2026-12-05"
+    },
+    {
+      "id": "nattlig-backup", "namn": "Nattliga säkerhetskopian (00:00)", "kategori": "drift", "status": "aktiv",
+      "vad": "Varje natt kl. 00:00 sparas en kopia av my-tv/O.R.T.I.-uppsättningen (kod och dokument) i Google Drive, så att allt kan återställas. Flyttas till O.R.T.I.-kontots 02 Säkerhetskopior/Kod (nattlig) när kontot finns.",
+      "var": ["Google Drive"], "konto": "Yuris privata Google-konto (tills O.R.T.I.-kontot finns)", "nycklar": [], "utanforValvet": "Körs utanför repot.", "filer": ["docs/aterstallning.md"], "registrerad": "2026-12-05"
+    },
+    {
       "id": "orti-konto", "namn": "O.R.T.I.-kontot (Google)", "kategori": "drift", "status": "planerad",
       "vad": "Ett eget Google-konto för O.R.T.I. (beslut 2026-12-04). Dess e-post blir inloggningen för tjänstekontona (GitHub, Cloudflare, Anthropic, Fish, Azure, TomTom, TMDB, Spotifys utvecklarapp, Google Cloud för dörrklockan), och dess Drive har mappen O.R.T.I. med en fast struktur. Kalendrarna, Levande, MyPeugeot, MyToyota och Spotify-kontot stannar på Yuris privata konto. Skapas i etapp 0a (4–13 dec 2026).",
       "var": ["Alla"], "konto": "O.R.T.I.-kontot (e-posten skrivs bara i kopplingsboken)",
@@ -273,11 +313,6 @@
       "var": ["O.R.T.I.-kontots Drive"], "konto": "O.R.T.I.-kontot (Google Apps Script)",
       "nycklar": [], "utanforValvet": "",
       "filer": ["tools/orti-konto/mappkarta.gs", "tools/orti-konto/test.mjs"], "registrerad": "2026-12-04"
-    },
-    {
-      "id": "jira", "namn": "Jira-fönster", "kategori": "planerat", "status": "planerad",
-      "vad": "Ett fönster i O.R.T.I. som säger vilka Jira-ärenden på jobbet som har uppdaterats.",
-      "var": ["Jobb-TV"], "konto": "", "nycklar": [], "utanforValvet": "", "registrerad": "2026-12-03"
     },
     {
       "id": "homeassistant", "namn": "Home Assistant", "kategori": "planerat", "status": "planerad",
