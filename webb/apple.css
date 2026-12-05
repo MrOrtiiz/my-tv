@@ -81,3 +81,9 @@ html:not(#apple) #sheet h3 { font-size: 13px; font-weight: 600; color: var(--t-m
 @media (prefers-reduced-motion: reduce) {
   html:not(#apple) .hbtn:active { transform: none; }
 }
+
+/* TV-vy och Mobilvy: bara ikon (Yuri 2026-12-05) */
+html:not(#apple) #t-tv span,
+html:not(#apple) #b-mobil span { display: none !important; }
+html:not(#apple) #top #t-tv.pillbtn { width: 42px; height: 42px; padding: 0; border-radius: 50%; gap: 0; justify-content: center; }
+html:not(#apple) .tools #b-mobil { width: 36px; padding: 0; gap: 0; justify-content: center; }
