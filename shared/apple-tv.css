@@ -118,3 +118,43 @@ body.v4:not(#apple).ios .tile.circ::before, body.v4:not(#apple).ios.grid-dense .
 
 /* Ljuspulserna längs linjerna till kärnan och svepet i dockan hör till HUD:en utanför atomen. */
 body.v4:not(#apple) .h4-pulse, body.v4:not(#apple) .h4-docksweep { display: none; }
+
+/* MARK: - Genvägar (och Ingångar, Spel): som Mer i mobilvyn (Yuri 2026-12-05)
+   Samma uppbyggnad som webb/mer-tv.css: stor rubrik, en grupperad lista med mjuka hörn, ikon i en rundad ruta, titel,
+   värde och pil, avdelare som börjar efter ikonen. Gäller alla utseenden (v2, iOS, v4/v5, Barça-dagen):
+   body:not(#apple) #picker väger mer än temanas egna regler. Raderna är 78 px höga, samma steg som home.js rullar med. */
+body:not(#apple) #picker .box {
+  left: 540px; top: 130px; width: 840px; padding: 34px 32px 28px; border-radius: 44px;
+  background: rgba(14, 22, 33, 0.94); color: #F5F8FB;
+  -webkit-backdrop-filter: blur(40px) saturate(1.3); backdrop-filter: blur(40px) saturate(1.3);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+body:not(#apple) #picker .box .title {
+  display: block; height: auto; margin: 0; padding: 0 12px 22px; background: none; color: #FFFFFF;
+  font-size: 46px; font-weight: 700; line-height: 1.1; letter-spacing: -0.5px; text-transform: none;
+}
+body:not(#apple) #picker .box .title .sym { display: none; }
+body:not(#apple) #picker .box .list { border-radius: 28px; background: rgba(255, 255, 255, 0.07); }
+body:not(#apple) #picker .box .row {
+  height: 78px; margin: 0; padding: 0 30px 0 100px; border-radius: 0; line-height: 78px;
+  font-size: 30px; font-weight: 500; letter-spacing: 0; color: #F5F8FB; box-shadow: none; background: transparent;
+}
+/* Ikonen i en rundad ruta i guld, som raderna i Mer */
+body:not(#apple) #picker .box .row::before {
+  content: ""; position: absolute; left: 26px; top: 13px; width: 52px; height: 52px; border-radius: 14px;
+  background: rgba(217, 164, 65, 0.2);
+}
+body:not(#apple) #picker .box .row > .sym {
+  position: absolute; left: 38px; top: 25px; width: 28px; height: 28px; margin: 0; background-color: #D9A441;
+}
+/* Avdelaren börjar efter ikonen */
+body:not(#apple) #picker .box .row + .row::after {
+  content: ""; position: absolute; left: 100px; right: 0; top: 0; height: 1px; background: rgba(255, 255, 255, 0.1);
+}
+body:not(#apple) #picker .box .row.focus { background: rgba(255, 255, 255, 0.16); box-shadow: none; }
+body:not(#apple) #picker .box .row.focus::after, body:not(#apple) #picker .box .row.focus + .row::after { opacity: 0; }
+body:not(#apple) #picker .box .row .value { right: 30px; font-size: 26px; font-weight: 400; color: rgba(235, 240, 245, 0.55); }
+body:not(#apple) #picker .box .row .value .sym { width: 22px; height: 22px; vertical-align: -2px; background-color: rgba(235, 240, 245, 0.35); }
+body:not(#apple) #picker .box .row.dim { color: rgba(245, 248, 251, 0.4); }
+body:not(#apple) #picker .box .row.dim > .sym { background-color: rgba(217, 164, 65, 0.45); }
+body:not(#apple) #picker .box .hint { padding: 18px 12px 0; font-size: 22px; font-weight: 400; color: rgba(235, 240, 245, 0.5); }
