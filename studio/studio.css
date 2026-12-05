@@ -59,7 +59,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .knapp[disabled] { opacity: .35; cursor: default; }
 
 /* Ytan: scenen och inspektören */
-.yta { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 320px; min-height: 0; }
+.yta { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 340px; min-height: 0; }
 .scen { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px; min-height: 0; overflow: hidden;
   background: radial-gradient(120% 90% at 50% 35%, #0C2033 0%, #050D17 55%, var(--bg) 100%); }
 .enhet { position: relative; flex: none; border-radius: 12px; overflow: hidden; background: #000;
@@ -150,3 +150,43 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: 8px; }
   .vyer button { padding: 4px 10px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Grupperade rader (som Inställningar): etikett till vänster, reglaget till höger */
+.rubrik { margin: 20px 0 6px; font-size: 11.5px; font-weight: 600; color: var(--etikett2); }
+.grupp { border-radius: 10px; background: var(--grupp); margin-bottom: 16px; overflow: hidden; }
+.rad-val { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 12px; font-size: 13px; }
+.rad-val + .rad-val { box-shadow: inset 0 .5px 0 var(--skiljare); }
+.rad-val > span { flex: 1; min-width: 0; line-height: 1.3; }
+.rad-val > span small { display: block; color: var(--etikett3); font-size: 11.5px; margin-top: 1px; }
+.rad-val > span.dold { color: var(--etikett3); text-decoration: line-through; text-decoration-color: rgba(196, 228, 242, .3); }
+.rad-val i { font-style: normal; color: var(--etikett3); font-size: 12px; width: 16px; }
+.tal { width: 70px; text-align: right; background: none; border: 0; padding: 4px 2px; color: var(--etikett); font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.tal::placeholder { color: var(--etikett3); }
+.tal:focus { background: var(--fyll); border-radius: 6px; }
+.tal::-webkit-inner-spin-button { opacity: .5; }
+
+/* Brytare (som iOS) */
+.brytare { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 38px; height: 22px; margin: 0; border-radius: 999px;
+  background: rgba(196, 228, 242, .2); cursor: pointer; transition: background .2s ease; }
+.brytare::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .22s cubic-bezier(.22, 1, .36, 1); }
+.brytare:checked { background: var(--tint); }
+.brytare:checked::after { transform: translateX(16px); }
+
+/* Rutornas pilar och spaltval */
+.pil { flex: none; width: 26px; height: 26px; border: 0; border-radius: 7px; background: none; color: var(--etikett2); cursor: pointer; display: grid; place-items: center; padding: 0; }
+.pil:hover:not([disabled]) { background: var(--fyll); color: var(--etikett); }
+.pil[disabled] { opacity: .25; cursor: default; }
+.seg { display: inline-flex; padding: 2px; border-radius: 7px; background: var(--fyll); flex: none; }
+.seg button { border: 0; background: none; color: var(--etikett2); width: 24px; height: 22px; border-radius: 5px; cursor: pointer; font-size: 11.5px; font-weight: 600; padding: 0; }
+.seg button[aria-pressed="true"] { background: rgba(196, 228, 242, .22); color: var(--etikett); box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+
+/* Ikonväljaren */
+.ikoner { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 6px; border-radius: 10px; background: var(--grupp); margin-bottom: 8px; }
+.ikoner button { aspect-ratio: 1; border: 0; border-radius: 8px; background: none; color: var(--etikett); cursor: pointer; display: grid; place-items: center; padding: 0; }
+.ikoner button:hover:not([disabled]) { background: var(--fyll); }
+.ikoner button[aria-selected="true"] { background: var(--tint); color: var(--tint-text); }
+.ikoner button[disabled] { opacity: .3; cursor: default; }
+.flikar button { padding: 4px 2px; font-size: 12px; }
+#vila-hjalp { margin-top: 10px; }
+.flikar button { white-space: nowrap; }

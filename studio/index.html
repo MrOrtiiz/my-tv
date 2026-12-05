@@ -17,16 +17,13 @@
 -->
 <header class="topp">
   <div class="marke">
-    <img src="../webb/ikoner/emblem.png" alt="" width="34" height="34">
-    <div>
-      <h1>O.R.T.I. Studio</h1>
-      <p>Prova en ändring här. När du är nöjd skapar studion en prompt som du klistrar in hos Claude.</p>
-    </div>
+    <img src="../webb/ikoner/emblem.png" alt="" width="26" height="26">
+    <h1>O.R.T.I. Studio</h1>
   </div>
   <nav class="vyer" aria-label="Vad som visas" id="vyer"></nav>
   <div class="verktyg">
     <button type="button" class="knapp" id="valj" aria-pressed="false" title="Klicka sedan på något i O.R.T.I. för att ändra det">Välj en del</button>
-    <button type="button" class="knapp tyst" id="ladda" title="Ladda om O.R.T.I. utan studions ändringar">Ladda om</button>
+    <button type="button" class="knapp tyst" id="ladda" title="Ladda om O.R.T.I.">Ladda om</button>
   </div>
 </header>
 
@@ -41,8 +38,10 @@
   <aside class="panel" aria-label="Ändra">
     <div class="flikar" role="tablist">
       <button role="tab" id="f-tema" aria-controls="p-tema" aria-selected="true">Färger</button>
-      <button role="tab" id="f-del" aria-controls="p-del" aria-selected="false">Vald del</button>
-      <button role="tab" id="f-lista" aria-controls="p-lista" aria-selected="false">Ändringar <span class="antal" id="antal">0</span></button>
+      <button role="tab" id="f-del" aria-controls="p-del" aria-selected="false">Del</button>
+      <button role="tab" id="f-rutor" aria-controls="p-rutor" aria-selected="false">Rutor</button>
+      <button role="tab" id="f-vila" aria-controls="p-vila" aria-selected="false">Vila</button>
+      <button role="tab" id="f-lista" aria-controls="p-lista" aria-selected="false">Prompt<span class="antal" id="antal" hidden>0</span></button>
     </div>
 
     <!-- Färger: utgå från ett tema och ändra färgerna -->
@@ -61,14 +60,18 @@
       <label class="falt">Typsnitt
         <select id="typsnitt">
           <option value="sans">Inter</option>
-          <option value="system">Systemets (som iOS)</option>
+          <option value="system">Systemets (SF Pro)</option>
           <option value="mono">Teknisk (jämnbred)</option>
           <option value="serif">Rubriker i serif</option>
         </select>
       </label>
       <p class="hjalp" id="tema-hjalp"></p>
+      <div class="grupp">
+        <label class="rad-val"><span>Barça-färger på matchdag<small>Bara i studion, så att du ser dina färger i dag</small></span>
+          <input type="checkbox" class="brytare" id="barca" checked></label>
+      </div>
       <div class="palett">
-        <span>O.R.T.I.:s egen palett, klicka för att kopiera:</span>
+        <span>O.R.T.I.:s egen palett. Klicka för att kopiera.</span>
         <div id="palett"></div>
       </div>
       <button type="button" class="knapp tyst bred" id="tema-noll">Tillbaka till temats färger</button>
@@ -77,7 +80,7 @@
     <!-- Vald del: det man klickat på i O.R.T.I. -->
     <div class="sida" role="tabpanel" id="p-del" aria-labelledby="f-del" hidden>
       <div id="del-tom" class="tom">
-        <p>Tryck på <b>Välj en del</b> och klicka sedan på det du vill ändra i O.R.T.I.: en ruta, en rubrik, en knapp eller en text.</p>
+        <p>Tryck på <b>Välj en del</b> och klicka sedan på det du vill ändra i O.R.T.I.: en ruta, en rubrik, en knapp, en ikon eller en text.</p>
       </div>
       <div id="del" hidden>
         <p class="delnamn" id="del-namn"></p>
@@ -94,11 +97,26 @@
           <label class="falt halv">Textfärg <input type="color" id="del-farg"></label>
           <label class="falt halv">Bakgrund <input type="color" id="del-bg"></label>
         </div>
+
+        <p class="rubrik">Storlek och avstånd</p>
+        <div class="grupp" id="matt"></div>
+
         <div class="rad knappar">
-          <button type="button" class="knapp tyst" id="del-dolj">Dölj</button>
-          <button type="button" class="knapp tyst" id="del-flytt-upp" title="Flytta före föregående">Flytta upp</button>
-          <button type="button" class="knapp tyst" id="del-flytt-ner" title="Flytta efter nästa">Flytta ner</button>
+          <button type="button" class="knapp" id="del-dolj">Dölj</button>
+          <button type="button" class="knapp" id="del-flytt-upp" title="Flytta före föregående">Flytta upp</button>
+          <button type="button" class="knapp" id="del-flytt-ner" title="Flytta efter nästa">Flytta ner</button>
         </div>
+
+        <p class="rubrik">Ikon</p>
+        <div class="ikoner" id="ikoner" role="listbox" aria-label="Byt ikon"></div>
+        <p class="hjalp" id="ikon-hjalp">Välj en ikon eller en knapp med ikon och tryck på en ny. Ikonerna är ritade i samma stil som Apples SF Symbols.</p>
+
+        <p class="rubrik">Lägg till</p>
+        <div class="rad knappar">
+          <button type="button" class="knapp" id="ny-ruta">Ny ruta efter</button>
+          <button type="button" class="knapp" id="ny-knapp">Ny knapp efter</button>
+        </div>
+
         <label class="falt">Beskriv med egna ord (valfritt)
           <textarea id="del-not" rows="3" placeholder="Till exempel: gör rutan högre och visa nästa match överst"></textarea>
         </label>
@@ -107,10 +125,49 @@
       </div>
     </div>
 
+    <!-- Rutor: ordna och dölj hela rutor -->
+    <div class="sida" role="tabpanel" id="p-rutor" aria-labelledby="f-rutor" hidden>
+      <p class="hjalp" id="rutor-hjalp"></p>
+      <div id="rutor"></div>
+      <button type="button" class="knapp tyst bred" id="rutor-noll">Tillbaka till nuvarande ordning</button>
+    </div>
+
+    <!-- Vila: skärmsläckare och intro -->
+    <div class="sida" role="tabpanel" id="p-vila" aria-labelledby="f-vila" hidden>
+      <label class="falt">Skärmsläckare
+        <select id="saver"></select>
+      </label>
+      <label class="falt">Startar efter <output id="saver-min-ut"></output>
+        <input type="range" id="saver-min" min="1" max="30" step="1">
+      </label>
+      <button type="button" class="knapp bred" id="saver-visa">Visa skärmsläckaren</button>
+      <label class="falt" style="margin-top:22px">Intro
+        <select id="intro">
+          <option value="original">Originalet (videon)</option>
+          <option value="karnan">Kärnan vaknar</option>
+          <option value="glas">Glas och ljus</option>
+          <option value="fart">Full fart</option>
+        </select>
+      </label>
+      <label class="falt">Visa introt
+        <select id="intro-nar">
+          <option value="kall">Varje gång O.R.T.I. startar</option>
+          <option value="forsta">Bara första gången</option>
+          <option value="aldrig">Aldrig</option>
+        </select>
+      </label>
+      <button type="button" class="knapp bred" id="intro-visa">Spela introt</button>
+      <p class="hjalp" id="vila-hjalp"></p>
+      <div class="grupp">
+        <label class="rad-val"><span>Ta med i prompten<small>Gör valen ovan till standard</small></span>
+          <input type="checkbox" class="brytare" id="vila-med"></label>
+      </div>
+    </div>
+
     <!-- Ändringar och prompten -->
     <div class="sida" role="tabpanel" id="p-lista" aria-labelledby="f-lista" hidden>
       <ol class="lista" id="lista"></ol>
-      <p class="tom" id="lista-tom">Inga ändringar än. Ändra färgerna eller välj en del i O.R.T.I.</p>
+      <p class="tom" id="lista-tom">Inga ändringar än. Ändra färgerna, ordna rutorna eller välj en del i O.R.T.I.</p>
       <label class="falt">Något mer Claude ska veta (valfritt)
         <textarea id="extra" rows="3" placeholder="Till exempel: samma sak på jobbets TV"></textarea>
       </label>
@@ -133,6 +190,7 @@
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="ikoner.js"></script>
 <script src="studio.js"></script>
 </body>
 </html>
