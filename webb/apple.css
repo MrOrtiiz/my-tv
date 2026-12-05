@@ -1,0 +1,83 @@
+/*
+ * O.R.T.I. 2.0 – Apple-stilen för My TV på webben (mobilen, iPad och datorn). Läses sist, efter tema.css.
+ *
+ * Yuris regel 2026-12-05: allt i O.R.T.I. 2.0 ska se ut som en Apple-produkt. HUD-urtavlan med atomen (.hcore) stannar
+ * som den är; allt runt om får iOS formspråk: systemtypsnittet, vanlig skrift i stället för spärrade versaler,
+ * grupperade kort med mjuka hörn, frostat glas i flikraden, knappar som i Kontroll­center.
+ * Färgerna kommer fortfarande från temat (--t-*), så ljust och mörkt läge och alla teman fungerar.
+ * :not(#apple) lyfter reglerna över temanas egna utan !important.
+ */
+
+html:not(#apple) body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* MARK: - Text: vanlig skrift överallt utom i HUD:en */
+html:not(#apple) body *:not(.hcore):not(.hcore *) { text-transform: none; letter-spacing: normal; }
+html:not(#apple) .jday::first-letter { text-transform: uppercase; }
+
+/* Rubriker som i Inställningar: avsnittsrubriken liten och dämpad, kortets rubrik halvfet. */
+html:not(#apple) h2.sec { margin: 28px 4px 8px; font-size: 20px; font-weight: 700; letter-spacing: -.01em; color: var(--t-head, var(--t-text)); }
+html:not(#apple) h2.sec small { font-size: 15px; font-weight: 400; color: var(--t-muted); }
+html:not(#apple) .brand span { font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
+
+/* MARK: - Kort: grupperade ytor utan ram, som listorna i iOS */
+html:not(#apple) .card {
+  border: 0; border-radius: 22px; padding: 16px 18px;
+  background: color-mix(in srgb, var(--t-panel) 82%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--t-text) 6%, transparent) inset;
+  -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4);
+}
+html:not(#apple) .row { border-color: color-mix(in srgb, var(--t-text) 9%, transparent); }
+
+/* MARK: - Snabbknapparna: rundade rutor som i Kontrollcenter, ingen färgad underkant */
+html:not(#apple) .hbtns { gap: 10px; }
+html:not(#apple) .hbtn {
+  height: 64px; gap: 6px; border: 0; border-radius: 18px; box-shadow: none;
+  background: color-mix(in srgb, var(--t-panel) 82%, transparent);
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+  font-size: 11px; font-weight: 500; color: var(--t-text);
+}
+html:not(#apple) .hbtn::after, html:not(#apple) .hbtn::before { display: none; }
+html:not(#apple) .hbtn svg { width: 22px; height: 22px; color: var(--t-accent); }
+html:not(#apple) .hbtn:active { transform: scale(.96); background: color-mix(in srgb, var(--t-accent) 22%, var(--t-panel)); color: var(--t-text); }
+html:not(#apple) .hbtns:has(> .hbtn:nth-child(6)) .hbtn { font-size: 10px; }
+
+/* O.R.T.I.-raden överst: en lugn kapsel med namnet i halvfet stil, utan fylld tagg. */
+html:not(#apple) .hbar { padding: 8px 14px 8px 10px; border-radius: 999px; font-size: 14px; font-weight: 400;
+  background: color-mix(in srgb, var(--t-panel) 82%, transparent); color: var(--t-muted); }
+html:not(#apple) .hbar .tag { padding: 0; background: none; color: var(--t-head, var(--t-text)); font-weight: 600; }
+
+/* Under urtavlan: nästa match och nedräkningen som två små kort. */
+html:not(#apple) .hnodes { gap: 10px; }
+html:not(#apple) .hnode { padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, var(--t-panel) 82%, transparent); }
+html:not(#apple) .hnode b { font-size: 16px; font-weight: 600; line-height: 1.3; }
+html:not(#apple) .hplate { border-left: 0; border-radius: 14px; }
+html:not(#apple) .hplate .t, html:not(#apple) .hplate .s { font-size: 13px; font-weight: 500; }
+
+/* Knappar som spelar något: en kapsel i temats accent. */
+html:not(#apple) .hplay { height: 36px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 600; }
+html:not(#apple) .chip { border-radius: 999px; }
+html:not(#apple) .btn { border-radius: 12px; font-weight: 600; }
+
+/* MARK: - Flikraden: frostat glas, etiketten under ikonen, ingen spärrning */
+html:not(#apple) #tabbar {
+  background: color-mix(in srgb, var(--t-bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8);
+  border-top: .5px solid color-mix(in srgb, var(--t-text) 14%, transparent);
+}
+html:not(#apple) #tabbar button { font-size: 10px; font-weight: 500; }
+html:not(#apple) #tabbar::before { background: none; }
+
+/* Runda knappar överst: som i iOS navigeringsfält. */
+html:not(#apple) #top .round { border: 0; background: color-mix(in srgb, var(--t-panel) 82%, transparent);
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+
+/* Datorvyn (index.html): flikväljaren och knapparna som i macOS. */
+html:not(#apple) #tabs, html:not(#apple) .seg { border-radius: 10px; }
+html:not(#apple) #sheet h3 { font-size: 13px; font-weight: 600; color: var(--t-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  html:not(#apple) .hbtn:active { transform: none; }
+}

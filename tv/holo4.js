@@ -118,6 +118,7 @@ var Holo4 = (function () {
 
   /** Text på canvas; spärrad tecken för tecken (äldre webbläsare har ingen letter-spacing i canvas). */
   function text(g, s, x, y, size, color, align, weight, spacing) {
+    if (appleZone && spacing && OrtiApple.caps(s)) { s = OrtiApple.label(s); spacing = 0; size = Math.round(size * 1.15); }
     g.font = (weight || 500) + ' ' + size + 'px Inter, Helvetica Neue, Arial, sans-serif';
     g.fillStyle = color;
     g.textAlign = align || 'left';
@@ -133,7 +134,17 @@ var Holo4 = (function () {
   }
 
   /** En nodtagg som rutornas rubriker (holo4.css): fyllt band med etiketten, en tunn linje vidare. */
+  // Apple-stilen (shared/apple.js, O.R.T.I. 2.0): panelernas rubriker och etiketter på canvas i vanlig skrift, utan
+  // band och spärrning. Bara i Cykler, Vecka och dockan; HUD:en kring atomen ritas som förut.
+  var appleZone = 0, APPLE = !!window.ORTI_APPLE && !!window.OrtiApple;
+  function appleWrap(f) { return function () { appleZone++; try { return f.apply(this, arguments); } finally { appleZone--; } }; }
+  if (APPLE) {   // skärmens ram och linjerna från panelerna till kärnan är HUD utanför atomen: borta i Apple-stilen
+    drawCycles = appleWrap(drawCycles); drawWeek = appleWrap(drawWeek); drawDock = appleWrap(drawDock); drawTags = appleWrap(drawTags);
+    drawFrame = function () {};
+  }
+
   function tag(g, label, x, y, w) {
+    if (APPLE) { text(g, OrtiApple.label(label), x, y + 13, 22, 'rgb(255, 241, 207)', 'left', 600, 0); return; }
     if (v5) {   // v5 (som förhandsvisningen): rubriken i dämpat guld utan band, en tunn linje under
       text(g, label, x, y + 13.5, 15, 'rgb(205, 179, 140)', 'left', 500, 1.5);
       line(g, x, y + 25.5, x + w, y + 25.5, 1, 'rgba(52, 67, 76, 1)');
@@ -419,7 +430,7 @@ var Holo4 = (function () {
     drawBackDecor(g);
     drawFrame(g);
     drawCore(g);
-    for (var i = 0; i < links.length; i++) {
+    for (var i = 0; i < (APPLE ? 0 : links.length); i++) {
       drawLink(g, links[i], 1, 0.32);
       var e = links[i].pts[links[i].pts.length - 1], s = links[i].pts[0];
       g.fillStyle = rgba(TEAL, 0.9);
