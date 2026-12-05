@@ -1,5 +1,5 @@
 {
- "updated": 1796486426217,
+ "updated": 1796497982822,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -9,11 +9,50 @@
    "rival_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2922.png",
    "start": 1796578200000,
    "stop": 1796585400000,
-   "live": false,
-   "channels": [],
-   "channel_ids": [],
-   "channel_langs": [],
-   "more": 0
+   "live": true,
+   "channels": [
+    "Movistar LaLiga 2 HD",
+    "Movistar LaLigaTV FHD",
+    "Fox Deportes HD US",
+    "SuperSport La Liga",
+    "ESPN Deportes US",
+    "Premier Sports 1 UK",
+    "Premier Sports 1 Ireland UK",
+    "Eleven Sports 2 FHD",
+    "beIN SPORTS 4 HEVC°",
+    "Spiler 2 HD HU",
+    "Ziggo Sport 4 FHD NL",
+    "Ziggo Sport Racing HD NL"
+   ],
+   "channel_ids": [
+    "mlaliga2.es",
+    "mlaliga1.es",
+    "foxdeportes.us",
+    "supersportlaliga.za",
+    "espndeportes.us",
+    "premiersports1.uk",
+    "premiersports1.ie",
+    "elevensports2.pt",
+    "beinsports4.qa",
+    "spiler2.hu",
+    "ziggosport4.nl",
+    "ziggosportracing.nl"
+   ],
+   "channel_langs": [
+    "es",
+    "es",
+    "en",
+    "en",
+    "en",
+    "en",
+    "en",
+    "xx",
+    "xx",
+    "xx",
+    "xx",
+    "xx"
+   ],
+   "more": 6
   },
   {
    "title": "Atlético Madrid – Valencia",
@@ -63,37 +102,37 @@
   "thesportsdb: LookupError"
  ],
  "guide": {
-  "channels": 5657,
-  "programmes": 276028,
-  "barca_listings": 32,
-  "until": "2026-12-06T13:00:00+01:00"
+  "channels": 5655,
+  "programmes": 272294,
+  "barca_listings": 68,
+  "until": "2026-12-06T22:29:59+01:00"
  },
  "barca_titles_seen": [
   "12-06 08:10 | UŽIVO: Maraton: Valencia  | 160 min",
   "12-06 08:00 | Valencia Marathon  | 160 min",
   "12-06 08:15 | Atlétika: Valencia Maraton  | 155 min",
   "12-06 08:15 | Atlétika: Valencia Maraton  | 155 min",
+  "12-06 18:30 | Getafe-Valencia  | 120 min",
   "12-06 08:00 | Marathon: Valencia-Marathon  | 165 min",
+  "12-06 17:30 | Marathon: Valencia-Marathon  | 120 min",
+  "12-06 18:30 | Futboll: La Liga Getafe - Valencia  | 150 min",
+  "12-06 18:00 | LaLiga: Getafe – Valencia | 120 min",
+  "12-06 08:00 | Valencia Marathon  | 160 min",
+  "12-06 18:30 | Getafe-Valencia  | 120 min",
   "12-06 08:00 | Valencia Marathon  | 160 min",
   "12-06 08:00 | Valencia Marathon  | 160 min",
-  "12-06 08:00 | Valencia Marathon  | 160 min",
+  "12-06 18:25 | LaLiga: Getafe – Valencia | 125 min",
   "12-06 03:00 | Moto GP: Valencia - TESTOVI  | 180 min",
   "12-06 08:00 | Atletik: Valencia Marathon  | 165 min",
+  "12-06 18:20 | LaLiga: Getafe – Valencia | 125 min",
+  "12-06 18:20 | LaLiga: Getafe – Valencia | 125 min",
+  "12-06 18:20 | LaLiga: Getafe – Valencia | 125 min",
   "12-06 08:00 | Valencia Marathon (Direto)  | 180 min",
   "12-06 08:15 | Atlétika: Valencia Maraton  | 155 min",
+  "12-06 18:25 | LaLiga: Getafe – Valencia | 135 min",
   "12-06 08:00 | Atletik: Valencia Marathon  | 165 min",
   "12-06 08:10 | UŽIVO: Maraton Valencia, prijenos  | 150 min",
-  "12-06 08:10 | UŽIVO: Maraton Valencia, prijenos  | 150 min",
-  "12-06 08:00 | Valencia Marathon  | 160 min",
-  "12-06 08:00 | Atletik: Valencia Marathon  | 165 min",
-  "12-06 08:00 | Marathon: Valencia-Marathon  | 165 min",
-  "12-06 08:15 | LIVE Atletism: Maratonul de la Valencia  | 149 min",
-  "12-06 08:00 | LIVE: Atletism - Maratonul de la Valencia  | 165 min",
-  "12-06 08:00 | LIVE: Atletism - Maratonul de la Valencia  | 165 min",
-  "12-06 08:10 | Maratón de Valencia Trinidad Alfonso  | 145 min",
-  "12-06 08:00 | Maratón de Valencia Trinidad Alfonso  | 165 min",
-  "12-06 08:00 | Maratón de Valencia Trinidad Alfonso  | 165 min",
-  "12-06 08:00 | Maratón de Valencia Trinidad Alfonso  | 165 min"
+  "12-06 18:30 | Getafe-Valencia  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -210,6 +249,16 @@
    },
    {
     "rank": 12,
+    "team": "Rayo Vallecano",
+    "short": "Rayo",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/101.png",
+    "points": 18,
+    "played": 14,
+    "gd": -5,
+    "barca": false
+   },
+   {
+    "rank": 13,
     "team": "Espanyol",
     "short": "Espanyol",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/88.png",
@@ -219,23 +268,13 @@
     "barca": false
    },
    {
-    "rank": 13,
+    "rank": 14,
     "team": "Osasuna",
     "short": "Osasuna",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/97.png",
     "points": 16,
     "played": 14,
     "gd": -10,
-    "barca": false
-   },
-   {
-    "rank": 14,
-    "team": "Rayo Vallecano",
-    "short": "Rayo",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/101.png",
-    "points": 15,
-    "played": 13,
-    "gd": -6,
     "barca": false
    },
    {
@@ -274,8 +313,8 @@
     "short": "Levante",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1538.png",
     "points": 12,
-    "played": 14,
-    "gd": -7,
+    "played": 15,
+    "gd": -8,
     "barca": false
    },
    {

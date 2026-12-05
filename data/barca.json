@@ -1,5 +1,5 @@
 {
- "updated": 1796486408117,
+ "updated": 1796497961971,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -102,10 +102,10 @@
   "thesportsdb: HTTPError"
  ],
  "guide": {
-  "channels": 5657,
-  "programmes": 276028,
-  "barca_listings": 84,
-  "until": "2026-12-06T16:59:59+01:00"
+  "channels": 5655,
+  "programmes": 272294,
+  "barca_listings": 80,
+  "until": "2026-12-06T21:30:00+01:00"
  },
  "barca_titles_seen": [
   "12-06 01:00 | Španjolska liga: Barcelona - Celta  | 105 min",
@@ -113,7 +113,6 @@
   "12-05 21:00 | Barcelona-Celta Vigo  | 120 min",
   "12-06 02:00 | Barcelona-Celta Vigo  | 120 min",
   "12-06 11:45 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Celta Vigo  | 130 min",
-  "12-05 18:00 | Motorsport: FIA-Langstrecken-WM - 6 Stunden von Barcelona  | 120 min",
   "12-05 21:00 | Futboll: La Liga Barcelona - Celta Vigo  | 130 min",
   "12-05 23:10 | Futboll: La Liga Barcelona - Celta Vigo  | 135 min",
   "12-05 21:00 | Barcelona-Celta Vigo  | 120 min",
@@ -123,6 +122,7 @@
   "12-06 01:35 | Barcelona vs. Celta de Vigo  | 55 min",
   "12-06 14:00 | Barcelona vs. Celta de Vigo  | 60 min",
   "12-06 10:10 | Barcelona vs. Celta de Vigo  | 58 min",
+  "12-06 18:30 | Barcelona vs. Celta de Vigo  | 60 min",
   "12-06 02:00 | LaLiga HL 26/27 Barcelona v C Vigo  | 5 min",
   "12-06 09:30 | Španjolska liga: Barcelona - Celta  | 105 min",
   "12-05 23:30 | Euroleague: Real Madrid - Barcelona  | 105 min",
@@ -249,6 +249,16 @@
    },
    {
     "rank": 12,
+    "team": "Rayo Vallecano",
+    "short": "Rayo",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/101.png",
+    "points": 18,
+    "played": 14,
+    "gd": -5,
+    "barca": false
+   },
+   {
+    "rank": 13,
     "team": "Espanyol",
     "short": "Espanyol",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/88.png",
@@ -258,23 +268,13 @@
     "barca": false
    },
    {
-    "rank": 13,
+    "rank": 14,
     "team": "Osasuna",
     "short": "Osasuna",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/97.png",
     "points": 16,
     "played": 14,
     "gd": -10,
-    "barca": false
-   },
-   {
-    "rank": 14,
-    "team": "Rayo Vallecano",
-    "short": "Rayo",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/101.png",
-    "points": 15,
-    "played": 13,
-    "gd": -6,
     "barca": false
    },
    {
@@ -313,8 +313,8 @@
     "short": "Levante",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1538.png",
     "points": 12,
-    "played": 14,
-    "gd": -7,
+    "played": 15,
+    "gd": -8,
     "barca": false
    },
    {
