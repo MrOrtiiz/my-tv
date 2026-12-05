@@ -248,3 +248,15 @@ body:not(#apple) #picker .box .grp, body:not(#apple) #settings .box .grp, body:n
   font-size: 22px; font-weight: 500; color: rgba(235, 240, 245, 0.5); white-space: nowrap;
 }
 body:not(#apple) #picker .box .grp:first-child, body:not(#apple) #settings .box .grp:first-child, body:not(#apple) #shelfedit .box .grp:first-child, body:not(#apple) #langpick .box .grp:first-child, body:not(#apple) #citypick .box .grp:first-child, body:not(#apple) #keypick .box .grp:first-child, body:not(#apple) #about .box .grp:first-child { height: 40px; line-height: 40px; }
+
+/* MARK: - Placera rutor (rutor.js): rutan som flyttas får en guldram, skylten längst ner i Apple-stil */
+body:not(#apple) .rutor-flytt { outline: 3px solid #D9A441 !important; outline-offset: 10px; border-radius: 22px; }
+body:not(#apple) #rutor-tips {
+  position: absolute; left: 50%; bottom: 48px; z-index: 50; width: 760px; margin-left: -380px; padding: 22px 32px;
+  box-sizing: border-box; border-radius: 32px; text-align: center; color: #F5F8FB;
+  background: rgba(14, 22, 33, 0.92); -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+body:not(#apple) #rutor-tips b { display: block; font-size: 32px; font-weight: 700; }
+body:not(#apple) #rutor-tips span { display: block; margin-top: 6px; font-size: 22px; color: rgba(235, 240, 245, 0.6); }
+body:not(#apple) #rutor-tips i { display: block; margin-top: 10px; font-style: normal; font-size: 22px; color: #D9A441; }

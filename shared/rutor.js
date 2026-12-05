@@ -3,8 +3,9 @@
  * Varje ruta (kalendern, trafiken, Barça-rutan, vädret) står på Auto (där utseendet lägger den), i vänstra eller i
  * högra spalten. Rutorna som har flyttats staplas uppifrån i sin spalt i listans ordning och går runt det som redan
  * står där: rutorna på Auto och utseendets egna paneler (v3: System och veckan; v4: System, Cykler och Vecka).
- * I listan: ◀ ▶ byter spalt (Vänster · Auto · Höger), OK tar upp rutan så att ▲ ▼ flyttar den i ordningen, OK
- * släpper den. Tillbaka stänger. Sparas på TV:n (Prefs 'rutor'). Samma fil i kontor/ och tv/ (trafiken finns bara på jobbet). ES5.
+ * I listan: ◀ ▶ byter spalt (Vänster · Auto · Höger). OK flyttar rutan fritt (Yuris önskan 2026-12-05): listan göms,
+ * rutan får en guldram och pilarna flyttar den 8 px i taget, OK sparar och Tillbaka ångrar. Det fria flyttet läggs ovanpå
+ * spalten som margin, så det fungerar också för utseendets egna delar (System, Nästa match, Nedräkning). Tillbaka stänger. Sparas på TV:n (Prefs 'rutor'). Samma fil i kontor/ och tv/ (trafiken finns bara på jobbet). ES5.
  */
 var Rutor = (function () {
   'use strict';
@@ -12,8 +13,13 @@ var Rutor = (function () {
     {key: 'kalender', id: 'kalender', name: 'Kalendern', wide: true},
     {key: 'trafik', id: 'trafik', name: 'Trafiken', wide: true},
     {key: 'barca', id: 'barca', name: 'Barça-rutan', pill: 'barcapill'},
-    {key: 'vader', id: 'wxtop', name: 'Vädret'}
+    {key: 'vader', id: 'wxtop', name: 'Vädret'},
+    // Bara fritt flytt (ingen spalt): utseendets egna delar
+    {key: 'system', id: 'h4sys', name: 'System', free: true},
+    {key: 'nasta', id: 'barcapill', name: 'Nästa match', free: true},
+    {key: 'nedrakning', id: 'countdown', name: 'Nedräkning', free: true}
   ];
+  var STEP = 8, MAX = 800;
   var SIDES = ['left', 'auto', 'right'], SIDE_NAME = {left: 'Vänster', auto: 'Auto', right: 'Höger'};
   var GAP = 24, BOTTOM = 1040;
   var opened = false, row = 0, grab = null, onClose = null, sheet = null, focusTimer = 0, styled = [];
@@ -22,9 +28,9 @@ var Rutor = (function () {
 
   function prefs() {
     var p = typeof Prefs !== 'undefined' && Prefs.rutor ? Prefs.rutor() : {};
-    return {side: p.side || {}, order: p.order || []};
+    return {side: p.side || {}, order: p.order || [], nudge: p.nudge || {}};
   }
-  function save(p) { if (typeof Prefs !== 'undefined') Prefs.set('rutor', {side: p.side, order: p.order}); }
+  function save(p) { if (typeof Prefs !== 'undefined') Prefs.set('rutor', {side: p.side, order: p.order, nudge: p.nudge || {}}); }
 
   /** Rutorna som finns på den här TV:n (trafiken bara på jobbet), i den ordning som är vald. */
   function boxes() {
@@ -34,6 +40,7 @@ var Rutor = (function () {
       if (b.key === 'trafik' && !window.Trafik) continue;
       if (b.key === 'kalender' && !window.Kalender) continue;
       if (b.key === 'barca' && !window.BarcaBox) continue;
+      if (b.free && !visible(document.getElementById(b.id))) continue;
       list.push(b);
     }
     list.sort(function (a, b) {
@@ -45,10 +52,71 @@ var Rutor = (function () {
     return list;
   }
 
-  function side(key) { var s = prefs().side[key]; return s === 'left' || s === 'right' ? s : 'auto'; }
+  function visible(e) { return !!(e && e.offsetHeight && e.style.display !== 'none'); }
+
+  function side(key) { if (byKey(key).free) return 'auto'; var s = prefs().side[key]; return s === 'left' || s === 'right' ? s : 'auto'; }
 
   /** Sköter Rutor den här rutans plats just nu (den är flyttad och utseendet har spalter)? */
   function handles(key) { return side(key) !== 'auto' && !!geometry() && !noRoom[key]; }
+
+  function byKey(key) { for (var i = 0; i < ALL.length; i++) if (ALL[i].key === key) return ALL[i]; return {}; }
+
+  // MARK: - Fritt flytt: [dx, dy] i 1920 × 1080, som margin ovanpå där rutan annars står
+
+  var nudged = [];
+  function nudgeOf(key) { var n = prefs().nudge[key]; return n && n.length === 2 ? n : [0, 0]; }
+  function applyNudge() {
+    for (var i = 0; i < nudged.length; i++) { nudged[i].style.removeProperty('margin-left'); nudged[i].style.removeProperty('margin-top'); }
+    nudged = [];
+    for (var j = 0; j < ALL.length; j++) {
+      var b = ALL[j], n = adjusting && adjusting.key === b.key ? adjusting.now : nudgeOf(b.key);
+      if (!n[0] && !n[1]) continue;
+      var els = [document.getElementById(b.id)];
+      if (b.pill) els.push(document.getElementById(b.pill));
+      for (var k = 0; k < els.length; k++) {
+        var e = els[k];
+        if (!e) continue;
+        var cs = window.getComputedStyle(e), ml = parseFloat(cs.marginLeft) || 0, mt = parseFloat(cs.marginTop) || 0;
+        e.style.setProperty('margin-left', (ml + n[0]) + 'px', 'important');
+        e.style.setProperty('margin-top', (mt + n[1]) + 'px', 'important');
+        nudged.push(e);
+      }
+    }
+  }
+
+  // Flyttläget: listan göms, rutan får en ram, en liten skylt längst ner säger vad knapparna gör
+  var adjusting = null, tip = null;
+  function startAdjust(b) {
+    var e = document.getElementById(b.id);
+    if (!visible(e)) return;
+    adjusting = {key: b.key, name: b.name, was: nudgeOf(b.key).slice(), now: nudgeOf(b.key).slice(), el: e};
+    if (!hasClass(e, 'rutor-flytt')) e.className += ' rutor-flytt';
+    sheet.className = sheet.className.replace(/(^|\s)open(?=\s|$)/g, '');
+    if (!tip) { tip = el('div', '', document.getElementById('stage') || document.body); tip.id = 'rutor-tips'; }
+    tip.style.display = '';
+    drawTip();
+  }
+  function drawTip() {
+    if (!tip || !adjusting) return;
+    var n = adjusting.now;
+    tip.innerHTML = '';
+    el('b', '', tip, adjusting.name);
+    el('span', '', tip, 'Pilarna flyttar rutan  ·  OK sparar  ·  Tillbaka ångrar');
+    el('i', '', tip, (n[0] || n[1]) ? 'Flyttad ' + (n[0] > 0 ? '→ ' : n[0] < 0 ? '← ' : '') + (n[0] ? Math.abs(n[0]) + ' px  ' : '') +
+      (n[1] > 0 ? '↓ ' : n[1] < 0 ? '↑ ' : '') + (n[1] ? Math.abs(n[1]) + ' px' : '') : 'På sin vanliga plats');
+  }
+  function endAdjust(keep) {
+    if (!adjusting) return;
+    var p = prefs(), n = keep ? adjusting.now : adjusting.was;
+    if (n[0] || n[1]) p.nudge[adjusting.key] = n; else delete p.nudge[adjusting.key];
+    save(p);
+    var e = adjusting.el;
+    if (e) e.className = e.className.replace(/(^|\s)rutor-flytt(?=\s|$)/g, '');
+    adjusting = null;
+    if (tip) tip.style.display = 'none';
+    if (!hasClass(sheet, 'open')) sheet.className += ' open';
+    changed();
+  }
 
   // MARK: - Spalterna i det utseende som syns
 
@@ -160,7 +228,8 @@ var Rutor = (function () {
     release(keep);
     // Kalendern ritas om när dess lucka har ändrats, så att den visar så många möten som får plats.
     if ((limits.kalender || 0) !== was && window.Kalender && Kalender.render) setTimeout(Kalender.render, 0);
-    if (opened) render();
+    applyNudge();
+    if (opened && !adjusting) render();
   }
 
   // MARK: - Listan (samma ark som Favoritappar, #shelfedit)
@@ -173,7 +242,7 @@ var Rutor = (function () {
     return e;
   }
 
-  function rows() { var l = boxes(); l.push({key: 'reset', name: 'Allt tillbaka på Auto'}); return l; }
+  function rows() { var l = boxes(); l.push({key: 'reset', name: 'Allt tillbaka på sin plats'}); return l; }
 
   function focus() {
     if (!opened || !sheet) return;
@@ -190,21 +259,20 @@ var Rutor = (function () {
   function render() {
     var box = sheet.firstChild, list = rows(), g = geometry();
     box.innerHTML = '';
-    el('div', 'title', box, 'Rutor');
+    el('div', 'title', box, 'Placera rutor');
     var lst = el('div', 'list', box), holder = el('div', 'rows', lst);
     lst.style.height = Math.min(list.length, 7) * 78 + 'px';
     var count = {left: 0, right: 0};
     for (var i = 0; i < list.length; i++) {
       var b = list[i], r = el('div', 'row' + (b.key === grab ? ' grab' : ''), holder, b.name);
       if (b.key === 'reset') { el('span', 'value', r, ''); continue; }
-      var s = side(b.key), v = el('span', 'value', r);
+      var s = side(b.key), v = el('span', 'value', r), nn = nudgeOf(b.key), moved = nn[0] || nn[1] ? ' · flyttad' : '';
+      if (b.free) { v.appendChild(document.createTextNode((moved ? 'Flyttad' : 'Egen plats') + '  ›')); continue; }
       v.appendChild(document.createTextNode(b.key === grab ? '↕  ' : '‹  '));
-      v.appendChild(document.createTextNode(SIDE_NAME[s] + (s !== 'auto' ? (noRoom[b.key] ? ' (får inte plats)' : ' #' + (++count[s])) : '')));
+      v.appendChild(document.createTextNode(SIDE_NAME[s] + (s !== 'auto' ? (noRoom[b.key] ? ' (får inte plats)' : ' #' + (++count[s])) : '') + moved));
       v.appendChild(document.createTextNode(b.key === grab ? '' : '  ›'));
     }
-    el('div', 'hint', box, grab ? 'Flytta med ▲ ▼  ·  OK släpper rutan här'
-      : (g ? '◀ ▶ flyttar rutan till vänster eller höger spalt (Auto: där utseendet lägger den).  OK tar upp rutan så att ▲ ▼ ändrar ordningen i spalten.'
-        : 'Rutorna står i spalter när filmtipsen inte visas överst: slå av Filmtips eller välj Kontrollrum v3/v4.'));
+    el('div', 'hint', box, (g ? '◀ ▶ byter spalt (Vänster, Auto, Höger).  ' : '') + 'OK flyttar rutan fritt med pilarna.');
     focus();
   }
 
@@ -231,6 +299,8 @@ var Rutor = (function () {
 
   function changed() { render(); apply(); setTimeout(apply, 300); if (window.Kalender) setTimeout(function () { if (window.Kalender && Kalender.render) Kalender.render(); }, 50); }
 
+  function changedSoon() { applyNudge(); drawTip(); }
+
   function open(done) {
     sheet = document.getElementById('shelfedit');
     if (!sheet) return;
@@ -246,6 +316,7 @@ var Rutor = (function () {
   }
 
   function close() {
+    if (adjusting) endAdjust(false);
     opened = false;
     grab = null;
     clearInterval(focusTimer);
@@ -263,6 +334,18 @@ var Rutor = (function () {
     var k = e.keyCode, keys = (window.TV && TV.keys) || {}, list = rows();
     e.preventDefault();
     e.stopPropagation();
+    if (adjusting) {
+      var a = adjusting.now;
+      if (k === 461 || k === 10009 || k === 27 || k === 8 || k === keys.back) { endAdjust(false); return; }
+      if (k === 13 || k === keys.ok) { endAdjust(true); return; }
+      if (k === 37) a[0] = Math.max(-MAX, a[0] - STEP);
+      else if (k === 39) a[0] = Math.min(MAX, a[0] + STEP);
+      else if (k === 38) a[1] = Math.max(-MAX, a[1] - STEP);
+      else if (k === 40) a[1] = Math.min(MAX, a[1] + STEP);
+      else return;
+      changedSoon();
+      return;
+    }
     if (k === 461 || k === 10009 || k === 27 || k === 8 || k === keys.back) { if (grab) { grab = null; render(); } else close(); return; }
     if (k === 38 || k === 40) {
       var d = k === 38 ? -1 : 1;
@@ -274,15 +357,14 @@ var Rutor = (function () {
     var b = list[row];
     if (!b) return;
     if (k === 37 || k === 39) {
-      if (grab || b.key === 'reset') return;
+      if (grab || b.key === 'reset' || b.free) return;
       setSide(b.key, k === 37 ? -1 : 1);
       changed();
       return;
     }
     if (k === 13 || k === keys.ok) {
-      if (b.key === 'reset') { save({side: {}, order: []}); grab = null; changed(); return; }
-      grab = grab ? null : b.key;
-      render();
+      if (b.key === 'reset') { save({side: {}, order: [], nudge: {}}); grab = null; changed(); return; }
+      startAdjust(b);
     }
   }, true);
 

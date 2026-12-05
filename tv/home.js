@@ -1000,6 +1000,7 @@
     out.push({label: tr('All Apps'), symbol: 'apps', run: openApps, grp: 'Appar'});
     out.push({label: tr('Shelf'), symbol: 'apps', run: openShelfEdit});
     out.push({label: tr('Home Settings'), symbol: 'settings', run: openSettings, grp: 'Inställningar'});
+    if (window.Rutor) out.push({label: 'Placera rutor', symbol: 'apps', run: function () { closePicker(); Rutor.open(function () { updateFocus(); }); }});
     if (window.IPTV) out.push({label: 'IPTV-länk', symbol: 'live_tv', run: function () { openKey('iptv'); }});
     var tvFirst = out.length;
     if (TV.canOpenSettings) out.push({label: tr('TV Settings'), symbol: 'tv_settings', run: tvSettings});
@@ -1251,7 +1252,7 @@
         step: function (d) { cycle('openPicks', ['apps', 'nuvio'], open, d); }});
     }
     if (window.Rutor) {   // Rutor (rutor.js): var kalendern, trafiken, Barça-rutan och vädret står, som Favoritappar
-      rows.push({label: 'Rutor', value: '›', rutor: true, step: function (d) {
+      rows.push({label: 'Placera rutor', value: '›', rutor: true, step: function (d) {
         if (d < 0) return;
         closeSheets();
         Rutor.open(function () { openSettings(); for (var ri = 0; ri < rowsNow.length; ri++) if (rowsNow[ri].rutor) st.row = ri; updateFocus(); });
