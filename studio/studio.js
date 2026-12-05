@@ -440,6 +440,10 @@
     var extra = $('extra').value.trim();
     if (extra) { rader.push(''); rader.push('Mer från mig: ' + extra); }
     rader.push('');
+    rader.push('Designregel (O.R.T.I. 2.0): allt ska se ut och kännas som en Apple-produkt. Följ Apples Human Interface Guidelines:' +
+      ' systemtypsnittet (SF Pro), tydlig hierarki och mycket luft, mjuka material och avrundade hörn, systemets reglage och mönster' +
+      ' (segmentreglage, grupperade listor, ark), lugna och meningsfulla rörelser, inga onödiga dekorationer. Färgerna är O.R.T.I.:s egna.');
+    rader.push('');
     rader.push('Följ CLAUDE.md i repot: ändra bara i de mappar som gäller, bara ES5 i tv/, kontor/ och lg/, och använd O.R.T.I.:s identitet (docs/identitet.md).' +
       ' Väljarna och texterna är från studion och visar var ändringen ska göras; hitta rätt ställe i koden i stället för att skriva in väljaren rakt av.' +
       ' Kör testerna som berörs, lägg ändringen på main och webb, och säg när den syns på enheterna. Fråga om något är oklart.');

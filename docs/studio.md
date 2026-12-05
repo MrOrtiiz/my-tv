@@ -16,5 +16,7 @@ förhandsgranska en annan gren än `webb`).
   beskriv med egna ord. Delen hittas igen med en väljare om O.R.T.I. ritar om den.
 - **Ändringar → Skapa prompt**: en svensk prompt med var ändringen ska gälla (tv/, webb/, kontor/, phone/), temats
   värden före → efter, delarna med text, ruta och väljare, och reglerna i CLAUDE.md.
+- **Ser ut som en Apple-app** (Yuris regel för O.R.T.I. 2.0, 2026-12-05): systemtypsnittet, verktygsfält av material,
+  segmentreglage, grupperade listor i inspektören; O.R.T.I.:s färger med champagneguld som tint. Prompterna tar med regeln.
 - Studion sparar bara sitt utkast (`studio.utkast`) i webbläsaren, inget i O.R.T.I.:s inställningar.
 - Grenen `studio` innehåller bara `studio/` och den här filen ovanpå main; den tas inte in i main om inte Yuri vill.
