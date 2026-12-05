@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>O.R.T.I. Studio</title>
+<link rel="icon" type="image/png" href="../webb/ikoner/emblem.png">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<!--
+  O.R.T.I. Studio: prova ändringar i O.R.T.I. på riktigt och få en prompt till Claude.
+  Förhandsvisningen är den riktiga O.R.T.I.-koden (grenen webb) i en ram från samma adress. Studion ändrar bara det som
+  syns i ramen, sparar aldrig något i O.R.T.I. och skriver bara egna nycklar (studio.*) i webbläsaren. Se docs/studio.md.
+-->
+<header class="topp">
+  <div class="marke">
+    <img src="../webb/ikoner/emblem.png" alt="" width="34" height="34">
+    <div>
+      <h1>O.R.T.I. Studio</h1>
+      <p>Prova en ändring här. När du är nöjd skapar studion en prompt som du klistrar in hos Claude.</p>
+    </div>
+  </div>
+  <nav class="vyer" aria-label="Vad som visas" id="vyer"></nav>
+  <div class="verktyg">
+    <button type="button" class="knapp" id="valj" aria-pressed="false" title="Klicka sedan på något i O.R.T.I. för att ändra det">Välj en del</button>
+    <button type="button" class="knapp tyst" id="ladda" title="Ladda om O.R.T.I. utan studions ändringar">Ladda om</button>
+  </div>
+</header>
+
+<main class="yta">
+  <section class="scen" id="scen" aria-label="Förhandsvisning">
+    <div class="enhet" id="enhet">
+      <iframe id="ram" title="O.R.T.I." allow="autoplay; fullscreen; screen-wake-lock"></iframe>
+    </div>
+    <p class="scenrad" id="scenrad"></p>
+  </section>
+
+  <aside class="panel" aria-label="Ändra">
+    <div class="flikar" role="tablist">
+      <button role="tab" id="f-tema" aria-controls="p-tema" aria-selected="true">Färger</button>
+      <button role="tab" id="f-del" aria-controls="p-del" aria-selected="false">Vald del</button>
+      <button role="tab" id="f-lista" aria-controls="p-lista" aria-selected="false">Ändringar <span class="antal" id="antal">0</span></button>
+    </div>
+
+    <!-- Färger: utgå från ett tema och ändra färgerna -->
+    <div class="sida" role="tabpanel" id="p-tema" aria-labelledby="f-tema">
+      <label class="falt">Utgå från
+        <select id="tema"></select>
+      </label>
+      <div class="lage" role="radiogroup" aria-label="Läge">
+        <button type="button" data-lage="dark" aria-checked="true" role="radio">Mörkt</button>
+        <button type="button" data-lage="light" aria-checked="false" role="radio">Ljust</button>
+      </div>
+      <div id="farger" class="farger"></div>
+      <label class="falt">Hörnradie <output id="radie-ut"></output>
+        <input type="range" id="radie" min="0" max="32" step="1">
+      </label>
+      <label class="falt">Typsnitt
+        <select id="typsnitt">
+          <option value="sans">Inter</option>
+          <option value="system">Systemets (som iOS)</option>
+          <option value="mono">Teknisk (jämnbred)</option>
+          <option value="serif">Rubriker i serif</option>
+        </select>
+      </label>
+      <p class="hjalp" id="tema-hjalp"></p>
+      <div class="palett">
+        <span>O.R.T.I.:s egen palett, klicka för att kopiera:</span>
+        <div id="palett"></div>
+      </div>
+      <button type="button" class="knapp tyst bred" id="tema-noll">Tillbaka till temats färger</button>
+    </div>
+
+    <!-- Vald del: det man klickat på i O.R.T.I. -->
+    <div class="sida" role="tabpanel" id="p-del" aria-labelledby="f-del" hidden>
+      <div id="del-tom" class="tom">
+        <p>Tryck på <b>Välj en del</b> och klicka sedan på det du vill ändra i O.R.T.I.: en ruta, en rubrik, en knapp eller en text.</p>
+      </div>
+      <div id="del" hidden>
+        <p class="delnamn" id="del-namn"></p>
+        <div class="upp">
+          <button type="button" class="knapp tyst" id="del-upp" title="Välj rutan eller blocket runt den här delen">Välj det runt omkring</button>
+        </div>
+        <label class="falt" id="del-text-falt">Text
+          <textarea id="del-text" rows="2"></textarea>
+        </label>
+        <label class="falt">Textstorlek <output id="del-storlek-ut">100 %</output>
+          <input type="range" id="del-storlek" min="50" max="200" step="5" value="100">
+        </label>
+        <div class="rad">
+          <label class="falt halv">Textfärg <input type="color" id="del-farg"></label>
+          <label class="falt halv">Bakgrund <input type="color" id="del-bg"></label>
+        </div>
+        <div class="rad knappar">
+          <button type="button" class="knapp tyst" id="del-dolj">Dölj</button>
+          <button type="button" class="knapp tyst" id="del-flytt-upp" title="Flytta före föregående">Flytta upp</button>
+          <button type="button" class="knapp tyst" id="del-flytt-ner" title="Flytta efter nästa">Flytta ner</button>
+        </div>
+        <label class="falt">Beskriv med egna ord (valfritt)
+          <textarea id="del-not" rows="3" placeholder="Till exempel: gör rutan högre och visa nästa match överst"></textarea>
+        </label>
+        <button type="button" class="knapp guld bred" id="del-spara">Lägg till i ändringarna</button>
+        <button type="button" class="knapp tyst bred" id="del-angra">Ångra på den här delen</button>
+      </div>
+    </div>
+
+    <!-- Ändringar och prompten -->
+    <div class="sida" role="tabpanel" id="p-lista" aria-labelledby="f-lista" hidden>
+      <ol class="lista" id="lista"></ol>
+      <p class="tom" id="lista-tom">Inga ändringar än. Ändra färgerna eller välj en del i O.R.T.I.</p>
+      <label class="falt">Något mer Claude ska veta (valfritt)
+        <textarea id="extra" rows="3" placeholder="Till exempel: samma sak på jobbets TV"></textarea>
+      </label>
+      <fieldset class="var">
+        <legend>Var ska ändringen gälla?</legend>
+        <label><input type="checkbox" value="tv"> TV:arna hemma (The Frame, projektorn, barnens LG)</label>
+        <label><input type="checkbox" value="webb"> Webben och mobilen</label>
+        <label><input type="checkbox" value="kontor"> Jobbets TV</label>
+        <label><input type="checkbox" value="phone"> O.R.T.I. Connect</label>
+      </fieldset>
+      <button type="button" class="knapp guld bred" id="skapa">Skapa prompt</button>
+      <div id="prompt-yta" hidden>
+        <textarea id="prompt" rows="14" readonly></textarea>
+        <button type="button" class="knapp guld bred" id="kopiera">Kopiera prompten</button>
+        <p class="hjalp">Klistra in den i O.R.T.I.-projektet hos Claude. Claude gör ändringen i koden och berättar när den syns.</p>
+      </div>
+      <button type="button" class="knapp tyst bred" id="rensa">Börja om</button>
+    </div>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="studio.js"></script>
+</body>
+</html>

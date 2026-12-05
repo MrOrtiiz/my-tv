@@ -1,0 +1,20 @@
+# O.R.T.I. Studio (`studio/`, grenen `studio`)
+
+Yuris verktyg för att prova ändringar i O.R.T.I. och få en färdig prompt till Claude (som Admin-redigeraren i HUL
+Lagerkarta: ändra, se resultatet direkt, spara).
+
+Länk: https://raw.githack.com/MrOrtiiz/my-tv/studio/studio/index.html (`?vy=mobil|frame|jobbet|webb`, `?gren=` för att
+förhandsgranska en annan gren än `webb`).
+
+- **Förhandsvisningen är den riktiga O.R.T.I.**: grenen `webb` (samma som Yuris genväg) i en ram på samma värd,
+  `webb/mobil.html`, `webb/ram.html?flik=hemma|jobbet` eller `webb/index.html`. Studion når ramens innehåll eftersom
+  allt ligger på raw.githack.com.
+- **Färger**: utgå från ett tema i `data/orti-teman.js`, ändra de sju färgerna per läge, hörnradie och typsnitt. Läggs
+  på ramen som utseende.js gör (variablerna på `<html>` i webben, Kontrollrummets variabler i tv/ och kontor/), utan
+  `OrtiUtseende.set` (som skulle spara och synka via valvet). Matchdagens Barça-läge går före.
+- **Vald del**: "Välj en del" och klicka i O.R.T.I.: ändra text, textstorlek, färg, bakgrund, dölj, flytta, och
+  beskriv med egna ord. Delen hittas igen med en väljare om O.R.T.I. ritar om den.
+- **Ändringar → Skapa prompt**: en svensk prompt med var ändringen ska gälla (tv/, webb/, kontor/, phone/), temats
+  värden före → efter, delarna med text, ruta och väljare, och reglerna i CLAUDE.md.
+- Studion sparar bara sitt utkast (`studio.utkast`) i webbläsaren, inget i O.R.T.I.:s inställningar.
+- Grenen `studio` innehåller bara `studio/` och den här filen ovanpå main; den tas inte in i main om inte Yuri vill.
