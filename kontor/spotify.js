@@ -311,6 +311,9 @@ var Spotify = (function () {
       return q && q.width ? Math.round((r.top - q.top) / (q.width / 1920)) : 0;
     },
     /** För tester och felsökning. */
-    state: function () { return {st: st, meter: meter, levelsOk: levelsOk, held: held}; }
+    state: function () { return {st: st, meter: meter, levelsOk: levelsOk, held: held}; },
+    /** Musikens band just nu (samma utjämnade 24 band som ringen), för ugglan (kontor/uggla.js). ok = false: nivån går
+     *  inte att läsa (ingen mätare, tyst i 4 s), då rör sig ugglan i sitt dekorativa reservläge. Läser bara, mäter inget. */
+    levels: function () { return {ok: levelsOk && playing(), level: lv, bands: levelsOk ? smooth : null}; }
   };
 })();

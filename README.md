@@ -56,6 +56,10 @@ säger Yuri det, och då görs det i alla tre mapparna (se CLAUDE.md).
   mikrofon, tänker medan Claude svarar, pratar med röstens nivå), med segmenterad HUD-ring och statuslampor:
   [docs/karna.md](docs/karna.md).
 
+- Jobbet, Kontrollrum v5: ugglan 8F Observatören, O.R.T.I.:s personliga uttryck, nere till höger när något händer, med
+  sju lägen ur riktiga händelser (redo, lyssnar, tänker, pratar, musik med equalizern i ögonen, fel, klart). Egen
+  komponent i shared/, atomen orörd: [docs/uggla.md](docs/uggla.md). Förhandsvisning: `webb/uggla.html`.
+
 - Webben och TV:arna hemma: 22 teman i ljust och mörkt läge (webben: Mer → Utseende; TV:n: Hemskärm → Färgtema, i
   Kontrollrum v4/v5), skärmsläckare och valbara intron (originalanimationerna orörda): [docs/utseende.md](docs/utseende.md).
 

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Ugglan – förhandsvisning</title>
+<link rel="stylesheet" href="../shared/uggla.css">
+<style>
+  :root { --bg: #02060D; --card: rgba(12, 32, 51, 0.55); --line: rgba(196, 228, 242, 0.14); --text: #EAF4F7; --dim: #9FB6C2; --gold: #D9A441; }
+  body.ljus { --bg: #EEF2F5; --card: rgba(255, 255, 255, 0.7); --line: rgba(12, 32, 51, 0.12); --text: #0C2033; --dim: #487C9C; }
+  body.tema { --bg: #1B1026; --card: rgba(60, 36, 82, 0.5); --text: #F3EAFB; --dim: #C7B4DA; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body { font: 16px/1.4 -apple-system, system-ui, "SF Pro Text", Inter, sans-serif; padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    -webkit-transition: background 0.4s ease; transition: background 0.4s ease; }
+  main { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 28px; font-weight: 700; margin: 8px 0 4px; }
+  .lead { color: var(--dim); margin: 0 0 16px; }
+  .scen { display: flex; justify-content: center; padding: 8px 0 16px; }
+  .scen .uggla { width: min(560px, 100%); --uggla-text: var(--text); --uggla-dim: var(--dim); font-size: 18px; }
+  body.tv .scen .uggla { width: 400px; font-size: 22px; }
+  body.mobil .scen .uggla { width: 260px; font-size: 15px; }
+  .kort { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px; margin-bottom: 16px;
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+  .kort h2 { font-size: 13px; font-weight: 600; color: var(--dim); margin: 0 0 8px; }
+  .val { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { font: inherit; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 22px; padding: 10px 16px; min-height: 44px; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .not { font-size: 13px; color: var(--dim); margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ugglan Observatören</h1>
+  <p class="lead">Förhandsvisning av den riktiga komponenten (shared/uggla.js). Här väljer du läget själv; i appen styrs det bara av riktiga händelser.</p>
+  <div class="scen" id="scen"></div>
+
+  <div class="kort">
+    <h2>Läge (förhandsvisning, inte riktiga händelser)</h2>
+    <div class="val" id="lagen"></div>
+    <p class="not">Pratar och Musik har ingen riktig ljudkälla här, så de visar det dekorativa reservläget. På jobbets TV följer de talets nivå och Spotifys band när de går att läsa.</p>
+  </div>
+  <div class="kort">
+    <h2>Storlek</h2>
+    <div class="val" id="storlek"></div>
+  </div>
+  <div class="kort">
+    <h2>Bakgrund (för att granska genomskinligheten)</h2>
+    <div class="val" id="bakgrund"></div>
+  </div>
+</main>
+<script src="../shared/uggla.js"></script>
+<script>
+  const NAMN = {redo: 'Redo', lyssnar: 'Lyssnar', tanker: 'Tänker', pratar: 'Pratar', musik: 'Musik', fel: 'Fel upptäckt', klart: 'Klart'};
+  const TEXT = {musik: 'Ljudnivån går inte att läsa här; ögonen rör sig i ett eget lugnt mönster.', pratar: 'Ingen riktig röst här: dekorativt reservläge.',
+    fel: 'Exempel: rösten gick inte att nå.', klart: 'Exempel: ett uppdrag är markerat klart.'};
+  let view = null, lage = 'redo', detail = 'dator';
+  function bygg() {
+    if (view) view.destroy();
+    document.body.classList.remove('tv', 'mobil', 'dator');
+    document.body.classList.add(detail);
+    view = OrtiUggla.mount(document.getElementById('scen'), {detail});
+    view.set(lage, TEXT[lage] || '');
+  }
+  function knappar(id, lista, nu, val) {
+    const box = document.getElementById(id);
+    for (const [k, namn] of lista) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = namn; b.dataset.k = k;
+      b.setAttribute('aria-pressed', String(k === nu));
+      b.onclick = () => { box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); val(k); };
+      box.appendChild(b);
+    }
+  }
+  knappar('lagen', Object.entries(NAMN), 'redo', k => { lage = k; view.set(k, TEXT[k] || ''); });
+  knappar('storlek', [['mobil', 'Mobil'], ['dator', 'Dator'], ['tv', 'TV']], 'dator', k => { detail = k; bygg(); });
+  knappar('bakgrund', [['mork', 'Mörk'], ['ljus', 'Ljus'], ['tema', 'Temafärg']], 'mork', k => {
+    document.body.classList.toggle('ljus', k === 'ljus'); document.body.classList.toggle('tema', k === 'tema');
+  });
+  const start = new URLSearchParams(location.search).get('lage');
+  if (start && NAMN[start]) { lage = start; document.querySelectorAll('#lagen button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.k === start))); }
+  bygg();
+</script>
+</body>
+</html>

@@ -128,6 +128,13 @@ var Uppdrag = (function () {
   function receive(text, at) {
     var r = parse(text);
     if (!r) return false;
+    // Ugglan (kontor/uggla.js): ett uppdrag som var öppet och nu är markerat klart är ett bekräftat resultat → Klart.
+    if (window.OrtiUgglaLage && db.items && db.items.length) {
+      var was = {}, nu = null;
+      for (var wi = 0; wi < db.items.length; wi++) was[db.items[wi].id] = db.items[wi].s;
+      for (var ni = 0; ni < r.items.length; ni++) if (r.items[ni].s === 'done' && was[r.items[ni].id] && was[r.items[ni].id] !== 'done') { nu = r.items[ni]; break; }
+      if (nu) OrtiUgglaLage.klart('Klart: ' + nu.t + '.');
+    }
     db.items = r.items;
     db.list = r.list || db.list || '';
     db.at = at || Date.now();
