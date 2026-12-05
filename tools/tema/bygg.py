@@ -1,6 +1,6 @@
-"""Bygger tv/tema-mall.js: temana från data/orti-teman.js och färgreglerna ur tv/holo4.css, för TV:arna hemma.
+"""Bygger tv/tema-mall.js: temana från data/orti-teman.js och färgreglerna ur tv/holo4.css och shared/apple-tv.css, för TV:arna hemma.
 
-Kör från repots rot efter en ändring i data/orti-teman.js eller tv/holo4.css:
+Kör från repots rot efter en ändring i data/orti-teman.js, tv/holo4.css eller shared/apple-tv.css:
     python3 tools/tema/bygg.py
 tools/tema/test.py kontrollerar att filen är aktuell.
 
@@ -53,8 +53,9 @@ def regler(path):
 
 
 def main():
-    data = {'teman': teman(), 'css': regler(os.path.join(ROOT, 'tv', 'holo4.css'))}
-    text = ('/* GENERERAD av tools/tema/bygg.py från data/orti-teman.js och tv/holo4.css: ändra där och kör skriptet igen. */\n'
+    # holo4.css och Apple-stilen (shared/apple-tv.css, läses efter holo4.css och har :not(#apple) för högre vikt)
+    data = {'teman': teman(), 'css': regler(os.path.join(ROOT, 'tv', 'holo4.css')) + regler(os.path.join(ROOT, 'shared', 'apple-tv.css'))}
+    text = ('/* GENERERAD av tools/tema/bygg.py från data/orti-teman.js, tv/holo4.css och shared/apple-tv.css: ändra där och kör skriptet igen. */\n'
             'window.ORTI_TEMA_MALL = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     out = os.path.join(ROOT, 'tv', 'tema-mall.js')
     if '--kontroll' in sys.argv:

@@ -146,7 +146,7 @@ var Holo4 = (function () {
   }
 
   function tag(g, label, x, y, w) {
-    if (APPLE) { text(g, OrtiApple.label(label), x, y + 13, 22, 'rgb(255, 241, 207)', 'left', 600, 0); return; }
+    if (APPLE) { text(g, OrtiApple.label(label), x, y + 13, 22, 'rgb(' + tc('255, 241, 207') + ')', 'left', 600, 0); return; }
     if (v5) {   // v5 (som förhandsvisningen): rubriken i dämpat guld utan band, en tunn linje under
       text(g, label, x, y + 13.5, 15, 'rgb(' + tc('205, 179, 140') + ')', 'left', 500, 1.5);
       line(g, x, y + 25.5, x + w, y + 25.5, 1, 'rgba(' + tc('52, 67, 76') + ', 1)');

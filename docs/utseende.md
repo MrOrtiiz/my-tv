@@ -81,10 +81,10 @@ TV:n under **Hemskärm** eller i **O.R.T.I. Connect → System → TV-inställni
 **Hur temat färgar kontrollrummet.** Rummet är byggt på temat Kontrollrums skala (bakgrund #02060D → yta #0C2033 →
 linje #2A4A5E → dämpad #8FB0C0 → text #C4E4F2 → vitt, och guldet #D9A441). `tema.js` lägger varje färg i rummet på den
 skalan efter ljushet och ger den samma plats på valt temas skala; guldtonerna blir temats accent; röda statusfärger
-(DIREKT) står kvar; genomskinligheten behålls. Det gäller holo4.css:s färgregler (mallen, med `body.tema-on` för högre
+(DIREKT) står kvar; genomskinligheten behålls. Det gäller holo4.css:s och Apple-stilens (`shared/apple-tv.css`) färgregler (mallen, med `body.tema-on` för högre
 vikt) och holo4.js:s ringar och texter (`tc()`, `Holo4.retema`). Ljust läge vänder skalan; atomen står kvar på en mörk
 scen (som på webben). Bara en stil för valt tema läggs in (~14 kB). Barça-läget på matchdag går före temat
-(`OrtiTemaTV.paus`). Ändras `data/orti-teman.js` eller `tv/holo4.css`: kör `python3 tools/tema/bygg.py`
+(`OrtiTemaTV.paus`). Ändras `data/orti-teman.js`, `tv/holo4.css` eller `shared/apple-tv.css`: kör `python3 tools/tema/bygg.py`
 (`tools/tema/test.py` kontrollerar det).
 
 **Skärmsläckarna och introna på TV:n** är webbens: samma markup, nyckelbilder och tider; lådan 1000 × 562,5 skalad 1,92

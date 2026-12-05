@@ -438,6 +438,7 @@
     if (r.language || r.city || L === tr('Temperature')) return 'Allmänt';
     if (L === tr('Theme') || L === tr('Dim') || L === 'Utseende' || /^Grafik/.test(L) || L === tr('iOS look') ||
       L === tr('Holidays') || L === tr('Weather background')) return 'Utseende';
+    if (/^Färgtema|^Intro$|^Visa introt/.test(L)) return 'Utseende';   // färgtemat och introt (tema.js, intro.js)
     if (/^Barça |^Visa Barça/.test(L)) return 'Barça';
     if (r.h4 || ((L === 'Atmosfär' || L === 'Nattläge') && r.dim !== undefined)) return 'Kontrollrum';
     if (r.kalRow || /^Kalend|^Hämta kalendrarna/.test(L)) return 'Kalender';
