@@ -20,3 +20,10 @@
 
 /* Jobbets TV, Kontrollrum v5 (kontor/uggla.js): nere till höger, under Trafiken hem. Scenen är 1920 × 1080. */
 #ugglaplats { position: absolute; right: 118px; bottom: 16px; width: 310px; font-size: 21px; z-index: 4; pointer-events: none; }
+
+/* Valet Ugglan (Hemskärm → Utseende → Assistenten): ugglan i mitten av HUD-ringen, atomen dold (inte ändrad).
+   #h4atom ligger på 720,228 och är 480 × 480; ugglan centreras på dess mitt (960, 468). */
+body.v5.uggla-mitt #h4atom .a5-wrap, body.v5.uggla-mitt #h4atom .a5-glow { visibility: hidden; }
+#ugglaplats.mitt { left: 790px; top: 322px; right: auto; bottom: auto; width: 340px; font-size: 17px; }
+#ugglaplats.mitt .uggla-status { margin-top: -14px; }
+#ugglaplats.mitt .uggla-detail { display: none; }

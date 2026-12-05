@@ -51,10 +51,21 @@ Kärnans femlägeskontrakt (`OrtiKarna`) är oförändrat: ugglan läser `OrtiKa
   mönster." Den påstår inte att den följer bas, melodi eller frekvenser. Ingen mikrofon begärs för musiken.
 - **Tal utan nivå** (ingen kurva kom med talet): referensens talrytm. `source()` säger `dekorativ`.
 
+## Valet: Kärnan, Ugglan eller Båda
+
+Hemskärm → Utseende → **Assistenten** på jobbets TV (och fliken Jobbet på webben), sparas per enhet i `Prefs`
+som `orti.visas`:
+
+| Val | Vad som syns |
+|---|---|
+| Kärnan (standard) | Atomen som förut. Ugglan syns inte och ritar inget |
+| Ugglan | Ugglan i mitten av HUD-ringen i stället för atomen, hela tiden, med läget under. Atomen döljs bara (`body.uggla-mitt`); holo4.js, ringarna, tiden och statuslamporna är orörda |
+| Båda | Atomen i mitten, ugglan nere till höger när något händer (se nedan) |
+
 ## Var den syns
 
-- **Jobbets TV (Kontrollrum v5):** nere till höger under Trafiken hem, 310 × 330 punkter. Tonas fram när något händer
-  och ned efter 4 s i Redo. Tonas också ned när en skärmsläckare, ett fönster (`.sheet.open`, sök, IPTV, fokus,
+- **Jobbets TV (Kontrollrum v5), valet Båda:** nere till höger under Trafiken hem, 310 × 330 punkter. Tonas fram när
+  något händer och ned efter 4 s i Redo. Valet Ugglan: i mitten, alltid framme. Tonas också ned när en skärmsläckare, ett fönster (`.sheet.open`, sök, IPTV, fokus,
   kodlåset m.fl.) syns eller utseendet inte är v5. Dold = ingen bildloop.
 - **Webben, fliken Jobbet:** samma sak (den visar kontor/).
 - **Hemma (`tv/`):** inte inkopplad. Hemma finns ingen röst, mikrofon eller Spotify-mätare, så ugglan skulle bara stå i Redo.

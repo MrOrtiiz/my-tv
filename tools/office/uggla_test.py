@@ -48,7 +48,7 @@ window.FMTVAndroid = {
 """
 
 SNAP = """(function(){var u=OrtiUgglaLage._state(), v=OrtiUgglaLage._view(), el=v&&v.el, k=OrtiKarna.debug();
-  return {u:u.state, text:u.text, shown:u.shown, src:u.source, running:u.running, k:k.state,
+  return {visas:u.visas, mitt:u.mitt, u:u.state, text:u.text, shown:u.shown, src:u.source, running:u.running, k:k.state,
           name:el?(el.querySelector('.uggla-name')||{}).textContent:'', detail:el?(el.querySelector('.uggla-detail')||{}).textContent:'',
           aria:el?el.querySelector('canvas').getAttribute('aria-label'):'', op:el?getComputedStyle(el).opacity:''};})()"""
 
@@ -90,6 +90,37 @@ async def main():
             await pg.wait_for_timeout(1500)
             if (await snap())['k'] == 'idle': break
         await pg.wait_for_timeout(4500)
+
+        # Valet Assistenten: Kärnan är standard (ugglan syns aldrig), sedan Båda för resten av provet
+        s = await snap()
+        rec('Standard: Kärnan, ugglan syns inte och atomen syns', s['visas'] == 'karna' and not s['shown'] and not s['mitt']
+            and await ev("getComputedStyle(document.querySelector('#h4atom .a5-wrap')).visibility") == 'visible', s)
+        await phone({'t': 'omic', 's': 'on', 'id': 'u0'})
+        await pg.wait_for_timeout(900)
+        s = await snap()
+        rec('Kärnan: ugglan syns inte heller när något händer', s['u'] == 'lyssnar' and not s['shown'] and not s['running'], s)
+        await phone({'t': 'omic', 's': 'off', 'id': 'u0'})
+        await pg.wait_for_timeout(800)
+        # Ugglan: i mitten av HUD-ringen, atomen dold, hela tiden (också i Redo)
+        await ev("Prefs.set('orti.visas', 'uggla')")
+        await pg.wait_for_timeout(1500)
+        s = await snap(); await shot('0-mitt-redo')
+        geo = await ev("""(function(){var u=document.querySelector('#ugglaplats canvas').getBoundingClientRect(), a=document.getElementById('h4atom').getBoundingClientRect();
+          return {u:[u.left+u.width/2, u.top+u.height*0.483], a:[a.left+a.width/2, a.top+a.height/2], atom:getComputedStyle(document.querySelector('#h4atom .a5-wrap')).visibility,
+                  hud:getComputedStyle(document.querySelector('#h4atom .a5-hud')).visibility};})()""")
+        rec('Ugglan: står i mitten i stället för atomen (atomen dold, HUD-ringen kvar), syns i Redo', s['mitt'] and s['shown'] and s['u'] == 'redo'
+            and geo['atom'] == 'hidden' and geo['hud'] == 'visible' and abs(geo['u'][0] - geo['a'][0]) < 6 and abs(geo['u'][1] - geo['a'][1]) < 10, [s, geo])
+        await phone({'t': 'omic', 's': 'on', 'id': 'u00'})
+        await pg.wait_for_timeout(900); await shot('0-mitt-lyssnar')
+        rec('Ugglan i mitten följer lägena (Lyssnar)', (await snap())['u'] == 'lyssnar')
+        await phone({'t': 'omic', 's': 'off', 'id': 'u00'})
+        await pg.wait_for_timeout(800)
+        rows = await ev("OrtiUgglaLage.settingRows()[0].value")
+        rec('Inställningsraden visar valet', rows == 'Ugglan', rows)
+        await ev("Prefs.set('orti.visas', 'bada')")
+        await pg.wait_for_timeout(4600)
+        s = await snap()
+        rec('Båda: atomen tillbaka i mitten', not s['mitt'] and await ev("getComputedStyle(document.querySelector('#h4atom .a5-wrap')).visibility") == 'visible', s)
 
         s = await snap()
         rec('Redo: ingen aktivitet → Redo, ugglan nedtonad och ritar inte', s['u'] == 'redo' and not s['shown'] and not s['running'], s)

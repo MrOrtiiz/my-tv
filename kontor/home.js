@@ -474,7 +474,7 @@
     var L = String(r.label || '');
     if (r.language || r.city || L === tr('Temperature')) return 'Allmänt';
     if (L === tr('Theme') || L === tr('Dim') || L === 'Utseende' || /^Grafik/.test(L) || L === tr('iOS look') ||
-      L === tr('Holidays') || L === tr('Weather background')) return 'Utseende';
+      L === tr('Holidays') || L === tr('Weather background') || L === 'Assistenten') return 'Utseende';
     if (/^Barça |^Visa Barça/.test(L)) return 'Barça';
     if (r.h4 || ((L === 'Atmosfär' || L === 'Nattläge') && r.dim !== undefined)) return 'Kontrollrum';
     if (r.kalRow || /^Kalend|^Hämta kalendrarna/.test(L)) return 'Kalender';
@@ -1255,6 +1255,10 @@
     if (window.Kalender) {   // kontorets TV: kalenderrutan, länken till Apps Script och en knapp per kalender
       var kalRows = Kalender.settingRows(function () { openKey('kalender'); });
       for (var ki = 0; ki < kalRows.length; ki++) rows.push(kalRows[ki]);
+    }
+    if (window.OrtiUgglaLage) {   // kontorets TV: kärnan, ugglan eller båda (kontor/uggla.js, docs/uggla.md)
+      var ugRows = OrtiUgglaLage.settingRows();
+      for (var ui = 0; ui < ugRows.length; ui++) rows.push(ugRows[ui]);
     }
     if (window.Spotify) {   // kontorets TV: Spotify-rutan, ringen som följer musiken, paus för möten (spotify.js)
       var spRows = Spotify.settingRows();

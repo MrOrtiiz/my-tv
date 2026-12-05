@@ -13,8 +13,14 @@
  *                   annars det dekorativa reservläget (texten säger det). Ingen extra mikrofon.
  *
  * Prioritet: fel, tal, lyssnar, tänker (kärnans egen ordning), sedan Klart, sedan Musik, sist Redo. Musiken döljer
- * aldrig något annat läge. Ugglan tonas fram när något händer och ned igen efter 4 s i Redo, och hålls borta när en
- * skärmsläckare, ett annat fönster eller en annan vy än v5 syns. ES5.
+ * aldrig något annat läge.
+ *
+ * Valet Hemskärm → Utseende → Assistenten (Prefs 'orti.visas', bara den här TV:n):
+ *   karna  Kärnan (standard): atomen som förut, ugglan syns inte och ritar inget.
+ *   uggla  Ugglan: ugglan står i mitten av HUD-ringen i stället för atomen, hela tiden. Atomen döljs bara (body.uggla-mitt,
+ *          shared/uggla.css); holo4.js, ringarna, tiden och kärnans lägen är orörda.
+ *   bada   Båda: atomen i mitten, ugglan nere till höger när något händer (tonas ned efter 4 s i Redo).
+ * Ugglan hålls borta när en skärmsläckare, ett annat fönster eller en annan vy än v5 syns. ES5.
  */
 var OrtiUgglaLage = (function () {
   'use strict';
@@ -22,7 +28,14 @@ var OrtiUgglaLage = (function () {
   var BUSY = '.sheet.open, #search.on, #iptv.on, #hud.on, #saver.on, #ambient.on, #ortisaver.on, #cmdsaver.on, #dance.on, #rush.on, #trailer.on, #kodlas.on, #o-focus.on';
   var KLART_MS = 3000, KLART_WAIT = 15000, FADE_MS = 4000;
 
+  var VAL = ['karna', 'uggla', 'bada'], NAMN = {karna: 'Kärnan', uggla: 'Ugglan', bada: 'Båda'};
   function v5() { return /(^|\s)v5(\s|$)/.test(document.body.className); }
+  function visas() { var v = typeof Prefs !== 'undefined' && Prefs.orti ? Prefs.orti('visas', 'karna') : 'karna'; return VAL.indexOf(v) >= 0 ? v : 'karna'; }
+  function setClass(e, c, on) {
+    var has = (' ' + e.className + ' ').indexOf(' ' + c + ' ') >= 0;
+    if (on && !has) e.className = (e.className ? e.className + ' ' : '') + c;
+    if (!on && has) e.className = (' ' + e.className + ' ').replace(' ' + c + ' ', ' ').replace(/^\s+|\s+$/g, '');
+  }
   function calm() { return typeof Prefs !== 'undefined' && Prefs.orti && Prefs.orti('calm', false) === true; }
   function cut(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
@@ -66,8 +79,11 @@ var OrtiUgglaLage = (function () {
     if (cur === 'pratar' && window.OrtiKarna && OrtiKarna.debug) v.voice(OrtiKarna.debug().voice);
     if (cur === 'musik') v.music(window.Spotify && Spotify.levels ? Spotify.levels() : null);
     if (cur === 'redo') { if (!redoSince) redoSince = now; } else redoSince = 0;
+    var val = visas(), mitt = val === 'uggla' && v5();
+    setClass(document.body, 'uggla-mitt', mitt);
+    setClass(v.el.parentNode, 'mitt', mitt);
     var room = v5() && !document.querySelector(BUSY);
-    v.show(room && (cur !== 'redo' || now - redoSince < FADE_MS));
+    v.show(val === 'uggla' ? room : val === 'bada' ? room && (cur !== 'redo' || now - redoSince < FADE_MS) : false);
   }
 
   function start() {
@@ -78,10 +94,19 @@ var OrtiUgglaLage = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start, 0);
 
   return {
+    /** Raden under Hemskärm → Utseende (kontor/home.js): Kärnan, Ugglan eller Båda. */
+    settingRows: function () {
+      return [{label: 'Assistenten', value: NAMN[visas()], step: function (d) {
+        var i = VAL.indexOf(visas());
+        Prefs.set('orti.visas', VAL[(i + (d || 1) + VAL.length) % VAL.length]);
+        step();
+      }}];
+    },
+    visas: visas,
     /** Ett bekräftat slutfört uppdrag (uppdrag.js). Visas när inget annat pågår, i 3 s, sedan tillbaka. */
     klart: function (text) { klartAt = Date.now(); klartUntil = 0; klartText = text || 'Uppgiften är slutförd.'; },
     /** För tester. */
-    _state: function () { return {state: cur, text: curText, shown: !!(view && !/\boff\b/.test(view.el.className)), source: view ? view.source() : '', running: view ? view.running() : false}; },
+    _state: function () { return {visas: visas(), mitt: /(^|\s)uggla-mitt(\s|$)/.test(document.body.className), state: cur, text: curText, shown: !!(view && !/\boff\b/.test(view.el.className)), source: view ? view.source() : '', running: view ? view.running() : false}; },
     _view: function () { return view; }
   };
 })();
