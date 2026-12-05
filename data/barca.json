@@ -1,5 +1,5 @@
 {
- "updated": 1796455888453,
+ "updated": 1796465486102,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -103,13 +103,11 @@
  ],
  "guide": {
   "channels": 5657,
-  "programmes": 274377,
-  "barca_listings": 72,
-  "until": "2026-12-06T08:30:00+01:00"
+  "programmes": 272559,
+  "barca_listings": 70,
+  "until": "2026-12-06T10:20:00+01:00"
  },
  "barca_titles_seen": [
-  "12-05 08:00 | Košarka – Euroleague: Real Madrid – Barcelona  | 120 min",
-  "12-05 08:00 | Fudbal – Španska liga: Barcelona – Atletico Madrid  | 120 min",
   "12-06 01:00 | Španjolska liga: Barcelona - Celta  | 105 min",
   "12-05 21:00 | UŽIVO: Španjolska liga: Barcelona - Celta  | 120 min",
   "12-05 21:00 | Barcelona-Celta Vigo  | 120 min",
@@ -118,11 +116,11 @@
   "12-05 23:10 | Futboll: La Liga Barcelona - Celta Vigo  | 135 min",
   "12-05 10:25 | Hotel Barcelona  | 115 min",
   "12-05 12:20 | Hotel Barcelona  | 115 min",
-  "12-05 07:00 | Koszykówka mężczyzn: Euroliga - mecz: Real Madryt - Barca  | 120 min",
   "12-05 21:00 | Barcelona-Celta Vigo  | 120 min",
   "12-05 23:45 | Basketball: Real Madrid - FC Barcelona  | 150 min",
   "12-06 01:35 | Barcelona vs. Celta de Vigo  | 55 min",
   "12-06 08:00 | Barcelona vs. Celta de Vigo  | 63 min",
+  "12-06 10:10 | Barcelona vs. Celta de Vigo  | 58 min",
   "12-06 02:00 | LaLiga HL 26/27 Barcelona v C Vigo  | 5 min",
   "12-05 23:30 | Euroleague: Real Madrid - Barcelona  | 105 min",
   "12-05 21:00 | UŽIVO: Španjolska liga: Barcelona - Celta  | 120 min",
@@ -132,7 +130,9 @@
   "12-05 20:50 | La Liga EA Sports 2026-27 - Barcelona x Celta de Vigo (Direto)  | 130 min",
   "12-05 20:50 | La Liga EA Sports 2026-27 - Barcelona x Celta de Vigo (Direto)  | 130 min",
   "12-05 20:50 | La Liga EA Sports 2026-27 - Barcelona x Celta de Vigo (Direto)  | 130 min",
-  "12-05 20:55 | LaLiga: Barcelona – Celta Vigo | 145 min"
+  "12-05 20:55 | LaLiga: Barcelona – Celta Vigo | 145 min",
+  "12-05 21:00 | Barcelona-Celta Vigo  | 120 min",
+  "12-05 12:35 | Basketball: Real Madrid - FC Barcelona  | 150 min"
  ],
  "table": {
   "league": "LaLiga",
