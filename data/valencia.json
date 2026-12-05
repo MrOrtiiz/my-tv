@@ -1,5 +1,5 @@
 {
- "updated": 1796422017218,
+ "updated": 1796435156413,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -52,14 +52,17 @@
  ],
  "guide": {
   "channels": 5657,
-  "programmes": 277481,
-  "barca_listings": 0,
-  "until": null
+  "programmes": 278813,
+  "barca_listings": 1,
+  "until": "2026-12-05T10:00:00+01:00"
  },
  "barca_titles_seen": [
   "12-05 07:25 | Euroleague: Efes - Valencia  | 105 min",
+  "12-05 08:00 | ŠPANSKI KUP: Real Jaen - Valencia, snimak 03.12., fudbal  | 120 min",
   "12-05 07:13 | Premier Padel Valencia P1 – Highlights  | 31 min",
-  "12-05 19:15 | Premier Padel Valencia P1 – Highlights  | 31 min"
+  "12-05 19:15 | Premier Padel Valencia P1 – Highlights  | 31 min",
+  "12-05 14:15 | Porsche Sprint Cup Challenge SE: Valencia Club Division Race 1  | 70 min",
+  "12-05 14:15 | Porsche Sprint Cup Challenge SE: Valencia Club Division Race 1  | 70 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -126,6 +129,16 @@
    },
    {
     "rank": 7,
+    "team": "Alavés",
+    "short": "Alavés",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/96.png",
+    "points": 20,
+    "played": 15,
+    "gd": 1,
+    "barca": false
+   },
+   {
+    "rank": 8,
     "team": "Racing Santander",
     "short": "Racing",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/87.png",
@@ -135,23 +148,13 @@
     "barca": false
    },
    {
-    "rank": 8,
+    "rank": 9,
     "team": "Athletic Club",
     "short": "Athletic",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/93.png",
     "points": 19,
     "played": 13,
     "gd": 4,
-    "barca": false
-   },
-   {
-    "rank": 9,
-    "team": "Alavés",
-    "short": "Alavés",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/96.png",
-    "points": 19,
-    "played": 14,
-    "gd": 1,
     "barca": false
    },
    {
@@ -169,8 +172,8 @@
     "team": "Espanyol",
     "short": "Espanyol",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/88.png",
-    "points": 16,
-    "played": 14,
+    "points": 17,
+    "played": 15,
     "gd": 0,
     "barca": false
    },
