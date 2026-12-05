@@ -176,3 +176,60 @@ body:not(#apple) #picker .box .row.focus .value { color: rgba(11, 20, 32, 0.55);
 body:not(#apple) #picker .box .row.focus .value .sym { background-color: rgba(11, 20, 32, 0.4); }
 body:not(#apple) #picker .box .list { padding: 0; background: rgba(255, 255, 255, 0.08); }
 body:not(#apple) #picker .box .hint { text-align: center; font-size: 21px; color: rgba(235, 240, 245, 0.42); }
+
+/* MARK: - Undersidorna i Genvägar (Hemskärm, Favoritappar, IPTV-länk, Om den här TV:n, språk, stad) och Alla appar:
+   samma Apple-stil som Genvägar (Yuri 2026-12-05 "även alla underkategorier, så som hemskärm"). */
+body:not(#apple) #settings .box, body:not(#apple) #shelfedit .box, body:not(#apple) #langpick .box, body:not(#apple) #citypick .box, body:not(#apple) #keypick .box, body:not(#apple) #about .box {
+  left: 540px; top: 110px; width: 840px; padding: 34px 32px 28px; border-radius: 44px;
+  background: rgba(14, 22, 33, 0.94); color: #F5F8FB;
+  -webkit-backdrop-filter: blur(40px) saturate(1.3); backdrop-filter: blur(40px) saturate(1.3);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+body:not(#apple) #settings .box .title, body:not(#apple) #shelfedit .box .title, body:not(#apple) #langpick .box .title, body:not(#apple) #citypick .box .title, body:not(#apple) #keypick .box .title, body:not(#apple) #about .box .title {
+  display: block; height: auto; margin: 0; padding: 0 12px 22px; background: none; color: #FFFFFF;
+  font-size: 46px; font-weight: 700; line-height: 1.1; letter-spacing: -0.5px; text-transform: none;
+}
+body:not(#apple) #settings .box .title .sym, body:not(#apple) #shelfedit .box .title .sym, body:not(#apple) #langpick .box .title .sym, body:not(#apple) #citypick .box .title .sym, body:not(#apple) #keypick .box .title .sym, body:not(#apple) #about .box .title .sym { display: none; }
+body:not(#apple) #settings .box .list, body:not(#apple) #shelfedit .box .list, body:not(#apple) #langpick .box .list, body:not(#apple) #citypick .box .list, body:not(#apple) #keypick .box .list, body:not(#apple) #about .box .list { border-radius: 28px; background: rgba(255, 255, 255, 0.08); }
+body:not(#apple) #settings .box .row, body:not(#apple) #shelfedit .box .row, body:not(#apple) #langpick .box .row, body:not(#apple) #citypick .box .row, body:not(#apple) #keypick .box .row, body:not(#apple) #about .box .row {
+  height: 78px; margin: 0; padding: 0 30px; border-radius: 0; line-height: 78px;
+  font-size: 30px; font-weight: 500; letter-spacing: 0; color: #F5F8FB; box-shadow: none; background: transparent;
+}
+body:not(#apple) #settings .box .row + .row::after, body:not(#apple) #shelfedit .box .row + .row::after, body:not(#apple) #langpick .box .row + .row::after, body:not(#apple) #citypick .box .row + .row::after, body:not(#apple) #keypick .box .row + .row::after, body:not(#apple) #about .box .row + .row::after {
+  content: ""; position: absolute; left: 30px; right: 0; top: 0; height: 1px; background: rgba(255, 255, 255, 0.1);
+}
+body:not(#apple) #settings .box .row.focus, body:not(#apple) #shelfedit .box .row.focus, body:not(#apple) #langpick .box .row.focus, body:not(#apple) #citypick .box .row.focus, body:not(#apple) #keypick .box .row.focus, body:not(#apple) #about .box .row.focus {
+  background: #F5F8FB; color: #0B1420; border-radius: 20px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+}
+body:not(#apple) #settings .box .row.focus::after, body:not(#apple) #shelfedit .box .row.focus::after, body:not(#apple) #langpick .box .row.focus::after, body:not(#apple) #citypick .box .row.focus::after, body:not(#apple) #keypick .box .row.focus::after, body:not(#apple) #about .box .row.focus::after, body:not(#apple) #settings .box .row.focus + .row::after, body:not(#apple) #shelfedit .box .row.focus + .row::after, body:not(#apple) #langpick .box .row.focus + .row::after, body:not(#apple) #citypick .box .row.focus + .row::after, body:not(#apple) #keypick .box .row.focus + .row::after, body:not(#apple) #about .box .row.focus + .row::after { opacity: 0; }
+body:not(#apple) #settings .box .row .value, body:not(#apple) #shelfedit .box .row .value, body:not(#apple) #langpick .box .row .value, body:not(#apple) #citypick .box .row .value, body:not(#apple) #keypick .box .row .value, body:not(#apple) #about .box .row .value { right: 30px; font-size: 26px; font-weight: 400; color: rgba(235, 240, 245, 0.55); }
+body:not(#apple) #settings .box .row .value .chev, body:not(#apple) #shelfedit .box .row .value .chev, body:not(#apple) #langpick .box .row .value .chev, body:not(#apple) #citypick .box .row .value .chev, body:not(#apple) #keypick .box .row .value .chev, body:not(#apple) #about .box .row .value .chev, body:not(#apple) #settings .box .row .value .sym, body:not(#apple) #shelfedit .box .row .value .sym, body:not(#apple) #langpick .box .row .value .sym, body:not(#apple) #citypick .box .row .value .sym, body:not(#apple) #keypick .box .row .value .sym, body:not(#apple) #about .box .row .value .sym { color: rgba(235, 240, 245, 0.35); background-color: rgba(235, 240, 245, 0.35); }
+body:not(#apple) #settings .box .row .value .chev, body:not(#apple) #shelfedit .box .row .value .chev, body:not(#apple) #langpick .box .row .value .chev, body:not(#apple) #citypick .box .row .value .chev, body:not(#apple) #keypick .box .row .value .chev, body:not(#apple) #about .box .row .value .chev { background-color: transparent; }
+body:not(#apple) #settings .box .row.focus .value, body:not(#apple) #shelfedit .box .row.focus .value, body:not(#apple) #langpick .box .row.focus .value, body:not(#apple) #citypick .box .row.focus .value, body:not(#apple) #keypick .box .row.focus .value, body:not(#apple) #about .box .row.focus .value { color: rgba(11, 20, 32, 0.6); }
+body:not(#apple) #settings .box .row.focus .value .chev, body:not(#apple) #shelfedit .box .row.focus .value .chev, body:not(#apple) #langpick .box .row.focus .value .chev, body:not(#apple) #citypick .box .row.focus .value .chev, body:not(#apple) #keypick .box .row.focus .value .chev, body:not(#apple) #about .box .row.focus .value .chev { color: rgba(11, 20, 32, 0.4); }
+body:not(#apple) #settings .box .row.focus .value .sym, body:not(#apple) #shelfedit .box .row.focus .value .sym, body:not(#apple) #langpick .box .row.focus .value .sym, body:not(#apple) #citypick .box .row.focus .value .sym, body:not(#apple) #keypick .box .row.focus .value .sym, body:not(#apple) #about .box .row.focus .value .sym { background-color: rgba(11, 20, 32, 0.4); }
+body:not(#apple) #settings .box .row.dim, body:not(#apple) #shelfedit .box .row.dim, body:not(#apple) #langpick .box .row.dim, body:not(#apple) #citypick .box .row.dim, body:not(#apple) #keypick .box .row.dim, body:not(#apple) #about .box .row.dim { color: rgba(245, 248, 251, 0.4); }
+body:not(#apple) #settings .box .hint, body:not(#apple) #shelfedit .box .hint, body:not(#apple) #langpick .box .hint, body:not(#apple) #citypick .box .hint, body:not(#apple) #keypick .box .hint, body:not(#apple) #about .box .hint { padding: 18px 12px 0; text-align: center; font-size: 21px; font-weight: 400; color: rgba(235, 240, 245, 0.42); }
+body:not(#apple) #settings .box .hint.warn, body:not(#apple) #shelfedit .box .hint.warn, body:not(#apple) #langpick .box .hint.warn, body:not(#apple) #citypick .box .hint.warn, body:not(#apple) #keypick .box .hint.warn, body:not(#apple) #about .box .hint.warn { color: #D9A441; }
+body:not(#apple) #settings .box .hint.steps, body:not(#apple) #shelfedit .box .hint.steps, body:not(#apple) #langpick .box .hint.steps, body:not(#apple) #citypick .box .hint.steps, body:not(#apple) #keypick .box .hint.steps, body:not(#apple) #about .box .hint.steps { text-align: left; }
+/* Reglagen som i iOS: grönt byts mot O.R.T.I.-guld, vit knopp */
+body:not(#apple) #settings .box .toggle, body:not(#apple) #shelfedit .box .toggle, body:not(#apple) #langpick .box .toggle, body:not(#apple) #citypick .box .toggle, body:not(#apple) #keypick .box .toggle, body:not(#apple) #about .box .toggle { border-radius: 22px; background: rgba(255, 255, 255, 0.18); box-shadow: none; }
+body:not(#apple) #settings .box .toggle::after, body:not(#apple) #shelfedit .box .toggle::after, body:not(#apple) #langpick .box .toggle::after, body:not(#apple) #citypick .box .toggle::after, body:not(#apple) #keypick .box .toggle::after, body:not(#apple) #about .box .toggle::after { border-radius: 18px; background: #FFFFFF; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3); }
+body:not(#apple) #settings .box .toggle.on, body:not(#apple) #shelfedit .box .toggle.on, body:not(#apple) #langpick .box .toggle.on, body:not(#apple) #citypick .box .toggle.on, body:not(#apple) #keypick .box .toggle.on, body:not(#apple) #about .box .toggle.on { background: #D9A441; }
+body:not(#apple) #settings .box .toggle.on::after, body:not(#apple) #shelfedit .box .toggle.on::after, body:not(#apple) #langpick .box .toggle.on::after, body:not(#apple) #citypick .box .toggle.on::after, body:not(#apple) #keypick .box .toggle.on::after, body:not(#apple) #about .box .toggle.on::after { background: #FFFFFF; }
+body:not(#apple) #settings .box .row.focus .toggle, body:not(#apple) #shelfedit .box .row.focus .toggle, body:not(#apple) #langpick .box .row.focus .toggle, body:not(#apple) #citypick .box .row.focus .toggle, body:not(#apple) #keypick .box .row.focus .toggle, body:not(#apple) #about .box .row.focus .toggle { background: rgba(11, 20, 32, 0.18); }
+body:not(#apple) #settings .box .row.focus .toggle.on, body:not(#apple) #shelfedit .box .row.focus .toggle.on, body:not(#apple) #langpick .box .row.focus .toggle.on, body:not(#apple) #citypick .box .row.focus .toggle.on, body:not(#apple) #keypick .box .row.focus .toggle.on, body:not(#apple) #about .box .row.focus .toggle.on { background: #D9A441; }
+/* Fälten (stad, nycklar): ett ljust inmatningsfält i listan */
+body:not(#apple) #citypick .box .row.field, body:not(#apple) #keypick .box .row.field { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.16); border-radius: 20px; }
+/* Favoritappar: appen som flyttas, guld som i Genvägar */
+body:not(#apple) #shelfedit .box .row.grab { background: #D9A441; color: #02060D; border-radius: 20px; -webkit-transform: none; transform: none; }
+/* Alla appar: rubriken som en stor iOS-rubrik, appikonerna med mjukare hörn */
+body:not(#apple) #apps { background: rgba(8, 14, 22, 0.9); -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px); }
+body:not(#apple) #apps h2 { left: 130px; right: auto; text-align: left; font-size: 52px; font-weight: 700; letter-spacing: -0.5px; text-transform: none; color: #FFFFFF; }
+body:not(#apple) #apps .cell .face { border-radius: 34px; }
+body:not(#apple) #apps .cell.focus .face { box-shadow: 0 22px 44px rgba(0, 0, 0, 0.5); }
+body:not(#apple) #apps .cell .label { color: rgba(235, 240, 245, 0.6); font-weight: 500; }
+body:not(#apple) #apps .cell.focus .label { color: #FFFFFF; }
+body:not(#apple) #citypick .box .row.field input, body:not(#apple) #keypick .box .row.field input { color: inherit; }
+body:not(#apple) #citypick .box .row.field.focus input::-webkit-input-placeholder, body:not(#apple) #keypick .box .row.field.focus input::-webkit-input-placeholder { color: rgba(11, 20, 32, 0.4); }
+body:not(#apple) #citypick .box .row.field.focus input::placeholder, body:not(#apple) #keypick .box .row.field.focus input::placeholder { color: rgba(11, 20, 32, 0.4); }
