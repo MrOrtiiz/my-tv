@@ -1277,7 +1277,7 @@ var Search = (function () {
   }, 4000);
 
   // Det mobilen får ändra (System → TV-inställningar): en lista med tillåtna värden, inga nycklar.
-  var TV_PREFS = {look: ['standard', 'v2', 'v3', 'v4', 'v5'], h4night: ['auto', 'off'], saver: ['photos', 'clock', 'orti', 'neural', 'barca', 'hud', 'command'],
+  var TV_PREFS = {look: ['standard', 'v2', 'v4', 'v5'], h4night: ['auto', 'off'], saver: ['photos', 'clock', 'orti', 'neural', 'barca', 'hud', 'command'],
     saverAfter: [2, 5, 10, 15, 30], 'o3.panels': [true, false], holidays: [true, false], theme: ['auto', 'light', 'dark'],
     dim: ['off', 'low', 'medium', 'high', 'auto'], weatherBg: [true, false], barca: [true, false]};
   function tvPrefs() {
@@ -1294,8 +1294,7 @@ var Search = (function () {
     if (window.OrtiSaver && OrtiSaver.supported && OrtiSaver.supported()) savers.push('orti', 'neural');
     if (window.OrtiSaver && window.OrtiBarca) savers.push('barca');
     if (window.Hud) savers.push('hud');
-    var looks = ['v2'];   // jobbets utseenden: Kontrollrum v2, v3, v4 och v5 (v4 med atomen i mitten)
-    if (window.Holo) looks.push('v3');
+    var looks = ['v2'];   // jobbets utseenden: Kontrollrum v2, v4 och v5 (v4 med atomen i mitten)
     if (window.Holo4) looks.push('v4', 'v5');
     return {saver: savers, look: looks, v4: !!window.Holo4, h4: !!window.Holo4, o3: !!window.OrtiSaver};
   }

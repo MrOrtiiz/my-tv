@@ -1136,11 +1136,10 @@
     var iptvLink = Prefs.iptv(), iptvHost = /^https?:\/\/([^\/:?#]+)/i.exec(iptvLink);
     rows.push({label: 'IPTV-länk', value: iptvLink ? (iptvHost ? iptvHost[1] : '••••') : tr('Not set'), opens: true, iptvRow: true,
       step: function (d) { if (d >= 0) openKey('iptv'); }});
-    if (window.Holo || window.Holo4) {   // kontorets TV: Kontrollrum v2, v3 (holo.js) eller v4 (holo4.js, från hemma)
-      var looks = ['v2'], lookName = {v2: 'Kontrollrum v2', v3: 'Kontrollrum v3 – Holographic', v4: 'Kontrollrum v4', v5: 'Kontrollrum v5'};
-      if (window.Holo) looks.push('v3');
+    if (window.Holo4) {   // kontorets TV: Kontrollrum v2 eller v4 (holo4.js, från hemma)
+      var looks = ['v2'], lookName = {v2: 'Kontrollrum v2', v4: 'Kontrollrum v4', v5: 'Kontrollrum v5'};
       if (window.Holo4) looks.push('v4', 'v5');   // v5 = v4 med O.R.T.I.:s atom i mitten
-      var lookApply = function () { if (window.Holo) Holo.apply(); if (window.Holo4) Holo4.apply(); };
+      var lookApply = function () { if (window.Holo4) Holo4.apply(); };
       rows.push({label: 'Utseende', value: lookName[Prefs.look()],
         step: function (d) { cycle('look', looks, Prefs.look(), d); lookApply(); }});
       var ql = {auto: 'Auto', high: 'Hög', medium: 'Mellan', low: 'Låg'};
@@ -2312,7 +2311,6 @@
     clearTimeout(restTimer);
     restTimer = setTimeout(function () {
       if (!saverOn && !ambientOn && !ortiOn && !hudOn()) return;
-      if (window.Holo) Holo.pause(true);
       if (window.Holo4) Holo4.pause(true);
     }, 1500);
   }
@@ -2320,7 +2318,7 @@
   /** Igång igen direkt när toningen ut har börjat; utan kontrollrummets startsekvens (holo4.js vaknar mjukt). */
   function wakeEngines(now) {
     clearTimeout(restTimer);
-    function go() { if (window.Holo) Holo.pause(false); if (window.Holo4) Holo4.pause(false); }
+    function go() { if (window.Holo4) Holo4.pause(false); }
     if (now) go(); else setTimeout(go, 34);
   }
 
