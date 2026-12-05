@@ -233,3 +233,18 @@ body:not(#apple) #apps .cell.focus .label { color: #FFFFFF; }
 body:not(#apple) #citypick .box .row.field input, body:not(#apple) #keypick .box .row.field input { color: inherit; }
 body:not(#apple) #citypick .box .row.field.focus input::-webkit-input-placeholder, body:not(#apple) #keypick .box .row.field.focus input::-webkit-input-placeholder { color: rgba(11, 20, 32, 0.4); }
 body:not(#apple) #citypick .box .row.field.focus input::placeholder, body:not(#apple) #keypick .box .row.field.focus input::placeholder { color: rgba(11, 20, 32, 0.4); }
+
+/* MARK: - Kategorier (Yuri 2026-12-05 "ordna upp det i passande kategorier"): varje grupp är ett eget rundat kort med
+   en liten rubrik ovanför, som Inställningar på iPhone. home.js lägger .grp före gruppens första rad och .gfirst/.glast
+   på gruppens första och sista rad. */
+body:not(#apple) #picker .box .list, body:not(#apple) #settings .box .list, body:not(#apple) #shelfedit .box .list, body:not(#apple) #langpick .box .list, body:not(#apple) #citypick .box .list, body:not(#apple) #keypick .box .list, body:not(#apple) #about .box .list { background: transparent; }
+body:not(#apple) #picker .box .row, body:not(#apple) #settings .box .row, body:not(#apple) #shelfedit .box .row, body:not(#apple) #langpick .box .row, body:not(#apple) #citypick .box .row, body:not(#apple) #keypick .box .row, body:not(#apple) #about .box .row { background: rgba(255, 255, 255, 0.08); }
+body:not(#apple) #picker .box .row.gfirst, body:not(#apple) #settings .box .row.gfirst, body:not(#apple) #shelfedit .box .row.gfirst, body:not(#apple) #langpick .box .row.gfirst, body:not(#apple) #citypick .box .row.gfirst, body:not(#apple) #keypick .box .row.gfirst, body:not(#apple) #about .box .row.gfirst { border-radius: 28px 28px 0 0; }
+body:not(#apple) #picker .box .row.glast, body:not(#apple) #settings .box .row.glast, body:not(#apple) #shelfedit .box .row.glast, body:not(#apple) #langpick .box .row.glast, body:not(#apple) #citypick .box .row.glast, body:not(#apple) #keypick .box .row.glast, body:not(#apple) #about .box .row.glast { border-radius: 0 0 28px 28px; }
+body:not(#apple) #picker .box .row.gfirst.glast, body:not(#apple) #settings .box .row.gfirst.glast, body:not(#apple) #shelfedit .box .row.gfirst.glast, body:not(#apple) #langpick .box .row.gfirst.glast, body:not(#apple) #citypick .box .row.gfirst.glast, body:not(#apple) #keypick .box .row.gfirst.glast, body:not(#apple) #about .box .row.gfirst.glast { border-radius: 28px; }
+body:not(#apple) #picker .box .row.focus, body:not(#apple) #settings .box .row.focus, body:not(#apple) #shelfedit .box .row.focus, body:not(#apple) #langpick .box .row.focus, body:not(#apple) #citypick .box .row.focus, body:not(#apple) #keypick .box .row.focus, body:not(#apple) #about .box .row.focus { background: #F5F8FB; border-radius: 20px; }
+body:not(#apple) #picker .box .grp, body:not(#apple) #settings .box .grp, body:not(#apple) #shelfedit .box .grp, body:not(#apple) #langpick .box .grp, body:not(#apple) #citypick .box .grp, body:not(#apple) #keypick .box .grp, body:not(#apple) #about .box .grp {
+  height: 56px; padding: 0 30px; line-height: 72px; box-sizing: border-box;
+  font-size: 22px; font-weight: 500; color: rgba(235, 240, 245, 0.5); white-space: nowrap;
+}
+body:not(#apple) #picker .box .grp:first-child, body:not(#apple) #settings .box .grp:first-child, body:not(#apple) #shelfedit .box .grp:first-child, body:not(#apple) #langpick .box .grp:first-child, body:not(#apple) #citypick .box .grp:first-child, body:not(#apple) #keypick .box .grp:first-child, body:not(#apple) #about .box .grp:first-child { height: 40px; line-height: 40px; }

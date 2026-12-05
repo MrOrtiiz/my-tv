@@ -437,8 +437,59 @@
     for (var i = 0; i < rows.length; i++) setClass(rows[i], 'focus', on && i === index);
     var holder = sheet.querySelector('.rows');
     if (!holder) return;
-    var visible = 7, first = Math.max(0, Math.min(rows.length - visible, index - 3));
-    holder.style.webkitTransform = holder.style.transform = 'translateY(' + (-first * 78) + 'px)';
+    markGroups(holder);
+    var list = holder.parentNode, row = rows[index];
+    if (!holder.querySelector('.grp') || !row) {
+      var visible = 7, first = Math.max(0, Math.min(rows.length - visible, index - 3));
+      holder.style.webkitTransform = holder.style.transform = 'translateY(' + (-first * 78) + 'px)';
+      return;
+    }
+    // Med grupprubriker (Inställningar på iPhone): raden mitt i fönstret, rubriken ovanför syns när det går
+    var h = list.offsetHeight, y = row.offsetTop - (h - 78) / 2;
+    var prev = row.previousSibling;
+    if (prev && hasClass(prev, 'grp') && row.offsetTop - prev.offsetTop < h) y = Math.min(y, prev.offsetTop);
+    y = Math.max(0, Math.min(holder.offsetHeight - h, y));
+    holder.style.webkitTransform = holder.style.transform = 'translateY(' + (-Math.round(y)) + 'px)';
+  }
+
+  /** Grupperna i en lista: första och sista raden i varje grupp får rundade hörn (apple-tv.css). */
+  function markGroups(holder) {
+    var kids = holder.childNodes;
+    for (var i = 0; i < kids.length; i++) {
+      var k = kids[i];
+      if (!hasClass(k, 'row')) continue;
+      var p = kids[i - 1], n = kids[i + 1];
+      setClass(k, 'gfirst', !p || hasClass(p, 'grp'));
+      setClass(k, 'glast', !n || hasClass(n, 'grp'));
+    }
+  }
+
+  /** Rubrik för en grupp i en lista, före raden den hör till. */
+  function groupTitle(holder, text) { el('div', 'grp', holder, text); }
+
+  /** Hemskärm i kategorier (Yuris önskan 2026-12-05): samma rader som förut, ordnade i grupper som Inställningar på
+   *  iPhone. Sorteringen är stabil, så raderna står i samma ordning som förut inom sin grupp. */
+  var SETTING_GROUPS = ['Allmänt', 'Utseende', 'Hemskärmen', 'Kontrollrum', 'Kalender', 'Skärmsläckare', 'Barça', 'Filmtips', 'Kopplingar', 'Den här TV:n'];
+  function settingGroup(r) {
+    var L = String(r.label || '');
+    if (r.language || r.city || L === tr('Temperature')) return 'Allmänt';
+    if (L === tr('Theme') || L === tr('Dim') || L === 'Utseende' || /^Grafik/.test(L) || L === tr('iOS look') ||
+      L === tr('Holidays') || L === tr('Weather background')) return 'Utseende';
+    if (/^Barça |^Visa Barça/.test(L)) return 'Barça';
+    if (r.h4 || ((L === 'Atmosfär' || L === 'Nattläge') && r.dim !== undefined)) return 'Kontrollrum';
+    if (r.kalRow || /^Kalend|^Hämta kalendrarna/.test(L)) return 'Kalender';
+    if (L === tr('Screensaver') || L === 'Skärmsläckare efter' || L === tr('Watch from the screensaver') ||
+      /^O\.R\.T\.I\. |^Visa /.test(L)) return 'Skärmsläckare';
+    if (r.tmdb || r.service || L === tr('Film picks') || L === tr('Picks per tab') || L === tr('Cartoons and anime') ||
+      L === tr('Picks from') || L === tr('Open picks in') || /^Rensa/.test(L)) return 'Filmtips';
+    if (r.iptvRow || L === 'Home Assistant' || /länk$/i.test(L)) return 'Kopplingar';
+    if (r.about || L === tr('TV Settings')) return 'Den här TV:n';
+    return 'Hemskärmen';
+  }
+  function groupSettings(rows) {
+    for (var i = 0; i < rows.length; i++) { rows[i].grp = settingGroup(rows[i]); rows[i].pos = i; }
+    rows.sort(function (a, b) { return (SETTING_GROUPS.indexOf(a.grp) - SETTING_GROUPS.indexOf(b.grp)) || (a.pos - b.pos); });
+    return rows;
   }
 
   function nearest(nodes, x) {
@@ -983,10 +1034,11 @@
       out.push({label: 'Fler spel kommer', symbol: 'gamepad', off: true, value: 'Snart'});
       return out;
     }
-    out.push({label: tr('All Apps'), symbol: 'apps', run: openApps});
+    out.push({label: tr('All Apps'), symbol: 'apps', run: openApps, grp: 'Appar'});
     out.push({label: tr('Shelf'), symbol: 'apps', run: openShelfEdit});
-    out.push({label: tr('Home Settings'), symbol: 'settings', run: openSettings});
+    out.push({label: tr('Home Settings'), symbol: 'settings', run: openSettings, grp: 'Inställningar'});
     if (window.IPTV) out.push({label: 'IPTV-länk', symbol: 'live_tv', run: function () { openKey('iptv'); }});
+    var tvFirst = out.length;
     if (TV.canOpenSettings) out.push({label: tr('TV Settings'), symbol: 'tv_settings', run: tvSettings});
     if (TV.name === 'android') {   // kompisens projektor: skärpa och keystone finns i projektorns egen startskärm
       // Jobbets sticka: Google TV:s startsida (Hem på fjärrkontrollen går ändå till Kontor via HomeKeyService, så
@@ -994,6 +1046,7 @@
       out.push({label: 'Google TV:s startsida', symbol: 'home', run: function () { TV.stockHome(); }});
     }
     out.push({label: tr('About this TV'), symbol: 'settings', run: openAbout});
+    out[tvFirst].grp = 'Den här TV:n';
     return out;
   }
 
@@ -1008,6 +1061,7 @@
     list.style.height = Math.min(pickItems.length, 7) * 78 + 'px';
     st.pick = 0;
     for (var i = 0; i < pickItems.length; i++) {
+      if (pickItems[i].grp) groupTitle(holder, pickItems[i].grp);
       var it = pickItems[i], row = el('div', 'row' + (it.off ? ' dim' : ''), holder);
       sym(it.symbol, row);
       row.appendChild(document.createTextNode(it.label));
@@ -1016,6 +1070,7 @@
       hover(row, Z.PICK, i);
       if (kind === 'inputs' && !it.off && st.pick === 0 && i > 0 && pickItems[0].off) st.pick = i;
     }
+    if (holder.querySelector('.grp')) list.style.height = 'auto';
     el('div', 'hint', box, 'OK öppnar, Tillbaka stänger.');
     setClass($('picker'), 'open', true);
     st.zone = Z.PICK;
@@ -1149,7 +1204,7 @@
     if (window.Holo4) {   // Kontrollrum v4: noderna av och på som Barça-rutan, och nattläget
       var notV4 = !/^v[45]$/.test(Prefs.look());
       var nodeRow = function (label, key) {
-        rows.push({label: label, toggle: Prefs.h4node(key), dim: notV4,
+        rows.push({label: label, toggle: Prefs.h4node(key), dim: notV4, h4: true,
           step: function () { Prefs.set('h4' + key, !Prefs.h4node(key)); Holo4.relayout(); }});
       };
       nodeRow('System', 'sys');
@@ -1212,7 +1267,7 @@
         step: function () { Prefs.set('servicesOff', []); Data.settingsChanged(); }});
       for (var j = 0; j < sv.length; j++) {
         (function (key, name) {
-          rows.push({label: name, toggle: !Prefs.serviceOff(key),
+          rows.push({label: name, toggle: !Prefs.serviceOff(key), service: true,
             step: function () { Prefs.setServiceOff(key, !Prefs.serviceOff(key)); Data.refresh(); Data.settingsChanged(); }});
         })(sv[j].key, sv[j].name);
       }
@@ -1270,7 +1325,7 @@
     rows.push({label: tr('Shelf'), value: '›', shelf: true, step: function (d) { if (d >= 0) openShelfEdit(); }});
     rows.push({label: tr('About this TV'), value: '›', about: true, step: function (d) { if (d >= 0) openAbout(); }});
     if (TV.canOpenSettings) rows.push({label: tr('TV Settings'), value: '›', step: function (d) { if (d >= 0) tvSettings(); }});
-    return rows;
+    return groupSettings(rows);
   }
 
   /** Skärmsläckarna som går att välja: Kontrollrum (hud.js) där den finns; O.R.T.I. och Neural kräver WebGL. */
@@ -1304,6 +1359,7 @@
     rowsNow = settingRows();
     list.style.height = Math.min(rowsNow.length, 7) * 78 + 'px';
     for (var i = 0; i < rowsNow.length; i++) {
+      if (rowsNow[i].grp && (i === 0 || rowsNow[i - 1].grp !== rowsNow[i].grp)) groupTitle(holder, rowsNow[i].grp);
       var r = rowsNow[i], row = el('div', 'row' + (r.dim ? ' dim' : ''), holder, r.label);
       if (r.toggle !== undefined) setClass(el('div', 'toggle', row), 'on', r.toggle);
       else {
@@ -1314,6 +1370,7 @@
       }
       hover(row, Z.SETTINGS, i);
     }
+    if (holder.querySelector('.grp')) list.style.height = '624px';
     el('div', 'hint', box, tr('OK or the arrows change the value.'));
     updateFocus();
   }
