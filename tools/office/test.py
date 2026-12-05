@@ -235,19 +235,19 @@ async def main():
         rec('Systemstatus försvinner igen efter visningen', await ev('OfficeView.shown().lbot') == '' and await ev('OfficeView.showing()') is None)
         await ev("Orti._sim(false)")
 
-        # MARK: Agenda
+        # MARK: Agenda (Apple-stilen skriver vanlig skrift i stället för versaler, så jämförelserna bryr sig inte om skiftläget)
         ag = await ev("""(function(){var a=document.getElementById('o-agenda'); return {stamp:a.querySelector('.stamp').textContent,
           now:(a.querySelector('.o-row.now .o-n')||{}).textContent, next:(a.querySelector('.o-row.next .o-n')||{}).textContent,
           cd:(a.querySelector('.o-row.next .o-cd')||{}).textContent, done:a.querySelectorAll('.o-row.done').length,
           gap:(a.querySelector('.o-row.gap')||{}).textContent, allday:a.querySelectorAll('.o-row.allday').length};})()""")
         rec('Agenda: pågående möte markerat', ag['now'] == 'Myloc-genomgång', ag)
-        rec('Agenda: nästa möte med nedräkning i realtid', ag['next'] == 'Leverantörsmöte Invacare' and ag['cd'].startswith('OM 32:'), ag['cd'])
-        rec('Agenda: heldag överst, antal kvar; allt ryms på platsen', ag['allday'] == 1 and ag['stamp'].endswith('4 KVAR')
+        rec('Agenda: nästa möte med nedräkning i realtid', ag['next'] == 'Leverantörsmöte Invacare' and (ag['cd'] or '').upper().startswith('OM 32:'), ag['cd'])
+        rec('Agenda: heldag överst, antal kvar; allt ryms på platsen', ag['allday'] == 1 and (ag['stamp'] or '').upper().endswith('4 KVAR')
             and await ev("(function(){var a=document.getElementById('o-agenda');return a.scrollHeight<=parseInt(a.style.maxHeight,10)+1;})()"), ag)
         dim = await ev("(function(){Office.set('rotate.slots.lmid', []); Office.set('rotate.slots.lbot', []); var a=document.getElementById('o-agenda'); a.style.maxHeight='900px'; Agenda.render();"
                        "var d=a.querySelector('.o-row.done'); var r=d?getComputedStyle(d).opacity:'saknas'; Office.set('rotate.slots', Office.DEFAULTS.rotate.slots); OfficeView.place(); Agenda.render(); return r;})()")
         rec('Agenda: genomfört möte tonas ned (när det får plats)', dim not in ('saknas', '1'), dim)
-        rec('Agenda: ledig tid mellan möten', (ag['gap'] or '').startswith('LEDIGT'), ag['gap'])
+        rec('Agenda: ledig tid mellan möten', (ag['gap'] or '').upper().startswith('LEDIGT'), ag['gap'])
         await pg.wait_for_timeout(2100)
         cd2 = await ev("(document.querySelector('#o-agenda .o-row.next .o-cd')||{}).textContent")
         rec('Agenda: nedräkningen går (uppdateras varje sekund)', cd2 != ag['cd'], '%s → %s' % (ag['cd'], cd2))
