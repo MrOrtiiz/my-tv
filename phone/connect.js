@@ -2141,11 +2141,6 @@
       }
       stat('Plex', 'Kopplas på TV:n: Sök → Koppla Plex, sedan plex.tv/link', d.s ? (d.caps.plex === true ? 'Kopplad' : d.caps.plex === false ? 'Inte kopplad' : 'Okänt') : 'Okänt');
       stat('Stremio', 'Kopplas på TV:n med en kod på link.stremio.com', 'På TV:n');
-      stat('Google Drive – Spel', 'Drive-skriptet för Spel-appen', 'Ställs in på TV:n');
-      if (d.s) form('gamesNote', 'https://script.google.com/macros/s/…/exec', function (v, id) {
-        if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(v)) { System.note(id, 'Adressen ska börja med https://script.google.com/ och sluta på /exec.', true); return false; }
-        System.note(id, 'Skickat till ' + d.name + '.'); Conn.send(d, 's', {t: 'games', url: v}, {nocache: true}).catch(function () {}); return true;
-      }, 'Skicka spellänk');
       if (d.caps.orti && d.r) {
         stat('Azure (rösten Mattias)', 'Valfritt för O.R.T.I.', 'På TV:n');
         var det = form('azureNote', 'Azure-nyckel', function (v, id) {

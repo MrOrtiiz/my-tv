@@ -21,7 +21,7 @@ sökresultaten.
 | QR | Sök → Koppla mobilen → `phone/index.html#ämne` | Knappen Mobilen → `phone/fjarr.html#ämne` |
 | TV sparar | `fmtv.search` → `topic` | `fmtv.remote` → `topic` |
 | Mobilen sparar | `fmtv.tvs` (lista), `fmtv.topic`, `fmtv.lang`, `fmtv.snap`, `fmtv.sendTo` | `fmtv.remote.topic` (en TV) |
-| Mobil → TV | hello, ask, later, open, key (Claude), iptv, games, getprefs, setprefs, close | hello, key (pilar, OK, Tillbaka), text, tmdb, orti, azure |
+| Mobil → TV | hello, ask, later, open, key (Claude), iptv, getprefs, setprefs, close | hello, key (pilar, OK, Tillbaka), text, tmdb, orti, azure |
 | TV → mobil | note, busy, res, prefs, part (delar om 3000 tecken) | hi, note, orti |
 | Gamla meddelanden | tas inte emot efter 3 min (setprefs: 12 h) | tas inte emot efter 2 min |
 
