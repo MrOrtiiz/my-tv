@@ -1,5 +1,5 @@
 {
- "updated": 1796444483318,
+ "updated": 1796455907670,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -52,15 +52,34 @@
  ],
  "guide": {
   "channels": 5657,
-  "programmes": 276981,
-  "barca_listings": 1,
-  "until": "2026-12-05T10:00:00+01:00"
+  "programmes": 274377,
+  "barca_listings": 27,
+  "until": "2026-12-06T11:00:00+01:00"
  },
  "barca_titles_seen": [
+  "12-06 08:00 | Valencia Marathon  | 150 min",
+  "12-06 08:15 | Atlétika: Valencia Maraton  | 155 min",
+  "12-06 08:15 | Atlétika: Valencia Maraton  | 155 min",
+  "12-06 08:00 | Marathon: Valencia-Marathon  | 165 min",
+  "12-06 08:00 | Valencia Marathon  | 150 min",
+  "12-06 08:00 | Valencia Marathon  | 150 min",
+  "12-06 08:00 | Valencia Marathon  | 150 min",
   "12-05 07:25 | Euroleague: Efes - Valencia  | 105 min",
+  "12-06 08:00 | Atletik: Valencia Marathon  | 165 min",
+  "12-06 08:00 | Valencia Marathon (Direto)  | 180 min",
+  "12-06 08:15 | Atlétika: Valencia Maraton  | 155 min",
+  "12-06 08:00 | Atletik: Valencia Marathon  | 165 min",
+  "12-06 08:00 | Valencia Marathon  | 150 min",
+  "12-06 08:00 | Atletik: Valencia Marathon  | 165 min",
+  "12-06 08:00 | Marathon: Valencia-Marathon  | 165 min",
   "12-05 08:00 | ŠPANSKI KUP: Real Jaen - Valencia, snimak 03.12., fudbal  | 120 min",
-  "12-05 07:13 | Premier Padel Valencia P1 – Highlights  | 31 min",
   "12-05 19:15 | Premier Padel Valencia P1 – Highlights  | 31 min",
+  "12-06 08:15 | LIVE Atletism: Maratonul de la Valencia  | 149 min",
+  "12-06 08:00 | LIVE: Atletism - Maratonul de la Valencia  | 165 min",
+  "12-06 08:00 | LIVE: Atletism - Maratonul de la Valencia  | 165 min",
+  "12-06 08:00 | Maratón de Valencia Trinidad Alfonso  | 165 min",
+  "12-06 08:00 | Maratón de Valencia Trinidad Alfonso  | 165 min",
+  "12-06 08:00 | Maratón de Valencia Trinidad Alfonso  | 165 min",
   "12-05 14:15 | Porsche Sprint Cup Challenge SE: Valencia Club Division Race 1  | 70 min",
   "12-05 14:15 | Porsche Sprint Cup Challenge SE: Valencia Club Division Race 1  | 70 min"
  ],
