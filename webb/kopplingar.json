@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "uppdaterad": "2026-12-05",
+  "uppdaterad": "2026-12-06",
   "om": "Alla kopplingar i O.R.T.I. (Free My TV, My TV på webben, O.R.T.I. Connect och servrarna). Repot är publikt: här står bara vad kopplingen gör och vilka valvnycklar den använder, aldrig nycklar, lösenord eller e-post. Konto, e-post och anteckningar skrivs in på sidan Valvet och kopplingar och sparas krypterat i valvet. Regel: varje ny koppling läggs till här samma dag (CLAUDE.md).",
   "kategorier": [
     {"id": "server", "namn": "Egna servrar (Cloudflare)"},
@@ -278,6 +278,11 @@
       "id": "genvagar-iphone", "namn": "iPhone-genvägen O.R.T.I. uppdrag", "kategori": "jobb", "status": "aktiv",
       "vad": "Genväg på iPhonen (automation på kontorets wifi och vissa tider) som skickar arbetsuppgifter till jobbets TV (Mission Control) via TV:ns eget ämne. Stegen står i mobilappen.",
       "var": ["Jobb-TV", "Mobil"], "konto": "", "nycklar": [], "utanforValvet": "Genvägen finns bara i iPhonens Genvägar.", "filer": ["docs/orti-office.md"], "registrerad": "2026-12-05"
+    },
+    {
+      "id": "supabase", "namn": "Supabase (databasen för lagerkartan på jobbet)", "kategori": "jobb", "status": "aktiv",
+      "vad": "Konto hos Supabase för databasen till lagerkartan på jobbet (eget privat repo, inte my-tv). Kopplat till GitHub med O.R.T.I.-kontot, så inloggningen sker med GitHub och inget eget lösenord. Projektet ska ligga i region Stockholm och skickar mejl om nya ärenden via ett flöde i Power Automate. Inget i My TV använder det.",
+      "var": ["Lagerkartan (jobbet)"], "konto": "Supabase, inloggning med GitHub (O.R.T.I.-kontot)", "nycklar": [], "utanforValvet": "Databaslösenordet och tvåfaktorn för Supabase: lösenordshanteraren. Projektets adress och nycklar står bara i lagerkartans egna inställningar.", "uppgifter": [{"id": "projekt", "label": "Supabase-projektets namn", "viktig": false}], "filer": [], "registrerad": "2026-12-06"
     },
     {
       "id": "samsung-cert", "namn": "Samsung-certifikaten (The Frame och projektorn)", "kategori": "drift", "status": "aktiv",
