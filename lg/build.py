@@ -73,6 +73,12 @@ def offline_copy(version):
     files['app/index.html'] = html.encode('utf-8')
     for name in ('barn.js', 'devmode.js'):
         files['app/lg/' + name] = read(os.path.join(LG, name))
+    # Gemensamma filer för tv/ och kontor/ (etapp 1): index.html läser dem som ../shared/, alltså bredvid app/.
+    shared = os.path.join(ROOT, 'shared')
+    for folder, _, names in os.walk(shared):
+        for name in names:
+            path = os.path.join(folder, name)
+            files['shared/' + os.path.relpath(path, shared).replace(os.sep, '/')] = read(path)
     return files
 
 

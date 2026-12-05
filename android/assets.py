@@ -60,6 +60,12 @@ def main(out, profile='kompis'):
     shutil.copytree(os.path.join(ROOT, profile), app, ignore=shutil.ignore_patterns(*skip))
     os.makedirs(os.path.join(app, 'android'))
     shutil.copy(os.path.join(ROOT, 'android', profile + '.js'), os.path.join(app, 'android', profile + '.js'))
+    # Gemensamma filer för tv/ och kontor/ (etapp 1): kontor/index.html läser dem som ../shared/, alltså bredvid app/.
+    if profile == 'kontor':
+        shared = os.path.join(out, 'shared')
+        if os.path.exists(shared):
+            shutil.rmtree(shared)
+        shutil.copytree(os.path.join(ROOT, 'shared'), shared)
 
     path = os.path.join(app, 'index.html')
     html = open(path, encoding='utf-8').read()

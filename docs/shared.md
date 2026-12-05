@@ -15,18 +15,20 @@ Laddarna skriver in `tv/index.html` med `<base href=".../<commit>/tv/">` (LG, An
 `.../<commit>/shared/x.js` på jsDelivr, samma commit. Inget i laddarna behöver ändras.
 
 ## Det som måste hanteras innan något flyttas
-1. **Samsung-laddaren** (live2-paketet på Macen, `~/Downloads/FreeMyTV`, inte i repot): kontrollera att den också
-   sätter `<base>` mot `tv/`. Annars stannar Samsung-filerna i `tv/`.
-2. **Inbyggda kopior utan internet** (`lg/build.py`, `android/assets.py`): kopierar bara `tv/`/`kontor/` till `app/`.
-   De ska också lägga `shared/` bredvid `app/`. Gäller först vid nästa bygge; installerade TV:ar påverkas inte.
+1. **Samsung-laddaren** (`FreeMyTV-samsung.wgt` på Macen, `~/Downloads/FreeMyTV`, inte i repot): kontrollerad
+   2026-12-05. Den sätter `<base>` mot `.../<commit>/tv/` och gör `base + src` för skript och stilar, så
+   `../shared/x.js` fungerar. Dess inbyggda kopia (app/ i paketet) får shared/ först när paketet byggs om.
+2. **Inbyggda kopior utan internet** (`lg/build.py`, `android/assets.py`): lägger nu också `shared/` bredvid `app/`
+   (gjort i steg 1). Gäller först vid nästa bygge; installerade TV:ar påverkas inte.
 3. **Filer som laddas med namn i koden** (inte bara i index.html): marvel.js (home.js), kanaler.css/marvel.css
    (android/kompis.js), iptv.css/search.css/koppla.css (android/kontor.js), orti-emblem.png (holo4.js, koppla.js,
    hemcc.js), tv.js (webb/, android/), orti3d.js (home.js). Varje sådan rad pekas om, eller så stannar filen kvar.
 4. **kompis/** är en egen produkt (beslut 3) och rörs inte.
 
 ## Ordning
-- Steg 1: filer som bara laddas från index.html: coins.js, weatherbg.js, zones.js, strings.js, i18n.js, rutor.js,
-  festive.css, rush.js/rush.css, dance.js/dance.css (dance/rush även i android/index.html).
+- Steg 1 (gjort 2026-12-05): coins.js, weatherbg.js, zones.js, strings.js, i18n.js, rutor.js, festive.css ligger i
+  `shared/`. dance/rush väntar: android/index.html tar bort dem med exakt `src="dance.js"` (SKIP), så de flyttas
+  tillsammans med en ändring där.
 - Steg 2: CSS som laddas med namn (iptv.css, search.css, koppla.css, home.css, ios.css).
 - Steg 3: tv.js, orti3d.js, marvel (marvel tas bort efter 16/12 i stället).
 Varje steg på en gren, testad med tools/hemma, tools/office, tools/orti-connect och webblänken för grenen
