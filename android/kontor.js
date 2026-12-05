@@ -13,7 +13,7 @@
   c.picksOn = false;
   c.theme = 'dark';          // Kontrollrum-stilen är mörk dygnet runt
   c.saver = 'hud';
-  c.look = 'v5';             // Kontrollrum v5 (holo4.js: v4 med O.R.T.I.:s atom i mitten); v2, v3 och v4 finns kvar under Hemskärm → Utseende           // skärmsläckaren Kontrollrum (kontor/hud.js); byts under Hemskärm → Skärmsläckare         // filmtipsen kräver en TMDB-nyckel; slås på under Hemskärm om den läggs in
+  c.look = 'v5';             // Kontrollrum v5 (holo4.js: v4 med O.R.T.I.:s atom i mitten); det enda utseendet sedan 2026-12-05 (v2, v4: arkiv/utseenden-fore-v5/)           // skärmsläckaren Kontrollrum (kontor/hud.js); byts under Hemskärm → Skärmsläckare         // filmtipsen kräver en TMDB-nyckel; slås på under Hemskärm om den läggs in
   c.ownInputs = {};          // PS5 på HDMI 4 gäller The Frame
   // Mobilen (koppla.js: mobilen som fjärrkontroll och tangentbord, bra för nyckeln), Sök, Ingångar, Genvägar; inga spel.
   // Hem först: knappen Google TV öppnar stickans egen startsida (Hem på fjärrkontrollen går till Kontor, HomeKeyService).

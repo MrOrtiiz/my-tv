@@ -36,7 +36,7 @@
   // standardutseendet inte syns först. Kommer v4 inte igång (fil som inte laddas) visas startsidan ändå efter 8 s.
   try {
     var fmtvPrefs = JSON.parse(localStorage.getItem('fmtv.prefs') || '{}') || {};
-    if (/^v[45]$/.test(fmtvPrefs.look || 'v5') && fmtvPrefs.picksOn !== true) {   // v5 är standard hemma (config.js)
+    if (fmtvPrefs.picksOn !== true && !localStorage.getItem('padda.init')) {   // bara Kontrollrum v5 sedan 2026-12-05, utom på Paddan
       document.documentElement.style.background = '#02060D';
       document.body.className += (document.body.className ? ' ' : '') + 'v4-pre';
       setTimeout(function () { document.body.className = document.body.className.replace(/(^|\s)v4-pre(\s|$)/g, ' '); }, 8000);

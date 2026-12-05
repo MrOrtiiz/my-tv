@@ -2222,8 +2222,7 @@
     }
   };
   var TVPREFS = [
-    {k: 'look', n: 'Utseende', o: [['standard', 'Standard'], ['v4', 'Kontrollrum v4'], ['v5', 'Kontrollrum v5']]},
-    {k: 'h4night', n: 'Nattläge i v4', s: '22–07, svagare och lugnare', o: [['auto', 'Auto 22–07'], ['off', 'Av']]},
+    {k: 'h4night', n: 'Nattläge i kontrollrummet', s: '22–07, svagare och lugnare', o: [['auto', 'Auto 22–07'], ['off', 'Av']]},
     {k: 'saver', n: 'Skärmsläckare', o: [['photos', 'Bilder'], ['clock', 'Klocka'], ['orti', 'O.R.T.I.'], ['neural', 'O.R.T.I. – Neural Intelligence'], ['barca', 'O.R.T.I. – Barça'], ['hud', 'Kontrollrum'], ['atom', 'O.R.T.I. – Kärnan'], ['hem', 'O.R.T.I. – Command Center'],
       ['levande', 'Levande kärna'], ['horisont', 'Lugn horisont'], ['matchkvall', 'Matchkväll'], ['instrument', 'Instrument']]},
     // Utseendet från My TV på webben (TV:arna hemma, sedan 2026-12-05): temana kommer från TV:n (opts.tema)

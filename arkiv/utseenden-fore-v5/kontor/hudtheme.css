@@ -1,0 +1,84 @@
+/*
+ * Kontrollrum-stilen på hela startsidan (bara jobbets TV): mörkblå bakgrund med ringarna (hud.js, Hud.decorate),
+ * glödande cyan kanter, versala etiketter. Ligger över de vanliga mörka färgerna (.night): body har klassen hud.
+ */
+.hud #sky { background: #081524; }
+.hud #sky .grad, .hud #sky > canvas, .hud #sky .veil { display: none; }
+.hud #sky { background: radial-gradient(ellipse at center, #0F2438 0%, #091726 55%, #060F1B 100%); }
+.hud #hudbg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0.32; }
+.hud #hudbg .ring { position: absolute; left: 960px; top: 540px; width: auto; height: auto; opacity: 1; }
+.hud #hudbg .stars { -webkit-animation: hudspin 600s linear infinite; animation: hudspin 600s linear infinite; }
+.hud #hudbg .outer { -webkit-animation: hudspin 160s linear infinite; animation: hudspin 160s linear infinite; }
+.hud #hudbg .ticks { -webkit-animation: hudback 240s linear infinite; animation: hudback 240s linear infinite; }
+.hud #hudbg .band { -webkit-animation: hudspin 110s linear infinite; animation: hudspin 110s linear infinite; }
+.hud #hudbg .inner { -webkit-animation: hudback 320s linear infinite; animation: hudback 320s linear infinite; }
+
+/* Rutorna (Barça, trafiken, vädret): mörka och genomskinliga, tunn kant och hörnmarkeringar i cyan. */
+.hud .glass, .hud.night .glass, .hud.ios .glass, .hud.ios.night .glass {
+  border-radius: 6px;
+  background:
+    linear-gradient(#A7CBDE, #A7CBDE) left top / 24px 2px no-repeat,
+    linear-gradient(#A7CBDE, #A7CBDE) left top / 2px 24px no-repeat,
+    linear-gradient(#A7CBDE, #A7CBDE) right top / 24px 2px no-repeat,
+    linear-gradient(#A7CBDE, #A7CBDE) right top / 2px 24px no-repeat,
+    linear-gradient(#A7CBDE, #A7CBDE) left bottom / 24px 2px no-repeat,
+    linear-gradient(#A7CBDE, #A7CBDE) left bottom / 2px 24px no-repeat,
+    linear-gradient(#A7CBDE, #A7CBDE) right bottom / 24px 2px no-repeat,
+    linear-gradient(#A7CBDE, #A7CBDE) right bottom / 2px 24px no-repeat,
+    rgba(8, 23, 37, 0.55);
+  box-shadow: 0 0 0 1px rgba(167, 203, 222, 0.22), 0 0 24px rgba(167, 203, 222, 0.08);
+  color: #EBF5FA;
+}
+.hud #barca .head, .hud #trafik .head, .hud #weather .head, .hud .panel .head {
+  font-size: 16px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: rgba(179, 214, 230, 0.75);
+}
+.hud #barca .when, .hud.night #barca .when { color: #DDAC50; letter-spacing: 1px; text-transform: uppercase; font-size: 17px; }
+.hud #barca .stamp, .hud #trafik .stamp { letter-spacing: 2px; text-transform: uppercase; font-weight: 500; font-size: 14px; }
+.hud #barca .title { font-weight: 400; letter-spacing: 0.5px; }
+.hud #barca .channels, .hud #barca .none { color: rgba(179, 214, 230, 0.6); font-style: normal; letter-spacing: 0.5px; }
+.hud #barca .match { border-top-color: rgba(167, 203, 222, 0.14); }
+
+/* Trafikrutan som läsrad: tunna siffror i cyan, läget som en tunn ram, raden under med "::". */
+.hud #trafik .time { font-weight: 200; color: #B7D9E9; text-shadow: 0 0 18px rgba(167, 203, 222, 0.5); }
+.hud #trafik.yellow .time { color: #E6BE71; } .hud #trafik.red .time { color: #FF7A70; }
+.hud #trafik .state { background: none !important; font-size: 16px; letter-spacing: 3px; text-transform: uppercase; line-height: 32px;
+  border-radius: 3px; box-shadow: inset 0 0 0 1.5px currentColor; }
+.hud #trafik .state.green { color: #B6D9E9; } .hud #trafik .state.yellow { color: #E6BE71; } .hud #trafik .state.red { color: #FF7A70; }
+.hud #trafik .line, .hud #trafik .none { color: rgba(179, 214, 230, 0.7); text-transform: uppercase; letter-spacing: 2px; font-size: 17px; }
+
+/* Vädret: tunna siffror i cyan. */
+.hud #weather .now .temp, .hud #wxtop .temp { font-weight: 200; color: #B7D9E9; text-shadow: 0 0 18px rgba(167, 203, 222, 0.45); }
+.hud #weather .cond, .hud #weather .range, .hud #weather .sun, .hud #wxtop .meta { text-transform: uppercase; letter-spacing: 2px; color: rgba(179, 214, 230, 0.75); }
+
+/* Klockan: tunn, ljus och glödande (också i iOS-layouten, ios.css). */
+.hud.ios.no-picks #clock .time { color: #F0F8FC; font-weight: 100; text-shadow: 0 0 34px rgba(167, 203, 222, 0.55); }
+.hud.ios.no-picks #clock .date { color: rgba(179, 214, 230, 0.85); text-transform: uppercase; letter-spacing: 6px; font-size: 26px; }
+/* Statusraden överst på startsidan (hud.js, Hud.decorate). */
+.hud #hudbar { position: absolute; left: 60px; right: 60px; top: 10px; height: 34px; line-height: 34px; font-size: 15px; font-weight: 500;
+  letter-spacing: 3px; color: rgba(179, 214, 230, 0.7); border-bottom: 1px solid rgba(167, 203, 222, 0.25); white-space: nowrap; pointer-events: none; }
+.hud #hudbar .l { position: absolute; left: 0; } .hud #hudbar .r { position: absolute; right: 0; color: #B7D9E9; }
+.hud #clock, .hud.night #clock { color: #F0F8FC; text-shadow: 0 0 30px rgba(167, 203, 222, 0.5); }
+.hud #clock .date, .hud.night #clock .date { color: rgba(179, 214, 230, 0.8); text-shadow: none; }
+.hud #countdown, .hud.night #countdown { color: rgba(193, 226, 240, 0.8); }
+
+/* Knapparna uppe till höger: genomskinliga ringar, fyllda med cyan när de har fokus. */
+.hud .round, .hud.night .round {
+  background: rgba(10, 26, 42, 0.6);
+  box-shadow: 0 0 0 2px rgba(167, 203, 222, 0.55), 0 0 18px rgba(167, 203, 222, 0.3);
+  color: #CDE8F4;
+}
+.hud .round.focus, .hud.night .round.focus { background: #A7CBDE; color: #081522; box-shadow: 0 0 0 2px #CDE8F4, 0 0 30px rgba(167, 203, 222, 0.8); }
+.hud .round .tip { color: #CDE8F4; }
+
+/* Apparna: en tunn cyan kant, som lyser upp vid fokus. */
+.hud .tile, .hud.night .tile { box-shadow: 0 0 0 2px rgba(167, 203, 222, 0.28), 0 0 18px rgba(167, 203, 222, 0.12); }
+.hud .tile.focus, .hud.night .tile.focus { box-shadow: 0 0 0 3px #A7CBDE, 0 0 34px rgba(167, 203, 222, 0.6); }
+.hud .tile .label, .hud .row-title { color: rgba(193, 226, 240, 0.8); }
+
+/* Pillerna: nästa match (Barça) i bärnsten, nedräkningen i cyan. */
+.hud #barcapill, .hud.night #barcapill { background: rgba(221, 172, 80, 0.14); color: #E6BE71; box-shadow: 0 0 0 1px rgba(221, 172, 80, 0.55), 0 0 16px rgba(221, 172, 80, 0.2); }
+.hud #countdown, .hud.night #countdown { background: rgba(10, 26, 42, 0.6); box-shadow: 0 0 0 1px rgba(167, 203, 222, 0.4); }
+
+/* iOS-layouten (ios.css) ger rutorna stora rundade hörn och ett glasskimmer: här raka hörn och inget skimmer. */
+.hud #barca, .hud #trafik, .hud #weather, .hud #wxtop, .hud #platter { border-radius: 6px; }
+.hud #wxtop::before, .hud #barca::before, .hud #platter::before { display: none; }
