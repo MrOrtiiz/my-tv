@@ -436,7 +436,7 @@
   function settingGroup(r) {
     var L = String(r.label || '');
     if (r.language || r.city || L === tr('Temperature')) return 'Allmänt';
-    if (L === tr('Theme') || L === tr('Dim') || L === 'Utseende' || /^Grafik/.test(L) || L === tr('iOS look') ||
+    if (L === tr('Theme') || L === tr('Dim') || L === 'Utseende' || L === 'Assistenten' || /^Grafik/.test(L) || L === tr('iOS look') ||
       L === tr('Holidays') || L === tr('Weather background')) return 'Utseende';
     if (/^Färgtema|^Intro$|^Visa introt/.test(L)) return 'Utseende';   // färgtemat och introt (tema.js, intro.js)
     if (/^Barça |^Visa Barça/.test(L)) return 'Barça';
@@ -1247,6 +1247,10 @@
         step: function (d) { var i = tests.indexOf(OrtiBarca.testMode()); OrtiBarca.test(tests[(i + (d || 1) + tests.length) % tests.length]); }});
       rows.push({label: 'Visa Barça nu', value: '', opens: true,
         step: function (d) { if (d >= 0) { closeSheets(); setTimeout(function () { showOrti('barca'); }, 400); } }});
+    }
+    if (window.OrtiUgglaLage) {   // Kontrollrum v5: kärnan eller ugglan i mitten (tv/uggla.js, docs/uggla.md)
+      var ugRows = OrtiUgglaLage.settingRows();
+      for (var ui = 0; ui < ugRows.length; ui++) rows.push(ugRows[ui]);
     }
     if (window.Kalender) {   // kalenderrutan: länken till kalenderskriptet och en knapp per kalender (jobbet, familjen …)
       var kalRows = Kalender.settingRows(function () { openKey('kalender'); });

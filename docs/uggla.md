@@ -70,7 +70,10 @@ Bredvid ligger **Ringar** (Original, Arc, Champagne, Aurora), ringarnas färgtem
   något händer och ned efter 4 s i Redo. Valet Ugglan: i mitten, alltid framme. Tonas också ned när en skärmsläckare, ett fönster (`.sheet.open`, sök, IPTV, fokus,
   kodlåset m.fl.) syns eller utseendet inte är v5. Dold = ingen bildloop.
 - **Webben, fliken Jobbet:** samma sak (den visar kontor/).
-- **Hemma (`tv/`):** inte inkopplad. Hemma finns ingen röst, mikrofon eller Spotify-mätare, så ugglan skulle bara stå i Redo.
+- **Hemma (`tv/`, The Frame, LG, projektorn; Kontrollrum v5):** Hemskärm → Utseende → Assistenten, Kärnan (standard)
+  eller Ugglan (`tv/uggla.js`, sedan 2026-12-05). Ugglan står i mitten i stället för atomen. Hemma finns ingen röst,
+  mikrofon eller musikmätare, så den visar Redo; får kärnan riktiga händelser följer ugglan dem. Inget Båda hemma (det
+  skulle aldrig visa något). Ringarnas färger hemma kommer från Färgtema (`tv/tema.js`). Test: `tools/hemma/uggla_test.py`.
 - **Mobilvyn, Connect (`phone/`), dator utanför Jobbet-fliken:** inte inkopplad än. Komponenten klarar det (`detail:
   'mobil'|'dator'`, högupplöst bild), men det behövs riktiga händelser där först.
 

@@ -126,6 +126,8 @@ var Prefs = (function () {
     rutor: function () { var r = pick('rutor', null); return r && typeof r === 'object' ? r : {}; },
     /** Utseendet (Hemskärm → Utseende): 'standard', 'v4' (Kontrollrum v4, holo4.js) eller 'v5'
      *  (Kontrollrum v5: samma som v4 med O.R.T.I.:s logga, atomen; holo4.js). */
+    /** O.R.T.I. (tv/uggla.js, karna.js): en inställning ('orti.' + namnet), d när den inte är satt. */
+    orti: function (k, d) { var x = pick('orti.' + k, d); return x === undefined || x === null ? d : x; },
     look: function () {
       var v = pick('look', CONFIG.look || 'standard');
       return (v === 'v4' || v === 'v5') && window.Holo4 ? v : 'standard';
