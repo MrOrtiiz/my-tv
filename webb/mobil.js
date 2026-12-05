@@ -1751,6 +1751,9 @@
       var o = el('div', 'list', v);
       row(o, 'emblem', 'O.R.T.I. Connect', 'Styr TV:arna, sök och prata med O.R.T.I.', openConnect);
       row(o, ICON.budget, 'Hushållsbudget', 'Privat, krypterad i valvet', function () { show('budget'); });
+      row(o, '<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 7.5l3 3"/><path d="M18 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>', 'O.R.T.I. Studio', 'Prova ändringar och skapa en prompt till Claude', function () {
+        location.href = (window.WEBB_home || String)('studio.html');
+      });
       row(o, ICON.sync, 'Starta om', 'Laddar om My TV med den senaste koden', restart);
 
       el('h2', 'sec', v, 'Inställningar');

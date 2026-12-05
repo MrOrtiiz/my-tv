@@ -327,3 +327,8 @@ den som genväg på iPhone, iPad och Mac. Grenen `webb` tas aldrig bort; när al
 - **Mobilvyn**: kärnan så stor som skärmen tillåter (telefon 440, iPad/Mac upp till 640 efter höjden); iPad stående en
   bredare spalt (720), liggande ≥ 1000 px två spalter (toppen med kärnan till vänster, sticky; panelerna till höger).
   Vid ny storlek (vridning, fönster) ritas Hem/Jobbet om i den nya storleken.
+
+## O.R.T.I. Studio (`studio.html`, 2026-12-05)
+
+Mer → O.R.T.I. Studio (mobilvyn och TV-vyn): prova ändringar i den riktiga O.R.T.I. (färger, delar, rutor, skärmsläckare,
+intro, ikoner) och få en prompt till Claude. Sparar aldrig något i O.R.T.I. Se `docs/studio.md`.

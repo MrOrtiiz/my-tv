@@ -147,6 +147,10 @@
   rows.connect.querySelector('.mer-ri').innerHTML = '<img src="ikoner/emblem.png" alt="">';
   rows.pair = fold(og, ICON.link, 'Lägg till My TV i Connect', 'Så kan Connect styra den här webbläsaren', old['O.R.T.I. Connect']);
   rows.budget = row(og, ICON.budget, 'Hushållsbudget', 'Privat, krypterad i valvet', click('b-budget'));
+  // O.R.T.I. Studio (webb/studio.html): prova ändringar i O.R.T.I. och få en prompt till Claude
+  rows.studio = row(og, '<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 7.5l3 3"/><path d="M18 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>', 'O.R.T.I. Studio', 'Prova ändringar och skapa en prompt till Claude', function () {
+    location.href = (window.WEBB_home || String)('studio.html');
+  });
   rows.reload = row(og, ICON.sync, 'Ladda om flikarna', 'Laddar om Hemma, Jobbet och IPTV med den senaste koden', click('s-reload'));
 
   var sg = group('Inställningar');
