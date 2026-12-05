@@ -1,5 +1,5 @@
 {
- "updated": 1796465486102,
+ "updated": 1796477041343,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -12,7 +12,6 @@
    "live": true,
    "channels": [
     "LaLiga HD",
-    "SuperSport La Liga",
     "ESPN Deportes US",
     "beIN SPORTS 2 EN HD",
     "VIP beIN SPORTS 3 FHD",
@@ -22,11 +21,11 @@
     "Nova Sport 4 FHD CZ",
     "Sport Klub 1 FHD HR",
     "Super Sport 2 AL",
-    "Tring 3+ HD AL"
+    "Tring 3+ HD AL",
+    "Arena Premium 3 FHD RS"
    ],
    "channel_ids": [
     "mlaliga.es",
-    "supersportlaliga.za",
     "espndeportes.us",
     "beinsports2en.qa",
     "beinsports3.qa",
@@ -36,13 +35,14 @@
     "6123",
     "TgRFnlgrT376",
     "supersport2.al",
-    "sport3.al"
+    "sport3.al",
+    "113"
    ],
    "channel_langs": [
     "es",
     "en",
     "en",
-    "en",
+    "xx",
     "xx",
     "xx",
     "xx",
@@ -52,7 +52,7 @@
     "xx",
     "xx"
    ],
-   "more": 8
+   "more": 7
   },
   {
    "title": "Barcelona – Manchester City",
@@ -103,36 +103,36 @@
  ],
  "guide": {
   "channels": 5657,
-  "programmes": 272559,
-  "barca_listings": 70,
-  "until": "2026-12-06T10:20:00+01:00"
+  "programmes": 271572,
+  "barca_listings": 74,
+  "until": "2026-12-06T15:45:00+01:00"
  },
  "barca_titles_seen": [
   "12-06 01:00 | Španjolska liga: Barcelona - Celta  | 105 min",
   "12-05 21:00 | UŽIVO: Španjolska liga: Barcelona - Celta  | 120 min",
   "12-05 21:00 | Barcelona-Celta Vigo  | 120 min",
+  "12-06 02:00 | Barcelona-Celta Vigo  | 120 min",
+  "12-06 11:45 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Celta Vigo  | 130 min",
   "12-05 18:00 | Motorsport: FIA-Langstrecken-WM - 6 Stunden von Barcelona  | 120 min",
   "12-05 21:00 | Futboll: La Liga Barcelona - Celta Vigo  | 130 min",
   "12-05 23:10 | Futboll: La Liga Barcelona - Celta Vigo  | 135 min",
-  "12-05 10:25 | Hotel Barcelona  | 115 min",
-  "12-05 12:20 | Hotel Barcelona  | 115 min",
   "12-05 21:00 | Barcelona-Celta Vigo  | 120 min",
-  "12-05 23:45 | Basketball: Real Madrid - FC Barcelona  | 150 min",
+  "12-06 02:00 | Barcelona-Celta Vigo  | 120 min",
+  "12-06 12:00 | Koszykówka mężczyzn: Liga hiszpańska - mecz: FIATC Girona - Barca  | 105 min",
+  "12-05 23:45 | Basketball: Real Madrid - FC Barcelona  | 140 min",
   "12-06 01:35 | Barcelona vs. Celta de Vigo  | 55 min",
-  "12-06 08:00 | Barcelona vs. Celta de Vigo  | 63 min",
+  "12-06 14:00 | Barcelona vs. Celta de Vigo  | 60 min",
   "12-06 10:10 | Barcelona vs. Celta de Vigo  | 58 min",
   "12-06 02:00 | LaLiga HL 26/27 Barcelona v C Vigo  | 5 min",
   "12-05 23:30 | Euroleague: Real Madrid - Barcelona  | 105 min",
   "12-05 21:00 | UŽIVO: Španjolska liga: Barcelona - Celta  | 120 min",
   "12-06 03:30 | La Liga EA Sports 2026-27 - Barcelona x Celta de Vigo  | 120 min",
+  "12-06 11:55 | Liga Acb 26/27 - Girona x Barcelona (Direto)  | 130 min",
   "12-06 03:30 | La Liga EA Sports 2026-27 - Barcelona x Celta de Vigo  | 120 min",
+  "12-06 11:55 | Liga Acb 26/27 - Girona x Barcelona (Direto)  | 130 min",
   "12-06 03:30 | La Liga EA Sports 2026-27 - Barcelona x Celta de Vigo  | 120 min",
-  "12-05 20:50 | La Liga EA Sports 2026-27 - Barcelona x Celta de Vigo (Direto)  | 130 min",
-  "12-05 20:50 | La Liga EA Sports 2026-27 - Barcelona x Celta de Vigo (Direto)  | 130 min",
-  "12-05 20:50 | La Liga EA Sports 2026-27 - Barcelona x Celta de Vigo (Direto)  | 130 min",
-  "12-05 20:55 | LaLiga: Barcelona – Celta Vigo | 145 min",
-  "12-05 21:00 | Barcelona-Celta Vigo  | 120 min",
-  "12-05 12:35 | Basketball: Real Madrid - FC Barcelona  | 150 min"
+  "12-06 11:55 | Liga Acb 26/27 - Girona x Barcelona (Direto)  | 130 min",
+  "12-05 20:50 | La Liga EA Sports 2026-27 - Barcelona x Celta de Vigo (Direto)  | 130 min"
  ],
  "table": {
   "league": "LaLiga",
