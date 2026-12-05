@@ -28,7 +28,15 @@ var Holo4 = (function () {
   // som lyser. holo4barca.css gör samma byte i rutorna.
   // alarm: O.R.T.I. har upptäckt en driftstörning (kontor/system.js, nivå bad); blått blir rött tills felet är åtgärdat.
   var PALETTE = {std: [TEAL, DIM, ICE, AMBER], barca: ['96, 150, 255', '150, 30, 80', '255, 246, 226', '255, 198, 41'],
-    alarm: ['255, 112, 104', '122, 38, 44', '255, 236, 234', '218, 167, 70']}, palette = 'std';
+    alarm: ['255, 112, 104', '122, 38, 44', '255, 236, 234', '218, 167, 70'],
+    // Ringtemana (Hemskärm → Utseende → Ringar, Prefs 'h4rings', Yuris val 2026-12-05): bara färgerna byts, ringarnas
+    // former, tider och rörelser är desamma. 'std' (Original) är standard och orörd. Ordning: turkos, svagt, ljust,
+    // lysande, och för atomens HUD-ring (v5) guld och blått.
+    arc: ['84, 198, 255', '22, 74, 128', '230, 250, 255', '150, 236, 255', '150, 236, 255', '84, 198, 255'],
+    champagne: ['226, 204, 160', '104, 82, 52', '255, 241, 207', '217, 164, 65', '217, 164, 65', '226, 204, 160'],
+    aurora: ['184, 168, 255', '72, 58, 128', '240, 236, 255', '135, 230, 191', '135, 230, 191', '184, 168, 255']}, palette = 'std';
+  var RINGS = ['std', 'arc', 'champagne', 'aurora'];
+  function ringTheme() { var r = typeof Prefs !== 'undefined' && Prefs.h4rings ? Prefs.h4rings() : 'std'; return RINGS.indexOf(r) >= 0 ? r : 'std'; }
   var DAYS = ['SÖN', 'MÅN', 'TIS', 'ONS', 'TOR', 'FRE', 'LÖR'];
   var MON3 = ['JAN', 'FEB', 'MARS', 'APR', 'MAJ', 'JUNI', 'JULI', 'AUG', 'SEP', 'OKT', 'NOV', 'DEC'];
   // Kontrollrum v5 (body.v5, Yuris val 2026-12-01): O.R.T.I.:s logga, atomen, levande i mitten i stället för klockan;
@@ -300,7 +308,7 @@ var Holo4 = (function () {
     var sys = window.OfficeSystem && OfficeSystem.summary ? OfficeSystem.summary() : null;
     mode.alarm = !!(sys && sys.lvl === 'bad');
     setClass(b, 'h4-alarm', mode.alarm);
-    setPalette(mode.alarm ? 'alarm' : mode.barca ? 'barca' : 'std');
+    setPalette(mode.alarm ? 'alarm' : mode.barca ? 'barca' : ringTheme());
     renderBarca();
     setClass(b, 'h4-match', mode.match);
     setClass(b, 'h4-live', mode.live);
@@ -765,6 +773,7 @@ var Holo4 = (function () {
     palette = name;
     var p = PALETTE[name];
     TEAL = p[0]; DIM = p[1]; ICE = p[2]; AMBER = p[3];
+    GOLD = p[4] || GOLD0; SBLUE = p[5] || SBLUE0; hudStatic = null;   // atomens HUD-ring (v5): ritas om med nästa bild
     for (var i = 0; i < painted.length; i++) painted[i]();
     if (root) buildOrbits(q.orbits < 0 ? 1 : q.orbits);
     lastSec = -1;
@@ -940,6 +949,7 @@ var Holo4 = (function () {
   var karnaLast = 0, kf = null, atomCss = {};
   // Förhandsvisningens dämpade toner (orti-animation.html): champagneguld och mjukt stålblått.
   var STEEL = '72, 124, 156', GOLD = '199, 164, 110', SBLUE = '112, 164, 191', SEG = 24;
+  var GOLD0 = GOLD, SBLUE0 = SBLUE;   // originalets färger (ringtemat Original, Barça, larm)
 
   function buildAtom() {
     atom = el('div', '', document.getElementById('top'));
@@ -1965,6 +1975,8 @@ var Holo4 = (function () {
     },
     /** En nod slogs av eller på, eller nattläget ändrades (Hemskärm): allt läses och ritas om. */
     relayout: function () { modelKey = ''; if (running) refresh(); else apply(); },
+    /** Ringtemat ändrades (Hemskärm → Utseende → Ringar): färgerna byts direkt, utom under Barça-läget och larm. */
+    rings: function () { if (!mode.alarm && !mode.barca) setPalette(ringTheme()); return ringTheme(); },
     /** Skärmsläckarna (home.js): motorn vilar medan en av dem täcker startsidan. */
     pause: function (on) { if (paused !== !!on) { paused = !!on; if (!paused && !running) wakeNext = true; apply(); } },
     /** För tester: läget just nu. */

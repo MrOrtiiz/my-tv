@@ -129,6 +129,8 @@ var Prefs = (function () {
     },
     /** Kontrollrum v4: noderna System ('sys'), Cykler ('cycles') och Vecka ('week'), på som standard. */
     h4node: function (k) { return pick('h4' + k, true) !== false; },
+    /** Kontrollrum v4/v5: ringarnas färgtema (holo4.js), 'std' (Original), 'arc', 'champagne' eller 'aurora'. */
+    h4rings: function () { var v = pick('h4rings', 'std'); return /^(std|arc|champagne|aurora)$/.test(v) ? v : 'std'; },
     /** Kontrollrum v4: nattläget, 'auto' (22–07, svagare, varmare, lugnare) eller 'off'. */
     h4night: function () { return pick('h4night', 'auto') === 'off' ? 'off' : 'auto'; },
     /** v3:s grafik (Hemskärm → Grafik): 'auto', 'high', 'medium' eller 'low'. */

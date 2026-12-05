@@ -79,3 +79,10 @@ pågår: holo4.js har den enda.
 provades i Chrome 2026-12-01 genom reläet (låtsad ntfy), med Chromes låtsade mikrofon i mobilen och `Orti._sim` för
 talet (samma bild som rösten, ljudkurvan ur texten). **Inte provat på stickan än**: bildfrekvensen med HUD-ringen och
 den riktiga röstens nivå där.
+
+## Ringtemana (2026-12-05)
+
+Hemskärm → Utseende → **Ringar** på jobbets TV (Prefs `h4rings`): Original (standard), Arc (isblått, utan guld),
+Champagne (varmt guld) och Aurora (lavendel med mintgrönt). Bara färgerna byts, via paletterna i `kontor/holo4.js`
+(`PALETTE`, `setPalette`, `Holo4.rings()`): ringarnas former, tider, segment och rörelser är originalets. Barça-läget
+och larmet går före ringtemat och tar tillbaka sina egna färger. Valet ligger bredvid Assistenten (`kontor/uggla.js`).

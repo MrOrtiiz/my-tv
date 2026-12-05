@@ -96,11 +96,21 @@ var OrtiUgglaLage = (function () {
   return {
     /** Raden under Hemskärm → Utseende (kontor/home.js): Kärnan, Ugglan eller Båda. */
     settingRows: function () {
-      return [{label: 'Assistenten', value: NAMN[visas()], step: function (d) {
+      var rows = [{label: 'Assistenten', value: NAMN[visas()], step: function (d) {
         var i = VAL.indexOf(visas());
         Prefs.set('orti.visas', VAL[(i + (d || 1) + VAL.length) % VAL.length]);
         step();
       }}];
+      // Ringarnas färgtema (holo4.js, Kontrollrum v4/v5). Bara färgerna; former och rörelser är originalets.
+      if (window.Holo4 && Holo4.rings && Prefs.h4rings) {
+        var R = ['std', 'arc', 'champagne', 'aurora'], RN = {std: 'Original', arc: 'Arc', champagne: 'Champagne', aurora: 'Aurora'};
+        rows.push({label: 'Ringar', value: RN[Prefs.h4rings()], step: function (d) {
+          var i = R.indexOf(Prefs.h4rings());
+          Prefs.set('h4rings', R[(i + (d || 1) + R.length) % R.length]);
+          Holo4.rings();
+        }});
+      }
+      return rows;
     },
     visas: visas,
     /** Ett bekräftat slutfört uppdrag (uppdrag.js). Visas när inget annat pågår, i 3 s, sedan tillbaka. */

@@ -62,6 +62,8 @@ som `orti.visas`:
 | Ugglan | Ugglan i mitten av HUD-ringen i stället för atomen, hela tiden, med läget under. Atomen döljs bara (`body.uggla-mitt`); holo4.js, ringarna, tiden och statuslamporna är orörda |
 | Båda | Atomen i mitten, ugglan nere till höger när något händer (se nedan) |
 
+Bredvid ligger **Ringar** (Original, Arc, Champagne, Aurora), ringarnas färgtema: se `docs/karna.md`.
+
 ## Var den syns
 
 - **Jobbets TV (Kontrollrum v5), valet Båda:** nere till höger under Trafiken hem, 310 × 330 punkter. Tonas fram när
