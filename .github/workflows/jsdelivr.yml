@@ -15,6 +15,7 @@ on:
       - 'kompis/**'
       - 'iptv/**'
       - 'lg/**'
+      - 'shared/**'
   workflow_dispatch:
 
 concurrency:
@@ -41,7 +42,7 @@ jobs:
             done
           done
           # Sedan alla filer i mapparna, 16 åt gången.
-          git ls-files tv kontor kompis iptv lg \
+          git ls-files tv kontor kompis iptv lg shared \
             | grep -E '\.(html|js|css|json|png|svg|jpg|webp|woff2?)$' \
             | sed "s#^#$BASE/#" \
             | xargs -P 16 -n 1 curl -s -o /dev/null --max-time 60 -w '%{http_code}\n' \
