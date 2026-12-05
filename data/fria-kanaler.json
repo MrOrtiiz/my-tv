@@ -1,5 +1,5 @@
 {
- "updated": 1796362240314,
+ "updated": 1796448189272,
  "source": "iptv-org (github.com/iptv-org/iptv)",
  "groups": [
   {
@@ -686,6 +686,11 @@
      "url": "https://directes-tv-int.3catdirectes.cat/live-origin/canal324-hls/master.m3u8"
     },
     {
+     "name": "7 TeleValencia",
+     "logo": "https://i.imgur.com/ILfXDRs.png",
+     "url": "https://play.cdn.enetres.net/9E9557EFCEBB43A89CEC8FBD3C500247022/028/playlist.m3u8"
+    },
+    {
      "name": "7TV",
      "logo": "https://i.imgur.com/rnzMR9R.png",
      "url": "https://especial7tv.gestec-video.com/hls/7TVSEVILLA.m3u8"
@@ -694,11 +699,6 @@
      "name": "8 La Marina TV",
      "logo": "https://i.imgur.com/BTJvvBK.png",
      "url": "https://streaming005.gestec-video.com/hls/canal24.m3u8"
-    },
-    {
-     "name": "A Nove TV",
-     "logo": "https://i.ibb.co/JKpTCwP/LOGO-TV-SOMBRA.png",
-     "url": "https://cloud.streamingconnect.tv/hls/anove/anove.m3u8"
     },
     {
      "name": "A Punt",
@@ -1021,11 +1021,6 @@
      "url": "https://zuzenean.goienamedia.eus/goiena-telebista.m3u8"
     },
     {
-     "name": "Guada TV",
-     "logo": "https://i.imgur.com/YaDNsYN.png",
-     "url": "https://cloud.streamingconnect.tv/hls/guadatv/guadatv.m3u8"
-    },
-    {
      "name": "Historia HD",
      "logo": "https://i.imgur.com/VUy8xIG.png",
      "url": "https://d1k3vzh2ivy22k.cloudfront.net/Historia1080.m3u8"
@@ -1079,11 +1074,6 @@
      "name": "Mijas 3.40TV",
      "logo": "https://i.imgur.com/RH1zLLs.png",
      "url": "https://streaming004.gestec-video.com/hls/MIJAS.m3u8"
-    },
-    {
-     "name": "Mirame TV",
-     "logo": "https://i.imgur.com/LK4pLgT.png",
-     "url": "https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=13696&live=1"
     },
     {
      "name": "Music TV Granada",
@@ -1261,11 +1251,6 @@
      "url": "https://rtvclive.flumotion.cloud/rtvc1live/smil:channel1PRG.smil/playlist.m3u8"
     },
     {
-     "name": "Televisión Aranda",
-     "logo": "https://i.imgur.com/FwIIdKG.png",
-     "url": "https://cloud.streamingconnect.tv/hls/telearanda/telearanda.m3u8"
-    },
-    {
      "name": "Televisión Consciente",
      "logo": "https://i.imgur.com/6QVHKPw.png",
      "url": "https://cdn318.fractalmedia.es/318/live/hls/tvc/master.m3u8"
@@ -1279,6 +1264,11 @@
      "name": "Tito TV",
      "logo": "https://tvomix.com/Logos/Titotv.png",
      "url": "https://cloud.tvomix.com/TITOTV/index.m3u8"
+    },
+    {
+     "name": "Trece TV",
+     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Trece.svg/960px-Trece.svg.png",
+     "url": "https://play.cdn.enetres.net/091DB7AFBD77442B9BA2F141DCC182F5021/live.smil/playlist.m3u8"
     },
     {
      "name": "TV Artequatre",
@@ -1359,6 +1349,16 @@
      "name": "TVO Jesus",
      "logo": "https://tvomix.com/Logos/Tvojesus.png",
      "url": "https://cloud.tvomix.com/TVOJESUS/index.m3u8"
+    },
+    {
+     "name": "TVOMIX",
+     "logo": "https://ugc.production.linktr.ee/7ef61237-c46d-456b-afe3-a42ef49a979e_Mejorado2.png",
+     "url": "https://cloud.tvomix.com/TVOMIX/index.m3u8"
+    },
+    {
+     "name": "TVReus",
+     "logo": "https://i.imgur.com/Ee0C8UH.jpg",
+     "url": "https://eu1.servers10.com:8081/8166/index.m3u8"
     }
    ]
   },
@@ -1608,52 +1608,52 @@
     {
      "name": "ABC News Live 1",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png",
-     "url": "https://abcnews-streams.akamaized.net/hls/live/2023560/abcnewshudson1/master.m3u8"
+     "url": "https://abcnews-livestreams.akamaized.net/out/v1/42a9b78d0a1f4b6599bbdfb1ae512bc4/abcn-live-01-cmaf-manifest/abcn-live-01-index.m3u8"
     },
     {
      "name": "ABC News Live 10",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png",
-     "url": "https://abcnews-streams.akamaized.net/hls/live/2023569/abcnewshudson10/master.m3u8"
+     "url": "https://abcnews-livestreams.akamaized.net/out/v1/6a597119dbd5428a82dc11a2f514a1a2/abcn-live-10-cmaf-manifest/abcn-live-10-index.m3u8"
     },
     {
      "name": "ABC News Live 2",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png",
-     "url": "https://abcnews-streams.akamaized.net/hls/live/2023561/abcnewshudson2/master.m3u8"
+     "url": "https://abcnews-livestreams.akamaized.net/out/v1/d2152c41f0834ad585e5157619b5887b/abcn-live-02-cmaf-manifest/abcn-live-02-index.m3u8"
     },
     {
      "name": "ABC News Live 3",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png",
-     "url": "https://abcnews-streams.akamaized.net/hls/live/2023562/abcnewshudson3/master.m3u8"
+     "url": "https://abcnews-livestreams.akamaized.net/out/v1/db9dd7bcb4ae42a884cd9d77b3b2c672/abcn-live-03-cmaf-manifest/abcn-live-03-index.m3u8"
     },
     {
      "name": "ABC News Live 4",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png",
-     "url": "https://abcnews-streams.akamaized.net/hls/live/2023563/abcnewshudson4/master.m3u8"
+     "url": "https://abcnews-livestreams.akamaized.net/out/v1/73789642c651477a9dda4ddf9e97cebd/abcn-live-04-cmaf-manifest/abcn-live-04-index.m3u8"
     },
     {
      "name": "ABC News Live 5",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png",
-     "url": "https://abcnews-streams.akamaized.net/hls/live/2023564/abcnewshudson5/master.m3u8"
+     "url": "https://abcnews-livestreams.akamaized.net/out/v1/173a6e46d5c5423d9611bc7fb7899c73/abcn-live-05-cmaf-manifest/abcn-live-05-index.m3u8"
     },
     {
      "name": "ABC News Live 6",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png",
-     "url": "https://abcnews-streams.akamaized.net/hls/live/2023565/abcnewshudson6/master.m3u8"
+     "url": "https://abcnews-livestreams.akamaized.net/out/v1/9a9ee355c85a41139f57059aa69e2dbb/abcn-live-06-cmaf-manifest/abcn-live-06-index.m3u8"
     },
     {
      "name": "ABC News Live 7",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png",
-     "url": "https://abcnews-streams.akamaized.net/hls/live/2023566/abcnewshudson7/master.m3u8"
+     "url": "https://abcnews-livestreams.akamaized.net/out/v1/154d2c2958f641ebaff682b130320ea5/abcn-live-07-cmaf-manifest/abcn-live-07-index.m3u8"
     },
     {
      "name": "ABC News Live 8",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png",
-     "url": "https://abcnews-streams.akamaized.net/hls/live/2023567/abcnewshudson8/master.m3u8"
+     "url": "https://abcnews-livestreams.akamaized.net/out/v1/b95119c72ad7477ca49c4d9dfd1271d5/abcn-live-08-cmaf-manifest/abcn-live-08-index.m3u8"
     },
     {
      "name": "ABC News Live 9",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png",
-     "url": "https://abcnews-streams.akamaized.net/hls/live/2023568/abcnewshudson9/master.m3u8"
+     "url": "https://abcnews-livestreams.akamaized.net/out/v1/4122fc2fd19e4064861b3c6a096286fb/abcn-live-09-cmaf-manifest/abcn-live-09-index.m3u8"
     }
    ]
   },
@@ -1791,11 +1791,6 @@
      "url": "http://88.212.7.14/live/test_bbc_eartch_hevc/playlist.m3u8"
     },
     {
-     "name": "BBC Earth Romania (576i)",
-     "logo": "https://i.imgur.com/nGSsUd4.png",
-     "url": "https://rundle.tv/proxy5.php?src=https://saruman1.tharen001.cfd/ert/usergenrx8ofzq1kr.m3u8"
-    },
-    {
      "name": "BBC First Romania (576i)",
      "logo": "https://i.imgur.com/UBoBYUI.png",
      "url": "https://rundle.tv/proxy5.php?src=https://onyx1.mofta001.cfd/bibi1/usergendxn09l2s6cek.m3u8"
@@ -1891,11 +1886,6 @@
      "url": "https://mn-nl.mncdn.com/alhiwar_live/smil:alhiwar.smil/playlist.m3u8"
     },
     {
-     "name": "AMC Europe Romania (576i)",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/AMC_logo_2019.svg/960px-AMC_logo_2019.svg.png",
-     "url": "https://rundle.tv/proxy5.php?src=https://saruman1.tharen001.cfd/amece/usergenrx3oq1kr.m3u8"
-    },
-    {
      "name": "Anand TV",
      "logo": "https://i.imgur.com/5VOPFzs.png",
      "url": "https://live-anandtv.anandmedia.net/anandtvapp/anandtv/index.m3u8"
@@ -1931,6 +1921,11 @@
      "url": "https://5caf24a595d94.streamlock.net:1937/pvyugfkzkc/pvyugfkzkc/playlist.m3u8"
     },
     {
+     "name": "Cartoon Network CEE Bulgary",
+     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png",
+     "url": "http://213.91.179.28:8000/play/a08g"
+    },
+    {
      "name": "Cartoon Network CEE Czech Republic",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png",
      "url": "http://88.212.7.14/live/test_cartoon_network_tizen/playlist.m3u8"
@@ -1951,6 +1946,11 @@
      "url": "https://vavoorender-vuzs.onrender.com/manifest.m3u8?url=https://vavoo.to/vavoo-iptv/play/2672740913728a31b548ec"
     },
     {
+     "name": "Cartoonito CEE Bulgary",
+     "logo": "https://i.imgur.com/9MrzLb1.png",
+     "url": "http://213.91.179.28:8000/play/a0c7"
+    },
+    {
      "name": "Cartoonito CEE Czechia",
      "logo": "https://i.imgur.com/9MrzLb1.png",
      "url": "http://88.212.7.14/live/test_boomerang_tizen/playlist.m3u8"
@@ -1959,6 +1959,11 @@
      "name": "Cartoonito CEE Poland",
      "logo": "https://i.imgur.com/9MrzLb1.png",
      "url": "http://92.114.85.87:8007/play/a008"
+    },
+    {
+     "name": "Cartoonito CEE Romania (576i)",
+     "logo": "https://i.imgur.com/9MrzLb1.png",
+     "url": "https://rundle.tv/proxy5.php?src=https://flash1.bogulus1.cfd/bomer/usergenrx2c86jey.m3u8"
     },
     {
      "name": "CBeebies Asia Vietnam",
@@ -2106,11 +2111,6 @@
      "url": "https://amg01753-narrativeuk-amg01753c2-lg-gb-1832.playouts.now.amagi.tv/playlist/amg01753-narrativeuk-greatchristmas-lggb/playlist.m3u8"
     },
     {
-     "name": "Hala London",
-     "logo": "https://i.imgur.com/bM4VZDH.png",
-     "url": "https://halalondon-live.ercdn.net/halalondon/halalondon.m3u8"
-    },
-    {
      "name": "Hellenic TV",
      "logo": "https://i.imgur.com/NE7ddhC.png",
      "url": "https://l5.cloudskep.com/hellenictv/htv/playlist.m3u8"
@@ -2124,6 +2124,16 @@
      "name": "Horse & Country TV",
      "logo": "https://i.imgur.com/1x6zYZr.png",
      "url": "https://hnc-free-viewlift.amagi.tv/HNC_AUSTRALIA.m3u8"
+    },
+    {
+     "name": "IBC Bakthi",
+     "logo": "https://i.imgur.com/ZNEz5Wx.png",
+     "url": "https://ibc.massstream.net/IBC2/index.m3u8"
+    },
+    {
+     "name": "IBC Tamil",
+     "logo": "https://i.imgur.com/uVt9vBa.png",
+     "url": "https://ibc.massstream.net/IBC/index.m3u8"
     },
     {
      "name": "Iqra Bangla",
@@ -2174,16 +2184,6 @@
      "name": "MTA1 World",
      "logo": "https://i.imgur.com/bYiRfAg.png",
      "url": "https://chlivemta1.akamaized.net/hls/live/2008145/mta1/playlist.m3u8"
-    },
-    {
-     "name": "MTA2 Europe",
-     "logo": "https://i.imgur.com/aVts0sz.png",
-     "url": "https://chlivemta1.akamaized.net/hls/live/2008145/mta2/playlist.m3u8"
-    },
-    {
-     "name": "MTA3 Al-Arabia",
-     "logo": "https://i.imgur.com/m3PEldJ.png",
-     "url": "https://chlivemta1.akamaized.net/hls/live/2010556/mta3alarabia/playlist.m3u8"
     }
    ]
   }
