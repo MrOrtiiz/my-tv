@@ -124,13 +124,14 @@ var Prefs = (function () {
     kal: function (k, d) { var x = pick('kal.' + k, d); return x === undefined || x === null ? d : x; },
     /** Var rutorna står (rutor.js, Hemskärm → Rutor): {side: {nyckel: 'left'|'right'}, order: [nycklar]}. */
     rutor: function () { var r = pick('rutor', null); return r && typeof r === 'object' ? r : {}; },
-    /** Utseendet (Hemskärm → Utseende): 'standard', 'v4' (Kontrollrum v4, holo4.js) eller 'v5'
-     *  (Kontrollrum v5: samma som v4 med O.R.T.I.:s logga, atomen; holo4.js). */
+    /** Utseendet: 'v5' (Kontrollrum v5, holo4.js med O.R.T.I.:s atom), 'standard' bara på Paddan. Inget val längre. */
     /** O.R.T.I. (tv/uggla.js, karna.js): en inställning ('orti.' + namnet), d när den inte är satt. */
     orti: function (k, d) { var x = pick('orti.' + k, d); return x === undefined || x === null ? d : x; },
     look: function () {
-      var v = pick('look', CONFIG.look || 'standard');
-      return (v === 'v4' || v === 'v5') && window.Holo4 ? v : 'standard';
+      // Bara Kontrollrum v5 sedan 2026-12-05 (äldre utseenden i arkiv/utseenden-fore-v5/). Ett sparat 'standard' eller 'v4'
+      // läses inte längre: alla hamnar på v5. Undantag (Yuri 2026-12-08): Paddan (android/padda.js, CONFIG.look 'standard')
+      // har kvar det lätta utseendet, v5 är för tungt där. 'standard' också om holo4.js inte laddats (reserv, inget val).
+      return window.Holo4 && CONFIG.look !== 'standard' ? 'v5' : 'standard';
     },
     /** Temat (tema.js, samma teman som My TV på webben): ett id ur tema-mall.js; 'kontrollrum' = utseendet som förut. */
     tema: function () { var t = pick('tema', CONFIG.tema || 'kontrollrum'); return window.OrtiTemaTV && OrtiTemaTV.finns(t) ? t : 'kontrollrum'; },

@@ -1147,12 +1147,8 @@
     var iptvLink = Prefs.iptv(), iptvHost = /^https?:\/\/([^\/:?#]+)/i.exec(iptvLink);
     rows.push({label: 'IPTV-länk', value: iptvLink ? (iptvHost ? iptvHost[1] : '••••') : tr('Not set'), opens: true, iptvRow: true,
       step: function (d) { if (d >= 0) openKey('iptv'); }});
-    if (window.Holo4) {   // Kontrollrum v4 och v5 (holo4.js): bara utan filmtips; v5 är standard (config.js)
-      var looks = ['standard'], lookName = {standard: 'Standard', v4: 'Kontrollrum v4', v5: 'Kontrollrum v5'};
-      if (window.Holo4) looks.push('v4', 'v5');   // v5 = v4 med O.R.T.I.:s logga
+    if (window.Holo4) {   // Kontrollrum v5 (holo4.js) är det enda utseendet sedan 2026-12-05 (äldre: arkiv/utseenden-fore-v5/)
       var lookApply = function () { if (window.Holo4) Holo4.apply(); };
-      rows.push({label: 'Utseende', value: lookName[Prefs.look()],
-        step: function (d) { cycle('look', looks, Prefs.look(), d); lookApply(); }});
       var ql = {auto: 'Auto', high: 'Hög', medium: 'Mellan', low: 'Låg'};
       rows.push({label: 'Grafik (kontrollrum)', value: ql[Prefs.holoQuality()], dim: Prefs.look() === 'standard',
         step: function (d) { cycle('holoQuality', ['auto', 'high', 'medium', 'low'], Prefs.holoQuality(), d); lookApply(); }});

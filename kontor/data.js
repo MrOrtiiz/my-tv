@@ -121,11 +121,11 @@ var Prefs = (function () {
     iptv: function () { return String(pick('iptv', '') || '').trim(); },
     /** TomTom-nyckeln för trafikrutan (trafik.js), inskriven på TV:n (Hemskärm → Trafiknyckel); bara här. */
     tomtomKey: function () { return String(pick('tomtomKey', '') || '').trim(); },
-    /** Utseendet på jobbets TV (Hemskärm → Utseende): 'v2' (Kontrollrum v2) eller
-     *  'v4' (Kontrollrum v4 från hemma, holo4.js) eller 'v5' (v4 med O.R.T.I.:s atom i mitten, holo4.js). */
+    /** Utseendet på jobbets TV: alltid 'v5' (Kontrollrum v5, holo4.js med O.R.T.I.:s atom i mitten). Sedan 2026-12-05
+     *  finns inget val; v2 och v4 ligger i arkiv/utseenden-fore-v5/. Ett sparat 'v2' eller 'v4' läses inte längre.
+     *  'v2' bara om holo4.js inte laddats (reserv, inget val). */
     look: function () {
-      var v = pick('look', CONFIG.look || 'v2');
-      return (v === 'v4' || v === 'v5') && window.Holo4 ? v : 'v2';
+      return window.Holo4 ? 'v5' : 'v2';
     },
     /** Kontrollrum v4: noderna System ('sys'), Cykler ('cycles') och Vecka ('week'), på som standard. */
     h4node: function (k) { return pick('h4' + k, true) !== false; },

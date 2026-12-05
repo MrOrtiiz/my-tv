@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>Free My TV</title>
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="ios.css">
+<link rel="stylesheet" href="../shared/festive.css">
+<link rel="stylesheet" href="iptv.css">
+<link rel="stylesheet" href="search.css">
+<link rel="stylesheet" href="dance.css">
+<link rel="stylesheet" href="rush.css">
+<link rel="stylesheet" href="holo4.css">
+<link rel="stylesheet" href="orti3d.css">
+<link rel="stylesheet" href="holo4kontor.css">
+<link rel="stylesheet" href="kalender.css">
+<link rel="stylesheet" href="spotify.css">
+<link rel="stylesheet" href="../shared/apple-tv.css">
+<link rel="stylesheet" href="../shared/uggla.css">
+</head>
+<body>
+<script src="intro.js"></script>
+<script>
+  // The look the home screen last had, before anything is drawn, so a night start doesn't flash the day one first.
+  try {
+    if (localStorage.getItem('fmtv.night') === 'true') {
+      document.documentElement.style.background = '#0B0B0D';
+      document.body.className = 'night';
+    }
+  } catch (e) {}
+  // Kontrollrum v4 valt (utan filmtips): bara rummets mörka bakgrund tills holo4.js startar med sin startsekvens, så att
+  // standardutseendet inte syns först. Kommer v4 inte igång (fil som inte laddas) visas startsidan ändå efter 8 s.
+  try {
+    var fmtvPrefs = JSON.parse(localStorage.getItem('fmtv.prefs') || '{}') || {};
+    if (/^v[45]$/.test(fmtvPrefs.look || '') && fmtvPrefs.picksOn !== true) {
+      document.documentElement.style.background = '#02060D';
+      document.body.className += (document.body.className ? ' ' : '') + 'v4-pre';
+      setTimeout(function () { document.body.className = document.body.className.replace(/(^|\s)v4-pre(\s|$)/g, ' '); }, 8000);
+    }
+  } catch (e) {}
+</script>
+<div id="stage">
+  <div id="sky" class="layer">
+    <div class="grad day"></div>
+    <div class="grad night"></div>
+    <canvas id="bgA" width="48" height="27"></canvas>
+    <canvas id="bgB" width="48" height="27"></canvas>
+    <div class="veil"></div>
+    <div class="lift"></div>
+  </div>
+  <div id="home" class="layer">
+    <div id="top" class="layer">
+      <h1 id="title"></h1>
+      <div id="tabs"></div>
+      <div id="quotes"></div>
+      <div id="buttons"></div>
+      <div id="cards"></div>
+      <div id="clock"><span class="time"></span><span class="date"></span></div>
+    </div>
+    <div id="platter"></div>
+    <div id="tiles"></div>
+  </div>
+  <div id="drawer" class="layer"></div>
+  <div id="apps" class="layer sheet"><h2></h2><div class="grid"></div></div>
+  <div id="settings" class="layer sheet"><div class="box"></div></div>
+  <div id="shelfedit" class="layer sheet"><div class="box"></div></div>
+  <div id="langpick" class="layer sheet"><div class="box"></div></div>
+  <div id="citypick" class="layer sheet"><div class="box"></div></div>
+  <div id="keypick" class="layer sheet"><div class="box"></div></div>
+  <div id="about" class="layer sheet"><div class="box"></div></div>
+  <div id="picker" class="layer sheet"><div class="box"></div></div>
+  <div id="search" class="layer"></div>
+  <div id="dim" class="layer"></div>
+  <div id="ambient" class="layer"></div>
+  <div id="saver" class="layer"></div>
+  <div id="toast"></div>
+</div>
+<script src="config.js"></script>
+<script src="../shared/coins.js"></script>
+<script src="../shared/i18n.js"></script>
+<script src="../shared/strings.js"></script>
+<script src="tv.js"></script>
+<script src="../shared/zones.js"></script>
+<script src="data.js"></script>
+<script src="../shared/weatherbg.js"></script>
+<script src="festive.js"></script>
+<script src="home.js"></script>
+<script src="barca.js"></script>
+<script src="iptv.js"></script>
+<script src="search.js"></script>
+<script src="dance.js"></script>
+<script src="rush.js"></script>
+<script src="karna.js"></script>
+<script src="../shared/apple.js"></script>
+<script src="holo4.js"></script>
+<script src="orti3d.js"></script>
+<script src="ortihud.js"></script>
+<script src="kalender.js"></script>
+<script src="spotify.js"></script>
+<script src="../shared/rutor.js"></script>
+<script src="../shared/uggla.js"></script>
+<script src="uggla.js"></script>
+</body>
+</html>

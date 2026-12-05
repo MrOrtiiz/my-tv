@@ -17,7 +17,7 @@
 (function (c) {
   if (!c) return;
   c.hemstyr = true;
-  c.look = 'standard';   // inte v5 som The Frame (tv/config.js): för tungt för plattan
+  c.look = 'standard';   // inte v5 som The Frame (tv/config.js): för tungt för plattan. Det enda undantaget från v5 (tv/data.js), inget val på plattan
   var HASS_URL = 'http://192.168.86.44';
 
   // Nyaste koden även utan omstart: när appen kommer tillbaka och sidan är äldre än en timme laddas den om.
