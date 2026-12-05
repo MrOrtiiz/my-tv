@@ -23,6 +23,8 @@ var Holo4 = (function () {
   // Barça-läget på matchdagen (Yuris val 2026-11-29): blått i stället för turkos, granatrött i det svaga, guld i det
   // som lyser. holo4barca.css gör samma byte i rutorna.
   var PALETTE = {std: [TEAL, DIM, ICE, AMBER], barca: ['96, 150, 255', '150, 30, 80', '255, 246, 226', '255, 198, 41']}, palette = 'std';
+  // Valt tema (tema.js): kontrollrummets färger → temats; samma sträng när inget tema är på (och i Barça-läget).
+  function tc(s) { return palette !== 'barca' && window.OrtiTemaTV ? OrtiTemaTV.rgb(s) : s; }
   var DAYS = ['SÖN', 'MÅN', 'TIS', 'ONS', 'TOR', 'FRE', 'LÖR'];
   var MON3 = ['JAN', 'FEB', 'MARS', 'APR', 'MAJ', 'JUNI', 'JULI', 'AUG', 'SEP', 'OKT', 'NOV', 'DEC'];
   // Kontrollrum v5 (body.v5, Yuris val 2026-12-01): O.R.T.I.:s logga, atomen, levande i mitten i stället för klockan;
@@ -146,8 +148,8 @@ var Holo4 = (function () {
   function tag(g, label, x, y, w) {
     if (APPLE) { text(g, OrtiApple.label(label), x, y + 13, 22, 'rgb(255, 241, 207)', 'left', 600, 0); return; }
     if (v5) {   // v5 (som förhandsvisningen): rubriken i dämpat guld utan band, en tunn linje under
-      text(g, label, x, y + 13.5, 15, 'rgb(205, 179, 140)', 'left', 500, 1.5);
-      line(g, x, y + 25.5, x + w, y + 25.5, 1, 'rgba(52, 67, 76, 1)');
+      text(g, label, x, y + 13.5, 15, 'rgb(' + tc('205, 179, 140') + ')', 'left', 500, 1.5);
+      line(g, x, y + 25.5, x + w, y + 25.5, 1, 'rgba(' + tc('52, 67, 76') + ', 1)');
       return;
     }
     g.font = '600 14px Inter, Helvetica Neue, Arial, sans-serif';
@@ -288,6 +290,7 @@ var Holo4 = (function () {
     mode.barca = dayOn && (typeof Prefs === 'undefined' || !Prefs.o3 || Prefs.o3('barca.auto', true) !== false);
     var b = document.body;
     setClass(b, 'h4-barca', mode.barca);
+    if (window.OrtiTemaTV) OrtiTemaTV.paus(mode.barca);   // Barça-läget går före temat
     setPalette(mode.barca ? 'barca' : 'std');
     renderBarca();
     setClass(b, 'h4-match', mode.match);
@@ -680,6 +683,8 @@ var Holo4 = (function () {
     palette = name;
     var p = PALETTE[name];
     TEAL = p[0]; DIM = p[1]; ICE = p[2]; AMBER = p[3];
+    if (name === 'std') { TEAL = tc(TEAL); DIM = tc(DIM); ICE = tc(ICE); AMBER = tc(AMBER); }   // valt tema (tema.js)
+    STEEL = tc(STEEL0); GOLD = tc(GOLD0); SBLUE = tc(SBLUE0); hudStatic = null;
     for (var i = 0; i < painted.length; i++) painted[i]();
     if (root) buildOrbits(q.orbits < 0 ? 1 : q.orbits);
     lastSec = -1;
@@ -853,7 +858,8 @@ var Holo4 = (function () {
   var HUD = 480, HC = HUD / 2, hud = null, hctx = null, hudStatic = null, atomGlow = null, atomFil = null, atomOrb = null;
   var karnaLast = 0, kf = null, atomCss = {};
   // Förhandsvisningens dämpade toner (orti-animation.html): champagneguld och mjukt stålblått.
-  var STEEL = '72, 124, 156', GOLD = '199, 164, 110', SBLUE = '112, 164, 191', SEG = 24;
+  var STEEL0 = '72, 124, 156', GOLD0 = '199, 164, 110', SBLUE0 = '112, 164, 191', SEG = 24;
+  var STEEL = STEEL0, GOLD = GOLD0, SBLUE = SBLUE0;   // efter valt tema (setPalette)
 
   function buildAtom() {
     atom = el('div', '', document.getElementById('top'));
@@ -1320,7 +1326,7 @@ var Holo4 = (function () {
     var nodes = [], seed = 3;
     function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
     for (i = 0; i < 170; i++) nodes.push([(rnd() - 0.5) * 3.6, (rnd() - 0.5) * 2.2, 0.6 + rnd() * 4.2, rnd()]);
-    var BL = '115, 160, 186', LB = '179, 214, 230';
+    var BL = tc('115, 160, 186'), LB = tc('179, 214, 230');
     function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
 
     function plexus(t, a) {
@@ -1355,15 +1361,15 @@ var Holo4 = (function () {
       if (x <= 0 || x >= 1) return;
       var a = x < 0.28 ? x / 0.28 : 1 - (x - 0.28) / 0.72, r = 120 + x * 620;
       var gr = g.createRadialGradient(CX, CY, 0, CX, CY, r);
-      gr.addColorStop(0, 'rgba(255, 255, 255, ' + a + ')');
-      gr.addColorStop(0.08, 'rgba(216, 236, 246, ' + a * 0.9 + ')');
+      gr.addColorStop(0, 'rgba(' + tc('255, 255, 255') + ', ' + a + ')');
+      gr.addColorStop(0.08, 'rgba(' + tc('216, 236, 246') + ', ' + a * 0.9 + ')');
       gr.addColorStop(0.3, rgba(BL, a * 0.45));
       gr.addColorStop(1, rgba(BL, 0));
       g.fillStyle = gr;
       g.fillRect(CX - r, CY - r, r * 2, r * 2);
       g.save(); g.translate(CX, CY); g.scale(1, 0.018);
       var st = g.createRadialGradient(0, 0, 0, 0, 0, 900);
-      st.addColorStop(0, 'rgba(231, 242, 248, ' + a * 0.9 + ')'); st.addColorStop(1, 'rgba(115, 160, 186, 0)');
+      st.addColorStop(0, 'rgba(' + tc('231, 242, 248') + ', ' + a * 0.9 + ')'); st.addColorStop(1, 'rgba(' + BL + ', 0)');
       g.fillStyle = st; g.beginPath(); g.arc(0, 0, 900, 0, Math.PI * 2); g.fill();
       g.restore();
     }
@@ -1409,7 +1415,7 @@ var Holo4 = (function () {
       g.clearRect(0, 0, W, H);
       // svart först, sedan genomskinligt så att rummet syns under (från 2,1 s)
       var bg = 1 - ease((t - 2.1) / 0.9);
-      if (bg > 0) { g.fillStyle = 'rgba(2, 6, 13, ' + bg + ')'; g.fillRect(0, 0, W, H); }
+      if (bg > 0) { g.fillStyle = 'rgba(' + tc('2, 6, 13') + ', ' + bg + ')'; g.fillRect(0, 0, W, H); }
       plexus(t, ease(t / 0.35) * (1 - ease((t - 1.1) / 0.5)));
       flare(t);
       ring(t);
@@ -1539,7 +1545,7 @@ var Holo4 = (function () {
   /** En panel med fasade hörn och rubrik (som i bilderna). */
   function panel(g, x, y, w, h, title) {
     var k = 14;
-    g.fillStyle = 'rgba(6, 17, 29, 0.55)';
+    g.fillStyle = 'rgba(' + tc('6, 17, 29') + ', 0.55)';
     g.beginPath();
     g.moveTo(x + k, y); g.lineTo(x + w - k, y); g.lineTo(x + w, y + k); g.lineTo(x + w, y + h - k);
     g.lineTo(x + w - k, y + h); g.lineTo(x + k, y + h); g.lineTo(x, y + h - k); g.lineTo(x, y + k); g.closePath();
@@ -1617,10 +1623,10 @@ var Holo4 = (function () {
     panel(g, 70, 470, 470, 150, 'VECKAN');
     for (i = 0; i < 7; i++) {
       var wd = (i + 1) % 7, now = wd === m.day, x = 92 + i * 63;
-      g.fillStyle = now ? rgba(TEAL, 0.95) : 'rgba(6, 17, 29, 0.6)';
+      g.fillStyle = now ? rgba(TEAL, 0.95) : 'rgba(' + tc('6, 17, 29') + ', 0.6)';
       g.fillRect(x, 540, 54, 50);
       g.lineWidth = 1; g.strokeStyle = rgba(TEAL, now ? 1 : 0.45); g.strokeRect(x + 0.5, 540.5, 53, 49);
-      text(g, DAYS[wd], x + 27, 565, 15, now ? 'rgb(7, 18, 30)' : rgba(TEAL, 0.75), 'center', 600, 1.5);
+      text(g, DAYS[wd], x + 27, 565, 15, now ? 'rgb(' + tc('7, 18, 30') + ')' : rgba(TEAL, 0.75), 'center', 600, 1.5);
     }
     // Dygnet: 00–24 med solens timmar och var vi är nu
     panel(g, 70, 650, 470, 250, 'DYGNET');
@@ -1837,7 +1843,8 @@ var Holo4 = (function () {
   function apply() {
     var on = enabled();
     setClass(document.body, 'v4', on);
-    var nv5 = on && Prefs.look() === 'v5';   // v5: samma rum, med atomen i mitten och tiden och datumet på ringarna
+    var nv5 = on && Prefs.look() === 'v5';
+    if (window.OrtiTemaTV) OrtiTemaTV.apply();   // temat gäller bara v4/v5   // v5: samma rum, med atomen i mitten och tiden och datumet på ringarna
     setClass(document.body, 'v5', nv5);
     if (nv5 !== v5) { v5 = nv5; modelKey = ''; lastSec = -1; atomLast = 0; karnaLast = 0; atomCss = {}; if (root) updateFrames(); if (running) refresh(); }
     if (on !== wasOn) {
@@ -1859,9 +1866,12 @@ var Holo4 = (function () {
     else if (enabled() && !paused && !document.hidden) apply();
   }, 5000);
   setInterval(function () { if (running) { modelKey = ''; refresh(); } }, 60000);
+  if (window.OrtiTemaTV) setTimeout(function () { OrtiTemaTV.apply(); }, 0);   // valt tema innan rummet byggs
   setTimeout(apply, hasClass(document.body, 'v4-pre') ? 150 : 600);
 
   return {apply: apply, refresh: refresh, setQuality: setQuality, saver: saver, isRunning: function () { return running; },
+    /** Ett annat tema (tema.js): färgerna läses om och allt ritas om. */
+    retema: function () { var p0 = palette; palette = ''; setPalette(p0 || 'std'); modelKey = ''; lastSec = -1; atomCss = {}; if (running) refresh(); },
     /** O.R.T.I. talar (kontor/orti.js, ljudnivån 0–1): atomen i v5 pulserar och elektronerna går fortare. */
     level: function (lv) { atomLevel = Math.max(0, Math.min(1, +lv || 0)); },
     /** För tester: kärnans senaste bildruta i v5 (karna.js). */

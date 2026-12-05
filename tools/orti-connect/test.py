@@ -247,6 +247,10 @@ async def main():
         await ph.click('#sys-tv .btn.wide'); await ph.wait_for_timeout(2000)
         sel = await ph.locator('#sys-tv select').count()
         rec('TV-inställningar: hämtas från TV:n (tvprefs)', sel >= 6, '%d inställningar' % sel)
+        topts = await ph.locator('#sys-tv .row', has_text='Färgtema').locator('option').count()
+        rec('TV-inställningar: Färgtema med TV:ns teman (opts.tema), intro och de nya skärmsläckarna', topts >= 23
+            and await ph.locator('#sys-tv .row', has_text='Visa introt').count() == 1
+            and await ph.locator('#sys-tv .row', has_text='Skärmsläckare').first.locator('option', has_text='Matchkväll').count() == 1, '%d teman' % topts)
         await ph.locator('#sys-tv').scroll_into_view_if_needed()
         await shot(ph, '08-system-tv')
         # Ändra Skärmsläckare efter till 15 min på TV:n

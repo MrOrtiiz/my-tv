@@ -1,0 +1,74 @@
+/*
+ * Skärmsläckarna Levande kärna, Lugn horisont, Matchkväll och Instrument (vila.js), från webb/vila.css (mockupen
+ * orti-screensavers-intros.html). Samma positioner i procent, storlekar och nyckelbilder; lådan 1000 × 562,5 skalas
+ * 1,92 gånger till 1920 × 1080. Färgerna (temat) lägger vila.js i en egen stil. Bara transform och opacitet rör sig.
+ * ES5-säker CSS: inga variabler, color-mix, inset, grid eller separata translate/rotate/scale.
+ */
+#vila { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 6; overflow: hidden; cursor: none;
+  background: #06151e; color: #eff9ff; font-family: Inter, 'SamsungOne', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  opacity: 0; visibility: hidden; -webkit-transition: opacity 0.3s ease, visibility 0s 0.3s; transition: opacity 0.3s ease, visibility 0s 0.3s; }
+#vila.on { opacity: 1; visibility: visible; -webkit-transition-delay: 0s; transition-delay: 0s; }
+#vila * { box-sizing: border-box; }
+#vila .vs-canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#vila .vs-screen { position: absolute; left: 0; top: 0; width: 1000px; height: 562.5px; overflow: visible;
+  -webkit-transform: scale(1.92); transform: scale(1.92); -webkit-transform-origin: 0 0; transform-origin: 0 0; }
+
+#vila .vs-corner-brand { position: absolute; top: 7%; left: 6%; font-size: 14px; letter-spacing: 4px; z-index: 2; }
+#vila .vs-corner-brand > span { font-size: 7px; letter-spacing: 2px; display: block; color: #a1bccd; margin-top: 7px; }
+#vila .vs-clock-block { position: absolute; z-index: 2; -webkit-animation: vs-drift 65s ease-in-out infinite alternate; animation: vs-drift 65s ease-in-out infinite alternate; }
+#vila .vs-clock-left { top: 39%; left: 7%; }
+#vila .vs-clock-block .vs-time { display: block; font-size: 72px; font-weight: 300; letter-spacing: -3px; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
+#vila .vs-clock-block > span { display: block; font-size: 11px; margin-top: 10px; letter-spacing: 0.3px; }
+#vila .vs-screen-bottom { position: absolute; bottom: 7%; left: 6%; right: 6%; font-size: 8px; letter-spacing: 1.5px; z-index: 2; height: 12px; line-height: 12px; }
+#vila .vs-screen-bottom > span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+#vila .vs-screen-bottom > .vs-wake { left: auto; right: 0; font-size: 9px; letter-spacing: 0; }
+
+/* Lugn horisont */
+#vila .vs-horizon-ribbon { position: absolute; width: 135%; height: 55%; left: -18%; top: 38%; border-radius: 50%; -webkit-filter: blur(20px); filter: blur(20px);
+  will-change: transform; -webkit-animation: vs-horizon-a 24s ease-in-out infinite alternate; animation: vs-horizon-a 24s ease-in-out infinite alternate; }
+#vila .ribbon-b { top: 52%; opacity: 0.6; -webkit-animation-name: vs-horizon-b; animation-name: vs-horizon-b; -webkit-animation-delay: -12s; animation-delay: -12s; }
+#vila .vs-clock-center { left: 0; right: 0; top: 36%; text-align: center; white-space: nowrap; }
+
+/* Matchkväll: Barcelonas eget uttryck (som mockupen), oberoende av temat */
+#vila.vs-matchkvall { background: #0b172b; background: -webkit-repeating-linear-gradient(left, #0f2445 0, #0f2445 11%, #491b32 11%, #491b32 22%);
+  background: repeating-linear-gradient(90deg, #0f2445 0 11%, #491b32 11% 22%); }
+#vila.vs-matchkvall:before { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+  background: -webkit-linear-gradient(330deg, rgba(11, 23, 43, 0.333), rgba(10, 20, 38, 0.788)); background: linear-gradient(120deg, rgba(11, 23, 43, 0.333), rgba(10, 20, 38, 0.788)); }
+#vila .vs-stadium-glow { position: absolute; width: 65%; height: 130%; top: -65%; left: 40%; will-change: transform;
+  background: -webkit-radial-gradient(center, ellipse, rgba(195, 214, 224, 0.3), rgba(195, 214, 224, 0) 65%); background: radial-gradient(ellipse, rgba(195, 214, 224, 0.3), rgba(195, 214, 224, 0) 65%);
+  -webkit-animation: vs-horizon-glow 25s ease-in-out infinite alternate; animation: vs-horizon-glow 25s ease-in-out infinite alternate; }
+#vila .vs-match-content { position: absolute; z-index: 2; top: 36%; left: 7%; right: 7%; -webkit-animation: vs-drift 70s ease-in-out infinite alternate; animation: vs-drift 70s ease-in-out infinite alternate; }
+#vila .vs-overline { font-size: 8px; letter-spacing: 2px; color: #edcf8b; }
+#vila .vs-match-content h2 { font-size: 36px; font-style: italic; letter-spacing: -0.7px; margin: 9px 0; color: #fff4d8; font-weight: 700; }
+#vila .vs-match-content p { font-size: 12px; color: #c5c6cf; margin: 8px 0; }
+#vila .vs-match-line { width: 50px; height: 2px; background: #d3b46e; margin: 16px 0; }
+#vila .vs-fixture { font-size: 10px; color: #bcc8d9; }
+#vila .vs-match-clock { position: absolute; top: 8%; right: 6%; z-index: 2; font-size: 20px; font-weight: 300; color: #fff4d8; }
+#vila.vs-matchkvall .vs-corner-brand > span, #vila.vs-matchkvall .vs-screen-bottom { color: #bcc8d9; }
+#vila.vs-matchkvall .vs-corner-brand { color: #fff4d8; }
+
+/* Instrument */
+#vila .vs-instrument-grid { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-size: 27px 27px; }
+#vila .vs-dial { position: absolute; width: 210px; height: 210px; top: 50%; left: 50%; margin: -105px 0 0 -105px; }
+#vila .vs-ring { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border: 1px dashed rgba(146, 216, 246, 0.6); border-radius: 50%;
+  will-change: transform; -webkit-animation: vs-spin 90s linear infinite; animation: vs-spin 90s linear infinite; }
+#vila .vs-ring:after { content: ""; position: absolute; left: 10px; top: 10px; right: 10px; bottom: 10px; border: 5px double rgba(146, 216, 246, 0.27); border-radius: 50%; }
+#vila .vs-ring-b { left: 26px; top: 26px; right: 26px; bottom: 26px; border-style: solid; -webkit-animation-direction: reverse; animation-direction: reverse;
+  -webkit-animation-duration: 55s; animation-duration: 55s; }
+#vila .vs-dial-time { position: absolute; left: 0; right: 0; top: 50%; text-align: center; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
+#vila .vs-dial-time .vs-time { display: block; font-size: 42px; font-weight: 300; letter-spacing: -2px; }
+#vila .vs-dial-time > span { font-size: 7px; letter-spacing: 1.5px; margin-top: 10px; display: block; }
+
+@-webkit-keyframes vs-spin { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
+@keyframes vs-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@-webkit-keyframes vs-drift { from { -webkit-transform: translate(0, 0); } to { -webkit-transform: translate(12px, -7px); } }
+@keyframes vs-drift { from { transform: translate(0, 0); } to { transform: translate(12px, -7px); } }
+/* ss-horizon med bandens egen vridning först (webbens rotate gäller före transform) */
+@-webkit-keyframes vs-horizon-a { from { -webkit-transform: rotate(-10deg) translate(-3%, -5%) scale(1); } to { -webkit-transform: rotate(-10deg) translate(6%, 8%) scale(1.13); } }
+@keyframes vs-horizon-a { from { transform: rotate(-10deg) translate(-3%, -5%) scale(1); } to { transform: rotate(-10deg) translate(6%, 8%) scale(1.13); } }
+@-webkit-keyframes vs-horizon-b { from { -webkit-transform: rotate(12deg) translate(-3%, -5%) scale(1); } to { -webkit-transform: rotate(12deg) translate(6%, 8%) scale(1.13); } }
+@keyframes vs-horizon-b { from { transform: rotate(12deg) translate(-3%, -5%) scale(1); } to { transform: rotate(12deg) translate(6%, 8%) scale(1.13); } }
+@-webkit-keyframes vs-horizon-glow { from { -webkit-transform: rotate(25deg) translate(-3%, -5%) scale(1); } to { -webkit-transform: rotate(25deg) translate(6%, 8%) scale(1.13); } }
+@keyframes vs-horizon-glow { from { transform: rotate(25deg) translate(-3%, -5%) scale(1); } to { transform: rotate(25deg) translate(6%, 8%) scale(1.13); } }
+/* Låg grafik (holo4 h4-low) eller paus: allt står still */
+body.h4-low #vila *, body.h4-low #vila *:before, body.h4-low #vila *:after { -webkit-animation-play-state: paused !important; animation-play-state: paused !important; }

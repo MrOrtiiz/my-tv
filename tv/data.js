@@ -87,6 +87,7 @@ var Prefs = (function () {
       if (v === 'clock') return 'clock';
       if (v === 'atom' && window.AtomSaver) return 'atom';   // O.R.T.I. – Kärnan (atom.js)
       if (v === 'hem' && window.HomeCC) return 'hem';       // O.R.T.I. – Command Center Hemma (hemcc.js)
+      if (window.OrtiVilaTV && OrtiVilaTV.finns(v)) return v;   // Levande kärna, Lugn horisont, Matchkväll, Instrument (vila.js)
       if (v === 'barca' && window.OrtiSaver && window.OrtiBarca) return 'barca';   // har en enklare version utan WebGL
       return (v === 'orti' || v === 'neural') && window.OrtiSaver && OrtiSaver.supported() ? v : 'photos';
     },
@@ -129,6 +130,14 @@ var Prefs = (function () {
       var v = pick('look', CONFIG.look || 'standard');
       return (v === 'v4' || v === 'v5') && window.Holo4 ? v : 'standard';
     },
+    /** Temat (tema.js, samma teman som My TV på webben): ett id ur tema-mall.js; 'kontrollrum' = utseendet som förut. */
+    tema: function () { var t = pick('tema', CONFIG.tema || 'kontrollrum'); return window.OrtiTemaTV && OrtiTemaTV.finns(t) ? t : 'kontrollrum'; },
+    /** Temats färgläge: 'dark', 'light', 'tema' (temats eget) eller 'dygn' (ljust på dagen, mörkt på kvällen). */
+    temaLage: function () { var t = pick('temaLage', 'dark'); return /^(dark|light|tema|dygn)$/.test(t) ? t : 'dark'; },
+    /** Introt när appen startar (intro.js): 'video' (originalet), 'karnan', 'glas' eller 'fart'. */
+    intro: function () { var t = pick('intro', 'video'); return /^(video|karnan|glas|fart)$/.test(t) ? t : 'video'; },
+    /** När introt visas: 'varje' (varje start), 'forsta' (bara första gången) eller 'aldrig'. */
+    introNar: function () { var t = pick('introNar', 'varje'); return /^(varje|forsta|aldrig)$/.test(t) ? t : 'varje'; },
     /** Kontrollrum v4: noderna System ('sys'), Cykler ('cycles') och Vecka ('week'), på som standard. */
     h4node: function (k) { return pick('h4' + k, true) !== false; },
     /** Kontrollrum v4: nattläget, 'auto' (22–07, svagare, varmare, lugnare) eller 'off'. */

@@ -1278,8 +1278,19 @@ var Search = (function () {
   // Det mobilen får ändra (System → TV-inställningar): en lista med tillåtna värden, inga nycklar.
   var TV_PREFS = {look: ['standard', 'v4', 'v5'], h4night: ['auto', 'off'], saver: ['photos', 'clock', 'orti', 'neural', 'barca', 'hud', 'atom', 'hem'],
     saverAfter: [2, 5, 10, 15, 30], 'o3.panels': [true, false], holidays: [true, false], theme: ['auto', 'light', 'dark'],
-    dim: ['off', 'low', 'medium', 'high', 'auto'], weatherBg: [true, false], barca: [true, false]};
+    dim: ['off', 'low', 'medium', 'high', 'auto'], weatherBg: [true, false], barca: [true, false],
+    // Utseendet från My TV på webben (tema.js, vila.js, intro.js)
+    tema: [], temaLage: ['dark', 'light', 'tema', 'dygn'], intro: ['video', 'karnan', 'glas', 'fart'], introNar: ['varje', 'forsta', 'aldrig']};
+  var prefsFilled = false;
+  /** Temana och de nya skärmsläckarna laddas efter search.js (tema.js, vila.js): läggs till första gången de behövs. */
+  function fillPrefs() {
+    if (prefsFilled) return;
+    prefsFilled = true;
+    if (window.OrtiTemaTV) TV_PREFS.tema = OrtiTemaTV.ids();
+    if (window.OrtiVilaTV) TV_PREFS.saver = TV_PREFS.saver.concat(OrtiVilaTV.ids());
+  }
   function tvPrefs() {
+    fillPrefs();
     var saved = savedPrefs(), out = {};
     for (var k in TV_PREFS) if (TV_PREFS.hasOwnProperty(k)) {
       if (k === 'o3.panels') out[k] = Prefs.o3 ? Prefs.o3('panels', true) !== false : true;
@@ -1295,9 +1306,13 @@ var Search = (function () {
     if (window.Hud) savers.push('hud');
     if (window.AtomSaver) savers.push('atom');   // O.R.T.I. – Kärnan (atom.js)
     if (window.HomeCC) savers.push('hem');       // O.R.T.I. – Command Center Hemma (hemcc.js)
-    return {saver: savers, v4: !!window.Holo4, h4: !!window.Holo4, o3: !!window.OrtiSaver};
+    if (window.OrtiVilaTV) savers = savers.concat(OrtiVilaTV.ids());   // Levande kärna, Lugn horisont, Matchkväll, Instrument
+    // tema: temana som [id, namn] (mobilen visar dem som de heter här); intro: introvalen finns
+    return {saver: savers, v4: !!window.Holo4, h4: !!window.Holo4, o3: !!window.OrtiSaver,
+      tema: window.OrtiTemaTV ? OrtiTemaTV.lista() : null, intro: !!(window.OrtiIntro && OrtiIntro.visa)};
   }
   function setTvPref(k, v) {
+    fillPrefs();
     var ok = TV_PREFS.hasOwnProperty(k), allowed = ok ? TV_PREFS[k] : [];
     for (var i = 0, hit = false; i < allowed.length; i++) if (allowed[i] === v) hit = true;
     if (!ok || !hit || typeof Prefs === 'undefined') { tellPhone({t: 'note', say: 'Den inställningen kan inte ändras från mobilen.'}); return; }

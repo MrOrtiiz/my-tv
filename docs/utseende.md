@@ -1,8 +1,8 @@
 # O.R.T.I.: utseende, teman, skärmsläckare och intron (webben)
 
 Från 2026-12-04, efter Yuris designpaket (`ORTI-designpaket-Claude.zip`: PROMPT-TILL-CLAUDE.txt och fem mockuper).
-Gäller **webben** (`webb/mobil.html`, iPhone/iPad/dator, och TV-vyns skal `webb/index.html`). TV:arna (`tv/`, `kontor/`)
-och `phone/` är inte ändrade, se "Kvar" nedan.
+Gäller **webben** (`webb/mobil.html`, iPhone/iPad/dator, och TV-vyns skal `webb/index.html`) och sedan 2026-12-05 även
+TV:arna hemma (`tv/`, se nedan). Jobbets TV (`kontor/`) och `phone/` är inte omgjorda, se "Kvar".
 
 ## Filer
 
@@ -67,12 +67,41 @@ Yuri: "på The Frame och hemma har jag massa Barça-animationer och tema när Ba
   ett tryck eller en tangent. Aldrig vid flikbyten eller återkomst.
 - **Rörelser i gränssnittet:** glidande flikmarkering 380 ms, tryck 220 ms (.975/.94), färgbyte 360/300 ms.
 
+## TV:arna hemma (`tv/`: The Frame, projektorn, barnens LG), sedan 2026-12-05
+
+Yuri: "uppdatera the frame med det nya utseendet och teman som finns på ORTI WEBB". Valt per TV (inte via valvet), på
+TV:n under **Hemskärm** eller i **O.R.T.I. Connect → System → TV-inställningar**. Utan val ser allt ut som förut.
+
+| Del | Filer | Vad |
+|---|---|---|
+| Färgtema + Färgtemats läge | `tv/tema.js`, `tv/tema-mall.js` (genererad), `tools/tema/bygg.py` | De 22 temana + Kontrollrum i Kontrollrum v4/v5. Läge: Mörkt (standard), Ljust, Temats eget eller Följ dygnet. |
+| Skärmsläckare | `tv/vila.js`, `tv/vila.css` | Levande kärna, Lugn horisont, Matchkväll, Instrument (webbens/mockupens), bredvid de tidigare. |
+| Intro + Visa introt | `tv/intro.js` | Originalet (videon, standard), Kärnan vaknar, Glas och ljus, Full fart; varje start / bara första gången / aldrig. Hemskärm → Visa introt nu. |
+
+**Hur temat färgar kontrollrummet.** Rummet är byggt på temat Kontrollrums skala (bakgrund #02060D → yta #0C2033 →
+linje #2A4A5E → dämpad #8FB0C0 → text #C4E4F2 → vitt, och guldet #D9A441). `tema.js` lägger varje färg i rummet på den
+skalan efter ljushet och ger den samma plats på valt temas skala; guldtonerna blir temats accent; röda statusfärger
+(DIREKT) står kvar; genomskinligheten behålls. Det gäller holo4.css:s färgregler (mallen, med `body.tema-on` för högre
+vikt) och holo4.js:s ringar och texter (`tc()`, `Holo4.retema`). Ljust läge vänder skalan; atomen står kvar på en mörk
+scen (som på webben). Bara en stil för valt tema läggs in (~14 kB). Barça-läget på matchdag går före temat
+(`OrtiTemaTV.paus`). Ändras `data/orti-teman.js` eller `tv/holo4.css`: kör `python3 tools/tema/bygg.py`
+(`tools/tema/test.py` kontrollerar det).
+
+**Skärmsläckarna och introna på TV:n** är webbens: samma markup, nyckelbilder och tider; lådan 1000 × 562,5 skalad 1,92
+gånger. ES5 och utan CSS-variabler/color-mix (färgerna räknas ut i JS); introna använder Web Animations och faller
+tillbaka på videon om TV:n saknar det. Färgerna: valt temas mörka palett (mockupens egna för tolv av temana), sparad i
+`fmtv.temaPal` så att introt kan läsa den före allt annat.
+
+**Connect 1.6.8:** Färgtema (TV:ns lista, `opts.tema`), Färgtemats läge, Intro, Visa introt och de nya skärmsläckarna under
+TV-inställningar. Raderna syns bara för TV:ar som har dem (`need`), så jobbets TV och kompisens projektor är oförändrade.
+
+Test: `python3 tools/tema/test.py` (30 kontroller: standard orört, teman i båda lägena, byte utan omstart, matchdag,
+skärmsläckarna, introna, inga fel) och `tools/orti-connect/test.py`.
+
 ## Kvar
 
-- **TV:arna (`tv/`, `kontor/`)**: inte omgjorda. HUD:en har ~300 hårdkodade färger i ES5-CSS och canvas för Tizen/webOS/
-  Android-WebView utan säkra CSS-variabler. Vägen: `Holo4.setPalette` får temapaletter från `data/orti-teman.js` och en
-  genererad stil per tema ersätter rutornas färger; inställningen under Inställningar → Hemskärm. Kräver prov på
-  TV:arna.
+- **Jobbets TV (`kontor/`)**: inga teman än (bara `tv/` hemma är gjort).
 - **O.R.T.I. Connect (`phone/`)**: inbyggd i webben får den temats mörka färger (egna variabler, `phone/` orörd). Ljust
   läge och teman i den fristående appen/iOS-skalet kräver ändringar i `phone/` (delad av alla).
 - **iOS-appen**: skalet laddar `phone/`; inget eget att ändra.
+- **Prov på riktiga TV:ar**: testat i Chrome (1920 × 1080); inte på The Frame, projektorn eller LG än.

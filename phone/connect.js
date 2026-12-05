@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.6.7', BUILD = '2026-12-02';
+  var VERSION = '1.6.8', BUILD = '2026-12-05';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
   var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
@@ -879,7 +879,8 @@
     }
   };
   var VIEW_TEXT = {home: 'Hemskärmen', search: 'Sök', play: 'Uppspelning', saver: 'Skärmsläckare', game: 'Spel', app: 'En app'};
-  var SAVER_TEXT = {photos: 'Bilder', clock: 'Klocka', orti: 'O.R.T.I.', neural: 'O.R.T.I. – Neural', barca: 'O.R.T.I. – Barça', hud: 'Kontrollrum'};
+  var SAVER_TEXT = {photos: 'Bilder', clock: 'Klocka', orti: 'O.R.T.I.', neural: 'O.R.T.I. – Neural', barca: 'O.R.T.I. – Barça', hud: 'Kontrollrum',
+    atom: 'O.R.T.I. – Kärnan', hem: 'O.R.T.I. – Command Center', levande: 'Levande kärna', horisont: 'Lugn horisont', matchkvall: 'Matchkväll', instrument: 'Instrument'};
   var LOOK_TEXT = {v5: 'Kontrollrum v5', v4: 'Kontrollrum v4', v3: 'Kontrollrum v3', standard: 'Standard'};
   var ORTI_TEXT = {redo: 'Redo', lyssnar: 'Lyssnar', tanker: 'Tänker', genererar: 'Genererar röst', talar: 'Talar', fel: 'Fel'};
 
@@ -1996,7 +1997,7 @@
       } else {
         TVPREFS.forEach(function (x) {
           if (x.need && !(t.opts && t.opts[x.need])) return;
-          var opts = x.k === 'saver' && t.opts && Array.isArray(t.opts.saver) ? x.o.filter(function (o) { return t.opts.saver.indexOf(o[0]) >= 0; }) : x.o;
+          var opts = x.dyn ? t.opts[x.dyn] : x.k === 'saver' && t.opts && Array.isArray(t.opts.saver) ? x.o.filter(function (o) { return t.opts.saver.indexOf(o[0]) >= 0; }) : x.o;
           var r = el('div', 'row', p), l = el('div', 'lab', r, x.n); if (x.s) el('span', 's', l, x.s);
           var sel = el('select', 'sel', r), cur = t.p[x.k];
           opts.forEach(function (o) { var op = el('option', '', sel, o[1]); op.value = JSON.stringify(o[0]); if (JSON.stringify(cur) === op.value) op.selected = true; });
@@ -2223,7 +2224,13 @@
   var TVPREFS = [
     {k: 'look', n: 'Utseende', o: [['standard', 'Standard'], ['v4', 'Kontrollrum v4'], ['v5', 'Kontrollrum v5']]},
     {k: 'h4night', n: 'Nattläge i v4', s: '22–07, svagare och lugnare', o: [['auto', 'Auto 22–07'], ['off', 'Av']]},
-    {k: 'saver', n: 'Skärmsläckare', o: [['photos', 'Bilder'], ['clock', 'Klocka'], ['orti', 'O.R.T.I.'], ['neural', 'O.R.T.I. – Neural Intelligence'], ['barca', 'O.R.T.I. – Barça'], ['hud', 'Kontrollrum'], ['atom', 'O.R.T.I. – Kärnan'], ['hem', 'O.R.T.I. – Command Center']]},
+    {k: 'saver', n: 'Skärmsläckare', o: [['photos', 'Bilder'], ['clock', 'Klocka'], ['orti', 'O.R.T.I.'], ['neural', 'O.R.T.I. – Neural Intelligence'], ['barca', 'O.R.T.I. – Barça'], ['hud', 'Kontrollrum'], ['atom', 'O.R.T.I. – Kärnan'], ['hem', 'O.R.T.I. – Command Center'],
+      ['levande', 'Levande kärna'], ['horisont', 'Lugn horisont'], ['matchkvall', 'Matchkväll'], ['instrument', 'Instrument']]},
+    // Utseendet från My TV på webben (TV:arna hemma, sedan 2026-12-05): temana kommer från TV:n (opts.tema)
+    {k: 'tema', n: 'Färgtema', s: 'Samma teman som My TV på webben, i Kontrollrum v4/v5', need: 'tema', dyn: 'tema'},
+    {k: 'temaLage', n: 'Färgtemats läge', need: 'tema', o: [['dark', 'Mörkt'], ['light', 'Ljust'], ['tema', 'Temats eget'], ['dygn', 'Följ dygnet']]},
+    {k: 'intro', n: 'Intro', need: 'intro', o: [['video', 'Originalet (videon)'], ['karnan', 'Kärnan vaknar'], ['glas', 'Glas och ljus'], ['fart', 'Full fart']]},
+    {k: 'introNar', n: 'Visa introt', need: 'intro', o: [['varje', 'Varje start'], ['forsta', 'Bara första gången'], ['aldrig', 'Aldrig']]},
     {k: 'saverAfter', n: 'Skärmsläckare efter', o: [[2, '2 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']]},
     {k: 'o3.panels', n: 'Informationspaneler', s: 'I O.R.T.I.-skärmsläckaren', o: [[true, 'På'], [false, 'Av']]},
     {k: 'holidays', n: 'Automatiska teman', s: 'Högtider och temadagar (festive.js)', o: [[true, 'På'], [false, 'Av']]},
@@ -2233,6 +2240,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.6.8 (2026-12-05): System → TV-inställningar för TV:arna hemma: välj tema (samma 22 teman som My TV på webben) och färgläge, introt (originalet, Kärnan vaknar, Glas och ljus, Full fart) och när det visas, och de nya skärmsläckarna Levande kärna, Lugn horisont, Matchkväll och Instrument.',
     '1.6.7 (2026-12-03): Fungerar med många TV:ar och på flera enheter samtidigt (dator, iPad, mobil): lyssnaren delas upp i grupper om 8 ämnen, som reläet kräver. Svarar inte: frågar igen var 20:e sekund. Jobbets skärmsläckare stängs inte längre av att appen öppnas.',
     '1.6.6 (2026-12-03): Office → Kodlås: välj en knappföljd som jobbets TV frågar efter i Off Duty, lås och lås upp härifrån, och få en notis när någon slår fel kod.',
     '1.6.5 (2026-12-02): System → Högtider och nedräkning: slå av och på varje högtid, byt animation och färger, lägg till egna dagar och ändra nedräkningarna, och välj för varje sak om den ska synas hemma, på jobbet eller hos kompisen. Prova en animation på TV:n i 20 sekunder.',

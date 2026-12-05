@@ -44,3 +44,10 @@ Namnen är Home Assistants egna (friendly_name). `Hass.call(domän, tjänst, dat
 
 `python3 tools/hemma/mockhass.py 8124` är en låtsad Home Assistant (token `test`), `python3 tools/hemma/test.py`
 provar båda skärmsläckarna i Chrome (med `tools/orti-connect/mockserver.py` på port 8800).
+
+## Skärmsläckarna från webben, färgtema och intro (2026-12-05)
+
+Levande kärna, Lugn horisont, Matchkväll och Instrument (`tv/vila.js`, `tv/vila.css`) går att välja under Hemskärm →
+Skärmsläckare bredvid Kärnan och Command Center, och visas direkt med **Visa … nu**. Färgtemat (`tv/tema.js`) och introt
+(`tv/intro.js`) väljs under Hemskärm → Färgtema, Färgtemats läge, Intro och Visa introt. Allt beskrivet i
+`docs/utseende.md` (avsnittet TV:arna hemma); test `python3 tools/tema/test.py`.
