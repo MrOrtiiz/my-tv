@@ -1,5 +1,5 @@
 {
- "updated": 1796520648848,
+ "updated": 1796558441766,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -103,35 +103,35 @@
  ],
  "guide": {
   "channels": 5655,
-  "programmes": 267379,
-  "barca_listings": 87,
-  "until": "2026-12-07T00:30:00+01:00"
+  "programmes": 260850,
+  "barca_listings": 92,
+  "until": "2026-12-07T14:30:00+01:00"
  },
  "barca_titles_seen": [
-  "12-06 08:10 | UŽIVO: Maraton: Valencia  | 160 min",
-  "12-06 08:00 | Valencia Marathon  | 160 min",
   "12-06 22:30 | Valencia Marathon  | 115 min",
-  "12-06 08:15 | Atlétika: Valencia Maraton  | 155 min",
-  "12-06 08:15 | Atlétika: Valencia Maraton  | 155 min",
+  "12-07 12:00 | Valencia Marathon  | 120 min",
   "12-06 18:30 | Getafe-Valencia  | 120 min",
   "12-06 23:00 | Marathon: Valencia-Marathon  | 90 min",
-  "12-06 08:00 | Marathon: Valencia-Marathon  | 165 min",
+  "12-07 08:30 | Marathon: Valencia-Marathon  | 90 min",
   "12-06 17:30 | Marathon: Valencia-Marathon  | 120 min",
   "12-06 18:30 | Futboll: La Liga Getafe - Valencia  | 150 min",
   "12-06 18:00 | LaLiga: Getafe – Valencia | 120 min",
-  "12-06 08:00 | Valencia Marathon  | 160 min",
   "12-06 22:30 | Valencia Marathon  | 115 min",
+  "12-07 12:00 | Valencia Marathon  | 120 min",
   "12-06 18:30 | Getafe-Valencia  | 120 min",
-  "12-06 08:00 | Valencia Marathon  | 160 min",
   "12-06 22:30 | Valencia Marathon  | 115 min",
-  "12-06 08:00 | Valencia Marathon  | 160 min",
+  "12-07 12:00 | Valencia Marathon  | 120 min",
   "12-06 22:30 | Valencia Marathon  | 115 min",
+  "12-07 12:00 | Valencia Marathon  | 120 min",
   "12-06 18:25 | LaLiga: Getafe – Valencia | 125 min",
   "12-07 00:15 | Valencia Marathon HL '26  | 10 min",
+  "12-07 04:50 | Valencia Marathon HL '26  | 10 min",
   "12-07 00:00 | Valencia Marathon HL '26  | 10 min",
-  "12-06 03:00 | Moto GP: Valencia - TESTOVI  | 180 min",
-  "12-06 08:00 | Atletik: Valencia Marathon  | 165 min",
+  "12-07 07:00 | Valencia Marathon '26  | 115 min",
+  "12-07 03:35 | Atletik: Valencia Marathon  | 120 min",
   "12-06 22:25 | Atletik: Valencia Marathon  | 115 min",
+  "12-07 11:55 | Atletik: Valencia Marathon  | 125 min",
+  "12-06 18:20 | LaLiga: Getafe – Valencia | 125 min",
   "12-06 18:20 | LaLiga: Getafe – Valencia | 125 min"
  ],
  "table": {
@@ -385,7 +385,7 @@
   {
    "name": "Raphinha",
    "team": "Barcelona",
-   "goals": 19,
+   "goals": 21,
    "barca": false
   },
   {

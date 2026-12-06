@@ -1,5 +1,5 @@
 {
- "updated": 1796520630297,
+ "updated": 1796558422945,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -64,36 +64,36 @@
  ],
  "guide": {
   "channels": 5655,
-  "programmes": 267379,
-  "barca_listings": 43,
-  "until": "2026-12-06T23:00:00+01:00"
+  "programmes": 260850,
+  "barca_listings": 17,
+  "until": "2026-12-07T08:59:59+01:00"
  },
  "barca_titles_seen": [
-  "12-06 01:00 | Španjolska liga: Barcelona - Celta  | 105 min",
-  "12-06 02:00 | Barcelona-Celta Vigo  | 120 min",
   "12-06 11:45 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Celta Vigo  | 130 min",
-  "12-06 02:00 | Barcelona-Celta Vigo  | 120 min",
   "12-06 12:00 | Koszykówka mężczyzn: Liga hiszpańska - mecz: FIATC Girona - Barca  | 105 min",
   "12-06 20:45 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 170 min",
   "12-07 02:15 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Valencia Basket  | 150 min",
   "12-06 14:00 | Barcelona vs. Celta de Vigo  | 60 min",
-  "12-06 10:10 | Barcelona vs. Celta de Vigo  | 58 min",
   "12-06 18:30 | Barcelona vs. Celta de Vigo  | 60 min",
   "12-07 01:50 | LaLiga HL 26/27 Barcelona v C Vigo  | 5 min",
-  "12-06 09:30 | Španjolska liga: Barcelona - Celta  | 105 min",
   "12-06 12:00 | UŽIVO: Španjolska košarka: Girona - Barcelona  | 120 min",
-  "12-06 03:30 | La Liga EA Sports 2026-27 - Barcelona x Celta de Vigo  | 120 min",
+  "12-07 03:00 | Barcelona vs. Celta de Vigo  | 60 min",
   "12-06 11:55 | Liga Acb 26/27 - Girona x Barcelona (Direto)  | 130 min",
-  "12-06 03:30 | La Liga EA Sports 2026-27 - Barcelona x Celta de Vigo  | 120 min",
   "12-06 11:55 | Liga Acb 26/27 - Girona x Barcelona (Direto)  | 130 min",
-  "12-06 03:30 | La Liga EA Sports 2026-27 - Barcelona x Celta de Vigo  | 120 min",
   "12-06 11:55 | Liga Acb 26/27 - Girona x Barcelona (Direto)  | 130 min",
   "12-06 20:40 | Liga Acb 26/27 - Girona x Barcelona  | 135 min",
   "12-06 15:00 | Levante vs Barcelona  | 119 min",
-  "12-06 02:00 | Barcelona-Celta Vigo  | 120 min",
+  "12-07 07:00 | Levante vs Barcelona  | 119 min",
   "12-06 14:00 | Házená: Sporting - Barca  | 105 min",
-  "12-06 03:35 | Fussball: Sabah FC - FC Barcelona  | 110 min",
-  "12-06 06:00 | Rukomet – EHF Liga šampiona: Sporting – Barca  | 90 min"
+  "12-06 12:00 | Košarka – Španska liga: Girona – Barcelona  | 120 min",
+  "12-07 03:00 | Barcelona vs. Celta de Vigo  | 60 min",
+  "12-06 13:45 | Barcelona vs Celta de Vigo - Spanish LaLiga 2026/2027 - Week 15  | 120 min",
+  "12-06 20:42 | Barcelona vs Celta de Vigo - Spanish LaLiga 2026/2027 - Week 15  | 8 min",
+  "12-07 02:00 | Barcelona vs Celta de Vigo - Spanish LaLiga 2026/2027 - Week 15  | 30 min",
+  "12-06 20:42 | Barcelona vs Celta de Vigo - Spanish LaLiga 2026/2027 - Week 15  | 8 min",
+  "12-07 02:00 | Barcelona vs Celta de Vigo - Spanish LaLiga 2026/2027 - Week 15  | 30 min",
+  "12-06 13:45 | Barcelona vs Celta de Vigo - Spanish LaLiga 2026/2027 - Week 15  | 120 min",
+  "12-06 13:45 | Barcelona vs Celta de Vigo - Spanish LaLiga 2026/2027 - Week 15  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -346,7 +346,7 @@
   {
    "name": "Raphinha",
    "team": "Barcelona",
-   "goals": 19,
+   "goals": 21,
    "barca": true
   },
   {
