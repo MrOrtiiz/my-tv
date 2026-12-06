@@ -134,6 +134,13 @@
       "filer": ["tv/search.js", "kontor/search.js"], "registrerad": "2026-12-03"
     },
     {
+      "id": "justwatch", "namn": "JustWatch (Spela direkt på Samsung)", "kategori": "media", "status": "planerad",
+      "vad": "Ger för varje film och serie en länk per app för Samsung-TV:ar, så att \"Sätt på X\" startar titeln direkt i Netflix m.fl. i stället för appens startsida. Ingen nyckel och inget konto; bara titelns namn och landet skickas. Förberett 2026-12-06 på branchen ha-forberedd, inte installerat (docs/ha-forberedd.md).",
+      "var": ["Hemma-TV"], "konto": "Inget konto",
+      "nycklar": [], "utanforValvet": "",
+      "filer": ["tv/search.js"], "registrerad": "2026-12-06"
+    },
+    {
       "id": "plex", "namn": "Plex", "kategori": "media", "status": "aktiv",
       "vad": "Visar om en film eller serie finns i ditt Plex-bibliotek när du söker, och öppnar den där.",
       "var": ["Hemma-TV", "Jobb-TV", "Webb"], "konto": "plex.tv",
@@ -321,8 +328,9 @@
     },
     {
       "id": "homeassistant", "namn": "Home Assistant", "kategori": "planerat", "status": "planerad",
-      "vad": "Smarta hemmet med Claude som hjärna: The Frame, lampor och högtalare, med röst och app. Körs på Macen tills servern finns. Planerat där också: Peugeots lås och tuta (Stellantis Vehicles, MQTT).",
-      "var": ["Hemma"], "konto": "", "nycklar": [], "utanforValvet": "", "registrerad": "2026-12-03"
+      "vad": "Smarta hemmet med Claude som hjärna: The Frame, lampor och högtalare, med röst och app. Körs på Macen tills servern finns. Planerat där också: Peugeots lås och tuta (Stellantis Vehicles, MQTT). Förberett 2026-12-06 (branchen ha-forberedd, inte installerat): ström och Art Mode för The Frame från O.R.T.I. Connect via en webhook per TV som bara kör Yuris egna skript orti_…, och skyddet som aldrig styr lås, larm, garage, grindar eller dörrar (shared/hass-skydd.js; Peugeots lås blir därmed också orört). Se docs/ha-forberedd.md.",
+      "var": ["Hemma"], "konto": "", "nycklar": [], "utanforValvet": "Webhook-adressen för strömmen sparas bara i mobilen (O.R.T.I. Connect), inte i valvet.",
+      "filer": ["docs/ha-forberedd.md", "shared/hass-skydd.js", "tv/hass.js", "phone/connect.js"], "registrerad": "2026-12-03"
     },
     {
       "id": "server", "namn": "O.R.T.I.-servern (Mac mini + EliteDesk)", "kategori": "planerat", "status": "planerad",
