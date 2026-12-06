@@ -1,5 +1,5 @@
 {
- "updated": 1796448189272,
+ "updated": 1796534617937,
  "source": "iptv-org (github.com/iptv-org/iptv)",
  "groups": [
   {
@@ -686,11 +686,6 @@
      "url": "https://directes-tv-int.3catdirectes.cat/live-origin/canal324-hls/master.m3u8"
     },
     {
-     "name": "7 TeleValencia",
-     "logo": "https://i.imgur.com/ILfXDRs.png",
-     "url": "https://play.cdn.enetres.net/9E9557EFCEBB43A89CEC8FBD3C500247022/028/playlist.m3u8"
-    },
-    {
      "name": "7TV",
      "logo": "https://i.imgur.com/rnzMR9R.png",
      "url": "https://especial7tv.gestec-video.com/hls/7TVSEVILLA.m3u8"
@@ -699,6 +694,11 @@
      "name": "8 La Marina TV",
      "logo": "https://i.imgur.com/BTJvvBK.png",
      "url": "https://streaming005.gestec-video.com/hls/canal24.m3u8"
+    },
+    {
+     "name": "A Nove TV",
+     "logo": "https://i.ibb.co/JKpTCwP/LOGO-TV-SOMBRA.png",
+     "url": "https://cloud.streamingconnect.tv/hls/anove/anove.m3u8"
     },
     {
      "name": "A Punt",
@@ -716,6 +716,16 @@
      "url": "https://amg01821-lovetv-amg01821c27-lg-es-6726.playouts.now.amagi.tv/playlist/amg01821-lovetvfast-lovenews-lges/playlist.m3u8"
     },
     {
+     "name": "Afortunadas TV",
+     "logo": "https://i.imgur.com/geVZYUA.png",
+     "url": "https://cloudvideo.servers10.com:8081/8108/index.m3u8"
+    },
+    {
+     "name": "Ahora TV",
+     "logo": "https://i.imgur.com/pJjzVb2.png",
+     "url": "https://tv.mediacp.eu/hls/ahoratv/ahoratv.m3u8"
+    },
+    {
      "name": "Alacantí TV",
      "logo": "https://i.imgur.com/pcWU6e1.png",
      "url": "https://streaming01.gestec-video.com/hls/artequatreAlacanti.m3u8"
@@ -724,6 +734,11 @@
      "name": "Alcarria TV",
      "logo": "https://i.imgur.com/pzJAYan.png",
      "url": "http://217.182.77.27/live/alcarriatv-livestream.m3u8"
+    },
+    {
+     "name": "Almeria 24h TV",
+     "logo": "https://i.imgur.com/GFjWtrV.png",
+     "url": "https://broadcast1.radioponiente.org/almeria24h_aac/index.m3u8"
     },
     {
      "name": "Arabí TV",
@@ -796,6 +811,11 @@
      "url": "https://5924d3ad0efcf.streamlock.net/canal4/canal4live/playlist.m3u8"
     },
     {
+     "name": "Canal 4 Tenerife",
+     "logo": "https://i.imgur.com/Egymir4.png",
+     "url": "https://videoserver.tmcreativos.com:19360/hkbpjryheu/hkbpjryheu.m3u8"
+    },
+    {
      "name": "Canal 45",
      "logo": "https://i.imgur.com/yEfSnGt.png",
      "url": "https://nlb1-live.emitstream.com/hls/625csn5et2iszm9oze65/master.m3u8"
@@ -806,9 +826,19 @@
      "url": "https://videos.canal56.com/directe/stream/index.m3u8"
     },
     {
+     "name": "Canal Coin TV",
+     "logo": "https://i.imgur.com/3QPJIpa.png",
+     "url": "https://canalcoin.garjim.es/hls/directo.m3u8"
+    },
+    {
      "name": "Canal Diocesano",
      "logo": "https://i.imgur.com/uWhVKL3.png",
      "url": "https://nlb2-live.emitstream.com/hls/5i3pxfuz4az356yu22ij/master.m3u8"
+    },
+    {
+     "name": "Canal Extremadura",
+     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/CEXMA_new.png/500px-CEXMA_new.png",
+     "url": "https://d2ymuyhevki1a1.cloudfront.net/wct-ddd2992e-86fc-4611-a491-7f392259e9ba/continuous/9be76611-d2cd-474d-bf19-ef702ba31b02/index.m3u8"
     },
     {
      "name": "Canal Málaga RTV",
@@ -1021,6 +1051,16 @@
      "url": "https://zuzenean.goienamedia.eus/goiena-telebista.m3u8"
     },
     {
+     "name": "Goierri Irrati Telebista",
+     "logo": "https://i.imgur.com/AHOYcAq.png",
+     "url": "https://streaming.gitb.eus/hls/z.m3u8"
+    },
+    {
+     "name": "Guada TV",
+     "logo": "https://i.imgur.com/YaDNsYN.png",
+     "url": "https://cloud.streamingconnect.tv/hls/guadatv/guadatv.m3u8"
+    },
+    {
      "name": "Historia HD",
      "logo": "https://i.imgur.com/VUy8xIG.png",
      "url": "https://d1k3vzh2ivy22k.cloudfront.net/Historia1080.m3u8"
@@ -1074,6 +1114,11 @@
      "name": "Mijas 3.40TV",
      "logo": "https://i.imgur.com/RH1zLLs.png",
      "url": "https://streaming004.gestec-video.com/hls/MIJAS.m3u8"
+    },
+    {
+     "name": "Mirame TV",
+     "logo": "https://i.imgur.com/LK4pLgT.png",
+     "url": "https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=13696&live=1"
     },
     {
      "name": "Music TV Granada",
@@ -1181,6 +1226,11 @@
      "url": "http://185.81.77.4/BocairentTV/index.m3u8"
     },
     {
+     "name": "Sal Television",
+     "logo": "https://i.imgur.com/7ewYJ4Y.jpg",
+     "url": "https://nimble.tuyapro.es/saltv/tv/playlist.m3u8"
+    },
+    {
      "name": "Sevilla FC TV",
      "logo": "https://i.imgur.com/yujGVbm.png",
      "url": "https://open.http.mp.streamamg.com/p/3001314/sp/300131400/playManifest/entryId/0_ye0b8tc0/format/applehttp/protocol/https/uiConfId/30026292/a.m3u8"
@@ -1209,6 +1259,11 @@
      "name": "Tarotéame",
      "logo": "",
      "url": "https://5d2733224ac48.streamlock.net/taroteame/tarot_web/playlist.m3u8"
+    },
+    {
+     "name": "TBN España",
+     "logo": "https://i.imgur.com/oGvsUH9.png",
+     "url": "https://edge.xn--tbnespaa-j3a.es/LiveApp/streams/tbnlive.m3u8"
     },
     {
      "name": "TEF",
@@ -1241,6 +1296,11 @@
      "url": "https://live.telemadrid.cross-media.es/6389770581112/eu-central-1/6416060453001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiajI5YjgyLmVncmVzcy5haGc3NmwiLCJhY2NvdW50X2lkIjoiNjQxNjA2MDQ1MzAwMSIsImVobiI6ImxpdmUudGVsZW1hZHJpZC5jcm9zcy1tZWRpYS5lcyIsImlzcyI6ImJsaXZlLXBsYXliYWNrLXNvdXJjZS1hcGkiLCJzdWIiOiJwYXRobWFwdG9rZW4iLCJhdWQiOlsiNjQxNjA2MDQ1MzAwMSJdLCJqdGkiOiI2Mzg5NzcwNTgxMTEyIn0.kqriAMUkHT6m0V6wkCHJum_EUyL4PAi1zJMKlfmYHEU/playlist-hls.m3u8"
     },
     {
+     "name": "Telemino",
+     "logo": "https://i.imgur.com/8hWehAQ.png",
+     "url": "https://laregionlive.flumotion.cloud/laregionlive/smil:channel1.smil/playlist.m3u8"
+    },
+    {
      "name": "Teleonuba",
      "logo": "https://i.imgur.com/cHMfmO7.png",
      "url": "https://5f71743aa95e4.streamlock.net:1936/Teleonuba/endirecto/playlist.m3u8"
@@ -1249,6 +1309,11 @@
      "name": "Television Canaria",
      "logo": "https://rtvc.es/archivos/2020/03/logo-mobilretina.png",
      "url": "https://rtvclive.flumotion.cloud/rtvc1live/smil:channel1PRG.smil/playlist.m3u8"
+    },
+    {
+     "name": "Televisión Aranda",
+     "logo": "https://i.imgur.com/FwIIdKG.png",
+     "url": "https://cloud.streamingconnect.tv/hls/telearanda/telearanda.m3u8"
     },
     {
      "name": "Televisión Consciente",
@@ -1266,9 +1331,19 @@
      "url": "https://cloud.tvomix.com/TITOTV/index.m3u8"
     },
     {
+     "name": "Torrevision",
+     "logo": "https://i.imgur.com/3Kb01OO.png",
+     "url": "https://cdnlivevlc.codev8.net/canaltorremolinoslive/smil:channel1.smil/playlist.m3u8"
+    },
+    {
      "name": "Trece TV",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Trece.svg/960px-Trece.svg.png",
      "url": "https://play.cdn.enetres.net/091DB7AFBD77442B9BA2F141DCC182F5021/live.smil/playlist.m3u8"
+    },
+    {
+     "name": "Tuya La Janda Television",
+     "logo": "https://tuyatv.com/wp-content/uploads/2023/11/Tuya-TV-La-Janda-en-directo-Online-1-400x225.png",
+     "url": "https://nimble.tuyapro.es/app/tv/playlist.m3u8"
     },
     {
      "name": "TV Artequatre",
@@ -1284,81 +1359,6 @@
      "name": "TVE Internacional America",
      "logo": "https://i.ibb.co/RpKLCMvp/tve.png",
      "url": "https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/tvei_ame_main_576.m3u8"
-    },
-    {
-     "name": "TVE Internacional America HD",
-     "logo": "https://i.ibb.co/RpKLCMvp/tve.png",
-     "url": "https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/tvei_ame_main_1080.m3u8"
-    },
-    {
-     "name": "TVE Internacional Asia-Oceania",
-     "logo": "https://i.ibb.co/RpKLCMvp/tve.png",
-     "url": "https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/tvei_asia_main_576.m3u8"
-    },
-    {
-     "name": "TVE Internacional Asia-Oceania HD",
-     "logo": "https://i.ibb.co/RpKLCMvp/tve.png",
-     "url": "https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/tvei_asia_main_1080.m3u8"
-    },
-    {
-     "name": "TVE Internacional Europe",
-     "logo": "https://i.ibb.co/RpKLCMvp/tve.png",
-     "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/tve/live.livx/playlist.m3u8"
-    },
-    {
-     "name": "TVE Internacional Europe HD",
-     "logo": "https://i.ibb.co/RpKLCMvp/tve.png",
-     "url": "https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/tvei_eu_main_1080.m3u8"
-    },
-    {
-     "name": "TVE Star",
-     "logo": "https://i.ibb.co/j98NY8Mr/starcolor.png",
-     "url": "https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/star_main_576.m3u8"
-    },
-    {
-     "name": "TVE Star HD",
-     "logo": "https://i.ibb.co/j98NY8Mr/starcolor.png",
-     "url": "https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/star_main_1080.m3u8"
-    },
-    {
-     "name": "TVG Cativos",
-     "logo": "https://i.imgur.com/rS9i9RL.png",
-     "url": "https://crtvg-xabarinr2-schlive.flumotion.cloud/crtvglive/smil:channel7PRG.smil/playlist.m3u8"
-    },
-    {
-     "name": "TVG Mira Radio Galega",
-     "logo": "https://i.imgur.com/dvkzH8n.png",
-     "url": "https://crtvg-mirarg-schlive.flumotion.cloud/crtvglive/smil:channel1PRG.smil/playlist.m3u8"
-    },
-    {
-     "name": "TVG Mocinos",
-     "logo": "https://i.imgur.com/rS9i9RL.png",
-     "url": "https://crtvg-xabarinr3-schlive.flumotion.cloud/crtvglive/smil:channel8PRG.smil/playlist.m3u8"
-    },
-    {
-     "name": "TVG Pequerrechos",
-     "logo": "https://i.imgur.com/rS9i9RL.png",
-     "url": "https://crtvg-xabarinr1-schlive.flumotion.cloud/crtvglive/smil:channel6PRG.smil/playlist.m3u8"
-    },
-    {
-     "name": "TVG2",
-     "logo": "https://i.imgur.com/yFy6gxg.png",
-     "url": "https://crtvg-tvg2.flumotion.cloud/playlist.m3u8"
-    },
-    {
-     "name": "TVO Jesus",
-     "logo": "https://tvomix.com/Logos/Tvojesus.png",
-     "url": "https://cloud.tvomix.com/TVOJESUS/index.m3u8"
-    },
-    {
-     "name": "TVOMIX",
-     "logo": "https://ugc.production.linktr.ee/7ef61237-c46d-456b-afe3-a42ef49a979e_Mejorado2.png",
-     "url": "https://cloud.tvomix.com/TVOMIX/index.m3u8"
-    },
-    {
-     "name": "TVReus",
-     "logo": "https://i.imgur.com/Ee0C8UH.jpg",
-     "url": "https://eu1.servers10.com:8081/8166/index.m3u8"
     }
    ]
   },
@@ -1409,6 +1409,11 @@
      "name": "Actualidad 360",
      "logo": "https://i.imgur.com/3YeTu0n.png",
      "url": "https://amg01821-lovetv-amg01821c27-lg-es-6726.playouts.now.amagi.tv/playlist/amg01821-lovetvfast-lovenews-lges/playlist.m3u8"
+    },
+    {
+     "name": "Almeria 24h TV",
+     "logo": "https://i.imgur.com/GFjWtrV.png",
+     "url": "https://broadcast1.radioponiente.org/almeria24h_aac/index.m3u8"
     },
     {
      "name": "Bloomberg TV EMEA Live Event",
@@ -1721,6 +1726,11 @@
      "url": "https://hnc-free-viewlift.amagi.tv/HNC_AUSTRALIA.m3u8"
     },
     {
+     "name": "Sky Sports Football",
+     "logo": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb3838.png",
+     "url": "https://zzytv.ddns.net/stream/Sky-Sports-Football-HD.ts"
+    },
+    {
      "name": "talkSPORT",
      "logo": "https://upload.wikimedia.org/wikipedia/en/9/9d/Talksport_logo.png",
      "url": "https://af7a8b4e.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctZ2JfdGFsa1NQT1JUX0hMUw/playlist.m3u8"
@@ -1898,7 +1908,7 @@
     {
      "name": "BabyTV Latin America",
      "logo": "https://i.imgur.com/4BDJ5FT.png",
-     "url": "https://cdnbarinas.tvzamora.com/babytv/index.m3u8"
+     "url": "http://138.121.15.230:9002/BABY-TV/index.m3u8"
     },
     {
      "name": "Bloomberg TV EMEA Live Event",
@@ -2111,6 +2121,11 @@
      "url": "https://amg01753-narrativeuk-amg01753c2-lg-gb-1832.playouts.now.amagi.tv/playlist/amg01753-narrativeuk-greatchristmas-lggb/playlist.m3u8"
     },
     {
+     "name": "Hala London",
+     "logo": "https://i.imgur.com/bM4VZDH.png",
+     "url": "https://halalondon-live.ercdn.net/halalondon/halalondon.m3u8"
+    },
+    {
      "name": "Hellenic TV",
      "logo": "https://i.imgur.com/NE7ddhC.png",
      "url": "https://l5.cloudskep.com/hellenictv/htv/playlist.m3u8"
@@ -2179,11 +2194,6 @@
      "name": "Mr Bean Live Action",
      "logo": "https://d2yv6y0n3qsl5c.cloudfront.net/MBEANP/MrBeanLiveAction-LG_LOGO_800x200.png",
      "url": "https://amg00627-amg00627c40-rakuten-uk-5725.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanpopupcc-rakutenuk/playlist.m3u8"
-    },
-    {
-     "name": "MTA1 World",
-     "logo": "https://i.imgur.com/bYiRfAg.png",
-     "url": "https://chlivemta1.akamaized.net/hls/live/2008145/mta1/playlist.m3u8"
     }
    ]
   }
