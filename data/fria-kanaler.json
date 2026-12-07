@@ -1,5 +1,5 @@
 {
- "updated": 1796534617937,
+ "updated": 1796657924801,
  "source": "iptv-org (github.com/iptv-org/iptv)",
  "groups": [
   {
@@ -756,6 +756,11 @@
      "url": "https://rundle.tv/proxy5.php?src=https://cronos.mangora1.cfd/axy/usergend3h5jkc9rnd.m3u8"
     },
     {
+     "name": "Beteve",
+     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Logotip_betev%C3%A9.svg/960px-Logotip_betev%C3%A9.svg.png",
+     "url": "https://cdnapisec.kaltura.com/p/2346171/sp/234617100/playManifest/entryId/1_vfibi2fe/protocol/https/format/applehttp/a.m3u8?referrer=aHR0cHM6Ly9iZXRldmUuY2F0"
+    },
+    {
      "name": "Bom Cine",
      "logo": "https://bomcine.com/img/ico/logo-bom-negro.svg",
      "url": "https://squirrel.cdn.plenitas.pro/bomcine/hls/master.m3u8"
@@ -836,6 +841,11 @@
      "url": "https://nlb2-live.emitstream.com/hls/5i3pxfuz4az356yu22ij/master.m3u8"
     },
     {
+     "name": "Canal Doñana",
+     "logo": "https://i.imgur.com/0WrKIxm.png",
+     "url": "https://secure5.todostreaming.es/live/division-alm.m3u8"
+    },
+    {
      "name": "Canal Extremadura",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/CEXMA_new.png/500px-CEXMA_new.png",
      "url": "https://d2ymuyhevki1a1.cloudfront.net/wct-ddd2992e-86fc-4611-a491-7f392259e9ba/continuous/9be76611-d2cd-474d-bf19-ef702ba31b02/index.m3u8"
@@ -874,6 +884,11 @@
      "name": "Canal Sur Noticias",
      "logo": "https://i.imgur.com/A3JscwS.png",
      "url": "https://cdnlive.codev8.net/rtvalive/smil:channel42.smil/playlist.m3u8"
+    },
+    {
+     "name": "Canal Taronja Anoia",
+     "logo": "https://i.imgur.com/RP8VcqZ.png",
+     "url": "https://ingest1-video.streaming-pro.com/canaltaronja/anoia/playlist.m3u8"
     },
     {
      "name": "CanalCosta",
@@ -939,6 +954,11 @@
      "name": "Costa Noroeste TV",
      "logo": "https://i.imgur.com/iM9AN6Z.png",
      "url": "https://limited31.todostreaming.es/live/noroestetv-livestream.m3u8"
+    },
+    {
+     "name": "Dejate de Historias TV",
+     "logo": "https://i.imgur.com/Vortgm7.png",
+     "url": "https://limited44.todostreaming.es/live/dejatedeh-livestream.m3u8"
     },
     {
      "name": "Diez TV Las Villas",
@@ -1066,11 +1086,6 @@
      "url": "https://d1k3vzh2ivy22k.cloudfront.net/Historia1080.m3u8"
     },
     {
-     "name": "Imás TV",
-     "logo": "https://i.imgur.com/a9hgTmM.png",
-     "url": "https://secure3.todostreaming.es/live/imastv-livestream.m3u8"
-    },
-    {
      "name": "Interalmeria TV",
      "logo": "https://i.imgur.com/ulSkAjZ.png",
      "url": "https://interalmeria.tv/directo/live.m3u8"
@@ -1146,11 +1161,6 @@
      "url": "http://amaru.dyndns.org:8870/0.m3u8"
     },
     {
-     "name": "Onda 15 TV",
-     "logo": "https://i.imgur.com/mUrZz9O.png",
-     "url": "https://cloudvideo.servers10.com:8081/8034/index.m3u8"
-    },
-    {
      "name": "Onda Algeciras TV",
      "logo": "https://i.imgur.com/kUhFkVF.png",
      "url": "https://cloudtv.provideo.es/live/algecirastv-livestream.m3u8"
@@ -1174,6 +1184,11 @@
      "name": "POP World TV",
      "logo": "https://i.imgur.com/LQB6G3s.jpg",
      "url": "https://janus.xpbroadcasting.com:8443/hls/popworld.m3u8"
+    },
+    {
+     "name": "Popular TV Cantabria",
+     "logo": "https://i.imgur.com/amgBFmH.png",
+     "url": "https://limited12.todostreaming.es/live/ptvcantabria-livestream.m3u8"
     },
     {
      "name": "Punt 3 Vall Uixó",
@@ -1231,11 +1246,6 @@
      "url": "https://nimble.tuyapro.es/saltv/tv/playlist.m3u8"
     },
     {
-     "name": "Sevilla FC TV",
-     "logo": "https://i.imgur.com/yujGVbm.png",
-     "url": "https://open.http.mp.streamamg.com/p/3001314/sp/300131400/playManifest/entryId/0_ye0b8tc0/format/applehttp/protocol/https/uiConfId/30026292/a.m3u8"
-    },
-    {
      "name": "Sol Música",
      "logo": "https://i.imgur.com/rbJrmPw.png",
      "url": "https://d2glyu450vvghm.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-21u4g5cjglv02/sm.m3u8"
@@ -1254,6 +1264,11 @@
      "name": "Squirrel 2",
      "logo": "https://i.imgur.com/BDv4ubA.png",
      "url": "https://squirrel.cdn.plenitas.pro/squirreldos/hls/master.m3u8"
+    },
+    {
+     "name": "Tac12",
+     "logo": "https://i.imgur.com/XHOVbSu.png",
+     "url": "https://ingest3-video.streaming-pro.com/tac12_ABR/stream/playlist.m3u8"
     },
     {
      "name": "Tarotéame",
@@ -1344,21 +1359,6 @@
      "name": "Tuya La Janda Television",
      "logo": "https://tuyatv.com/wp-content/uploads/2023/11/Tuya-TV-La-Janda-en-directo-Online-1-400x225.png",
      "url": "https://nimble.tuyapro.es/app/tv/playlist.m3u8"
-    },
-    {
-     "name": "TV Artequatre",
-     "logo": "https://i.imgur.com/aobkgrS.png",
-     "url": "https://streaming007.gestec-video.com/hls/artequatreTVA.m3u8"
-    },
-    {
-     "name": "TV4 La Vall",
-     "logo": "https://i.imgur.com/NqjFVHp.png",
-     "url": "https://valldeuxo.gestec-video.com/hls/lavall.m3u8"
-    },
-    {
-     "name": "TVE Internacional America",
-     "logo": "https://i.ibb.co/RpKLCMvp/tve.png",
-     "url": "https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/tvei_ame_main_576.m3u8"
     }
    ]
   },
@@ -1726,11 +1726,6 @@
      "url": "https://hnc-free-viewlift.amagi.tv/HNC_AUSTRALIA.m3u8"
     },
     {
-     "name": "Sky Sports Football",
-     "logo": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb3838.png",
-     "url": "https://zzytv.ddns.net/stream/Sky-Sports-Football-HD.ts"
-    },
-    {
      "name": "talkSPORT",
      "logo": "https://upload.wikimedia.org/wikipedia/en/9/9d/Talksport_logo.png",
      "url": "https://af7a8b4e.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctZ2JfdGFsa1NQT1JUX0hMUw/playlist.m3u8"
@@ -1908,7 +1903,7 @@
     {
      "name": "BabyTV Latin America",
      "logo": "https://i.imgur.com/4BDJ5FT.png",
-     "url": "http://138.121.15.230:9002/BABY-TV/index.m3u8"
+     "url": "https://cdnbarinas.tvzamora.com/babytv/index.m3u8"
     },
     {
      "name": "Bloomberg TV EMEA Live Event",
@@ -1949,11 +1944,6 @@
      "name": "Cartoon Network CEE Ukraine",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png",
      "url": "http://45.132.87.69:8080/cartoon_network/index.m3u8"
-    },
-    {
-     "name": "Cartoon Network Western Europe Portugal",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png",
-     "url": "https://vavoorender-vuzs.onrender.com/manifest.m3u8?url=https://vavoo.to/vavoo-iptv/play/2672740913728a31b548ec"
     },
     {
      "name": "Cartoonito CEE Bulgary",
@@ -2174,6 +2164,11 @@
      "name": "Kanshi TV",
      "logo": "https://i.imgur.com/w6uXMrK.png",
      "url": "https://live.kanshitv.co.uk/mobile/kanshitvkey.m3u8"
+    },
+    {
+     "name": "Latest TV",
+     "logo": "https://i.imgur.com/Cl1iGEb.jpeg",
+     "url": "https://5a0e89631aa14.streamlock.net/live/LatestTelevision/playlist.m3u8"
     },
     {
      "name": "Magnavision TV",
