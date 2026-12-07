@@ -1,5 +1,5 @@
 {
- "updated": 1796610933439,
+ "updated": 1796650562420,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -63,16 +63,17 @@
   "thesportsdb: HTTPError"
  ],
  "guide": {
-  "channels": 5655,
-  "programmes": 271666,
-  "barca_listings": 32,
-  "until": "2026-12-08T02:30:00+01:00"
+  "channels": 5745,
+  "programmes": 284961,
+  "barca_listings": 37,
+  "until": "2026-12-08T14:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-07 11:00 | Košarka – Euroleague: Real Madrid – Barcelona  | 120 min",
   "12-08 00:00 | Košarka – Španska liga: Girona – Barcelona  | 120 min",
-  "12-07 08:00 | Fudbal – Liga šampiona: Sabah – Barcelona  | 120 min",
+  "12-08 10:00 | Fudbal – Španska liga: Barcelona – Celta  | 120 min",
+  "12-08 02:50 | Španjolska liga: Barcelona - Celta  | 110 min",
   "12-07 13:10 | Španjolska košarka: Girona - Barcelona  | 95 min",
+  "12-08 12:00 | UŽIVO: Španjolska košarka: Barcelona - Lleida  | 120 min",
   "12-07 17:00 | Barcelona-Celta Vigo  | 120 min",
   "12-07 18:30 | FCB total  | 30 min",
   "12-07 19:30 | FCB total  | 30 min",
@@ -83,17 +84,16 @@
   "12-08 00:30 | FCB total  | 30 min",
   "12-08 01:30 | FCB total  | 30 min",
   "12-08 02:30 | FCB total  | 30 min",
-  "12-07 17:00 | Barcelona-Celta Vigo  | 120 min",
-  "12-07 02:15 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Valencia Basket  | 150 min",
-  "12-07 15:45 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Unicaja Malaga - Barca  | 150 min",
-  "12-08 00:30 | Barcelona (Esp) vs. Manchester City (Ing)  | 120 min",
-  "12-07 17:00 | Barcelona vs. Celta de Vigo  | 60 min",
-  "12-07 21:00 | Barcelona vs. Celta de Vigo  | 60 min",
-  "12-07 15:15 | Euroleague: Real Madrid - Barcelona  | 105 min",
-  "12-07 13:10 | Španjolska košarka: Girona - Barcelona  | 95 min",
-  "12-08 00:00 | Liga Acb 26/27 - Girona x Barcelona  | 155 min",
-  "12-08 00:00 | Liga Acb 26/27 - Girona x Barcelona  | 155 min",
-  "12-08 00:00 | Liga Acb 26/27 - Girona x Barcelona  | 155 min"
+  "12-08 03:30 | FCB total  | 30 min",
+  "12-08 04:30 | FCB total  | 30 min",
+  "12-08 05:30 | FCB total  | 30 min",
+  "12-08 06:30 | FCB total  | 30 min",
+  "12-08 07:30 | FCB total  | 30 min",
+  "12-08 08:30 | FCB total  | 30 min",
+  "12-08 10:30 | FCB total  | 30 min",
+  "12-08 11:30 | FCB total  | 30 min",
+  "12-08 12:30 | FCB total  | 30 min",
+  "12-08 13:30 | FCB total  | 30 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -370,7 +370,7 @@
   {
    "name": "Ante Budimir",
    "team": "Osasuna",
-   "goals": 9,
+   "goals": 10,
    "barca": false
   }
  ],

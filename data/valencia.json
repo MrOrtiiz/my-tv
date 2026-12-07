@@ -1,5 +1,5 @@
 {
- "updated": 1796610959010,
+ "updated": 1796650579549,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -51,37 +51,37 @@
   "thesportsdb: LookupError"
  ],
  "guide": {
-  "channels": 5655,
-  "programmes": 271666,
-  "barca_listings": 55,
-  "until": "2026-12-08T01:00:00+01:00"
+  "channels": 5745,
+  "programmes": 284961,
+  "barca_listings": 34,
+  "until": "2026-12-08T10:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-07 06:00 | Fudbal – Španska liga: Getafe – Valencia  | 120 min",
-  "12-07 12:00 | Valencia Marathon  | 120 min",
-  "12-07 08:30 | Marathon: Valencia-Marathon  | 90 min",
-  "12-07 12:00 | Valencia Marathon  | 120 min",
+  "12-08 06:00 | Košarka – Euroleague: Efes – Valencia  | 120 min",
+  "12-08 04:25 | Španjolska liga: Getafe - Valencia  | 110 min",
+  "12-08 08:30 | Marathon: Valencia-Marathon  | 90 min",
   "12-07 22:45 | MotoGP HL '26: Valencia Moto3  | 5 min",
   "12-07 22:50 | MotoGP HL '26: Valencia Moto2  | 5 min",
   "12-07 22:55 | MotoGP HL '26: Valencia MotoGP  | 5 min",
-  "12-07 01:55 | LaLiga EA Sports: Getafe - Valencia  | 120 min",
-  "12-07 12:00 | Valencia Marathon  | 120 min",
-  "12-07 12:00 | Valencia Marathon  | 120 min",
-  "12-07 06:00 | Un viaje sublime: Santiago Cañón-Valencia  | 30 min",
-  "12-07 04:50 | Valencia Marathon HL '26  | 10 min",
-  "12-07 07:00 | Valencia Marathon '26  | 115 min",
+  "12-08 11:30 | Valencia Marathon HL '26  | 60 min",
   "12-07 17:10 | Valencia Marathon '26  | 115 min",
-  "12-07 06:00 | Euroleague: Efes - Valencia  | 100 min",
-  "12-07 02:00 | Maraton: Valencia  | 145 min",
-  "12-07 10:30 | Španjolska liga: Getafe - Valencia  | 110 min",
-  "12-07 03:35 | Atletik: Valencia Marathon  | 120 min",
+  "12-08 07:40 | Valencia Marathon HL '26  | 10 min",
   "12-07 20:00 | Atletik: Valencia Marathon  | 120 min",
-  "12-07 11:55 | Atletik: Valencia Marathon  | 120 min",
-  "12-07 01:55 | LaLiga EA Sports: Getafe - Valencia  | 120 min",
-  "12-07 03:35 | Atletik: Valencia Marathon  | 120 min",
   "12-07 20:00 | Atletik: Valencia Marathon  | 120 min",
-  "12-07 11:55 | Atletik: Valencia Marathon  | 120 min",
-  "12-07 12:00 | Valencia Marathon  | 120 min"
+  "12-07 20:00 | Atletik: Valencia Marathon  | 120 min",
+  "12-08 06:00 | Košarka – Euroleague: Efes – Valencia  | 120 min",
+  "12-08 07:00 | Atletism - Valencia, maraton  | 90 min",
+  "12-08 08:30 | Marathon: Valencia-Marathon  | 90 min",
+  "12-07 14:00 | ŠPANSKA LIGA: Getafe - Valencia, snimak 06.12., fudbal  | 120 min",
+  "12-07 14:15 | LaLiga EA Sports - Matchday 15: Getafe vs Valencia  | 120 min",
+  "12-07 22:45 | MotoGP HL '26: Valencia Moto3  | 5 min",
+  "12-07 22:50 | MotoGP HL '26: Valencia Moto2  | 5 min",
+  "12-07 22:55 | MotoGP HL '26: Valencia MotoGP  | 5 min",
+  "12-07 18:00 | Valencia Marathon HL '26  | 60 min",
+  "12-07 23:05 | Getafe CF - Valencia CF (150)  | 115 min",
+  "12-08 11:58 | Premier Padel Valencia P1 – Highlights  | 31 min",
+  "12-08 05:30 | Getafe vs Valencia - Spanish LaLiga 2026/2027 - Week 15  | 105 min",
+  "12-08 05:30 | Getafe vs Valencia - Spanish LaLiga 2026/2027 - Week 15  | 105 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -358,7 +358,7 @@
   {
    "name": "Ante Budimir",
    "team": "Osasuna",
-   "goals": 9,
+   "goals": 10,
    "barca": false
   }
  ],
