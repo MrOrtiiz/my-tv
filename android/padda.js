@@ -8,8 +8,9 @@
  *    (System → Integrationer → Koppla Home Assistant) och sparas bara på plattan. Inga nycklar i repot.
  *  - Första starten: skärmsläckaren blir Command Center Hemma ('hem'), som visar husets läge.
  *  - Inget intro: videon är för tung för plattan (Hemskärm → Visa introt = aldrig, om inget annat valts på plattan).
- *  - Lätt utseende: Kontrollrum v5 (atomen, holo4.js) är för tungt för plattan (40 s till första bilden), så Paddan
- *    har standardutseendet och låg grafik. Det enda undantaget från Kontrollrum v5 (tv/data.js), inget val på plattan.
+ *  - Kontrollrum v5 Superlätt (2026-12-08): v5 med atomen som överallt, men grafiken 'lite' (holo4.js): 5 bilder/s,
+ *    inga ringar, svep, pulser, skuggor, oskärpa eller CSS-animationer, och inga festpartiklar (festive.js). Vanliga v5
+ *    är för tungt för plattan (PowerVR SGX, WebView 81: 40 s till första bilden). Grafiken går att byta på plattan.
  *  - Skärmen hålls vaken medan appen syns (FMTVAndroid.keepScreenOn).
  *  - Pekskärm: en tryckning väljer och öppnar (som pekaren på LG), ett svep flyttar markeringen som pilarna.
  * ES5.
@@ -17,7 +18,6 @@
 (function (c) {
   if (!c) return;
   c.hemstyr = true;
-  c.look = 'standard';   // inte v5 som The Frame (tv/config.js): för tungt för plattan. Det enda undantaget från v5 (tv/data.js), inget val på plattan
   var HASS_URL = 'http://192.168.86.44';
 
   // Nyaste koden även utan omstart: när appen kommer tillbaka och sidan är äldre än en timme laddas den om.
@@ -44,9 +44,8 @@
         var raw = {};
         try { raw = JSON.parse(ls('fmtv.prefs') || '{}') || {}; } catch (e) {}
         if (raw.introNar === undefined) Prefs.set('introNar', 'aldrig');
-        // index.html läser 'look' före config.js (v5 som standard ger en mörk väntan): spara valet på plattan.
-        if (raw.look === undefined) Prefs.set('look', 'standard');
-        if (raw.holoQuality === undefined) Prefs.set('holoQuality', 'low');
+        // v5 Superlätt: grafiken 'lite' en gång (sedan som plattan väljer, Hemskärm → Grafik).
+        if (!ls('padda.v5lite')) { Prefs.set('holoQuality', 'lite'); lsSet('padda.v5lite', '1'); }
       }
     } catch (e) {}
     try { if (window.FMTVAndroid && FMTVAndroid.keepScreenOn) FMTVAndroid.keepScreenOn(true); } catch (e) {}
