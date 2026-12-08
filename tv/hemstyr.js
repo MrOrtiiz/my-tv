@@ -17,6 +17,10 @@
  *               gardin       öppna, stoppa, stäng, läge (dra)
  *               fläkt        av/på och hastighet (dra)
  *             Scener och skript körs med en tryckning. Hass.call(domän, tjänst, data).
+ *   idag      Överst (2026-12-09): vädret (SMHI om det finns, annars väderentiteten som finns) med prognosen för de
+ *             närmaste timmarna (weather.get_forecasts), och kalendrarnas händelser i dag och i morgon
+ *             (calendar.get_events), hämtade när panelen öppnas och var 15:e minut. Sedan Hemma: vilka som är hemma
+ *             (person.*) och mobilernas batteri. Mediaspelare med bild (Spotify, Plex, Cast) visar omslaget i kortet.
  *   aldrig    Lås, larm, garage, portar och dörrar visas inte och styrs inte, inte ens via O.R.T.I. (Yuris regel).
  *   O.R.T.I.  Fältet till höger skickar texten till Home Assistants Assist (conversation/process), som går till
  *             Claude. Svaret visas i samtalet; samma samtal fortsätter tills panelen stängs.
@@ -29,6 +33,7 @@ var HemStyr = (function () {
 
   var root = null, opened = false, built = false, convId = null, busy = false, clockTimer = 0;
   var els = {}, sheetId = '', dragging = false;
+  var info = {fc: null, fcId: '', cal: [], at: 0, busy: false};   // prognosen och kalendern (fetchInfo)
   var NEVER = /^(lock|alarm_control_panel)\./;
   var NEVER_CLASS = /^(garage|garage_door|door|gate)$/;
   var SHOW = /^(light|media_player|vacuum|fan|scene|script|cover)\./;
@@ -57,7 +62,17 @@ var HemStyr = (function () {
     info: '<path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zm-1.2 8v7h2.4v-7zm1.2-4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z" fill-rule="evenodd"/>',
     dock: '<path d="M12 3l9 7.6-1.3 1.5-1.2-1V20h-13v-8.9l-1.2 1L3 10.6z"/>',
     locate: '<path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zm0 2.2a7.3 7.3 0 1 0 0 14.6 7.3 7.3 0 0 0 0-14.6zm0 3.8a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z" fill-rule="evenodd"/>',
-    stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>'
+    stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+    person: '<path d="M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 10.5c4.8 0 8.5 2.4 8.5 5.5v2H3.5v-2c0-3.1 3.7-5.5 8.5-5.5z"/>',
+    sun: '<path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/><path d="M11 1.5h2v3h-2zm0 18h2v3h-2zM1.5 11h3v2h-3zm18 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1l1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/>',
+    moon: '<path d="M14.5 2.5A9.5 9.5 0 1 0 21.5 15 7.5 7.5 0 0 1 14.5 2.5z"/>',
+    cloud: '<path d="M7 19a5 5 0 0 1-.6-10 6.5 6.5 0 0 1 12.4 2A4 4 0 0 1 18 19z"/>',
+    partly: '<path d="M8.5 3.5a4.5 4.5 0 0 1 4.3 3.1A6.5 6.5 0 0 0 7.6 10 5 5 0 0 0 4.3 11.2 4.5 4.5 0 0 1 8.5 3.5z"/><path d="M9 20a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.4 1.8A3.6 3.6 0 0 1 19.2 20z"/>',
+    rain: '<path d="M7 15a5 5 0 0 1-.6-10 6.5 6.5 0 0 1 12.4 2A4 4 0 0 1 18 15z"/><path d="M8 17l1.6 1-1.6 3-1.6-1zm5 0l1.6 1-1.6 3-1.6-1zm5 0l1.6 1-1.6 3-1.6-1z"/>',
+    snow: '<path d="M7 14a5 5 0 0 1-.6-10 6.5 6.5 0 0 1 12.4 2A4 4 0 0 1 18 14z"/><circle cx="8" cy="18" r="1.4"/><circle cx="12" cy="20.5" r="1.4"/><circle cx="16" cy="18" r="1.4"/>',
+    storm: '<path d="M7 14a5 5 0 0 1-.6-10 6.5 6.5 0 0 1 12.4 2A4 4 0 0 1 18 14z"/><path d="M12.5 14l-3 5h2.5l-1 4 4-6h-2.5l1.5-3z"/>',
+    fog: '<rect x="3" y="7" width="18" height="2" rx="1"/><rect x="5" y="11" width="14" height="2" rx="1"/><rect x="3" y="15" width="18" height="2" rx="1"/>',
+    calendar: '<path d="M7 2.5h2v2h6v-2h2v2h1.5a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2H7zm-1.5 7v10h13v-10z" fill-rule="evenodd"/>'
   };
   function svg(k) { return '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor">' + (ICON[k] || ICON.scene) + '</svg>'; }
 
@@ -232,6 +247,8 @@ var HemStyr = (function () {
       if (groups[d]) groups[d].push(all[i]);
     }
     chips(groups);
+    today();
+    people(all);
     section('Media', groups.media_player.sort(byName));
     section('Belysning', groups.light.sort(byName));
     section('Städning', groups.vacuum.sort(byName));
@@ -268,6 +285,176 @@ var HemStyr = (function () {
   function jump(title) {
     var secs = els.grid.querySelectorAll('.hs-sec');
     for (var i = 0; i < secs.length; i++) if (secs[i].getAttribute('data-t') === title) { els.grid.scrollTop = secs[i].offsetTop - 6; return; }
+  }
+
+  // MARK: - Idag (vädret och kalendern) och Hemma (vilka som är hemma)
+
+  var WX_SV = {'clear-night': 'Klart', sunny: 'Sol', partlycloudy: 'Halvklart', cloudy: 'Molnigt', fog: 'Dimma', rainy: 'Regn',
+    pouring: 'Skyfall', snowy: 'Snö', 'snowy-rainy': 'Snöblandat regn', hail: 'Hagel', lightning: 'Åska', 'lightning-rainy': 'Åska och regn',
+    windy: 'Blåsigt', 'windy-variant': 'Blåsigt', exceptional: 'Ovanligt väder'};
+  function wxIcon(c) {
+    if (c === 'clear-night') return 'moon';
+    if (c === 'sunny') return 'sun';
+    if (c === 'partlycloudy') return 'partly';
+    if (/snow/.test(c || '')) return 'snow';
+    if (/lightning|hail/.test(c || '')) return 'storm';
+    if (/rain|pouring/.test(c || '')) return 'rain';
+    if (c === 'fog') return 'fog';
+    return 'cloud';
+  }
+  /** Väderentiteten: SMHI:s om den finns, annars den första. */
+  function weatherId() {
+    var list = window.Hass ? Hass.all() : [], first = '';
+    for (var i = 0; i < list.length; i++) {
+      var id = list[i].entity_id;
+      if (domain(id) !== 'weather' || list[i].state === 'unavailable') continue;
+      if (/smhi/i.test(id + ' ' + (attr(list[i]).attribution || ''))) return id;
+      if (!first) first = id;
+    }
+    return first;
+  }
+  function calendars() {
+    var list = window.Hass ? Hass.all() : [], out = [];
+    for (var i = 0; i < list.length; i++) {
+      var id = list[i].entity_id;
+      if (domain(id) === 'calendar' && !/veckonummer|week_number/i.test(id)) out.push(id);
+    }
+    return out;
+  }
+  /** Prognosen och kalendrarna (tjänster med svar, return_response): när panelen öppnas och var 15:e minut. */
+  function fetchInfo(force) {
+    if (!window.Hass || Hass.status() !== 'ok' || info.busy) return;
+    if (!force && Date.now() - info.at < 900000) return;
+    info.busy = true;
+    info.at = Date.now();
+    var left = 0;
+    function done() { if (--left <= 0) { info.busy = false; if (opened) render(); } }
+    var wid = weatherId(), cals = calendars();
+    if (wid) {
+      left++;
+      Hass.request({type: 'call_service', domain: 'weather', service: 'get_forecasts', target: {entity_id: wid},
+        service_data: {type: 'hourly'}, return_response: true}, function (err, res) {
+        var r = !err && res && res.response && res.response[wid];
+        info.fc = r && r.forecast ? r.forecast : null;
+        info.fcId = wid;
+        done();
+      });
+    }
+    if (cals.length) {
+      left++;
+      Hass.request({type: 'call_service', domain: 'calendar', service: 'get_events', target: {entity_id: cals},
+        service_data: {duration: {hours: 36}}, return_response: true}, function (err, res) {
+        var all = [], r = !err && res && res.response;
+        if (r) for (var k in r) if (r.hasOwnProperty(k) && r[k] && r[k].events) {
+          for (var i = 0; i < r[k].events.length; i++) all.push(r[k].events[i]);
+        }
+        all.sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
+        info.cal = all;
+        done();
+      });
+    }
+    if (!left) info.busy = false;
+  }
+  function hhmm(d) { return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
+  function whenText(ev) {
+    var s = String(ev.start || ''), today = new Date(), tom = new Date(today.getTime() + 86400000);
+    var day = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+    if (s.length <= 10) return s === day(today) ? 'I dag' : s === day(tom) ? 'I morgon' : s;   // heldag
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return '';
+    return (day(d) === day(today) ? '' : day(d) === day(tom) ? 'I morgon ' : day(d) + ' ') + hhmm(d);
+  }
+
+  function today() {
+    var row = el('div', 'hs-today');
+    // Vädret
+    var wid = weatherId(), w = wid ? state(wid) : null;
+    if (w) {
+      var a = attr(w), card = el('div', 'hs-wx');
+      var big = el('div', 'hs-wx-ic');
+      big.innerHTML = svg(wxIcon(w.state));
+      big.style.color = w.state === 'sunny' ? '#FFD60A' : '#FFFFFF';
+      card.appendChild(big);
+      var now = el('div', 'hs-wx-now');
+      now.appendChild(el('div', 'hs-wx-t', a.temperature !== undefined ? Math.round(a.temperature) + '°' : '–'));
+      now.appendChild(el('div', 'hs-wx-c', (WX_SV[w.state] || w.state) + (a.wind_speed !== undefined ? ' · vind ' + Math.round(a.wind_speed / 3.6) + ' m/s' : '')));
+      card.appendChild(now);
+      var hours = el('div', 'hs-wx-h');
+      var fc = info.fcId === wid && info.fc ? info.fc : [];
+      for (var i = 1, n = 0; i < fc.length && n < 5; i += 2, n++) {
+        var h = el('div', 'hs-wx-hr'), d = new Date(fc[i].datetime);
+        h.appendChild(el('div', 'hs-wx-hh', isNaN(d.getTime()) ? '' : hhmm(d).slice(0, 2)));
+        var hi = el('div', 'hs-wx-hi');
+        hi.innerHTML = svg(wxIcon(fc[i].condition));
+        h.appendChild(hi);
+        h.appendChild(el('div', 'hs-wx-ht', fc[i].temperature !== undefined ? Math.round(fc[i].temperature) + '°' : ''));
+        hours.appendChild(h);
+      }
+      card.appendChild(hours);
+      card.appendChild(el('div', 'hs-src', /smhi/i.test(wid + ' ' + (a.attribution || '')) ? 'SMHI' : (a.attribution ? String(a.attribution).split(/[,.]/)[0] : '')));
+      row.appendChild(card);
+    }
+    // Kalendern
+    var cals = calendars();
+    if (cals.length) {
+      var cc = el('div', 'hs-cal');
+      var ch = el('div', 'hs-cal-h');
+      var ci = el('span', 'hs-cal-ic');
+      ci.innerHTML = svg('calendar');
+      ch.appendChild(ci);
+      ch.appendChild(el('span', '', 'I dag och i morgon'));
+      cc.appendChild(ch);
+      var evs = info.cal || [], shown = 0;
+      for (var j = 0; j < evs.length && shown < 4; j++) {
+        var end = new Date(evs[j].end);
+        if (!isNaN(end.getTime()) && String(evs[j].end).length > 10 && end.getTime() < Date.now()) continue;   // redan slut
+        var line = el('div', 'hs-ev');
+        line.appendChild(el('span', 'hs-ev-w', whenText(evs[j])));
+        line.appendChild(el('span', 'hs-ev-s', evs[j].summary || 'Händelse'));
+        cc.appendChild(line);
+        shown++;
+      }
+      if (!shown) cc.appendChild(el('div', 'hs-ev none', info.at ? 'Inget i kalendrarna i dag eller i morgon.' : 'Hämtar kalendern …'));
+      row.appendChild(cc);
+    }
+    if (row.childNodes.length) els.grid.appendChild(row);
+  }
+
+  /** Hemma: personerna (person.*) och batteriet i deras mobiler (sensor.<mobil>_battery_level). */
+  function people(all) {
+    var ps = [];
+    for (var i = 0; i < all.length; i++) if (domain(all[i].entity_id) === 'person') ps.push(all[i]);
+    if (!ps.length) return;
+    ps.sort(byName);
+    var h = el('div', 'hs-sec', 'Hemma');
+    h.setAttribute('data-t', 'Hemma');
+    els.grid.appendChild(h);
+    var row = el('div', 'hs-row');
+    for (var j = 0; j < ps.length; j++) {
+      var p = ps[j], home = p.state === 'home', t = el('div', 'hs-tile k-person' + (home ? ' on' : ''));
+      var ic = el('div', 'hs-ic');
+      if (attr(p).entity_picture) {
+        var img = el('img', 'hs-face');
+        img.src = /^https?:/.test(attr(p).entity_picture) ? attr(p).entity_picture : Hass.url() + attr(p).entity_picture;
+        ic.appendChild(img);
+      } else ic.innerHTML = svg('person');
+      t.appendChild(ic);
+      var where = home ? 'Hemma' : p.state === 'not_home' ? 'Borta' : p.state === 'unknown' ? 'Okänt' : p.state;
+      var src = attr(p).source || '', bat = src ? state('sensor.' + src.split('.')[1] + '_battery_level') : null;
+      var txt = el('div', 'hs-txt');
+      txt.appendChild(el('div', 'hs-name', name(p)));
+      txt.appendChild(el('div', 'hs-sub', where + (bat && !isNaN(parseFloat(bat.state)) ? ' · mobilen ' + Math.round(parseFloat(bat.state)) + ' %' : '')));
+      t.appendChild(txt);
+      row.appendChild(t);
+    }
+    els.grid.appendChild(row);
+  }
+
+  /** Omslaget till det som spelas (Spotify, Plex, Cast): mediaspelarens entity_picture via Home Assistant. */
+  function artUrl(s) {
+    var p = attr(s).entity_picture;
+    if (!p || !window.Hass) return '';
+    return /^https?:/.test(p) ? p : Hass.url() + p;
   }
 
   /**
@@ -365,8 +552,14 @@ var HemStyr = (function () {
     c.className = 'hs-card k-' + k + (isOn(s) ? ' on' : '');
 
     var head = el('div', 'hs-chead');
-    var ic = el('div', 'hs-ic');
-    ic.innerHTML = svg(k);
+    var ic = el('div', 'hs-ic'), art = d === 'media_player' && isOn(s) ? artUrl(s) : '';
+    if (art) {
+      ic.className = 'hs-ic art';
+      var im = el('img', 'hs-art');
+      im.src = art;
+      im.onerror = function () { ic.className = 'hs-ic'; ic.innerHTML = svg(k); };
+      ic.appendChild(im);
+    } else ic.innerHTML = svg(k);
     head.appendChild(ic);
     var tt = el('div', 'hs-ctitle');
     tt.appendChild(el('div', 'hs-cname', name(s)));
@@ -630,7 +823,7 @@ var HemStyr = (function () {
     var d = new Date(), h = d.getHours(), m = d.getMinutes();
     if (els.clock) els.clock.textContent = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
     // Command Center (hemcc.js) stänger anslutningen två minuter efter att den döljs: panelen håller den öppen.
-    if (opened && window.Hass) Hass.start();
+    if (opened && window.Hass) { Hass.start(); fetchInfo(false); }
   }
 
   function open() {
@@ -643,6 +836,7 @@ var HemStyr = (function () {
     clearInterval(clockTimer);
     clockTimer = setInterval(tick, 10000);
     render();
+    setTimeout(function () { fetchInfo(true); }, 1500);   // anslutningen hinner bli klar
   }
 
   function close() {
