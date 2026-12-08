@@ -437,7 +437,7 @@
     var L = String(r.label || '');
     if (r.language || r.city || L === tr('Temperature')) return 'Allmänt';
     if (L === tr('Theme') || L === tr('Dim') || L === 'Utseende' || L === 'Assistenten' || /^Grafik/.test(L) || L === tr('iOS look') ||
-      L === tr('Holidays') || L === tr('Weather background')) return 'Utseende';
+      L === tr('Holidays') || L === tr('Weather background') || r.ugglaFarg) return 'Utseende';
     if (/^Färgtema|^Intro$|^Visa introt/.test(L)) return 'Utseende';   // färgtemat och introt (tema.js, intro.js)
     if (/^Barça |^Visa Barça/.test(L)) return 'Barça';
     if (r.h4 || ((L === 'Atmosfär' || L === 'Nattläge') && r.dim !== undefined)) return 'Kontrollrum';
@@ -1318,7 +1318,15 @@
         var v = el('span', 'value', row);
         if (r.value === '›') v.textContent = '›';
         else if (r.opens) { v.appendChild(document.createTextNode(r.value)); el('span', 'chev', v, '›'); }
-        else { el('span', 'chev', v, '‹'); v.appendChild(document.createTextNode(r.value)); el('span', 'chev', v, '›'); }
+        else {
+          el('span', 'chev', v, '‹');
+          if (r.swatch) {   // färgprick framför värdet (lägesfärgerna, tv/uggla.js)
+            var sw = el('span', 'swatch', v);
+            sw.style.cssText = 'display:inline-block;width:22px;height:22px;border-radius:11px;margin:0 12px 0 4px;vertical-align:-3px;' +
+              'box-shadow:0 0 0 2px rgba(255,255,255,.25);background:' + r.swatch;
+          }
+          v.appendChild(document.createTextNode(r.value)); el('span', 'chev', v, '›');
+        }
       }
       hover(row, Z.SETTINGS, i);
     }
