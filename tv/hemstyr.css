@@ -62,12 +62,3 @@
 #hemstyr .hs-input:focus { border-color: #C4E4F2; }
 #hemstyr .hs-send { position: absolute; right: 0; top: 0; width: 120px; height: 64px; line-height: 64px; text-align: center; border-radius: 32px;
   font-size: 20px; font-weight: 700; color: #02060D; background: #C4E4F2; }
-
-/* Knappen på hemskärmen som öppnar panelen (padda.js) */
-#hemstyr-open { position: absolute; right: 40px; bottom: 40px; z-index: 57; height: 76px; line-height: 76px; padding: 0 34px; border-radius: 38px;
-  font: 700 22px/76px Inter, 'Helvetica Neue', Arial, sans-serif; letter-spacing: 5px; color: #02060D; background: #C4E4F2;
-  box-shadow: 0 0 30px rgba(196, 228, 242, 0.45); -webkit-tap-highlight-color: transparent; }
-/* O.R.T.I. Connect bredvid (padda.js, tv/koppla.js): samma form, mörk med ljus kant */
-#connect-open { position: absolute; right: 360px; bottom: 40px; z-index: 57; height: 76px; padding: 0 34px; border-radius: 38px; box-sizing: border-box;
-  font: 700 22px/72px Inter, 'Helvetica Neue', Arial, sans-serif; letter-spacing: 5px; color: #C4E4F2; background: rgba(2, 6, 13, 0.82);
-  border: 2px solid #C4E4F2; -webkit-tap-highlight-color: transparent; }
