@@ -7,6 +7,7 @@
  *  - Home Assistant: adressen är förifylld (http://192.168.86.44, hemnätet); token skickas från O.R.T.I. Connect
  *    (System → Integrationer → Koppla Home Assistant) och sparas bara på plattan. Inga nycklar i repot.
  *  - Första starten: skärmsläckaren blir Command Center Hemma ('hem'), som visar husets läge.
+ *  - Inget intro: videon är för tung för plattan (Hemskärm → Visa introt = aldrig, om inget annat valts på plattan).
  *  - Skärmen hålls vaken medan appen syns (FMTVAndroid.keepScreenOn).
  *  - Pekskärm: en tryckning väljer och öppnar (som pekaren på LG), ett svep flyttar markeringen som pilarna.
  * ES5.
@@ -36,6 +37,10 @@
       if (typeof Prefs !== 'undefined') {
         if (Prefs.hass && !String(Prefs.hass('url', '') || '').trim()) Prefs.set('hass.url', HASS_URL);
         if (!ls('padda.init')) { Prefs.set('saver', 'hem'); lsSet('padda.init', '1'); }
+        // intro.js läser valet innan den här filen laddas: gäller från nästa start.
+        var raw = {};
+        try { raw = JSON.parse(ls('fmtv.prefs') || '{}') || {}; } catch (e) {}
+        if (raw.introNar === undefined) Prefs.set('introNar', 'aldrig');
       }
     } catch (e) {}
     try { if (window.FMTVAndroid && FMTVAndroid.keepScreenOn) FMTVAndroid.keepScreenOn(true); } catch (e) {}
