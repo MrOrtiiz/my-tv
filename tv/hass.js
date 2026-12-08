@@ -9,7 +9,8 @@
  *             så att TV:n inte håller en öppen anslutning i onödan. Tappas anslutningen försöker den igen (5 s, 10 s …
  *             högst 60 s). Fel token: status 'auth' och inga fler försök förrän en ny token kommer.
  *   data      get_states en gång, sedan subscribe_events state_changed. Hass.state(id), Hass.all(), Hass.status().
- *             Hass.call(domän, tjänst, data) finns för senare (tända lampor från TV:n/mobilen); används inte än.
+ *             Hass.call(domän, tjänst, data) styr (Paddans styrpanel, hemstyr.js); Hass.request(msg, done) ger svar
+ *             (t.ex. conversation/process: prata med Claude via Assist).
  *
  * Sidan på TV:arna hemma körs från appens eget ursprung (Tizen, webOS), så ws:// till Home Assistant i hemnätet går.
  * ES5.
@@ -18,6 +19,7 @@ var Hass = (function () {
   'use strict';
   var ws = null, states = {}, status = 'off', note = '', nextId = 1, retry = 0, retryTimer = 0, stopTimer = 0;
   var wanted = false, listeners = [], notifyTimer = 0, idStates = 0, idSub = 0;
+  var pending = {};   // request(): svar som väntas, id → callback (Paddans styrpanel, hemstyr.js)
 
   function pref(k) { return typeof Prefs !== 'undefined' && Prefs.hass ? String(Prefs.hass(k, '') || '').trim() : ''; }
   function url() { return pref('url').replace(/\/+$/, ''); }
@@ -44,6 +46,11 @@ var Hass = (function () {
     try { ws = new WebSocket(wsUrl()); } catch (e) { ws = null; setStatus('error', 'Fel adress'); later(); return; }
     ws.onmessage = function (ev) {
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.type === 'result' && pending[m.id]) {
+        var cb = pending[m.id]; delete pending[m.id];
+        try { cb(m.success ? null : (m.error && m.error.message) || 'fel', m.result); } catch (e) {}
+        return;
+      }
       if (m.type === 'auth_required') send({type: 'auth', access_token: token()});
       else if (m.type === 'auth_ok') {
         retry = 0;
@@ -92,6 +99,18 @@ var Hass = (function () {
     state: function (id) { return states[id] || null; },
     all: function () { var out = [], k; for (k in states) if (states.hasOwnProperty(k)) out.push(states[k]); return out; },
     onChange: function (fn) { listeners.push(fn); },
-    call: function (domain, service, data) { send({id: nextId++, type: 'call_service', domain: domain, service: service, service_data: data || {}}); }
+    call: function (domain, service, data) { send({id: nextId++, type: 'call_service', domain: domain, service: service, service_data: data || {}}); },
+    /** Ett eget anrop med svar (t.ex. conversation/process): msg utan id, done(fel, resultat). Utan anslutning: fel direkt. */
+    request: function (msg, done) {
+      if (!ws || ws.readyState !== 1 || status !== 'ok') { if (done) done('Ingen kontakt med Home Assistant'); return; }
+      var id = nextId++, o = {}, k;
+      for (k in msg) if (msg.hasOwnProperty(k)) o[k] = msg[k];
+      o.id = id;
+      if (done) {
+        pending[id] = done;
+        setTimeout(function () { if (pending[id]) { delete pending[id]; done('Inget svar'); } }, 30000);
+      }
+      send(o);
+    }
   };
 })();
