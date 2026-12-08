@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "uppdaterad": "2026-12-08",
+  "uppdaterad": "2026-12-09",
   "om": "Alla kopplingar i O.R.T.I. (Free My TV, My TV på webben, O.R.T.I. Connect och servrarna). Repot är publikt: här står bara vad kopplingen gör och vilka valvnycklar den använder, aldrig nycklar, lösenord eller e-post. Konto, e-post och anteckningar skrivs in på sidan Valvet och kopplingar och sparas krypterat i valvet. Regel: varje ny koppling läggs till här samma dag (CLAUDE.md).",
   "kategorier": [
     {"id": "server", "namn": "Egna servrar (Cloudflare)"},
@@ -377,6 +377,19 @@
       "vad": "Google Cast i Home Assistant: Nest-högtalarna blir mediaspelare (volym, paus) i O.R.T.I. Hem och kan spela upp och läsa upp.",
       "var": ["Home Assistant", "Paddan"], "konto": "", "nycklar": [], "utanforValvet": "",
       "filer": [], "registrerad": "2026-12-08"
+    },
+    {
+      "id": "ha-smhi", "namn": "SMHI-vädret i Home Assistant", "kategori": "hem", "status": "aktiv",
+      "vad": "SMHI:s väder och prognos för hemmet i Home Assistant (lagt till 2026-12-09). O.R.T.I. Hem på Paddan visar det överst, med prognosen för de närmaste timmarna (weather.get_forecasts).",
+      "var": ["Home Assistant", "Paddan"], "konto": "", "nycklar": [], "utanforValvet": "",
+      "filer": ["tv/hemstyr.js"], "registrerad": "2026-12-09"
+    },
+    {
+      "id": "ha-mobilappen", "namn": "Home Assistant-appen i mobilerna", "kategori": "hem", "status": "aktiv",
+      "vad": "Home Assistant-appen (Companion) i Yuris iPhone och på Paddan: talar om var mobilen är (hemma/borta) och batteriet. O.R.T.I. Hem visar under Hemma vem som är hemma. Fler mobiler (familjen) kopplas med var sin användare i Home Assistant.",
+      "var": ["Home Assistant", "Paddan", "Mobil"], "konto": "Home Assistant (användarna på servern hemma)", "nycklar": [],
+      "utanforValvet": "Varje mobil loggar in i appen själv.",
+      "filer": ["tv/hemstyr.js"], "registrerad": "2026-12-09"
     },
     {
       "id": "paddan", "namn": "Paddan (Abilia-plattan med Free My TV)", "kategori": "drift", "status": "aktiv",
