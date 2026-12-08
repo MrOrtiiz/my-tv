@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Lägger appens sidor i en mapp (android/build.sh packar den som assets/):
 
-    python3 android/assets.py <mapp> [kompis|kontor|iptv]
+    python3 android/assets.py <mapp> [kompis|kontor|padda|iptv]
 
 - index.html: laddaren (android/index.html), som hämtar tv/ från GitHub vid varje start.
-- app/: en inbyggd kopia av TV:ns mapp (kompis/ eller kontor/) för när TV:n saknar internet, med samma ändringar som laddaren gör
+- app/: en inbyggd kopia av TV:ns mapp (kompis/, kontor/ eller tv/ för Paddan) för när TV:n saknar internet, med samma ändringar som laddaren gör
   (android/kompis.js efter config.js; Barça, IPTV, sök och spelen borttagna).
 - iptv: IPTV-appen (io.freemytv.iptv). index.html är android/iptv.html, som hämtar iptv/ från GitHub; app/ är en kopia
   av iptv/ med android/iptv.js (Samsungs tizen-API på Android) före iptv/:s skript.
@@ -42,7 +42,8 @@ def iptv(out):
 def main(out, profile='kompis'):
     if profile == 'iptv':
         return iptv(out)
-    assert profile in ('kompis', 'kontor'), profile
+    assert profile in ('kompis', 'kontor', 'padda'), profile
+    folder = 'tv' if profile == 'padda' else profile   # Paddan hör till Hemma (tv/)
     loader = open(os.path.join(ROOT, 'android', 'index.html'), encoding='utf-8').read()
     loader = loader.replace("var PROFILE = 'kompis';", "var PROFILE = '%s';" % profile)
     assert "var PROFILE = '%s';" % profile in loader
@@ -57,11 +58,11 @@ def main(out, profile='kompis'):
     if os.path.exists(app):
         shutil.rmtree(app)
     # Varje TV har sin egen mapp (kompis/, kontor/), samma som laddaren hämtar från GitHub.
-    shutil.copytree(os.path.join(ROOT, profile), app, ignore=shutil.ignore_patterns(*skip))
+    shutil.copytree(os.path.join(ROOT, folder), app, ignore=shutil.ignore_patterns(*skip))
     os.makedirs(os.path.join(app, 'android'))
     shutil.copy(os.path.join(ROOT, 'android', profile + '.js'), os.path.join(app, 'android', profile + '.js'))
     # Gemensamma filer för tv/ och kontor/ (etapp 1): kontor/index.html läser dem som ../shared/, alltså bredvid app/.
-    if profile == 'kontor':
+    if profile in ('kontor', 'padda'):
         shared = os.path.join(out, 'shared')
         if os.path.exists(shared):
             shutil.rmtree(shared)
