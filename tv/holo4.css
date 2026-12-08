@@ -387,3 +387,12 @@ body.v5 #wxtop::after { background: rgba(52, 67, 76, 1); }
 body.v5 #barcapill::before, body.v5 #countdown::before { background: none; box-shadow: none; padding: 0; color: #C3A778; font-weight: 500; letter-spacing: 1.5px; }
 body.v5 #barcapill, body.v5.night #barcapill, body.v5.ios #barcapill,
 body.v5 #countdown, body.v5.ios.no-picks #countdown, body.v5.fest.ios.no-picks #countdown, body.v5.ios.no-picks:not(.night) #countdown { background: none; }
+
+/* Superlätt (Hemskärm → Grafik, Paddan; holo4.js 'lite'): samma rum utan det som kostar på en svag grafikkrets.
+   Animationer hoppar direkt till slutet (inget som blir kvar osynligt), inga skuggor, ingen oskärpa, inga övergångar. */
+body.h4-lite #stage *, body.h4-lite #stage *::before, body.h4-lite #stage *::after {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  box-shadow: none !important; text-shadow: none !important;
+  -webkit-animation-duration: 0.001s !important; animation-duration: 0.001s !important;
+  -webkit-animation-iteration-count: 1 !important; animation-iteration-count: 1 !important;
+  -webkit-transition: none !important; transition: none !important; }
