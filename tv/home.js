@@ -1149,9 +1149,9 @@
       step: function (d) { if (d >= 0) openKey('iptv'); }});
     if (window.Holo4) {   // Kontrollrum v5 (holo4.js) är det enda utseendet sedan 2026-12-05 (äldre: arkiv/utseenden-fore-v5/)
       var lookApply = function () { if (window.Holo4) Holo4.apply(); };
-      var ql = {auto: 'Auto', high: 'Hög', medium: 'Mellan', low: 'Låg'};
+      var ql = {auto: 'Auto', high: 'Hög', medium: 'Mellan', low: 'Låg', lite: 'Superlätt'};
       rows.push({label: 'Grafik (kontrollrum)', value: ql[Prefs.holoQuality()], dim: Prefs.look() === 'standard',
-        step: function (d) { cycle('holoQuality', ['auto', 'high', 'medium', 'low'], Prefs.holoQuality(), d); lookApply(); }});
+        step: function (d) { cycle('holoQuality', ['auto', 'high', 'medium', 'low', 'lite'], Prefs.holoQuality(), d); lookApply(); }});
     }
     if (window.OrtiTemaTV && window.Holo4) {   // Temana från My TV på webben (tema.js), i Kontrollrum v4/v5
       var noTema = !/^v[45]$/.test(Prefs.look()), lageNamn = {dark: 'Mörkt', light: 'Ljust', tema: 'Temats eget', dygn: 'Följ dygnet'};
