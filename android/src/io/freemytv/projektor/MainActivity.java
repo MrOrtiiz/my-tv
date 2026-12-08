@@ -25,7 +25,9 @@ import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.util.Log;
 import android.view.WindowManager;
+import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
@@ -116,6 +118,8 @@ public class MainActivity extends Activity {
     }
 
     private void makeWeb() {
+        // Paddan (io.freemytv.padda): sidan går att felsöka från Chrome på Macen (chrome://inspect) via USB.
+        if (getPackageName().endsWith(".padda")) WebView.setWebContentsDebuggingEnabled(true);
         web = new WebView(this);
         web.setBackgroundColor(0xFF0B0B0D);
         web.setFocusable(true);
@@ -131,7 +135,14 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         s.setAllowFileAccess(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);   // IPTV- och Plex-adresser är ofta http
-        web.setWebChromeClient(new WebChromeClient());
+        // Sidans console.log och JavaScript-fel i loggen (adb logcat -s FMTV-JS), för felsökning på gamla WebView.
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage m) {
+                Log.i("FMTV-JS", m.messageLevel() + " " + m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")");
+                return true;
+            }
+        });
         web.setWebViewClient(new Client());
         web.addJavascriptInterface(new Bridge(), "FMTVAndroid");
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
