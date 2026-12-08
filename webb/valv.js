@@ -16,6 +16,9 @@
  *   connect.hus                          hushållets hemliga kanal där TV:arna anmäler sig (connect-webb.js)
  *   hemma.kal.*                          den privata kalendern: länken, valda kalendrar och egna länkar (kal.extra:
  *                                        lagkalendrar, Formel 1 … som mobilvyns Hem läser via strömproxyn)
+ *   hemma.hass.url, hemma.hass.token     Home Assistant (2026-12-08): webb.valv.hass, bara för valvet. Webbens Hemma
+ *                                        läser dem inte (sidan är https och når inte HA i hemnätet); TV:arna hemma
+ *                                        och Paddan får dem från Valvet och kopplingar → TV:arna → Skicka valvet.
  * Bara TV:ns webbversion: TV-apparna (The Frame, projektorn, jobbstickan) har kvar sina egna inställningar.
  */
 var Valv = (function () {
@@ -31,6 +34,8 @@ var Valv = (function () {
   var JP = 'webb.jobbet:fmtv.prefs';
   // Hemmas egen kalender (fliken Hemma, tv/kalender.js): den privata, skild från jobbets.
   var HEMMA = ['kal.url', 'kal.on', 'kal.extra'], HP = 'webb.hemma:fmtv.prefs';
+  // Home Assistant: adressen och token, bara som valvets kopia (inte i webbens Hemma, som inte når hemnätet).
+  var HASS = ['hass.url', 'hass.token'], HASSK = 'webb.valv.hass';
   var ITER = 310000;
 
   // Rå lagring: shim.js låter webb.* vara som de är, men här behövs inget förled alls.
@@ -93,6 +98,8 @@ var Valv = (function () {
     JOBB.forEach(function (k) { if (filled(j[k])) o['jobb.' + k] = j[k]; });
     var h = read(HP, {}) || {};
     HEMMA.forEach(function (k) { if (filled(h[k])) o['hemma.' + k] = h[k]; });
+    var ha = read(HASSK, {}) || {};
+    HASS.forEach(function (k) { if (filled(ha[k])) o['hemma.' + k] = ha[k]; });
     var r = read(REMK, null);
     if (r && r.satt && r.topic) o['jobb.remTopic'] = r.topic;
     if (window.ConnectWebb) {
@@ -112,6 +119,9 @@ var Valv = (function () {
     var h = read(HP, {}) || {};
     HEMMA.forEach(function (k) { if (filled(o['hemma.' + k])) h[k] = o['hemma.' + k]; else delete h[k]; });
     write(HP, h);
+    var ha = {};
+    HASS.forEach(function (k) { if (filled(o['hemma.' + k])) ha[k] = o['hemma.' + k]; });
+    write(HASSK, Object.keys(ha).length ? ha : null);
     var r = read(REMK, null) || {};
     if (filled(o['jobb.remTopic']) && r.topic !== o['jobb.remTopic']) write(REMK, {topic: o['jobb.remTopic'], satt: true});
     else if (!filled(o['jobb.remTopic']) && r.satt) write(REMK, {});
