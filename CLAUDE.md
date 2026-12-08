@@ -6,10 +6,12 @@ Yuris Free My TV-hemskärm. Läs README.md för hur repot hänger ihop.
 
 | Grupp | Mapp | Enheter | Egna val |
 |---|---|---|---|
-| Hemma | `tv/` | The Frame, Samsung Freestyle-projektorn, barnens LG | `tv/config.js`, `lg/barn.js` |
+| Hemma | `tv/` | The Frame, Samsung Freestyle-projektorn, barnens LG, Paddan (plattan) | `tv/config.js`, `lg/barn.js`, `android/padda.js` |
 | Kompisen | `kompis/` | Kompisens projektor (HY300 Pro+, Android) | `android/kompis.js` |
 | Jobbet | `kontor/` | TV:n på jobbet (RM40D + Xiaomi TV Stick 4K) | `android/kontor.js` |
 
+- Paddan (Abilia-plattan) läser `tv/` men har egna val i `android/padda.js`. "Paddan"/"plattan" → `android/padda.js`
+  eller `tv/hemstyr.js` (O.R.T.I. Hem, laddas bara där). En ändring i `tv/` för TV:n hemma syns även på Paddan.
 - När Yuri ber om en ändring: gör den **bara** i mappen för den enhet eller grupp han nämner ("TV:n hemma",
   "projektorn", "barnens TV" → `tv/`; "kompisens projektor" → `kompis/`; "jobbet"/"kontoret" → `kontor/`).
 - Ändra aldrig i de andra mapparna "för att hålla dem lika". De får skilja sig åt.
