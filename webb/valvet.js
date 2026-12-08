@@ -40,6 +40,8 @@
     ['hemma.kal.url', 'Kalenderlänk (privat)', 'länk', 'Hemma'],
     ['hemma.kal.on', 'Valda kalendrar', 'val', 'Hemma'],
     ['hemma.kal.extra', 'Egna kalenderlänkar (lag, Formel 1 …)', 'länk', 'Hemma'],
+    ['hemma.hass.url', 'Home Assistant-adress', 'länk', 'Hemma'],
+    ['hemma.hass.token', 'Home Assistant-token', 'nyckel', 'Hemma'],
     ['connect.tvs', 'TV:arna som kopplats i Connect', 'val', 'O.R.T.I. Connect'],
     ['webb.topics', 'Webbens kopplingskoder (samma i alla webbläsare)', 'val', 'O.R.T.I. Connect'],
     ['connect.hus', 'Kanalen där TV:arna anmäler sig', 'val', 'O.R.T.I. Connect']
@@ -52,7 +54,9 @@
   var TVMAP = [
     {v: 'iptv', p: 'iptv', g: 'alla'}, {v: 'tmdb', p: 'tmdbKey', g: 'alla'},
     {v: 'claude', c: 'claude', g: 'alla'}, {v: 'plex', c: 'plex', g: 'alla'}, {v: 'stremio', c: 'stremio', g: 'alla'},
-    {v: 'hemma.kal.url', p: 'kal.url', g: 'hemma'}, {v: 'hemma.kal.on', p: 'kal.on', g: 'hemma'}
+    {v: 'hemma.kal.url', p: 'kal.url', g: 'hemma'}, {v: 'hemma.kal.on', p: 'kal.on', g: 'hemma'},
+    // Home Assistant (2026-12-08): TV:arna hemma och Paddan (tv/hass.js läser hass.url och hass.token i fmtv.prefs)
+    {v: 'hemma.hass.url', p: 'hass.url', g: 'hemma'}, {v: 'hemma.hass.token', p: 'hass.token', g: 'hemma'}
   ];
   ['kal.url', 'kal.on', 'tomtomKey', 'hul.url', 'orti.engine', 'orti.azureKey', 'orti.azureRegion', 'orti.azureVoice',
     'orti.azureVoiceEn', 'orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'].forEach(function (k) {
