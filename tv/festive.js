@@ -549,7 +549,9 @@ var Festive = (function () {
     if (acc >= FRAME) { draw(acc / 1000); acc = 0; }
     raf = window.requestAnimationFrame(loop);
   }
-  function run() { if (!raf && (kind || Date.now() < extra) && !document.hidden) { last = 0; acc = FRAME; raf = window.requestAnimationFrame(loop); } }
+  // Superlätt grafik (Paddan, holo4.js 'lite'): datumraden står kvar, men inga partiklar som rör sig.
+  function lite() { return typeof Prefs !== 'undefined' && Prefs.holoQuality && Prefs.holoQuality() === 'lite'; }
+  function run() { if (!raf && (kind || Date.now() < extra) && !document.hidden && !lite()) { last = 0; acc = FRAME; raf = window.requestAnimationFrame(loop); } }
   function stop() { if (raf) window.cancelAnimationFrame(raf); raf = 0; }
 
   function ensure() {
