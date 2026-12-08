@@ -3,7 +3,7 @@
  * Paddan hör till Hemma och läser tv/ (android/index.html: PROFILE 'padda' → DIR 'tv/'), så allt annat är samma kod som
  * på The Frame. Paddan styr hela huset: O.R.T.I. Hem (tv/hemstyr.js, Home Assistant) laddas bara här och visas vid start.
  *
- *  - O.R.T.I. Hem öppnas när appen startar; "My TV ›" visar hemskärmen och knappen O.R.T.I. HEM tar fram panelen igen.
+ *  - O.R.T.I. Hem öppnas när appen startar; "My TV ›" visar hemskärmen, där favoriten O.R.T.I. Hem tar fram panelen igen.
  *  - Home Assistant: adressen är förifylld (http://192.168.86.44, hemnätet); token skickas från O.R.T.I. Connect
  *    (System → Integrationer → Koppla Home Assistant) och sparas bara på plattan. Inga nycklar i repot.
  *  - Första starten: skärmsläckaren blir Command Center Hemma ('hem'), som visar husets läge.
@@ -20,6 +20,22 @@
   c.hemstyr = true;
   c.lagesfarg = true;   // ugglans läge som färg i första ringen, ingen lägestext (tv/uggla.js; samma som grenen lagesfarg)
   c.tvName = 'Paddan';   // namnet i O.R.T.I. Connect (tv/koppla.js)
+  // O.R.T.I. Hem och O.R.T.I. Connect först bland favoriterna (tv/home.js egnaFavoriter), med ikoner i Apples stil:
+  // en färgad yta med mjuk övertoning och en vit symbol. Hem öppnar styrpanelen (hemstyr.js), Connect QR-koden (koppla.js).
+  var SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">';
+  c.egnaFavoriter = [
+    {id: 'orti.hem', title: 'O.R.T.I. Hem', egen: true, open: function () { if (window.HemStyr) HemStyr.open(); },
+      svg: SVG + '<defs><linearGradient id="oh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD25E"/>' +
+        '<stop offset="1" stop-color="#FF9500"/></linearGradient></defs><rect width="100" height="100" fill="url(#oh)"/>' +
+        '<path d="M50 26 L25 46.5 V73 H41 V59 Q41 56 44 56 H56 Q59 56 59 59 V73 H75 V46.5 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>' +
+        '<path d="M19 47 L50 22 L81 47" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+    {id: 'orti.connect', title: 'Connect', egen: true, open: function () { if (window.Koppla) Koppla.open(); },
+      svg: SVG + '<defs><linearGradient id="oc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5AC8FA"/>' +
+        '<stop offset="1" stop-color="#007AFF"/></linearGradient></defs><rect width="100" height="100" fill="url(#oc)"/>' +
+        '<rect x="24" y="21" width="32" height="58" rx="9" fill="#fff"/><rect x="29" y="29" width="22" height="40" rx="3" fill="#2C8CFF"/>' +
+        '<rect x="35" y="72.5" width="10" height="2.5" rx="1.25" fill="#2C8CFF"/>' +
+        '<path d="M64 40 A13 13 0 0 1 64 60" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>' +
+        '<path d="M71.5 32 A24 24 0 0 1 71.5 68" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></svg>'}];
   var HASS_URL = 'http://192.168.86.44';
 
   // Nyaste koden även utan omstart: när appen kommer tillbaka och sidan är äldre än en timme laddas den om.
@@ -54,19 +70,8 @@
     } catch (e) {}
     try { if (window.FMTVAndroid && FMTVAndroid.keepScreenOn) FMTVAndroid.keepScreenOn(true); } catch (e) {}
 
-    var b = document.createElement('div');
-    b.id = 'hemstyr-open';
-    b.textContent = 'O.R.T.I. HEM';
-    b.onclick = function (e) { if (e) e.stopPropagation(); if (window.HemStyr) HemStyr.open(); };
-    document.body.appendChild(b);
-
-    // O.R.T.I. Connect (tv/koppla.js): QR-koden och kopplingskoden för mobilen. Ett tryck var som helst stänger fönstret.
-    var k = document.createElement('div');
-    k.id = 'connect-open';
-    k.textContent = 'O.R.T.I. CONNECT';
-    k.onclick = function (e) { if (e) e.stopPropagation(); if (window.Koppla) Koppla.open(); };
-    document.body.appendChild(k);
-    k.style.right = (40 + b.offsetWidth + 24) + 'px';
+    // O.R.T.I. Hem och O.R.T.I. Connect är favoriter (c.egnaFavoriter ovan). Fönstret med QR-koden (tv/koppla.js):
+    // ett tryck var som helst i det stänger det.
     document.addEventListener('click', function (e) {
       var t = e.target;
       while (t && t.id !== 'koppla') t = t.parentNode;
