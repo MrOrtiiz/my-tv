@@ -39,6 +39,13 @@
 #hemstyr .hs-empty { margin-top: 140px; text-align: center; }
 #hemstyr .hs-empty-big { font-size: 40px; font-weight: 300; color: #F1F8FC; }
 #hemstyr .hs-empty-small { margin: 22px auto 0; width: 820px; font-size: 22px; line-height: 34px; color: #8FB4C8; }
+#hemstyr .hs-connect { margin: 0 auto; width: 820px; }
+#hemstyr .hs-field { display: block; width: 100%; height: 68px; margin-top: 20px; box-sizing: border-box; padding: 0 24px; border-radius: 34px;
+  font-size: 22px; color: #F1F8FC; background: rgba(2, 6, 13, 0.8); border: 2px solid rgba(72, 124, 156, 0.7); outline: none;
+  -webkit-user-select: text; user-select: text; }
+#hemstyr .hs-field:focus { border-color: #C4E4F2; }
+#hemstyr .hs-go { display: block; margin: 26px auto 0; width: 240px; text-align: center; }
+#hemstyr .hs-note { margin-top: 16px; font-size: 20px; color: #D9A441; min-height: 28px; }
 
 #hemstyr .hs-chat { position: absolute; right: 0; top: 0; bottom: 0; width: 600px; box-sizing: border-box; padding: 26px 26px 110px;
   border-radius: 26px; background: rgba(12, 32, 51, 0.75); border: 2px solid rgba(72, 124, 156, 0.4); }
