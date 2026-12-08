@@ -5,6 +5,8 @@
 #   KEYSTORE=nyckel.keystore KS_PASS=… bash android/build.sh   → FreeMyTV-projektor.apk i repots rot
 #   PROFILE=kontor bash android/build.sh                          → FreeMyTV-kontor.apk: Yuris TV på jobbet (Xiaomi-stickan),
 #     egen app (io.freemytv.kontor) som läser android/kontor.js i stället för kompis.js. Samma kod i övrigt.
+#   PROFILE=padda bash android/build.sh                           → FreeMyTV-padda.apk: Paddan (Abilia-plattan hemma, Android 10),
+#     egen app (io.freemytv.padda) som läser tv/ (Hemma, samma som The Frame) och android/padda.js. Hemskärm på plattan.
 #   PROFILE=iptv bash android/build.sh                            → FreeMyIPTV.apk: IPTV-appen (iptv/, som på The Frame) för
 #     Xiaomi-stickan, egen app (io.freemytv.iptv), inte startskärm. Kontor öppnar den med IPTV-länken (kontor/iptv.js).
 # Utan KEYSTORE skapas en tillfällig nyckel (en sådan APK kan inte uppdatera en installerad, signerad med den riktiga).
@@ -16,6 +18,7 @@ case "$PROFILE" in
   kompis) PKG=io.freemytv.projektor; LABEL="Free My TV"; APK=FreeMyTV-projektor.apk ;;
   kontor) PKG=io.freemytv.kontor; LABEL="Free My TV Kontor"; APK=FreeMyTV-kontor.apk ;;
   iptv) PKG=io.freemytv.iptv; LABEL="IPTV"; APK=FreeMyIPTV.apk ;;
+  padda) PKG=io.freemytv.padda; LABEL="My TV Paddan"; APK=FreeMyTV-padda.apk ;;
   *) echo "Okänd PROFILE: $PROFILE"; exit 1 ;;
 esac
 VERSION_NAME="$(grep -o "VERSION = '[^']*'" android/index.html | cut -d"'" -f2)"
@@ -47,7 +50,7 @@ if [ "$PROFILE" != kontor ]; then sed -i '/<!-- MEDIA-BEHORIGHET-BÖRJAR -->/,/<
 # Ikonerna: Kontor-appen har O.R.T.I.:s emblem (android/res-orti, docs/identitet.md); kompisens projektor och IPTV-appen
 # behåller Free My TV-ikonen (android/res).
 cp -R android/res "$OUT/res"
-if [ "$PROFILE" = kontor ]; then cp -R android/res-orti/. "$OUT/res/"; fi
+if [ "$PROFILE" = kontor ] || [ "$PROFILE" = padda ]; then cp -R android/res-orti/. "$OUT/res/"; fi
 "$BT/aapt2" compile --dir "$OUT/res" -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$AJ" --manifest "$OUT/AndroidManifest.xml" -A "$OUT/assets" \
   --rename-manifest-package "$PKG" \
