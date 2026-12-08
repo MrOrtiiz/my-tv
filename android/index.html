@@ -73,7 +73,8 @@
     } catch (e) { end(null); }
   }
 
-  function local() { location.replace('app/index.html'); }
+  function log(t) { try { console.log('[fmtv] ' + t); } catch (e) {} }
+  function local() { log('inbyggda kopian (app/)'); location.replace('app/index.html'); }
 
   /** Har den här versionen startat tre gånger utan att bli klar? Då är den trasig. */
   function broken(sha) {
@@ -112,8 +113,10 @@
   /** Skriver in DIR/index.html från commit `sha`; otherwise() om den inte gick att hämta. */
   function open(sha, otherwise, fallback) {
     var base = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + sha + '/';
+    log('hämtar ' + DIR + ' @ ' + sha.slice(0, 7));
     get(base + DIR + 'index.html', 10000, {}, function (html) {
-      if (!html || html.indexOf('home.js') < 0) { otherwise(); return; }
+      if (!html || html.indexOf('home.js') < 0) { log('kunde inte hämta ' + sha.slice(0, 7)); otherwise(); return; }
+      log('skriver in ' + sha.slice(0, 7));
       store(sha);
       var note = '';
       if (SAFE) {
@@ -145,6 +148,7 @@
   }
 
   commitOf(channel, function (sha) {
+    log('senaste commit: ' + (sha ? sha.slice(0, 7) : 'okänd (GitHub svarade inte)'));
     if (sha || channel === 'main') { start(sha); return; }
     channel = 'main';   // kanalen finns inte (längre): det vanliga
     commitOf('main', start);
