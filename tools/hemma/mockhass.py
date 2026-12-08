@@ -6,7 +6,7 @@ auth_required → auth (token "test" godtas, annat ger auth_invalid) → get_sta
 subscribe_events. Var 5:e sekund tänds eller släcks hallampan, så att man ser att rutorna uppdateras direkt.
 call_service ändrar lampor, mediaspelare och dammsugaren (Paddans styrpanel, tv/hemstyr.js) och skickar state_changed;
 conversation/process svarar som Assist (O.R.T.I.-fältet)."""
-import asyncio, json, sys, random
+import asyncio, json, sys, random, time
 import websockets
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8124
@@ -37,6 +37,8 @@ STATES = [
     st('media_player.kok_hogtalare', 'paused', friendly_name='Köket (högtalare)', media_title='Despacito', media_artist='Luis Fonsi'),
     st('vacuum.roborock', 'docked', friendly_name='Roborock', battery_level=100, fan_speed='balanced', fan_speed_list=['quiet', 'balanced', 'turbo', 'max']),
     st('cover.garageport', 'closed', friendly_name='Garageporten', device_class='garage'),
+    st('weather.smhi_home', 'cloudy', friendly_name='Home', temperature=-1.6, wind_speed=10.8, attribution='Swedish weather institute (SMHI)'),
+    st('calendar.familjen', 'off', friendly_name='Familjen'),
 ]
 BY_ID = {x['entity_id']: x for x in STATES}
 LOG = []   # fjärrkontrollens kommandon (remote.send_command), syns i Assist-svaret 'logg' för testet
@@ -104,6 +106,20 @@ async def handler(ws):
             elif m.get('type') == 'subscribe_events':
                 sub = m['id']
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
+            elif m.get('type') == 'call_service' and m.get('return_response'):
+                # Tjänster med svar (O.R.T.I. Hem: prognosen och kalendern)
+                ids = (m.get('target') or {}).get('entity_id') or []
+                ids = [ids] if isinstance(ids, str) else ids
+                now = time.time()
+                if m.get('domain') == 'weather':
+                    resp = {i: {'forecast': [{'datetime': time.strftime('%Y-%m-%dT%H:00:00+00:00', time.gmtime(now + h * 3600)),
+                                              'condition': ['cloudy', 'snowy', 'partlycloudy'][h % 3], 'temperature': -2 + h * 0.3} for h in range(12)]} for i in ids}
+                else:
+                    day = time.strftime('%Y-%m-%d', time.localtime(now + 86400))
+                    resp = {i: {'events': [{'start': time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(now + 7200)),
+                                            'end': time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(now + 10800)), 'summary': 'Fotbollsträning'},
+                                           {'start': day, 'end': day, 'summary': 'Lilys utflykt'}]} for i in ids}
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'context': {}, 'response': resp}}))
             elif m.get('type') == 'call_service':
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
                 for s in service(m):
