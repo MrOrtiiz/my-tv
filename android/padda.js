@@ -18,6 +18,7 @@
 (function (c) {
   if (!c) return;
   c.hemstyr = true;
+  c.lagesfarg = true;   // ugglans läge som färg i första ringen, ingen lägestext (tv/uggla.js; samma som grenen lagesfarg)
   var HASS_URL = 'http://192.168.86.44';
 
   // Nyaste koden även utan omstart: när appen kommer tillbaka och sidan är äldre än en timme laddas den om.
@@ -46,6 +47,8 @@
         if (raw.introNar === undefined) Prefs.set('introNar', 'aldrig');
         // v5 Superlätt: grafiken 'lite' en gång (sedan som plattan väljer, Hemskärm → Grafik).
         if (!ls('padda.v5lite')) { Prefs.set('holoQuality', 'lite'); lsSet('padda.v5lite', '1'); }
+        // Ugglan i mitten en gång (sedan som plattan väljer, Hemskärm → Utseende → Assistenten).
+        if (!ls('padda.uggla')) { Prefs.set('orti.visas', 'uggla'); lsSet('padda.uggla', '1'); }
       }
     } catch (e) {}
     try { if (window.FMTVAndroid && FMTVAndroid.keepScreenOn) FMTVAndroid.keepScreenOn(true); } catch (e) {}
