@@ -9,7 +9,7 @@
  *  - Första starten: skärmsläckaren blir Command Center Hemma ('hem'), som visar husets läge.
  *  - Inget intro: videon är för tung för plattan (Hemskärm → Visa introt = aldrig, om inget annat valts på plattan).
  *  - Lätt utseende: Kontrollrum v5 (atomen, holo4.js) är för tungt för plattan (40 s till första bilden), så Paddan
- *    har standardutseendet och låg grafik. Går att byta på plattan (Hemskärm → Utseende).
+ *    har standardutseendet och låg grafik. Det enda undantaget från Kontrollrum v5 (tv/data.js), inget val på plattan.
  *  - Skärmen hålls vaken medan appen syns (FMTVAndroid.keepScreenOn).
  *  - Pekskärm: en tryckning väljer och öppnar (som pekaren på LG), ett svep flyttar markeringen som pilarna.
  * ES5.
