@@ -57,8 +57,9 @@ Skärmsläckare bredvid Kärnan och Command Center, och visas direkt med **Visa 
 
 Paddan (Abilia-plattan, Android 10, pekskärm) styr hela huset. Appen `FreeMyTV-padda.apk` (io.freemytv.padda,
 `PROFILE=padda`) är hemskärm på plattan och läser `tv/` som The Frame; `android/padda.js` laddar O.R.T.I. Hem, som
-bara finns där, och öppnar panelen när appen startar. "My TV ›" visar hemskärmen, knappen **O.R.T.I. HEM** nere till
-höger tar fram panelen igen, och Androids bakåtknapp stänger den.
+bara finns där, och öppnar panelen när appen startar. "My TV ›" visar hemskärmen, där de två första favoriterna är
+**O.R.T.I. Hem** (tar fram panelen igen) och **O.R.T.I. Connect** (QR-koden och kopplingskoden för mobilen, tv/koppla.js),
+med ikoner i Apples stil (`CONFIG.egnaFavoriter` i padda.js). Androids bakåtknapp stänger panelen.
 
 - **Rutorna** byggs ur Home Assistants tillstånd: belysning (en tryckning tänder/släcker, stapeln sätter ljusstyrkan där
   man trycker), media (av/på, volym, spela/pausa), städning (starta/pausa, docka), fläktar, gardiner och scener/skript.
