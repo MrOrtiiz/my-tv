@@ -259,8 +259,18 @@
     }
   }
 
+  /** En egen favorit (CONFIG.egnaFavoriter) med sin svg-ikon, som fyller rutan. */
+  function svgFace(app, box) {
+    box.style.background = 'none';
+    setClass(box, 'bleed', true);
+    var f = el('div', 'svgface', box);
+    f.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;border-radius:inherit;overflow:hidden;';
+    f.innerHTML = app.svg;
+  }
+
   /** An app's face: its logo on its brand color (or its name, when the icon can't be read). */
   function face(app, box, wordSize) {
+    if (app.svg) { svgFace(app, box); return; }
     var k = shelfKey(app);
     var top = k ? k[3][0] : app.color ? darken(app.color, 0.92) : '#2A2A2E';
     var bottom = k ? k[3][1] : app.color ? darken(app.color, 0.62) : '#161618';
@@ -318,6 +328,10 @@
       }
       if (!out.length) out = apps.slice(0, FEW_APPS);
     }
+    // CONFIG.egnaFavoriter (android/padda.js: O.R.T.I. Hem och O.R.T.I. Connect): först i favoriterna, med egen ikon (svg)
+    // och egen öppning (open). De är inga appar: de syns inte under Redigera favoriter och sparas inte i 'shelf'.
+    var egna = CONFIG.egnaFavoriter || [];
+    for (var e = egna.length - 1; e >= 0; e--) if (egna[e] && egna[e].id && egna[e].open) out.unshift(egna[e]);
     shelf = out;
     others = apps.filter(function (x) { return shelf.indexOf(x) < 0; });
   }
@@ -688,6 +702,7 @@
   var LOGO_ONLY = {netflix: true};
 
   function roundFace(app, box, d) {
+    if (app.svg) { svgFace(app, box); return; }
     var k = shelfKey(app), brand = k ? k[0] : '';
     paint(box, k ? k[3][0] : app.color ? darken(app.color, 0.92) : '#2A2A2E', k ? k[3][1] : app.color ? darken(app.color, 0.62) : '#161618');
     var word = el('div', 'word', box, app.title);
@@ -1743,7 +1758,7 @@
   // MARK: - Shelf editor: which apps, in what order
 
   function editList() {
-    var ids = shelf.map(function (a) { return a.id; });
+    var ids = shelf.filter(function (a) { return !a.egen; }).map(function (a) { return a.id; });
     return {ids: ids, rows: apps.slice().sort(function (a, b) {
       var ia = ids.indexOf(a.id), ib = ids.indexOf(b.id);
       if (ia >= 0 || ib >= 0) return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
@@ -1923,7 +1938,8 @@
         playTrailer(cards[st.card]);
         return;
       case Z.SHELF:
-        if (shelf[st.shelf]) launcher(shelf[st.shelf].id, shelf[st.shelf].title)();
+        if (shelf[st.shelf] && shelf[st.shelf].open) shelf[st.shelf].open();   // en egen favorit (CONFIG.egnaFavoriter)
+        else if (shelf[st.shelf]) launcher(shelf[st.shelf].id, shelf[st.shelf].title)();
         return;
       case Z.DRAWER:
         if (drawerItems[st.drawer]) drawerItems[st.drawer].run();
