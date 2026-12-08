@@ -61,9 +61,19 @@ bara finns där, och öppnar panelen när appen startar. "My TV ›" visar hemsk
 **O.R.T.I. Hem** (tar fram panelen igen) och **O.R.T.I. Connect** (QR-koden och kopplingskoden för mobilen, tv/koppla.js),
 med ikoner i Apples stil (`CONFIG.egnaFavoriter` i padda.js). Androids bakåtknapp stänger panelen.
 
-- **Rutorna** byggs ur Home Assistants tillstånd: belysning (en tryckning tänder/släcker, stapeln sätter ljusstyrkan där
-  man trycker), media (av/på, volym, spela/pausa), städning (starta/pausa, docka), fläktar, gardiner och scener/skript.
-  **Släck allt** släcker alla lampor.
+- **Utseendet** är som Apples Hem-app i mörkt läge (2026-12-08): rutor med en rund symbol, namnet och läget, och en
+  ruta som är på blir ljus. Överst en rad med det viktigaste (lampor som lyser, det som spelas, dammsugaren). Inga
+  skuggor eller oskärpa, plattans grafikkrets är svag.
+- **Rutorna** byggs ur Home Assistants tillstånd: media, belysning, städning, fläktar, gardiner och scener/skript.
+  **Symbolen** i en ruta slår av och på direkt; **resten av rutan** öppnar enhetens kort:
+  - **lampa:** ljusstyrkan (dra i stapeln), vitt ljus (färgtemperatur) och färg när lampan kan det
+  - **TV och högtalare:** ström, spela/pausa/föregående/nästa, ljud av, volymen (dra) och källor/appar
+    (`select_source`). En TV med fjärrkontroll i Home Assistant (`remote.<samma namn som mediaspelaren>`, t.ex. The
+    Frame via Samsung TV-integrationen) får också pilar, OK, Tillbaka, Hem, Meny, kanal upp/ner och Info
+    (`remote.send_command`: Samsungs `KEY_…`, eller Android TV:s `DPAD_…` när fjärrkontrollen har aktiviteter)
+  - **dammsugare:** starta/pausa, docka, hitta, batteriet och sugstyrkan · **gardin:** öppna, stoppa, stäng, läge ·
+    **fläkt:** av/på och hastighet
+  Scener och skript körs med en tryckning. **Släck allt** släcker alla lampor. Tillbaka stänger kortet.
 - **Aldrig:** lås, larm, garage, portar och dörrar visas inte och styrs inte (Yuris regel).
 - **O.R.T.I.-fältet** skickar texten till Assist (`conversation/process` via `Hass.request`), som går till Claude, och
   visar svaret. Samma samtal fortsätter tills panelen stängs.
@@ -73,6 +83,7 @@ med ikoner i Apples stil (`CONFIG.egnaFavoriter` i padda.js). Androids bakåtkna
 - **Första starten** sätter skärmsläckaren till Command Center Hemma, och skärmen hålls vaken medan appen syns.
 - **Pekskärm:** en tryckning väljer och öppnar på hemskärmen, ett svep flyttar markeringen som pilarna.
 
-Prova i Chrome: `python3 tools/hemma/mockhass.py 8124` (låtsas-Assist och styrning ingår), `python3 android/assets.py
+Test: `python3 tools/hemma/hemstyr_test.py` (med testservern och `mockhass.py 8124` igång): rutorna, korten,
+fjärrkontrollen, volymen, ljusstyrkan, sugstyrkan och O.R.T.I.-fältet. Prova i Chrome: `python3 tools/hemma/mockhass.py 8124` (låtsas-Assist och styrning ingår), `python3 android/assets.py
 /tmp/padda padda`, servera `/tmp/padda` och öppna `app/index.html` med `fmtv.prefs` = `{"hass.url":
 "http://localhost:8124", "hass.token": "test"}`.
