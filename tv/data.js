@@ -124,13 +124,13 @@ var Prefs = (function () {
     kal: function (k, d) { var x = pick('kal.' + k, d); return x === undefined || x === null ? d : x; },
     /** Var rutorna står (rutor.js, Hemskärm → Rutor): {side: {nyckel: 'left'|'right'}, order: [nycklar]}. */
     rutor: function () { var r = pick('rutor', null); return r && typeof r === 'object' ? r : {}; },
-    /** Utseendet: 'v5' (Kontrollrum v5, holo4.js med O.R.T.I.:s atom), 'standard' bara på Paddan. Inget val längre. */
+    /** Utseendet: 'v5' (Kontrollrum v5, holo4.js med O.R.T.I.:s atom) överallt. Inget val längre. */
     /** O.R.T.I. (tv/uggla.js, karna.js): en inställning ('orti.' + namnet), d när den inte är satt. */
     orti: function (k, d) { var x = pick('orti.' + k, d); return x === undefined || x === null ? d : x; },
     look: function () {
       // Bara Kontrollrum v5 sedan 2026-12-05 (äldre utseenden i arkiv/utseenden-fore-v5/). Ett sparat 'standard' eller 'v4'
-      // läses inte längre: alla hamnar på v5. Undantag (Yuri 2026-12-08): Paddan (android/padda.js, CONFIG.look 'standard')
-      // har kvar det lätta utseendet, v5 är för tungt där. 'standard' också om holo4.js inte laddats (reserv, inget val).
+      // läses inte längre: alla hamnar på v5. Paddan har v5 med grafiken Superlätt (holoQuality 'lite', android/padda.js).
+      // 'standard' om holo4.js inte laddats eller CONFIG.look är 'standard' (reserv, inget val).
       return window.Holo4 && CONFIG.look !== 'standard' ? 'v5' : 'standard';
     },
     /** Temat (tema.js, samma teman som My TV på webben): ett id ur tema-mall.js; 'kontrollrum' = utseendet som förut. */
@@ -145,8 +145,8 @@ var Prefs = (function () {
     h4node: function (k) { return pick('h4' + k, true) !== false; },
     /** Kontrollrum v4: nattläget, 'auto' (22–07, svagare, varmare, lugnare) eller 'off'. */
     h4night: function () { return pick('h4night', 'auto') === 'off' ? 'off' : 'auto'; },
-    /** v3:s grafik (Hemskärm → Grafik): 'auto', 'high', 'medium' eller 'low'. */
-    holoQuality: function () { var v = pick('holoQuality', 'auto'); return /^(auto|high|medium|low)$/.test(v) ? v : 'auto'; },
+    /** Kontrollrummets grafik (Hemskärm → Grafik): 'auto', 'high', 'medium', 'low' eller 'lite' (Superlätt, Paddan). */
+    holoQuality: function () { var v = pick('holoQuality', 'auto'); return /^(auto|high|medium|low|lite)$/.test(v) ? v : 'auto'; },
     setCity: function (name, lat, lon) { v.city = name; v.latitude = lat; v.longitude = lon; save(); this.version++; },
     /** Streaming services (keys like "netflix") whose titles are left out of the picks. */
     serviceOff: function (key) { return pick('servicesOff', []).indexOf(key) >= 0; },
