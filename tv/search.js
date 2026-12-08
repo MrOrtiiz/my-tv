@@ -1337,6 +1337,7 @@ var Search = (function () {
 
   /** What the phone calls this TV until it's given a name there. */
   function tvName() {
+    if (window.CONFIG && CONFIG.tvName) return CONFIG.tvName;   // Paddan (android/padda.js)
     var m = String(tvModel).toUpperCase();
     if (/LS0[0-9]/.test(m)) return 'The Frame';
     if (/FREESTYLE|LFF|^SP-/.test(m)) return 'Projektorn';
@@ -1362,7 +1363,8 @@ var Search = (function () {
   function snapshot() {
     var p = savedPrefs();
     delete p.shelfConfig;
-    return {v: 1, at: Date.now(), from: tvName(), platform: TV.name, prefs: p, claude: cfg.claude || '', plex: plexOn() ? cfg.plex : null, stremio: stremioOn() ? cfg.stremio : null};
+    // g: gruppen (Hemma), så att webben (webb/tvnycklar.js) inte tar Paddan, en Android-app, för jobbets TV.
+    return {v: 1, at: Date.now(), from: tvName(), platform: TV.name, g: GROUP, prefs: p, claude: cfg.claude || '', plex: plexOn() ? cfg.plex : null, stremio: stremioOn() ? cfg.stremio : null};
   }
 
   function applyPrefs(s) {
