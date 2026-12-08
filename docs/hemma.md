@@ -1,6 +1,6 @@
 # Hemma: O.R.T.I. – Kärnan och Command Center (Home Assistant)
 
-Bara TV:arna hemma (`tv/`: The Frame, Freestyle-projektorn, barnens LG). Båda väljs under Inställningar → Hemskärm →
+Bara TV:arna hemma (`tv/`: The Frame, Freestyle-projektorn, barnens LG) och Paddan. Båda väljs under Inställningar → Hemskärm →
 Skärmsläckare (eller i O.R.T.I. Connect → System), och kan visas direkt med **Visa O.R.T.I. – Kärnan nu** och **Visa
 Command Center nu**. Ingen av dem kräver WebGL.
 
@@ -51,3 +51,27 @@ Levande kärna, Lugn horisont, Matchkväll och Instrument (`tv/vila.js`, `tv/vil
 Skärmsläckare bredvid Kärnan och Command Center, och visas direkt med **Visa … nu**. Färgtemat (`tv/tema.js`) och introt
 (`tv/intro.js`) väljs under Hemskärm → Färgtema, Färgtemats läge, Intro och Visa introt. Allt beskrivet i
 `docs/utseende.md` (avsnittet TV:arna hemma); test `python3 tools/tema/test.py`.
+
+
+## O.R.T.I. Hem på Paddan (`tv/hemstyr.js`, `tv/hemstyr.css`, `android/padda.js`)
+
+Paddan (Abilia-plattan, Android 10, pekskärm) styr hela huset. Appen `FreeMyTV-padda.apk` (io.freemytv.padda,
+`PROFILE=padda`) är hemskärm på plattan och läser `tv/` som The Frame; `android/padda.js` laddar O.R.T.I. Hem, som
+bara finns där, och öppnar panelen när appen startar. "My TV ›" visar hemskärmen, knappen **O.R.T.I. HEM** nere till
+höger tar fram panelen igen, och Androids bakåtknapp stänger den.
+
+- **Rutorna** byggs ur Home Assistants tillstånd: belysning (en tryckning tänder/släcker, stapeln sätter ljusstyrkan där
+  man trycker), media (av/på, volym, spela/pausa), städning (starta/pausa, docka), fläktar, gardiner och scener/skript.
+  **Släck allt** släcker alla lampor.
+- **Aldrig:** lås, larm, garage, portar och dörrar visas inte och styrs inte (Yuris regel).
+- **O.R.T.I.-fältet** skickar texten till Assist (`conversation/process` via `Hass.request`), som går till Claude, och
+  visar svaret. Samma samtal fortsätter tills panelen stängs.
+- **Koppling:** adressen `http://192.168.86.44` är förifylld; token skickas från O.R.T.I. Connect som för TV:arna
+  (välj Paddan → System → Integrationer → Koppla Home Assistant). Appen tillåter `ws://` i hemnätet (WebView med
+  mixed content), vilket webbversionen inte kan.
+- **Första starten** sätter skärmsläckaren till Command Center Hemma, och skärmen hålls vaken medan appen syns.
+- **Pekskärm:** en tryckning väljer och öppnar på hemskärmen, ett svep flyttar markeringen som pilarna.
+
+Prova i Chrome: `python3 tools/hemma/mockhass.py 8124` (låtsas-Assist och styrning ingår), `python3 android/assets.py
+/tmp/padda padda`, servera `/tmp/padda` och öppna `app/index.html` med `fmtv.prefs` = `{"hass.url":
+"http://localhost:8124", "hass.token": "test"}`.
