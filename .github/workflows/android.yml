@@ -2,6 +2,8 @@
 # och kontorets version (PROFILE=kontor) i releasen "kontor":
 # https://github.com/MrOrtiiz/my-tv/releases/download/kontor/FreeMyTV-kontor.apk
 # https://github.com/MrOrtiiz/my-tv/releases/download/projektor/FreeMyTV-projektor.apk
+# Paddan (PROFILE=padda) i releasen "padda":
+# https://github.com/MrOrtiiz/my-tv/releases/download/padda/FreeMyTV-padda.apk
 # och IPTV-appen för stickan (PROFILE=iptv) i releasen "iptv":
 # https://github.com/MrOrtiiz/my-tv/releases/download/iptv/FreeMyIPTV.apk
 # Hemskärmens kod (tv/) behöver ingen ny APK: appen hämtar den vid varje start. Bara ändringar i android/ bygger om.
@@ -65,6 +67,13 @@ jobs:
           PROFILE: kontor
         run: bash android/build.sh
 
+      # Paddan (Abilia-plattan hemma): samma app med tv/ (Hemma) och android/padda.js (O.R.T.I. Hem), egen app (io.freemytv.padda).
+      - name: Bygg Paddans APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          PROFILE: padda
+        run: bash android/build.sh
+
       # IPTV-appen (iptv/, som FreeMyIPTV på The Frame) för stickan på jobbet: egen app (io.freemytv.iptv), ingen startskärm.
       - name: Bygg IPTV-appen
         env:
@@ -80,6 +89,16 @@ jobs:
             gh release edit iptv --notes "$notes"
           else
             gh release create iptv FreeMyIPTV.apk --title "IPTV-appen – Android" --notes "$notes" --latest=false
+          fi
+
+      - name: Lägg i releasen "padda"
+        run: |
+          notes="My TV för Paddan (Abilia-plattan hemma, Android 10): hemskärm med O.R.T.I. Hem (Home Assistant). Commit ${GITHUB_SHA::7}. Ladda ner FreeMyTV-padda.apk på plattan och installera, eller: adb install -r FreeMyTV-padda.apk"
+          if gh release view padda >/dev/null 2>&1; then
+            gh release upload padda FreeMyTV-padda.apk --clobber
+            gh release edit padda --notes "$notes"
+          else
+            gh release create padda FreeMyTV-padda.apk --title "My TV – Paddan" --notes "$notes" --latest=false
           fi
 
       - name: Lägg i releasen "kontor"
