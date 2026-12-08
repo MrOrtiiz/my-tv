@@ -1,0 +1,62 @@
+/* O.R.T.I. Hem (hemstyr.js): styrpanelen för hela huset på Paddan. O.R.T.I.:s palett (docs/identitet.md). Pekskärm. */
+#hemstyr { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 58; display: none; color: #EBF5FA;
+  font-family: Inter, 'Helvetica Neue', Arial, sans-serif; box-sizing: border-box; padding: 36px 48px;
+  background: #02060D; background: radial-gradient(ellipse at 40% 35%, #0C2033 0%, #06121E 55%, #02060D 100%);
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#hemstyr.on { display: block; }
+
+#hemstyr .hs-top { position: relative; height: 96px; }
+#hemstyr .hs-brand { position: absolute; left: 0; top: 18px; line-height: 60px; white-space: nowrap; }
+#hemstyr .hs-dot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; margin-right: 18px; vertical-align: 2px;
+  background: #C4E4F2; box-shadow: 0 0 18px rgba(196, 228, 242, 0.8); }
+#hemstyr .hs-title { font-size: 34px; font-weight: 700; letter-spacing: 10px; color: #C4E4F2; }
+#hemstyr .hs-status { margin-left: 28px; font-size: 16px; font-weight: 700; letter-spacing: 4px; padding: 6px 14px; border-radius: 6px; vertical-align: 6px; }
+#hemstyr .hs-status.ok { color: #02060D; background: #C4E4F2; }
+#hemstyr .hs-status.bad { color: #02060D; background: #D9A441; }
+#hemstyr .hs-clock { position: absolute; left: 0; right: 0; top: 6px; text-align: center; font-size: 72px; font-weight: 200; letter-spacing: 2px; color: #F1F8FC; pointer-events: none; }
+#hemstyr .hs-acts { position: absolute; right: 0; top: 18px; white-space: nowrap; }
+#hemstyr .hs-btn { display: inline-block; margin-left: 18px; height: 60px; line-height: 60px; padding: 0 30px; border-radius: 30px;
+  font-size: 22px; font-weight: 600; letter-spacing: 1px; color: #C4E4F2; border: 2px solid rgba(72, 124, 156, 0.8); background: rgba(12, 32, 51, 0.7); }
+#hemstyr .hs-btn.hs-tv { color: #02060D; background: #D9A441; border-color: #D9A441; }
+#hemstyr .hs-btn:active, #hemstyr .hs-k:active, #hemstyr .hs-send:active { opacity: 0.6; }
+
+#hemstyr .hs-body { position: absolute; left: 48px; right: 48px; top: 150px; bottom: 36px; }
+#hemstyr .hs-grid { position: absolute; left: 0; top: 0; bottom: 0; width: 1180px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 12px; }
+#hemstyr .hs-sec { margin: 6px 0 14px; font-size: 16px; font-weight: 700; letter-spacing: 6px; color: #487C9C; }
+#hemstyr .hs-row { margin-bottom: 26px; font-size: 0; }
+#hemstyr .hs-tile { display: inline-block; vertical-align: top; width: 268px; min-height: 132px; margin: 0 22px 22px 0; box-sizing: border-box;
+  padding: 20px 22px; border-radius: 22px; background: rgba(12, 32, 51, 0.85); border: 2px solid rgba(72, 124, 156, 0.35); }
+#hemstyr .hs-tile.on { background: rgba(196, 228, 242, 0.14); border-color: rgba(196, 228, 242, 0.7); box-shadow: 0 0 28px rgba(196, 228, 242, 0.12); }
+#hemstyr .hs-name { font-size: 24px; font-weight: 600; line-height: 30px; color: #F1F8FC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hemstyr .hs-sub { margin-top: 6px; font-size: 18px; line-height: 24px; color: #8FB4C8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hemstyr .hs-tile.on .hs-sub { color: #D9A441; }
+#hemstyr .hs-bar { position: relative; margin-top: 16px; height: 26px; border-radius: 13px; background: rgba(2, 6, 13, 0.7); overflow: hidden; }
+#hemstyr .hs-fill { position: absolute; left: 0; top: 0; bottom: 0; background: #D9A441; border-radius: 13px; }
+#hemstyr .hs-ctl { margin-top: 14px; font-size: 0; white-space: nowrap; }
+#hemstyr .hs-k { display: inline-block; width: 50px; height: 50px; line-height: 50px; margin-right: 8px; text-align: center; border-radius: 14px;
+  font-size: 24px; color: #C4E4F2; background: rgba(2, 6, 13, 0.7); border: 1px solid rgba(72, 124, 156, 0.6); }
+#hemstyr .hs-k.wide { width: 104px; font-size: 18px; font-weight: 600; }
+#hemstyr .hs-empty { margin-top: 140px; text-align: center; }
+#hemstyr .hs-empty-big { font-size: 40px; font-weight: 300; color: #F1F8FC; }
+#hemstyr .hs-empty-small { margin: 22px auto 0; width: 820px; font-size: 22px; line-height: 34px; color: #8FB4C8; }
+
+#hemstyr .hs-chat { position: absolute; right: 0; top: 0; bottom: 0; width: 600px; box-sizing: border-box; padding: 26px 26px 110px;
+  border-radius: 26px; background: rgba(12, 32, 51, 0.75); border: 2px solid rgba(72, 124, 156, 0.4); }
+#hemstyr .hs-head { font-size: 18px; font-weight: 700; letter-spacing: 8px; color: #D9A441; margin-bottom: 16px; }
+#hemstyr .hs-log { position: absolute; left: 26px; right: 26px; top: 70px; bottom: 110px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#hemstyr .hs-msg { margin: 0 0 14px; padding: 14px 18px; border-radius: 18px; font-size: 21px; line-height: 29px; max-width: 470px; word-wrap: break-word; }
+#hemstyr .hs-msg.orti { background: rgba(196, 228, 242, 0.1); color: #EBF5FA; }
+#hemstyr .hs-msg.me { margin-left: auto; background: #D9A441; color: #02060D; text-align: right; }
+#hemstyr .hs-msg.bad { color: #D9A441; }
+#hemstyr .hs-msg.wait { color: #487C9C; letter-spacing: 6px; }
+#hemstyr .hs-form { position: absolute; left: 26px; right: 26px; bottom: 26px; height: 64px; }
+#hemstyr .hs-input { position: absolute; left: 0; right: 132px; top: 0; height: 64px; box-sizing: border-box; padding: 0 22px; border-radius: 32px;
+  font-size: 22px; color: #F1F8FC; background: rgba(2, 6, 13, 0.8); border: 2px solid rgba(72, 124, 156, 0.7); outline: none; -webkit-user-select: text; user-select: text; }
+#hemstyr .hs-input:focus { border-color: #C4E4F2; }
+#hemstyr .hs-send { position: absolute; right: 0; top: 0; width: 120px; height: 64px; line-height: 64px; text-align: center; border-radius: 32px;
+  font-size: 20px; font-weight: 700; color: #02060D; background: #C4E4F2; }
+
+/* Knappen på hemskärmen som öppnar panelen (padda.js) */
+#hemstyr-open { position: absolute; right: 40px; bottom: 40px; z-index: 57; height: 76px; line-height: 76px; padding: 0 34px; border-radius: 38px;
+  font: 700 22px/76px Inter, 'Helvetica Neue', Arial, sans-serif; letter-spacing: 5px; color: #02060D; background: #C4E4F2;
+  box-shadow: 0 0 30px rgba(196, 228, 242, 0.45); -webkit-tap-highlight-color: transparent; }
