@@ -7,7 +7,7 @@ säger Yuri det, och då görs det i alla tre mapparna (se CLAUDE.md).
 
 | Grupp | Mapp | Enheter |
 |---|---|---|
-| Hemma | `tv/` | The Frame, Samsung Freestyle-projektorn och barnens LG |
+| Hemma | `tv/` | The Frame, Samsung Freestyle-projektorn, barnens LG och Paddan (plattan) |
 | Kompisen | `kompis/` | Kompisens projektor (HY300 Pro+) |
 | Jobbet | `kontor/` | TV:n på jobbet (Samsung RM40D med Xiaomi TV Stick 4K) |
 | Webben | `webb/` | My TV i webbläsaren på Macen och mobilen (visar `tv/`, `kontor/` och `iptv/`) |
@@ -22,6 +22,10 @@ säger Yuri det, och då görs det i alla tre mapparna (se CLAUDE.md).
   TV:ns egna val ligger i `android/kompis.js` och `android/kontor.js`. GitHub Actions (`android.yml`) bygger båda när
   något i `android/` ändras; ändringar i `kompis/` och `kontor/` behöver ingen ny APK.
   Kompisens projektor läser `kompis/` först när den har fått APK 1.4.0 eller senare (äldre läser `tv/`).
+- **Paddan** (Abilia-plattan hemma, Android 10) hör till Hemma och läser `tv/` genom Android-appen (`PROFILE=padda`
+  bygger `FreeMyTV-padda.apk`, releasen [padda](https://github.com/MrOrtiiz/my-tv/releases/tag/padda)). Plattans egna val
+  ligger i `android/padda.js`: den är hemskärm, styr hela huset med **O.R.T.I. Hem** (`tv/hemstyr.js`, Home Assistant,
+  laddas bara på Paddan) och hanterar pekskärmen. Se [docs/hemma.md](docs/hemma.md).
 - `phone/` är mobilen: **O.R.T.I. Connect** (`index.html` + `connect.js`/`connect.css`), en app för alla TV:ar med flikarna
   Kontroll, Sök, O.R.T.I., Sparat och System och en gemensam TV-väljare. `fjarr.html` skickar vidare dit (gamla QR-koder).
   Se `docs/orti-connect.md`. `dance.html` är dansspelets mobilsida.
