@@ -18,10 +18,11 @@
 (function () {
   'use strict';
   var REPO = 'MrOrtiiz/my-tv', VERSION = '1.13.0';   // 1.13.0 (2026-12-03): kodlåset i Off Duty stoppar Hem-, app- och Google TV-knapparna (HomeKeyService.setLock). 1.12.0 (2026-12-01): inbyggda kopian med Kontrollrum v5 (atomen)
-  // Vilken TV: 'kompis' (kompisens projektor) eller 'kontor' (Yuris TV på jobbet); android/build.sh sätter den.
-  // Varje TV har en egen mapp i repot (kompis/, kontor/): en ändring där syns bara på den TV:n.
+  // Vilken TV: 'kompis' (kompisens projektor), 'kontor' (Yuris TV på jobbet) eller 'padda' (Paddan, plattan hemma);
+  // android/build.sh sätter den. Varje grupp har en egen mapp i repot (kompis/, kontor/); Paddan hör till Hemma och
+  // läser tv/, samma som The Frame (en ändring för TV:n hemma syns även på Paddan).
   var PROFILE = 'kompis';
-  var DIR = PROFILE + '/';
+  var DIR = PROFILE === 'padda' ? 'tv/' : PROFILE + '/';
   var KEY = 'fmtv.live';   // senaste commit som gick att ladda
   var SKIP = ['dance.js', 'rush.js', 'dance.css', 'rush.css'];
 
