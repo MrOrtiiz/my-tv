@@ -2,16 +2,25 @@
  * O.R.T.I. Hem: styrpanelen för hela huset (Home Assistant), för Paddan (plattan hemma). Laddas bara där
  * (android/padda.js); The Frame, projektorn och barnens LG har den inte, fast filen ligger i tv/.
  *
- *   koppling  Samma som Command Center Hemma: tv/hass.js med adressen och en långlivad token, skickade från
- *             O.R.T.I. Connect (System → Integrationer → Koppla Home Assistant) eller inskrivna i panelen när den
- *             inte är kopplad (connectForm). Sparas bara på plattan. Panelen håller anslutningen öppen.
- *   styrning  Lampor (av/på och ljusstyrka), media (av/på, volym, spela/pausa), dammsugare (starta, pausa, docka),
- *             fläktar och scener/skript. Hass.call(domän, tjänst, data).
+ *   utseende  Som Apples Hem-app i mörkt läge (2026-12-08): rutor med en rund symbol, namnet och läget; en ruta som är
+ *             på blir ljus. Överst en rad med det viktigaste (lampor som lyser, det som spelas, dammsugaren).
+ *             Inga skuggor eller oskärpa som kostar på plattans grafikkrets.
+ *   koppling  Samma som Command Center Hemma: tv/hass.js med adressen och en långlivad token, från valvet (Valvet och
+ *             kopplingar → TV:arna), O.R.T.I. Connect eller inskrivna i panelen när den inte är kopplad (connectForm).
+ *             Sparas bara på plattan. Panelen håller anslutningen öppen.
+ *   styrning  Symbolen i en ruta slår av och på direkt. Resten av rutan öppnar enhetens eget kort (openSheet):
+ *               lampa        ljusstyrka (dra i stapeln), färgtemperatur och färg när lampan kan det
+ *               TV/högtalare ström, volym (dra), ljud av, spela/pausa/nästa, källor och appar (select_source), och för
+ *                            en TV med fjärrkontroll i Home Assistant (remote.<samma namn>): pilar, OK, Tillbaka, Hem,
+ *                            kanal upp/ner (remote.send_command, Samsungs KEY_… eller Android TV:s DPAD_…)
+ *               dammsugare   starta, pausa, docka, hitta, sugstyrka
+ *               gardin       öppna, stoppa, stäng, läge (dra)
+ *               fläkt        av/på och hastighet (dra)
+ *             Scener och skript körs med en tryckning. Hass.call(domän, tjänst, data).
  *   aldrig    Lås, larm, garage, portar och dörrar visas inte och styrs inte, inte ens via O.R.T.I. (Yuris regel).
  *   O.R.T.I.  Fältet till höger skickar texten till Home Assistants Assist (conversation/process), som går till
  *             Claude. Svaret visas i samtalet; samma samtal fortsätter tills panelen stängs.
- *   pek       Byggd för pekskärm: en tryckning på en ruta tänder/släcker, ljusstyrkan sätts där man trycker på stapeln.
- *             Tillbaka (Androids bakåtknapp) stänger panelen eller lämnar textfältet.
+ *   pek       Byggd för pekskärm. Tillbaka (Androids bakåtknapp) stänger kortet, lämnar textfältet eller stänger panelen.
  *
  * HemStyr.open(), close(), isOpen(). ES5.
  */
@@ -19,10 +28,38 @@ var HemStyr = (function () {
   'use strict';
 
   var root = null, opened = false, built = false, convId = null, busy = false, clockTimer = 0;
-  var els = {};
+  var els = {}, sheetId = '', dragging = false;
   var NEVER = /^(lock|alarm_control_panel)\./;
   var NEVER_CLASS = /^(garage|garage_door|door|gate)$/;
   var SHOW = /^(light|media_player|vacuum|fan|scene|script|cover)\./;
+
+  // Symbolerna (24 × 24, fylls med textfärgen), enkla former i samma stil som Apples.
+  var ICON = {
+    light: '<path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.6.5.9 1.1.9 1.8V17h6v-1c0-.7.3-1.3.9-1.8A6.5 6.5 0 0 0 12 2.5z"/><rect x="9" y="18.2" width="6" height="1.6" rx=".8"/><rect x="10" y="20.6" width="4" height="1.4" rx=".7"/>',
+    tv: '<rect x="2" y="4" width="20" height="13" rx="2.2"/><rect x="8" y="18.6" width="8" height="1.8" rx=".9"/>',
+    speaker: '<path d="M7 2.5h10a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zm5 9a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm0-6a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z" fill-rule="evenodd"/>',
+    vacuum: '<path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zm0 4.5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" fill-rule="evenodd"/>',
+    fan: '<path d="M12 10.2c-.3-3.4.6-7.2 3.6-7.2 2.6 0 3.2 3.4.6 5.6-1.2 1-2.6 1.6-4.2 1.6zm1.8 1.8c3.4-.3 7.2.6 7.2 3.6 0 2.6-3.4 3.2-5.6.6-1-1.2-1.6-2.6-1.6-4.2zm-3.6 0c.3 3.4-.6 7.2-3.6 7.2-2.6 0-3.2-3.4-.6-5.6 1.2-1 2.6-1.6 4.2-1.6zm0-1.8C6.8 10.5 3 9.6 3 6.6 3 4 6.4 3.4 8.6 6c1 1.2 1.6 2.6 1.6 4.2zM12 10.4a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2z"/>',
+    cover: '<rect x="3" y="3" width="18" height="2.4" rx="1.2"/><rect x="4.5" y="7" width="15" height="2" rx="1"/><rect x="4.5" y="10.6" width="15" height="2" rx="1"/><rect x="4.5" y="14.2" width="15" height="2" rx="1"/><rect x="11.2" y="17" width="1.6" height="4" rx=".8"/>',
+    scene: '<path d="M12 2.5l2.3 5.7 5.7 2.3-5.7 2.3L12 18.5l-2.3-5.7L4 10.5l5.7-2.3zM18.5 15l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>',
+    power: '<path d="M11 2.5h2v9h-2z"/><path d="M7.1 5.4l1.4 1.4a6.5 6.5 0 1 0 7 0l1.4-1.4A8.5 8.5 0 1 1 7.1 5.4z"/>',
+    play: '<path d="M7 4.5v15l12-7.5z"/>',
+    pause: '<rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/>',
+    prev: '<rect x="4.5" y="5" width="2.4" height="14" rx="1"/><path d="M19.5 5v14L8.5 12z"/>',
+    next: '<rect x="17.1" y="5" width="2.4" height="14" rx="1"/><path d="M4.5 5v14l11-7z"/>',
+    vol: '<path d="M3.5 9h4l5-4.5v15l-5-4.5h-4z"/><path d="M15.5 8.2a5 5 0 0 1 0 7.6l-1.3-1.4a3 3 0 0 0 0-4.8z"/>',
+    mute: '<path d="M3.5 9h4l5-4.5v15l-5-4.5h-4z"/><path d="M15.3 9.1l1.4-1.4 2.2 2.2 2.2-2.2 1.4 1.4-2.2 2.2 2.2 2.2-1.4 1.4-2.2-2.2-2.2 2.2-1.4-1.4 2.2-2.2z"/>',
+    home: '<path d="M12 3l9 7.6-1.3 1.5-1.2-1V20h-5v-5.5h-3V20h-5v-8.9l-1.2 1L3 10.6z"/>',
+    back: '<path d="M9.5 5L3 11.5 9.5 18v-4.2c4.5 0 7.6 1.4 10 4.7-.9-4.8-3.8-9-10-9.6z"/>',
+    menu: '<rect x="4" y="6" width="16" height="2.2" rx="1.1"/><rect x="4" y="11" width="16" height="2.2" rx="1.1"/><rect x="4" y="16" width="16" height="2.2" rx="1.1"/>',
+    up: '<path d="M12 6l7 8-1.6 1.4L12 9.2l-5.4 6.2L5 14z"/>',
+    down: '<path d="M12 18l-7-8 1.6-1.4 5.4 6.2 5.4-6.2L19 10z"/>',
+    info: '<path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zm-1.2 8v7h2.4v-7zm1.2-4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z" fill-rule="evenodd"/>',
+    dock: '<path d="M12 3l9 7.6-1.3 1.5-1.2-1V20h-13v-8.9l-1.2 1L3 10.6z"/>',
+    locate: '<path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zm0 2.2a7.3 7.3 0 1 0 0 14.6 7.3 7.3 0 0 0 0-14.6zm0 3.8a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z" fill-rule="evenodd"/>',
+    stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>'
+  };
+  function svg(k) { return '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor">' + (ICON[k] || ICON.scene) + '</svg>'; }
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -30,24 +67,64 @@ var HemStyr = (function () {
     if (text !== undefined && text !== null) n.textContent = text;
     return n;
   }
-  function name(s) { return (s.attributes && s.attributes.friendly_name) || s.entity_id; }
+  function attr(s) { return (s && s.attributes) || {}; }
+  function name(s) { return attr(s).friendly_name || s.entity_id; }
   function domain(id) { return id.split('.')[0]; }
   function allowed(s) {
     if (!s || !SHOW.test(s.entity_id) || NEVER.test(s.entity_id)) return false;
     if (s.state === 'unavailable') return false;
     if (domain(s.entity_id) === 'cover') {
-      var dc = (s.attributes && s.attributes.device_class) || '';
+      var dc = attr(s).device_class || '';
       if (!dc || NEVER_CLASS.test(dc)) return false;   // bara gardiner, persienner och markiser
     }
     return true;
   }
   function byName(a, b) { return name(a).localeCompare(name(b), 'sv'); }
-  function pct(s) { var b = s.attributes && s.attributes.brightness; return b ? Math.round(b / 2.55) : 0; }
+  function pct(s) { var b = attr(s).brightness; return b ? Math.round(b / 2.55) : 0; }
   function call(d, svc, data) { if (window.Hass) Hass.call(d, svc, data); }
+  function state(id) { return window.Hass ? Hass.state(id) : null; }
 
   var STATE_SV = {on: 'På', off: 'Av', playing: 'Spelar', paused: 'Pausad', idle: 'Väntar', standby: 'Vilar',
-    docked: 'Dockad', cleaning: 'Städar', returning: 'På väg hem', error: 'Fel', unknown: '–', open: 'Öppen', closed: 'Stängd'};
-  function sv(state) { return STATE_SV[state] || state; }
+    docked: 'Dockad', cleaning: 'Städar', returning: 'På väg hem', error: 'Fel', unknown: '–', open: 'Öppen', closed: 'Stängd',
+    opening: 'Öppnas', closing: 'Stängs', buffering: 'Laddar'};
+  function sv(st) { return STATE_SV[st] || st; }
+
+  /** Vilken sorts enhet (symbol och färg): light, tv, speaker, vacuum, fan, cover, scene. */
+  function kind(s) {
+    var d = domain(s.entity_id);
+    if (d === 'media_player') return attr(s).device_class === 'tv' || remoteFor(s) || /\b(tv|frame)\b/i.test(name(s)) ? 'tv' : 'speaker';
+    if (d === 'script') return 'scene';
+    return d;
+  }
+  function isOn(s) {
+    var d = domain(s.entity_id);
+    if (d === 'media_player') return s.state !== 'off' && s.state !== 'standby' && s.state !== 'unknown';
+    if (d === 'vacuum') return s.state === 'cleaning' || s.state === 'returning';
+    if (d === 'cover') return s.state === 'open' || s.state === 'opening';
+    return s.state === 'on';
+  }
+  function statusText(s) {
+    var a = attr(s), d = domain(s.entity_id);
+    if (d === 'light') return s.state === 'on' ? (pct(s) ? pct(s) + ' %' : 'På') : 'Av';
+    if (d === 'media_player') {
+      if (!isOn(s)) return 'Av';
+      if (a.media_title) return (a.media_artist ? a.media_artist + ' – ' : '') + a.media_title;
+      return a.app_name || a.source || sv(s.state);
+    }
+    if (d === 'vacuum') return sv(s.state) + (a.battery_level ? ' · ' + a.battery_level + ' %' : '');
+    if (d === 'cover') return a.current_position !== undefined && s.state === 'open' ? a.current_position + ' % öppen' : sv(s.state);
+    if (d === 'fan') return s.state === 'on' ? (a.percentage ? a.percentage + ' %' : 'På') : 'Av';
+    if (d === 'script') return 'Skript';
+    if (d === 'scene') return 'Scen';
+    return sv(s.state);
+  }
+
+  /** TV:ns fjärrkontroll i Home Assistant: remote.<samma namn som mediaspelaren> (Samsung, Android TV). */
+  function remoteFor(s) {
+    if (!s || domain(s.entity_id) !== 'media_player') return null;
+    var r = state('remote.' + s.entity_id.split('.')[1]);
+    return r && r.state !== 'unavailable' ? r : null;
+  }
 
   // MARK: - Bygga
 
@@ -59,48 +136,65 @@ var HemStyr = (function () {
 
     var top = el('div', 'hs-top');
     var brand = el('div', 'hs-brand');
-    brand.appendChild(el('span', 'hs-dot'));
-    brand.appendChild(el('span', 'hs-title', 'O.R.T.I. HEM'));
+    brand.appendChild(el('div', 'hs-kicker', 'O.R.T.I.'));
+    var line = el('div', 'hs-line');
+    line.appendChild(el('span', 'hs-title', 'Hem'));
     els.status = el('span', 'hs-status', '');
-    brand.appendChild(els.status);
+    line.appendChild(els.status);
+    brand.appendChild(line);
     top.appendChild(brand);
-    els.clock = el('div', 'hs-clock', '');
-    top.appendChild(els.clock);
     var acts = el('div', 'hs-acts');
+    els.clock = el('span', 'hs-clock', '');
+    acts.appendChild(els.clock);
     acts.appendChild(button('hs-btn', 'Släck allt', function () {
       var list = window.Hass ? Hass.all() : [];
       for (var i = 0; i < list.length; i++) if (domain(list[i].entity_id) === 'light' && list[i].state === 'on' && allowed(list[i])) call('light', 'turn_off', {entity_id: list[i].entity_id});
     }));
-    acts.appendChild(button('hs-btn hs-tv', 'My TV ›', close));
+    acts.appendChild(button('hs-btn hs-tv', 'My TV', close));
     top.appendChild(acts);
     root.appendChild(top);
+
+    els.chips = el('div', 'hs-chips');
+    root.appendChild(els.chips);
 
     var body = el('div', 'hs-body');
     els.grid = el('div', 'hs-grid');
     body.appendChild(els.grid);
 
     var chat = el('div', 'hs-chat');
-    chat.appendChild(el('div', 'hs-head', 'O.R.T.I.'));
+    var head = el('div', 'hs-head');
+    head.appendChild(el('span', 'hs-orb'));
+    head.appendChild(el('span', '', 'O.R.T.I.'));
+    chat.appendChild(head);
     els.log = el('div', 'hs-log');
     say('orti', 'Hej! Säg vad du vill göra i huset, till exempel "tänd köksbänken" eller "starta dammsugaren".');
     chat.appendChild(els.log);
     var form = el('div', 'hs-form');
     els.input = el('input', 'hs-input');
     els.input.type = 'text';
-    els.input.placeholder = 'Skriv till O.R.T.I. …';
+    els.input.placeholder = 'Fråga O.R.T.I. …';
     els.input.setAttribute('enterkeyhint', 'send');
     els.input.onkeydown = function (e) { if (e.keyCode === 13) { e.preventDefault(); send(); } };
     form.appendChild(els.input);
-    form.appendChild(button('hs-send', 'Skicka', send));
+    var go = button('hs-send', '', send);
+    go.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M12 4l7 7-1.4 1.4L13 7.8V20h-2V7.8l-4.6 4.6L5 11z"/></svg>';
+    form.appendChild(go);
     chat.appendChild(form);
     body.appendChild(chat);
     root.appendChild(body);
+
+    // Enhetens kort (openSheet): ovanpå panelen, en tryckning utanför stänger det.
+    els.sheet = el('div', 'hs-sheet');
+    els.sheet.onclick = function (e) { if (e.target === els.sheet) closeSheet(); };
+    els.card = el('div', 'hs-card');
+    els.sheet.appendChild(els.card);
+    root.appendChild(els.sheet);
 
     // Tangenterna i panelen (textfältet) ska inte nå hemskärmen (home.js lyssnar på document).
     root.addEventListener('keydown', function (e) { e.stopPropagation(); }, false);
     root.addEventListener('keyup', function (e) { e.stopPropagation(); }, false);
     document.body.appendChild(root);
-    if (window.Hass) Hass.onChange(function () { if (opened) render(); });
+    if (window.Hass) Hass.onChange(function () { if (opened) { render(); if (sheetId && !dragging) drawSheet(); } });
   }
 
   function button(cls, text, fn) {
@@ -110,16 +204,17 @@ var HemStyr = (function () {
     return b;
   }
 
-  // MARK: - Rutorna
+  // MARK: - Översikten
 
   function render() {
     if (!root) return;
     var st = window.Hass ? Hass.status() : 'off';
-    els.status.textContent = st === 'ok' ? 'KOPPLAD' : st === 'connecting' ? 'ANSLUTER …' : st === 'auth' ? 'FEL TOKEN'
-      : st === 'error' ? 'INGEN KONTAKT' : 'INTE KOPPLAD';
+    els.status.textContent = st === 'ok' ? 'Kopplad' : st === 'connecting' ? 'Ansluter …' : st === 'auth' ? 'Fel token'
+      : st === 'error' ? 'Ingen kontakt' : 'Inte kopplad';
     els.status.className = 'hs-status ' + (st === 'ok' ? 'ok' : 'bad');
     var g = els.grid;
     while (g.firstChild) g.removeChild(g.firstChild);
+    while (els.chips.firstChild) els.chips.removeChild(els.chips.firstChild);
     if (st !== 'ok') {
       var info = el('div', 'hs-empty');
       info.appendChild(el('div', 'hs-empty-big', st === 'connecting' ? 'Ansluter till Home Assistant …'
@@ -136,21 +231,52 @@ var HemStyr = (function () {
       if (d === 'script') d = 'scene';
       if (groups[d]) groups[d].push(all[i]);
     }
-    section('Belysning', groups.light.sort(byName), lightTile);
-    section('Media', groups.media_player.sort(byName), mediaTile);
-    section('Städning', groups.vacuum.sort(byName), vacuumTile);
-    section('Fläktar', groups.fan.sort(byName), fanTile);
-    section('Gardiner', groups.cover.sort(byName), coverTile);
-    section('Scener', groups.scene.sort(byName), sceneTile);
+    chips(groups);
+    section('Media', groups.media_player.sort(byName));
+    section('Belysning', groups.light.sort(byName));
+    section('Städning', groups.vacuum.sort(byName));
+    section('Fläktar', groups.fan.sort(byName));
+    section('Gardiner', groups.cover.sort(byName));
+    section('Scener', groups.scene.sort(byName));
+  }
+
+  /** Raden överst: det viktigaste just nu, som i Hem-appen. En tryckning går till delen (eller enheten). */
+  function chips(groups) {
+    var lit = groups.light.filter(isOn).length;
+    if (groups.light.length) chip('light', 'Lampor', lit ? lit + ' tända' : 'Alla släckta', lit > 0, function () { jump('Belysning'); });
+    var playing = groups.media_player.filter(function (s) { return s.state === 'playing'; });
+    if (playing.length) chip(kind(playing[0]), 'Spelar', name(playing[0]) + (playing.length > 1 ? ' +' + (playing.length - 1) : ''), true, function () { openSheet(playing[0].entity_id); });
+    else if (groups.media_player.length) {
+      var onNow = groups.media_player.filter(isOn).length;
+      chip('tv', 'Media', onNow ? onNow + ' på' : 'Allt av', onNow > 0, function () { jump('Media'); });
+    }
+    for (var i = 0; i < groups.vacuum.length; i++) (function (s) {
+      chip('vacuum', name(s), statusText(s), isOn(s), function () { openSheet(s.entity_id); });
+    })(groups.vacuum[i]);
+  }
+  function chip(k, title, sub, on, fn) {
+    var c = button('hs-chip' + (on ? ' on' : ''), '', fn);
+    var ic = el('span', 'hs-chip-ic k-' + k);
+    ic.innerHTML = svg(k);
+    c.appendChild(ic);
+    var t = el('span', 'hs-chip-t');
+    t.appendChild(el('b', '', title));
+    t.appendChild(el('span', '', sub));
+    c.appendChild(t);
+    els.chips.appendChild(c);
+  }
+  function jump(title) {
+    var secs = els.grid.querySelectorAll('.hs-sec');
+    for (var i = 0; i < secs.length; i++) if (secs[i].getAttribute('data-t') === title) { els.grid.scrollTop = secs[i].offsetTop - 6; return; }
   }
 
   /**
-   * Koppla direkt på plattan (i stället för O.R.T.I. Connect): adressen och en långlivad token, som skrivs in här och
-   * sparas bara på plattan (Prefs 'hass.url', 'hass.token'), som när Connect skickar dem.
+   * Koppla direkt på plattan (i stället för valvet eller O.R.T.I. Connect): adressen och en långlivad token, som
+   * skrivs in här och sparas bara på plattan (Prefs 'hass.url', 'hass.token').
    */
   function connectForm() {
     var f = el('div', 'hs-connect');
-    f.appendChild(el('div', 'hs-empty-small', 'Skapa en token i Home Assistant: ditt namn → Säkerhet → Långlivade åtkomsttokens → Skapa token. Klistra in den här.'));
+    f.appendChild(el('div', 'hs-empty-small', 'Skapa en token i Home Assistant: ditt namn → Säkerhet → Långlivade åtkomsttokens → Skapa token. Klistra in den här, eller skicka valvet till Paddan från Valvet och kopplingar.'));
     var url = el('input', 'hs-field');
     url.type = 'text';
     url.value = (window.Hass && Hass.url()) || 'http://192.168.86.44';
@@ -178,92 +304,294 @@ var HemStyr = (function () {
     return f;
   }
 
-  function section(title, list, make) {
+  function section(title, list) {
     if (!list.length) return;
-    els.grid.appendChild(el('div', 'hs-sec', title.toUpperCase()));
+    var h = el('div', 'hs-sec', title);
+    h.setAttribute('data-t', title);
+    els.grid.appendChild(h);
     var row = el('div', 'hs-row');
-    for (var i = 0; i < list.length; i++) row.appendChild(make(list[i]));
+    for (var i = 0; i < list.length; i++) row.appendChild(tile(list[i]));
     els.grid.appendChild(row);
   }
 
-  function tile(s, on, sub) {
-    var t = el('div', 'hs-tile' + (on ? ' on' : ''));
-    t.appendChild(el('div', 'hs-name', name(s)));
-    t.appendChild(el('div', 'hs-sub', sub));
+  /** En ruta: symbolen slår av och på, resten öppnar kortet. Scener körs direkt. */
+  function tile(s) {
+    var k = kind(s), on = isOn(s), d = domain(s.entity_id), scene = d === 'scene' || d === 'script';
+    var t = el('div', 'hs-tile k-' + k + (on ? ' on' : ''));
+    t.setAttribute('role', 'button');
+    var ic = el('div', 'hs-ic');
+    ic.innerHTML = svg(k);
+    t.appendChild(ic);
+    var txt = el('div', 'hs-txt');
+    txt.appendChild(el('div', 'hs-name', name(s)));
+    txt.appendChild(el('div', 'hs-sub', statusText(s)));
+    t.appendChild(txt);
+    if (scene) {
+      t.onclick = function () { flash(t); call(d, 'turn_on', {entity_id: s.entity_id}); };
+      return t;
+    }
+    ic.onclick = function (e) { e.stopPropagation(); flash(t); toggle(s); };
+    t.onclick = function () { openSheet(s.entity_id); };
     return t;
   }
+  function flash(n) { n.className += ' tap'; setTimeout(function () { n.className = n.className.replace(/ tap/g, ''); }, 250); }
 
-  function lightTile(s) {
-    var on = s.state === 'on', p = pct(s);
-    var t = tile(s, on, on ? (p ? p + ' %' : 'På') : 'Av');
-    t.onclick = function () { call('light', 'toggle', {entity_id: s.entity_id}); };
-    var modes = s.attributes && s.attributes.supported_color_modes;
-    var dims = !modes || !(modes.length === 1 && modes[0] === 'onoff');
+  function toggle(s) {
+    var d = domain(s.entity_id), id = {entity_id: s.entity_id};
+    if (d === 'light' || d === 'fan') call(d, 'toggle', id);
+    else if (d === 'media_player') call('media_player', isOn(s) ? 'turn_off' : 'turn_on', id);
+    else if (d === 'vacuum') call('vacuum', s.state === 'cleaning' ? 'pause' : 'start', id);
+    else if (d === 'cover') call('cover', isOn(s) ? 'close_cover' : 'open_cover', id);
+  }
+
+  // MARK: - Enhetens kort
+
+  function openSheet(id) {
+    sheetId = id;
+    drawSheet();
+    els.sheet.className = 'hs-sheet on';
+  }
+  function closeSheet() {
+    sheetId = '';
+    dragging = false;
+    if (els.sheet) els.sheet.className = 'hs-sheet';
+  }
+
+  function drawSheet() {
+    var s = state(sheetId);
+    if (!s || !allowed(s)) { closeSheet(); return; }
+    var c = els.card, k = kind(s), d = domain(s.entity_id);
+    while (c.firstChild) c.removeChild(c.firstChild);
+    c.className = 'hs-card k-' + k + (isOn(s) ? ' on' : '');
+
+    var head = el('div', 'hs-chead');
+    var ic = el('div', 'hs-ic');
+    ic.innerHTML = svg(k);
+    head.appendChild(ic);
+    var tt = el('div', 'hs-ctitle');
+    tt.appendChild(el('div', 'hs-cname', name(s)));
+    tt.appendChild(el('div', 'hs-csub', statusText(s)));
+    head.appendChild(tt);
+    head.appendChild(button('hs-x', '✕', closeSheet));
+    c.appendChild(head);
+
+    var body = el('div', 'hs-cbody');
+    c.appendChild(body);
+    if (d === 'light') lightCard(s, body);
+    else if (d === 'media_player') mediaCard(s, body);
+    else if (d === 'vacuum') vacuumCard(s, body);
+    else if (d === 'cover') coverCard(s, body);
+    else if (d === 'fan') fanCard(s, body);
+  }
+
+  /** En stapel att dra i (lodrät som Hem-appens, eller vågrät). Värdet 0–100 skickas när fingret släpper. */
+  function slider(parent, value, vertical, label, onSet) {
+    var box = el('div', 'hs-slider' + (vertical ? ' v' : ' h'));
+    var fill = el('div', 'hs-sfill'), txt = el('div', 'hs-sval', '');
+    box.appendChild(fill);
+    box.appendChild(txt);
+    parent.appendChild(box);
+    function show(v) {
+      if (vertical) fill.style.height = v + '%'; else fill.style.width = v + '%';
+      txt.textContent = label(v);
+    }
+    show(value);
+    function at(e) {
+      var r = box.getBoundingClientRect(), p = e.touches && e.touches.length ? e.touches[0] : (e.changedTouches && e.changedTouches.length ? e.changedTouches[0] : e);
+      var x = vertical ? 1 - (p.clientY - r.top) / (r.height || 1) : (p.clientX - r.left) / (r.width || 1);
+      return Math.max(0, Math.min(100, Math.round(x * 100)));
+    }
+    var cur = value;
+    function down(e) { dragging = true; cur = at(e); show(cur); if (e.preventDefault) e.preventDefault(); }
+    function move(e) { if (!dragging) return; cur = at(e); show(cur); if (e.preventDefault) e.preventDefault(); }
+    function up() { if (!dragging) return; dragging = false; onSet(cur); }
+    box.addEventListener('touchstart', down, false);
+    box.addEventListener('touchmove', move, false);
+    box.addEventListener('touchend', up, false);
+    box.addEventListener('mousedown', function (e) {
+      down(e);
+      function mm(ev) { move(ev); }
+      function mu() { document.removeEventListener('mousemove', mm, false); document.removeEventListener('mouseup', mu, false); up(); }
+      document.addEventListener('mousemove', mm, false);
+      document.addEventListener('mouseup', mu, false);
+    }, false);
+    return box;
+  }
+
+  function pill(parent, text, active, fn, cls) {
+    var b = button('hs-pill' + (active ? ' on' : '') + (cls ? ' ' + cls : ''), text, fn);
+    parent.appendChild(b);
+    return b;
+  }
+  function round(parent, icon, label, active, fn) {
+    var b = button('hs-round' + (active ? ' on' : ''), '', fn);
+    var i = el('span', 'hs-rico');
+    if (icon.charAt(0) === '<') i.innerHTML = icon; else i.textContent = icon;
+    b.appendChild(i);
+    if (label) b.appendChild(el('span', 'hs-rlab', label));
+    parent.appendChild(b);
+    return b;
+  }
+  function col(parent, cls) { var c = el('div', 'hs-col' + (cls ? ' ' + cls : '')); parent.appendChild(c); return c; }
+  function group(parent, title) { var g = el('div', 'hs-group'); if (title) g.appendChild(el('div', 'hs-gt', title)); parent.appendChild(g); return g; }
+
+  function lightCard(s, body) {
+    var a = attr(s), id = s.entity_id, modes = a.supported_color_modes || [];
+    var dims = !(modes.length === 1 && modes[0] === 'onoff');
+    var left = col(body, 'narrow');
     if (dims) {
-      var bar = el('div', 'hs-bar'), fill = el('div', 'hs-fill');
-      fill.style.width = (on ? p : 0) + '%';
-      bar.appendChild(fill);
-      bar.onclick = function (e) {
-        e.stopPropagation();
-        var r = bar.getBoundingClientRect(), x = (e.clientX - r.left) / (r.width || 1);
-        var v = Math.max(5, Math.min(100, Math.round(x * 100 / 5) * 5));
-        fill.style.width = v + '%';
-        call('light', 'turn_on', {entity_id: s.entity_id, brightness_pct: v});
-      };
-      t.appendChild(bar);
+      slider(left, s.state === 'on' ? pct(s) || 100 : 0, true, function (v) { return v ? v + ' %' : 'Av'; }, function (v) {
+        if (v < 2) call('light', 'turn_off', {entity_id: id});
+        else call('light', 'turn_on', {entity_id: id, brightness_pct: Math.max(2, v)});
+      });
     }
-    return t;
-  }
-
-  function mediaTile(s) {
-    var a = s.attributes || {}, off = s.state === 'off' || s.state === 'standby';
-    var what = a.media_title ? (a.media_artist ? a.media_artist + ' – ' : '') + a.media_title : (a.app_name || sv(s.state));
-    var t = tile(s, !off, what);
-    var ctl = el('div', 'hs-ctl');
-    ctl.appendChild(button('hs-k', '⏻', function () { call('media_player', off ? 'turn_on' : 'turn_off', {entity_id: s.entity_id}); }));
-    if (!off) {
-      ctl.appendChild(button('hs-k', '−', function () { call('media_player', 'volume_down', {entity_id: s.entity_id}); }));
-      ctl.appendChild(button('hs-k', '+', function () { call('media_player', 'volume_up', {entity_id: s.entity_id}); }));
-      ctl.appendChild(button('hs-k', '⏯', function () { call('media_player', 'media_play_pause', {entity_id: s.entity_id}); }));
+    round(left, svg('power'), s.state === 'on' ? 'Släck' : 'Tänd', s.state === 'on', function () { call('light', 'toggle', {entity_id: id}); });
+    var right = col(body);
+    if (modes.indexOf('color_temp') >= 0) {
+      var g = group(right, 'Vitt ljus');
+      var temps = [[2200, 'Levande ljus', '#FFB46B'], [2700, 'Varmt', '#FFC98A'], [3500, 'Mjukt', '#FFE2BE'], [4500, 'Neutralt', '#FFF1E0'], [6000, 'Dagsljus', '#E8F0FF']];
+      for (var i = 0; i < temps.length; i++) (function (t) {
+        var b = pill(g, t[1], Math.abs((a.color_temp_kelvin || 0) - t[0]) < 250 && a.color_mode === 'color_temp', function () {
+          call('light', 'turn_on', {entity_id: id, color_temp_kelvin: t[0]});
+        }, 'sw');
+        var dot = el('span', 'hs-dot');
+        dot.style.background = t[2];
+        b.insertBefore(dot, b.firstChild);
+      })(temps[i]);
     }
-    t.appendChild(ctl);
-    return t;
+    if (/(hs|xy|rgb|rgbw|rgbww)/.test(modes.join(' '))) {
+      var g2 = group(right, 'Färg');
+      var cols = [[0, 'Röd'], [28, 'Orange'], [50, 'Gul'], [120, 'Grön'], [190, 'Turkos'], [225, 'Blå'], [275, 'Lila'], [320, 'Rosa']];
+      for (var j = 0; j < cols.length; j++) (function (cc) {
+        var b = pill(g2, cc[1], false, function () { call('light', 'turn_on', {entity_id: id, hs_color: [cc[0], 85]}); }, 'sw');
+        var dot = el('span', 'hs-dot');
+        dot.style.background = 'hsl(' + cc[0] + ',90%,58%)';
+        b.insertBefore(dot, b.firstChild);
+      })(cols[j]);
+    }
+    if (right.childNodes.length === 0) right.appendChild(el('div', 'hs-hint', dims ? 'Dra i stapeln för ljusstyrkan.' : 'Den här lampan kan bara tändas och släckas.'));
   }
 
-  function vacuumTile(s) {
-    var busyNow = s.state === 'cleaning' || s.state === 'returning';
-    var t = tile(s, busyNow, sv(s.state) + (s.attributes && s.attributes.battery_level ? ' · ' + s.attributes.battery_level + ' %' : ''));
-    var ctl = el('div', 'hs-ctl');
-    ctl.appendChild(button('hs-k wide', s.state === 'cleaning' ? 'Pausa' : 'Starta', function () {
-      call('vacuum', s.state === 'cleaning' ? 'pause' : 'start', {entity_id: s.entity_id});
-    }));
-    ctl.appendChild(button('hs-k wide', 'Docka', function () { call('vacuum', 'return_to_base', {entity_id: s.entity_id}); }));
-    t.appendChild(ctl);
-    return t;
+  // Fjärrkontrollens knappar: Samsungs (KEY_…) och Android TV:s (remote med current_activity).
+  var KEYS = {
+    samsung: {up: 'KEY_UP', down: 'KEY_DOWN', left: 'KEY_LEFT', right: 'KEY_RIGHT', ok: 'KEY_ENTER', back: 'KEY_RETURN', home: 'KEY_HOME',
+      menu: 'KEY_MENU', chup: 'KEY_CHUP', chdown: 'KEY_CHDOWN', info: 'KEY_INFO'},
+    android: {up: 'DPAD_UP', down: 'DPAD_DOWN', left: 'DPAD_LEFT', right: 'DPAD_RIGHT', ok: 'DPAD_CENTER', back: 'BACK', home: 'HOME',
+      menu: 'MENU', chup: 'CHANNEL_UP', chdown: 'CHANNEL_DOWN', info: 'INFO'}
+  };
+
+  function mediaCard(s, body) {
+    var a = attr(s), id = s.entity_id, on = isOn(s), r = remoteFor(s);
+    var left = col(body);
+    var top = el('div', 'hs-rowbtn');
+    left.appendChild(top);
+    round(top, svg('power'), on ? 'Stäng av' : 'Sätt på', on, function () { call('media_player', on ? 'turn_off' : 'turn_on', {entity_id: id}); });
+    if (on) {
+      round(top, svg('prev'), 'Föregående', false, function () { call('media_player', 'media_previous_track', {entity_id: id}); });
+      round(top, svg(s.state === 'playing' ? 'pause' : 'play'), s.state === 'playing' ? 'Pausa' : 'Spela', false, function () { call('media_player', 'media_play_pause', {entity_id: id}); });
+      round(top, svg('next'), 'Nästa', false, function () { call('media_player', 'media_next_track', {entity_id: id}); });
+      round(top, svg(a.is_volume_muted ? 'mute' : 'vol'), a.is_volume_muted ? 'Ljud på' : 'Ljud av', !!a.is_volume_muted, function () {
+        call('media_player', 'volume_mute', {entity_id: id, is_volume_muted: !a.is_volume_muted});
+      });
+    }
+    if (on) {
+      var vg = group(left, 'Volym');
+      var vrow = el('div', 'hs-vrow');
+      vg.appendChild(vrow);
+      vrow.appendChild(button('hs-k', '−', function () { call('media_player', 'volume_down', {entity_id: id}); }));
+      if (a.volume_level !== undefined) {
+        slider(vrow, Math.round((a.volume_level || 0) * 100), false, function (v) { return v + ' %'; }, function (v) {
+          call('media_player', 'volume_set', {entity_id: id, volume_level: Math.round(v) / 100});
+        });
+      } else vrow.appendChild(el('div', 'hs-hint inline', 'Volym upp och ner'));
+      vrow.appendChild(button('hs-k', '+', function () { call('media_player', 'volume_up', {entity_id: id}); }));
+      var list = a.source_list || [];
+      if (list.length) {
+        var sg = group(left, 'Källa och appar');
+        var box = el('div', 'hs-pills');
+        sg.appendChild(box);
+        for (var i = 0; i < list.length && i < 16; i++) (function (src) {
+          pill(box, src, src === a.source, function () { call('media_player', 'select_source', {entity_id: id, source: src}); });
+        })(list[i]);
+      }
+    }
+    if (r) {
+      var keys = attr(r).current_activity !== undefined || attr(r).activity_list ? KEYS.android : KEYS.samsung;
+      var send = function (k) { return function () { call('remote', 'send_command', {entity_id: r.entity_id, command: keys[k]}); }; };
+      var right = col(body, 'remote');
+      right.appendChild(el('div', 'hs-gt', 'Fjärrkontroll'));
+      var pad = el('div', 'hs-pad');
+      right.appendChild(pad);
+      var dirs = ['up', 'left', 'right', 'down'];
+      for (var j = 0; j < dirs.length; j++) {
+        var dbtn = button('hs-dir ' + dirs[j], '', send(dirs[j]));
+        dbtn.innerHTML = svg('up');
+        pad.appendChild(dbtn);
+      }
+      pad.appendChild(button('hs-ok', 'OK', send('ok')));
+      var row1 = el('div', 'hs-rowbtn small');
+      right.appendChild(row1);
+      round(row1, svg('back'), 'Tillbaka', false, send('back'));
+      round(row1, svg('home'), 'Hem', false, send('home'));
+      round(row1, svg('menu'), 'Meny', false, send('menu'));
+      var row2 = el('div', 'hs-rowbtn small');
+      right.appendChild(row2);
+      round(row2, svg('up'), 'Kanal +', false, send('chup'));
+      round(row2, svg('down'), 'Kanal −', false, send('chdown'));
+      round(row2, svg('info'), 'Info', false, send('info'));
+    } else if (!on) left.appendChild(el('div', 'hs-hint', 'Sätt på ' + name(s) + ' för volym, källor och uppspelning.'));
   }
 
-  function fanTile(s) {
-    var t = tile(s, s.state === 'on', sv(s.state));
-    t.onclick = function () { call('fan', 'toggle', {entity_id: s.entity_id}); };
-    return t;
+  function vacuumCard(s, body) {
+    var a = attr(s), id = s.entity_id, cleaning = s.state === 'cleaning';
+    var left = col(body);
+    var row = el('div', 'hs-rowbtn');
+    left.appendChild(row);
+    round(row, svg(cleaning ? 'pause' : 'play'), cleaning ? 'Pausa' : 'Starta', cleaning, function () { call('vacuum', cleaning ? 'pause' : 'start', {entity_id: id}); });
+    round(row, svg('dock'), 'Docka', s.state === 'returning', function () { call('vacuum', 'return_to_base', {entity_id: id}); });
+    round(row, svg('locate'), 'Hitta', false, function () { call('vacuum', 'locate', {entity_id: id}); });
+    if (a.battery_level !== undefined) {
+      var bg = group(left, 'Batteri');
+      var bar = el('div', 'hs-batt'), f = el('div', 'hs-bfill');
+      f.style.width = Math.max(0, Math.min(100, a.battery_level)) + '%';
+      bar.appendChild(f);
+      bar.appendChild(el('div', 'hs-sval', a.battery_level + ' %'));
+      bg.appendChild(bar);
+    }
+    var speeds = a.fan_speed_list || [];
+    if (speeds.length) {
+      var g = group(left, 'Sugstyrka');
+      var box = el('div', 'hs-pills');
+      g.appendChild(box);
+      for (var i = 0; i < speeds.length; i++) (function (sp) {
+        pill(box, sp, sp === a.fan_speed, function () { call('vacuum', 'set_fan_speed', {entity_id: id, fan_speed: sp}); });
+      })(speeds[i]);
+    }
   }
 
-  function coverTile(s) {
-    var t = tile(s, s.state === 'open', sv(s.state));
-    var ctl = el('div', 'hs-ctl');
-    ctl.appendChild(button('hs-k wide', 'Upp', function () { call('cover', 'open_cover', {entity_id: s.entity_id}); }));
-    ctl.appendChild(button('hs-k wide', 'Ner', function () { call('cover', 'close_cover', {entity_id: s.entity_id}); }));
-    t.appendChild(ctl);
-    return t;
+  function coverCard(s, body) {
+    var a = attr(s), id = s.entity_id;
+    var left = col(body, 'narrow');
+    if (a.current_position !== undefined) {
+      slider(left, a.current_position, true, function (v) { return v + ' %'; }, function (v) { call('cover', 'set_cover_position', {entity_id: id, position: v}); });
+    }
+    var right = col(body);
+    var row = el('div', 'hs-rowbtn');
+    right.appendChild(row);
+    round(row, svg('up'), 'Öppna', s.state === 'open', function () { call('cover', 'open_cover', {entity_id: id}); });
+    round(row, svg('stop'), 'Stoppa', false, function () { call('cover', 'stop_cover', {entity_id: id}); });
+    round(row, svg('down'), 'Stäng', s.state === 'closed', function () { call('cover', 'close_cover', {entity_id: id}); });
   }
 
-  function sceneTile(s) {
-    var t = tile(s, false, domain(s.entity_id) === 'script' ? 'Skript' : 'Scen');
-    t.onclick = function () {
-      var d = domain(s.entity_id);
-      call(d, 'turn_on', {entity_id: s.entity_id});
-    };
-    return t;
+  function fanCard(s, body) {
+    var a = attr(s), id = s.entity_id;
+    var left = col(body, 'narrow');
+    if (a.percentage !== undefined) {
+      slider(left, s.state === 'on' ? a.percentage || 0 : 0, true, function (v) { return v ? v + ' %' : 'Av'; }, function (v) {
+        if (v < 2) call('fan', 'turn_off', {entity_id: id}); else call('fan', 'set_percentage', {entity_id: id, percentage: v});
+      });
+    }
+    round(left, svg('power'), s.state === 'on' ? 'Stäng av' : 'Sätt på', s.state === 'on', function () { call('fan', 'toggle', {entity_id: id}); });
   }
 
   // MARK: - O.R.T.I. (Assist → Claude)
@@ -319,22 +647,27 @@ var HemStyr = (function () {
 
   function close() {
     if (!root) return;
+    closeSheet();
     opened = false;
     root.className = 'hemstyr';
     clearInterval(clockTimer);
     try { els.input.blur(); } catch (e) {}
   }
 
-  // Tillbaka (Androids bakåtknapp: 461, Esc): lämnar textfältet, annars stänger panelen.
+  // Tillbaka (Androids bakåtknapp: 461, Esc): stänger kortet, lämnar textfältet, annars stänger panelen.
   window.addEventListener('keydown', function (e) {
     if (!opened) return;
     var k = e.keyCode;
     if (k === 461 || k === 10009 || k === 27 || (window.TV && TV.keys && k === TV.keys.back)) {
       e.preventDefault();
       e.stopPropagation();
-      if (document.activeElement === els.input) els.input.blur(); else close();
+      if (sheetId) closeSheet();
+      else if (document.activeElement === els.input) els.input.blur();
+      else close();
     }
   }, true);
 
-  return {open: open, close: close, isOpen: function () { return opened; }};
+  return {open: open, close: close, isOpen: function () { return opened; },
+    /** För tester: öppnar en enhets kort. */
+    _sheet: function (id) { openSheet(id); }, _sheetId: function () { return sheetId; }};
 })();
