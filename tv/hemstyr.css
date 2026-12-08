@@ -60,6 +60,33 @@
 #hemstyr .on.k-cover .hs-ic, #hemstyr .hs-card.on.k-cover .hs-ic { background: #5E5CE6; }
 #hemstyr .hs-tile.k-scene .hs-ic { color: #FFD60A; }
 
+/* Idag: vädret och kalendern överst, och Hemma (personerna) */
+#hemstyr .hs-today { margin-bottom: 26px; font-size: 0; white-space: nowrap; }
+#hemstyr .hs-wx, #hemstyr .hs-cal { position: relative; display: inline-block; vertical-align: top; width: 580px; height: 196px; box-sizing: border-box;
+  border-radius: 26px; background: rgba(255, 255, 255, 0.09); white-space: normal; overflow: hidden; }
+#hemstyr .hs-wx { margin-right: 16px; background: #1E4E86; background: linear-gradient(160deg, #2A6CB5 0%, #173E6E 100%); }
+#hemstyr .hs-wx-ic { position: absolute; left: 24px; top: 22px; width: 64px; height: 64px; color: #FFD60A; }
+#hemstyr .hs-wx-now { position: absolute; left: 104px; top: 12px; }
+#hemstyr .hs-wx-t { font-size: 52px; font-weight: 300; line-height: 58px; color: #FFFFFF; }
+#hemstyr .hs-wx-c { font-size: 19px; line-height: 24px; color: rgba(255, 255, 255, 0.8); }
+#hemstyr .hs-wx-h { position: absolute; left: 24px; right: 24px; bottom: 16px; font-size: 0; }
+#hemstyr .hs-wx-hr { display: inline-block; width: 20%; text-align: center; }
+#hemstyr .hs-wx-hh { font-size: 16px; line-height: 20px; color: rgba(255, 255, 255, 0.7); }
+#hemstyr .hs-wx-hi { width: 28px; height: 28px; margin: 4px auto; color: #FFFFFF; }
+#hemstyr .hs-wx-ht { font-size: 18px; font-weight: 600; line-height: 22px; color: #FFFFFF; }
+#hemstyr .hs-src { position: absolute; right: 22px; top: 18px; font-size: 14px; font-weight: 700; letter-spacing: 2px; color: rgba(255, 255, 255, 0.55); }
+#hemstyr .hs-cal { padding: 18px 24px; }
+#hemstyr .hs-cal-h { font-size: 19px; font-weight: 700; line-height: 30px; color: #FF453A; margin-bottom: 8px; }
+#hemstyr .hs-cal-ic { display: inline-block; width: 24px; height: 24px; margin-right: 10px; vertical-align: -4px; }
+#hemstyr .hs-ev { font-size: 20px; line-height: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #FFFFFF; }
+#hemstyr .hs-ev.none { color: rgba(235, 240, 245, 0.6); white-space: normal; }
+#hemstyr .hs-ev-w { display: inline-block; min-width: 92px; margin-right: 12px; font-weight: 600; color: rgba(235, 240, 245, 0.65); }
+#hemstyr .on.k-person .hs-ic, #hemstyr .k-person .hs-ic { overflow: hidden; }
+#hemstyr .on.k-person .hs-ic { background: #FF9F0A; }
+#hemstyr .hs-face { display: block; width: 52px; height: 52px; margin: -12px; border-radius: 26px; }
+#hemstyr .hs-ic.art { padding: 0; overflow: hidden; border-radius: 18px; background: #000; }
+#hemstyr .hs-art { display: block; width: 100%; height: 100%; }
+
 /* Inte kopplad */
 #hemstyr .hs-empty { margin-top: 120px; text-align: center; }
 #hemstyr .hs-empty-big { font-size: 40px; font-weight: 600; color: #FFFFFF; }
