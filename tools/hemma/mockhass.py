@@ -18,7 +18,8 @@ def st(eid, state, **attr):
 
 STATES = [
     st('person.yuri', 'home', friendly_name='Yuri'), st('person.fru', 'home', friendly_name='Fru'), st('person.lily', 'not_home', friendly_name='Lily'),
-    st('light.vardagsrum', 'on', friendly_name='Vardagsrum', brightness=204), st('light.kok', 'on', friendly_name='Köket', brightness=255),
+    st('light.vardagsrum', 'on', friendly_name='Vardagsrum', brightness=204, supported_color_modes=['color_temp', 'hs'], color_mode='color_temp', color_temp_kelvin=2700),
+    st('light.kok', 'on', friendly_name='Köket', brightness=255, supported_color_modes=['brightness'], color_mode='brightness'),
     st('light.hall', 'off', friendly_name='Hallen'), st('light.sovrum', 'off', friendly_name='Sovrummet'),
     st('light.lilys_rum', 'on', friendly_name='Lilys rum', brightness=64), st('light.altan', 'off', friendly_name='Altanen'),
     st('sensor.vardagsrum_temperatur', '21.4', friendly_name='Vardagsrum temperatur', device_class='temperature', unit_of_measurement='°C'),
@@ -30,12 +31,15 @@ STATES = [
     st('binary_sensor.kokfonster', 'off', friendly_name='Köksfönstret', device_class='window'),
     st('lock.ytterdorr', 'locked', friendly_name='Ytterdörren'), st('lock.forrad', 'unlocked', friendly_name='Förrådet'),
     st('alarm_control_panel.hem', 'armed_home', friendly_name='Larm'),
-    st('media_player.the_frame', 'playing', friendly_name='The Frame', media_title='Barcelona – Atlético Madrid', app_name='IPTV'),
+    st('media_player.the_frame', 'playing', friendly_name='The Frame', media_title='Barcelona – Atlético Madrid', app_name='IPTV',
+       device_class='tv', volume_level=0.18, is_volume_muted=False, source='IPTV', source_list=['TV', 'HDMI 1', 'Netflix', 'YouTube', 'IPTV', 'Free My TV']),
+    st('remote.the_frame', 'on', friendly_name='The Frame'),
     st('media_player.kok_hogtalare', 'paused', friendly_name='Köket (högtalare)', media_title='Despacito', media_artist='Luis Fonsi'),
-    st('vacuum.roborock', 'docked', friendly_name='Roborock', battery_level=100),
+    st('vacuum.roborock', 'docked', friendly_name='Roborock', battery_level=100, fan_speed='balanced', fan_speed_list=['quiet', 'balanced', 'turbo', 'max']),
     st('cover.garageport', 'closed', friendly_name='Garageporten', device_class='garage'),
 ]
 BY_ID = {x['entity_id']: x for x in STATES}
+LOG = []   # fjärrkontrollens kommandon (remote.send_command), syns i Assist-svaret 'logg' för testet
 
 
 def service(m):
@@ -53,8 +57,21 @@ def service(m):
             s['attributes']['brightness'] = 255
     elif d == 'media_player':
         s['state'] = {'turn_on': 'idle', 'turn_off': 'off', 'media_play_pause': 'paused' if s['state'] == 'playing' else 'playing'}.get(svc, s['state'])
+        a = s['attributes']
+        if svc == 'volume_set':
+            a['volume_level'] = data.get('volume_level', a.get('volume_level'))
+        elif svc in ('volume_up', 'volume_down') and 'volume_level' in a:
+            a['volume_level'] = round(min(1, max(0, a['volume_level'] + (0.02 if svc == 'volume_up' else -0.02))), 2)
+        elif svc == 'volume_mute':
+            a['is_volume_muted'] = bool(data.get('is_volume_muted'))
+        elif svc == 'select_source':
+            a['source'] = a['app_name'] = data.get('source')
+    elif d == 'remote':
+        LOG.append(data.get('command'))   # fjärrkontrollens knappar (O.R.T.I. Hem), för testet
     elif d == 'vacuum':
         s['state'] = {'start': 'cleaning', 'pause': 'idle', 'return_to_base': 'returning'}.get(svc, s['state'])
+        if svc == 'set_fan_speed':
+            s['attributes']['fan_speed'] = data.get('fan_speed')
     return [s]
 
 
@@ -93,6 +110,9 @@ async def handler(ws):
                     if sub is not None:
                         await ws.send(json.dumps({'id': sub, 'type': 'event', 'event': {'event_type': 'state_changed',
                                                   'data': {'entity_id': s['entity_id'], 'old_state': None, 'new_state': s}}}))
+            elif m.get('type') == 'conversation/process' and m.get('text') == 'logg':
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {
+                    'conversation_id': 'samtal-1', 'response': {'speech': {'plain': {'speech': ','.join(str(x) for x in LOG)}}}}}))
             elif m.get('type') == 'conversation/process':
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {
                     'conversation_id': m.get('conversation_id') or 'samtal-1',
