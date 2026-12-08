@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "uppdaterad": "2026-12-06",
+  "uppdaterad": "2026-12-08",
   "om": "Alla kopplingar i O.R.T.I. (Free My TV, My TV på webben, O.R.T.I. Connect och servrarna). Repot är publikt: här står bara vad kopplingen gör och vilka valvnycklar den använder, aldrig nycklar, lösenord eller e-post. Konto, e-post och anteckningar skrivs in på sidan Valvet och kopplingar och sparas krypterat i valvet. Regel: varje ny koppling läggs till här samma dag (CLAUDE.md).",
   "kategorier": [
     {"id": "server", "namn": "Egna servrar (Cloudflare)"},
@@ -10,6 +10,7 @@
     {"id": "data", "namn": "Sport, väder och trafik"},
     {"id": "bil", "namn": "Bilarna"},
     {"id": "drift", "namn": "Kod, byggen och drift"},
+    {"id": "hem", "namn": "Smarta hemmet (Home Assistant)"},
     {"id": "claude", "namn": "Kopplingar i Claude"},
     {"id": "planerat", "namn": "Planerat"}
   ],
@@ -327,10 +328,62 @@
       "filer": ["tools/orti-konto/mappkarta.gs", "tools/orti-konto/test.mjs"], "registrerad": "2026-12-04"
     },
     {
-      "id": "homeassistant", "namn": "Home Assistant", "kategori": "planerat", "status": "planerad",
-      "vad": "Smarta hemmet med Claude som hjärna: The Frame, lampor och högtalare, med röst och app. Körs på Macen tills servern finns. Planerat där också: Peugeots lås och tuta (Stellantis Vehicles, MQTT). Förberett 2026-12-06 (branchen ha-forberedd, inte installerat): ström och Art Mode för The Frame från O.R.T.I. Connect via en webhook per TV som bara kör Yuris egna skript orti_…, och skyddet som aldrig styr lås, larm, garage, grindar eller dörrar (shared/hass-skydd.js; Peugeots lås blir därmed också orört). Se docs/ha-forberedd.md.",
-      "var": ["Hemma"], "konto": "", "nycklar": [], "utanforValvet": "Webhook-adressen för strömmen sparas bara i mobilen (O.R.T.I. Connect), inte i valvet.",
-      "filer": ["docs/ha-forberedd.md", "shared/hass-skydd.js", "tv/hass.js", "phone/connect.js"], "registrerad": "2026-12-03"
+      "id": "homeassistant", "namn": "Home Assistant", "kategori": "hem", "status": "aktiv",
+      "vad": "Smarta hemmet med Claude som hjärna (Home Assistant OS i hemnätet, sedan 2026-12-08): The Frame, IKEA-lamporna via Dirigera, Nest-högtalarna och Roborock, med Assist på svenska. Paddan styr huset med O.R.T.I. Hem (tv/hemstyr.js): lampor, media, dammsugaren och O.R.T.I.-fältet till Assist. Hemma-TV:arna visar husets läge i Command Center Hemma (tv/hemcc.js). Lås, larm, garage och dörrar styrs aldrig (shared/hass-skydd.js). Adressen och token ligger i valvet och skickas till TV:arna och Paddan från Valvet och kopplingar → TV:arna. Planerat: ström och Art Mode från O.R.T.I. Connect (branchen ha-forberedd), rösten med eget väckord (Hej ORTI) och Peugeots lås och tuta (Stellantis Vehicles, MQTT).",
+      "var": ["Hemma-TV", "Paddan", "Connect"], "konto": "Home Assistant (eget konto på servern hemma)",
+      "nycklar": ["hemma.hass.url", "hemma.hass.token"],
+      "utanforValvet": "Lösenordet till Home Assistant: lösenordshanteraren. Webhook-adressen för strömmen (ha-forberedd) sparas bara i mobilen.",
+      "uppgifter": [{"id": "konto", "label": "Användarnamn i Home Assistant", "viktig": true}],
+      "filer": ["tv/hass.js", "tv/hemcc.js", "tv/hemstyr.js", "android/padda.js", "shared/hass-skydd.js", "webb/valv.js", "docs/hemma.md"], "registrerad": "2026-12-03"
+    },
+    {
+      "id": "ha-claude", "namn": "Claude i Home Assistant (Assist)", "kategori": "hem", "status": "aktiv",
+      "vad": "Anthropic-integrationen i Home Assistant: Claude (Haiku) är samtalsagent i Assist, på svenska. O.R.T.I.-fältet i O.R.T.I. Hem på Paddan frågar den (conversation/process). Får styra lampor, media och dammsugaren, aldrig lås, larm, garage eller dörrar.",
+      "var": ["Home Assistant", "Paddan"], "konto": "Anthropic Console",
+      "nycklar": [], "utanforValvet": "En egen API-nyckel för Home Assistant, sparad bara i Home Assistant (Anthropic-integrationen).",
+      "filer": ["tv/hemstyr.js"], "registrerad": "2026-12-08"
+    },
+    {
+      "id": "ha-google", "namn": "Google i Home Assistant (Kalender, Gmail, Drive, Assistant SDK)", "kategori": "hem", "status": "aktiv",
+      "vad": "Google Kalender, Gmail, Google Drive och Google Assistant SDK i Home Assistant, inloggade med OAuth via ett eget Google Cloud-projekt (samtyckesskärmen Intern). Assistant SDK kan skicka utrop till Nest-högtalarna.",
+      "var": ["Home Assistant"], "konto": "Google-kontot och Google Cloud-projektet",
+      "nycklar": [], "utanforValvet": "OAuth-klienten (klient-id och hemlighet) ligger i Home Assistant (Programuppgifter) och i Google Cloud-projektet.",
+      "uppgifter": [{"id": "epost", "label": "Google-kontot som är inloggat", "viktig": true}, {"id": "projekt", "label": "Google Cloud-projektets id", "viktig": true}],
+      "filer": [], "registrerad": "2026-12-08"
+    },
+    {
+      "id": "ha-dirigera", "namn": "IKEA Dirigera (Matter)", "kategori": "hem", "status": "aktiv",
+      "vad": "IKEA-hubben Dirigera är kopplad till Home Assistant via Matter, så lamporna och kontrollerna som är parkopplade i IKEA Home smart syns i Home Assistant. Lampor från den gamla TRÅDFRI-hubben behöver parkopplas om till Dirigera först.",
+      "var": ["Home Assistant", "Paddan"], "konto": "IKEA Home smart",
+      "nycklar": [], "utanforValvet": "Matter-koden från IKEA-appen används bara när hubben läggs till.",
+      "filer": [], "registrerad": "2026-12-08"
+    },
+    {
+      "id": "ha-samsungtv", "namn": "The Frame i Home Assistant (Samsung TV)", "kategori": "hem", "status": "aktiv",
+      "vad": "Samsung TV-integrationen styr The Frame i hemnätet: ström, volym, källa och appar, som mediaspelare i O.R.T.I. Hem. Planerat: Art Mode via SamsungTV Smart (HACS).",
+      "var": ["Home Assistant", "Paddan"], "konto": "", "nycklar": [], "utanforValvet": "TV:n godkände Home Assistant på skärmen en gång.",
+      "filer": [], "registrerad": "2026-12-08"
+    },
+    {
+      "id": "ha-roborock", "namn": "Roborock i Home Assistant", "kategori": "hem", "status": "aktiv",
+      "vad": "Dammsugaren i Home Assistant (den officiella Roborock-integrationen, via Roborock-kontot): starta, pausa och docka från O.R.T.I. Hem.",
+      "var": ["Home Assistant", "Paddan"], "konto": "Roborock-appen", "nycklar": [],
+      "utanforValvet": "Inloggningen sker med en kod som mejlas till Roborock-kontot.",
+      "uppgifter": [{"id": "epost", "label": "E-post för Roborock-kontot", "viktig": true}],
+      "filer": [], "registrerad": "2026-12-08"
+    },
+    {
+      "id": "ha-cast", "namn": "Nest-högtalarna (Google Cast)", "kategori": "hem", "status": "aktiv",
+      "vad": "Google Cast i Home Assistant: Nest-högtalarna blir mediaspelare (volym, paus) i O.R.T.I. Hem och kan spela upp och läsa upp.",
+      "var": ["Home Assistant", "Paddan"], "konto": "", "nycklar": [], "utanforValvet": "",
+      "filer": [], "registrerad": "2026-12-08"
+    },
+    {
+      "id": "paddan", "namn": "Paddan (Abilia-plattan med Free My TV)", "kategori": "drift", "status": "aktiv",
+      "vad": "Den gamla Abilia-plattan (Android 10) är husets kontrollpanel: appen Free My TV Paddan (io.freemytv.padda, FreeMyTV-padda.apk från GitHub Actions, releasen padda) är hemskärm och läser tv/ som The Frame, med Kontrollrum v5 Superlätt, ugglan med lägesfärgen och favoriterna O.R.T.I. Hem och Connect. Installeras och felsöks med adb från Macen (USB-felsökning). Får valvets nycklar för Hemma från Valvet och kopplingar → TV:arna.",
+      "var": ["Paddan", "Connect"], "konto": "", "nycklar": ["hemma.hass.url", "hemma.hass.token", "claude", "tmdb", "iptv", "plex", "hemma.kal.url"],
+      "utanforValvet": "Upplåsningskoden för plattan: lösenordshanteraren.",
+      "filer": ["android/padda.js", "android/build.sh", ".github/workflows/android.yml", "docs/hemma.md"], "registrerad": "2026-12-08"
     },
     {
       "id": "server", "namn": "O.R.T.I.-servern (Mac mini + EliteDesk)", "kategori": "planerat", "status": "planerad",
