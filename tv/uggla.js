@@ -8,6 +8,10 @@
  *
  * Hemskärm → Utseende → Assistenten (Prefs 'orti.visas', bara den här TV:n): 'karna' (standard) eller 'uggla'.
  * Ugglan hålls borta när en skärmsläckare, ett fönster eller en annan vy än v5 syns. ES5.
+ *
+ * Lägesfärgen (CONFIG.lagesfarg, bara Paddan än så länge, android/padda.js; samma som grenen lagesfarg): lägestexten
+ * under ugglan syns inte, i stället lyser första ringen (segmentringen i holo4.js) i en egen färg per läge. Färgerna
+ * väljs under Hemskärm → Utseende ("Färg: Redo" …). Med grafiken Superlätt står ugglan stilla (minskad rörelse).
  */
 var OrtiUgglaLage = (function () {
   'use strict';
@@ -17,7 +21,12 @@ var OrtiUgglaLage = (function () {
 
   function v5() { return /(^|\s)v5(\s|$)/.test(document.body.className); }
   function visas() { var v = typeof Prefs !== 'undefined' && Prefs.orti ? Prefs.orti('visas', 'karna') : 'karna'; return VAL.indexOf(v) >= 0 ? v : 'karna'; }
-  function calm() { return typeof Prefs !== 'undefined' && Prefs.orti && Prefs.orti('calm', false) === true; }
+  function calm() {
+    if (typeof Prefs === 'undefined') return false;
+    if (Prefs.holoQuality && Prefs.holoQuality() === 'lite') return true;   // Superlätt (Paddan): en stilla bild per läge
+    return !!Prefs.orti && Prefs.orti('calm', false) === true;
+  }
+  function lagesfarg() { return typeof CONFIG !== 'undefined' && CONFIG.lagesfarg === true; }
   function setClass(e, c, on) {
     var has = (' ' + e.className + ' ').indexOf(' ' + c + ' ') >= 0;
     if (on && !has) e.className = (e.className ? e.className + ' ' : '') + c;
@@ -45,6 +54,7 @@ var OrtiUgglaLage = (function () {
   function step() {
     var on = visas() === 'uggla' && v5();
     setClass(document.body, 'uggla-mitt', on);
+    setClass(document.body, 'lagesfarg', on && lagesfarg());
     if (!on && !view) return;   // ugglan skapas först när den väljs
     var v = ensure();
     if (!v) return;
@@ -52,6 +62,46 @@ var OrtiUgglaLage = (function () {
     if (p !== cur) { cur = p; v.set(cur, ''); }
     if (cur === 'pratar' && OrtiKarna.debug) v.voice(OrtiKarna.debug().voice);
     v.show(on && !document.querySelector(BUSY));
+  }
+
+  // Lägesfärgerna i segmentringen (holo4.js drawHud): en egen färg per läge, mjuk övergång (ca 0,4 s).
+  // Yuri väljer färgen per läge under Hemskärm → Utseende (Prefs 'orti.farg.<läge>', ett namn ur PAL; standard FARG).
+  var PAL = {cyan: [112, 223, 251], bla: [96, 150, 255], isvit: [236, 244, 255], guld: [217, 164, 65], barnsten: [255, 189, 89],
+    rodorange: [255, 104, 79], rod: [255, 69, 58], gron: [135, 230, 191], violett: [189, 155, 255], rosa: [255, 122, 180]};
+  var PALV = ['cyan', 'bla', 'isvit', 'guld', 'barnsten', 'rodorange', 'rod', 'gron', 'violett', 'rosa'];
+  var PALN = {cyan: 'Cyan', bla: 'Blå', isvit: 'Isvit', guld: 'Guld', barnsten: 'Bärnsten', rodorange: 'Röd-orange', rod: 'Röd',
+    gron: 'Grön', violett: 'Violett', rosa: 'Rosa'};
+  var FARG = {redo: 'cyan', lyssnar: 'bla', tanker: 'isvit', pratar: 'barnsten', musik: 'violett', fel: 'rodorange', klart: 'gron'};
+  var LAGEN = ['redo', 'lyssnar', 'tanker', 'pratar', 'musik', 'fel', 'klart'];
+  var LAGEN_N = {redo: 'Redo', lyssnar: 'Lyssnar', tanker: 'Tänker', pratar: 'Pratar', musik: 'Musik', fel: 'Fel upptäckt', klart: 'Klart'};
+  function fargNamn(lage) {
+    var n = typeof Prefs !== 'undefined' && Prefs.orti ? Prefs.orti('farg.' + lage, FARG[lage]) : FARG[lage];
+    return PAL[n] ? n : FARG[lage];
+  }
+  var fc = null, fcAt = 0;
+  function ringColor() {
+    if (!lagesfarg() || !view || visas() === 'karna' || !FARG[cur]) { fc = null; return null; }
+    var t = PAL[fargNamn(cur)], now = Date.now(), k = fc ? Math.min(1, (now - fcAt) / 400) : 1;
+    fcAt = now;
+    if (!fc) fc = t.slice();
+    for (var i = 0; i < 3; i++) fc[i] += (t[i] - fc[i]) * (k > 0.25 ? 0.25 : k);
+    return Math.round(fc[0]) + ', ' + Math.round(fc[1]) + ', ' + Math.round(fc[2]);
+  }
+  /** En rad per läge under Hemskärm → Utseende: vänster/höger byter färg, en färgprick visar den valda. */
+  function fargRows() {
+    var rows = [];
+    if (!lagesfarg()) return rows;
+    for (var i = 0; i < LAGEN.length; i++) {
+      (function (lage) {
+        var n = fargNamn(lage);
+        rows.push({label: 'Färg: ' + LAGEN_N[lage], value: PALN[n], swatch: 'rgb(' + PAL[n].join(',') + ')', ugglaFarg: true,
+          step: function (d) {
+            var j = PALV.indexOf(fargNamn(lage));
+            Prefs.set('orti.farg.' + lage, PALV[(j + (d || 1) + PALV.length) % PALV.length]);
+          }});
+      })(LAGEN[i]);
+    }
+    return rows;
   }
 
   function start() { if (!timer) { timer = setInterval(step, 100); step(); } }
@@ -64,9 +114,10 @@ var OrtiUgglaLage = (function () {
         var i = VAL.indexOf(visas());
         Prefs.set('orti.visas', VAL[(i + (d || 1) + VAL.length) % VAL.length]);
         step();
-      }}];
+      }}].concat(fargRows());
     },
     visas: visas,
+    ringColor: ringColor,
     /** För tester. */
     _state: function () { return {visas: visas(), mitt: /(^|\s)uggla-mitt(\s|$)/.test(document.body.className), state: cur,
       shown: !!(view && !/\boff\b/.test(view.el.className)), running: view ? view.running() : false}; }
