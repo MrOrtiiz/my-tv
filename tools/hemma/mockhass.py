@@ -3,7 +3,9 @@
     python3 tools/hemma/mockhass.py 8124          # ws://localhost:8124/api/websocket, token "test"
 
 auth_required → auth (token "test" godtas, annat ger auth_invalid) → get_states (ett påhittat hus) och
-subscribe_events. Var 5:e sekund tänds eller släcks hallampan, så att man ser att rutorna uppdateras direkt."""
+subscribe_events. Var 5:e sekund tänds eller släcks hallampan, så att man ser att rutorna uppdateras direkt.
+call_service ändrar lampor, mediaspelare och dammsugaren (Paddans styrpanel, tv/hemstyr.js) och skickar state_changed;
+conversation/process svarar som Assist (O.R.T.I.-fältet)."""
 import asyncio, json, sys, random
 import websockets
 
@@ -30,7 +32,30 @@ STATES = [
     st('alarm_control_panel.hem', 'armed_home', friendly_name='Larm'),
     st('media_player.the_frame', 'playing', friendly_name='The Frame', media_title='Barcelona – Atlético Madrid', app_name='IPTV'),
     st('media_player.kok_hogtalare', 'paused', friendly_name='Köket (högtalare)', media_title='Despacito', media_artist='Luis Fonsi'),
+    st('vacuum.roborock', 'docked', friendly_name='Roborock', battery_level=100),
+    st('cover.garageport', 'closed', friendly_name='Garageporten', device_class='garage'),
 ]
+BY_ID = {x['entity_id']: x for x in STATES}
+
+
+def service(m):
+    """Ändrar tillståndet som Home Assistant skulle; ger de ändrade tillstånden."""
+    d, svc, data = m.get('domain'), m.get('service'), m.get('service_data') or {}
+    s = BY_ID.get(data.get('entity_id'))
+    if not s:
+        return []
+    if d == 'light':
+        on = {'toggle': s['state'] != 'on', 'turn_on': True, 'turn_off': False}.get(svc, s['state'] == 'on')
+        s['state'] = 'on' if on else 'off'
+        if 'brightness_pct' in data:
+            s['attributes']['brightness'] = round(data['brightness_pct'] * 2.55)
+        elif on and not s['attributes'].get('brightness'):
+            s['attributes']['brightness'] = 255
+    elif d == 'media_player':
+        s['state'] = {'turn_on': 'idle', 'turn_off': 'off', 'media_play_pause': 'paused' if s['state'] == 'playing' else 'playing'}.get(svc, s['state'])
+    elif d == 'vacuum':
+        s['state'] = {'start': 'cleaning', 'pause': 'idle', 'return_to_base': 'returning'}.get(svc, s['state'])
+    return [s]
 
 
 async def handler(ws):
@@ -62,6 +87,16 @@ async def handler(ws):
             elif m.get('type') == 'subscribe_events':
                 sub = m['id']
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
+            elif m.get('type') == 'call_service':
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
+                for s in service(m):
+                    if sub is not None:
+                        await ws.send(json.dumps({'id': sub, 'type': 'event', 'event': {'event_type': 'state_changed',
+                                                  'data': {'entity_id': s['entity_id'], 'old_state': None, 'new_state': s}}}))
+            elif m.get('type') == 'conversation/process':
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {
+                    'conversation_id': m.get('conversation_id') or 'samtal-1',
+                    'response': {'speech': {'plain': {'speech': 'Okej! (låtsas-Assist fick: %s)' % m.get('text')}}}}}))
             else:
                 await ws.send(json.dumps({'id': m.get('id'), 'type': 'result', 'success': True, 'result': None}))
     finally:
