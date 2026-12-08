@@ -3,7 +3,8 @@
  * (android/padda.js); The Frame, projektorn och barnens LG har den inte, fast filen ligger i tv/.
  *
  *   koppling  Samma som Command Center Hemma: tv/hass.js med adressen och en långlivad token, skickade från
- *             O.R.T.I. Connect (System → Integrationer → Koppla Home Assistant). Panelen håller anslutningen öppen.
+ *             O.R.T.I. Connect (System → Integrationer → Koppla Home Assistant) eller inskrivna i panelen när den
+ *             inte är kopplad (connectForm). Sparas bara på plattan. Panelen håller anslutningen öppen.
  *   styrning  Lampor (av/på och ljusstyrka), media (av/på, volym, spela/pausa), dammsugare (starta, pausa, docka),
  *             fläktar och scener/skript. Hass.call(domän, tjänst, data).
  *   aldrig    Lås, larm, garage, portar och dörrar visas inte och styrs inte, inte ens via O.R.T.I. (Yuris regel).
@@ -121,9 +122,10 @@ var HemStyr = (function () {
     while (g.firstChild) g.removeChild(g.firstChild);
     if (st !== 'ok') {
       var info = el('div', 'hs-empty');
-      info.appendChild(el('div', 'hs-empty-big', st === 'connecting' ? 'Ansluter till Home Assistant …' : 'Home Assistant är inte kopplad'));
-      info.appendChild(el('div', 'hs-empty-small', st === 'connecting' ? (window.Hass ? Hass.url() : '')
-        : 'Koppla i O.R.T.I. Connect: välj Paddan → System → Integrationer → Koppla Home Assistant (adressen och en långlivad token).'));
+      info.appendChild(el('div', 'hs-empty-big', st === 'connecting' ? 'Ansluter till Home Assistant …'
+        : st === 'auth' ? 'Fel token – skapa en ny och koppla igen' : 'Home Assistant är inte kopplad'));
+      if (st === 'connecting') info.appendChild(el('div', 'hs-empty-small', window.Hass ? Hass.url() : ''));
+      else info.appendChild(connectForm());
       g.appendChild(info);
       return;
     }
@@ -140,6 +142,40 @@ var HemStyr = (function () {
     section('Fläktar', groups.fan.sort(byName), fanTile);
     section('Gardiner', groups.cover.sort(byName), coverTile);
     section('Scener', groups.scene.sort(byName), sceneTile);
+  }
+
+  /**
+   * Koppla direkt på plattan (i stället för O.R.T.I. Connect): adressen och en långlivad token, som skrivs in här och
+   * sparas bara på plattan (Prefs 'hass.url', 'hass.token'), som när Connect skickar dem.
+   */
+  function connectForm() {
+    var f = el('div', 'hs-connect');
+    f.appendChild(el('div', 'hs-empty-small', 'Skapa en token i Home Assistant: ditt namn → Säkerhet → Långlivade åtkomsttokens → Skapa token. Klistra in den här.'));
+    var url = el('input', 'hs-field');
+    url.type = 'text';
+    url.value = (window.Hass && Hass.url()) || 'http://192.168.86.44';
+    url.placeholder = 'Adress, t.ex. http://192.168.86.44';
+    var tok = el('input', 'hs-field');
+    tok.type = 'password';
+    tok.placeholder = 'Långlivad token';
+    tok.setAttribute('autocomplete', 'off');
+    f.appendChild(url);
+    f.appendChild(tok);
+    var note = el('div', 'hs-note', '');
+    f.appendChild(button('hs-btn hs-tv hs-go', 'Koppla', function () {
+      var u = (url.value || '').trim().replace(/\/+$/, ''), t = (tok.value || '').trim();
+      if (!/^https?:\/\//.test(u)) { note.textContent = 'Adressen ska börja med http:// eller https://'; return; }
+      if (t.length < 20) { note.textContent = 'Klistra in hela token'; return; }
+      if (typeof Prefs === 'undefined') return;
+      Prefs.set('hass.url', u);
+      Prefs.set('hass.token', t);
+      tok.value = '';
+      note.textContent = 'Ansluter …';
+      if (window.Hass) { Hass.reconnect(); Hass.start(); }
+      setTimeout(render, 300);
+    }));
+    f.appendChild(note);
+    return f;
   }
 
   function section(title, list, make) {
