@@ -19,6 +19,7 @@
   if (!c) return;
   c.hemstyr = true;
   c.lagesfarg = true;   // ugglans läge som färg i första ringen, ingen lägestext (tv/uggla.js; samma som grenen lagesfarg)
+  c.tvName = 'Paddan';   // namnet i O.R.T.I. Connect (tv/koppla.js)
   var HASS_URL = 'http://192.168.86.44';
 
   // Nyaste koden även utan omstart: när appen kommer tillbaka och sidan är äldre än en timme laddas den om.
@@ -58,6 +59,19 @@
     b.textContent = 'O.R.T.I. HEM';
     b.onclick = function (e) { if (e) e.stopPropagation(); if (window.HemStyr) HemStyr.open(); };
     document.body.appendChild(b);
+
+    // O.R.T.I. Connect (tv/koppla.js): QR-koden och kopplingskoden för mobilen. Ett tryck var som helst stänger fönstret.
+    var k = document.createElement('div');
+    k.id = 'connect-open';
+    k.textContent = 'O.R.T.I. CONNECT';
+    k.onclick = function (e) { if (e) e.stopPropagation(); if (window.Koppla) Koppla.open(); };
+    document.body.appendChild(k);
+    k.style.right = (40 + b.offsetWidth + 24) + 'px';
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t.id !== 'koppla') t = t.parentNode;
+      if (t && window.Koppla && Koppla.isOpen()) Koppla.close();
+    }, false);
 
     // Introt (intro.js) spelas först; panelen öppnas när det är klart.
     setTimeout(function () { if (window.HemStyr) HemStyr.open(); }, 5000);
