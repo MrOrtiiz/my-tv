@@ -1,64 +1,164 @@
-/* O.R.T.I. Hem (hemstyr.js): styrpanelen för hela huset på Paddan. O.R.T.I.:s palett (docs/identitet.md). Pekskärm. */
-#hemstyr { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 58; display: none; color: #EBF5FA;
-  font-family: Inter, 'Helvetica Neue', Arial, sans-serif; box-sizing: border-box; padding: 36px 48px;
-  background: #02060D; background: radial-gradient(ellipse at 40% 35%, #0C2033 0%, #06121E 55%, #02060D 100%);
+/* O.R.T.I. Hem (hemstyr.js): styrpanelen för hela huset på Paddan, i Apples Hem-stil i mörkt läge (2026-12-08):
+   rundade rutor, en rund symbol per enhet, ljusa rutor för det som är på, enhetens eget kort ovanpå. Pekskärm.
+   Inga skuggor, ingen oskärpa och inga animationer i loop: plattans grafikkrets (PowerVR, WebView 81) är svag. */
+#hemstyr { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 58; display: none; color: #F5F7FA;
+  font-family: -apple-system, 'SF Pro Display', Inter, 'Helvetica Neue', Arial, sans-serif; box-sizing: border-box;
+  background: #05090F; background: linear-gradient(160deg, #13263A 0%, #0A1622 45%, #05090F 100%);
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 #hemstyr.on { display: block; }
+#hemstyr [role=button] { cursor: pointer; }
 
-#hemstyr .hs-top { position: relative; height: 96px; }
-#hemstyr .hs-brand { position: absolute; left: 0; top: 18px; line-height: 60px; white-space: nowrap; }
-#hemstyr .hs-dot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; margin-right: 18px; vertical-align: 2px;
-  background: #C4E4F2; box-shadow: 0 0 18px rgba(196, 228, 242, 0.8); }
-#hemstyr .hs-title { font-size: 34px; font-weight: 700; letter-spacing: 10px; color: #C4E4F2; }
-#hemstyr .hs-status { margin-left: 28px; font-size: 16px; font-weight: 700; letter-spacing: 4px; padding: 6px 14px; border-radius: 6px; vertical-align: 6px; }
-#hemstyr .hs-status.ok { color: #02060D; background: #C4E4F2; }
-#hemstyr .hs-status.bad { color: #02060D; background: #D9A441; }
-#hemstyr .hs-clock { position: absolute; left: 0; right: 0; top: 6px; text-align: center; font-size: 72px; font-weight: 200; letter-spacing: 2px; color: #F1F8FC; pointer-events: none; }
-#hemstyr .hs-acts { position: absolute; right: 0; top: 18px; white-space: nowrap; }
-#hemstyr .hs-btn { display: inline-block; margin-left: 18px; height: 60px; line-height: 60px; padding: 0 30px; border-radius: 30px;
-  font-size: 22px; font-weight: 600; letter-spacing: 1px; color: #C4E4F2; border: 2px solid rgba(72, 124, 156, 0.8); background: rgba(12, 32, 51, 0.7); }
-#hemstyr .hs-btn.hs-tv { color: #02060D; background: #D9A441; border-color: #D9A441; }
-#hemstyr .hs-btn:active, #hemstyr .hs-k:active, #hemstyr .hs-send:active { opacity: 0.6; }
+/* Överst: O.R.T.I. · Hem, läget, klockan och knapparna */
+#hemstyr .hs-top { position: absolute; left: 56px; right: 56px; top: 34px; height: 110px; }
+#hemstyr .hs-kicker { font-size: 18px; font-weight: 700; letter-spacing: 7px; color: #D9A441; }
+#hemstyr .hs-line { margin-top: 2px; white-space: nowrap; }
+#hemstyr .hs-title { font-size: 68px; font-weight: 700; letter-spacing: -1px; line-height: 80px; color: #FFFFFF; }
+#hemstyr .hs-status { display: inline-block; margin-left: 24px; vertical-align: 14px; height: 36px; line-height: 36px; padding: 0 16px; border-radius: 18px;
+  font-size: 18px; font-weight: 600; }
+#hemstyr .hs-status.ok { color: #30D158; background: rgba(48, 209, 88, 0.14); }
+#hemstyr .hs-status.bad { color: #FFB340; background: rgba(255, 179, 64, 0.16); }
+#hemstyr .hs-acts { position: absolute; right: 0; top: 26px; white-space: nowrap; }
+#hemstyr .hs-clock { display: inline-block; margin-right: 14px; font-size: 40px; font-weight: 300; vertical-align: middle; color: rgba(255, 255, 255, 0.85); }
+#hemstyr .hs-btn { display: inline-block; vertical-align: middle; margin-left: 14px; height: 62px; line-height: 62px; padding: 0 30px; border-radius: 31px;
+  font-size: 22px; font-weight: 600; color: #FFFFFF; background: rgba(255, 255, 255, 0.12); }
+#hemstyr .hs-btn.hs-tv { color: #05090F; background: #FFFFFF; }
 
-#hemstyr .hs-body { position: absolute; left: 48px; right: 48px; top: 150px; bottom: 36px; }
-#hemstyr .hs-grid { position: absolute; left: 0; top: 0; bottom: 0; width: 1180px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 12px; }
-#hemstyr .hs-sec { margin: 6px 0 14px; font-size: 16px; font-weight: 700; letter-spacing: 6px; color: #487C9C; }
-#hemstyr .hs-row { margin-bottom: 26px; font-size: 0; }
-#hemstyr .hs-tile { display: inline-block; vertical-align: top; width: 268px; min-height: 132px; margin: 0 22px 22px 0; box-sizing: border-box;
-  padding: 20px 22px; border-radius: 22px; background: rgba(12, 32, 51, 0.85); border: 2px solid rgba(72, 124, 156, 0.35); }
-#hemstyr .hs-tile.on { background: rgba(196, 228, 242, 0.14); border-color: rgba(196, 228, 242, 0.7); box-shadow: 0 0 28px rgba(196, 228, 242, 0.12); }
-#hemstyr .hs-name { font-size: 24px; font-weight: 600; line-height: 30px; color: #F1F8FC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#hemstyr .hs-sub { margin-top: 6px; font-size: 18px; line-height: 24px; color: #8FB4C8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#hemstyr .hs-tile.on .hs-sub { color: #D9A441; }
-#hemstyr .hs-bar { position: relative; margin-top: 16px; height: 26px; border-radius: 13px; background: rgba(2, 6, 13, 0.7); overflow: hidden; }
-#hemstyr .hs-fill { position: absolute; left: 0; top: 0; bottom: 0; background: #D9A441; border-radius: 13px; }
-#hemstyr .hs-ctl { margin-top: 14px; font-size: 0; white-space: nowrap; }
-#hemstyr .hs-k { display: inline-block; width: 50px; height: 50px; line-height: 50px; margin-right: 8px; text-align: center; border-radius: 14px;
-  font-size: 24px; color: #C4E4F2; background: rgba(2, 6, 13, 0.7); border: 1px solid rgba(72, 124, 156, 0.6); }
-#hemstyr .hs-k.wide { width: 104px; font-size: 18px; font-weight: 600; }
-#hemstyr .hs-empty { margin-top: 140px; text-align: center; }
-#hemstyr .hs-empty-big { font-size: 40px; font-weight: 300; color: #F1F8FC; }
-#hemstyr .hs-empty-small { margin: 22px auto 0; width: 820px; font-size: 22px; line-height: 34px; color: #8FB4C8; }
+/* Raden med det viktigaste just nu */
+#hemstyr .hs-chips { position: absolute; left: 56px; right: 700px; top: 160px; height: 84px; white-space: nowrap; overflow: hidden; font-size: 0; }
+#hemstyr .hs-chip { display: inline-block; vertical-align: top; height: 78px; margin-right: 14px; padding: 0 26px 0 14px; border-radius: 39px; box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.09); white-space: nowrap; }
+#hemstyr .hs-chip.on { background: rgba(255, 255, 255, 0.94); color: #1C1C1E; }
+#hemstyr .hs-chip-ic { display: inline-block; vertical-align: middle; width: 50px; height: 50px; margin: 14px 14px 0 0; border-radius: 25px; box-sizing: border-box;
+  padding: 11px; color: #AEB7C2; background: rgba(255, 255, 255, 0.1); vertical-align: top; }
+#hemstyr .hs-chip-t { display: inline-block; vertical-align: top; margin-top: 13px; max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
+#hemstyr .hs-chip-t b { display: block; font-size: 20px; line-height: 26px; font-weight: 700; }
+#hemstyr .hs-chip-t span { display: block; font-size: 18px; line-height: 24px; opacity: 0.7; overflow: hidden; text-overflow: ellipsis; }
+
+/* Rutorna */
+#hemstyr .hs-body { position: absolute; left: 56px; right: 56px; top: 266px; bottom: 40px; }
+#hemstyr .hs-grid { position: absolute; left: 0; top: 0; bottom: 0; width: 1176px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#hemstyr .hs-sec { margin: 4px 0 14px; font-size: 26px; font-weight: 700; color: #FFFFFF; }
+#hemstyr .hs-row { margin-bottom: 22px; font-size: 0; }
+#hemstyr .hs-tile { position: relative; display: inline-block; vertical-align: top; width: 276px; height: 146px; margin: 0 16px 16px 0; box-sizing: border-box;
+  border-radius: 26px; background: rgba(255, 255, 255, 0.09); }
+#hemstyr .hs-row .hs-tile:nth-child(4n) { margin-right: 0; }
+#hemstyr .hs-tile.tap { opacity: 0.6; }
+#hemstyr .hs-tile.on { background: rgba(255, 255, 255, 0.94); color: #1C1C1E; }
+#hemstyr .hs-ic { position: absolute; left: 18px; top: 16px; width: 52px; height: 52px; border-radius: 26px; box-sizing: border-box; padding: 12px;
+  color: #AEB7C2; background: rgba(255, 255, 255, 0.11); }
+#hemstyr .hs-txt { position: absolute; left: 20px; right: 18px; bottom: 16px; }
+#hemstyr .hs-name { font-size: 21px; font-weight: 600; line-height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hemstyr .hs-sub { font-size: 18px; line-height: 24px; color: rgba(235, 240, 245, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hemstyr .hs-tile.on .hs-sub { color: rgba(28, 28, 30, 0.6); }
+/* Symbolens färg när enheten är på, som i Hem-appen */
+#hemstyr .on .hs-ic, #hemstyr .on .hs-chip-ic, #hemstyr .hs-card.on .hs-ic { color: #FFFFFF; }
+#hemstyr .on.k-light .hs-ic, #hemstyr .on .hs-chip-ic.k-light, #hemstyr .hs-card.on.k-light .hs-ic { background: #FFB340; }
+#hemstyr .on.k-tv .hs-ic, #hemstyr .on .hs-chip-ic.k-tv, #hemstyr .hs-card.on.k-tv .hs-ic { background: #0A84FF; }
+#hemstyr .on.k-speaker .hs-ic, #hemstyr .on .hs-chip-ic.k-speaker, #hemstyr .hs-card.on.k-speaker .hs-ic { background: #BF5AF2; }
+#hemstyr .on.k-vacuum .hs-ic, #hemstyr .on .hs-chip-ic.k-vacuum, #hemstyr .hs-card.on.k-vacuum .hs-ic { background: #30D158; }
+#hemstyr .on.k-fan .hs-ic, #hemstyr .hs-card.on.k-fan .hs-ic { background: #64D2FF; }
+#hemstyr .on.k-cover .hs-ic, #hemstyr .hs-card.on.k-cover .hs-ic { background: #5E5CE6; }
+#hemstyr .hs-tile.k-scene .hs-ic { color: #FFD60A; }
+
+/* Inte kopplad */
+#hemstyr .hs-empty { margin-top: 120px; text-align: center; }
+#hemstyr .hs-empty-big { font-size: 40px; font-weight: 600; color: #FFFFFF; }
+#hemstyr .hs-empty-small { margin: 22px auto 0; width: 820px; font-size: 22px; line-height: 34px; color: rgba(235, 240, 245, 0.65); }
 #hemstyr .hs-connect { margin: 0 auto; width: 820px; }
-#hemstyr .hs-field { display: block; width: 100%; height: 68px; margin-top: 20px; box-sizing: border-box; padding: 0 24px; border-radius: 34px;
-  font-size: 22px; color: #F1F8FC; background: rgba(2, 6, 13, 0.8); border: 2px solid rgba(72, 124, 156, 0.7); outline: none;
+#hemstyr .hs-field { display: block; width: 100%; height: 68px; margin-top: 20px; box-sizing: border-box; padding: 0 26px; border-radius: 20px;
+  font-size: 22px; color: #FFFFFF; background: rgba(255, 255, 255, 0.1); border: 2px solid transparent; outline: none;
   -webkit-user-select: text; user-select: text; }
-#hemstyr .hs-field:focus { border-color: #C4E4F2; }
+#hemstyr .hs-field:focus { border-color: #0A84FF; }
 #hemstyr .hs-go { display: block; margin: 26px auto 0; width: 240px; text-align: center; }
-#hemstyr .hs-note { margin-top: 16px; font-size: 20px; color: #D9A441; min-height: 28px; }
+#hemstyr .hs-note { margin-top: 16px; font-size: 20px; color: #FFB340; min-height: 28px; }
 
-#hemstyr .hs-chat { position: absolute; right: 0; top: 0; bottom: 0; width: 600px; box-sizing: border-box; padding: 26px 26px 110px;
-  border-radius: 26px; background: rgba(12, 32, 51, 0.75); border: 2px solid rgba(72, 124, 156, 0.4); }
-#hemstyr .hs-head { font-size: 18px; font-weight: 700; letter-spacing: 8px; color: #D9A441; margin-bottom: 16px; }
-#hemstyr .hs-log { position: absolute; left: 26px; right: 26px; top: 70px; bottom: 110px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-#hemstyr .hs-msg { margin: 0 0 14px; padding: 14px 18px; border-radius: 18px; font-size: 21px; line-height: 29px; max-width: 470px; word-wrap: break-word; }
-#hemstyr .hs-msg.orti { background: rgba(196, 228, 242, 0.1); color: #EBF5FA; }
-#hemstyr .hs-msg.me { margin-left: auto; background: #D9A441; color: #02060D; text-align: right; }
-#hemstyr .hs-msg.bad { color: #D9A441; }
-#hemstyr .hs-msg.wait { color: #487C9C; letter-spacing: 6px; }
+/* O.R.T.I. (Assist) till höger */
+#hemstyr .hs-chat { position: absolute; right: 0; top: -106px; bottom: 0; width: 600px; box-sizing: border-box; border-radius: 32px;
+  background: rgba(255, 255, 255, 0.07); }
+#hemstyr .hs-head { position: absolute; left: 30px; top: 26px; font-size: 24px; font-weight: 700; color: #FFFFFF; line-height: 32px; }
+#hemstyr .hs-orb { display: inline-block; width: 14px; height: 14px; border-radius: 7px; margin-right: 12px; vertical-align: 2px; background: #D9A441; }
+#hemstyr .hs-log { position: absolute; left: 26px; right: 26px; top: 82px; bottom: 112px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#hemstyr .hs-msg { margin: 0 0 12px; padding: 14px 20px; border-radius: 24px; font-size: 21px; line-height: 29px; max-width: 460px; word-wrap: break-word; }
+#hemstyr .hs-msg.orti { background: rgba(255, 255, 255, 0.11); color: #F5F7FA; border-bottom-left-radius: 8px; }
+#hemstyr .hs-msg.me { margin-left: auto; background: #0A84FF; color: #FFFFFF; border-bottom-right-radius: 8px; }
+#hemstyr .hs-msg.bad { color: #FFB340; }
+#hemstyr .hs-msg.wait { color: rgba(255, 255, 255, 0.5); letter-spacing: 6px; }
 #hemstyr .hs-form { position: absolute; left: 26px; right: 26px; bottom: 26px; height: 64px; }
-#hemstyr .hs-input { position: absolute; left: 0; right: 132px; top: 0; height: 64px; box-sizing: border-box; padding: 0 22px; border-radius: 32px;
-  font-size: 22px; color: #F1F8FC; background: rgba(2, 6, 13, 0.8); border: 2px solid rgba(72, 124, 156, 0.7); outline: none; -webkit-user-select: text; user-select: text; }
-#hemstyr .hs-input:focus { border-color: #C4E4F2; }
-#hemstyr .hs-send { position: absolute; right: 0; top: 0; width: 120px; height: 64px; line-height: 64px; text-align: center; border-radius: 32px;
-  font-size: 20px; font-weight: 700; color: #02060D; background: #C4E4F2; }
+#hemstyr .hs-input { position: absolute; left: 0; right: 80px; top: 0; height: 64px; box-sizing: border-box; padding: 0 24px; border-radius: 32px;
+  font-size: 22px; color: #FFFFFF; background: rgba(255, 255, 255, 0.1); border: 2px solid transparent; outline: none; -webkit-user-select: text; user-select: text; }
+#hemstyr .hs-input:focus { border-color: #0A84FF; }
+#hemstyr .hs-send { position: absolute; right: 0; top: 0; width: 64px; height: 64px; border-radius: 32px; box-sizing: border-box; padding: 18px;
+  color: #FFFFFF; background: #0A84FF; }
+#hemstyr .hs-send svg { display: block; width: 28px; height: 28px; }
+
+/* Enhetens kort */
+#hemstyr .hs-sheet { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 3; display: none; background: rgba(0, 0, 0, 0.62); }
+#hemstyr .hs-sheet.on { display: block; }
+#hemstyr .hs-card { position: absolute; left: 50%; top: 50%; width: 1280px; height: 820px; margin: -410px 0 0 -640px; box-sizing: border-box;
+  padding: 40px 48px; border-radius: 44px; background: #161D27; overflow: hidden; }
+#hemstyr .hs-chead { position: relative; height: 96px; }
+#hemstyr .hs-chead .hs-ic { left: 0; top: 4px; width: 84px; height: 84px; border-radius: 42px; padding: 20px; }
+#hemstyr .hs-ctitle { position: absolute; left: 112px; right: 120px; top: 8px; }
+#hemstyr .hs-cname { font-size: 40px; font-weight: 700; line-height: 48px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hemstyr .hs-csub { font-size: 22px; line-height: 30px; color: rgba(235, 240, 245, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hemstyr .hs-x { position: absolute; right: 0; top: 10px; width: 68px; height: 68px; line-height: 68px; border-radius: 34px; text-align: center;
+  font-size: 28px; color: rgba(255, 255, 255, 0.8); background: rgba(255, 255, 255, 0.12); }
+#hemstyr .hs-cbody { position: absolute; left: 48px; right: 48px; top: 160px; bottom: 40px; font-size: 0; white-space: nowrap; }
+#hemstyr .hs-col { display: inline-block; vertical-align: top; height: 100%; margin-right: 48px; white-space: normal; font-size: 20px; overflow-y: auto; }
+#hemstyr .hs-col:last-child { margin-right: 0; }
+#hemstyr .hs-col.narrow { width: 230px; text-align: center; }
+#hemstyr .hs-col.remote { width: 400px; text-align: center; }
+#hemstyr .hs-cbody .hs-col:not(.narrow):not(.remote) { width: 690px; }
+#hemstyr .hs-col.narrow + .hs-col:not(.remote) { width: 900px; }
+#hemstyr .hs-group { margin-top: 30px; }
+#hemstyr .hs-group:first-child { margin-top: 0; }
+#hemstyr .hs-gt { font-size: 20px; font-weight: 600; color: rgba(235, 240, 245, 0.6); margin-bottom: 14px; }
+#hemstyr .hs-hint { font-size: 22px; line-height: 32px; color: rgba(235, 240, 245, 0.6); margin-top: 20px; }
+#hemstyr .hs-hint.inline { display: inline-block; vertical-align: middle; margin: 0 18px; }
+
+/* Stapeln att dra i (lodrät som i Hem-appen, vågrät för volymen) */
+#hemstyr .hs-slider { position: relative; overflow: hidden; background: rgba(255, 255, 255, 0.13); touch-action: none; }
+#hemstyr .hs-slider.v { width: 190px; height: 430px; margin: 0 auto 26px; border-radius: 46px; }
+#hemstyr .hs-slider.h { display: inline-block; vertical-align: middle; width: 470px; height: 68px; margin: 0 16px; border-radius: 22px; }
+#hemstyr .hs-sfill { position: absolute; left: 0; bottom: 0; background: #F5F7FA; }
+#hemstyr .hs-slider.v .hs-sfill { right: 0; }
+#hemstyr .hs-slider.h .hs-sfill { top: 0; }
+#hemstyr .k-light .hs-slider.v .hs-sfill { background: #FFD27A; }
+#hemstyr .hs-sval { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font-size: 26px; font-weight: 700; color: #FFFFFF; mix-blend-mode: difference; }
+#hemstyr .hs-slider.h .hs-sval { bottom: auto; top: 0; line-height: 68px; font-size: 22px; text-align: left; padding-left: 24px; }
+
+/* Runda knappar, knappar med text, d-pad */
+#hemstyr .hs-rowbtn { font-size: 0; white-space: nowrap; margin-bottom: 8px; }
+#hemstyr .hs-round { display: inline-block; vertical-align: top; width: 110px; margin-right: 18px; text-align: center; white-space: normal; }
+#hemstyr .hs-col.narrow .hs-round { margin-right: 0; }
+#hemstyr .hs-rico { display: block; width: 92px; height: 92px; margin: 0 auto; border-radius: 46px; box-sizing: border-box; padding: 26px; line-height: 40px;
+  font-size: 34px; color: #FFFFFF; background: rgba(255, 255, 255, 0.13); }
+#hemstyr .hs-rico svg { display: block; width: 40px; height: 40px; }
+#hemstyr .hs-round.on .hs-rico { background: #F5F7FA; color: #1C1C1E; }
+#hemstyr .hs-round:active .hs-rico, #hemstyr .hs-pill:active, #hemstyr .hs-k:active, #hemstyr .hs-dir:active, #hemstyr .hs-ok:active,
+#hemstyr .hs-btn:active, #hemstyr .hs-chip:active, #hemstyr .hs-x:active, #hemstyr .hs-send:active { opacity: 0.55; }
+#hemstyr .hs-rlab { display: block; margin-top: 10px; font-size: 17px; line-height: 22px; color: rgba(235, 240, 245, 0.75); }
+#hemstyr .hs-rowbtn.small .hs-round { width: 120px; margin: 0 6px; }
+#hemstyr .hs-rowbtn.small .hs-rico { width: 76px; height: 76px; border-radius: 38px; padding: 21px; }
+#hemstyr .hs-rowbtn.small .hs-rico svg { width: 34px; height: 34px; }
+#hemstyr .hs-vrow { white-space: nowrap; font-size: 0; }
+#hemstyr .hs-k { display: inline-block; vertical-align: middle; width: 68px; height: 68px; line-height: 66px; text-align: center; border-radius: 34px;
+  font-size: 36px; font-weight: 300; color: #FFFFFF; background: rgba(255, 255, 255, 0.13); }
+#hemstyr .hs-pills { font-size: 0; }
+#hemstyr .hs-pill { display: inline-block; vertical-align: top; height: 58px; line-height: 58px; margin: 0 12px 12px 0; padding: 0 24px; border-radius: 29px;
+  font-size: 20px; font-weight: 600; color: #FFFFFF; background: rgba(255, 255, 255, 0.12); white-space: nowrap; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+#hemstyr .hs-pill.on { background: #F5F7FA; color: #1C1C1E; }
+#hemstyr .hs-pill.sw { padding-left: 14px; }
+#hemstyr .hs-dot { display: inline-block; width: 30px; height: 30px; border-radius: 15px; margin-right: 12px; vertical-align: -8px; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.15); }
+#hemstyr .hs-pad { position: relative; width: 320px; height: 320px; margin: 4px auto 26px; border-radius: 160px; background: rgba(255, 255, 255, 0.1); }
+#hemstyr .hs-dir { position: absolute; width: 92px; height: 92px; box-sizing: border-box; padding: 26px; color: rgba(255, 255, 255, 0.85); }
+#hemstyr .hs-dir svg { display: block; width: 40px; height: 40px; }
+#hemstyr .hs-dir.up { left: 114px; top: 4px; }
+#hemstyr .hs-dir.down { left: 114px; bottom: 4px; -webkit-transform: rotate(180deg); transform: rotate(180deg); }
+#hemstyr .hs-dir.left { left: 4px; top: 114px; -webkit-transform: rotate(-90deg); transform: rotate(-90deg); }
+#hemstyr .hs-dir.right { right: 4px; top: 114px; -webkit-transform: rotate(90deg); transform: rotate(90deg); }
+#hemstyr .hs-ok { position: absolute; left: 100px; top: 100px; width: 120px; height: 120px; line-height: 120px; border-radius: 60px; text-align: center;
+  font-size: 26px; font-weight: 700; color: #FFFFFF; background: rgba(255, 255, 255, 0.16); }
+#hemstyr .hs-batt { position: relative; width: 470px; height: 52px; border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, 0.13); }
+#hemstyr .hs-bfill { position: absolute; left: 0; top: 0; bottom: 0; background: #30D158; }
+#hemstyr .hs-batt .hs-sval { top: 0; bottom: auto; line-height: 52px; font-size: 20px; }
