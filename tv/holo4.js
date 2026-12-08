@@ -38,6 +38,7 @@ var Holo4 = (function () {
   var TEMP_LO = -20, TEMP_HI = 30;       // utemätarens skala, °C
 
   var root = null, stat = null, sctx = null, sys = null, bar = null, logo = null, sysFps = null, wasOn = null;
+  var liteTimer = 0;
   var running = false, paused = false, raf = 0, lastFrame = 0, bootAt = 0, startedAt = Date.now(), wakeNext = false, wakeTimer = 0;
   var model = {}, modelKey = '', links = [], pulses = [], slots = [];
   var needle = {temp: null, match: null};
@@ -1104,7 +1105,9 @@ var Holo4 = (function () {
   function frame(now) {
     raf = 0;
     if (!running) return;
-    raf = requestAnimationFrame(frame);
+    // Superlätt: nästa bildruta beställs först när den behövs (en timer), så att webbläsaren inte ritar varje skärmuppdatering.
+    if (q.level === 'lite') { clearTimeout(liteTimer); liteTimer = setTimeout(function () { liteTimer = 0; if (running && !raf) raf = requestAnimationFrame(frame); }, 1000 / q.fps); }
+    else raf = requestAnimationFrame(frame);
     var minGap = 1000 / (mode.night ? Math.min(15, q.fps) : q.fps);   // natt: lugnare, 15 bilder/s
     if (now - lastFrame < minGap - 2) return;
     var dt = lastFrame ? Math.min(0.25, (now - lastFrame) / 1000) : 0, t0 = Date.now();
@@ -1113,7 +1116,8 @@ var Holo4 = (function () {
     var t = t0, i;
 
     // Uppstart: ledlinjerna ritas ut från kärnan (bara de första sekunderna, på ett eget canvas som sedan göms).
-    var boot = Math.min(1, (t - bootAt) / 2600);
+    var lite = q.level === 'lite';
+    var boot = lite ? 1 : Math.min(1, (t - bootAt) / 2600);
     if (bootCanvas) {
       if (boot < 1) {
         bootCtx.clearRect(0, 0, W, H);
@@ -1124,7 +1128,7 @@ var Holo4 = (function () {
 
     // Ringarna, partiklarna, svepet och snurrorna vrids: tio gånger i sekunden räcker för så långsamma varv
     // (svepet, det snabbaste, följer bildfrekvensen).
-    var still = q.level === 'low' || q.fps <= 15 && q.level === 'auto', turn = t - lastTurn >= 95;
+    var still = q.level === 'low' || lite || q.fps <= 15 && q.level === 'auto', turn = t - lastTurn >= 95;
     if (turn) lastTurn = t;
     var slowBy = mode.night ? 2 : 1;
     for (i = 0; i < movers.length; i++) {
@@ -1145,7 +1149,7 @@ var Holo4 = (function () {
     // Pulser längs ledlinjerna: ut till noderna, och tillbaka när en nod fått nya värden.
     // v5: fler pulser när O.R.T.I. är aktiv; när han lyssnar går de in mot kärnan, annars ut till panelerna.
     var pk = v5 && kf ? kf.w : null, prate = pk ? 1 + 0.8 * pk.listening + 2 * pk.thinking + 1.6 * pk.speaking * (0.4 + kf.voice) : 1;
-    if (boot >= 1 && links.length && pulses.length < pulseEls.length && Math.random() < dt * (mode.night ? 0.25 : 0.8) * prate) {
+    if (!lite && boot >= 1 && links.length && pulses.length < pulseEls.length && Math.random() < dt * (mode.night ? 0.25 : 0.8) * prate) {
       pulses.push({link: Math.floor(Math.random() * links.length), t: 0, back: !!(pk && pk.listening > 0.5), strong: !!(pk && (pk.thinking > 0.5 || pk.speaking > 0.5))});
     }
     for (var u = pulses.length - 1; u >= 0; u--) {
@@ -1208,7 +1212,10 @@ var Holo4 = (function () {
 
   // MARK: - Kvalitet: Auto sänker när TV:n inte hinner med, och höjer igen när den gör det
 
-  var LEVELS = {high: {fps: 60, orbits: 2, sweep: true}, medium: {fps: 30, orbits: 1, sweep: true}, low: {fps: 15, orbits: 0, sweep: false}};
+  // lite (Superlätt, för Paddan och andra svaga skärmar): 5 bilder/s, inga ringar, svep, pulser eller uppstartsanimation,
+  // och holo4.css (body.h4-lite) tar bort skuggor, oskärpa och CSS-animationer.
+  var LEVELS = {high: {fps: 60, orbits: 2, sweep: true}, medium: {fps: 30, orbits: 1, sweep: true}, low: {fps: 15, orbits: 0, sweep: false},
+    lite: {fps: 5, orbits: 0, sweep: false}};
 
   function resize() {
     var s = q.level === 'high' ? Math.min(2, window.devicePixelRatio || 1) : 1;
@@ -1230,7 +1237,8 @@ var Holo4 = (function () {
     if (root) buildOrbits(l.orbits);
     q.orbits = l.orbits;
     slow = fast = 0;
-    setClass(document.body, 'h4-low', q.level === 'low');
+    setClass(document.body, 'h4-low', q.level === 'low' || q.level === 'lite');
+    setClass(document.body, 'h4-lite', q.level === 'lite');
   }
 
   function adapt(gap) {
@@ -1281,7 +1289,7 @@ var Holo4 = (function () {
 
   /** Grafikläget och motorns uppmätta bildfrekvens, t.ex. "AUTO  ·  30 BILDER/S". */
   function fpsText() {
-    var names = {auto: 'AUTO', high: 'HÖG', medium: 'MELLAN', low: 'LÅG'};
+    var names = {auto: 'AUTO', high: 'HÖG', medium: 'MELLAN', low: 'LÅG', lite: 'SUPERLÄTT'};
     return (names[q.level] || 'AUTO') + (perf.fps ? '  ·  ' + perf.fps + ' BILDER/S' : '');
   }
 
@@ -1833,6 +1841,7 @@ var Holo4 = (function () {
     running = false;
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
+    clearTimeout(liteTimer); liteTimer = 0;
     clearInterval(driftTimer); driftTimer = 0;
     drift();   // tillbaka på plats
     if (window.WeatherBg && WeatherBg.hold) WeatherBg.hold(false);
