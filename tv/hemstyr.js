@@ -828,7 +828,41 @@ var HemStyr = (function () {
   // taligenkänning, sedan Claude). Assist hör själv när man slutat prata (stt-vad-end). Svaret visas i samtalet och
   // läses upp med O.R.T.I.:s röst (tv/orti.js: Jarvis, Fish Audio), samma samtal som textfältet.
 
-  var voice = {run: 0, handler: -1, queue: [], wait: null, ended: false, word: 'Hej ORTI', state: 'av'};
+  var voice = {run: 0, handler: -1, queue: [], wait: null, ended: false, word: 'Hej ORTI', state: 'av', n: 0, mic: ''};
+
+  // Ugglan/kärnan (karna.js via orti.js) följer rösten var man än är: LYSSNAR med talets nivå medan man pratar,
+  // TÄNKER tills svaret kommer, sedan PRATAR när O.R.T.I. läser upp det. Panelen öppnas inte av sig själv (2026-12-09,
+  // Yuri: "även när jag ser ugglan"); är den öppen syns samtalet där också.
+  function micOn() {
+    voice.mic = 'hej' + (++voice.n);
+    if (window.Orti && Orti.micEvent) Orti.micEvent({s: 'on', id: voice.mic});
+  }
+  function micLevels(b64) {
+    if (!voice.mic || !window.Orti || !Orti.micEvent) return;
+    var bin = atob(b64), n = bin.length >> 1, out = [], step = 640;   // en nivå per 40 ms (640 sampel)
+    for (var start = 0; start < n; start += step) {
+      var sum = 0, cnt = 0;
+      for (var i = start; i < Math.min(n, start + step); i++) {
+        var v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);
+        if (v > 32767) v -= 65536;
+        sum += v * v; cnt++;
+      }
+      var rms = Math.sqrt(sum / Math.max(1, cnt));
+      out.push(Math.max(0, Math.min(99, Math.round(Math.log(1 + rms) / Math.log(1 + 8000) * 99))));
+    }
+    Orti.micEvent({s: 'lv', id: voice.mic, l: out});
+  }
+  function micOff(thinking) {
+    if (!voice.mic) return;
+    if (window.Orti && Orti.micEvent) Orti.micEvent({s: 'off', id: voice.mic});
+    voice.mic = '';
+    if (thinking && window.OrtiKarna) OrtiKarna.status('tanker');
+  }
+  /** Ett svar eller fel högt (Jarvis) när panelen inte syns; i panelen syns det ändå. */
+  function speak(text) {
+    if (window.Orti && Orti.say && Orti.say(text)) return;
+    if (!opened && window.FreeMyTV && FreeMyTV.toast) FreeMyTV.toast(text);
+  }
 
   function hejDone() {
     try { if (window.FMTVAndroid && FMTVAndroid.hejOrtiDone) FMTVAndroid.hejOrtiDone(); } catch (e) {}
@@ -842,6 +876,7 @@ var HemStyr = (function () {
   function endAudio() {
     if (voice.ended) return;
     voice.ended = true;
+    micOff(true);
     hejDone();
     if (voice.handler >= 0 && window.Hass) Hass.binary(new Uint8Array([voice.handler]));
   }
@@ -851,16 +886,22 @@ var HemStyr = (function () {
     if (voice.wait && voice.wait.parentNode) voice.wait.parentNode.removeChild(voice.wait);
     voice.wait = null;
     endAudio();
+    micOff(false);
+    if (window.OrtiKarna && !(window.Orti && Orti.isSpeaking && Orti.isSpeaking())) OrtiKarna.status('redo');
     if (els.head) els.head.className = 'hs-head';
   }
 
   function wake() {
     if (voice.run) return;   // redan igång
-    if (!opened) open();
+    build();   // samtalet förs i panelen också när den inte syns
+    // En skärmsläckare (Command Center, bilderna …) går undan, så att ugglan syns.
+    if (!opened && window.FreeMyTV && FreeMyTV.poke) { try { FreeMyTV.poke(); } catch (e) {} }
     voice.ended = false; voice.handler = -1; voice.queue = [];
+    micOn();
     if (els.head) els.head.className = 'hs-head listening';
     if (!window.Hass || Hass.status() !== 'ok') {
       say('orti bad', 'Home Assistant är inte kopplad än, så jag kan inte höra dig.');
+      speak('Home Assistant är inte kopplad än.');
       voiceFinish();
       return;
     }
@@ -868,7 +909,7 @@ var HemStyr = (function () {
     var msg = {type: 'assist_pipeline/run', start_stage: 'stt', end_stage: 'intent', input: {sample_rate: 16000}, timeout: 60};
     if (convId) msg.conversation_id = convId;
     voice.run = Hass.stream(msg, function (err, ev) {
-      if (err) { say('orti bad', 'Det gick inte: ' + err); voiceFinish(); return; }
+      if (err) { say('orti bad', 'Det gick inte: ' + err); speak('Det gick inte just nu.'); voiceFinish(); return; }
       var d = ev.data || {};
       if (ev.type === 'run-start') {
         voice.handler = d.runner_data && d.runner_data.stt_binary_handler_id;
@@ -883,7 +924,7 @@ var HemStyr = (function () {
         var text = d.stt_output && d.stt_output.text;
         if (voice.wait && voice.wait.parentNode) voice.wait.parentNode.removeChild(voice.wait);
         voice.wait = null;
-        if (!text) { say('orti bad', 'Jag hörde inget.'); voiceFinish(); return; }
+        if (!text) { say('orti bad', 'Jag hörde inget.'); speak('Jag hörde inget.'); voiceFinish(); return; }
         say('me', text);
         voice.wait = say('orti wait', '…');
       } else if (ev.type === 'intent-end') {
@@ -893,10 +934,11 @@ var HemStyr = (function () {
         if (voice.wait && voice.wait.parentNode) voice.wait.parentNode.removeChild(voice.wait);
         voice.wait = null;
         say('orti', sp || 'Klart.');
-        if (sp && window.Orti && Orti.say) Orti.say(sp);
+        speak(sp || 'Klart.');
       } else if (ev.type === 'error') {
         var code = d.code || '', m = d.message || code;
         say('orti bad', code === 'stt-no-text-recognized' ? 'Jag hörde inget.' : 'Det gick inte: ' + m);
+        speak(code === 'stt-no-text-recognized' ? 'Jag hörde inget.' : 'Det gick inte just nu.');
         voiceFinish();
       } else if (ev.type === 'run-end') {
         voiceFinish();
@@ -911,6 +953,7 @@ var HemStyr = (function () {
       if (!o) return;
       if (o.ev === 'audio') {
         if (voice.ended || !voice.run) return;
+        micLevels(o.b64);
         if (voice.handler >= 0) Hass.binary(b64bytes(o.b64, voice.handler)); else if (voice.queue.length < 150) voice.queue.push(o.b64);
       } else if (o.ev === 'wake') { voice.word = o.word || voice.word; wake(); }
       else if (o.ev === 'audio-end') endAudio();
