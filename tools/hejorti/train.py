@@ -82,10 +82,19 @@ def download_noise():
 
     if not os.path.isdir('audioset_16k'):
         os.makedirs('audioset', exist_ok=True)
-        sh('wget -q -O audioset/bal_train09.tar https://huggingface.co/datasets/agkphysics/AudioSet/resolve/main/data/bal_train09.tar')
-        sh('cd audioset && tar -xf bal_train09.tar && rm bal_train09.tar')
+        # Filnamnen i AudioSet-repot har ändrats: hitta en tar med balanserade träningsklipp (bal_train) i listan.
+        try:
+            from huggingface_hub import list_repo_files
+            files = [f for f in list_repo_files('agkphysics/AudioSet', repo_type='dataset') if 'bal_train' in f and f.endswith('.tar')]
+            print('AudioSet-filer:', files[:12], flush=True)
+            name = sorted(files)[len(files) // 2] if files else ''
+            if name:
+                sh(f'wget -q -O audioset/part.tar https://huggingface.co/datasets/agkphysics/AudioSet/resolve/main/{name}')
+                sh('cd audioset && tar -xf part.tar && rm part.tar')
+        except Exception as e:
+            print('AudioSet hoppas över:', e, flush=True)
         os.mkdir('audioset_16k')
-        ds = datasets.Dataset.from_dict({'audio': [str(i) for i in Path('audioset/audio').glob('**/*.flac')]})
+        ds = datasets.Dataset.from_dict({'audio': [str(i) for i in Path('audioset').glob('**/*.flac')]})
         ds = ds.cast_column('audio', datasets.Audio(sampling_rate=16000))
         for row in tqdm(ds):
             name = row['audio']['path'].split('/')[-1].replace('.flac', '.wav')
@@ -94,10 +103,13 @@ def download_noise():
 
     if not os.path.isdir('fma_16k'):
         os.makedirs('fma', exist_ok=True)
-        sh('wget -q -O fma/fma_xs.zip https://huggingface.co/datasets/mchl914/fma_xsmall/resolve/main/fma_xs.zip')
-        sh('cd fma && unzip -q fma_xs.zip && rm fma_xs.zip')
+        try:
+            sh('wget -q -O fma/fma_xs.zip https://huggingface.co/datasets/mchl914/fma_xsmall/resolve/main/fma_xs.zip')
+            sh('cd fma && unzip -q fma_xs.zip && rm fma_xs.zip')
+        except Exception as e:
+            print('FMA hoppas över:', e, flush=True)
         os.mkdir('fma_16k')
-        ds = datasets.Dataset.from_dict({'audio': [str(i) for i in Path('fma/fma_small').glob('**/*.mp3')]})
+        ds = datasets.Dataset.from_dict({'audio': [str(i) for i in Path('fma').glob('**/*.mp3')]})
         ds = ds.cast_column('audio', datasets.Audio(sampling_rate=16000))
         for row in tqdm(ds):
             name = row['audio']['path'].split('/')[-1].replace('.mp3', '.wav')
@@ -115,12 +127,15 @@ def features():
         return
     clips = Clips(input_directory='generated_samples', file_pattern='*.wav', max_clip_duration_s=None,
                   remove_silence=False, random_split_seed=10, split_count=0.1)
+    bg = [d for d in ['fma_16k', 'audioset_16k'] if glob.glob(d + '/*.wav')]
+    print('Bakgrundsljud:', bg, flush=True)
     augmenter = Augmentation(
         augmentation_duration_s=3.2,
         augmentation_probabilities={'SevenBandParametricEQ': 0.1, 'TanhDistortion': 0.1, 'PitchShift': 0.1,
                                     'BandStopFilter': 0.1, 'AddColorNoise': 0.1, 'AddBackgroundNoise': 0.75,
-                                    'Gain': 1.0, 'RIR': 0.5},
-        impulse_paths=['mit_rirs'], background_paths=['fma_16k', 'audioset_16k'],
+                                    'Gain': 1.0, 'RIR': 0.5} if bg else {'SevenBandParametricEQ': 0.1, 'TanhDistortion': 0.1, 'PitchShift': 0.1,
+                                    'BandStopFilter': 0.1, 'AddColorNoise': 0.5, 'Gain': 1.0, 'RIR': 0.5},
+        impulse_paths=['mit_rirs'], background_paths=bg,
         background_min_snr_db=-5, background_max_snr_db=10, min_jitter_s=0.195, max_jitter_s=0.205)
     for split in ['training', 'validation', 'testing']:
         out_dir = os.path.join('generated_augmented_features', split)
