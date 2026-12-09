@@ -48,7 +48,7 @@ def generate():
     n = 0
     for i, text in enumerate(ENGLISH):
         d = f'gen_en_{i}'
-        sh([GEN_PY, '-m', 'piper_sample_generator', text, '--model', 'models/en_US-libritts_r-medium.pt',
+        sh([GEN_PY, '-m', 'piper_sample_generator', text, '--model', 'psg/models/en_US-libritts_r-medium.pt',
             '--max-samples', str(PER_PHRASE), '--batch-size', '50', '--max-speakers', '500',
             '--length-scales', '0.85', '1.0', '1.15', '--slerp-weights', '0.3', '0.5', '0.7', '--output-dir', d], env=GEN_ENV)
         for f in glob.glob(d + '/*.wav'):
