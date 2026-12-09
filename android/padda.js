@@ -4,7 +4,8 @@
  * på The Frame. Paddan styr hela huset: O.R.T.I. Hem (tv/hemstyr.js, Home Assistant) laddas bara här och visas vid start.
  *
  *  - O.R.T.I. Hem öppnas när appen startar, i vila (stor uggla, klockan, vädret; ett tryck visar huset med ugglan i hörnet,
- *    tv/hemstyr.js); "My TV ›" visar hemskärmen, där favoriten O.R.T.I. Hem tar fram panelen igen.
+ *    tv/hemstyr.js). En skärm (CONFIG.hemstyrEnda, 2026-12-09): My TV är ingen egen skärm här, favoriterna, Sök, Alla
+ *    appar och Inställningar ligger under Appar i panelen, och panelen kommer tillbaka när hemskärmens fönster stängs.
  *  - Home Assistant: adressen är förifylld (http://192.168.86.44, hemnätet); token skickas från O.R.T.I. Connect
  *    (System → Integrationer → Koppla Home Assistant) och sparas bara på plattan. Inga nycklar i repot.
  *  - Första starten: skärmsläckaren blir Command Center Hemma ('hem'), som visar husets läge.
@@ -22,6 +23,7 @@
 (function (c) {
   if (!c) return;
   c.hemstyr = true;
+  c.hemstyrEnda = true;   // en skärm (2026-12-09): My TV:s favoriter, Sök, Alla appar och Inställningar ligger i O.R.T.I. Hem
   c.lagesfarg = true;   // ugglans läge som färg i första ringen, ingen lägestext (tv/uggla.js; samma som grenen lagesfarg)
   c.tvName = 'Paddan';   // namnet i O.R.T.I. Connect (tv/koppla.js)
   c.ortiHjarta = true;   // Paddan är husets hjärta: O.R.T.I.:s röst (tv/orti.js) är på här, inte på The Frame
@@ -96,7 +98,19 @@
     try { if (window.HejOrti) HejOrti.start(+(JSON.parse(ls('fmtv.prefs') || '{}')['hejorti.cutoff']) || 0); } catch (e) {}
 
     // Introt (intro.js) spelas först; panelen öppnas när det är klart.
-    setTimeout(function () { if (window.HemStyr) HemStyr.open({vila: true}); }, 5000);   // börjar i vila: ugglan, klockan, vädret
+    setTimeout(function () {
+      if (window.HemStyr) HemStyr.open({vila: true});   // börjar i vila: ugglan, klockan, vädret
+      // En skärm: O.R.T.I. Hem är alltid framme. När hemskärmens fönster (Alla appar, Inställningar) stängs, eller panelen
+      // stängts på annat sätt, kommer den tillbaka. Sök, Connect, kanalerna och IPTV ligger ovanpå panelen och får vara.
+      setInterval(function () {
+        if (!window.HemStyr || HemStyr.isOpen() || document.hidden) return;
+        var F = window.FreeMyTV;
+        if (F && F.sheetOpen && F.sheetOpen()) return;
+        if ((window.Search && Search.isOpen()) || (window.Koppla && Koppla.isOpen()) || (window.Kanaler && Kanaler.isOpen()) ||
+            (window.IPTV && IPTV.playing && IPTV.playing()) || document.querySelector('#trailer.on')) return;
+        HemStyr.open();
+      }, 700);
+    }, 5000);
   }
 
   // Svep: riktningen flyttar markeringen på hemskärmen (inte i panelen, där rullar man).

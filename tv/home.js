@@ -2561,5 +2561,11 @@
     trailer: playTrailer, poke: function () { poke(false); }, openSettings: function () { openSettings(); },
     showAmbient: showAmbient, hideAmbient: hideAmbient, showOrti: showOrti, barcaSwap: barcaSwap, hideOrti: hideOrti, showExtra: showExtra, hideExtra: hideExtra, applyDim: applyDim,
     /** Ett annat utseende (holo4.js): favoriterna läggs om (dockan i v4) och fokus ritas om. */
-    relayout: function () { if (shelf.length) renderShelf(); updateFocus(); }};
+    relayout: function () { if (shelf.length) renderShelf(); updateFocus(); },
+    /** Paddan (tv/hemstyr.js, CONFIG.hemstyrEnda): favoriterna med sina ikoner, öppningen och Alla appar i O.R.T.I. Hem. */
+    shelfApps: function () { return shelf.slice(); },
+    face: function (app, box, wordSize) { face(app, box, wordSize); },
+    openApp: function (app) { if (app && app.open) app.open(); else if (app) launcher(app.id, app.title)(); },
+    openApps: function () { openApps(); },
+    sheetOpen: function () { return sheetOpen(); }};
 })();

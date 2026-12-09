@@ -33,6 +33,10 @@
  *             klockan, datum och vädret, nästa händelse och vilka som är hemma. Ett tryck var som helst eller Hej ORTI
  *             väcker: ugglan glider upp i hörnet och rutorna syns. Plattan startar i vila (android/padda.js).
  *             Medan panelen är öppen är vilan skärmsläckaren (home.js visar ingen annan över den).
+ *   en skärm  (CONFIG.hemstyrEnda, Paddan, 2026-12-09: "O.R.T.I. Hem är allt") My TV är ingen egen skärm: favoriterna
+ *             (FreeMyTV.shelfApps), Sök, Alla appar och Inställningar ligger under Appar i panelen, ingen My TV-knapp.
+ *             Alla appar och Inställningar är hemskärmens fönster: panelen går undan medan de syns och android/padda.js
+ *             tar fram den igen när de stängs. Tillbaka utan något öppet ger vilan i stället för att stänga panelen.
  *   hitta     Ett tryck på en person under Hemma spelar ett ljud på personens telefon via skriptet script.hitta_telefon
  *             i Home Assistant (person = personens id utan "person.", t.ex. yuri), samma skript som "Hej ORTI, var är
  *             … telefon". Finns inte skriptet säger rutan det.
@@ -86,6 +90,9 @@ var HemStyr = (function () {
     snow: '<path d="M7 14a5 5 0 0 1-.6-10 6.5 6.5 0 0 1 12.4 2A4 4 0 0 1 18 14z"/><circle cx="8" cy="18" r="1.4"/><circle cx="12" cy="20.5" r="1.4"/><circle cx="16" cy="18" r="1.4"/>',
     storm: '<path d="M7 14a5 5 0 0 1-.6-10 6.5 6.5 0 0 1 12.4 2A4 4 0 0 1 18 14z"/><path d="M12.5 14l-3 5h2.5l-1 4 4-6h-2.5l1.5-3z"/>',
     fog: '<rect x="3" y="7" width="18" height="2" rx="1"/><rect x="5" y="11" width="14" height="2" rx="1"/><rect x="3" y="15" width="18" height="2" rx="1"/>',
+    search: '<path d="M10.5 3a7.5 7.5 0 0 1 6 12l4.5 4.5-1.5 1.5-4.5-4.5A7.5 7.5 0 1 1 10.5 3zm0 2.2a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6z" fill-rule="evenodd"/>',
+    grid: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
+    gear: '<path d="M10.3 2.5h3.4l.5 2.6 1.6.9 2.5-.9 1.7 2.9-2 1.7v1.9l2 1.7-1.7 2.9-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-2.9 2-1.7v-1.9l-2-1.7 1.7-2.9 2.5.9 1.6-.9zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" fill-rule="evenodd"/>',
     bell: '<path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.7A6 6 0 0 1 18 10.6V15l2 2.5V19H4v-1.5L6 15v-4.4a6 6 0 0 1 4.5-5.9V4A1.5 1.5 0 0 1 12 2.5zM9.6 20.3h4.8a2.4 2.4 0 0 1-4.8 0z"/>',
     calendar: '<path d="M7 2.5h2v2h6v-2h2v2h1.5a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2H7zm-1.5 7v10h13v-10z" fill-rule="evenodd"/>'
   };
@@ -181,7 +188,7 @@ var HemStyr = (function () {
       var list = window.Hass ? Hass.all() : [];
       for (var i = 0; i < list.length; i++) if (domain(list[i].entity_id) === 'light' && list[i].state === 'on' && allowed(list[i])) call('light', 'turn_off', {entity_id: list[i].entity_id});
     }));
-    acts.appendChild(button('hs-btn hs-tv', 'My TV', close));
+    if (!enda()) acts.appendChild(button('hs-btn hs-tv', 'My TV', close));
     top.appendChild(acts);
     root.appendChild(top);
 
@@ -239,6 +246,37 @@ var HemStyr = (function () {
     root.addEventListener('keyup', function (e) { e.stopPropagation(); }, false);
     document.body.appendChild(root);
     if (window.Hass) Hass.onChange(function () { if (opened) { render(); if (sheetId && !dragging) drawSheet(); } });
+  }
+
+  // MARK: - En skärm: My TV:s appar i panelen (CONFIG.hemstyrEnda)
+
+  function enda() { return typeof CONFIG !== 'undefined' && !!CONFIG.hemstyrEnda; }
+  /** Hemskärmens fönster (Alla appar, Inställningar) ligger under panelen: panelen går undan, padda.js tar fram den igen. */
+  function leaveTo(fn) { close(); try { fn(); } catch (e) {} }
+  function apps() {
+    var F = window.FreeMyTV;
+    if (!enda() || !F || !F.shelfApps) return;
+    var list = F.shelfApps().filter(function (a) { return a && a.id !== 'orti.hem'; });
+    var h = el('div', 'hs-sec', 'Appar');
+    h.setAttribute('data-t', 'Appar');
+    els.grid.appendChild(h);
+    var row = el('div', 'hs-apps');
+    function item(title, fn, paint) {
+      var b = button('hs-app', '', fn);
+      var ic = el('div', 'hs-app-ic');
+      b.appendChild(ic);
+      b.appendChild(el('div', 'hs-app-n', title));
+      row.appendChild(b);
+      paint(ic);
+    }
+    for (var i = 0; i < list.length; i++) (function (a) {
+      item(a.title, function () { F.openApp(a); }, function (ic) { try { F.face(a, ic, 18); } catch (e) { ic.textContent = a.title; } });
+    })(list[i]);
+    function sym(k) { return function (ic) { ic.className += ' sym'; ic.innerHTML = svg(k); }; }
+    if (window.Search) item('Sök', function () { Search.open(); }, sym('search'));
+    if (F.openApps) item('Alla appar', function () { leaveTo(F.openApps); }, sym('grid'));
+    if (F.openSettings) item('Inställningar', function () { leaveTo(F.openSettings); }, sym('gear'));
+    els.grid.appendChild(row);
   }
 
   // MARK: - Ugglan och vilan (2026-12-09)
@@ -384,6 +422,7 @@ var HemStyr = (function () {
     while (g.firstChild) g.removeChild(g.firstChild);
     while (els.chips.firstChild) els.chips.removeChild(els.chips.firstChild);
     if (st !== 'ok') {
+      apps();   // My TV:s appar fungerar utan Home Assistant
       var info = el('div', 'hs-empty');
       info.appendChild(el('div', 'hs-empty-big', st === 'connecting' ? 'Ansluter till Home Assistant …'
         : st === 'auth' ? 'Fel token – skapa en ny och koppla igen' : 'Home Assistant är inte kopplad'));
@@ -401,6 +440,7 @@ var HemStyr = (function () {
     }
     chips(groups);
     today();
+    apps();
     people(all);
     section('Media', groups.media_player.sort(byName));
     section('Belysning', groups.light.sort(byName));
@@ -1195,6 +1235,7 @@ var HemStyr = (function () {
       if (vila.on) setVila(false);
       else if (sheetId) closeSheet();
       else if (document.activeElement === els.input) els.input.blur();
+      else if (enda()) setVila(true);   // en skärm: Tillbaka ger vilan, panelen stängs inte
       else close();
     }
   }, true);

@@ -228,3 +228,14 @@
 #hemstyr .k-person.ringer { background: #FF9F0A; color: #1C1C1E; }
 #hemstyr .k-person.ringer .hs-bell { opacity: 1; }
 #hemstyr .k-person.ringer .hs-sub { color: rgba(28, 28, 30, 0.75); }
+
+/* En skärm (CONFIG.hemstyrEnda, Paddan): My TV:s favoriter, Sök, Alla appar och Inställningar som appikoner */
+#hemstyr .hs-apps { margin-bottom: 22px; font-size: 0; }
+#hemstyr .hs-app { display: inline-block; vertical-align: top; width: 124px; margin: 0 22px 14px 0; text-align: center; }
+#hemstyr .hs-app-ic { position: relative; width: 112px; height: 112px; margin: 0 auto; border-radius: 26px; overflow: hidden; background: #2A2A2E; color: #FFFFFF; }
+#hemstyr .hs-app-ic.sym { box-sizing: border-box; padding: 30px; background: rgba(255, 255, 255, 0.12); }
+#hemstyr .hs-app-ic img { position: absolute; left: 50%; top: 50%; max-width: 76%; max-height: 62%; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); }
+#hemstyr .hs-app-ic img.logo { width: 70%; height: 50%; max-width: none; max-height: none; object-fit: contain; }
+#hemstyr .hs-app-ic .word { position: absolute; left: 6%; right: 6%; top: 50%; margin-top: -13px; line-height: 26px; text-align: center; font-size: 18px; font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #FFFFFF; }
+#hemstyr .hs-app-n { margin-top: 10px; font-size: 18px; line-height: 24px; color: rgba(235, 240, 245, 0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
