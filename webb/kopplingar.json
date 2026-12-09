@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "uppdaterad": "2026-12-08",
+  "uppdaterad": "2026-12-09",
   "om": "Alla kopplingar i O.R.T.I. (Free My TV, My TV på webben, O.R.T.I. Connect och servrarna). Repot är publikt: här står bara vad kopplingen gör och vilka valvnycklar den använder, aldrig nycklar, lösenord eller e-post. Konto, e-post och anteckningar skrivs in på sidan Valvet och kopplingar och sparas krypterat i valvet. Regel: varje ny koppling läggs till här samma dag (CLAUDE.md).",
   "kategorier": [
     {"id": "server", "namn": "Egna servrar (Cloudflare)"},
@@ -321,9 +321,9 @@
     },
     {
       "id": "homeassistant", "namn": "Home Assistant", "kategori": "server", "status": "aktiv",
-      "vad": "Smarta hemmet med Claude som hjärna (Assist med Anthropic-integrationen): The Frame, IKEA-lamporna via Dirigera, Nest-högtalarna och Roborock. Paddan (Abilia-plattan) styr huset med O.R.T.I. Hem (tv/hemstyr.js, sedan 2026-12-08): lampor, media, dammsugaren och O.R.T.I.-fältet till Assist. Hemma-TV:arna visar husets läge i Command Center Hemma (tv/hemcc.js). Lås, larm, garage och dörrar styrs aldrig. Planerat: Peugeots lås och tuta (Stellantis Vehicles, MQTT).",
+      "vad": "Smarta hemmet med Claude som hjärna (Assist med Anthropic-integrationen): The Frame, IKEA-lamporna via Dirigera, Nest-högtalarna och Roborock. Paddan (Abilia-plattan) styr huset med O.R.T.I. Hem (tv/hemstyr.js, sedan 2026-12-08): lampor, media, dammsugaren och O.R.T.I.-fältet till Assist. Hemma-TV:arna visar husets läge i Command Center Hemma (tv/hemcc.js). Skärmsläckaren Barnen (tv/barnen.js, sedan 2026-12-09) visar bilderna i mappen Barnen under Media i Home Assistant på alla hemmaskärmar; bilderna stannar i hemnätet och ligger aldrig i repot. Lås, larm, garage och dörrar styrs aldrig. Planerat: Peugeots lås och tuta (Stellantis Vehicles, MQTT).",
       "var": ["Hemma", "Paddan"], "konto": "", "nycklar": [], "utanforValvet": "Adressen och en långlivad token, skickade från O.R.T.I. Connect (Koppla Home Assistant) och sparade bara på varje TV och på Paddan (hass.url, hass.token)",
-      "filer": ["tv/hass.js", "tv/hemcc.js", "tv/hemstyr.js", "android/padda.js"], "registrerad": "2026-12-03"
+      "filer": ["tv/hass.js", "tv/hemcc.js", "tv/hemstyr.js", "tv/barnen.js", "android/padda.js"], "registrerad": "2026-12-03"
     },
     {
       "id": "server", "namn": "O.R.T.I.-servern (Mac mini + EliteDesk)", "kategori": "planerat", "status": "planerad",

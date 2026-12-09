@@ -87,6 +87,7 @@ var Prefs = (function () {
       if (v === 'clock') return 'clock';
       if (v === 'atom' && window.AtomSaver) return 'atom';   // O.R.T.I. – Kärnan (atom.js)
       if (v === 'hem' && window.HomeCC) return 'hem';       // O.R.T.I. – Command Center Hemma (hemcc.js)
+      if (v === 'barnen' && window.BarnSaver && BarnSaver.available()) return 'barnen';   // bilderna på barnen (barnen.js, Home Assistant)
       if (window.OrtiVilaTV && OrtiVilaTV.finns(v)) return v;   // Levande kärna, Lugn horisont, Matchkväll, Instrument (vila.js)
       if (v === 'barca' && window.OrtiSaver && window.OrtiBarca) return 'barca';   // har en enklare version utan WebGL
       return (v === 'orti' || v === 'neural') && window.OrtiSaver && OrtiSaver.supported() ? v : 'photos';

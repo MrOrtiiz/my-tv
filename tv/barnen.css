@@ -1,0 +1,20 @@
+/* Skärmsläckaren Barnen (barnen.js): bilderna på barnen över hela fönstret, klockan nere till vänster.
+   Bara opacitet tonas: inga skuggor, ingen oskärpa (Paddans grafik är svag). */
+#barnsaver { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 70; display: none; overflow: hidden;
+  background: #000; cursor: none; }
+#barnsaver.on { display: block; }
+#barnsaver .bs-photo { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0;
+  background-color: #000; background-repeat: no-repeat; background-position: center center;
+  -webkit-transition: opacity 1.6s ease-in-out; transition: opacity 1.6s ease-in-out; }
+#barnsaver .bs-photo.cover { background-size: cover; }
+#barnsaver .bs-photo.contain { background-size: contain; }
+#barnsaver .bs-photo.show { opacity: 1; }
+#barnsaver .bs-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 340px;
+  background: -webkit-linear-gradient(top, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.55) 100%);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.55) 100%); }
+#barnsaver .bs-clock { position: absolute; left: 80px; bottom: 64px; color: #FFFFFF;
+  font-family: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif; }
+#barnsaver .bs-time { font-size: 120px; font-weight: 200; line-height: 128px; letter-spacing: -2px; }
+#barnsaver .bs-date { margin-top: 4px; font-size: 32px; font-weight: 500; line-height: 40px; color: rgba(255, 255, 255, 0.88); }
+#barnsaver .bs-note { margin-top: 14px; font-size: 22px; line-height: 30px; color: rgba(255, 255, 255, 0.7); }
+#barnsaver .bs-note:empty { display: none; }

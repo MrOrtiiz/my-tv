@@ -1276,7 +1276,7 @@ var Search = (function () {
   }, 4000);
 
   // Det mobilen får ändra (System → TV-inställningar): en lista med tillåtna värden, inga nycklar.
-  var TV_PREFS = {look: ['v5'], h4night: ['auto', 'off'], saver: ['photos', 'clock', 'orti', 'neural', 'barca', 'hud', 'atom', 'hem'],
+  var TV_PREFS = {look: ['v5'], h4night: ['auto', 'off'], saver: ['photos', 'clock', 'orti', 'neural', 'barca', 'hud', 'atom', 'hem', 'barnen'],
     saverAfter: [2, 5, 10, 15, 30], 'o3.panels': [true, false], holidays: [true, false], theme: ['auto', 'light', 'dark'],
     dim: ['off', 'low', 'medium', 'high', 'auto'], weatherBg: [true, false], barca: [true, false],
     // Utseendet från My TV på webben (tema.js, vila.js, intro.js)
@@ -1306,6 +1306,7 @@ var Search = (function () {
     if (window.Hud) savers.push('hud');
     if (window.AtomSaver) savers.push('atom');   // O.R.T.I. – Kärnan (atom.js)
     if (window.HomeCC) savers.push('hem');       // O.R.T.I. – Command Center Hemma (hemcc.js)
+    if (window.BarnSaver && BarnSaver.available()) savers.push('barnen');   // Barnen (barnen.js, Home Assistant)
     if (window.OrtiVilaTV) savers = savers.concat(OrtiVilaTV.ids());   // Levande kärna, Lugn horisont, Matchkväll, Instrument
     // tema: temana som [id, namn] (mobilen visar dem som de heter här); intro: introvalen finns
     return {saver: savers, v4: !!window.Holo4, h4: !!window.Holo4, o3: !!window.OrtiSaver,

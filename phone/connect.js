@@ -880,7 +880,7 @@
   };
   var VIEW_TEXT = {home: 'Hemskärmen', search: 'Sök', play: 'Uppspelning', saver: 'Skärmsläckare', game: 'Spel', app: 'En app'};
   var SAVER_TEXT = {photos: 'Bilder', clock: 'Klocka', orti: 'O.R.T.I.', neural: 'O.R.T.I. – Neural', barca: 'O.R.T.I. – Barça', hud: 'Kontrollrum',
-    atom: 'O.R.T.I. – Kärnan', hem: 'O.R.T.I. – Command Center', levande: 'Levande kärna', horisont: 'Lugn horisont', matchkvall: 'Matchkväll', instrument: 'Instrument'};
+    atom: 'O.R.T.I. – Kärnan', hem: 'O.R.T.I. – Command Center', barnen: 'Barnen', levande: 'Levande kärna', horisont: 'Lugn horisont', matchkvall: 'Matchkväll', instrument: 'Instrument'};
   var LOOK_TEXT = {v5: 'Kontrollrum v5', v4: 'Kontrollrum v4', v3: 'Kontrollrum v3', standard: 'Standard'};
   var ORTI_TEXT = {redo: 'Redo', lyssnar: 'Lyssnar', tanker: 'Tänker', genererar: 'Genererar röst', talar: 'Talar', fel: 'Fel'};
 
