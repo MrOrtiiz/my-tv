@@ -1,0 +1,218 @@
+"""Tränar väckordet "Hej ORTI" för Paddan (microWakeWord), körs i GitHub Actions (.github/workflows/hejorti.yml).
+
+Samma steg som microWakeWords basic_training_notebook.ipynb (Kevin Ahrendt, Apache-2.0), men på CPU och utan Colab:
+
+  1. Röster:   syntetiska "Hej ORTI" från Piper. LibriTTS-generatorn (många engelska röster, fonetiska stavningar som
+               låter som svenskans "hej orti") och de svenska Piper-rösterna (sv_SE). Körs i en egen miljö (venv gen/)
+               eftersom piper-tts vill ha andra versioner än TensorFlow.
+  2. Brus:     rumsklang (MIT RIR), AudioSet och Free Music Archive från Hugging Face, för blandning.
+  3. Negativt: microWakeWords färdiga spektrogram för vanligt tal, middagsprat och tystnad.
+  4. Träning:  mixednet som i notebooken, sedan en kvantiserad streaming-modell (.tflite) som Paddan kör.
+
+Ut: out/hej_orti.tflite och out/hej_orti.json (manifestet som ESPHome och appen läser) och out/resultat.txt.
+Datat har blandade licenser: modellen är bara för personligt bruk (som notebooken skriver).
+"""
+import glob
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+import numpy as np
+import scipy.io.wavfile
+import yaml
+
+STEPS = int(os.environ.get('HEJORTI_STEPS', '10000'))
+PER_PHRASE = int(os.environ.get('HEJORTI_SAMPLES', '400'))
+GEN_PY = os.path.abspath('gen/bin/python')
+OUT = os.path.abspath('out')
+
+# Fonetiska stavningar för LibriTTS-generatorn (engelska): svenskans "hej" låter som engelskans "hey".
+ENGLISH = ['hey orti', 'hey ortee', 'hay or tea', 'hey orty', 'hei orti']
+# Svenska röster: skrivet som det sägs.
+SWEDISH = ['hej orti', 'hej, orti', 'hej ortii']
+
+
+def sh(cmd, **kw):
+    print('+', cmd if isinstance(cmd, str) else ' '.join(cmd), flush=True)
+    subprocess.run(cmd, shell=isinstance(cmd, str), check=True, **kw)
+
+
+def generate():
+    out = 'generated_samples'
+    if os.path.isdir(out) and len(glob.glob(out + '/*.wav')) > 100:
+        return
+    os.makedirs(out, exist_ok=True)
+    n = 0
+    for i, text in enumerate(ENGLISH):
+        d = f'gen_en_{i}'
+        sh([GEN_PY, '-m', 'piper_sample_generator', text, '--model', 'models/en_US-libritts_r-medium.pt',
+            '--max-samples', str(PER_PHRASE), '--batch-size', '50', '--max-speakers', '500',
+            '--length-scales', '0.85', '1.0', '1.15', '--slerp-weights', '0.3', '0.5', '0.7', '--output-dir', d])
+        for f in glob.glob(d + '/*.wav'):
+            shutil.move(f, f'{out}/{n}.wav'); n += 1
+    voices = sorted(glob.glob('voices/sv_SE-*.onnx'))
+    for i, text in enumerate(SWEDISH):
+        if not voices:
+            break
+        d = f'gen_sv_{i}'
+        cmd = [GEN_PY, '-m', 'piper_sample_generator', text, '--max-samples', str(PER_PHRASE // 2),
+               '--length-scales', '0.8', '0.9', '1.0', '1.1', '1.25', '--output-dir', d]
+        for v in voices:
+            cmd += ['--model', v]
+        sh(cmd)
+        for f in glob.glob(d + '/*.wav'):
+            shutil.move(f, f'{out}/{n}.wav'); n += 1
+    print('Röstklipp:', n, flush=True)
+
+
+def download_noise():
+    import datasets
+    from pathlib import Path
+    from tqdm import tqdm
+
+    if not os.path.isdir('mit_rirs'):
+        os.mkdir('mit_rirs')
+        rir = datasets.load_dataset('davidscripka/MIT_environmental_impulse_responses', split='train', streaming=True)
+        for row in tqdm(rir):
+            name = row['audio']['path'].split('/')[-1]
+            scipy.io.wavfile.write(os.path.join('mit_rirs', name), 16000, (row['audio']['array'] * 32767).astype(np.int16))
+
+    if not os.path.isdir('audioset_16k'):
+        os.makedirs('audioset', exist_ok=True)
+        sh('wget -q -O audioset/bal_train09.tar https://huggingface.co/datasets/agkphysics/AudioSet/resolve/main/data/bal_train09.tar')
+        sh('cd audioset && tar -xf bal_train09.tar && rm bal_train09.tar')
+        os.mkdir('audioset_16k')
+        ds = datasets.Dataset.from_dict({'audio': [str(i) for i in Path('audioset/audio').glob('**/*.flac')]})
+        ds = ds.cast_column('audio', datasets.Audio(sampling_rate=16000))
+        for row in tqdm(ds):
+            name = row['audio']['path'].split('/')[-1].replace('.flac', '.wav')
+            scipy.io.wavfile.write(os.path.join('audioset_16k', name), 16000, (row['audio']['array'] * 32767).astype(np.int16))
+        shutil.rmtree('audioset')
+
+    if not os.path.isdir('fma_16k'):
+        os.makedirs('fma', exist_ok=True)
+        sh('wget -q -O fma/fma_xs.zip https://huggingface.co/datasets/mchl914/fma_xsmall/resolve/main/fma_xs.zip')
+        sh('cd fma && unzip -q fma_xs.zip && rm fma_xs.zip')
+        os.mkdir('fma_16k')
+        ds = datasets.Dataset.from_dict({'audio': [str(i) for i in Path('fma/fma_small').glob('**/*.mp3')]})
+        ds = ds.cast_column('audio', datasets.Audio(sampling_rate=16000))
+        for row in tqdm(ds):
+            name = row['audio']['path'].split('/')[-1].replace('.mp3', '.wav')
+            scipy.io.wavfile.write(os.path.join('fma_16k', name), 16000, (row['audio']['array'] * 32767).astype(np.int16))
+        shutil.rmtree('fma')
+
+
+def features():
+    from microwakeword.audio.augmentation import Augmentation
+    from microwakeword.audio.clips import Clips
+    from microwakeword.audio.spectrograms import SpectrogramGeneration
+    from mmap_ninja.ragged import RaggedMmap
+
+    if os.path.isdir('generated_augmented_features/testing/wakeword_mmap'):
+        return
+    clips = Clips(input_directory='generated_samples', file_pattern='*.wav', max_clip_duration_s=None,
+                  remove_silence=False, random_split_seed=10, split_count=0.1)
+    augmenter = Augmentation(
+        augmentation_duration_s=3.2,
+        augmentation_probabilities={'SevenBandParametricEQ': 0.1, 'TanhDistortion': 0.1, 'PitchShift': 0.1,
+                                    'BandStopFilter': 0.1, 'AddColorNoise': 0.1, 'AddBackgroundNoise': 0.75,
+                                    'Gain': 1.0, 'RIR': 0.5},
+        impulse_paths=['mit_rirs'], background_paths=['fma_16k', 'audioset_16k'],
+        background_min_snr_db=-5, background_max_snr_db=10, min_jitter_s=0.195, max_jitter_s=0.205)
+    for split in ['training', 'validation', 'testing']:
+        out_dir = os.path.join('generated_augmented_features', split)
+        os.makedirs(out_dir, exist_ok=True)
+        name, rep, slide = {'training': ('train', 2, 10), 'validation': ('validation', 1, 10), 'testing': ('test', 1, 1)}[split]
+        spec = SpectrogramGeneration(clips=clips, augmenter=augmenter, slide_frames=slide, step_ms=10)
+        RaggedMmap.from_generator(out_dir=os.path.join(out_dir, 'wakeword_mmap'),
+                                  sample_generator=spec.spectrogram_generator(split=name, repeat=rep),
+                                  batch_size=100, verbose=True)
+
+
+def negatives():
+    if os.path.isdir('negative_datasets/speech'):
+        return
+    os.makedirs('negative_datasets', exist_ok=True)
+    root = 'https://huggingface.co/datasets/kahrendt/microwakeword/resolve/main/'
+    for f in ['dinner_party.zip', 'dinner_party_eval.zip', 'no_speech.zip', 'speech.zip']:
+        sh(f'wget -q -O negative_datasets/{f} {root}{f} && unzip -q negative_datasets/{f} -d negative_datasets && rm negative_datasets/{f}')
+
+
+def train():
+    config = {
+        'window_step_ms': 10,
+        'train_dir': 'trained_models/wakeword',
+        'features': [
+            {'features_dir': 'generated_augmented_features', 'sampling_weight': 2.0, 'penalty_weight': 1.0,
+             'truth': True, 'truncation_strategy': 'truncate_start', 'type': 'mmap'},
+            {'features_dir': 'negative_datasets/speech', 'sampling_weight': 10.0, 'penalty_weight': 1.0,
+             'truth': False, 'truncation_strategy': 'random', 'type': 'mmap'},
+            {'features_dir': 'negative_datasets/dinner_party', 'sampling_weight': 10.0, 'penalty_weight': 1.0,
+             'truth': False, 'truncation_strategy': 'random', 'type': 'mmap'},
+            {'features_dir': 'negative_datasets/no_speech', 'sampling_weight': 5.0, 'penalty_weight': 1.0,
+             'truth': False, 'truncation_strategy': 'random', 'type': 'mmap'},
+            {'features_dir': 'negative_datasets/dinner_party_eval', 'sampling_weight': 0.0, 'penalty_weight': 1.0,
+             'truth': False, 'truncation_strategy': 'split', 'type': 'mmap'},
+        ],
+        'training_steps': [STEPS],
+        'positive_class_weight': [1],
+        'negative_class_weight': [20],
+        'learning_rates': [0.001],
+        'batch_size': 128,
+        'time_mask_max_size': [0], 'time_mask_count': [0], 'freq_mask_max_size': [0], 'freq_mask_count': [0],
+        'eval_step_interval': 500,
+        'clip_duration_ms': 1500,
+        'target_minimization': 0.9,
+        'minimization_metric': None,
+        'maximization_metric': 'average_viable_recall',
+    }
+    with open('training_parameters.yaml', 'w') as f:
+        yaml.dump(config, f)
+    log = open(os.path.join(OUT, 'resultat.txt'), 'w')
+    p = subprocess.Popen([sys.executable, '-m', 'microwakeword.model_train_eval',
+                          '--training_config=training_parameters.yaml', '--train', '1', '--restore_checkpoint', '1',
+                          '--test_tf_nonstreaming', '0', '--test_tflite_nonstreaming', '0',
+                          '--test_tflite_nonstreaming_quantized', '0', '--test_tflite_streaming', '0',
+                          '--test_tflite_streaming_quantized', '1', '--use_weights', 'best_weights',
+                          'mixednet', '--pointwise_filters', '64,64,64,64', '--repeat_in_block', '1, 1, 1, 1',
+                          '--mixconv_kernel_sizes', '[5], [7,11], [9,15], [23]', '--residual_connection', '0,0,0,0',
+                          '--first_conv_filters', '32', '--first_conv_kernel_size', '5', '--stride', '3'],
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    for line in p.stdout:
+        sys.stdout.write(line); sys.stdout.flush()
+        if 'step' not in line.lower() or 'test' in line.lower() or 'accuracy' in line.lower():
+            log.write(line)
+    if p.wait() != 0:
+        raise SystemExit('Träningen misslyckades')
+    log.close()
+
+
+def export():
+    src = 'trained_models/wakeword/tflite_stream_state_internal_quant/stream_state_internal_quant.tflite'
+    shutil.copy(src, os.path.join(OUT, 'hej_orti.tflite'))
+    manifest = {
+        'type': 'micro',
+        'wake_word': 'Hej ORTI',
+        'author': 'O.R.T.I. (tränad med microWakeWord i GitHub Actions)',
+        'website': 'https://github.com/MrOrtiiz/my-tv',
+        'model': 'hej_orti.tflite',
+        'trained_languages': ['sv'],
+        'version': 2,
+        'micro': {'probability_cutoff': 0.9, 'feature_step_size': 10, 'sliding_window_size': 5,
+                  'tensor_arena_size': 30000, 'minimum_esphome_version': '2024.7.0'},
+    }
+    with open(os.path.join(OUT, 'hej_orti.json'), 'w') as f:
+        json.dump(manifest, f, indent=2, ensure_ascii=False)
+
+
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True)
+    generate()
+    download_noise()
+    features()
+    negatives()
+    train()
+    export()
+    print('Klart:', os.listdir(OUT))
