@@ -1351,7 +1351,8 @@ var Search = (function () {
     // ämnet i valvet (webb/tvnycklar.js). Inte i prefs: det följer inte med när inställningar kopieras till en annan TV.
     var rem = '';
     try { rem = (JSON.parse(localStorage.getItem('fmtv.office.rem')) || {}).topic || ''; } catch (e) { rem = ''; }
-    return {v: 1, at: Date.now(), from: tvName(), platform: TV.name, prefs: p, claude: cfg.claude || '', plex: plexOn() ? cfg.plex : null, stremio: stremioOn() ? cfg.stremio : null, rem: rem};
+    return {v: 1, at: Date.now(), from: tvName(), platform: TV.name, prefs: p, claude: cfg.claude || '', plex: plexOn() ? cfg.plex : null, stremio: stremioOn() ? cfg.stremio : null, rem: rem,
+      valv: !!(window.ValvTV && ValvTV.on())};
   }
 
   function applyPrefs(s) {
@@ -1408,6 +1409,25 @@ var Search = (function () {
   document.addEventListener('visibilitychange', function () { if (!document.hidden && hus() && Date.now() - husAt > 60000) announce(); });
   setTimeout(startHus, 4000);
 
+  // MARK: - O.R.T.I.-valvet (shared/valvtv.js, 2026-12-09): TV:n hämtar sina nycklar själv och lägger nya i valvet.
+  // Det som kommer från valvet sparas här (fmtv.prefs och cfg) och appen startar om, men inte mitt i en ström.
+  function valvReload() {
+    if (window.IPTV && IPTV.playing && IPTV.playing()) { setTimeout(valvReload, 60000); return; }
+    try { location.reload(); } catch (e) {}
+  }
+  if (window.ValvTV) ValvTV.init({
+    group: 'jobbet',
+    local: function () { return {p: savedPrefs(), c: {claude: cfg.claude || '', plex: plexOn() ? cfg.plex : null, stremio: stremioOn() ? cfg.stremio : null}}; },
+    apply: function (ch) {
+      var k;
+      for (k in ch.p) if (ch.p.hasOwnProperty(k)) Prefs.set(k, ch.p[k]);
+      for (k in ch.c) if (ch.c.hasOwnProperty(k)) cfg[k] = ch.c[k];
+      save();
+      toast('Nycklar från O.R.T.I.-valvet. Startar om…');
+      setTimeout(valvReload, 2500);
+    }
+  });
+
   function fromPhone(o) {
     if (!o || !o.t) return;
     if (o.t === 'hus') {   // kanalen från My TV på webben: spara och anmäl TV:n där
@@ -1444,6 +1464,11 @@ var Search = (function () {
     if (o.t === 'festget') { tellPhone({t: 'fest', tv: tvName(), fr: window.Festive && Festive.rev ? Festive.rev() : 0, doc: window.Festive && Festive.list ? Festive.list() : null}); return; }
     if (o.t === 'getprefs') { tellPhone({t: 'prefs', tv: tvName(), s: snapshot()}); return; }
     if (o.t === 'setprefs') { applyPrefs(o.s); return; }
+    if (o.t === 'valv') {   // Valvet och kopplingar → TV:arna → Koppla valvet (shared/valvtv.js)
+      if (!window.ValvTV) { tellPhone({t: 'note', say: 'Valvet finns inte i den här versionen av Free My TV.', bad: true, saved: o.at}); return; }
+      ValvTV.connect(o.c, function (ok, text) { tellPhone({t: 'note', say: text + ' (' + tvName() + ')', bad: !ok, tv: tvName(), valv: ok, saved: o.at}); });
+      return;
+    }
     if (o.t === 'ask') { ask(o.q, 'phone'); return; }
     if (o.t === 'later') { if (!opened) open(); if (!(status.indexOf('Titta senare') === 0 && !asked)) showLater(false); else sendResults(); return; }
     if (o.t === 'open') {
