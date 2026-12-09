@@ -71,7 +71,7 @@ async def main():
         await pg2.wait_for_timeout(3500)
         rec('Ny token från mobilen: ansluten', await pg2.evaluate("Hass.status()") == 'ok')
         n = await pg2.evaluate("Hass.all().length")
-        rec('Husets lägen lästa (get_states)', n == 27, n)   # 27 med script.hitta_telefon (2026-12-09)
+        rec('Husets lägen lästa (get_states)', n == 28, n)   # 28 med script.hitta_telefon och person.ha_mcp (2026-12-10)
         await pg2.evaluate("HomeCC.redraw()")
         await pg2.wait_for_timeout(1500)
         await pg2.screenshot(path=SHOTS + '3-cc-med-ha.png')

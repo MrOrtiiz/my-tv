@@ -17,7 +17,9 @@ def st(eid, state, **attr):
 
 
 STATES = [
-    st('person.yuri', 'home', friendly_name='Yuri'), st('person.fru', 'home', friendly_name='Fru'), st('person.lily', 'not_home', friendly_name='Lily'),
+    st('person.yuri', 'home', friendly_name='Yuri', device_trackers=['device_tracker.yuri_iphone']), st('person.fru', 'home', friendly_name='Fru', device_trackers=['device_tracker.fru_iphone']),
+    st('person.lily', 'not_home', friendly_name='Lily', device_trackers=['device_tracker.lily_iphone']),
+    st('person.ha_mcp', 'unknown', friendly_name='HA-MCP', device_trackers=[]),   # tjänstekonto: visas inte under Hemma
     st('light.vardagsrum', 'on', friendly_name='Vardagsrum', brightness=204, supported_color_modes=['color_temp', 'hs'], color_mode='color_temp', color_temp_kelvin=2700),
     st('light.kok', 'on', friendly_name='Köket', brightness=255, supported_color_modes=['brightness'], color_mode='brightness'),
     st('light.hall', 'off', friendly_name='Hallen'), st('light.sovrum', 'off', friendly_name='Sovrummet'),
@@ -91,7 +93,7 @@ async def handler(ws):
     sub = None
 
     async def flicker():
-        hall = STATES[5]
+        hall = BY_ID['light.hall']   # efter namn, inte plats i listan
         while True:
             await asyncio.sleep(5)
             if sub is None:

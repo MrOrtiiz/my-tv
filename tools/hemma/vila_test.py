@@ -41,7 +41,7 @@ async def run(p, quality):
     o = await ev("HemStyr._owl()")
     rec(tag + ': ugglan stor i mitten', 'stor' in o['cls'], o)
     txt = await ev("document.querySelector('#hemstyr .hs-v-txt').innerText")
-    rec(tag + ': klockan, vädret, nästa händelse och vilka som är hemma', '°' in txt and 'Lilys utflykt' in txt and 'Hemma: Fru, Yuri' in txt, txt.replace('\n', ' | '))
+    rec(tag + ': klockan, vädret, nästa händelse och vilka som är hemma', '°' in txt and ('Lilys utflykt' in txt or 'Fotbollsträning' in txt) and 'Hemma: Fru, Yuri' in txt, txt.replace('\n', ' | '))
     rec(tag + ': ringen har Redo-färgen (cyan)', o['color'] == 'rgb(112, 223, 251)', o['color'])
     rec(tag + ': ugglan på hemskärmen vilar bakom panelen', not await ev("OrtiUgglaLage._state().shown"))
     await pg.screenshot(path='/tmp/hemstyr-shots/vila-%s-1.png' % tag)

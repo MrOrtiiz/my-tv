@@ -619,7 +619,8 @@ var HemStyr = (function () {
   /** Hemma: personerna (person.*) och batteriet i deras mobiler (sensor.<mobil>_battery_level). */
   function people(all) {
     var ps = [];
-    for (var i = 0; i < all.length; i++) if (domain(all[i].entity_id) === 'person') ps.push(all[i]);
+    // Bara personer med en telefon (device_trackers): inga tjänstekonton som HA-MCP, och ingen med okänd plats.
+    for (var i = 0; i < all.length; i++) if (domain(all[i].entity_id) === 'person' && (attr(all[i]).device_trackers || []).length) ps.push(all[i]);
     if (!ps.length) return;
     ps.sort(byName);
     var h = el('div', 'hs-sec', 'Hemma');
