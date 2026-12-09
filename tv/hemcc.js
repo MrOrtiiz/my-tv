@@ -60,7 +60,8 @@ var HomeCC = (function () {
       var s = all[i], d = dom(s), a = s.attributes || {}, dc = a.device_class || '';
       if (s.state === 'unavailable') continue;
       if (d === 'light') { out.lights.push(s); if (s.state === 'on') out.lightsOn.push(s); }
-      else if (d === 'person') { out.persons.push(s); if (s.state === 'home') out.home.push(s); }
+      // Bara personer med en telefon (device_trackers), som O.R.T.I. Hem: inga tjänstekonton som HA-MCP (2026-12-10).
+      else if (d === 'person') { if ((a.device_trackers || []).length) { out.persons.push(s); if (s.state === 'home') out.home.push(s); } }
       else if (d === 'sensor' && dc === 'temperature' && !isNaN(parseFloat(s.state))) out.temps.push(s);
       else if (d === 'binary_sensor' && /^(door|window|opening|garage_door)$/.test(dc) && s.state === 'on') out.open.push(s);
       else if (d === 'lock') out.locks.push(s);
