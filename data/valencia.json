@@ -1,5 +1,5 @@
 {
- "updated": 1796754960431,
+ "updated": 1796795493498,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -51,37 +51,37 @@
   "thesportsdb: LookupError"
  ],
  "guide": {
-  "channels": 5738,
-  "programmes": 290486,
-  "barca_listings": 47,
-  "until": "2026-12-09T18:00:00+01:00"
+  "channels": 5737,
+  "programmes": 299640,
+  "barca_listings": 32,
+  "until": "2026-12-10T01:30:00+01:00"
  },
  "barca_titles_seen": [
   "12-09 06:00 | Fudbal – Španska liga: Getafe – Valencia  | 120 min",
   "12-09 13:05 | Španjolska košarka: Joventut - Valencia  | 100 min",
-  "12-09 00:30 | Valencia Marathon  | 120 min",
-  "12-09 00:00 | Marathon: Valencia-Marathon  | 90 min",
   "12-09 14:00 | Marathon: Valencia-Marathon  | 90 min",
-  "12-09 00:30 | Valencia Marathon  | 120 min",
-  "12-09 00:30 | Valencia Marathon  | 120 min",
-  "12-09 00:30 | Valencia Marathon  | 120 min",
-  "12-08 20:00 | Valencia Marathon HL '26  | 60 min",
-  "12-09 00:00 | Valencia Marathon HL '26  | 10 min",
+  "12-10 00:00 | Marathon: Valencia-Marathon  | 90 min",
   "12-09 06:15 | Valencia Marathon '26  | 120 min",
   "12-09 18:00 | Valencia Marathon HL '26  | 60 min",
-  "12-09 00:20 | Atletik: Valencia Marathon  | 115 min",
-  "12-08 23:30 | Ravel: L'heure Espagnole - Puccini: Gianni Schicchi - Palau De Les Arts, Valencia  | 121 min",
-  "12-09 00:20 | Atletik: Valencia Marathon  | 115 min",
-  "12-09 00:35 | Maraton Valencia  | 130 min",
+  "12-09 22:30 | Maraton: Valencia  | 150 min",
+  "12-09 22:55 | Španjolska košarka: Joventut - Valencia  | 95 min",
   "12-09 08:45 | Maraton Valencia  | 120 min",
-  "12-09 00:30 | Valencia Marathon  | 120 min",
   "12-09 11:00 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 225 min",
   "12-09 14:45 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 195 min",
   "12-09 11:00 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 225 min",
   "12-09 14:45 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 195 min",
-  "12-09 00:20 | Atletik: Valencia Marathon  | 115 min",
-  "12-09 00:00 | Atletism - Valencia, maraton  | 90 min",
-  "12-09 00:00 | Marathon: Valencia-Marathon  | 90 min"
+  "12-09 14:00 | Marathon: Valencia-Marathon  | 90 min",
+  "12-10 00:00 | Marathon: Valencia-Marathon  | 90 min",
+  "12-09 14:00 | ŠPANSKA LIGA: Getafe - Valencia, snimak 06.12., fudbal  | 120 min",
+  "12-09 11:45 | Valencia Marathon HL '26  | 10 min",
+  "12-09 21:00 | Valencia Marathon HL '26  | 60 min",
+  "12-09 13:00 | Fotbal Spania: Valencia - Real Madrid  | 120 min",
+  "12-09 23:00 | Fotbal Spania: Rayo Vallecano - Valencia  | 120 min",
+  "12-09 14:00 | Atletism - Maratonul de la Valencia  | 90 min",
+  "12-10 00:00 | Atletism - Maratonul de la Valencia  | 90 min",
+  "12-09 13:00 | Fotbal Spania: Valencia - Real Madrid  | 120 min",
+  "12-09 23:00 | Fotbal Spania: Rayo Vallecano - Valencia  | 120 min",
+  "12-09 14:00 | Atletism - Maratonul de la Valencia  | 90 min"
  ],
  "table": {
   "league": "LaLiga",
