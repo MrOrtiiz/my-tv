@@ -14,8 +14,8 @@
  *  - Skärmen hålls vaken medan appen syns (FMTVAndroid.keepScreenOn).
  *  - Pekskärm: en tryckning väljer och öppnar (som pekaren på LG), ett svep flyttar markeringen som pilarna.
  *  - Hej ORTI (2026-12-09): appen lyssnar efter väckordet (HejOrti.java, microWakeWord på plattan); O.R.T.I. Hem
- *    öppnas, talet går till Assist och svaret läses upp med Jarvis-rösten (Fish Audio, tv/orti.js). O.R.T.I.:s röst
- *    säger bara svaren här (CONFIG.ortiBaraSvar), inget automatiskt.
+ *    öppnas, talet går till Assist och svaret läses upp med Jarvis-rösten (Fish Audio, tv/orti.js). Paddan är husets
+ *    hjärta: O.R.T.I. pratar här (hälsningar, väder, Barça, svar), inte på The Frame (CONFIG.ortiHjarta).
  * ES5.
  */
 (function (c) {
@@ -23,7 +23,7 @@
   c.hemstyr = true;
   c.lagesfarg = true;   // ugglans läge som färg i första ringen, ingen lägestext (tv/uggla.js; samma som grenen lagesfarg)
   c.tvName = 'Paddan';   // namnet i O.R.T.I. Connect (tv/koppla.js)
-  c.ortiBaraSvar = true;   // O.R.T.I.:s röst (tv/orti.js) säger bara svaren i O.R.T.I. Hem, inget automatiskt
+  c.ortiHjarta = true;   // Paddan är husets hjärta: O.R.T.I.:s röst (tv/orti.js) är på här, inte på The Frame
   // O.R.T.I. Hem och O.R.T.I. Connect först bland favoriterna (tv/home.js egnaFavoriter), med ikoner i Apples stil:
   // en färgad yta med mjuk övertoning och en vit symbol. Hem öppnar styrpanelen (hemstyr.js), Connect QR-koden (koppla.js).
   var SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">';
@@ -76,8 +76,8 @@
         // Ugglan i mitten en gång (sedan som plattan väljer, Hemskärm → Utseende → Assistenten).
         if (!ls('padda.uggla')) { Prefs.set('orti.visas', 'uggla'); lsSet('padda.uggla', '1'); }
         // Jarvis-rösten (Fish Audio, samma som The Frame och jobbet; servern och nyckeln kommer från valvet) en gång:
-        // O.R.T.I. läser upp svaren i O.R.T.I. Hem (Hej ORTI). Går att stänga av under Hemskärm → O.R.T.I. röst.
-        if (!ls('padda.fish')) { Prefs.set('orti.on', true); Prefs.set('orti.provider', 'fish'); lsSet('padda.fish', '1'); }
+        // O.R.T.I. pratar här i stället för på The Frame. Går att stänga av under Hemskärm → O.R.T.I. röst.
+        if (!ls('padda.fish')) { Prefs.set('orti.provider', 'fish'); lsSet('padda.fish', '1'); }
       }
     } catch (e) {}
     try { if (window.FMTVAndroid && FMTVAndroid.keepScreenOn) FMTVAndroid.keepScreenOn(true); } catch (e) {}

@@ -4,7 +4,8 @@
  * kalendern som syns i rutan på startsidan (påminnelse före det som står där), appar som öppnas och frågor från mobilen.
  * Inget från jobbet: ingen trafik, inget O.R.T.I. Office, ingen ankomsthälsning till kontoret.
  *
- *   var       Påslagen som standard bara på The Frame (Search.tvName()); projektorn, barnens LG och Paddan är tysta tills
+ *   var       Påslagen som standard bara på Paddan, husets hjärta (CONFIG.ortiHjarta, sedan 2026-12-09; före det The Frame);
+ *             The Frame, projektorn och barnens LG är tysta tills
  *             någon slår på den under Inställningar → Hemskärm → O.R.T.I. röst. Avstängd syns ingenting.
  *   röst      Fish Audio (fish.js) via Yuris egen server (proxy/fish), samma som jobbets röst Jarvis. TV:arna hemma har
  *             ingen Android-app med talsyntes (The Frame är Tizen), så utan Fish-servern blir det ingen röst: svaren går
@@ -38,9 +39,11 @@ var Orti = (function () {
     if (typeof Prefs === 'undefined' || !Prefs.orti) return d;
     return Prefs.orti(k, d);
   }
-  /** The Frame (Search.tvName, efter TV:ns modellnamn): där är rösten på tills den stängs av. */
+  /** The Frame (Search.tvName, efter TV:ns modellnamn). Rösten var på som standard där fram till 2026-12-09. */
   function isFrame() { return !!(window.Search && Search.tvName && Search.tvName() === 'The Frame'); }
-  function on() { var v = pref('on', null); return v === null || v === undefined ? isFrame() : v !== false; }
+  // Sedan 2026-12-09 (Yuri: "Paddan kommer att funka som hjärtat för huset"): på som standard bara på Paddan
+  // (android/padda.js, CONFIG.ortiHjarta). The Frame och de andra är tysta tills någon slår på rösten.
+  function on() { var v = pref('on', null); return v === null || v === undefined ? !!(window.CONFIG && CONFIG.ortiHjarta) : v !== false; }
   function engine() { return pref('engine', 'android') === 'azure' && azureKey() ? 'azure' : 'android'; }
   function azureKey() { return String(pref('azureKey', '') || '').trim(); }
   // Hemma är kvällen TV-tid: tysta timmar 22–07 som standard (jobbet har 19–07).
@@ -300,9 +303,6 @@ var Orti = (function () {
     // O.R.T.I. Office (office.js): automatiska meddelanden har en typ; läget (Lunch, Deep Focus), tysta perioder och
     // typernas av/på avgör om de får sägas. Svar på frågor (reply) och tester har ingen typ och går igenom.
     if (opt.kind && window.Office && Office.allowVoice && !Office.allowVoice(opt.kind)) return false;
-    // Paddan (android/padda.js, CONFIG.ortiBaraSvar, 2026-12-09): bara svar på det man frågar O.R.T.I. Hem (Hej ORTI),
-    // inget automatiskt (hälsningar, väder, Barça, appar som öppnas), så att plattan inte pratar i mun på The Frame.
-    if (window.CONFIG && CONFIG.ortiBaraSvar && (opt.auto || opt.kind || (opt.key && /^open-/.test(opt.key)))) return false;
     // Engelska: de svenska raderna (hälsningar, trafik, Barça, väder, svar utan Claude) skrivs om av Claude i O.R.T.I.:s stil.
     // Går det inte (nätet, ingen nyckel) sägs den svenska texten med den svenska rösten.
     if (lang() === 'en' && !opt.lang && aiOn()) {
