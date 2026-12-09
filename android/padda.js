@@ -3,7 +3,8 @@
  * Paddan hör till Hemma och läser tv/ (android/index.html: PROFILE 'padda' → DIR 'tv/'), så allt annat är samma kod som
  * på The Frame. Paddan styr hela huset: O.R.T.I. Hem (tv/hemstyr.js, Home Assistant) laddas bara här och visas vid start.
  *
- *  - O.R.T.I. Hem öppnas när appen startar; "My TV ›" visar hemskärmen, där favoriten O.R.T.I. Hem tar fram panelen igen.
+ *  - O.R.T.I. Hem öppnas när appen startar, i vila (stor uggla, klockan, vädret; ett tryck visar huset med ugglan i hörnet,
+ *    tv/hemstyr.js); "My TV ›" visar hemskärmen, där favoriten O.R.T.I. Hem tar fram panelen igen.
  *  - Home Assistant: adressen är förifylld (http://192.168.86.44, hemnätet); token skickas från O.R.T.I. Connect
  *    (System → Integrationer → Koppla Home Assistant) och sparas bara på plattan. Inga nycklar i repot.
  *  - Första starten: skärmsläckaren blir Command Center Hemma ('hem'), som visar husets läge.
@@ -95,7 +96,7 @@
     try { if (window.HejOrti) HejOrti.start(+(JSON.parse(ls('fmtv.prefs') || '{}')['hejorti.cutoff']) || 0); } catch (e) {}
 
     // Introt (intro.js) spelas först; panelen öppnas när det är klart.
-    setTimeout(function () { if (window.HemStyr) HemStyr.open(); }, 5000);
+    setTimeout(function () { if (window.HemStyr) HemStyr.open({vila: true}); }, 5000);   // börjar i vila: ugglan, klockan, vädret
   }
 
   // Svep: riktningen flyttar markeringen på hemskärmen (inte i panelen, där rullar man).

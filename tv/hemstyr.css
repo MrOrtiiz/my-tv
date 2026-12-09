@@ -193,3 +193,38 @@
 #hemstyr .hs-batt { position: relative; width: 470px; height: 52px; border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, 0.13); }
 #hemstyr .hs-bfill { position: absolute; left: 0; top: 0; bottom: 0; background: #30D158; }
 #hemstyr .hs-batt .hs-sval { top: 0; bottom: auto; line-height: 52px; font-size: 20px; }
+
+/* Ugglan och vilan (hemstyr.js, 2026-12-09, Yuris skiss "vila och ugglan i hörnet"). En enda uggla (shared/uggla.js)
+   flyttas mellan vilan (stor, i mitten) och hörnet uppe till vänster. Ringen runt den har lägets färg (lägesfärgen),
+   ingen lägestext. Flytten glider 0,6 s, utom med grafiken Superlätt (.lite): då byts läget direkt. */
+#hemstyr .hs-brand.med-uggla { padding-left: 150px; }
+#hemstyr .hs-owl { position: absolute; z-index: 2; box-sizing: border-box; cursor: pointer;
+  -webkit-transition: left 0.6s ease, top 0.6s ease, width 0.6s ease, height 0.6s ease, margin 0.6s ease;
+  transition: left 0.6s ease, top 0.6s ease, width 0.6s ease, height 0.6s ease, margin 0.6s ease; }
+#hemstyr.lite .hs-owl { -webkit-transition: none; transition: none; }
+#hemstyr .hs-owl.horn { left: 46px; top: 16px; width: 128px; height: 128px; margin: 0; }
+#hemstyr .hs-owl.stor { left: 50%; top: 40px; width: 560px; height: 560px; margin-left: -280px; z-index: 6; }
+#hemstyr .hs-owl-ring { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 50%; box-sizing: border-box;
+  border: 3px solid #70DFFB; color: #70DFFB; }
+#hemstyr .hs-owl-ring:after { content: ''; position: absolute; left: -7px; top: -7px; right: -7px; bottom: -7px; border-radius: 50%;
+  border: 1px solid currentColor; opacity: 0.3; }
+#hemstyr .hs-owl.stor .hs-owl-ring { border-width: 5px; }
+#hemstyr .hs-owl.stor .hs-owl-ring:after { left: -18px; top: -18px; right: -18px; bottom: -18px; border-width: 2px; }
+#hemstyr .hs-owl-spot { position: absolute; left: 3%; right: 3%; top: 50%; margin-top: -40%; }
+#hemstyr .hs-owl .uggla-status { display: none; }
+
+#hemstyr .hs-vila { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 5; display: none; cursor: pointer;
+  background: #05090F; background: linear-gradient(160deg, #13263A 0%, #0A1622 45%, #05090F 100%); }
+#hemstyr.vilar .hs-vila { display: block; }
+#hemstyr .hs-v-txt { position: absolute; left: 0; right: 0; top: 640px; text-align: center; }
+#hemstyr .hs-v-clock { font-size: 132px; font-weight: 200; line-height: 140px; letter-spacing: -2px; color: #FFFFFF; }
+#hemstyr .hs-v-day { margin-top: 6px; font-size: 32px; line-height: 42px; color: rgba(235, 240, 245, 0.78); }
+#hemstyr .hs-v-next { margin-top: 12px; font-size: 26px; line-height: 36px; color: #FFB340; white-space: pre; }
+#hemstyr .hs-v-home { margin-top: 6px; font-size: 24px; line-height: 34px; color: rgba(235, 240, 245, 0.55); }
+#hemstyr .hs-v-hint { position: absolute; left: 0; right: 0; bottom: 40px; text-align: center; font-size: 24px; color: #70DFFB; opacity: 0.85; }
+
+/* Hemma: ett tryck på en person ringer telefonen (klockan i hörnet, orange medan den ringer) */
+#hemstyr .k-person .hs-bell { position: absolute; right: 20px; top: 20px; width: 30px; height: 30px; opacity: 0.45; }
+#hemstyr .k-person.ringer { background: #FF9F0A; color: #1C1C1E; }
+#hemstyr .k-person.ringer .hs-bell { opacity: 1; }
+#hemstyr .k-person.ringer .hs-sub { color: rgba(28, 28, 30, 0.75); }

@@ -68,6 +68,15 @@ final class HejOrti {
     /** Sidan: talet är slut (Assist har hört klart), lyssna efter ordet igen. */
     void done() { streaming = false; }
 
+    /** Sidan: lyssna nu utan väckordet (ett tryck på ugglan i O.R.T.I. Hem), som när ordet hörs. false = lyssnar inte. */
+    boolean now() {
+        if (!running() || streaming) return false;
+        streamStart = System.currentTimeMillis();
+        streaming = true;
+        emit("wake", "word", word);
+        return true;
+    }
+
     String word() { return word; }
 
     private String modelName() {

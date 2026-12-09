@@ -33,6 +33,7 @@ async def main():
         await pg.wait_for_timeout(6000)
         ev = pg.evaluate
         if not await ev("HemStyr.isOpen()"): await ev("HemStyr.open()")
+        await ev("HemStyr.vila(false)")   # plattan startar i vila (vila_test.py); här testas rutorna
         await ev("Hass.reconnect(); Hass.start()")
         await pg.wait_for_timeout(2500)
         tiles = await ev("[].map.call(document.querySelectorAll('#hemstyr .hs-tile'),function(t){return t.querySelector('.hs-name').textContent+(/ on/.test(t.className)?'*':'')})")

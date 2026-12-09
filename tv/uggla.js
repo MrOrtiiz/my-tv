@@ -16,7 +16,7 @@
 var OrtiUgglaLage = (function () {
   'use strict';
   var view = null, timer = 0, cur = '';
-  var BUSY = '.sheet.open, #search.on, #iptv.on, #saver.on, #ambient.on, #ortisaver.on, #atomsaver.on, #vila.on, #homecc.on, #dance.on, #rush.on, #trailer.on';
+  var BUSY = '.sheet.open, #search.on, #iptv.on, #saver.on, #ambient.on, #ortisaver.on, #atomsaver.on, #vila.on, #homecc.on, #dance.on, #rush.on, #trailer.on, #hemstyr.on';
   var VAL = ['karna', 'uggla'], NAMN = {karna: 'Kärnan', uggla: 'Ugglan'};
 
   function v5() { return /(^|\s)v5(\s|$)/.test(document.body.className); }
@@ -119,6 +119,8 @@ var OrtiUgglaLage = (function () {
     },
     visas: visas,
     ringColor: ringColor,
+    /** Lägets färg som 'rgb(…)' (O.R.T.I. Hem på Paddan ritar ringen runt sin uggla med den, tv/hemstyr.js). */
+    farg: function (lage) { var n = fargNamn(FARG[lage] ? lage : 'redo'); return 'rgb(' + PAL[n].join(', ') + ')'; },
     /** För tester. */
     _state: function () { return {visas: visas(), mitt: /(^|\s)uggla-mitt(\s|$)/.test(document.body.className), state: cur,
       shown: !!(view && !/\boff\b/.test(view.el.className)), running: view ? view.running() : false}; }

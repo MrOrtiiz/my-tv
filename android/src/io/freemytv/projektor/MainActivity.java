@@ -658,6 +658,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void hejOrtiDone() { if (hej != null) hej.done(); }
 
+        /** Lyssna nu utan väckordet (ett tryck på ugglan i O.R.T.I. Hem): true om lyssnandet startade. */
+        @JavascriptInterface
+        public boolean hejOrtiNow() { return hej != null && hej.now(); }
+
         /** Finns motorn i appen (bara Paddan)? */
         @JavascriptInterface
         public boolean hejOrtiAvailable() { return WakeWord.available(); }

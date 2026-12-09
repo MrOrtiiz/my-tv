@@ -39,6 +39,7 @@ STATES = [
     st('cover.garageport', 'closed', friendly_name='Garageporten', device_class='garage'),
     st('weather.smhi_home', 'cloudy', friendly_name='Home', temperature=-1.6, wind_speed=10.8, attribution='Swedish weather institute (SMHI)'),
     st('calendar.familjen', 'off', friendly_name='Familjen'),
+    st('script.hitta_telefon', 'off', friendly_name='Hitta telefon'),   # Hemma: ett tryck på en person (hemstyr.js)
 ]
 BY_ID = {x['entity_id']: x for x in STATES}
 LOG = []   # fjärrkontrollens kommandon (remote.send_command), syns i Assist-svaret 'logg' för testet
@@ -47,6 +48,9 @@ LOG = []   # fjärrkontrollens kommandon (remote.send_command), syns i Assist-sv
 def service(m):
     """Ändrar tillståndet som Home Assistant skulle; ger de ändrade tillstånden."""
     d, svc, data = m.get('domain'), m.get('service'), m.get('service_data') or {}
+    if d == 'script':
+        LOG.append('%s:%s' % (svc, data.get('person')))   # hitta_telefon från Hemma, för testet
+        return []
     s = BY_ID.get(data.get('entity_id'))
     if not s:
         return []

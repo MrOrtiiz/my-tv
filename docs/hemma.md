@@ -82,8 +82,19 @@ med ikoner i Apples stil (`CONFIG.egnaFavoriter` i padda.js). Androids bakåtkna
   mixed content), vilket webbversionen inte kan.
 - **Första starten** sätter skärmsläckaren till Command Center Hemma, och skärmen hålls vaken medan appen syns.
 - **Pekskärm:** en tryckning väljer och öppnar på hemskärmen, ett svep flyttar markeringen som pilarna.
+- **Ugglan och vilan** (2026-12-09, Yuris skiss "vila och ugglan i hörnet"): ugglan Observatören (`shared/uggla.js`)
+  sitter uppe till vänster i stället för rubriken, med lägets färg i ringen runt sig (samma färger som Hemskärm →
+  Utseende, `OrtiUgglaLage.farg`), ingen lägestext. Ett tryck på ugglan: O.R.T.I. lyssnar direkt
+  (`FMTVAndroid.hejOrtiNow`, från nästa APK), annars textfältet. **Vila:** plattan startar i vila och går dit igen efter
+  "Skärmsläckare efter" minuter utan beröring: stor uggla, klockan, datum och vädret, nästa händelse och vilka som är
+  hemma. Ett tryck var som helst, Tillbaka eller Hej ORTI väcker; ugglan glider upp i hörnet (direkt med grafiken
+  Superlätt). Medan panelen är öppen visar hemskärmen ingen annan skärmsläckare (`tv/home.js`), och ugglan på
+  hemskärmen vilar bakom panelen (`tv/uggla.js`).
+- **Hitta telefonen:** ett tryck på en person under Hemma kör `script.hitta_telefon` i Home Assistant med
+  `person` = personens id utan `person.` (t.ex. `yuri`), samma skript som "Hej ORTI, var är … telefon". Rutan blir
+  orange och säger "Ringer telefonen …"; saknas skriptet säger rutan det. Skriptet visas inte som egen ruta.
 
-Test: `python3 tools/hemma/hemstyr_test.py` (med testservern och `mockhass.py 8124` igång): rutorna, korten,
+Test: `python3 tools/hemma/vila_test.py` (vilan, ugglan, Hitta telefonen, i Superlätt och vanlig grafik) och `python3 tools/hemma/hemstyr_test.py` (med testservern och `mockhass.py 8124` igång): rutorna, korten,
 fjärrkontrollen, volymen, ljusstyrkan, sugstyrkan och O.R.T.I.-fältet. Prova i Chrome: `python3 tools/hemma/mockhass.py 8124` (låtsas-Assist och styrning ingår), `python3 android/assets.py
 /tmp/padda padda`, servera `/tmp/padda` och öppna `app/index.html` med `fmtv.prefs` = `{"hass.url":
 "http://localhost:8124", "hass.token": "test"}`.
