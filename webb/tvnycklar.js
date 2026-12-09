@@ -54,8 +54,12 @@ var TvNycklar = (function () {
 
   function host(v) { var m = /^https?:\/\/([^\/?#@]+@)?([^\/?#:]+)/i.exec(String(v || '')); return m ? m[2] : 'inlagd'; }
   /** [{label, have, hint}] för en snapshot (hint: värd för länkar, aldrig nyckeln). */
+  // Nycklar som bara hör till en grupp: jobbets visas inte för TV:arna hemma (och Paddan), HA inte för jobbets TV.
+  var BARA_JOBB = ['TomTom', 'Azure-rösten', 'Årshjulslänk', 'Fish-rösten', 'Mission Control-ämne'], BARA_HEM = ['Home Assistant'];
+  function hor(label, office) { return (office ? BARA_HEM : BARA_JOBB).indexOf(label) < 0; }
   function items(s) {
-    return FIELDS.map(function (f) {
+    var office = isOffice(s);
+    return FIELDS.filter(function (f) { return hor(f[0], office); }).map(function (f) {
       var v = f[1](s), have = filled(v);
       return {label: f[0], have: have, hint: have && /länk/i.test(f[0]) ? host(v) : ''};
     });
@@ -65,13 +69,19 @@ var TvNycklar = (function () {
   function remember(t) {
     if (!t) return;
     var seen = read(SEEN, {});
+    // Paddan hette Abilias modellnamn ("TV alps KA107") innan den fick sitt eget namn: den gamla raden tas bort.
+    if (t.name === 'Paddan') Object.keys(seen).forEach(function (n) { if (/KA107/i.test(n)) delete seen[n]; });
     seen[t.name] = {at: t.at, office: isOffice(t.s), items: items(t.s).map(function (i) { return [i.label + (i.label === 'Kalenderlänk' ? (isOffice(t.s) ? ' (Jobbet)' : ' (Hemma)') : ''), i.have, i.hint]; })};
     write(SEEN, seen);
   }
   function all() {
     var seen = read(SEEN, {}), t = latest();
     if (t && (!seen[t.name] || seen[t.name].at < t.at)) { remember(t); seen = read(SEEN, {}); }
-    return Object.keys(seen).map(function (n) { return {name: n, at: seen[n].at, items: seen[n].items}; })
+    return Object.keys(seen).map(function (n) {
+      // Äldre sparade rader kan ha alla nycklar: samma filter som items()
+      var off = seenOffice(n, seen[n]);
+      return {name: n, at: seen[n].at, items: (seen[n].items || []).filter(function (i) { return hor(i[0], off); })};
+    })
       .sort(function (a, b) { return b.at - a.at; });
   }
 
