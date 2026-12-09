@@ -62,6 +62,11 @@
     'orti.azureVoiceEn', 'orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'].forEach(function (k) {
     TVMAP.push({v: 'jobb.' + k, p: k, g: 'jobbet'});
   });
+  // O.R.T.I.:s röst på The Frame (tv/orti.js, 2026-12-09): samma Fish-fält går också till TV:arna hemma
+  // (shared/valvtv.js hämtar dem bara från valvet till TV:n).
+  ['orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'].forEach(function (k) {
+    TVMAP.push({v: 'jobb.' + k, p: k, g: 'hemma'});
+  });
   var WEB_ONLY = {strom: 1, spotifyId: 1, 'jobb.remTopic': 1, 'hemma.kal.extra': 1};
 
   // Privata uppgifter per koppling (kopplingsboken). En koppling kan lägga till egna i kopplingar.json (uppgifter).

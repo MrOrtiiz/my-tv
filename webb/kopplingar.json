@@ -52,9 +52,9 @@
     {
       "id": "fishproxy", "namn": "Fish Audio-mellanservern", "kategori": "server", "status": "aktiv",
       "vad": "Gör O.R.T.I.:s svar till tal hos Fish Audio. TV:n skickar texten hit med sin enhetsnyckel; servern lägger till Fish-nyckeln och tar bort personnummer, telefonnummer och e-post ur texten först.",
-      "var": ["Jobb-TV", "Webb"], "konto": "Cloudflare (Worker orti-fish)",
+      "var": ["Jobb-TV", "Hemma-TV", "Webb"], "konto": "Cloudflare (Worker orti-fish)",
       "nycklar": ["jobb.orti.fishServer", "jobb.orti.fishKey"], "utanforValvet": "Fish Audio-nyckeln ligger bara som hemlig variabel i Cloudflare.",
-      "filer": ["proxy/fish/", "kontor/fish.js"], "registrerad": "2026-12-03"
+      "filer": ["proxy/fish/", "kontor/fish.js", "tv/fish.js", "tv/orti.js", "shared/valvtv.js"], "registrerad": "2026-12-03"
     },
     {
       "id": "claude-api", "namn": "Claude (Anthropic API)", "kategori": "ai", "status": "aktiv",
@@ -74,7 +74,7 @@
     {
       "id": "fish", "namn": "Fish Audio", "kategori": "ai", "status": "aktiv",
       "vad": "Alternativ röst för O.R.T.I. (gratismodellen s2.1-pro-free som standard), via Fish Audio-mellanservern.",
-      "var": ["Jobb-TV", "Webb"], "konto": "Fish Audio",
+      "var": ["Jobb-TV", "Hemma-TV", "Webb"], "konto": "Fish Audio",
       "nycklar": ["jobb.orti.fishVoice", "jobb.orti.fishModel"], "utanforValvet": "Själva Fish-nyckeln ligger i Cloudflare, inte i valvet.",
       "filer": ["kontor/fish.js", "proxy/fish/"], "registrerad": "2026-12-03"
     },
