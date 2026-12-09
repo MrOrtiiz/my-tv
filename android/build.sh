@@ -51,10 +51,8 @@ if [ "$PROFILE" != kontor ]; then sed -i '/<!-- MEDIA-BEHORIGHET-BÖRJAR -->/,/<
 # Paddan: mikrofonen för "Hej ORTI" (HejOrti.java).
 if [ "$PROFILE" = padda ]; then sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|&\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />|' "$OUT/AndroidManifest.xml"; grep -q RECORD_AUDIO "$OUT/AndroidManifest.xml"; fi
 
-# Ikonerna: Kontor-appen har O.R.T.I.:s emblem (android/res-orti, docs/identitet.md); kompisens projektor och IPTV-appen
-# behåller Free My TV-ikonen (android/res).
+# Ikonerna: alla appar har O.R.T.I.:s emblem (android/res, docs/identitet.md; Yuri 2026-12-09).
 cp -R android/res "$OUT/res"
-if [ "$PROFILE" = kontor ] || [ "$PROFILE" = padda ]; then cp -R android/res-orti/. "$OUT/res/"; fi
 "$BT/aapt2" compile --dir "$OUT/res" -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$AJ" --manifest "$OUT/AndroidManifest.xml" -A "$OUT/assets" \
   --rename-manifest-package "$PKG" \
