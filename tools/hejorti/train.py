@@ -198,7 +198,7 @@ def train():
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     for line in p.stdout:
         sys.stdout.write(line); sys.stdout.flush()
-        if 'step' not in line.lower() or 'test' in line.lower() or 'accuracy' in line.lower():
+        if 'AUC' in line or 'Cutoff' in line or ('INFO:absl:Step #' in line and 'accuracy' in line):
             log.write(line)
     if p.wait() != 0:
         raise SystemExit('Träningen misslyckades')
@@ -216,7 +216,7 @@ def export():
         'model': 'hej_orti.tflite',
         'trained_languages': ['sv'],
         'version': 2,
-        'micro': {'probability_cutoff': 0.9, 'feature_step_size': 10, 'sliding_window_size': 5,
+        'micro': {'probability_cutoff': 0.94, 'feature_step_size': 10, 'sliding_window_size': 5,
                   'tensor_arena_size': 30000, 'minimum_esphome_version': '2024.7.0'},
     }
     with open(os.path.join(OUT, 'hej_orti.json'), 'w') as f:
