@@ -55,7 +55,9 @@ jobs:
           pip install -q -e ./microWakeWord
           python -m venv gen
           gen/bin/pip install -q torch torchaudio --extra-index-url https://download.pytorch.org/whl/cpu
-          gen/bin/pip install -q piper-sample-generator
+          # Från repot: piper_train (LibriTTS-generatorn) följer inte med paketet på PyPI.
+          git clone -q --depth 1 https://github.com/rhasspy/piper-sample-generator psg
+          gen/bin/pip install -q -e ./psg
           mkdir -p models voices
           wget -q -O models/en_US-libritts_r-medium.pt https://github.com/rhasspy/piper-sample-generator/releases/download/v2.0.0/en_US-libritts_r-medium.pt
           HF=https://huggingface.co/rhasspy/piper-voices/resolve/main/sv/sv_SE

@@ -26,6 +26,7 @@ import yaml
 STEPS = int(os.environ.get('HEJORTI_STEPS', '10000'))
 PER_PHRASE = int(os.environ.get('HEJORTI_SAMPLES', '400'))
 GEN_PY = os.path.abspath('gen/bin/python')
+GEN_ENV = dict(os.environ, PYTHONPATH=os.path.abspath('psg'))   # piper_train finns bara i repot
 OUT = os.path.abspath('out')
 
 # Fonetiska stavningar för LibriTTS-generatorn (engelska): svenskans "hej" låter som engelskans "hey".
@@ -49,7 +50,7 @@ def generate():
         d = f'gen_en_{i}'
         sh([GEN_PY, '-m', 'piper_sample_generator', text, '--model', 'models/en_US-libritts_r-medium.pt',
             '--max-samples', str(PER_PHRASE), '--batch-size', '50', '--max-speakers', '500',
-            '--length-scales', '0.85', '1.0', '1.15', '--slerp-weights', '0.3', '0.5', '0.7', '--output-dir', d])
+            '--length-scales', '0.85', '1.0', '1.15', '--slerp-weights', '0.3', '0.5', '0.7', '--output-dir', d], env=GEN_ENV)
         for f in glob.glob(d + '/*.wav'):
             shutil.move(f, f'{out}/{n}.wav'); n += 1
     voices = sorted(glob.glob('voices/sv_SE-*.onnx'))
@@ -61,7 +62,7 @@ def generate():
                '--length-scales', '0.8', '0.9', '1.0', '1.1', '1.25', '--output-dir', d]
         for v in voices:
             cmd += ['--model', v]
-        sh(cmd)
+        sh(cmd, env=GEN_ENV)
         for f in glob.glob(d + '/*.wav'):
             shutil.move(f, f'{out}/{n}.wav'); n += 1
     print('Röstklipp:', n, flush=True)
