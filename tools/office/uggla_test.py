@@ -117,6 +117,11 @@ async def main():
         await pg.wait_for_timeout(800)
         rows = await ev("OrtiUgglaLage.settingRows()[0].value")
         rec('Inställningsraden visar valet', rows == 'Ugglan', rows)
+        lf = await ev("""(function(){var r=OrtiUgglaLage.settingRows().filter(function(x){return x.ugglaFarg;});
+          return {n:r.length, redo:r[0]&&r[0].value, c:OrtiUgglaLage.ringColor(), body:/(^|\\s)lagesfarg(\\s|$)/.test(document.body.className),
+                  status:getComputedStyle(document.querySelector('#ugglaplats .uggla-status')).width};})()""")
+        rec('Lägesfärgen: Redo i cyan i första ringen, sju färgrader, lägestexten dold', lf['n'] == 7 and lf['redo'] == 'Cyan'
+            and all(abs(int(x) - y) <= 16 for x, y in zip(lf['c'].split(', '), [112, 223, 251])) and lf['body'] and lf['status'] == '1px', lf)
         await ev("Prefs.set('orti.visas', 'bada')")
         await pg.wait_for_timeout(4600)
         s = await snap()
