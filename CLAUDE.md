@@ -37,7 +37,8 @@ Yuris Free My TV-hemskärm. Läs README.md för hur repot hänger ihop.
 - Allt O.R.T.I. är kopplat till står i `webb/kopplingar.json` och visas på sidan Valvet och kopplingar (`webb/valvet.html`).
 - **Varje gång en ny koppling byggs** (ett nytt API, en ny tjänst, ett nytt konto, en ny server, en ny nyckel): lägg till
   den i `kopplingar.json` i samma commit, med `registrerad` = dagens datum. Ändras en koppling: uppdatera posten.
-  En ny nyckel som ska ligga i valvet läggs också i `webb/valv.js` (DELAT/JOBB/HEMMA) och i FIELDS/TVMAP i `webb/valvet.js`.
+  En ny nyckel som ska ligga i valvet läggs också i `webb/valv.js` (DELAT/JOBB/HEMMA), i FIELDS/TVMAP i `webb/valvet.js`
+  och, om TV:arna ska ha den, i MAP i `shared/valvtv.js` (TV:arna hämtar valvet själva sedan 2026-12-09).
 - Bara det som är publikt säkert: vad den gör, var, vilka valvnycklar den använder. Aldrig nycklar, lösenord, e-post
   eller kontonamn som inte redan är publika. Behöver Yuri komma ihåg en uppgift (t.ex. e-post för kontot): lägg till
   den under `uppgifter` med `"viktig": true`, så visar sidan att den saknas och han skriver in den (krypterad i valvet).
