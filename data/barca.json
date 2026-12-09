@@ -1,5 +1,5 @@
 {
- "updated": 1796795476109,
+ "updated": 1796850548107,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -51,37 +51,37 @@
   "thesportsdb: HTTPError"
  ],
  "guide": {
-  "channels": 5737,
-  "programmes": 299640,
-  "barca_listings": 70,
-  "until": "2026-12-10T07:00:00+01:00"
+  "channels": 5736,
+  "programmes": 297692,
+  "barca_listings": 59,
+  "until": "2026-12-10T21:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-09 08:00 | Košarka – Euroleague: Real Madrid – Barcelona  | 120 min",
   "12-09 20:45 | Rukomet – EHF Liga šampiona: Barca – Magdeburg  | 105 min",
-  "12-09 15:00 | Barcelona-Atl Madrid  | 120 min",
   "12-09 20:45 | Házená: Barcelona - Magdeburg  | 105 min",
-  "12-09 09:00 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Celta Vigo  | 140 min",
-  "12-09 15:00 | Barcelona-Atl Madrid  | 120 min",
-  "12-09 11:00 | UEFA Champions League: Barcelona - Manchester City  | 120 min",
-  "12-09 16:00 | UEFA Champions League: FC Barcelona - Manchester City  | 120 min",
-  "12-09 15:25 | Fussball: FC Barcelona - Manchester City  | 210 min",
-  "12-09 07:30 | Barcelona vs. Manchester City  | 120 min",
-  "12-09 12:35 | UCL HL 26/27: Barcelona v Man City  | 5 min",
-  "12-09 21:35 | UCL HL 26/27: Barcelona v Man City  | 5 min",
-  "12-09 14:55 | Španjolska košarka: Barcelona - Lleida  | 95 min",
-  "12-09 11:00 | LIGA PRVAKA: BARCELONA - MANCHESTER CITY, nogomet  | 120 min",
-  "12-09 11:00 | UEFA Champions League: Barcelona - Manchester City  | 120 min",
-  "12-09 16:00 | UEFA Champions League: FC Barcelona - Manchester City  | 120 min",
-  "12-09 11:00 | UEFA Champions League: Barcelona - Manchester City  | 120 min",
-  "12-09 16:00 | UEFA Champions League: FC Barcelona - Manchester City  | 120 min",
+  "12-10 14:45 | Futboll: Liga e Kampioneve Sabah - Barcelona  | 135 min",
+  "12-10 16:00 | UEFA Champions League: Barcelona - Manchester City  | 120 min",
+  "12-10 16:20 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 135 min",
+  "12-10 12:10 | Španjolska košarka: Barcelona - Lleida  | 90 min",
+  "12-10 16:00 | UEFA Champions League: Barcelona - Manchester City  | 120 min",
+  "12-10 16:00 | UEFA Champions League: Barcelona - Manchester City  | 120 min",
   "12-10 06:00 | Autourheilu kestävyysajo: FIA WEC - 6 tuntia Barcelona  | 60 min",
   "12-09 20:39 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg (Direto)  | 120 min",
   "12-10 04:12 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg  | 108 min",
+  "12-10 10:45 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg  | 115 min",
   "12-09 20:39 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg (Direto)  | 120 min",
   "12-10 04:12 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg  | 108 min",
+  "12-10 10:45 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg  | 115 min",
   "12-09 20:39 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg (Direto)  | 120 min",
-  "12-10 04:12 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg  | 108 min"
+  "12-10 04:12 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg  | 108 min",
+  "12-10 10:45 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg  | 115 min",
+  "12-10 16:10 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg  | 110 min",
+  "12-10 13:00 | Premier Padel - Padel - Tour Finals 2026 - Barcelona (Direto)  | 120 min",
+  "12-10 15:00 | Premier Padel - Padel - Tour Finals 2026 - Barcelona (Direto)  | 120 min",
+  "12-10 17:00 | Premier Padel - Padel - Tour Finals 2026 - Barcelona (Direto)  | 120 min",
+  "12-10 19:00 | Premier Padel - Padel - Tour Finals 2026 - Barcelona (Direto)  | 120 min",
+  "12-10 13:00 | Premier Padel - Padel - Tour Finals 2026 - Barcelona (Direto)  | 120 min",
+  "12-10 15:00 | Premier Padel - Padel - Tour Finals 2026 - Barcelona (Direto)  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -138,6 +138,16 @@
    },
    {
     "rank": 6,
+    "team": "Athletic Club",
+    "short": "Athletic",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/93.png",
+    "points": 23,
+    "played": 15,
+    "gd": 9,
+    "barca": false
+   },
+   {
+    "rank": 7,
     "team": "Real Sociedad",
     "short": "Real Sociedad",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/89.png",
@@ -147,22 +157,12 @@
     "barca": false
    },
    {
-    "rank": 7,
+    "rank": 8,
     "team": "Villarreal",
     "short": "Villarreal",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png",
     "points": 21,
     "played": 15,
-    "gd": 4,
-    "barca": false
-   },
-   {
-    "rank": 8,
-    "team": "Athletic Club",
-    "short": "Athletic",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/93.png",
-    "points": 20,
-    "played": 14,
     "gd": 4,
     "barca": false
    },
@@ -212,8 +212,8 @@
     "short": "Rayo",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/101.png",
     "points": 18,
-    "played": 14,
-    "gd": -5,
+    "played": 15,
+    "gd": -10,
     "barca": false
    },
    {
