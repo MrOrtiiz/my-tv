@@ -48,6 +48,11 @@
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
   document.addEventListener('DOMContentLoaded', function () {
+    // Plattans skärm är 16:10, sidan 16:9: fönstret blir 1920 × 1200 och under scenen (1080) syntes en ljus remsa
+    // (bakgrunden i home.css). Mörk bakgrund där, och O.R.T.I. Hem fyller hela höjden (2026-12-09).
+    var st = document.createElement('style');
+    st.appendChild(document.createTextNode('html, body { background: #05090F !important; } #hemstyr { height: 100% !important; }'));
+    document.head.appendChild(st);
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'hemstyr.css'; document.head.appendChild(l);
     var s = document.createElement('script'); s.src = 'hemstyr.js'; s.onload = ready; document.body.appendChild(s);
   });
