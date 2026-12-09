@@ -456,7 +456,7 @@
       x.onmessage = function (e) {
         var m, o;
         try { m = JSON.parse(e.data); o = JSON.parse(m.message); } catch (er) { return; }
-        if (o && o.t === 'note' && o.saved === at) end(true, o.say);
+        if (o && o.t === 'note' && o.saved === at) end(!o.bad, o.say);
       };
     });
     setTimeout(function () { end(false); }, 15000);
@@ -494,6 +494,29 @@
     post(d, {t: 'setprefs', s: s}).catch(function (e) { delete busyTv[d.s]; toast('Kunde inte skicka: ' + e.message); drawTv(); });
   }
 
+  /**
+   * Kopplar valvet till TV:n (2026-12-09): skickar valvets id, token och nyckel (inte huvudfrasen) över det egna reläet,
+   * bara det (inte ntfy.sh). TV:n sparar dem och hämtar sedan valvet själv (shared/valvtv.js): gruppens nycklar kommer
+   * dit av sig själva, och det som läggs in på TV:n går till valvet. Kompisens projektor får det aldrig.
+   */
+  function linkValv(d, quiet) {
+    var g = groupOf(d), c = Valv.share();
+    if (!c || !g || g === 'kompis') return;
+    var at = Date.now();
+    busyTv[d.s] = 'Kopplar valvet till ' + d.name + '…';
+    drawTv();
+    receipt(d, at, function (ok, text) {
+      delete busyTv[d.s];
+      if (!quiet || !ok) toast(text || (d.name + ' svarade inte. Är Free My TV öppen där?'));
+      if (ok) ask(d);
+      drawTv();
+    });
+    var body = JSON.stringify({t: 'valv', at: at, c: c});
+    fetch(RELAY + d.s + '-tv?cache=no', {method: 'POST', body: body, cache: 'no-store', referrerPolicy: 'no-referrer'})
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); })
+      .catch(function (e) { delete busyTv[d.s]; toast('Kunde inte skicka till ' + d.name + ': ' + e.message); drawTv(); });
+  }
+
   /** Tar TV:ns nycklar till webben och valvet (fyller i och ersätter; tar aldrig bort). */
   function take(d) {
     var snap = snaps[d.s];
@@ -515,6 +538,8 @@
     v.innerHTML = '';
     if (!loggedIn()) { el('p', 'dim', v, 'Logga in ovanför för att koppla valvet till TV:arna.'); return; }
     var list = tvs();
+    el('p', 'dim', v, 'Koppla valvet en gång per TV: sedan hämtar TV:n sina nycklar själv var 15:e minut och lägger nya i valvet. ' +
+      'Det kräver Free My TV från 2026-12-09 och en TV vars webbläsare klarar kryptering; annars fungerar Skicka valvet hit som förut.');
     el('p', 'dim', v, 'TV:arna som är kopplade i O.R.T.I. Connect i den här webbläsaren. Free My TV behöver vara öppen på TV:n. ' +
       'Skicka valvet lägger valvets nycklar på TV:n och låter allt annat där vara; TV:n startar om. Kompisens projektor får aldrig dina nycklar.');
     if (!list.length) {
@@ -525,6 +550,9 @@
     var row0 = el('div', 'btns', v), all2 = el('button', 'pri', row0, 'Kolla alla TV:ar');
     row0.style.margin = '0 0 14px';
     all2.onclick = function () { list.forEach(function (d) { if (groupOf(d) !== 'kompis') ask(d); }); };
+    var all3 = el('button', 'btn', row0, 'Koppla valvet till alla');
+    all3.title = 'TV:arna hämtar sedan valvet själva (inte kompisens projektor)';
+    all3.onclick = function () { list.forEach(function (d) { var g = groupOf(d); if (g && g !== 'kompis') linkValv(d, true); }); };
     var st = read(TVST, {});
     list.forEach(function (d) {
       var g = groupOf(d), card = el('div', 'card tv', v), head = el('div', 'head', card);
@@ -543,6 +571,7 @@
         });
         sel.onchange = function () { var m = read(TVGRP, {}); m[d.s] = sel.value; write(TVGRP, m); drawTv(); };
       }
+      if (snaps[d.s] && snaps[d.s].valv) el('span', 'tag on', head, 'Valvet kopplat ✓');
       var info = st[d.name], diff = el('div', 'diff', card);
       if (busyTv[d.s]) el('p', 'msg', diff, busyTv[d.s]);
       else if (info && info.keys) {
@@ -560,7 +589,11 @@
       var row = el('div', 'btns', card), a = el('button', 'btn', row, 'Kolla');
       a.disabled = !!busyTv[d.s];
       a.onclick = function () { ask(d); };
-      var p = el('button', 'pri', row, 'Skicka valvet hit');
+      var lv = el('button', snaps[d.s] && snaps[d.s].valv ? 'btn' : 'pri', row, snaps[d.s] && snaps[d.s].valv ? 'Koppla valvet igen' : 'Koppla valvet');
+      lv.disabled = !g || !!busyTv[d.s];
+      lv.title = !g ? 'Välj grupp först' : 'TV:n hämtar sedan valvet själv';
+      lv.onclick = function () { linkValv(d); };
+      var p = el('button', 'btn', row, 'Skicka valvet hit');
       p.disabled = !snaps[d.s] || !g || !!busyTv[d.s];
       p.title = !snaps[d.s] ? 'Kolla TV:n först' : !g ? 'Välj grupp först' : '';
       p.onclick = function () { push(d); };
