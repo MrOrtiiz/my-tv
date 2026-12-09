@@ -91,7 +91,7 @@ med ikoner i Apples stil (`CONFIG.egnaFavoriter` i padda.js). Androids bakåtkna
   Superlätt). Medan panelen är öppen visar hemskärmen ingen annan skärmsläckare (`tv/home.js`), och ugglan på
   hemskärmen vilar bakom panelen (`tv/uggla.js`).
 - **En skärm** (`CONFIG.hemstyrEnda` i padda.js, 2026-12-09, Yuri: "det ska vara en och samma"): på Paddan är My TV
-  ingen egen skärm. Favoriterna (`FreeMyTV.shelfApps`, med sina ikoner), **Sök**, **Alla appar** och **Inställningar**
+  ingen egen skärm. Favoriterna (`FreeMyTV.shelfApps`, med sina ikoner), **Sök**, **Alla appar**, **Inställningar** och **Starta om**
   ligger under **Appar** i O.R.T.I. Hem, och knappen My TV finns inte. Alla appar och Inställningar är hemskärmens
   fönster: panelen går undan medan de syns och padda.js tar fram den igen när de stängs. Tillbaka i panelen ger vilan.
 - **Hitta telefonen:** ett tryck på en person under Hemma kör `script.hitta_telefon` i Home Assistant med

@@ -34,7 +34,7 @@
  *             väcker: ugglan glider upp i hörnet och rutorna syns. Plattan startar i vila (android/padda.js).
  *             Medan panelen är öppen är vilan skärmsläckaren (home.js visar ingen annan över den).
  *   en skärm  (CONFIG.hemstyrEnda, Paddan, 2026-12-09: "O.R.T.I. Hem är allt") My TV är ingen egen skärm: favoriterna
- *             (FreeMyTV.shelfApps), Sök, Alla appar och Inställningar ligger under Appar i panelen, ingen My TV-knapp.
+ *             (FreeMyTV.shelfApps), Sök, Alla appar, Inställningar och Starta om ligger under Appar i panelen, ingen My TV-knapp.
  *             Alla appar och Inställningar är hemskärmens fönster: panelen går undan medan de syns och android/padda.js
  *             tar fram den igen när de stängs. Tillbaka utan något öppet ger vilan i stället för att stänga panelen.
  *   hitta     Ett tryck på en person under Hemma spelar ett ljud på personens telefon via skriptet script.hitta_telefon
@@ -93,6 +93,7 @@ var HemStyr = (function () {
     search: '<path d="M10.5 3a7.5 7.5 0 0 1 6 12l4.5 4.5-1.5 1.5-4.5-4.5A7.5 7.5 0 1 1 10.5 3zm0 2.2a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6z" fill-rule="evenodd"/>',
     grid: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
     gear: '<path d="M10.3 2.5h3.4l.5 2.6 1.6.9 2.5-.9 1.7 2.9-2 1.7v1.9l2 1.7-1.7 2.9-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-2.9 2-1.7v-1.9l-2-1.7 1.7-2.9 2.5.9 1.6-.9zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" fill-rule="evenodd"/>',
+    restart: '<path d="M12 4a8 8 0 1 1-7.7 10.1l2.1-.6A5.8 5.8 0 1 0 8.2 7.6L10.5 10H4V3.5l2.6 2.6A8 8 0 0 1 12 4z"/>',
     bell: '<path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.7A6 6 0 0 1 18 10.6V15l2 2.5V19H4v-1.5L6 15v-4.4a6 6 0 0 1 4.5-5.9V4A1.5 1.5 0 0 1 12 2.5zM9.6 20.3h4.8a2.4 2.4 0 0 1-4.8 0z"/>',
     calendar: '<path d="M7 2.5h2v2h6v-2h2v2h1.5a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2H7zm-1.5 7v10h13v-10z" fill-rule="evenodd"/>'
   };
@@ -276,6 +277,8 @@ var HemStyr = (function () {
     if (window.Search) item('Sök', function () { Search.open(); }, sym('search'));
     if (F.openApps) item('Alla appar', function () { leaveTo(F.openApps); }, sym('grid'));
     if (F.openSettings) item('Inställningar', function () { leaveTo(F.openSettings); }, sym('gear'));
+    // Starta om (som knappen på hemskärmen): laddar om appen, som då hämtar senaste koden från GitHub.
+    item('Starta om', function () { if (F.toast) F.toast('Startar om…'); setTimeout(function () { location.reload(); }, 400); }, sym('restart'));
     els.grid.appendChild(row);
   }
 

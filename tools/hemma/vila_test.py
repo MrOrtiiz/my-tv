@@ -78,7 +78,7 @@ async def run(p, quality):
     await ev("HemStyr.vila(false)"); await pg.wait_for_timeout(300)
     rec(tag + ': ingen My TV-knapp', not await ev("[].some.call(document.querySelectorAll('#hemstyr .hs-btn'),function(b){return b.textContent==='My TV'})"))
     appn = await ev("[].map.call(document.querySelectorAll('#hemstyr .hs-app-n'),function(n){return n.textContent})")
-    rec(tag + ': Appar i panelen (Connect, Sök, Alla appar, Inställningar)', all(x in appn for x in ['Connect', 'Sök', 'Alla appar', 'Inställningar']) and 'O.R.T.I. Hem' not in appn, appn)
+    rec(tag + ': Appar i panelen (Connect, Sök, Alla appar, Inställningar)', all(x in appn for x in ['Connect', 'Sök', 'Alla appar', 'Inställningar', 'Starta om']) and 'O.R.T.I. Hem' not in appn, appn)
     await ev("document.getElementById('hemstyr').querySelector('.hs-grid').scrollTop=0")
     await pg.screenshot(path='/tmp/hemstyr-shots/vila-%s-4.png' % tag)
     await ev("[].filter.call(document.querySelectorAll('#hemstyr .hs-app'),function(b){return b.textContent==='Inställningar'})[0].click()")
