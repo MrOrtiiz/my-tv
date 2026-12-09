@@ -53,7 +53,7 @@ jobs:
           pip install -q 'git+https://github.com/whatsnowplaying/audio-metadata@d4ebb238e6a401bb1a5aaaac60c9e2b3cb30929f'
           git clone -q --depth 1 https://github.com/kahrendt/microWakeWord
           pip install -q -e ./microWakeWord
-          pip install -q 'datasets[audio]<4'   # datasets 4 vill ha torchcodec för ljud; 3.x läser med soundfile
+          pip install -q 'datasets[audio]<4' tensorboard   # datasets 4 vill ha torchcodec för ljud; 3.x läser med soundfile
           python -m venv gen
           gen/bin/pip install -q torch torchaudio --extra-index-url https://download.pytorch.org/whl/cpu
           # Från repot: piper_train (LibriTTS-generatorn) följer inte med paketet på PyPI.
