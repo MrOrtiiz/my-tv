@@ -1017,6 +1017,9 @@ var Holo4 = (function () {
     g.lineCap = 'butt';
     // Segmentringen: 24 block, vart sjätte i guld; vrids med kärnans klocka (karna.js). Lägena lägger ljus ovanpå:
     // lyssnar = guld som krusar med mikrofonen, tänker = svep som följer elektronerna, talar = blocken följer rösten.
+    // Lägesfärgen (Yuri 2026-12-05, installerad 2026-12-09): med ugglan vald visar segmentringen O.R.T.I.:s läge med en
+    // egen färg per läge (uggla.js ringColor). Bara färgen och ljusstyrkan; rörelse, block och tider är desamma.
+    var lc = window.OrtiUgglaLage && OrtiUgglaLage.ringColor ? OrtiUgglaLage.ringColor() : null;
     var rot = f.ring * 180 / Math.PI, lit = f.calm ? Math.round(SEG * (w.listening * (0.15 + 0.85 * f.mic) + w.speaking * (0.15 + 0.85 * f.voice) + w.thinking * 0.5)) : 0;
     for (k = 0; k < SEG; k++) {
       var d0 = k * 15 + rot, mid = ((d0 + 5) % 360 + 360) % 360, gold = k % 6 === 0;
@@ -1029,6 +1032,7 @@ var Holo4 = (function () {
       }
       if (w.error > 0.01 && !gold) a *= 1 - 0.5 * w.error;
       var col = gold || (w.listening > 0.5 && boost > 0.08) ? GOLD : SBLUE;
+      if (lc) { col = lc; a = Math.max(a, gold ? 0.62 : 0.44); }
       arc(g, 164, d0, d0 + 10.3, 6, rgba(col, Math.min(0.72, a + boost).toFixed(3)));
     }
     // De fyra inre bågarna (r 146), moturs: två i guld, två i blått

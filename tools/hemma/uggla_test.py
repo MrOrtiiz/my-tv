@@ -14,7 +14,7 @@ from playwright.async_api import async_playwright
 
 R, ERR = [], []
 def rec(name, ok, note=''):
-    R.append(ok); print(('✓ ' if ok else '✗ ') + name + ('  — ' + str(note)[:220] if note else ''), flush=True)
+    R.append(bool(ok)); print(('✓ ' if ok else '✗ ') + name + ('  — ' + str(note)[:220] if note else ''), flush=True)
 
 ST = "OrtiUgglaLage._state()"
 VIS = "getComputedStyle(document.querySelector('#h4atom .a5-wrap')).visibility"
@@ -37,7 +37,9 @@ async def main():
         rec('Standard: Kärnan, atomen syns, ingen uggla skapas', s['visas'] == 'karna' and not s['mitt'] and not s['shown'] and await ev(VIS) == 'visible'
             and await ev("!document.getElementById('ugglaplats')"), s)
         rows = await ev("OrtiUgglaLage.settingRows().map(function(r){return r.label+'='+r.value})")
-        rec('Inställningsraden Assistenten finns (Kärnan)', rows == ['Assistenten=Kärnan'], rows)
+        rec('Inställningsraden Assistenten finns (Kärnan)', rows[0] == 'Assistenten=Kärnan', rows)
+        rec('Färgraderna: en per läge med standardfärgerna', rows[1:] == ['Färg: Redo=Cyan', 'Färg: Lyssnar=Blå', 'Färg: Tänker=Isvit',
+            'Färg: Pratar=Bärnsten', 'Färg: Musik=Violett', 'Färg: Fel upptäckt=Röd-orange', 'Färg: Klart=Grön'], rows)
         await ev("OrtiUgglaLage.settingRows()[0].step(1)")
         await pg.wait_for_timeout(1500)
         s = await ev(ST); await pg.screenshot(path=f'{OUT}/1-ugglan.png')
@@ -46,6 +48,12 @@ async def main():
                   hud:getComputedStyle(document.querySelector('#h4atom .a5-hud')).visibility};})()""")
         rec('Ugglan: i mitten i stället för atomen (atomen dold, HUD-ringen kvar), visar Redo', s['visas'] == 'uggla' and s['mitt'] and s['shown'] and s['running']
             and s['state'] == 'redo' and await ev(VIS) == 'hidden' and geo['hud'] == 'visible' and abs(geo['du']) < 6 and abs(geo['dv']) < 10, [s, geo])
+        c0 = await ev("OrtiUgglaLage.ringColor()")
+        await ev("OrtiUgglaLage.settingRows()[1].step(-1)")   # Redo: Cyan -> Rosa
+        await pg.wait_for_timeout(1200)
+        c1 = await ev("OrtiUgglaLage.ringColor()"); r1 = await ev("OrtiUgglaLage.settingRows()[1].value")
+        rec('Egen färg för Redo: ringen byter till den valda (Rosa)', c0 == '112, 223, 251' and all(abs(int(a) - b) <= 12 for a, b in zip(c1.split(', '), [255, 122, 180])) and r1 == 'Rosa', [c0, c1, r1])
+        await ev("Prefs.set('orti.farg.redo', 'cyan')")
         await pg.wait_for_timeout(3000)
         rec('Hemma: inga påhittade lägen (fortfarande Redo efter 3 s)', (await ev(ST))['state'] == 'redo')
         await ev("document.getElementById('saver').classList.add('on')"); await pg.wait_for_timeout(400)

@@ -82,8 +82,48 @@ var OrtiUgglaLage = (function () {
     var val = visas(), mitt = val === 'uggla' && v5();
     setClass(document.body, 'uggla-mitt', mitt);
     setClass(v.el.parentNode, 'mitt', mitt);
+    setClass(document.body, 'lagesfarg', val !== 'karna');   // läget som färg i ringen, ingen lägestext (shared/uggla.css)
     var room = v5() && !document.querySelector(BUSY);
     v.show(val === 'uggla' ? room : val === 'bada' ? room && (cur !== 'redo' || now - redoSince < FADE_MS) : false);
+  }
+
+  // Lägesfärgerna i segmentringen (holo4.js drawHud): en egen färg per läge, mjuk övergång (ca 0,4 s).
+  // Yuri väljer färgen per läge under Hemskärm → Utseende (Prefs 'orti.farg.<läge>', ett namn ur PAL; standard FARG).
+  var PAL = {cyan: [112, 223, 251], bla: [96, 150, 255], isvit: [236, 244, 255], guld: [217, 164, 65], barnsten: [255, 189, 89],
+    rodorange: [255, 104, 79], rod: [255, 69, 58], gron: [135, 230, 191], violett: [189, 155, 255], rosa: [255, 122, 180]};
+  var PALV = ['cyan', 'bla', 'isvit', 'guld', 'barnsten', 'rodorange', 'rod', 'gron', 'violett', 'rosa'];
+  var PALN = {cyan: 'Cyan', bla: 'Blå', isvit: 'Isvit', guld: 'Guld', barnsten: 'Bärnsten', rodorange: 'Röd-orange', rod: 'Röd',
+    gron: 'Grön', violett: 'Violett', rosa: 'Rosa'};
+  var FARG = {redo: 'cyan', lyssnar: 'bla', tanker: 'isvit', pratar: 'barnsten', musik: 'violett', fel: 'rodorange', klart: 'gron'};
+  var LAGEN = ['redo', 'lyssnar', 'tanker', 'pratar', 'musik', 'fel', 'klart'];
+  var LAGEN_N = {redo: 'Redo', lyssnar: 'Lyssnar', tanker: 'Tänker', pratar: 'Pratar', musik: 'Musik', fel: 'Fel upptäckt', klart: 'Klart'};
+  function fargNamn(lage) {
+    var n = typeof Prefs !== 'undefined' && Prefs.orti ? Prefs.orti('farg.' + lage, FARG[lage]) : FARG[lage];
+    return PAL[n] ? n : FARG[lage];
+  }
+  var fc = null, fcAt = 0;
+  function ringColor() {
+    if (!view || visas() === 'karna' || !FARG[cur]) { fc = null; return null; }
+    var t = PAL[fargNamn(cur)], now = Date.now(), k = fc ? Math.min(1, (now - fcAt) / 400) : 1;
+    fcAt = now;
+    if (!fc) fc = t.slice();
+    for (var i = 0; i < 3; i++) fc[i] += (t[i] - fc[i]) * (k > 0.25 ? 0.25 : k);
+    return Math.round(fc[0]) + ', ' + Math.round(fc[1]) + ', ' + Math.round(fc[2]);
+  }
+  /** En rad per läge under Hemskärm → Utseende: vänster/höger byter färg, en färgprick visar den valda. */
+  function fargRows() {
+    var rows = [];
+    for (var i = 0; i < LAGEN.length; i++) {
+      (function (lage) {
+        var n = fargNamn(lage);
+        rows.push({label: 'Färg: ' + LAGEN_N[lage], value: PALN[n], swatch: 'rgb(' + PAL[n].join(',') + ')', ugglaFarg: true,
+          step: function (d) {
+            var j = PALV.indexOf(fargNamn(lage));
+            Prefs.set('orti.farg.' + lage, PALV[(j + (d || 1) + PALV.length) % PALV.length]);
+          }});
+      })(LAGEN[i]);
+    }
+    return rows;
   }
 
   function start() {
@@ -110,9 +150,10 @@ var OrtiUgglaLage = (function () {
           Holo4.rings();
         }});
       }
-      return rows;
+      return rows.concat(fargRows());
     },
     visas: visas,
+    ringColor: ringColor,
     /** Ett bekräftat slutfört uppdrag (uppdrag.js). Visas när inget annat pågår, i 3 s, sedan tillbaka. */
     klart: function (text) { klartAt = Date.now(); klartUntil = 0; klartText = text || 'Uppgiften är slutförd.'; },
     /** För tester. */

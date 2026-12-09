@@ -28,6 +28,6 @@ body.v5.uggla-mitt #h4atom .a5-wrap, body.v5.uggla-mitt #h4atom .a5-glow { visib
 #ugglaplats.mitt .uggla-status { margin-top: -14px; }
 #ugglaplats.mitt .uggla-detail { display: none; }
 
-/* Lägesfärgen (body.lagesfarg, tv/uggla.js, bara där CONFIG.lagesfarg är på, Paddan): läget syns som en färg i
+/* Lägesfärgen (body.lagesfarg, tv/uggla.js och kontor/uggla.js, på alla TV:ar sedan 2026-12-09): läget syns som en färg i
    segmentringen (holo4.js) i stället för text under ugglan. Namnet finns kvar för skärmläsare (role=status), men syns inte. */
 body.lagesfarg #ugglaplats .uggla-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; min-height: 0; }

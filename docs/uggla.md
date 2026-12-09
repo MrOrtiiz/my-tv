@@ -100,3 +100,11 @@ python3 tools/office/uggla_test.py [/tmp/uggla] [reduce]
 ```
 
 Förhandsvisning: `webb/uggla.html?lage=musik` (redo, lyssnar, tanker, pratar, musik, fel, klart).
+
+## Lägesfärgen (installerad 2026-12-09)
+
+När ugglan visas syns inte lägestexten ("Redo" osv.). I stället lyser första ringen (segmentringen i holo4.js) i en egen
+färg per läge: Redo cyan, Lyssnar blå, Tänker isvit, Pratar bärnsten, Musik violett, Fel upptäckt röd-orange, Klart grön.
+Färgerna väljs per TV under Hemskärm → Utseende ("Färg: Redo" … "Färg: Klart", tio färger, Prefs `orti.farg.<läge>`).
+Gäller alla TV:ar hemma (tv/uggla.js; en TV kan stänga av med `CONFIG.lagesfarg = false`) och jobbets TV (kontor/uggla.js,
+med Ugglan eller Båda). Med Kärnan vald är ringen som förut.

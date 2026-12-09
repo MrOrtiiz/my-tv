@@ -9,7 +9,7 @@
  * Hemskärm → Utseende → Assistenten (Prefs 'orti.visas', bara den här TV:n): 'karna' (standard) eller 'uggla'.
  * Ugglan hålls borta när en skärmsläckare, ett fönster eller en annan vy än v5 syns. ES5.
  *
- * Lägesfärgen (CONFIG.lagesfarg, bara Paddan än så länge, android/padda.js; samma som grenen lagesfarg): lägestexten
+ * Lägesfärgen (på alla TV:ar hemma sedan 2026-12-09, av med CONFIG.lagesfarg = false; samma som grenen lagesfarg): lägestexten
  * under ugglan syns inte, i stället lyser första ringen (segmentringen i holo4.js) i en egen färg per läge. Färgerna
  * väljs under Hemskärm → Utseende ("Färg: Redo" …). Med grafiken Superlätt står ugglan stilla (minskad rörelse).
  */
@@ -26,7 +26,8 @@ var OrtiUgglaLage = (function () {
     if (Prefs.holoQuality && Prefs.holoQuality() === 'lite') return true;   // Superlätt (Paddan): en stilla bild per läge
     return !!Prefs.orti && Prefs.orti('calm', false) === true;
   }
-  function lagesfarg() { return typeof CONFIG !== 'undefined' && CONFIG.lagesfarg === true; }
+  // Sedan 2026-12-09 (Yuri "installera"): på alla TV:ar hemma; en TV kan stänga av den med CONFIG.lagesfarg = false.
+  function lagesfarg() { return !(typeof CONFIG !== 'undefined' && CONFIG.lagesfarg === false); }
   function setClass(e, c, on) {
     var has = (' ' + e.className + ' ').indexOf(' ' + c + ' ') >= 0;
     if (on && !has) e.className = (e.className ? e.className + ' ' : '') + c;
