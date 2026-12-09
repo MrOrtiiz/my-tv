@@ -32,6 +32,7 @@ spelen och allt i `kompis/` har kvar sina färger.
   emblem:4096:0:7 ikon:1024:1:7` ger 4096 × 4096 och en ikonversion med tjockare linjer i `tools/identitet/ut/`.
 - `orti-emblem.png` i `tv/`, `kontor/` och `phone/icons/`: atomen rund med mjuk kant, för mörka ytor
   (kopplingsfönstret, Command Center, mobilens startbild och rubrik).
-- Appikoner: `phone/icons/orti-*.png`, `android/res-orti/drawable-nodpi/icon.png` och `banner.png` (bara Kontor-appen:
-  `android/build.sh` lägger dem över `android/res` för PROFILE=kontor), `lg/icon.png` och `lg/largeIcon.png`. Nya ikoner syns i en Android-app först när APK:n installerats om
+- Appikoner: `phone/icons/orti-*.png`, `webb/ikoner/mytv-*.png`, `android/res/drawable-nodpi/icon.png` och `banner.png`
+  (alla Android-appar sedan 2026-12-09: Kontor, Paddan, kompisens projektor och IPTV), `lg/icon.png`, `lg/largeIcon.png`
+  och `tv/icon.png` (512 × 512, för Samsung-paketet på The Frame). Nya ikoner syns i en Android-app först när APK:n installerats om
   (`install -r`), och på barnens LG när IPK:n byggts om.
