@@ -8,6 +8,7 @@
  *            dekrypteras här (AES-GCM, samma nyckel som webben). Bara gruppens nycklar (MAP) rörs:
  *              alla    IPTV-länken, TMDB, Claude, Plex, Stremio
  *              Hemma   kalendern (hemma.kal.*) och Home Assistant (hemma.hass.url, hemma.hass.token)
+ *                      och O.R.T.I.:s Fish-röst från jobbets fält (jobb.orti.fish*), bara från valvet till TV:n
  *              Jobbet  kalendern, TomTom, årshjulet och O.R.T.I.:s röst (jobb.*)
  *            Åt båda hållen, som webben: det som ändrats på TV:n sedan förra synken går till valvet (bara ifyllda
  *            värden, aldrig radering), annars vinner valvet. Första gången vinner valvet där båda har något, och det
@@ -25,6 +26,7 @@ var ValvTV = (function () {
   var KEY = 'fmtv.valv', SNAP = 'fmtv.valv.snap';
   var JOBB = ['kal.url', 'kal.on', 'tomtomKey', 'hul.url', 'orti.engine', 'orti.azureKey', 'orti.azureRegion', 'orti.azureVoice',
     'orti.azureVoiceEn', 'orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'];
+  var FISH = ['orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'];
   var hooks = null, map = [], busy = false, timer = 0, lastAt = 0;
 
   function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
@@ -44,6 +46,9 @@ var ValvTV = (function () {
     if (group === 'hemma') {
       m.push({v: 'hemma.kal.url', p: 'kal.url'}, {v: 'hemma.kal.on', p: 'kal.on'},
         {v: 'hemma.hass.url', p: 'hass.url'}, {v: 'hemma.hass.token', p: 'hass.token'});
+      // O.R.T.I.:s röst på The Frame (tv/orti.js, 2026-12-09): samma Fish-server, enhetsnyckel och röst som jobbet.
+      // Bara från valvet till TV:n (ro), så att en ändring hemma aldrig skriver över jobbets röst.
+      for (var f = 0; f < FISH.length; f++) m.push({v: 'jobb.' + FISH[f], p: FISH[f], ro: true});
     } else if (group === 'jobbet') {
       for (var i = 0; i < JOBB.length; i++) m.push({v: 'jobb.' + JOBB[i], p: JOBB[i]});
     }
@@ -112,7 +117,7 @@ var ValvTV = (function () {
           var local = localVals(), snap = read(SNAP, {}) || {}, up = {}, down = {p: {}, c: {}}, nUp = 0, nDown = 0, next = {};
           for (var i = 0; i < map.length; i++) {
             var m = map[i], L = local[m.v], R = remote[m.v], S = snap[m.v];
-            var mine = hasSnap ? !same(L, S) && filled(L) : filled(L) && !filled(R);
+            var mine = !m.ro && (hasSnap ? !same(L, S) && filled(L) : filled(L) && !filled(R));   // ro: bara från valvet
             if (mine && !same(L, R)) { up[m.v] = L; nUp++; next[m.v] = L; }
             else if (filled(R) && !same(R, L)) {
               if (m.p) down.p[m.p] = R; else down.c[m.c] = R;

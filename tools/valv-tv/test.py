@@ -49,7 +49,8 @@ async def main():
           var r = function (n) { return __hex(crypto.getRandomValues(new Uint8Array(n))); };
           var c = {id: r(16), key: r(32), token: r(32), url: '%s'};
           var b = await __seal(c.key, {iptv: 'https://iptv.example/list', tmdb: 'TMDBVAULT', claude: 'sk-vault', 'hemma.hass.url': 'http://ha.test',
-            'hemma.hass.token': 'HATOKEN', 'jobb.tomtomKey': 'TOMTOM', 'webb.topics': {s: 'x'}});
+            'hemma.hass.token': 'HATOKEN', 'jobb.tomtomKey': 'TOMTOM', 'webb.topics': {s: 'x'},
+            'jobb.orti.fishServer': 'https://fish.test', 'jobb.orti.fishKey': 'FISHDEVICEKEY12345', 'jobb.orti.fishVoice': 'jarvis1234'});
           await fetch('%s/_seed/' + c.id, {method: 'PUT', headers: {'X-Valv': c.token, 'Content-Type': 'application/json'}, body: JSON.stringify(b)});
           window.__c = c; localStorage.setItem('__c', JSON.stringify(c));
           return c;
@@ -60,11 +61,13 @@ async def main():
         await pg.wait_for_timeout(4000)
         await pg.wait_for_function('window.ValvTV && window.Prefs', timeout=30000)
         st = await ev("""(function () { var p = JSON.parse(localStorage.getItem('fmtv.prefs')), s = JSON.parse(localStorage.getItem('fmtv.search')) || {};
-          return {iptv: p.iptv, tmdb: p.tmdbKey, hu: p['hass.url'], ht: p['hass.token'], tt: p.tomtomKey, claude: s.claude, kal: p['kal.url'], on: ValvTV.on()}; })()""")
+          return {iptv: p.iptv, tmdb: p.tmdbKey, hu: p['hass.url'], ht: p['hass.token'], tt: p.tomtomKey, claude: s.claude, kal: p['kal.url'], on: ValvTV.on(),
+            fs: p['orti.fishServer'], fk: p['orti.fishKey'], fv: p['orti.fishVoice']}; })()""")
         rec('Hemma-nycklarna från valvet (IPTV, Claude, Home Assistant)', st['iptv'] == 'https://iptv.example/list' and st['claude'] == 'sk-vault'
             and st['hu'] == 'http://ha.test' and st['ht'] == 'HATOKEN' and st['on'], st)
         rec('Första gången vinner valvet (TMDB)', st['tmdb'] == 'TMDBVAULT', st['tmdb'])
         rec('Jobbets nycklar kommer inte hem (TomTom)', not st['tt'], st['tt'])
+        rec('O.R.T.I.:s Fish-röst kommer hem till The Frame (jobb.orti.fish*)', st['fs'] == 'https://fish.test' and st['fk'] == 'FISHDEVICEKEY12345' and st['fv'] == 'jarvis1234', st)
         rec('Det som bara fanns på TV:n stannar (kalendern)', st['kal'] == 'https://kal.local/ics', st['kal'])
         async def vault():
             return await ev("""(async function () { var c = JSON.parse(localStorage.getItem('__c')), db = await (await fetch('%s/_db')).json();
@@ -87,6 +90,13 @@ async def main():
         await pg.wait_for_function('window.ValvTV', timeout=30000)
         cl = await ev("(JSON.parse(localStorage.getItem('fmtv.search'))||{}).claude")
         rec('… och sparas (Claude-nyckeln)', cl == 'sk-ny', cl)
+        # Fish-röst ändrad hemma: bara från valvet, skrivs aldrig tillbaka över jobbets
+        await ev("Prefs.set('orti.fishVoice', 'HEMMAROST')")
+        s5 = await ev("ValvTV.sync(true)")
+        v = await vault()
+        rec('Fish-rösten ändrad hemma skriver inte över jobbets i valvet', v.get('jobb.orti.fishVoice') == 'jarvis1234', [s5, v.get('jobb.orti.fishVoice')])
+        await pg.wait_for_timeout(3500)
+        await pg.wait_for_function('window.ValvTV', timeout=30000)
         s4 = await ev("ValvTV.sync(true)")
         rec('Ingen loop: nästa synk ändrar inget', s4.get('ok') and s4.get('applied') == 0 and s4.get('sent') == 0, s4)
         rec('Inga JavaScript-fel', not errs, errs)
