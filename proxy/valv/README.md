@@ -1,7 +1,14 @@
-# O.R.T.I.-valvet (My TV på webben)
+# O.R.T.I.-valvet (webben, TV:arna, jobbstickan och Paddan)
 
-Alla nycklar och länkar för webbversionen (`webb/`) på ett ställe, så att en ny webbläsare bara behöver huvudfrasen.
-Gäller bara webben: TV-apparna har kvar sina egna inställningar.
+Alla nycklar och länkar på ett ställe, så att en ny webbläsare bara behöver huvudfrasen.
+
+**TV:arna (sedan 2026-12-09):** The Frame, projektorn, barnens LG och Paddan (`tv/`, Hemma) och jobbstickan (`kontor/`,
+Jobbet) hämtar valvet själva med `shared/valvtv.js`, när valvet har kopplats en gång från Valvet och kopplingar →
+TV:arna → Koppla valvet. Webben skickar då valvets id, token och nyckel (aldrig huvudfrasen) över det egna reläet.
+TV:n tar bara sin grupps nycklar (IPTV, TMDB, Claude, Plex, Stremio; Hemma också kalendern och Home Assistant, Jobbet
+kalendern, TomTom, årshjulet och rösten) när appen startar och var 15:e minut. Det går åt båda hållen: en nyckel som
+läggs in eller ändras på en TV skrivs till valvet och når de andra. Kompisens projektor får aldrig valvet. Test:
+`tools/valv-tv/test.py` (med `tools/valv-tv/mockvalv.py`).
 
 - `worker.js` – Cloudflare Worker med KV-lagring (bindningen `VALV`). Sparar bara chiffertext: webbläsaren krypterar
   (AES-GCM) med en nyckel ur huvudfrasen (PBKDF2-SHA256, 310 000 varv). Valvets id och token räknas också fram ur
