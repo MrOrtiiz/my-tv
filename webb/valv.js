@@ -19,7 +19,8 @@
  *   hemma.hass.url, hemma.hass.token     Home Assistant (2026-12-08): webb.valv.hass, bara för valvet. Webbens Hemma
  *                                        läser dem inte (sidan är https och når inte HA i hemnätet); TV:arna hemma
  *                                        och Paddan får dem från Valvet och kopplingar → TV:arna → Skicka valvet.
- * Bara TV:ns webbversion: TV-apparna (The Frame, projektorn, jobbstickan) har kvar sina egna inställningar.
+ * TV-apparna (The Frame, projektorn, barnens LG, Paddan och jobbstickan) hämtar valvet själva sedan 2026-12-09
+ * (shared/valvtv.js), när de har kopplats en gång från Valvet och kopplingar → TV:arna → Koppla valvet.
  */
 var Valv = (function () {
   'use strict';
@@ -388,6 +389,8 @@ var Valv = (function () {
     book: {load: bookLoad, update: bookUpdate},
     post: post,
     ident: ident,
+    /** Valvets id, token och nyckel (inte huvudfrasen), för att koppla valvet till en TV (valvet.js → shared/valvtv.js). */
+    share: function () { var c = cfg(); return c ? {id: c.id, key: c.key, token: c.token, url: c.url || ''} : null; },
     listen: function (f) { listeners.push(f); }
   };
 })();
