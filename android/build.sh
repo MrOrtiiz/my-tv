@@ -39,6 +39,8 @@ rm -rf "$OUT"
 mkdir -p "$OUT/assets" "$OUT/classes" "$OUT/gen"
 
 python3 android/assets.py "$OUT/assets" "$PROFILE"
+# Paddan: väckordsmodellerna ("Hej ORTI", reserven "Okay Nabu") till HejOrti.java (android/wakeword/README.md).
+if [ "$PROFILE" = padda ]; then mkdir -p "$OUT/assets/wakeword"; cp android/wakeword/*.tflite android/wakeword/*.json "$OUT/assets/wakeword/"; fi
 # Appens namn för profilen; paketnamnet byts av aapt2 (klasserna ligger kvar i io.freemytv.projektor).
 sed "s|android:label=\"Free My TV\"|android:label=\"$LABEL\"|" android/AndroidManifest.xml > "$OUT/AndroidManifest.xml"
 # IPTV-appen är ingen startskärm: utan HOME-filtret (raderna mellan markeringarna i AndroidManifest.xml).
@@ -46,6 +48,8 @@ sed "s|android:label=\"Free My TV\"|android:label=\"$LABEL\"|" android/AndroidMa
 if [ "$PROFILE" = iptv ]; then sed -i '/<!-- HOME-BÖRJAR -->/,/<!-- HOME-SLUTAR -->/d; /<!-- HEMTJANST-BÖRJAR -->/,/<!-- HEMTJANST-SLUTAR -->/d' "$OUT/AndroidManifest.xml"; fi
 # Spotify-delen (mediasessionen och ljudmätaren, MediaBridge.java) bara i Kontor-appen: inga extra behörigheter i de andra.
 if [ "$PROFILE" != kontor ]; then sed -i '/<!-- MEDIA-BEHORIGHET-BÖRJAR -->/,/<!-- MEDIA-BEHORIGHET-SLUTAR -->/d; /<!-- MEDIA-TJANST-BÖRJAR -->/,/<!-- MEDIA-TJANST-SLUTAR -->/d' "$OUT/AndroidManifest.xml"; fi
+# Paddan: mikrofonen för "Hej ORTI" (HejOrti.java).
+if [ "$PROFILE" = padda ]; then sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|&\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />|' "$OUT/AndroidManifest.xml"; grep -q RECORD_AUDIO "$OUT/AndroidManifest.xml"; fi
 
 # Ikonerna: Kontor-appen har O.R.T.I.:s emblem (android/res-orti, docs/identitet.md); kompisens projektor och IPTV-appen
 # behåller Free My TV-ikonen (android/res).
@@ -61,6 +65,24 @@ javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath
   -d "$OUT/classes" $(find android/src "$OUT/gen" -name '*.java')
 "$BT/d8" --release --min-api 24 --lib "$AJ" --output "$OUT" $(find "$OUT/classes" -name '*.class')
 (cd "$OUT" && zip -qj base.apk classes.dex)
+
+# Paddan: väckordsmotorn (android/jni/microwakeword, microWakeWord från Home Assistants app) byggs med NDK:n för
+# plattans processor (32- och 64-bitars ARM). De andra apparna har inget bibliotek (WakeWord.available() = false).
+if [ "$PROFILE" = padda ]; then
+  NDK="${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_ROOT:-}}}"
+  [ -n "$NDK" ] && [ -d "$NDK" ] || { echo "Android NDK saknas (ANDROID_NDK_HOME)."; exit 1; }
+  echo "ndk:         $NDK"
+  for ABI in armeabi-v7a arm64-v8a; do
+    cmake -S android/jni/microwakeword -B "$OUT/ndk-$ABI" -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+      -DANDROID_ABI="$ABI" -DANDROID_PLATFORM=android-24 -DANDROID_STL=c++_static -DCMAKE_BUILD_TYPE=Release \
+      -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON >/dev/null
+    cmake --build "$OUT/ndk-$ABI" -j"$(nproc)" >/dev/null
+    mkdir -p "$OUT/lib/$ABI"
+    "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" -o "$OUT/lib/$ABI/libmicrowakeword.so" "$OUT/ndk-$ABI/libmicrowakeword.so"
+  done
+  (cd "$OUT" && zip -qr base.apk lib)
+  ls -la "$OUT"/lib/*/
+fi
 "$BT/zipalign" -f -p 4 "$OUT/base.apk" "$OUT/aligned.apk"
 
 if [ -z "${KEYSTORE:-}" ]; then

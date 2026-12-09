@@ -81,6 +81,10 @@ public class MainActivity extends Activity {
     private MediaBridge media() { if (media == null) media = new MediaBridge(this); return media; }
     private SharedPreferences prefs;
     private OrtiVoice orti;
+    private HejOrti hej;          // Paddan: "Hej ORTI" (HejOrti.java), på när sidan ber om det
+    private boolean hejWanted;    // sidan vill lyssna; pausas när appen inte syns
+    private float hejCutoff = -1f;
+    private static final int REQ_MIC = 71;
 
     /** O.R.T.I.:s röst (OrtiVoice): skapas första gången sidan ber om den; händelserna går till window.Orti._native. */
     private synchronized OrtiVoice orti() {
@@ -92,6 +96,42 @@ public class MainActivity extends Activity {
             }
         });
         return orti;
+    }
+
+    /** "Hej ORTI" (HejOrti.java): skapas första gången; händelserna går till window.HejOrti._native. */
+    private synchronized HejOrti hej() {
+        if (hej == null) hej = new HejOrti(this, new HejOrti.Sink() {
+            public void send(final String json) {
+                runOnUiThread(new Runnable() { public void run() {
+                    if (web != null) web.evaluateJavascript("window.HejOrti&&HejOrti._native(" + json + ")", null);
+                } });
+            }
+        });
+        return hej;
+    }
+
+    private boolean micAllowed() {
+        return Build.VERSION.SDK_INT < 23 || checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Startar lyssnandet om sidan vill och appen syns: "ok", "perm" (frågar om mikrofonen), "nolib", "nomodel". */
+    private String hejStart() {
+        if (!hejWanted) return "off";
+        if (!micAllowed()) {
+            if (Build.VERSION.SDK_INT >= 23) runOnUiThread(new Runnable() { public void run() {
+                requestPermissions(new String[] {android.Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+            } });
+            return "perm";
+        }
+        return hej().start(hejCutoff);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        if (code != REQ_MIC) return;
+        final String r = micAllowed() ? hejStart() : "denied";
+        if (web != null) web.evaluateJavascript("window.HejOrti&&HejOrti._native({ev:'perm',result:'" + r + "'})", null);
     }
 
     @Override
@@ -229,7 +269,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
-        if (web != null) { web.onPause(); web.pauseTimers(); }   // inget som rör sig bakom Netflix (1 GB minne)
+        if (web != null) { web.onPause(); web.pauseTimers(); }
+        if (hej != null) hej.stop();   // andra appar får mikrofonen   // inget som rör sig bakom Netflix (1 GB minne)
         if (media != null) media.stop();   // ljudmätaren bara när Kontor syns (spotify.js startar den igen)
     }
 
@@ -238,6 +279,7 @@ public class MainActivity extends Activity {
         super.onResume();
         immersive();
         if (web != null) { web.onResume(); web.resumeTimers(); web.requestFocus(); }
+        if (hejWanted && micAllowed()) hejStart();
     }
 
     @Override
@@ -249,6 +291,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (orti != null) orti.shutdown();
+        if (hej != null) hej.stop();
         if (media != null) media.stop();
         if (web != null) { root.removeView(web); web.destroy(); web = null; }
         super.onDestroy();
@@ -597,6 +640,27 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void ortiStop() { orti().stop(); }
+
+        // MARK: "Hej ORTI" (Paddan, HejOrti.java)
+
+        /** Lyssna efter väckordet (on) eller sluta: "ok", "perm", "nolib" (appen saknar motorn), "nomodel", "off".
+         *  cutoff: känsligheten (0–1, lägre = känsligare), eller 0 för modellens egen. */
+        @JavascriptInterface
+        public String hejOrti(boolean on, double cutoff) {
+            hejWanted = on;
+            hejCutoff = (float) cutoff;
+            if (!on) { if (hej != null) hej.stop(); return "off"; }
+            if (hej != null && hej.running() && hejCutoff != hej.cutoff()) hej.stop();   // ny känslighet: starta om
+            return hejStart();
+        }
+
+        /** Talet är slut (Assist har hört klart): lyssna efter ordet igen. */
+        @JavascriptInterface
+        public void hejOrtiDone() { if (hej != null) hej.done(); }
+
+        /** Finns motorn i appen (bara Paddan)? */
+        @JavascriptInterface
+        public boolean hejOrtiAvailable() { return WakeWord.available(); }
 
         /** Finns appen på enheten (t.ex. IPTV-appen, io.freemytv.iptv)? */
         @JavascriptInterface
