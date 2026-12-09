@@ -87,3 +87,20 @@ Test: `python3 tools/hemma/hemstyr_test.py` (med testservern och `mockhass.py 81
 fjärrkontrollen, volymen, ljusstyrkan, sugstyrkan och O.R.T.I.-fältet. Prova i Chrome: `python3 tools/hemma/mockhass.py 8124` (låtsas-Assist och styrning ingår), `python3 android/assets.py
 /tmp/padda padda`, servera `/tmp/padda` och öppna `app/index.html` med `fmtv.prefs` = `{"hass.url":
 "http://localhost:8124", "hass.token": "test"}`.
+
+## O.R.T.I.:s röst på The Frame (`tv/orti.js`, `tv/fish.js`, `tv/orti.css`)
+
+Samma röst, kö, regler och bild som på jobbet (kopia av `kontor/orti.js` 2026-12-09), men bara det som hör hemma:
+hälsningen när fjärrkontrollen tas efter en stund (högst var tredje timme, 05–22), vädret, Barça (en timme och tio
+minuter före avspark, mål, slutresultat), nedräkningen, kalendern som syns i rutan på startsidan med påminnelse 10 och
+5 minuter före det som står där, och frågor från O.R.T.I. Connect (fliken O.R.T.I.). Ingen trafik, inget O.R.T.I.
+Office och ingen ankomsthälsning. Tysta timmar 22–07 som standard (jobbet 19–07).
+
+- **Var:** på som standard bara på The Frame (`Search.tvName()` efter modellnamnet). Projektorn, barnens LG och Paddan är
+  tysta och visar inget tills rösten slås på under Inställningar → Hemskärm → O.R.T.I. röst.
+- **Röst:** Fish Audio via `proxy/fish` (samma server som jobbet). The Frame är Tizen och har ingen Android-talsyntes, så
+  utan Fish-servern blir det ingen röst. Serverraden (`https://…workers.dev#enhetsnyckel`) och röst-ID:t skickas från
+  O.R.T.I. Connect → The Frame → System → Fish Audio och sparas bara på TV:n. En egen enhetsnyckel för The Frame läggs
+  till i `DEVICE_KEYS` på servern (`proxy/fish/satt-upp.command`), eller så används jobbets.
+- **Test:** `python3 tools/orti-connect/mockserver.py "$PWD" 8800 &` och ett Chrome-test med en låtsad Fish-server.
+

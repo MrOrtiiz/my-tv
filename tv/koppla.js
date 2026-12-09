@@ -95,6 +95,34 @@ var Koppla = (function () {
     (document.activeElement || document).dispatchEvent(e);
   }
 
+  function fish(o) {
+    function note(say, bad) { post({t: 'note', say: say, bad: !!bad, fish: true, ok: !bad}); }
+    if (!window.FishVoice || !window.Orti || typeof Prefs === 'undefined') { note('Fish Audio finns inte på ' + tvName() + '.', true); return; }
+    var line = String(o.v || '').replace(/\s+/g, ''), vid = String(o.id || '').replace(/\s+/g, '');
+    if (vid && !/^[A-Za-z0-9_-]{8,64}$/.test(vid)) { note('Röst-ID:t ser inte rätt ut (32 tecken från fish.audio).', true); return; }
+    function done(what) {
+      if (vid) Prefs.set('orti.fishVoice', vid);
+      Prefs.set('orti.provider', 'fish');
+      note(what + ' på ' + tvName() + '. O.R.T.I. säger en testreplik nu.');
+      Orti.test();
+    }
+    if (!line) {
+      if (!vid) return;
+      if (!FishVoice.configured()) { note('Skicka serverraden först (adress#enhetsnyckel).', true); return; }
+      done('Röst-ID:t är sparat');
+      return;
+    }
+    var m = /^(https:\/\/[^\s#]+?)\/*#([A-Za-z0-9._~-]{16,200})$/.exec(line);
+    if (!m) { note('Raden ska vara adressen (https://…), ett # och enhetsnyckeln.', true); return; }
+    note('Provar Fish-servern…');
+    FishVoice.check(m[1], m[2], function (err) {
+      if (err) { note(err, true); return; }
+      Prefs.set('orti.fishServer', m[1]);
+      Prefs.set('orti.fishKey', m[2]);
+      done('Fish Audio är inställt');
+    });
+  }
+
   function tvName() { return (window.CONFIG && CONFIG.tvName) || (window.Search && Search.tvName ? Search.tvName() : 'TV:n'); }
 
   function fromPhone(o) {
@@ -104,7 +132,9 @@ var Koppla = (function () {
       connected = true;
       var keys = [];
       for (var kk in KEYS) if (KEYS.hasOwnProperty(kk)) keys.push(kk);
-      post({t: 'hi', tv: tvName(), tmdb: !!(window.Data && Data.hasKey()), hass: window.Hass ? Hass.status() : undefined, orti: !!window.Orti, oq: !!(window.Orti && Orti.quiet), keys: keys,
+      post({t: 'hi', tv: tvName(), tmdb: !!(window.Data && Data.hasKey()), hass: window.Hass ? Hass.status() : undefined, orti: !!(window.Orti && Orti.enabled && Orti.enabled()), oq: !!(window.Orti && Orti.quiet), keys: keys,
+        om: window.Orti && Orti.enabled && Orti.enabled() && Orti.micEvent ? 1 : 0,
+        fish: window.Orti && Orti.enabled && Orti.enabled() && window.FishVoice ? (FishVoice.configured() ? 1 : 0) : undefined,   // O.R.T.I. hemma (tv/orti.js): bara där rösten är på
         st: window.Search && Search.ensure ? Search.ensure() : undefined, status: window.Search && Search.status ? Search.status() : undefined});
       if (!was) toast('Mobilen är ansluten.');
       if (opened) draw();
@@ -126,6 +156,25 @@ var Koppla = (function () {
       }
       return;
     }
+    // O.R.T.I. hemma (tv/orti.js, The Frame): en fråga från mobilen (talad eller skriven); svaret sägs på TV:n och går tillbaka som text.
+    if (o.t === 'orti') {
+      if (!window.Orti) { post({t: 'orti', a: 'O.R.T.I. finns inte på ' + tvName() + '.', bad: true}); return; }
+      Orti.ask(String(o.q || '').slice(0, 300), function (text) { post({t: 'orti', a: text}); }, {quiet: o.quiet === true});
+      return;
+    }
+    // Mobilens mikrofon (O.R.T.I. Connect): på, nivåerna i paket och av, så att kärnan visar LYSSNAR bara när den
+    // faktiskt är på och följer hans röst (orti.js micEvent, karna.js). Inget ljud skickas, bara nivåer 0–99.
+    if (o.t === 'omic') {
+      if (window.Orti && Orti.micEvent) {
+        var lv = [];
+        for (var li = 0; o.l && li < o.l.length && li < 64; li++) lv.push(Math.max(0, Math.min(99, +o.l[li] || 0)));
+        Orti.micEvent({s: o.s === 'on' || o.s === 'off' || o.s === 'lv' ? o.s : '', id: String(o.id || '').slice(0, 16), l: lv, q: o.q === 1 ? 1 : 0});
+      }
+      return;
+    }
+    // Fish Audio-rösten (fish.js): serverraden adress#enhetsnyckel och/eller röst-ID från mobilen. Servern provas innan
+    // något sparas; allt sparas bara på TV:n. Fish-nyckeln själv finns bara på servern och skickas aldrig hit.
+    if (o.t === 'fish') { fish(o); return; }
     if (o.t === 'hass') {   // Home Assistant (hass.js): adress och token från O.R.T.I. Connect, sparas bara här
       var hu = String(o.url || '').replace(/\s+/g, '').replace(/\/+$/, ''), ht = String(o.token || '').replace(/\s+/g, '');
       if (!window.Hass || typeof Prefs === 'undefined' || !Prefs.hass) { post({t: 'note', say: 'Den här TV:n har inget Command Center för Home Assistant.', bad: true, hass: 1}); return; }

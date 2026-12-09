@@ -1263,6 +1263,14 @@
       var ugRows = OrtiUgglaLage.settingRows();
       for (var ui = 0; ui < ugRows.length; ui++) rows.push(ugRows[ui]);
     }
+    if (window.Orti) {   // O.R.T.I.:s röst hemma (tv/orti.js): på som standard bara på The Frame. Fish-servern och röst-ID:t
+      // skickas från O.R.T.I. Connect → System (inget långt nyckelfält med fjärrkontrollen här).
+      var ortiRows = Orti.settingRows(cycle, function () { closeSheets(); if (window.Koppla) Koppla.open(); },
+        function () { closeSheets(); if (window.Search && Search.openClaude) setTimeout(function () { Search.openClaude(); }, 300); },
+        function () { closeSheets(); },
+        function () { if (window.FreeMyTV && FreeMyTV.toast) FreeMyTV.toast('Skicka Fish-servern från O.R.T.I. Connect: System → Fish Audio.'); });
+      for (var oi = 0; oi < ortiRows.length; oi++) rows.push(ortiRows[oi]);
+    }
     if (window.Kalender) {   // kalenderrutan: länken till kalenderskriptet och en knapp per kalender (jobbet, familjen …)
       var kalRows = Kalender.settingRows(function () { openKey('kalender'); });
       for (var ki = 0; ki < kalRows.length; ki++) rows.push(kalRows[ki]);

@@ -37,6 +37,9 @@ säger Yuri det, och då görs det i alla tre mapparna (se CLAUDE.md).
 - O.R.T.I. (`kontor/orti.js`, bara jobbet): rösten i kontrollrummet. Läser upp korta meddelanden (hälsning, trafiken
   hem, Barça, väder, status) och svarar på frågor från mobilen (fliken O.R.T.I. i O.R.T.I. Connect, `phone/index.html`). Rösten kräver
   jobbappen 1.5.0 (`android/OrtiVoice.java`: Androids talsyntes eller Azure-rösten Mattias med nyckel från mobilen).
+  Hemma pratar O.R.T.I. på **The Frame** (`tv/orti.js`, kopia av jobbets, sedan 2026-12-09) med Fish Audio-rösten:
+  hälsning, väder, Barça, kalendern som syns i rutan och påminnelse före det som står där, frågor från mobilen. Inget
+  från jobbet (trafik, Office, ankomst). Av som standard på projektorn, barnens LG och Paddan. Se [docs/hemma.md](docs/hemma.md).
 
 - Kalenderrutan (`kontor/kalender.js`, bara jobbet): jobbets Outlook-kalender (speglad via sin ICS-länk) och dina
   Google-kalendrar. Kalendrarna
