@@ -13,6 +13,9 @@
  *    är för tungt för plattan (PowerVR SGX, WebView 81: 40 s till första bilden). Grafiken går att byta på plattan.
  *  - Skärmen hålls vaken medan appen syns (FMTVAndroid.keepScreenOn).
  *  - Pekskärm: en tryckning väljer och öppnar (som pekaren på LG), ett svep flyttar markeringen som pilarna.
+ *  - Hej ORTI (2026-12-09): appen lyssnar efter väckordet (HejOrti.java, microWakeWord på plattan); O.R.T.I. Hem
+ *    öppnas, talet går till Assist och svaret läses upp med Jarvis-rösten (Fish Audio, tv/orti.js). O.R.T.I.:s röst
+ *    säger bara svaren här (CONFIG.ortiBaraSvar), inget automatiskt.
  * ES5.
  */
 (function (c) {
@@ -20,6 +23,7 @@
   c.hemstyr = true;
   c.lagesfarg = true;   // ugglans läge som färg i första ringen, ingen lägestext (tv/uggla.js; samma som grenen lagesfarg)
   c.tvName = 'Paddan';   // namnet i O.R.T.I. Connect (tv/koppla.js)
+  c.ortiBaraSvar = true;   // O.R.T.I.:s röst (tv/orti.js) säger bara svaren i O.R.T.I. Hem, inget automatiskt
   // O.R.T.I. Hem och O.R.T.I. Connect först bland favoriterna (tv/home.js egnaFavoriter), med ikoner i Apples stil:
   // en färgad yta med mjuk övertoning och en vit symbol. Hem öppnar styrpanelen (hemstyr.js), Connect QR-koden (koppla.js).
   var SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">';
@@ -71,6 +75,9 @@
         if (!ls('padda.v5lite')) { Prefs.set('holoQuality', 'lite'); lsSet('padda.v5lite', '1'); }
         // Ugglan i mitten en gång (sedan som plattan väljer, Hemskärm → Utseende → Assistenten).
         if (!ls('padda.uggla')) { Prefs.set('orti.visas', 'uggla'); lsSet('padda.uggla', '1'); }
+        // Jarvis-rösten (Fish Audio, samma som The Frame och jobbet; servern och nyckeln kommer från valvet) en gång:
+        // O.R.T.I. läser upp svaren i O.R.T.I. Hem (Hej ORTI). Går att stänga av under Hemskärm → O.R.T.I. röst.
+        if (!ls('padda.fish')) { Prefs.set('orti.on', true); Prefs.set('orti.provider', 'fish'); lsSet('padda.fish', '1'); }
       }
     } catch (e) {}
     try { if (window.FMTVAndroid && FMTVAndroid.keepScreenOn) FMTVAndroid.keepScreenOn(true); } catch (e) {}
@@ -82,6 +89,10 @@
       while (t && t.id !== 'koppla') t = t.parentNode;
       if (t && window.Koppla && Koppla.isOpen()) Koppla.close();
     }, false);
+
+    // Hej ORTI (tv/hemstyr.js + HejOrti.java i appen): plattan lyssnar efter väckordet hela tiden medan My TV syns.
+    // Känsligheten kan ändras med Prefs 'hejorti.cutoff' (0–1, lägre = lättare att väcka; 0 = modellens egen).
+    try { if (window.HejOrti) HejOrti.start(+(JSON.parse(ls('fmtv.prefs') || '{}')['hejorti.cutoff']) || 0); } catch (e) {}
 
     // Introt (intro.js) spelas först; panelen öppnas när det är klart.
     setTimeout(function () { if (window.HemStyr) HemStyr.open(); }, 5000);

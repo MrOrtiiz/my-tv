@@ -180,6 +180,10 @@ var HemStyr = (function () {
     var head = el('div', 'hs-head');
     head.appendChild(el('span', 'hs-orb'));
     head.appendChild(el('span', '', 'O.R.T.I.'));
+    els.hint = el('span', 'hs-hint', '');   // Hej ORTI: "Säg Hej ORTI" eller varför den inte lyssnar
+    head.appendChild(els.hint);
+    els.head = head;
+    hejStatus();
     chat.appendChild(head);
     els.log = el('div', 'hs-log');
     say('orti', 'Hej! Säg vad du vill göra i huset, till exempel "tänd köksbänken" eller "starta dammsugaren".');
@@ -815,6 +819,129 @@ var HemStyr = (function () {
       var sp = res && res.response && res.response.speech && res.response.speech.plain && res.response.speech.plain.speech;
       say('orti', sp || 'Klart.');
     });
+  }
+
+  // MARK: - Hej ORTI (rösten, 2026-12-09)
+  //
+  // Appen lyssnar efter väckordet på plattan (HejOrti.java, microWakeWord) och skickar {ev: 'wake'} hit. Då öppnas
+  // panelen, och talet strömmas till Home Assistants Assist (assist_pipeline/run från stt till intent: Home Assistants
+  // taligenkänning, sedan Claude). Assist hör själv när man slutat prata (stt-vad-end). Svaret visas i samtalet och
+  // läses upp med O.R.T.I.:s röst (tv/orti.js: Jarvis, Fish Audio), samma samtal som textfältet.
+
+  var voice = {run: 0, handler: -1, queue: [], wait: null, ended: false, word: 'Hej ORTI', state: 'av'};
+
+  function hejDone() {
+    try { if (window.FMTVAndroid && FMTVAndroid.hejOrtiDone) FMTVAndroid.hejOrtiDone(); } catch (e) {}
+  }
+  function b64bytes(b64, prefix) {
+    var bin = atob(b64), out = new Uint8Array(bin.length + 1);
+    out[0] = prefix;
+    for (var i = 0; i < bin.length; i++) out[i + 1] = bin.charCodeAt(i);
+    return out;
+  }
+  function endAudio() {
+    if (voice.ended) return;
+    voice.ended = true;
+    hejDone();
+    if (voice.handler >= 0 && window.Hass) Hass.binary(new Uint8Array([voice.handler]));
+  }
+  function voiceFinish() {
+    if (voice.run && window.Hass) Hass.end(voice.run);
+    voice.run = 0; voice.handler = -1; voice.queue = [];
+    if (voice.wait && voice.wait.parentNode) voice.wait.parentNode.removeChild(voice.wait);
+    voice.wait = null;
+    endAudio();
+    if (els.head) els.head.className = 'hs-head';
+  }
+
+  function wake() {
+    if (voice.run) return;   // redan igång
+    if (!opened) open();
+    voice.ended = false; voice.handler = -1; voice.queue = [];
+    if (els.head) els.head.className = 'hs-head listening';
+    if (!window.Hass || Hass.status() !== 'ok') {
+      say('orti bad', 'Home Assistant är inte kopplad än, så jag kan inte höra dig.');
+      voiceFinish();
+      return;
+    }
+    voice.wait = say('me wait', 'Lyssnar …');
+    var msg = {type: 'assist_pipeline/run', start_stage: 'stt', end_stage: 'intent', input: {sample_rate: 16000}, timeout: 60};
+    if (convId) msg.conversation_id = convId;
+    voice.run = Hass.stream(msg, function (err, ev) {
+      if (err) { say('orti bad', 'Det gick inte: ' + err); voiceFinish(); return; }
+      var d = ev.data || {};
+      if (ev.type === 'run-start') {
+        voice.handler = d.runner_data && d.runner_data.stt_binary_handler_id;
+        if (voice.handler === undefined || voice.handler === null) voice.handler = -1;
+        for (var i = 0; i < voice.queue.length; i++) Hass.binary(b64bytes(voice.queue[i], voice.handler));
+        voice.queue = [];
+        if (voice.ended && voice.handler >= 0) Hass.binary(new Uint8Array([voice.handler]));
+      } else if (ev.type === 'stt-vad-end') {
+        endAudio();
+      } else if (ev.type === 'stt-end') {
+        endAudio();
+        var text = d.stt_output && d.stt_output.text;
+        if (voice.wait && voice.wait.parentNode) voice.wait.parentNode.removeChild(voice.wait);
+        voice.wait = null;
+        if (!text) { say('orti bad', 'Jag hörde inget.'); voiceFinish(); return; }
+        say('me', text);
+        voice.wait = say('orti wait', '…');
+      } else if (ev.type === 'intent-end') {
+        var out = d.intent_output || {};
+        if (out.conversation_id) convId = out.conversation_id;
+        var sp = out.response && out.response.speech && out.response.speech.plain && out.response.speech.plain.speech;
+        if (voice.wait && voice.wait.parentNode) voice.wait.parentNode.removeChild(voice.wait);
+        voice.wait = null;
+        say('orti', sp || 'Klart.');
+        if (sp && window.Orti && Orti.say) Orti.say(sp);
+      } else if (ev.type === 'error') {
+        var code = d.code || '', m = d.message || code;
+        say('orti bad', code === 'stt-no-text-recognized' ? 'Jag hörde inget.' : 'Det gick inte: ' + m);
+        voiceFinish();
+      } else if (ev.type === 'run-end') {
+        voiceFinish();
+      }
+    });
+    if (!voice.run) voiceFinish();
+  }
+
+  /** Händelserna från appen (HejOrti.java): wake, audio, audio-end, listening, stopped, error, perm. */
+  window.HejOrti = {
+    _native: function (o) {
+      if (!o) return;
+      if (o.ev === 'audio') {
+        if (voice.ended || !voice.run) return;
+        if (voice.handler >= 0) Hass.binary(b64bytes(o.b64, voice.handler)); else if (voice.queue.length < 150) voice.queue.push(o.b64);
+      } else if (o.ev === 'wake') { voice.word = o.word || voice.word; wake(); }
+      else if (o.ev === 'audio-end') endAudio();
+      else if (o.ev === 'listening') { voice.state = 'lyssnar'; voice.word = o.word || voice.word; hejStatus(); }
+      else if (o.ev === 'stopped') { voice.state = 'av'; hejStatus(); }
+      else if (o.ev === 'error') { voice.state = 'fel'; voice.note = o.message || ''; hejStatus(); }
+      else if (o.ev === 'perm') { voice.state = o.result === 'ok' ? 'lyssnar' : o.result === 'denied' ? 'nekad' : voice.state; hejStatus(); }
+    },
+    /** Slår på lyssnandet (android/padda.js); svaret från appen: ok, perm, nolib, nomodel. */
+    start: function (cutoff) {
+      if (!window.FMTVAndroid || !FMTVAndroid.hejOrti) { voice.state = 'saknas'; return 'nolib'; }
+      var r = '';
+      try { r = FMTVAndroid.hejOrti(true, cutoff || 0); } catch (e) { r = 'error'; }
+      voice.state = r === 'ok' ? 'lyssnar' : r === 'perm' ? 'frågar' : r === 'nolib' ? 'saknas' : r === 'nomodel' ? 'saknas' : 'fel';
+      hejStatus();
+      return r;
+    },
+    stop: function () { try { FMTVAndroid.hejOrti(false, 0); } catch (e) {} voice.state = 'av'; hejStatus(); },
+    state: function () { return voice.state; },
+    word: function () { return voice.word; },
+    /** För tester: som om väckordet hörts. */
+    _wake: wake
+  };
+
+  /** Raden under O.R.T.I. i samtalet: vad man säger för att väcka, eller varför den inte lyssnar. */
+  function hejStatus() {
+    if (!els.hint) return;
+    var st = voice.state;
+    els.hint.textContent = st === 'lyssnar' ? 'Säg "' + voice.word + '"'
+      : st === 'frågar' ? 'Tillåt mikrofonen på plattan' : st === 'nekad' ? 'Mikrofonen är nekad (Androids inställningar → Appar)'
+      : st === 'fel' ? 'Mikrofonen: ' + (voice.note || 'fel') : st === 'saknas' ? 'Installera nya appen för Hej ORTI' : '';
   }
 
   // MARK: - Öppna och stänga

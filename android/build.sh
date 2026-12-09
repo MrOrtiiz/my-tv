@@ -76,7 +76,7 @@ if [ "$PROFILE" = padda ]; then
     cmake -S android/jni/microwakeword -B "$OUT/ndk-$ABI" -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
       -DANDROID_ABI="$ABI" -DANDROID_PLATFORM=android-24 -DANDROID_STL=c++_static -DCMAKE_BUILD_TYPE=Release \
       -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON >/dev/null
-    cmake --build "$OUT/ndk-$ABI" -j"$(nproc)" >/dev/null
+    cmake --build "$OUT/ndk-$ABI" --target microwakeword -j"$(nproc)" >/dev/null
     mkdir -p "$OUT/lib/$ABI"
     "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" -o "$OUT/lib/$ABI/libmicrowakeword.so" "$OUT/ndk-$ABI/libmicrowakeword.so"
   done

@@ -104,6 +104,10 @@
   background: rgba(255, 255, 255, 0.07); }
 #hemstyr .hs-head { position: absolute; left: 30px; top: 26px; font-size: 24px; font-weight: 700; color: #FFFFFF; line-height: 32px; }
 #hemstyr .hs-orb { display: inline-block; width: 14px; height: 14px; border-radius: 7px; margin-right: 12px; vertical-align: 2px; background: #D9A441; }
+/* Hej ORTI (hemstyr.js): vad man säger, och en blå punkt medan O.R.T.I. lyssnar */
+#hemstyr .hs-hint { margin-left: 16px; font-size: 18px; font-weight: 500; color: rgba(235, 240, 245, 0.55); }
+#hemstyr .hs-head.listening .hs-orb { background: #0A84FF; width: 18px; height: 18px; border-radius: 9px; vertical-align: 0; }
+#hemstyr .hs-head.listening .hs-hint { color: #64D2FF; }
 #hemstyr .hs-log { position: absolute; left: 26px; right: 26px; top: 82px; bottom: 112px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 #hemstyr .hs-msg { margin: 0 0 12px; padding: 14px 20px; border-radius: 24px; font-size: 21px; line-height: 29px; max-width: 460px; word-wrap: break-word; }
 #hemstyr .hs-msg.orti { background: rgba(255, 255, 255, 0.11); color: #F5F7FA; border-bottom-left-radius: 8px; }

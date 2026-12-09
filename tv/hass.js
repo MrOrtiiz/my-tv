@@ -20,6 +20,7 @@ var Hass = (function () {
   var ws = null, states = {}, status = 'off', note = '', nextId = 1, retry = 0, retryTimer = 0, stopTimer = 0;
   var wanted = false, listeners = [], notifyTimer = 0, idStates = 0, idSub = 0;
   var pending = {};   // request(): svar som väntas, id → callback (Paddans styrpanel, hemstyr.js)
+  var streams = {};   // stream(): händelser som väntas, id → callback (Assist-flödet för Hej ORTI på Paddan)
 
   function pref(k) { return typeof Prefs !== 'undefined' && Prefs.hass ? String(Prefs.hass(k, '') || '').trim() : ''; }
   function url() { return pref('url').replace(/\/+$/, ''); }
@@ -46,6 +47,14 @@ var Hass = (function () {
     try { ws = new WebSocket(wsUrl()); } catch (e) { ws = null; setStatus('error', 'Fel adress'); later(); return; }
     ws.onmessage = function (ev) {
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.type === 'event' && streams[m.id]) {
+        try { streams[m.id](null, m.event); } catch (e) {}
+        return;
+      }
+      if (m.type === 'result' && streams[m.id]) {
+        if (!m.success) { var sc = streams[m.id]; delete streams[m.id]; try { sc((m.error && m.error.message) || 'fel'); } catch (e) {} }
+        return;
+      }
       if (m.type === 'result' && pending[m.id]) {
         var cb = pending[m.id]; delete pending[m.id];
         try { cb(m.success ? null : (m.error && m.error.message) || 'fel', m.result); } catch (e) {}
@@ -71,7 +80,10 @@ var Hass = (function () {
         notify();
       }
     };
-    ws.onclose = function () { ws = null; if (status !== 'auth') { setStatus(wanted ? 'error' : 'off', wanted ? 'Ingen kontakt' : ''); later(); } };
+    ws.onclose = function () {
+      ws = null;
+      for (var sid in streams) if (streams.hasOwnProperty(sid)) { try { streams[sid]('Ingen kontakt med Home Assistant'); } catch (e) {} }
+      streams = {}; if (status !== 'auth') { setStatus(wanted ? 'error' : 'off', wanted ? 'Ingen kontakt' : ''); later(); } };
     ws.onerror = function () {};
   }
   function later() {
@@ -111,6 +123,22 @@ var Hass = (function () {
         setTimeout(function () { if (pending[id]) { delete pending[id]; done('Inget svar'); } }, 30000);
       }
       send(o);
-    }
+    },
+    /**
+     * Ett anrop med flera händelser (assist_pipeline/run): on(fel) eller on(null, händelse) för varje händelse tills
+     * end(id) eller ett fel. Ger id, eller 0 utan anslutning.
+     */
+    stream: function (msg, on) {
+      if (!ws || ws.readyState !== 1 || status !== 'ok') { on('Ingen kontakt med Home Assistant'); return 0; }
+      var id = nextId++, o = {}, k;
+      for (k in msg) if (msg.hasOwnProperty(k)) o[k] = msg[k];
+      o.id = id;
+      streams[id] = on;
+      send(o);
+      return id;
+    },
+    end: function (id) { delete streams[id]; },
+    /** Binärt till Home Assistant (ljudet till Assist: första byten är stt_binary_handler_id). */
+    binary: function (bytes) { try { if (ws && ws.readyState === 1) { ws.send(bytes.buffer || bytes); return true; } } catch (e) {} return false; }
   };
 })();

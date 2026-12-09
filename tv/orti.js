@@ -300,6 +300,9 @@ var Orti = (function () {
     // O.R.T.I. Office (office.js): automatiska meddelanden har en typ; läget (Lunch, Deep Focus), tysta perioder och
     // typernas av/på avgör om de får sägas. Svar på frågor (reply) och tester har ingen typ och går igenom.
     if (opt.kind && window.Office && Office.allowVoice && !Office.allowVoice(opt.kind)) return false;
+    // Paddan (android/padda.js, CONFIG.ortiBaraSvar, 2026-12-09): bara svar på det man frågar O.R.T.I. Hem (Hej ORTI),
+    // inget automatiskt (hälsningar, väder, Barça, appar som öppnas), så att plattan inte pratar i mun på The Frame.
+    if (window.CONFIG && CONFIG.ortiBaraSvar && (opt.auto || opt.kind || (opt.key && /^open-/.test(opt.key)))) return false;
     // Engelska: de svenska raderna (hälsningar, trafik, Barça, väder, svar utan Claude) skrivs om av Claude i O.R.T.I.:s stil.
     // Går det inte (nätet, ingen nyckel) sägs den svenska texten med den svenska rösten.
     if (lang() === 'en' && !opt.lang && aiOn()) {
