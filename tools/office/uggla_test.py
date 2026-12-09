@@ -117,6 +117,7 @@ async def main():
         await pg.wait_for_timeout(800)
         rows = await ev("OrtiUgglaLage.settingRows()[0].value")
         rec('Inställningsraden visar valet', rows == 'Ugglan', rows)
+        await pg.wait_for_timeout(1500)   # färgen glider mjukt från Lyssnar (blå) till Redo (cyan)
         lf = await ev("""(function(){var r=OrtiUgglaLage.settingRows().filter(function(x){return x.ugglaFarg;});
           return {n:r.length, redo:r[0]&&r[0].value, c:OrtiUgglaLage.ringColor(), body:/(^|\\s)lagesfarg(\\s|$)/.test(document.body.className),
                   status:getComputedStyle(document.querySelector('#ugglaplats .uggla-status')).width};})()""")
