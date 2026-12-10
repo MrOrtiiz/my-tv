@@ -180,6 +180,19 @@ window.MobilHud = (function () {
     return l;
   }
 
+  // MARK: - Lägesfärgen (som tv/uggla.js): med ugglan visar segmentringen O.R.T.I.:s läge som färg, ingen text.
+  // Standardfärgerna är TV:ns; har du valt egna under Hemskärm → Utseende i TV-vyn på webben (Prefs 'orti.farg.<läge>') används de.
+  var LPAL = {cyan: '112, 223, 251', bla: '96, 150, 255', isvit: '236, 244, 255', guld: '217, 164, 65', barnsten: '255, 189, 89',
+    rodorange: '255, 104, 79', rod: '255, 69, 58', gron: '135, 230, 191', violett: '189, 155, 255', rosa: '255, 122, 180'};
+  var LFARG = {redo: 'cyan', lyssnar: 'bla', tanker: 'isvit', pratar: 'barnsten', musik: 'violett', fel: 'rodorange', klart: 'gron'};
+  var lage = 'redo';
+  function lageColor() {
+    var n = LFARG[lage] || 'cyan';
+    try { var p = JSON.parse(localStorage.getItem('fmtv.prefs') || '{}')['orti.farg.' + lage]; if (LPAL[p]) n = p; } catch (e) {}
+    return LPAL[n];
+  }
+  function setLage(l) { if (!LFARG[l] || l === lage) return; lage = l; cores.forEach(function (c) { if (c.setLage) c.setLage(l); }); }
+
   // MARK: - Kärnan: ringarna, mätarna och atomen
 
   var cores = [];
@@ -224,7 +237,14 @@ window.MobilHud = (function () {
     var elc = canvas(aw, ATOM, ATOM, 'a-el');
     // Assistenten (Mer → Utseende): atomen (som nu), ugglan (shared/uggla.js) eller hjärnan (hjarna.html?mini) i mitten.
     // Atomen döljs bara när något annat visas; ringen, tiden och mätarna är desamma.
-    var asEl = null, asKind = 'karna', ugg = null;
+    var asEl = null, asKind = 'karna', ugg = null, fc = null, fcAt = 0;
+    function ringCol() {
+      var t = lageColor().split(',').map(Number), now = Date.now(), kk = fc ? Math.min(1, (now - fcAt) / 400) : 1;
+      fcAt = now;
+      if (!fc) fc = t.slice();
+      for (var q = 0; q < 3; q++) fc[q] += (t[q] - fc[q]) * (kk > 0.25 ? 0.25 : kk);
+      return Math.round(fc[0]) + ', ' + Math.round(fc[1]) + ', ' + Math.round(fc[2]);
+    }
     function brainWin() { try { var f = asEl && asEl.querySelector('iframe'); return f && f.contentWindow && f.contentWindow.OrtiHjarna; } catch (e) { return null; } }
     function setAssist(v) {
       v = v === 'uggla' || v === 'hjarna' ? v : 'karna';
@@ -234,12 +254,12 @@ window.MobilHud = (function () {
       asKind = v;
       aw.style.visibility = v === 'karna' ? '' : 'hidden';
       if (v === 'uggla' && window.OrtiUggla) {
-        var UW = Math.round(ATOM * 0.92);
+        // Som på TV:n (shared/uggla.css #ugglaplats.mitt): 340 px bred i atomens 480, bildens mitt på atomens mitt.
+        var UW = Math.round(ATOM * 340 / 480), UH = Math.round(UW * 870 / 1000);
         asEl = el('div', 'hc-uggla', wrap);
-        asEl.style.width = UW + 'px'; asEl.style.left = (CX - UW / 2) + 'px'; asEl.style.top = (CY - UW * 0.47) + 'px';
-        asEl.style.fontSize = Math.max(10, Math.round(13 * k)) + 'px';
+        asEl.style.width = UW + 'px'; asEl.style.left = (CX - UW / 2) + 'px'; asEl.style.top = (CY - UH / 2) + 'px';
         ugg = OrtiUggla.mount(asEl, {detail: 'mobil', shown: false, calm: function () { return reduce; }});
-        ugg.set('redo'); ugg.show(true);
+        ugg.set(lage); ugg.show(true);
       } else if (v === 'hjarna') {
         var D = Math.round(HUD * 0.97);
         asEl = el('button', 'hc-hjarna', wrap);
@@ -252,6 +272,7 @@ window.MobilHud = (function () {
         fr.onload = function () { var h = brainWin(); if (h) h.pause(!on); };
         asEl.onclick = function () { location.href = (window.WEBB_home || String)('hjarna.html'); };
       }
+      fc = null; drawHud(0);
     }
     var sprite = new Image();
     sprite.src = root + 'tv/atom/electron.png';
@@ -379,9 +400,11 @@ window.MobilHud = (function () {
         g.beginPath(); g.arc(nx, ny, 1.5, 0, Math.PI * 2); g.fill();
       }
       var rot = (ts / 1000) * 3 % 360, back = -(ts / 1000) * 9 % 360;
+      var lc = asKind === 'uggla' ? ringCol() : null;
       for (i = 0; i < 24; i++) {
         var d0 = i * 15 + rot, gold = i % 6 === 0;
-        arcAt(g, HC, HC, 164 * hk, d0, d0 + 10.3, 4 * k, rgba(gold ? C.gold : C.blue, gold ? 0.5 : 0.26));
+        if (lc) arcAt(g, HC, HC, 164 * hk, d0, d0 + 10.3, 4 * k, rgba(lc, gold ? 0.62 : 0.44));
+        else arcAt(g, HC, HC, 164 * hk, d0, d0 + 10.3, 4 * k, rgba(gold ? C.gold : C.blue, gold ? 0.5 : 0.26));
       }
       for (i = 0; i < 4; i++) { var b0 = i * 90 + back; arcAt(g, HC, HC, 146 * hk, b0, b0 + 32, 1.4, rgba(i % 2 ? C.gold : C.blue, 0.4)); }
     }
@@ -480,6 +503,7 @@ window.MobilHud = (function () {
     drawHud(0);
     var api = {
       el: wrap, start: start, stop: stop, paint: paint, running: function () { return on; }, setAssist: setAssist,
+      setLage: function (l) { if (ugg) ugg.set(l); if (!on || reduce) drawHud(0); },
       update: function (o) { for (var key in o) if (Object.prototype.hasOwnProperty.call(o, key)) model[key] = o[key]; paint(); }
     };
     setAssist(window.OrtiUtseende ? OrtiUtseende.cfg().assistent : 'karna');
@@ -557,6 +581,8 @@ window.MobilHud = (function () {
   return {coreSize: function () { var w = window.innerWidth, pad = w >= 700 ? 56 : 0, col = w >= 1000 && w > window.innerHeight ? (Math.min(w, 1400) - 84) * 0.5 : Math.min(w - pad, 720); return Math.round(Math.min(coreMax(), Math.max(300, col))); },
     stopCores: function () { cores.forEach(function (c) { try { c.stop(); } catch (e) {} }); cores.length = 0; },
     setAssist: function (v) { cores.forEach(function (c) { if (c.setAssist) c.setAssist(v); }); },
+    /** O.R.T.I.:s läge för ugglan och lägesfärgen: redo, lyssnar, tanker, pratar, musik, fel, klart. */
+    setLage: setLage, lage: function () { return lage; },
     panel: panel, bar: bar, Core: Core, cycles: cycles, weekLine: weekLine, cells: cells, time: time, setBarca: setBarca, setPalette: setPalette, setLugn: setLugn, title: title_,
     rgba: rgba, color: function () { return C; }};
 })();

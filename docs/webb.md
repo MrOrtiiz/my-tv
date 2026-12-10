@@ -372,4 +372,7 @@ knappar; tryck öppnar `hjarna.html`). Sparas per enhet i `webb.utseende` (`assi
 - TV-vyn, fliken Hemma: `tv-web.js` läser valet (och `storage`-händelsen): Ugglan via TV:ns eget `Prefs orti.visas`,
   Hjärnan som `#hjarnaplats` över atomen (`body.hjarna-mitt`). Fliken Jobbet får aldrig den privata hjärnan.
 - TV:arna har kvar sitt eget val (Hemskärm → Utseende → Assistenten: Kärnan eller Ugglan); inget i `tv/` är ändrat.
+- Ugglan i mobilvyn sitter som på TV:n (340 av atomens 480, bildens mitt på atomens mitt) och har ingen text: läget syns
+  som **lägesfärgen** i segmentringen (Redo cyan, Lyssnar blå, Tänker isvit, Pratar bärnsten, Musik violett, Fel
+  röd-orange, Klart grön; egna färger ur TV-vyns `Prefs orti.farg.<läge>` om de finns). `MobilHud.setLage(läge)` byter läge.
 

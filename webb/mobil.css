@@ -1118,7 +1118,8 @@ img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px color-
 /* Assistenten mitt i ringen (Mer → Utseende → Assistenten, mobil-hud.js setAssist): ugglan eller hjärnan i stället för atomen */
 .hc-uggla { position: absolute; z-index: 2; pointer-events: none; text-align: center; }
 .hc-uggla .uggla-detail { display: none; }
-.hc-uggla .uggla-status { margin-top: -6%; min-height: 0; }
+/* Ingen text i ringen: läget syns som färgen i segmentringen (lägesfärgen). Namnet finns kvar för skärmläsare. */
+.hc-uggla .uggla-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .hc-hjarna { position: absolute; z-index: 2; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hc-hjarna iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; background: transparent; color-scheme: dark; }
 .hc-hjarna:focus-visible { outline: 2px solid var(--t-accent, #D9A441); outline-offset: 3px; }
