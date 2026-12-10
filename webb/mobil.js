@@ -46,6 +46,7 @@
     cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
     budget: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M3.5 9.5h17M7 14.5h4"/><circle cx="16.5" cy="14.5" r="1.3"/>',
     arshjul: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.8"/><path d="M12 3.5v4.7M20.5 12h-4.7M12 20.5v-4.7"/>',
+    lager: '<path d="M3.5 20.5V9.2L12 4l8.5 5.2v11.3"/><path d="M7.5 20.5v-7.5h9v7.5M7.5 16.7h9"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     cloud: '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/>',
     sync: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>',
@@ -1189,6 +1190,7 @@
         ['Påminn.', ICON.check, function () { location.href = 'x-apple-reminderkit://'; }],
         ['Outlook', ICON.mail, function () { location.href = 'ms-outlook://'; }],
         ['Årshjul', ICON.arshjul, openArshjul],
+        ['Lager', ICON.lager, function () { if (window.Valv) Valv.openJobbLink('lagerkarta.url', 'HUL Lagerkarta'); }],
         ['TV-vyn', ICON.tv, function () { tvView('jobbet'); }]], {work: true, music: function () { return window.WebMusik ? WebMusik.levels() : null; }});
       plate = el('div', 'hplate');
       top.core.el.after(plate);

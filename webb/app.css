@@ -55,9 +55,9 @@ html.vriden #bar { padding-top: 0; height: var(--bar); }
 .tools button { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: color-mix(in srgb, var(--t-text) 85%, transparent); }
 .tools button:hover { background: color-mix(in srgb, var(--t-line) 22%, transparent); color: var(--ice); }
 .tools button.on { color: var(--gold); }
-.tools #b-mobil, .tools #b-arshjul, .tools #b-budget { width: auto; padding: 0 12px 0 9px; gap: 6px; display: flex; align-items: center; font-size: 13px; font-weight: 600;
+.tools #b-mobil, .tools #b-arshjul, .tools #b-lager, .tools #b-budget { width: auto; padding: 0 12px 0 9px; gap: 6px; display: flex; align-items: center; font-size: 13px; font-weight: 600;
   border: 1px solid var(--line); border-radius: 999px; margin-right: 6px; }
-@media (max-height: 500px), (max-width: 640px) { .tools #b-mobil span, .tools #b-arshjul span, .tools #b-budget span { display: none; } .tools #b-mobil, .tools #b-arshjul, .tools #b-budget { padding: 0; width: 36px; justify-content: center; } }
+@media (max-height: 500px), (max-width: 640px) { .tools #b-mobil span, .tools #b-arshjul span, .tools #b-lager span, .tools #b-budget span { display: none; } .tools #b-mobil, .tools #b-arshjul, .tools #b-lager, .tools #b-budget { padding: 0; width: 36px; justify-content: center; } }
 
 /* Listen gömd: en tunn rand överst tar fram den (mus eller tryck). */
 #peek { position: absolute; left: 0; right: 0; top: 0; height: 14px; z-index: 4; display: none; }

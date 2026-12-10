@@ -108,6 +108,7 @@
     saveSkal();
     // Årshjulet hör till jobbet: knappen syns bara på fliken Jobbet.
     $('b-arshjul').hidden = f !== 'jobbet';
+    $('b-lager').hidden = f !== 'jobbet';
     if (location.hash !== '#' + f) history.replaceState(null, '', '#' + f);
     document.title = 'O.R.T.I. · ' + NAMN[f];
     Vakt.start();
@@ -410,6 +411,8 @@
   // Till mobilvyn med den flik som hör ihop med den som syns: Jobbet → Jobbet, IPTV → Live.
   // HUL:s årshjul i Claude (sidan med hjulet, ärendena och importen från Excel) i en ny flik
   $('b-arshjul').addEventListener('click', function () { window.open('https://claude.ai/artifact/DKBw7fNRDwkyS4hJQs31BR', '_blank', 'noopener'); });
+  // HUL Lagerkarta: adressen ligger i valvet (jobb.lagerkarta.url), inte i repot. Saknas den frågar knappen efter den.
+  $('b-lager').addEventListener('click', function () { if (window.Valv) Valv.openJobbLink('lagerkarta.url', 'HUL Lagerkarta'); });
   // Hushållsbudgeten: egen sida i webben, beloppen krypterade i valvet (budget.js).
   $('b-budget').addEventListener('click', function () { location.href = (window.WEBB_home || String)('budget.html'); });
   $('b-mobil').hidden = false;
