@@ -16,6 +16,7 @@
 
   var NS = 'http://www.w3.org/2000/svg';
   var ICON = {
+    lista: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
     tema: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" stroke="none"/>',
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
     tv: '<rect x="3" y="4.5" width="18" height="12" rx="2.5"/><path d="M8.5 20h7"/>',
@@ -147,6 +148,12 @@
   rows.connect.querySelector('.mer-ri').innerHTML = '<img src="ikoner/emblem.png" alt="">';
   rows.pair = fold(og, ICON.link, 'Lägg till My TV i Connect', 'Så kan Connect styra den här webbläsaren', old['O.R.T.I. Connect']);
   rows.budget = row(og, ICON.budget, 'Hushållsbudget', 'Privat, krypterad i valvet', click('b-budget'));
+  // Hemmalistan (egen app i Lovable): inköpslistan, det vi har hemma och butikernas priser. Egen flik, egen inloggning.
+  rows.hemmalistan = row(og, ICON.lista, 'Hemmalistan', 'Inköpslistan, det vi har hemma och butikernas priser', function () {
+    var w = null;
+    try { w = window.open('https://hemmalistan.lovable.app', '_blank', 'noopener'); } catch (e) {}
+    if (!w) location.href = 'https://hemmalistan.lovable.app';
+  });
   // O.R.T.I. Studio (webb/studio.html): prova ändringar i O.R.T.I. och få en prompt till Claude
   rows.studio = row(og, '<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 7.5l3 3"/><path d="M18 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>', 'O.R.T.I. Studio', 'Prova ändringar och skapa en prompt till Claude', function () {
     location.href = (window.WEBB_home || String)('studio.html');

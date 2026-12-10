@@ -93,6 +93,13 @@
       "filer": ["webb/budget.html", "webb/budget.js", "webb/budget.css", "webb/valv.js"], "registrerad": "2026-12-03"
     },
     {
+      "id": "hemmalistan", "namn": "Hemmalistan (Lovable)", "kategori": "server", "status": "aktiv",
+      "vad": "Familjens inköpslista i O.R.T.I. Hem: listan, basvaror, sortimentet från Skafferiet, Hemma (skafferi, kyl och frys med datum), skanning, butikernas priser och erbjudanden och etiketter. En egen webbapp byggd i Lovable med egen inloggning och databas (Lovable Cloud), på https://hemmalistan.lovable.app. My TV länkar dit: snabbvalet Lista i mobilvyns Hem och raden Hemmalistan under Mer (mobilvyn och TV-vyn).",
+      "var": ["Webb", "Mobil"], "konto": "Lovable",
+      "nycklar": [], "utanforValvet": "Inloggning och data ligger i Lovable Cloud, inte i valvet.",
+      "filer": ["webb/mobil.js", "webb/mer-tv.js"], "registrerad": "2026-12-10"
+    },
+    {
       "id": "egna-kalendrar", "namn": "Egna kalenderlänkar (lag, Formel 1 …)", "kategori": "jobb", "status": "aktiv",
       "vad": "Den privata kalendern i mobilvyns Hem läser också egna länkar: .ics/webcal (laget.se, SportAdmin, ecal för Formel 1 …) och ett lags matcher från Forza. Länkarna ligger bara i webbläsaren och krypterade i valvet, grupperade (t.ex. Yuri), och hämtas via strömproxyn. Läggs till och tas bort under Hem → Kalender → Välj kalendrar.",
       "var": ["Webb", "Mobil"], "konto": "Inget eget (lagens och tjänsternas publika kalenderlänkar)",

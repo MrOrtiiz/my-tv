@@ -28,6 +28,7 @@
     return s;
   }
   var ICON = {
+    lista: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
     sort: '<path d="M7 4v16M3.5 7.5L7 4l3.5 3.5M17 20V4M13.5 16.5L17 20l3.5-3.5"/>',
     live: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M8 2.5l4 3.5 4-3.5"/>',
     film: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M4 16h16M9 3v5M15 3v5M9 16v5M15 16v5"/>',
@@ -537,6 +538,7 @@
       top = hudTop(v, "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE", [
         ['Sport', ICON.sport, function () { show('iptv/sport'); }], ['Live', ICON.live, function () { show('iptv/live'); }],
         ['Filmer', ICON.film, function () { show('iptv/films'); }], ['Budget', ICON.budget, function () { show('budget'); }],
+        ['Lista', ICON.lista, openHemmalistan],
         ['Connect', 'emblem', openConnect], ['Starta om', ICON.sync, restart]]);
       kalP = HUD.panel(v, 'KALENDER  ::  PRIVAT');
       kalN = 0;   // ny ruta: hämta kalendern direkt
@@ -1792,6 +1794,7 @@
       var o = el('div', 'list', v);
       row(o, 'emblem', 'O.R.T.I. Connect', 'Styr TV:arna, sök och prata med O.R.T.I.', openConnect);
       row(o, ICON.budget, 'Hushållsbudget', 'Privat, krypterad i valvet', function () { show('budget'); });
+      row(o, ICON.lista, 'Hemmalistan', 'Inköpslistan, det vi har hemma och butikernas priser', openHemmalistan);
       row(o, '<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 7.5l3 3"/><path d="M18 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>', 'O.R.T.I. Studio', 'Prova ändringar och skapa en prompt till Claude', function () {
         location.href = (window.WEBB_home || String)('studio.html');
       });
@@ -2123,6 +2126,15 @@
    * Starta om (som knappen sist i raden på TV:arna hemma, tv/home.js): laddar om My TV. Den sparade commiten glöms
    * först, så att pin.js frågar GitHub och den senaste koden laddas direkt, inte först efter en minut.
    */
+  /** Hemmalistan (egen app i Lovable, https://hemmalistan.lovable.app): familjens inköpslista och det vi har hemma. Öppnas i en egen flik,
+   *  eftersom den har egen inloggning och kan läggas på hemskärmen som egen app. Kopplingen: kopplingar.json "hemmalistan". */
+  var HEMMALISTAN_URL = 'https://hemmalistan.lovable.app';
+  function openHemmalistan() {
+    var w = null;
+    try { w = window.open(HEMMALISTAN_URL, '_blank', 'noopener'); } catch (e) {}
+    if (!w) location.href = HEMMALISTAN_URL;
+  }
+
   function restart() {
     toast('Startar om…');
     try {
