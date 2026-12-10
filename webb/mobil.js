@@ -2092,17 +2092,19 @@
       if (typeof hash === 'string' && hash) f.src = 'connect-ram.html' + hash;
       else if (!f.getAttribute('src')) f.src = 'connect-ram.html';
     }
-    var stale = false;
+    var stale = false, picked = false;
     return {
       load: load,
       wantTab: function (t) { wantTab = t; wantTries = 0; },
       start: function () {
-        // Den TV som är på (anmält sig nyss, webben också) väljs om den valda inte är det.
-        if (window.ConnectWebb && ConnectWebb.select() && f.getAttribute('src')) stale = true;
+        // Den TV som är på (anmält sig nyss, webben också) väljs om den valda inte är det. Bara en gång varje gång
+        // fliken öppnas: start() körs också när ramen laddats, och Connect väljer sin standard-TV igen när den startar.
+        // Utan spärren laddades ramen om i en evig slinga (ca 14 gånger i sekunden), och Safari på iPhone kraschade.
+        if (window.ConnectWebb && !picked && ConnectWebb.select() && f.getAttribute('src')) { stale = true; picked = true; }
         if (stale && f.getAttribute('src')) { stale = false; f.src = f.src; }
         load(); check(); clearInterval(timer); timer = setInterval(check, 400);
       },
-      stop: function () { clearInterval(timer); },
+      stop: function () { clearInterval(timer); picked = false; },
       /** Connects lista ändrades utanför (valvet): ramen läses om nästa gång fliken visas, eller nu om den inte syns. */
       changed: function () { if (!f.getAttribute('src')) return; if (cur === 'connect') stale = true; else f.src = f.src; }
     };
