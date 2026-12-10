@@ -163,6 +163,15 @@ Mobilvyn: Mer → O.R.T.I.-valvet. TV-vyn: Inställningar → O.R.T.I.-valvet. S
 allt; finns det inte (första gången) skapas det med nycklarna i den här webbläsaren efter att frasen skrivits två
 gånger. Krypterat i webbläsaren, se `proxy/valv/README.md`. Bara webben; TV-apparna påverkas inte.
 
+**Ny enhet utan huvudfrasen (2026-12-10, `valv-koppla.js`):** på en inloggad enhet: Mer → O.R.T.I.-valvet → *Koppla en
+ny enhet* (TV-vyn: Inställningar → O.R.T.I.-valvet, valvet.html: *Ny enhet*). Den visar en QR-kod och en kod på 10
+tecken (ABCDE-FGHJK) som gäller i 10 minuter och bara en gång. QR-koden öppnar My TV med `?koppla=<kod>` och kopplar
+direkt; koden kan också skrivas (*Har du en kod?*), vilket behövs i appen på hemskärmen i iPhone (egen lagring,
+skild från Safari). En enhet som inte är kopplad får frågan när My TV öppnas (efter introt; *Inte nu* = igen om 3
+dagar). Koden → PBKDF2 → en tillfällig post i valvet med valvets id, nyckel och token krypterade; huvudfrasen följer
+aldrig med. Posten skrivs över när den använts eller fönstret stängs. Spotify-inloggningen och utseendet är per enhet
+med flit (Spotify byter token vid varje förnyelse).
+
 ## Den privata kalendern i mobilvyns Hem (2026-12-03)
 
 Rutan Kalender (privat) först i Hem: den privata kalenderlänken (som The Frame, `hemma.kal.url`) plus **egna länkar**

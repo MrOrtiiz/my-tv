@@ -27,6 +27,7 @@
       <h1>Valvet och kopplingar</h1>
       <p id="state">O.R.T.I.</p>
     </div>
+    <button id="pair" class="ghost" hidden>Ny enhet</button>
     <button id="sync" class="ghost" hidden>Synka</button>
   </header>
 
@@ -39,6 +40,7 @@
       <button id="lgo" type="submit" class="pri">Logga in</button>
     </form>
     <p id="lmsg" class="msg"></p>
+    <p class="dim" style="margin-top:10px">Har du en kod från en enhet som redan är kopplad? <a href="#" id="lkod">Koppla med koden</a></p>
   </section>
 
   <nav id="tabs" role="tablist">
@@ -56,6 +58,7 @@
 </div>
 <script src="connect-webb.js"></script>
 <script src="valv.js"></script>
+<script src="valv-koppla.js"></script>
 <script src="tvnycklar.js"></script>
 <script src="valvet.js"></script>
 </body>

@@ -31,7 +31,9 @@
     var vy = '';
     try { vy = (JSON.parse(localStorage.getItem('webb.skal') || '{}') || {}).vy || ''; } catch (e) {}
     if (/[?&]vy=tv/.test(location.search)) return;
-    if (vy === 'mobil' || (ios && vy !== 'tv')) location.replace((window.WEBB_home || String)('mobil.html'));
+    // ?koppla=<kod> (QR-koden från Koppla en ny enhet) följer med till mobilvyn.
+    var k = /[?&](koppla=[A-Za-z0-9-]+(?:&valv=[^&#]+)?)/.exec(location.search);
+    if (vy === 'mobil' || (ios && vy !== 'tv')) location.replace((window.WEBB_home || String)('mobil.html') + (k ? '?' + k[1] : ''));
   })();
 </script>
 </head>
@@ -93,7 +95,8 @@
           <div class="field" id="v-f3" hidden style="margin-top:8px"><input id="v-url" type="text" placeholder="Valvets adress" autocapitalize="off" spellcheck="false"></div>
           <div class="actions" style="margin-top:10px"><button id="v-go" type="submit" class="primary">Logga in</button><button id="v-adv" type="button">Valvets adress</button></div>
         </form>
-        <div id="v-in" class="actions" hidden><button id="v-sync" class="primary">Synka nu</button><button id="v-out">Logga ut här</button></div>
+        <div id="v-in" class="actions" hidden><button id="v-sync" class="primary">Synka nu</button><button id="v-pair">Koppla en ny enhet</button><button id="v-out">Logga ut här</button></div>
+        <div id="v-kod" class="actions" style="margin-top:8px"><button id="v-code" type="button">Har du en kod? Koppla med koden</button></div>
         <div class="actions" style="margin-top:8px"><a class="btnlink" id="v-valvet" href="valvet.html" target="_blank" rel="noopener">Valvet och kopplingar ↗</a></div>
         <p id="v-msg" class="msg"></p>
       </section>
@@ -188,6 +191,7 @@
 </div>
 <script src="connect-webb.js"></script>
 <script src="valv.js"></script>
+<script src="valv-koppla.js"></script>
 <script src="tvnycklar.js"></script>
 <script src="spotify-web.js"></script>
 <script src="musik.js"></script>

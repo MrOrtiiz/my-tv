@@ -2005,6 +2005,9 @@
           else toast('Allt är redan synkat.');
         });
       }, when);
+      if (window.ValvKoppla) {
+        row(card, '<path d="M4 7.5V5.5A1.5 1.5 0 0 1 5.5 4h2M16.5 4h2A1.5 1.5 0 0 1 20 5.5v2M20 16.5v2a1.5 1.5 0 0 1-1.5 1.5h-2M7.5 20h-2A1.5 1.5 0 0 1 4 18.5v-2"/><rect x="8" y="8" width="3" height="3"/><rect x="13" y="8" width="3" height="3"/><rect x="8" y="13" width="3" height="3"/><path d="M13 13h3v3"/>', 'Koppla en ny enhet', 'Visar en QR-kod och en kod: den nya enheten får allt utan huvudfrasen', function () { ValvKoppla.visa(); });
+      }
       row(card, ICON.key, 'Valvet och kopplingar', 'Vilka nycklar som finns, alla kopplingar och konton, och TV:arna', function () {
         location.href = (window.WEBB_home || String)('valvet.html');
       });
@@ -2018,6 +2021,9 @@
     }
     // Ett riktigt formulär med ett fast kontonamn, så att Lösenord/nyckelringen (och andra lösenordshanterare) kan
     // spara huvudfrasen och fylla i den nästa gång.
+    if (window.ValvKoppla) {
+      row(card, '<path d="M4 7.5V5.5A1.5 1.5 0 0 1 5.5 4h2M16.5 4h2A1.5 1.5 0 0 1 20 5.5v2M20 16.5v2a1.5 1.5 0 0 1-1.5 1.5h-2M7.5 20h-2A1.5 1.5 0 0 1 4 18.5v-2"/><rect x="8" y="8" width="3" height="3"/><rect x="13" y="8" width="3" height="3"/><rect x="8" y="13" width="3" height="3"/><path d="M13 13h3v3"/>', 'Har du en kod?', 'Koppla den här enheten med en kod från en enhet som redan är kopplad', function () { ValvKoppla.anslut(); });
+    }
     var box = el('form', 'edit', card);
     box.setAttribute('autocomplete', 'on');
     box.onsubmit = function (e) { e.preventDefault(); };
@@ -2384,6 +2390,11 @@
       toast('Nycklarna uppdaterades från valvet.');
     });
     Valv.auto(function () { location.reload(); });
+    // Frågan på en ny enhet (valv-koppla.js): "Logga in med huvudfrasen i stället" öppnar Mer vid valvets formulär.
+    window.ValvKopplaFras = function () {
+      show('mer');
+      setTimeout(function () { var f = document.querySelector('.valv input[type=password]'); if (f) { f.scrollIntoView({block: 'center'}); f.focus(); } }, 200);
+    };
   }
   // Rörelsen står still när My TV inte syns (batteriet); tillbaka: minuten och kärnan igen.
   document.addEventListener('visibilitychange', function () {

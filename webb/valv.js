@@ -1,6 +1,6 @@
 /*
  * O.R.T.I.-valvet i webbläsaren (My TV på webben: index.html och mobil.html). Nycklarna och länkarna på ett ställe:
- * en ny webbläsare behöver bara huvudfrasen, sedan fylls allt i. Ändras något här skickas det till valvet, och de
+ * en ny webbläsare behöver bara huvudfrasen (eller en kopplingskod från en inloggad enhet), sedan fylls allt i. Ändras något här skickas det till valvet, och de
  * andra webbläsarna får det nästa gång de öppnas (eller kommer tillbaka till My TV).
  *
  * Huvudfrasen → PBKDF2-SHA256 (310 000 varv) → 64 byte: AES-GCM-nyckeln (32) och token till valvet (32), plus valvets
@@ -232,18 +232,92 @@ var Valv = (function () {
           write(SNAP, {});
           return sync().then(function (st) { st.created = true; return st; });
         }
-        return open(c, r).catch(function () { throw new Error('fel huvudfras'); }).then(function (remote) {
-          write(KEY, c);
-          // Första gången på enheten: valvet vinner där båda har något; det som bara finns här skickas till valvet.
-          var local = collect(), merged = JSON.parse(JSON.stringify(remote));
-          Object.keys(local).forEach(function (k) { if (!filled(merged[k])) merged[k] = local[k]; });
-          // Connects TV:ar: både de som finns här och de i valvet.
-          if (window.ConnectWebb) {
-            merged['connect.tvs'] = ConnectWebb.mergeTvs(local['connect.tvs'], remote['connect.tvs'], []);
-          }
-          var reload = apply(merged);
-          write(SNAP, remote);
-          return sync().then(function (st) { st.reload = st.reload || reload; st.changed = true; st.loggedIn = true; return st; });
+        return open(c, r).catch(function () { throw new Error('fel huvudfras'); }).then(function (remote) { return join(c, remote); });
+      });
+    });
+  }
+
+  /** Första gången på enheten: valvet vinner där båda har något; det som bara finns här skickas till valvet. */
+  function join(c, remote) {
+    write(KEY, c);
+    var local = collect(), merged = JSON.parse(JSON.stringify(remote || {}));
+    Object.keys(local).forEach(function (k) { if (!filled(merged[k])) merged[k] = local[k]; });
+    // Connects TV:ar: både de som finns här och de i valvet.
+    if (window.ConnectWebb) {
+      merged['connect.tvs'] = ConnectWebb.mergeTvs(local['connect.tvs'], (remote || {})['connect.tvs'], []);
+    }
+    var reload = apply(merged);
+    write(SNAP, remote || {});
+    return sync().then(function (st) { st.reload = st.reload || reload; st.changed = true; st.loggedIn = true; return st; });
+  }
+
+  // MARK: - Koppla en ny enhet (2026-12-10): kopplingskod och QR-kod i stället för huvudfrasen
+  //
+  // En inloggad enhet gör en kod på 10 tecken (ABCDE-FGHJK). Koden → PBKDF2 (100 000 varv) → id, nyckel och token för
+  // en tillfällig post i valvet, med valvets id, nyckel och token krypterade i (aldrig huvudfrasen). Den nya enheten
+  // skriver koden (eller skannar QR-koden, som öppnar My TV med ?koppla=<kod>), läser posten och loggas in. Posten
+  // gäller i 10 minuter och skrivs över ("använd") så fort den nya enheten har kopplats eller fönstret stängs.
+
+  var PAIR_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', PAIR_TTL = 600000;
+  function pairNorm(code) {
+    return String(code || '').toUpperCase().split('')
+      .filter(function (ch) { return PAIR_ABC.indexOf(ch) >= 0; }).join('');
+  }
+  function pairCfg(code, url) {
+    return crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']).then(function (b) {
+      return crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('orti-koppla:v1'), iterations: 100000}, b, 640);
+    }).then(function (bits) {
+      var h = hex(bits);
+      return {id: h.slice(0, 32), key: h.slice(32, 96), token: h.slice(96, 160), url: url || ''};
+    });
+  }
+  function pairBurn(pc) {
+    return req(pc, 'GET').then(function (r) {
+      if (r.status !== 200) return;
+      return seal(pc, {v: 1, used: true}).then(function (b) { b.rev = r.rev; return req(pc, 'PUT', b); });
+    }).catch(function () {});
+  }
+  /** Gör en kopplingskod: {code, link, exp, stop()}. stop() gör koden oanvändbar. */
+  function pairStart() {
+    var c = cfg();
+    if (!c) return Promise.reject(new Error('logga in i valvet här först'));
+    var b = crypto.getRandomValues(new Uint8Array(10)), code = '';
+    for (var i = 0; i < 10; i++) code += PAIR_ABC[b[i] % PAIR_ABC.length];
+    var exp = Date.now() + PAIR_TTL;
+    return pairCfg(code, c.url).then(function (pc) {
+      return seal(pc, {v: 1, exp: exp, c: {id: c.id, key: c.key, token: c.token, url: c.url || ''}}).then(function (bx) {
+        return req(pc, 'PUT', bx);
+      }).then(function (w) {
+        if (w.status === 409) throw new Error('försök igen');
+        if (!w.ok) throw new Error(w.error || 'valvet sparade inte (' + w.status + ')');
+        var home = (window.WEBB_home || String)('index.html');
+        // Ett valv på en egen adress: adressen följer med i länken (en skriven kod går till standardadressen).
+        return {code: code, exp: exp, link: new URL(home, document.baseURI).href + '?koppla=' + code + (c.url ? '&valv=' + encodeURIComponent(c.url) : ''),
+          stop: function () { return pairBurn(pc); }};
+      });
+    });
+  }
+  /** Kopplar den här enheten med en kod från en annan enhet. Svarar som login (st.loggedIn). */
+  function pairJoin(code, url) {
+    if (!window.crypto || !crypto.subtle) return Promise.reject(new Error('webbläsaren saknar kryptering (kräver https)'));
+    code = pairNorm(code);
+    if (code.length !== 10) return Promise.reject(new Error('koden har 10 tecken'));
+    url = /^https?:\/\/[^\s]+$/i.test(url || '') ? String(url).replace(/\/+$/, '') : '';
+    return pairCfg(code, url).then(function (pc) {
+      return req(pc, 'GET').then(function (r) {
+        if (r.status === 404 || r.status === 403) throw new Error('koden finns inte – stämmer den?');
+        if (r.status !== 200) throw new Error(r.error || 'valvet svarade ' + r.status);
+        return open(pc, r).then(function (p) {
+          if (!p || p.used || !p.c) throw new Error('koden är redan använd – gör en ny');
+          if (p.exp < Date.now()) throw new Error('koden har gått ut – gör en ny');
+          var c = {id: p.c.id, key: p.c.key, token: p.c.token, url: p.c.url || ''};
+          return req(c, 'GET').then(function (vr) {
+            if (vr.status !== 200) throw new Error(vr.error || 'valvet svarade ' + vr.status);
+            return open(c, vr);
+          }).then(function (remote) {
+            pairBurn(pc);
+            return join(c, remote);
+          });
         });
       });
     });
@@ -385,6 +459,7 @@ var Valv = (function () {
     status: function () { var c = cfg(); return c ? {url: base(c), at: c.at || 0, err: c.err || ''} : null; },
     defaultUrl: DEFAULT_URL,
     login: login, logout: logout, sync: sync, auto: auto,
+    pair: {start: pairStart, join: pairJoin, norm: pairNorm},
     /** Namnen på det som ligger i valvet (aldrig värdena). */
     names: function () { var o = contents(); return Object.keys(o).filter(function (k) { return filled(o[k]); }).sort(); },
     contents: contents,
