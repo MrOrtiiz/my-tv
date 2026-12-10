@@ -15,7 +15,7 @@ const STAGES=[
  ok:['Google-kontot för O.R.T.I. skapat','Mappkartan installerad och aktiv','Kopplingsboken i valvet har alla fyra GitHub-kontona','HA-backup och Chrome Fjärrskrivbord på O.R.T.I.-kontot','Beslut 10 dec: tjänstekontona stannar på MrOrtiiz (ingen e-postflytt) och lösenorden ligger i Apples Lösenord på Yuris iCloud'],
  no:['Lösenorden in i Apples Lösenord (iCloud)','E-post för MrOrtiiz, Samhul-tech och ortiquantum-sketch i boken']},
 {k:'0',n:'Städa och säkra',s:D(12,7),e:D(12,20),p:70,
- ok:['Webb ihop med main','Registret rättat (Jira bort, 8 nya poster)','Kontrollrum v2/v3 och games/ borttagna','Bara v5 installerat överallt utom Paddan','Nattliga backupen påslagen igen'],
+ ok:['Webb ihop med main','Registret rättat (Jira bort, 8 nya poster)','Kontrollrum v2/v3 och games/ borttagna','Bara v5 installerat överallt utom Paddan','Nattliga backupen påslagen igen','Beslut 10 dec: Home Assistant bor på PC:n, EliteDesk behövs inte'],
  no:['Marvel-fönstret bort efter 16 dec','Städa 28 gamla grenar','Flytta backupen till O.R.T.I.-kontots Drive','Rätta registret: hemreläet och servern']},
 {k:'1',n:'Gemensam kod',s:D(12,21),e:D(1,31,2027),p:15,
  ok:['shared/ steg 1: 7 filer delas av tv/ och kontor/','Ugglan och lägesfärgen ligger i shared/ och main'],
@@ -34,7 +34,6 @@ const STAGES=[
  ok:[],no:['Madrid 25–28 juni','Det som blev efter']}
 ];
 STAGES[1].dec=[D(12,16)];
-STAGES[2].dec=[D(1,31,2027)];
 
 const ZONES=['Skärmar','Appar','Molnet','Hemma','Konton och tjänster'];
 const N=[
@@ -71,7 +70,7 @@ const E=[['github','cdn'],['cdn','frame'],['cdn','lg'],['cdn','padda'],['cdn','s
 
 const C=[
 ['hi','PC:n och Mac minin gör samma jobb','PC:n kör HA, hemreläet och rösten nu. Mac minin ska ta Core och den lokala AI:n. Utan tydlig fördelning blir det dubbelt arbete och en flytt mitt i allt. PC:n har bara 8 GB, så HA-maskinen kan inte få mer än 2 GB.','Lås rollerna som Yuri beslutade 8 dec: PC:n = Home Assistant, hemreläet, backup av Mac minin. Mac minin = Core, lokal AI, minne, nycklar, familjens moln. Whisper/Piper stannar i HA på PC:n. Köp 16 GB RAM till PC:n (cirka 400 kr) så HA får 4 GB. Inget flyttas förrän Core är igång.','Nu, och flyttlista i etapp 2 vecka 1'],
-['mid','Var Home Assistant ska bo: PC:n eller EliteDesk','Beslut 5 står öppet till 31 jan, men HA kör redan på PC:n och PC:n har tagit EliteDeskens roll. Registret och kostnaden räknar fortfarande med EliteDesk.','Stäng beslut 5 som "PC:n". Stryk EliteDesk ur kostnaden och ändra registerposten "O.R.T.I.-servern (Mac mini + EliteDesk)" till Mac mini + PC.','Vecka 50'],
+['lo','Var Home Assistant ska bo: PC:n eller EliteDesk','Beslut 5 stod öppet till 31 jan, men HA kör redan på PC:n och PC:n har tagit EliteDeskens roll.','Beslutat 10 dec: Home Assistant bor på PC:n. EliteDesk är struken ur planen och registret.','Klart 10 dec'],
 ['hi','Två O.R.T.I. och fyra GitHub-konton','MrOrtiiz äger koden, Samhul-tech är jobbets, ortiquantum-sketch är Claudes nyckel och familjenortizgarcia-gif är tomt. Jobbets O.R.T.I. (kontor/) ligger i samma repo som den privata. Lätt att blanda ihop vem som gör vad.','En regel per konto i kopplingsboken: MrOrtiiz = ägare och tjänstekontonas konto (2FA, återställningskoder i nödpärmen), ortiquantum-sketch = Claude, Samhul-tech = bara jobbet (HUL-lagerkartan). Radera det tomma kontot. Inga jobbdata i den privata O.R.T.I.; kontor/ får vara kvar som den är.','Vecka 50'],
 ['lo','Lösenord: valvet eller lösenordsappen','Både valvet och en lösenordshanterare kan hålla hemligheter. Ligger samma lösenord på två ställen glöms det ena bort när det byts.','Beslutat 10 dec: lösenord bara i Apples Lösenord på Yuris iCloud-konto. Valvet håller API-nycklarna som TV:arna behöver och kopplingsboken (vilket konto, vilken e-post), aldrig lösenord.','Vecka 50'],
 ['mid','HA-nyckeln är ogiltig','Claudes nyckel till Home Assistant slutade fungera när nycklarna rensades. Utan den går det inte att koppla HA Voice, lampor eller dörrklockan i vecka 51.','Yuri skapar en ny långlivad nyckel i HA (Profil, Säkerhet) och lägger den i valvet. Claude sparar den krypterat på PC:n igen.','Före vecka 51'],
@@ -95,7 +94,6 @@ const WK=[
 
 const DC=[
 ['Nu','Godkänna planen','Ja. Fas 1 går helt utan Mac minin och mycket är redan gjort.'],
-['Senast 31 jan','Var HA ska bo','PC:n. Den kör redan och är Yuris egen. EliteDesk behövs inte.'],
 ['Senast 12 feb','Mac mini 32/256 eller 24/512','32 GB och 256 GB, plus 4 TB extern disk. Mer minne betyder mer för lokal AI än intern disk.'],
 ['Senast 26 apr','Apple Developer Program','Ja, cirka 80 kr i månaden. Behövs för iOS-appen i etapp 4.']
 ];

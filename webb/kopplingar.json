@@ -430,8 +430,8 @@
       "filer": ["android/padda.js", "android/build.sh", ".github/workflows/android.yml", "docs/hemma.md"], "registrerad": "2026-12-08"
     },
     {
-      "id": "server", "namn": "O.R.T.I.-servern (Mac mini + EliteDesk)", "kategori": "planerat", "status": "planerad",
-      "vad": "Egen server för O.R.T.I. med Tailscale, AI-bryggan (LiteLLM, Ollama som reserv) och minnet.",
+      "id": "server", "namn": "O.R.T.I.-servern (Mac mini + PC)", "kategori": "planerat", "status": "planerad",
+      "vad": "Egen server för O.R.T.I. med Tailscale, AI-bryggan (LiteLLM, Ollama som reserv) och minnet. Home Assistant bor på PC:n (beslut 2026-12-10, ingen EliteDesk); Mac minin blir Core.",
       "var": ["Hemma"], "konto": "", "nycklar": [], "utanforValvet": "", "registrerad": "2026-12-03"
     }
   ]
