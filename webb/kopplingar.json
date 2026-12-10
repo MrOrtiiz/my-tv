@@ -321,9 +321,9 @@
     },
     {
       "id": "orti-konto", "namn": "O.R.T.I.-kontot (Google)", "kategori": "drift", "status": "aktiv",
-      "vad": "Ett eget Google-konto för O.R.T.I. (beslut 2026-12-04). Dess e-post blir inloggningen för tjänstekontona (GitHub, Cloudflare, Anthropic, Fish, Azure, TomTom, TMDB, Spotifys utvecklarapp, Google Cloud för dörrklockan), och dess Drive har mappen O.R.T.I. med en fast struktur. Kalendrarna, Levande, MyPeugeot, MyToyota och Spotify-kontot stannar på Yuris privata konto. Skapas i etapp 0a (4–13 dec 2026).",
+      "vad": "Ett eget Google-konto för O.R.T.I. (beslut 2026-12-04). Tjänstekontona (GitHub, Cloudflare, Anthropic, Fish, Azure, TomTom, TMDB, Spotifys utvecklarapp, Google Cloud för dörrklockan) byter inte e-post utan stannar kopplade till MrOrtiiz (beslut 2026-12-10). Dess Drive har mappen O.R.T.I. med en fast struktur. Kalendrarna, Levande, MyPeugeot, MyToyota och Spotify-kontot stannar på Yuris privata konto. Skapas i etapp 0a (4–13 dec 2026).",
       "var": ["Alla"], "konto": "O.R.T.I.-kontot (e-posten skrivs bara i kopplingsboken)",
-      "nycklar": [], "utanforValvet": "Lösenord, tvåstegsverifiering och återställningskoder: lösenordshanteraren och nödpärmen.",
+      "nycklar": [], "utanforValvet": "Lösenord, tvåstegsverifiering och återställningskoder: Apples Lösenord på Yuris iCloud-konto och nödpärmen.",
       "uppgifter": [{"id": "epost", "label": "E-post för O.R.T.I.-kontot", "viktig": true}],
       "filer": ["tools/orti-konto/"], "registrerad": "2026-12-04"
     },

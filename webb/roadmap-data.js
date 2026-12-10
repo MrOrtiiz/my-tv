@@ -8,12 +8,12 @@
  *   WK, DC            veckoplanen och de öppna besluten
  */
 const D=(m,d,y=2026)=>Date.UTC(y,m-1,d);
-const T0=D(12,1),T1=D(8,20,2027),TODAY=D(12,9);
+const T0=D(12,1),T1=D(8,20,2027),TODAY=D(12,10);
 
 const STAGES=[
 {k:'0a',n:'Eget O.R.T.I.-konto',s:D(12,4),e:D(12,13),p:55,
- ok:['Google-kontot för O.R.T.I. skapat','Mappkartan installerad och aktiv','Kopplingsboken i valvet har alla fyra GitHub-kontona','HA-backup och Chrome Fjärrskrivbord på O.R.T.I.-kontot'],
- no:['Byta e-post på tjänstekontona (Cloudflare, Anthropic, Fish, Azure, TomTom, TMDB, Spotify, Google Cloud)','Lösenorden in i Googles lösenordshanterare','E-post för MrOrtiiz, Samhul-tech och ortiquantum-sketch i boken']},
+ ok:['Google-kontot för O.R.T.I. skapat','Mappkartan installerad och aktiv','Kopplingsboken i valvet har alla fyra GitHub-kontona','HA-backup och Chrome Fjärrskrivbord på O.R.T.I.-kontot','Beslut 10 dec: tjänstekontona stannar på MrOrtiiz (ingen e-postflytt) och lösenorden ligger i Apples Lösenord på Yuris iCloud'],
+ no:['Lösenorden in i Apples Lösenord (iCloud)','E-post för MrOrtiiz, Samhul-tech och ortiquantum-sketch i boken']},
 {k:'0',n:'Städa och säkra',s:D(12,7),e:D(12,20),p:70,
  ok:['Webb ihop med main','Registret rättat (Jira bort, 8 nya poster)','Kontrollrum v2/v3 och games/ borttagna','Bara v5 installerat överallt utom Paddan','Nattliga backupen påslagen igen'],
  no:['Marvel-fönstret bort efter 16 dec','Städa 28 gamla grenar','Flytta backupen till O.R.T.I.-kontots Drive','Rätta registret: hemreläet och servern']},
@@ -58,7 +58,7 @@ const N=[
 ['rost',3,'Röst lokalt','temp','Whisper (tal till text) och Piper (svensk röst) i HA, med Claude som agent. Svar på 7–8 sekunder.'],
 ['voice',3,'3 × HA Voice','plan','Finns hemma men är inte inkopplade. Nästa steg i vecka 51.'],
 ['mac',3,'Mac mini: Core','plan','Etapp 2. Core, lokal AI, minne, nycklar, familjens moln, budget och viktiga papper. Modell beslutas senast 12 feb.'],
-['konto',4,'O.R.T.I.-kontot','akt','Google-kontot för allt O.R.T.I.: mappkartan, HA-backup, Chrome Fjärrskrivbord och lösenordshanteraren.'],
+['konto',4,'O.R.T.I.-kontot','akt','Google-kontot för allt O.R.T.I.: mappkartan, HA-backup, Chrome Fjärrskrivbord. Tjänstekontona ligger kvar på MrOrtiiz och lösenorden i Apples Lösenord (beslut 10 dec).'],
 ['backup',4,'Nattlig backup','akt','Buntar repot varje natt 00:00. Ligger ännu i yuri@ortiz.se:s Drive, ska flytta till O.R.T.I.-kontot.'],
 ['claude',4,'Claude','akt','Claude API för O.R.T.I.:s svar på TV:arna och som samtalsagent i Home Assistant.'],
 ['moln',4,'Azure och Fish','akt','O.R.T.I.-rösten på TV:arna. En annan röst än Piper i Home Assistant.'],
@@ -72,11 +72,11 @@ const E=[['github','cdn'],['cdn','frame'],['cdn','lg'],['cdn','padda'],['cdn','s
 const C=[
 ['hi','PC:n och Mac minin gör samma jobb','PC:n kör HA, hemreläet och rösten nu. Mac minin ska ta Core och den lokala AI:n. Utan tydlig fördelning blir det dubbelt arbete och en flytt mitt i allt. PC:n har bara 8 GB, så HA-maskinen kan inte få mer än 2 GB.','Lås rollerna som Yuri beslutade 8 dec: PC:n = Home Assistant, hemreläet, backup av Mac minin. Mac minin = Core, lokal AI, minne, nycklar, familjens moln. Whisper/Piper stannar i HA på PC:n. Köp 16 GB RAM till PC:n (cirka 400 kr) så HA får 4 GB. Inget flyttas förrän Core är igång.','Nu, och flyttlista i etapp 2 vecka 1'],
 ['mid','Var Home Assistant ska bo: PC:n eller EliteDesk','Beslut 5 står öppet till 31 jan, men HA kör redan på PC:n och PC:n har tagit EliteDeskens roll. Registret och kostnaden räknar fortfarande med EliteDesk.','Stäng beslut 5 som "PC:n". Stryk EliteDesk ur kostnaden och ändra registerposten "O.R.T.I.-servern (Mac mini + EliteDesk)" till Mac mini + PC.','Vecka 50'],
-['hi','Två O.R.T.I. och fyra GitHub-konton','MrOrtiiz äger koden, Samhul-tech är jobbets, ortiquantum-sketch är Claudes nyckel och familjenortizgarcia-gif är tomt. Jobbets O.R.T.I. (kontor/) ligger i samma repo som den privata. Lätt att blanda ihop vem som gör vad.','En regel per konto i kopplingsboken: MrOrtiiz = ägare (O.R.T.I.-mail, 2FA, återställningskoder i nödpärmen), ortiquantum-sketch = Claude, Samhul-tech = bara jobbet (HUL-lagerkartan). Radera det tomma kontot. Inga jobbdata i den privata O.R.T.I.; kontor/ får vara kvar som den är.','Vecka 50'],
-['hi','Lösenord: valvet eller Google','Både valvet och Googles lösenordshanterare kan hålla hemligheter. Ligger samma lösenord på två ställen glöms det ena bort när det byts.','Lösenord bara i Googles lösenordshanterare på O.R.T.I.-kontot. Valvet håller API-nycklarna som TV:arna behöver och kopplingsboken (vilket konto, vilken e-post), aldrig lösenord.','Vecka 50'],
+['hi','Två O.R.T.I. och fyra GitHub-konton','MrOrtiiz äger koden, Samhul-tech är jobbets, ortiquantum-sketch är Claudes nyckel och familjenortizgarcia-gif är tomt. Jobbets O.R.T.I. (kontor/) ligger i samma repo som den privata. Lätt att blanda ihop vem som gör vad.','En regel per konto i kopplingsboken: MrOrtiiz = ägare och tjänstekontonas konto (2FA, återställningskoder i nödpärmen), ortiquantum-sketch = Claude, Samhul-tech = bara jobbet (HUL-lagerkartan). Radera det tomma kontot. Inga jobbdata i den privata O.R.T.I.; kontor/ får vara kvar som den är.','Vecka 50'],
+['lo','Lösenord: valvet eller lösenordsappen','Både valvet och en lösenordshanterare kan hålla hemligheter. Ligger samma lösenord på två ställen glöms det ena bort när det byts.','Beslutat 10 dec: lösenord bara i Apples Lösenord på Yuris iCloud-konto. Valvet håller API-nycklarna som TV:arna behöver och kopplingsboken (vilket konto, vilken e-post), aldrig lösenord.','Vecka 50'],
 ['mid','HA-nyckeln är ogiltig','Claudes nyckel till Home Assistant slutade fungera när nycklarna rensades. Utan den går det inte att koppla HA Voice, lampor eller dörrklockan i vecka 51.','Yuri skapar en ny långlivad nyckel i HA (Profil, Säkerhet) och lägger den i valvet. Claude sparar den krypterat på PC:n igen.','Före vecka 51'],
 ['mid','28 gamla grenar väntar','Grenar som jarvis-hemma och lagesfarg är redan ersatta av nyare kod i main. Kvar blir de förvirrande och någon kan råka installera en gammal.','Claude listar varje gren med "ersatt" eller "behövs", sparar dem som arkiv-taggar (så inget försvinner) och tar bort grenarna efter Yuris ja. Kvar blir main, webb och sport-data.','Vecka 51'],
-['mid','Laddarna är fastlödda i MrOrtiiz/my-tv','Alla TV:ar, kompisens projektor och drygt 20 filer har adressen inbyggd. Blir kontot låst igen, som 5 dec, står alla skärmar still.','Repot stannar där det är. Säkra MrOrtiiz med O.R.T.I.-mailen och 2FA i vecka 50. På sikt en egen adress på Cloudflare som pekar på repot, och den läggs in nästa gång en TV ändå installeras om.','Vecka 50, adressen i etapp 2'],
+['mid','Laddarna är fastlödda i MrOrtiiz/my-tv','Alla TV:ar, kompisens projektor och drygt 20 filer har adressen inbyggd. Blir kontot låst igen, som 5 dec, står alla skärmar still.','Repot stannar där det är. Säkra MrOrtiiz med 2FA i vecka 50, eftersom också tjänstekontona hänger på det (beslut 10 dec). På sikt en egen adress på Cloudflare som pekar på repot, och den läggs in nästa gång en TV ändå installeras om.','Vecka 50, adressen i etapp 2'],
 ['lo','jsDelivr visar gammal kod','Efter en ändring kan en TV ladda den gamla versionen en stund. Jobbstickan läser bara ny kod vid appstart.','Förvärmningen efter varje push behålls. Funktion 4 "Kanaler stabil/beta" (vecka 52–1) ger varje skärm en tydlig kanal och en knapp för att hämta nytt.','Vecka 52–1'],
 ['mid','Testerna faller redan före ändringar','Office har 1 fel (Mission Control-räknaren), hemma 3 fel (HA-nyckeln) och Connect kräver en låtsasserver. Riktiga fel kan gömma sig bland de kända.','Laga Mission Control-testet, låt hemmatesterna använda låtsas-HA, och gör ett enda kommando som kör allt. Grönt från noll innan shared/ steg 2.','Vecka 50'],
 ['lo','kompis/ står still','My TV för andra får varken v5, ugglan eller shared/, men har egna kopior av samma filer (sök, Barça, dansgolvet). Fel som lagas i O.R.T.I. lagas inte där.','Behåll beslutet: kompis/ är en egen produkt utanför O.R.T.I. Ge den en egen stabil version och kopiera in rättningar medvetet, en gång per månad, i stället för att länka till shared/.','Efter etapp 1'],
@@ -86,7 +86,7 @@ const C=[
 ];
 
 const WK=[
-['Vecka 50','7–13 dec','Grund: e-postbyten, lösenord, registret, testerna, säkra MrOrtiiz, flytta backupen.',1],
+['Vecka 50','7–13 dec','Grund: lösenorden i Apples Lösenord, registret, testerna, säkra MrOrtiiz, flytta backupen.',1],
 ['Vecka 51','14–20 dec','HA Voice, lampor och dörrklockan via PC:n. Ny HA-nyckel. Marvel bort efter 16 dec.'],
 ['Vecka 52–1','21 dec–10 jan','Enhetsstatus, kvotvakt, kanaler stabil/beta.'],
 ['Vecka 2–3','11–24 jan','Matchnotiser, dags att åka, elbilens kostnad, läggdags på barnens LG, IPTV på webben.'],
