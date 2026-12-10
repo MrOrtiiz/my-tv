@@ -1798,6 +1798,10 @@
       row(o, '<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5"/><path d="M15 6.5V20"/>', 'O.R.T.I. Roadmap', 'Vad som är gjort, vad som är kvar och hur allt hänger ihop', function () {
         location.href = (window.WEBB_home || String)('roadmap.html');
       });
+      // O.R.T.I.:s hjärna (webb/hjarna.html): allt O.R.T.I. som prickar i en hjärna, i fem färger
+      row(o, '<circle cx="12" cy="12" r="2.2"/><circle cx="5" cy="7" r="1.6"/><circle cx="19" cy="6" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="18.5" cy="17.5" r="1.6"/><path d="M6.4 7.8l3.8 2.9M17.6 7l-3.9 3.4M7.3 17l3.1-3.4M17.1 16.5l-3.3-3.1M5 8.6v7.8M19 7.6v8.3"/>', 'O.R.T.I.:s hjärna', 'Installerat, kommer, krockar, lösningar och förslag', function () {
+        location.href = (window.WEBB_home || String)('hjarna.html');
+      });
       row(o, ICON.sync, 'Starta om', 'Laddar om My TV med den senaste koden', restart);
 
       el('h2', 'sec', v, 'Inställningar');

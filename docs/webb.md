@@ -332,3 +332,17 @@ den som genväg på iPhone, iPad och Mac. Grenen `webb` tas aldrig bort; när al
 
 Mer → O.R.T.I. Studio (mobilvyn och TV-vyn): prova ändringar i den riktiga O.R.T.I. (färger, delar, rutor, skärmsläckare,
 intro, ikoner) och få en prompt till Claude. Sparar aldrig något i O.R.T.I. Se `docs/studio.md`.
+
+## O.R.T.I.:s hjärna (`hjarna.html`, 2026-12-10)
+
+Mer → O.R.T.I.:s hjärna (mobilvyn och TV-vyn): hela O.R.T.I. som prickar i en hjärna som roterar (Canvas 2D med egen
+3D-projektion, inga bibliotek). Fem färger: installerat (isblå), kommer (guld), krockar (röd), lösningar (grön) och
+förslag (lila). Dra för att vrida, nyp eller scrolla för att zooma, tryck på en prick för panelen. Färgknapparna: första
+trycket visar bara den färgen. Tidsreglaget visar hjärnan fram till ett datum (registreringsdag eller etappens slut).
+
+Data, så att hjärnan följer med av sig själv:
+- `kopplingar.json`: varje koppling (aktiv = installerat, annars kommer).
+- `roadmap-data.js`: etapperna (gjort/kvar), kopplingskartan och krockarna med lösningar. Delas med `roadmap.html`,
+  så ändra planen där och båda sidorna följer med.
+- `EXTRA` i `hjarna.html`: det som bara står i arbetslistan i Drive, krockar som inte står i roadmapen än och förslagen.
+  `KROCK_REL` säger vilka prickar en krock gäller (efter rubriken).
