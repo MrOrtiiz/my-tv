@@ -400,7 +400,8 @@ window.MobilHud = (function () {
         g.beginPath(); g.arc(nx, ny, 1.5, 0, Math.PI * 2); g.fill();
       }
       var rot = (ts / 1000) * 3 % 360, back = -(ts / 1000) * 9 % 360;
-      var lc = asKind === 'uggla' ? ringCol() : null;
+      // Ugglan: ringen har alltid lägets färg. Kärnan och hjärnan: bara medan O.R.T.I. lyssnar, tänker, pratar … (Hej ORTI).
+      var lc = asKind === 'uggla' || lage !== 'redo' ? ringCol() : (fc = null);
       for (i = 0; i < 24; i++) {
         var d0 = i * 15 + rot, gold = i % 6 === 0;
         if (lc) arcAt(g, HC, HC, 164 * hk, d0, d0 + 10.3, 4 * k, rgba(lc, gold ? 0.62 : 0.44));

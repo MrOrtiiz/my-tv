@@ -337,11 +337,11 @@
     {
       "id": "homeassistant", "namn": "Home Assistant", "kategori": "hem", "status": "aktiv",
       "vad": "Smarta hemmet med Claude som hjärna (Home Assistant OS i hemnätet, sedan 2026-12-08): The Frame, IKEA-lamporna via Dirigera, Nest-högtalarna och Roborock, med Assist på svenska. Paddan styr huset med O.R.T.I. Hem (tv/hemstyr.js): lampor, media, dammsugaren och O.R.T.I.-fältet till Assist. Hemma-TV:arna visar husets läge i Command Center Hemma (tv/hemcc.js). Lås, larm, garage och dörrar styrs aldrig (shared/hass-skydd.js). Adressen och token ligger i valvet och skickas till TV:arna och Paddan från Valvet och kopplingar → TV:arna. Planerat: ström och Art Mode från O.R.T.I. Connect (branchen ha-forberedd), rösten med eget väckord (Hej ORTI) och Peugeots lås och tuta (Stellantis Vehicles, MQTT).",
-      "var": ["Hemma-TV", "Paddan", "Connect"], "konto": "Home Assistant (eget konto på servern hemma)",
+      "var": ["Hemma-TV", "Paddan", "Connect", "Mobil"], "konto": "Home Assistant (eget konto på servern hemma)",
       "nycklar": ["hemma.hass.url", "hemma.hass.token"],
       "utanforValvet": "Lösenordet till Home Assistant: lösenordshanteraren. Webhook-adressen för strömmen (ha-forberedd) sparas bara i mobilen.",
       "uppgifter": [{"id": "konto", "label": "Användarnamn i Home Assistant", "viktig": true}],
-      "filer": ["tv/hass.js", "tv/hemcc.js", "tv/hemstyr.js", "android/padda.js", "shared/hass-skydd.js", "webb/valv.js", "docs/hemma.md"], "registrerad": "2026-12-03"
+      "filer": ["tv/hass.js", "tv/hemcc.js", "tv/hemstyr.js", "android/padda.js", "shared/hass-skydd.js", "webb/valv.js", "webb/hejorti.js", "docs/hemma.md"], "registrerad": "2026-12-03"
     },
     {
       "id": "ha-claude", "namn": "Claude i Home Assistant (Assist)", "kategori": "hem", "status": "aktiv",
@@ -397,6 +397,30 @@
       "var": ["Home Assistant", "Paddan", "Mobil"], "konto": "Home Assistant (användarna på servern hemma)", "nycklar": [],
       "utanforValvet": "Varje mobil loggar in i appen själv.",
       "filer": ["tv/hemstyr.js"], "registrerad": "2026-12-09"
+    },
+    {
+      "id": "ha-nabucasa", "namn": "Home Assistant Cloud (Nabu Casa)", "kategori": "hem", "status": "aktiv",
+      "vad": "Fjärråtkomst till Home Assistant utifrån med https (….ui.nabu.casa), så att My TV i mobilen når Assist också utanför hemnätet. Hej ORTI i mobilvyn (webb/hejorti.js) strömmar talet dit med samma token som TV:arna. Ger också Home Assistants molntal (tal till text och text till tal).",
+      "var": ["Home Assistant", "Mobil"], "konto": "Nabu Casa (Home Assistant Cloud)",
+      "nycklar": ["hemma.hass.fjarr", "hemma.hass.token"],
+      "utanforValvet": "Prenumerationen och inloggningen till Nabu Casa sköts i Home Assistant (Inställningar → Home Assistant Cloud).",
+      "uppgifter": [{"id": "epost", "label": "E-post för Nabu Casa-kontot", "viktig": true}],
+      "filer": ["webb/hejorti.js", "webb/valv.js", "docs/hejorti.md"], "registrerad": "2026-12-10"
+    },
+    {
+      "id": "hejorti-webb", "namn": "Hej ORTI i mobilen (webben)", "kategori": "hem", "status": "aktiv",
+      "vad": "Mobilen hör väckordet Hej ORTI medan My TV är öppen, med Paddans egen väckordsmotor och modell byggd till WebAssembly (webb/hejorti/). Talet går till Home Assistants Assist (tal till text, Claude, text till tal) via Nabu Casa; kärnan eller ugglan visar läget med färg. Lyssnar aldrig i bakgrunden eller med låst skärm (iOS).",
+      "var": ["Mobil"], "konto": "",
+      "nycklar": ["hemma.hass.fjarr", "hemma.hass.token"],
+      "utanforValvet": "På/av sparas bara i webbläsaren (webb.hejorti).",
+      "filer": ["webb/hejorti.js", "webb/hejorti/", "tools/hejorti-wasm/", "docs/hejorti.md"], "registrerad": "2026-12-10"
+    },
+    {
+      "id": "hejsiri-orti", "namn": "Hej Siri, ORTI (genväg)", "kategori": "hem", "status": "planerad",
+      "vad": "En genväg i iPhone som heter ORTI: Siri dikterar, Home Assistant-appens Assist svarar (Claude) och Siri läser upp. Fungerar med låst skärm, i AirPods och i bilen. Byggs i Genvägar i mobilen enligt docs/hejorti.md.",
+      "var": ["Mobil", "Home Assistant"], "konto": "", "nycklar": [],
+      "utanforValvet": "Genvägen och Home Assistant-appens inloggning finns bara i mobilen.",
+      "filer": ["docs/hejorti.md"], "registrerad": "2026-12-10"
     },
     {
       "id": "paddan", "namn": "Paddan (Abilia-plattan med Free My TV)", "kategori": "drift", "status": "aktiv",

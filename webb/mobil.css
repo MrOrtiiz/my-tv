@@ -244,6 +244,16 @@ h2.sec small { margin-left: auto; font-size: 12px; letter-spacing: 0; text-trans
 #toast { position: fixed; z-index: 50; left: 50%; bottom: calc(var(--tab) + var(--sab) + 14px); transform: translateX(-50%); max-width: calc(100% - 32px);
   padding: 11px 16px; border-radius: 14px; background: color-mix(in srgb, var(--t-panel) 96%, transparent); border: 1px solid var(--line); font-size: 14px; box-shadow: 0 12px 30px rgba(0, 0, 0, .5); }
 
+/* Hej ORTI (hejorti.js): vad du sa och vad O.R.T.I. svarade */
+.hejorti-bubbla { position: fixed; z-index: 49; left: 16px; right: 16px; bottom: calc(var(--tab) + var(--sab) + 14px); padding: 12px 16px;
+  border-radius: 16px; background: color-mix(in srgb, var(--t-panel) 96%, transparent); border: 1px solid var(--line);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .5); font-size: 15px; line-height: 1.35; opacity: 0; transform: translateY(12px);
+  pointer-events: none; transition: opacity .25s, transform .25s; }
+.hejorti-bubbla.on { opacity: 1; transform: none; pointer-events: auto; }
+.hejorti-bubbla p { margin: 0; }
+.hejorti-bubbla .hb-me { color: var(--dim); font-size: 13px; margin-bottom: 4px; }
+.hejorti-bubbla .hb-me:empty { display: none; }
+
 /* MARK: - iPad och större skärmar */
 
 @media (min-width: 700px) {

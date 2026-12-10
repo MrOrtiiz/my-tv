@@ -150,6 +150,13 @@ iPhone och iPad öppnar mobilvyn (index.html skickar dit). Byggd för pekskärm,
 - IPTV via `iptv/api.js` + `iptv/store.js` och `shim.js` (proxyn, lagringen som fliken IPTV). Apparna i `appar.js`
   (delas med TV-vyn). På Macen: Inställningar → Mobilvy.
 
+## Hej ORTI i mobilvyn (`hejorti.js`, `hejorti/`, 2026-12-10)
+
+Mobilen hör "Hej ORTI" medan My TV är öppen: Paddans väckordsmotor och modell som WebAssembly, talet till Home
+Assistants Assist via Nabu Casa (`hemma.hass.fjarr` i valvet), svaret uppläst och i en bubbla. Kärnan, ugglan eller
+hjärnan visar läget i ringen (lyssnar, tänker, pratar, fel). På/av och adressen: Mer → Hej ORTI och Home Assistant
+utifrån. Allt om det, och genvägen "Hej Siri, ORTI" för låst skärm: `docs/hejorti.md`. Bygget: `tools/hejorti-wasm/`.
+
 ## O.R.T.I.-valvet: nycklarna på ett ställe (`valv.js`, `proxy/valv/`)
 
 Mobilvyn: Mer → O.R.T.I.-valvet. TV-vyn: Inställningar → O.R.T.I.-valvet. Skriv huvudfrasen: finns valvet hämtas
