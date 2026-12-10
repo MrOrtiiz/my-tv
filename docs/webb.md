@@ -333,22 +333,32 @@ den som genväg på iPhone, iPad och Mac. Grenen `webb` tas aldrig bort; när al
 Mer → O.R.T.I. Studio (mobilvyn och TV-vyn): prova ändringar i den riktiga O.R.T.I. (färger, delar, rutor, skärmsläckare,
 intro, ikoner) och få en prompt till Claude. Sparar aldrig något i O.R.T.I. Se `docs/studio.md`.
 
-## O.R.T.I. Roadmap och hjärnan (`roadmap.html`, 2026-12-10)
+## O.R.T.I. Roadmap och hjärnan (`roadmap.html`, `hjarna.html`, 2026-12-10)
 
-Mer → O.R.T.I. Roadmap (mobilvyn och TV-vyn) är en sida: rubriken och siffrorna, sedan **O.R.T.I.:s hjärna**
-(`#hjarnan`, koden i `hjarna.js`), tidslinjen, etapperna, kopplingskartan, krockarna, veckoplanen och besluten.
-`hjarna.html` finns kvar och skickar till `roadmap.html#hjarnan`.
+Mer → O.R.T.I. Roadmap (mobilvyn och TV-vyn) är en sida: rubriken och siffrorna, sedan **O.R.T.I.:s hjärna** i en ram
+(`#hjarnan`, `hjarna.html?embed`), tidslinjen, etapperna, kopplingskartan, krockarna, veckoplanen och besluten.
+"Öppna i helskärm" (och adressen `hjarna.html`) visar hjärnan ensam.
 
-Hjärnan: hela O.R.T.I. som prickar i en roterande hjärna (Canvas 2D med egen 3D-projektion, inga bibliotek). Fem färger:
-installerat (isblå), kommer (guld), krockar (röd), lösningar (grön) och förslag (lila). Dra åt sidan för att vrida
-(lodrätt rullar sidan), nyp eller +/− för att zooma, tryck på en prick för panelen. Färgknapparna: första trycket visar
-bara den färgen. Tidsreglaget visar hjärnan fram till ett datum.
+Hjärnan (Neural Intelligence Sphere): hela O.R.T.I. som tusentals ljuspunkter och tunna neurala trådar i en transparent
+glassfär med en kvantkärna i mitten (Canvas 2D med egen 3D-projektion, inga bibliotek). Fem färger: installerat (isblå),
+kommer (guld), krockar (röd), lösningar (grön), förslag (lila).
+- Tre lägen med mjuka övergångar: Neural sfär, Kvantgalax och Intelligensträd (tangenterna 1–3).
+- Dra för att vrida (i ramen: i sidled; lodrätt skrollar sidan), nyp, scrolla (i ramen: nyp) eller +/− för zoom.
+  Tryck på en prick: kameran vrids dit, grannarna framhävs, panelen har beroendeanalys (direkta, två steg, hela kedjan).
+- Filter på status och område, tidsreglage med uppspelning, sök, pausa rotationen, helskärm, presentationsläge (P).
+- Demo: ▶ Utvecklingen (hjärnan växer fram från 5 nov till i dag) och nio simulerade tillstånd (vila, aktiv, bearbetar,
+  söker, systemfel, problem löst, röst, natt, ny komponent).
+- Inställningar: 16 reglage och förinställningarna Reference (standard), Cinematic och Minimal; sparas i webbläsaren
+  (`orti.hjarna.test.v1`), Kopiera JSON.
 
 Länkar åt båda håll: panelen har "Visa etappen/krocken i roadmapen" och "Visa på kopplingskartan" (händelsen
-`orti:karta`), och etappkorten, krockkorten och kartans panel har "Visa i hjärnan" (`data-hjarna`, `OrtiHjarna.visa(id)`).
+`orti:roadmap` till sidan runt ramen), och etappkorten, krockkorten och kartans panel har "Visa i hjärnan"
+(`data-hjarna` → `OrtiHjarna.visa(id)` i ramen). Ramen pausas när den inte syns (`OrtiHjarna.pause`).
 
 Data, så att allt följer med av sig själv:
 - `kopplingar.json`: varje koppling (aktiv = installerat, annars kommer).
 - `roadmap-data.js`: etapperna, kopplingskartan, krockarna med lösningar, veckoplanen och besluten. Ändra planen här.
-- `EXTRA` i `hjarna.js`: det som bara står i arbetslistan i Drive, krockar som inte står i roadmapen än och förslagen.
-  `KROCK_REL` säger vilka prickar en krock gäller (efter rubriken).
+- I `hjarna.html`: `EXTRA` (det som bara står i arbetslistan i Drive, krockar som inte står i roadmapen än och förslagen),
+  `KROCK_REL` (vilka prickar en krock gäller) och `BORN` (födelsedatum ur git-historiken, uträknade 2026-12-10: första
+  commit som rör komponentens filer, annars första commit som nämner den; nya kopplingar utan datum där använder
+  `registrerad`).

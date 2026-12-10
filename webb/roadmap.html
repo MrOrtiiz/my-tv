@@ -102,49 +102,12 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,system-ui,Inter,sans-serif
 .cr .when{font-size:13px;color:var(--dim);margin-top:8px}
 .lvl{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
 .hi{background:var(--gold)}.mid{background:var(--line)}.lo{background:transparent;border:1.5px solid var(--line)}
-/* hjärnan (hjarna.js) */
-.brain{margin-top:28px;position:relative;overflow:hidden;background:radial-gradient(700px 420px at 50% 52%,#0b1a2a 0%,transparent 72%),color-mix(in srgb,#0C2033 45%,transparent)}
-.brain .bhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 20px;padding:18px 20px 0}
+/* hjärnan: hjarna.html i en ram (?embed) */
+.brain{margin-top:28px;overflow:hidden;background:#02060D}
+.brain .bhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;padding:16px 20px 12px}
 .brain .bhead h2{margin:0}
-.brain .bsub{font-size:14px;color:var(--dim)}
-.bsearch{position:relative;padding:12px 20px 0;max-width:560px;z-index:4}
-.bsearch input{width:100%;font:inherit;color:inherit;border:1px solid var(--rule);background:color-mix(in srgb,#02060D 70%,transparent);border-radius:12px;padding:10px 14px 10px 36px;outline:none}
-.bsearch input:focus{border-color:var(--line)}
-.bsearch svg{position:absolute;left:32px;top:23px;width:16px;height:16px;stroke:var(--dim);fill:none;stroke-width:2}
-.bhits{position:absolute;left:20px;right:20px;top:calc(100% + 4px);background:#0A1A2B;border:1px solid var(--rule);border-radius:12px;overflow:hidden;box-shadow:0 12px 32px #000a}
-.bhits button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:10px 14px;border-top:1px solid var(--rule);cursor:pointer}
-.bhits button:first-child{border-top:0}
-.bhits button:hover,.bhits button:focus-visible{background:var(--glass)}
-.brain .dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor;background:currentColor;display:inline-block}
-.bstage{position:relative;height:clamp(420px,68vh,700px)}
-.bstage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
-.bstage canvas.drag{cursor:grabbing}
-.bnote{position:absolute;left:16px;right:16px;top:8px;font-size:13px;color:var(--dim);text-align:center;pointer-events:none;transition:opacity .6s}
-.bzoom{position:absolute;left:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:2}
-.bzoom button{width:36px;height:36px;border-radius:50%;border:1px solid var(--rule);background:color-mix(in srgb,#0C2033 80%,transparent);color:var(--cream);font:500 20px/1 inherit;cursor:pointer}
-.bpanel{position:absolute;left:12px;right:12px;bottom:12px;max-height:60%;overflow:auto;background:color-mix(in srgb,#0A1A2B 92%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--rule);border-radius:20px;padding:16px 18px 14px;z-index:3;box-shadow:0 16px 40px #000b}
-.bpanel[hidden]{display:none}
-.bpanel .cat{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.02em}
-.bpanel h2{margin:6px 0 6px;font-size:19px;line-height:1.2;padding-right:28px}
-.bpanel p{margin:0 0 8px;font-size:15px}
-.bpanel .when{font-size:13px;color:var(--dim)}
-.bpanel .fix{border-left:3px solid #4ED6A0;padding:4px 0 4px 12px;margin:10px 0}
-.bpanel .fix .lbl{font-size:12px;font-weight:600;color:#4ED6A0;margin-bottom:2px}
-.bpanel .lk{font-size:12px;color:var(--dim);margin:12px 0 6px}
-.bpanel ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.bpanel li button{display:inline-flex;align-items:center;gap:7px;font:inherit;color:inherit;border:1px solid var(--rule);background:var(--glass);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer}
-.bpanel li .dot{width:8px;height:8px}
-.bpanel .rmlink{font:inherit;font-size:14px;font-weight:600;color:var(--gold);background:none;border:0;padding:4px 0;cursor:pointer}
-.bpanel .close{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:0;color:inherit;background:color-mix(in srgb,#487C9C 25%,transparent);cursor:pointer;font-size:18px;line-height:1}
-.bchips{display:flex;gap:8px;overflow-x:auto;padding:6px 20px 4px;scrollbar-width:none}
-.bchips::-webkit-scrollbar{display:none}
-.bchips .chip{flex:none;display:inline-flex;align-items:center;gap:8px;font:inherit;color:inherit;border:1px solid var(--rule);background:color-mix(in srgb,#0C2033 70%,transparent);border-radius:999px;padding:7px 12px;cursor:pointer;font-size:14px}
-.bchips .chip b{font-weight:600;color:var(--cream);font-variant-numeric:tabular-nums}
-.bchips .chip[aria-pressed=false]{opacity:.38}
-.bchips .chip[aria-pressed=false] .dot{box-shadow:none}
-.btime{display:flex;align-items:center;gap:12px;padding:6px 20px 16px;font-size:13px;color:var(--dim)}
-.btime input{flex:1;accent-color:var(--gold)}
-.btime output{min-width:118px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.brain .bopen{color:var(--gold);font-weight:600;font-size:14px;text-decoration:none;padding:6px 0}
+.brain iframe{display:block;width:100%;height:clamp(480px,76vh,800px);border:0;background:#02060D}
 .tohj{font:inherit;font-size:14px;font-weight:600;color:var(--gold);background:none;border:0;padding:6px 0 0;cursor:pointer;min-height:32px}
 .flash{animation:flash 1.6s ease-out}
 @keyframes flash{0%,30%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:0 0 0 3px transparent}}
@@ -191,20 +154,8 @@ footer{color:var(--dim);font-size:13px;padding-bottom:48px}
 </div>
 
 <section class="glass brain" id="hjarnan" aria-label="O.R.T.I.:s hjärna">
-<div class="bhead"><h2>O.R.T.I.:s hjärna</h2><span class="bsub" id="b-sub">Varje prick är en del av O.R.T.I.</span></div>
-<div class="bsearch">
-<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-<input id="b-q" type="search" placeholder="Sök i hjärnan" autocomplete="off" aria-label="Sök i hjärnan">
-<div class="bhits" id="b-hits" hidden></div>
-</div>
-<div class="bstage" id="b-stage">
-<canvas id="b-c" role="img" aria-label="O.R.T.I.:s delar som ett nätverk av prickar i en roterande hjärna"></canvas>
-<div class="bnote" id="b-note">Dra åt sidan för att vrida · nyp för att zooma · tryck på en prick</div>
-<div class="bzoom" id="b-zoom"><button type="button" data-z="+" aria-label="Zooma in">+</button><button type="button" data-z="-" aria-label="Zooma ut">−</button></div>
-<div class="bpanel" id="b-panel" hidden aria-live="polite"></div>
-</div>
-<div class="bchips" id="b-chips" role="group" aria-label="Visa eller dölj färger"></div>
-<div class="btime"><span>Tid</span><input id="b-t" type="range" min="0" max="1000" value="1000" aria-label="Visa hjärnan fram till datum"><output id="b-tv"></output></div>
+<div class="bhead"><h2>O.R.T.I.:s hjärna</h2><a class="bopen" href="hjarna.html">Öppna i helskärm ↗</a></div>
+<iframe id="b-frame" src="hjarna.html?embed" title="O.R.T.I.:s hjärna i 3D: dra för att vrida, tryck på en prick"></iframe>
 </section>
 
 <div class="glass tl" role="img" aria-label="Tidslinje för etapperna från december 2026 till augusti 2027, med i dag den 9 december markerad">
@@ -258,7 +209,6 @@ footer{color:var(--dim);font-size:13px;padding-bottom:48px}
 <footer><div class="wrap">Samma sida finns i My TV under Mer, O.R.T.I. Roadmap. Källor: projektplanen orti-2-0.md, projektets minne (kod och repo, ugglan, backup, design, studio) och repot MrOrtiiz/my-tv (main 5cbe232, webb/kopplingar.json med 50 poster), läst 9 december 2026 kl. 22.</div></footer>
 
 <script src="roadmap-data.js"></script>
-<script src="hjarna.js"></script>
 <script>
 {
 const tb=document.getElementById('tillbaka');if(/githack|jsdelivr|localhost|127\.0\.0\.1/.test(location.hostname)||location.protocol==='file:'){tb.hidden=false;tb.addEventListener('click',e=>{if(history.length>1&&document.referrer){e.preventDefault();history.back()}})}
@@ -319,7 +269,12 @@ const panel=()=>{const n=byId[sel],l=STLAB[n[3]];
   document.getElementById('panel').innerHTML=`<h3>${esc(n[2])}</h3><span class="tag ${l[1]}">${l[0]}</span><p>${esc(n[4])}</p><button class="tohj" type="button" data-hjarna="${n[0]}">Visa i hjärnan ›</button><p class="sub" style="margin-top:14px">Kopplad till</p><ul>${linksOf(sel).map(id=>`<li><button type="button" data-go="${id}">${esc(byId[id][2])}</button></li>`).join('')}</ul>`};
 const pick=id=>{if(!byId[id])return;sel=id;draw();panel()};
 addEventListener('orti:karta',e=>{pick(e.detail);document.getElementById('kopplingar').scrollIntoView({behavior:'smooth',block:'start'})});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-hjarna]');if(b&&window.OrtiHjarna)OrtiHjarna.visa(b.dataset.hjarna)});
+// hjärnan i ramen: korten och kartan visar sin prick där, och prickarna visar sitt kort här
+const bFrame=document.getElementById('b-frame'),brain=()=>{try{return bFrame.contentWindow.OrtiHjarna}catch(e){return null}};
+const toBrain=(id,n=0)=>{const h=brain();if(h&&h.ready){h.visa(id);return}if(n<40)setTimeout(()=>toBrain(id,n+1),150)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hjarna]');if(!b)return;document.getElementById('hjarnan').scrollIntoView({behavior:'smooth',block:'start'});toBrain(b.dataset.hjarna)});
+addEventListener('orti:roadmap',e=>{const t=e.detail;if(t.startsWith('karta:')){dispatchEvent(new CustomEvent('orti:karta',{detail:t.slice(6)}));return}const el=document.querySelector(t);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')});
+new IntersectionObserver(es=>{const h=brain();if(h)h.pause(!es[0].isIntersecting)}).observe(bFrame);
 svg.addEventListener('click',e=>{const g=e.target.closest('.node');if(g)pick(g.dataset.id)});
 svg.addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.id);const ng=svg.querySelector(`[data-id="${g.dataset.id}"]`);if(ng)ng.focus()}});
 document.getElementById('panel').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)pick(b.dataset.go)});

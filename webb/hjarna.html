@@ -2,11 +2,1495 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02060D">
 <title>O.R.T.I.:s hjärna</title>
-<!-- Hjärnan ligger nu överst i O.R.T.I. Roadmap (roadmap.html#hjarnan, koden i hjarna.js). Den här sidan skickar dit. -->
-<meta http-equiv="refresh" content="0; url=roadmap.html#hjarnan">
-<script>location.replace('roadmap.html'+location.search+'#hjarnan')</script>
+<style>
+/* O.R.T.I.:s hjärna (webb/hjarna.html): Neural Intelligence Sphere. Helskärm här, och inbäddad överst i O.R.T.I. Roadmap
+   (roadmap.html, ?embed). Canvas 2D med egen 3D-projektion, inga bibliotek, inga nycklar, inga CDN. Data: kopplingar.json
+   och roadmap-data.js (samma som roadmapen) plus listan EXTRA nedan, annars tydligt märkt demodata. Moderna webbläsare. */
+:root{color-scheme:dark;--bg:#02060D;--ink:#C4E4F2;--dim:#728A9D;--cream:#FFF1CF;--line:rgba(139,200,232,.12);--glass:rgba(7,21,36,.46);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:1.5px solid var(--cream);outline-offset:2px}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+canvas#cv.drag{cursor:grabbing}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(16px) saturate(120%);-webkit-backdrop-filter:blur(16px) saturate(120%)}
+.ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;min-width:34px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:rgba(7,21,36,.42);font-size:13px;color:var(--ink);white-space:nowrap}
+.ib:hover{background:rgba(20,43,64,.6)}
+.ib[aria-pressed=true]{border-color:rgba(255,241,207,.45);color:var(--cream)}
+.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block;background:currentColor;box-shadow:0 0 6px currentColor}
+
+/* toppen */
+#top{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 18px;background:linear-gradient(#02060Dee,#02060D00)}
+#top .back{color:var(--dim);text-decoration:none;font-size:20px;line-height:1;padding:4px 6px}
+#top .ttl{display:flex;flex-direction:column;gap:1px;margin-right:auto}
+#top h1{margin:0;font-size:15px;font-weight:600;color:var(--cream);letter-spacing:.01em}
+#src{font-size:11px;color:var(--dim);display:inline-flex;align-items:center;gap:6px}
+#src .dot{width:6px;height:6px}
+.search{position:relative;width:min(300px,30vw)}
+.search input{width:100%;height:34px;border-radius:999px;border:1px solid var(--line);background:rgba(7,21,36,.42);padding:0 14px 0 32px;outline:none;font-size:13px}
+.search input:focus{border-color:rgba(139,200,232,.35)}
+.search svg{position:absolute;left:11px;top:9px;width:15px;height:15px;stroke:var(--dim);fill:none;stroke-width:1.8}
+#hits{position:absolute;left:0;right:0;top:40px;padding:4px;max-height:320px;overflow:auto}
+#hits button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:8px 10px;font-size:13px}
+#hits button:hover,#hits button:focus-visible{background:rgba(20,43,64,.7)}
+.seg{display:inline-flex;padding:3px;border-radius:999px;border:1px solid var(--line);background:rgba(7,21,36,.42)}
+.seg button{border:0;background:none;border-radius:999px;padding:5px 12px;font-size:13px;color:var(--dim);white-space:nowrap}
+.seg button[aria-pressed=true]{background:rgba(139,200,232,.12);color:var(--cream)}
+
+/* vänster: översikt */
+#ov{position:fixed;left:16px;top:76px;width:236px;z-index:4;padding:14px 14px 12px;transition:opacity .35s,transform .35s}
+#ov.closed{opacity:0;transform:translateX(-12px);pointer-events:none}
+#ov h2,.ph{margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.tot{font-size:30px;font-weight:300;color:var(--cream);line-height:1;font-variant-numeric:tabular-nums}
+.tot small{font-size:12px;color:var(--dim);font-weight:400;margin-left:6px}
+.cnt{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:12px 0 10px;font-size:13px}
+.cnt span{display:flex;align-items:center;gap:8px}
+.cnt b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}
+.meter{height:3px;border-radius:3px;background:rgba(139,200,232,.12);overflow:hidden;margin:6px 0 4px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#8FD3F0,#FFF1CF)}
+.small{font-size:12px;color:var(--dim)}
+.regs{display:flex;flex-direction:column;gap:2px;margin-top:12px;max-height:38vh;overflow:auto}
+.regs button{display:flex;justify-content:space-between;gap:8px;border:0;background:none;border-radius:8px;padding:5px 8px;font-size:12.5px;color:var(--ink);text-align:left}
+.regs button:hover{background:rgba(20,43,64,.6)}
+.regs button[aria-pressed=false]{opacity:.35}
+.regs button b{font-weight:400;color:var(--dim);font-variant-numeric:tabular-nums}
+
+/* höger: detaljer och utveckling */
+.side{position:fixed;right:16px;top:76px;bottom:132px;width:348px;z-index:4;overflow:auto;padding:18px 18px 16px;transition:opacity .35s,transform .35s}
+.side[hidden]{display:block;opacity:0;transform:translateX(14px);pointer-events:none}
+.x{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(139,200,232,.1);color:var(--ink);font-size:16px;line-height:1}
+#det .cat{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.03em}
+#det h2{margin:6px 0 2px;font-size:19px;line-height:1.25;font-weight:600;color:var(--cream);padding-right:30px}
+#det .reg{font-size:12px;color:var(--dim)}
+#det p{margin:10px 0 0;font-size:13.5px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin-top:12px;font-size:12px}
+.meta dt{color:var(--dim)} .meta dd{margin:0}
+.sec{margin-top:16px}
+.dep{display:flex;gap:4px;margin:6px 0 8px}
+.dep button{flex:1;border:1px solid var(--line);background:rgba(7,21,36,.4);border-radius:10px;padding:6px 4px;font-size:12px;color:var(--dim)}
+.dep button[aria-pressed=true]{color:var(--cream);border-color:rgba(255,241,207,.35)}
+.dep button b{display:block;font-size:15px;font-weight:500;color:var(--ink)}
+#mini{width:100%;height:120px;display:block;border-radius:12px;background:rgba(2,6,13,.5);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(7,21,36,.45);border-radius:999px;padding:4px 10px;font-size:12px}
+.chips .dot{width:6px;height:6px}
+.prob{border-left:2px solid #FF5A5F;padding:2px 0 2px 10px;margin-top:8px;font-size:12.5px}
+.prob.ok{border-color:#4ED6A0}
+.prob b{display:block;font-weight:600;color:var(--ink)}
+.note{font-size:11px;color:var(--dim);margin-top:6px}
+#dev label{display:grid;grid-template-columns:1fr 34px;gap:2px 10px;align-items:center;font-size:12px;margin-top:9px}
+#dev label input{grid-column:1/-1;width:100%;accent-color:#8BC8E8;height:16px}
+#dev label output{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#fps{font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dim);margin-top:10px}
+
+/* demotillstånd */
+#states{position:fixed;left:16px;bottom:78px;z-index:6;padding:10px 12px;width:min(560px,calc(100vw - 24px))}
+#states[hidden]{display:none}
+#states .grid{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+#states .grid button{border:1px solid var(--line);background:rgba(7,21,36,.45);border-radius:999px;padding:5px 10px;font-size:12px}
+#states .grid button[aria-pressed=true]{border-color:rgba(255,241,207,.45);color:var(--cream)}
+#banner{position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:4;font-size:12px;color:var(--ink);padding:6px 14px;border-radius:999px;pointer-events:none;transition:opacity .4s;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+#banner.off{opacity:0}
+
+/* botten */
+#bot{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:22px 16px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(#02060D00,#02060Dee 45%);display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"f t c";gap:10px 18px;align-items:center}
+#filters{grid-area:f;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#filters::-webkit-scrollbar{display:none}
+#filters button{flex:none;display:inline-flex;align-items:center;gap:7px;height:32px;border-radius:999px;border:1px solid var(--line);background:rgba(7,21,36,.42);padding:0 11px;font-size:12.5px}
+#filters button b{font-weight:500;color:var(--cream);font-variant-numeric:tabular-nums}
+#filters button[aria-pressed=false]{opacity:.35}
+#filters button[aria-pressed=false] .dot{box-shadow:none}
+#time{grid-area:t;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim)}
+#time input{flex:1;accent-color:#8BC8E8}
+#time output{min-width:104px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+#ctl{grid-area:c;display:flex;gap:6px}
+
+/* presentation (TV) */
+body.present #top,body.present #bot,body.present #ov,body.present .side,body.present #states{opacity:0;pointer-events:none}
+body.present.peek #top{opacity:1;pointer-events:auto}
+#top,#bot{transition:opacity .5s}
+
+@media (max-width:820px){
+  #top{flex-wrap:wrap;gap:8px 8px;padding-bottom:12px}
+  #top .ttl{order:1}
+  #top .tools{order:2;display:flex;gap:6px}
+  .search{order:3;width:auto;flex:1 1 160px}
+  .seg{order:4}
+  .seg button{padding:5px 9px}
+  #ov,.side,#states{left:8px;right:8px;width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 8px);max-height:52vh;overflow:auto;border-radius:20px;z-index:7}
+  #ov.closed{transform:translateY(16px)}
+  .side[hidden]{transform:translateY(16px)}
+  #bot{grid-template-columns:1fr;grid-template-areas:"f" "t" "c";gap:8px;padding-top:16px}
+  #ctl{justify-content:space-between}
+  #banner{top:auto;bottom:178px}
+  .hide-m{display:none}
+}
+@media (min-width:821px){ .only-m{display:none} #top .tools{display:flex;gap:6px} }
+@media (min-width:821px) and (max-width:1180px){ #bot{grid-template-columns:1fr auto;grid-template-areas:"f f" "t c"} .search{width:200px} #top .tools .hide-m{display:none} }
+body:not(.embed) .only-embed{display:none}
+body.embed #top .back,body.embed #top h1{display:none}
+body.embed canvas#cv{touch-action:pan-y}
+.rmlink{font:inherit;font-size:13px;font-weight:600;color:#E3AE4A;background:none;border:0;padding:8px 0 0;cursor:pointer}
+@media (min-width:2400px){ html,body{font-size:17px} #ov{width:300px} .side{width:420px} }
+</style>
 </head>
-<body style="background:#02060D;color:#C4E4F2;font-family:system-ui,sans-serif"><p><a href="roadmap.html#hjarnan" style="color:#FFF1CF">O.R.T.I.:s hjärna finns nu i O.R.T.I. Roadmap</a></p></body>
+<body>
+<canvas id="cv" aria-label="O.R.T.I.:s hjärna som en transparent sfär med neurala kopplingar"></canvas>
+
+<header id="top">
+  <a class="back" id="back" href="roadmap.html" aria-label="Tillbaka till roadmapen">‹</a>
+  <div class="ttl"><h1>O.R.T.I.:s hjärna</h1><span id="src"><span class="dot" id="srcdot"></span><span id="srctxt">Läser data…</span></span></div>
+  <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="q" type="search" placeholder="Sök i hjärnan" autocomplete="off" aria-label="Sök i hjärnan"><div id="hits" class="glass" hidden></div></div>
+  <div class="seg" role="group" aria-label="Visualiseringsläge">
+    <button type="button" data-mode="0" aria-pressed="true">Neural sfär</button><button type="button" data-mode="1" aria-pressed="false">Kvantgalax</button><button type="button" data-mode="2" aria-pressed="false">Intelligensträd</button>
+  </div>
+  <div class="tools">
+    <button class="ib" type="button" id="b-ov" aria-pressed="true" aria-label="Översikt"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg><span class="hide-m">Översikt</span></button>
+    <a class="ib only-embed" id="b-full" href="hjarna.html" target="_top" aria-label="Öppna i helskärm"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6"/></svg><span class="hide-m">Helskärm</span></a>
+    <button class="ib" type="button" id="b-dev" aria-pressed="false" aria-label="Inställningar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span class="hide-m">Inställningar</span></button>
+  </div>
+</header>
+
+<aside id="ov" class="glass" aria-label="Översikt">
+  <h2>Översikt</h2>
+  <div class="tot" id="tot">–<small>komponenter</small></div>
+  <div class="cnt" id="cnt"></div>
+  <div id="done"></div>
+  <div class="ph" style="margin-top:14px">Områden</div>
+  <div class="regs" id="regs"></div>
+</aside>
+
+<aside id="det" class="side glass" hidden aria-live="polite"></aside>
+
+<aside id="dev" class="side glass" hidden aria-label="Utvecklingspanel">
+  <button class="x" type="button" data-close="dev" aria-label="Stäng">×</button>
+  <div class="ph">Visuell utveckling</div>
+  <div class="row" id="presets"></div>
+  <div id="sliders"></div>
+  <div class="row">
+    <button class="ib" type="button" id="b-reset">Återställ standard</button>
+    <button class="ib" type="button" id="b-copy">Kopiera JSON</button>
+  </div>
+  <div class="row">
+    <button class="ib" type="button" id="b-anim" aria-pressed="false">Pausa animationer</button>
+    <button class="ib" type="button" id="b-present" aria-pressed="false">Presentationsläge (P)</button>
+  </div>
+  <div id="fps"></div>
+</aside>
+
+<section id="states" class="glass" hidden aria-label="Demotillstånd">
+  <div class="ph">Demotillstånd · simulerade, inte verklig status</div>
+  <div class="grid" id="stgrid"></div>
+</section>
+<div id="banner" class="glass off"></div>
+
+<footer id="bot">
+  <div id="filters" role="group" aria-label="Filtrera efter status"></div>
+  <div id="time">
+    <button class="ib" type="button" id="b-play" aria-label="Spela upp utvecklingen"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg></button>
+    <input id="t" type="range" min="0" max="1000" value="1000" aria-label="Visa hjärnan fram till datum">
+    <output id="tv">Allt planerat</output>
+  </div>
+  <div id="ctl">
+    <button class="ib" type="button" id="b-states" aria-pressed="false">Demo</button>
+    <button class="ib" type="button" id="b-zo" aria-label="Zooma ut"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button class="ib" type="button" id="b-zi" aria-label="Zooma in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="ib" type="button" id="b-cam" aria-label="Återställ kameran"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
+    <button class="ib" type="button" id="b-rot" aria-pressed="false" aria-label="Pausa rotationen"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+    <button class="ib" type="button" id="b-fs" aria-label="Helskärm"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</footer>
+
+<script src="roadmap-data.js"></script>
+<script>
+(() => {
+'use strict';
+
+// ======================================================================================================
+// Data: färgerna, områdena, kopplingarna mellan kartan och registret, och listan EXTRA (det som bara står här)
+// ======================================================================================================
+const CATS={
+  inst:{n:'Installerat',c:'#8FD3F0'},
+  kommer:{n:'Kommer',c:'#E3AE4A'},
+  krock:{n:'Krockar',c:'#FF5A5F'},
+  losning:{n:'Lösningar',c:'#4ED6A0'},
+  forslag:{n:'Förslag',c:'#B58CFF'}
+};
+const HUB='#FFF1CF';
+
+// MARK: - Områdena (loberna): var i hjärnan delarna bor. x framåt, y upp, z åt sidan.
+
+const REG={
+  core:{n:'O.R.T.I.',p:[0,0.12,0],t:'Mitten av hjärnan. Allt annat hänger på den.'},
+  skarmar:{n:'Skärmar och appar',p:[1.0,0.45,-0.55],t:'TV:arna, Paddan, webben, Connect och Studio.'},
+  ai:{n:'AI och röst',p:[1.0,0.42,0.6],t:'Claude, rösterna och kopplingarna i Claude.'},
+  moln:{n:'Molnet',p:[-0.15,0.85,-0.45],t:'Valvet, reläet, strömproxyn och de andra egna servrarna på Cloudflare.'},
+  hem:{n:'Hemma',p:[-0.15,0.85,0.5],t:'Home Assistant, PC:n och allt i huset.'},
+  media:{n:'Film, TV och musik',p:[0.15,-0.05,-1.02],t:'IPTV, Plex, Spotify, TMDB och resten.'},
+  data:{n:'Sport, väder och bilen',p:[0.15,-0.05,1.02],t:'Barça, vädret, trafiken och bilarna.'},
+  jobb:{n:'Jobbet',p:[-1.12,0.22,-0.6],t:'Jobbets O.R.T.I.: kalendern, årshjulet, Mission Control och genvägarna.'},
+  drift:{n:'Kod och drift',p:[-1.12,0.22,0.6],t:'GitHub, konton, backup och allt som håller igång resten.'},
+  framtid:{n:'Mac mini och Core',p:[-1.0,-0.58,0],t:'Det som kommer med Mac minin: Core, minnet och den lokala AI:n.'},
+  familj:{n:'Familjen',p:[1.12,-0.45,0],t:'iPhone-appen, familjens moln, resläget och det som kommer för hela familjen.'}
+};
+const KAT_REG={server:'moln',ai:'ai',claude:'ai',jobb:'jobb',media:'media',data:'data',bil:'data',drift:'drift',hem:'hem',planerat:'framtid'};
+const ID_REG={paddan:'skarmar',budget:'familj',bilservern:'data',kalender:'jobb','egna-kalendrar':'data'};
+
+// Kopplingskartans noder som redan finns i kopplingar.json (så att de inte blir två prickar)
+const ALIAS={valv:'k:valvet',relay:'k:relay',strom:'k:strom',hemrela:'k:hemrela',github:'k:github',cdn:'k:jsdelivr',konto:'k:orti-konto',backup:'k:nattlig-backup',claude:'k:claude-api',ha:'k:homeassistant',padda:'k:paddan',mac:'k:server'};
+const ZONE_REG=['skarmar','skarmar','moln','hem','drift'];
+const N_REG={ios:'familj',pc:'hem',mac:'framtid',moln:'ai',data:'data',rost:'ai',voice:'hem'};
+const STAGE_REG={'0a':'drift','0':'drift','1':'skarmar','2':'framtid','3':'hem','4':'familj','5':'familj','B':'familj'};
+
+// Vilka delar varje krock gäller (efter rubriken i roadmap-data.js; okända hamnar i mitten)
+const KROCK_REL=[
+  [/PC:n och Mac minin/,['pc','mac','ha','k:hemrela']],
+  [/Home Assistant ska bo/,['ha','pc','mac']],
+  [/GitHub-konton/,['github','stick','k:claude-github']],
+  [/Lösenord/,['valv','konto']],
+  [/HA-nyckeln/,['ha','voice','k:ha-claude']],
+  [/grenar/,['github']],
+  [/Laddarna/,['github','cdn','frame','lg','stick']],
+  [/jsDelivr/,['cdn','stick']],
+  [/Testerna/,['github','stick','connect']],
+  [/kompis/,['kompis']],
+  [/Paddans/,['padda']],
+  [/Ugglan/,['frame','webb','voice','connect']],
+  [/röster/,['moln','rost','hemrela']],
+  [/Jira/,['stick','k:kalender']],
+  [/Två AI/,['github','k:claude-github','k:gpt-github']]
+];
+
+// MARK: - Det som inte står i roadmap-data.js än: arbetslistan i Drive, en ny krock och förslagen
+
+const EXTRA=[
+  // Kommer: från ORTI 2.0-arbetslistan i Drive (inte på webbens roadmap än)
+  {cat:'kommer',reg:'ai',n:'Chattkanal i Telegram',t:'Skriv till O.R.T.I. som i en vanlig chatt. Telegram i stället för WhatsApp, eftersom Metas regler för AI-bottar ändras hela tiden.',d:'2027-01-31',rel:['k:claude-api','relay']},
+  {cat:'kommer',reg:'framtid',n:'Minnesmappen med CLAUDE.md',t:'O.R.T.I.:s minne som vanliga markdown-filer med en CLAUDE.md som säger var allt ska ligga. Hålls helt skild från det krypterade valvet.',d:'2027-03-14',rel:['mac','valv']},
+  {cat:'kommer',reg:'framtid',n:'Egna skills för dagen',t:'Planera i dag, morgonöversikten och planera i morgon, som färdiga rutiner O.R.T.I. kan köra själv.',d:'2027-03-14',rel:['k:claude-kalender','frame']},
+  {cat:'kommer',reg:'jobb',n:'Jira-fönstret',t:'Ett fönster som visar vilka Jira-ärenden på jobbet som uppdaterats, så att inget missas.',d:'2027-01-31',rel:['stick']},
+  {cat:'kommer',reg:'familj',n:'Halo-glasögonen (övervägs)',t:'O.R.T.I. i Brilliant Labs Halo med iPhonen. Testat i emulatorn (orti-halo-demo) innan ett eventuellt köp.',d:'2027-04-25',rel:['k:claude-api','ios']},
+  // Krock och lösning som inte står i roadmapen
+  {cat:'krock',reg:'jobb',id:'x:jira',n:'Jira-fönstret mot regeln om jobbdata',t:'Jira-fönstret visar jobbets ärenden, men regeln är att inga jobbdata får finnas i den privata O.R.T.I. Jira togs också bort ur registret i städningen.',d:'2026-12-10',
+   fix:'Jira-fönstret byggs bara i jobbets O.R.T.I. (kontor/ på jobbstickan och fliken Jobbet på webben), aldrig i tv/ eller i Core. Det loggas i registret som en jobbkoppling när det byggs.',when:'När Jira-fönstret byggs'},
+  {cat:'krock',reg:'drift',id:'x:tvaai',n:'Två AI i samma repo',t:'Både Claude och ChatGPT kan nu ändra MrOrtiiz/my-tv. TV:arna laddar koden direkt från repot, så två ändringar samtidigt kan skriva över varandra eller lämna en skärm med halv kod.',d:'2026-12-10',
+   fix:'GPT gör sina ändringar i egna grenar (gpt/…) och pushar aldrig direkt till main eller webb (AGENTS.md). Claude hämtar alltid före push och för in en gpt-gren bara när Yuri ber om det, efter att ha läst diffen och kört testerna.',when:'Gäller från 10 dec'},
+  // Förslag: nya saker vi kan ha
+  {cat:'forslag',reg:'skarmar',n:'Hjärnan som skärmsläckare',t:'Samma hjärna på The Frame. 3D-koden finns redan i orti3d.js (WebGL 1, ES5), så den kan bli ett fjärde val bredvid O.R.T.I., Neural och Barça.',rel:['frame']},
+  {cat:'forslag',reg:'moln',n:'Hjärnan lyser rött live',t:'Valvet, reläet, strömproxyn, hemreläet och HA kollas var 5:e minut. Ligger något nere blir pricken röd här och en notis går via ntfy.',rel:['valv','relay','strom','k:hemrela','ha','k:ntfy']},
+  {cat:'forslag',reg:'drift',n:'Nyckelvakt i repot',t:'Repot är publikt. En kontroll vid varje push som stoppar commiten om något liknar en nyckel, ett lösenord eller en IPTV-länk.',rel:['github']},
+  {cat:'forslag',reg:'drift',n:'Senast kontrollerad i registret',t:'Varje koppling får ett datum för när den senast fungerade, så att gamla kopplingar som tyst slutat fungera syns på Valvet-sidan.',rel:['valv','github']},
+  {cat:'forslag',reg:'ai',n:'”O.R.T.I., tyst”',t:'Ett röstkommando som avbryter talet direkt, på TV:arna och i HA Voice.',rel:['rost','voice','moln']},
+  {cat:'forslag',reg:'ai',n:'Veckans hjärna',t:'På söndagskvällen läser O.R.T.I. upp vad som tillkommit i veckan: nya kopplingar, lösta krockar och vad som är nästa steg.',rel:['frame','padda']},
+  {cat:'forslag',reg:'hem',n:'Strömavbrottsläget',t:'När UPS:en går på batteri skickar HA en notis, stänger av Mac minin snyggt och startar allt i rätt ordning när strömmen kommer tillbaka.',rel:['ha','mac','pc']},
+  {cat:'forslag',reg:'data',n:'Motorvärmaren från Paddan',t:'En knapp i O.R.T.I.-bilen som slår på motorvärmaren när det är minusgrader och morgonen börjar.',rel:['k:bilservern','padda']},
+  {cat:'forslag',reg:'data',n:'Barça-läget i hjärnan',t:'På matchdag byter hjärnan till blått, granatrött och guld, som de andra skärmarna.',rel:['k:espn']}
+];
+
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => t * t * (3 - 2 * t);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const hash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+function rng(seed) { let s = (seed >>> 0) || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const gaussOf = r => () => { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185 * r()); };
+const norm3 = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+const add3 = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+const fmtDate = t => { const d = new Date(t); return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
+const day = s => typeof s === 'number' ? s : Date.parse(s + 'T00:00:00Z');
+
+// Födelsedatum ur repots git-historik (första commit som rör komponentens filer, annars första commit-meddelande som nämner den;
+// planerade behåller registreringsdagen). Uträknat 2026-12-10 ur 714 commits på main och webb.
+const BORN = {"k:valvet": "2026-12-03", "k:relay": "2026-12-01", "k:ntfy": "2026-11-30", "k:strom": "2026-12-02", "k:hemrela": "2026-12-03", "k:fishproxy": "2026-11-30", "k:claude-api": "2026-11-06", "k:azure": "2026-11-27", "k:fish": "2026-11-30", "k:kalender": "2026-11-30", "k:budget": "2026-12-03", "k:egna-kalendrar": "2026-12-02", "k:arshjul": "2026-12-02", "k:mission": "2026-11-27", "k:spotify": "2026-11-30", "k:iptv": "2026-11-06", "k:tmdb": "2026-11-06", "k:justwatch": "2026-12-06", "k:plex": "2026-11-06", "k:stremio": "2026-11-06", "k:fria": "2026-11-05", "k:epg": "2026-11-06", "k:youtube": "2026-11-06", "k:espn": "2026-11-05", "k:vader": "2026-11-05", "k:tomtom": "2026-11-27", "k:github": "2026-11-05", "k:jsdelivr": "2026-11-27", "k:cloudflare": "2026-11-30", "k:dansgolvet": "2026-11-14", "k:claude-github": "2026-12-03", "k:claude-drive": "2026-12-03", "k:claude-kalender": "2026-12-03", "k:claude-spotify": "2026-12-03", "k:gpt-github": "2026-12-10", "k:bilservern": "2026-12-04", "k:mypeugeot": "2026-12-04", "k:mytoyota": "2026-12-04", "k:openstreetmap": "2026-12-04", "k:kodlaset": "2026-11-27", "k:homekeyservice": "2026-11-21", "k:ankomst": "2026-11-27", "k:genvagar-iphone": "2026-11-30", "k:supabase": "2026-12-06", "k:samsung-cert": "2026-12-05", "k:lg-devmode": "2026-11-07", "k:levande-mappen": "2026-12-05", "k:nattlig-backup": "2026-11-30", "k:orti-konto": "2026-12-04", "k:mappkartan": "2026-12-04", "k:homeassistant": "2026-12-01", "k:ha-claude": "2026-12-08", "k:ha-google": "2026-12-08", "k:ha-dirigera": "2026-12-08", "k:ha-samsungtv": "2026-12-08", "k:ha-roborock": "2026-12-08", "k:ha-cast": "2026-12-08", "k:ha-smhi": "2026-12-08", "k:ha-mobilappen": "2026-12-08", "k:paddan": "2026-11-21", "k:server": "2026-12-03", "frame": "2026-11-05", "lg": "2026-11-07", "stick": "2026-11-27", "kompis": "2026-11-27", "webb": "2026-12-02", "connect": "2026-11-30", "studio": "2026-12-05", "rost": "2026-12-09", "moln": "2026-11-27"};
+const HAVE_RM = typeof STAGES !== 'undefined' && typeof C !== 'undefined' && typeof N !== 'undefined' && typeof E !== 'undefined';
+const DD = typeof D === 'function' ? D : (m, d, y = 2026) => Date.UTC(y, m - 1, d);
+const T_FIRST = Math.min(...Object.values(BORN).map(s => Date.parse(s + 'T00:00:00Z')));
+const T_START = Math.min(DD(12, 3), T_FIRST), T_END = typeof T1 !== 'undefined' ? T1 : DD(8, 20, 2027);
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const QS = new URLSearchParams(location.search);
+const FIXED_LOD = QS.has('lod');
+const EMBED = QS.has('embed');
+let extPause = false;
+
+// ======================================================================================================
+// Grafen: noder och kopplingar ur kopplingar.json, roadmap-data.js och EXTRA (utan positioner)
+// ======================================================================================================
+
+let nodes = [], byId = {}, edges = [], source = {reg: false, rm: HAVE_RM, demo: false};
+function addN(o) { if (byId[o.id]) return byId[o.id]; o.links = new Set(); o.seed = hash(o.id); nodes.push(o); byId[o.id] = o; return o; }
+function linkN(a, b, x) { const A = byId[a], B = byId[b]; if (!A || !B || A === B || A.links.has(b)) return null; A.links.add(b); B.links.add(a); const e = Object.assign({a: A, b: B, h: (hash(a + b) % 2000) / 1000 - 1}, x || {}); edges.push(e); return e; }
+
+function buildGraph(reg) {
+  nodes = []; byId = {}; edges = [];
+  for (const [k, r] of Object.entries(REG)) addN({id: 'r:' + k, cat: 'hub', n: r.n, t: r.t, reg: k, hub: true, d: 0, src: 'Områdena i hjärnan'});
+  for (const k of Object.keys(REG)) if (k !== 'core') linkN('r:core', 'r:' + k);
+  const list = (reg && reg.kopplingar) || [];
+  source.reg = !!list.length;
+  for (const k of list) {
+    const o = addN({id: 'k:' + k.id, cat: k.status === 'aktiv' ? 'inst' : 'kommer', n: k.namn, t: k.vad || '', reg: ID_REG[k.id] || KAT_REG[k.kategori] || 'drift', d: day(k.registrerad || '2026-12-03'), src: 'Kopplingsregistret (kopplingar.json)'});
+    linkN(o.id, 'r:' + o.reg);
+  }
+  const nid = id => ALIAS[id] && byId[ALIAS[id]] ? ALIAS[id] : id;
+  const ref = id => byId[id] ? id : byId[nid(id)] ? nid(id) : null;
+  if (HAVE_RM) {
+    for (const n of N) {
+      if (ALIAS[n[0]] && byId[ALIAS[n[0]]]) continue;
+      const r = N_REG[n[0]] || ZONE_REG[n[1]];
+      const o = addN({id: n[0], cat: n[3] === 'plan' ? 'kommer' : 'inst', n: n[2], t: (n[3] === 'temp' ? 'Tillfälligt på PC:n. ' : '') + n[4], reg: r, d: n[3] === 'plan' ? DD(3, 14, 2027) : DD(12, 3), src: 'Kopplingskartan (roadmap-data.js)'});
+      linkN(o.id, 'r:' + r);
+    }
+    for (const [a, b] of E) linkN(nid(a), nid(b));
+    for (const s of STAGES) {
+      const r = STAGE_REG[s.k] || 'familj', hid = 's:' + s.k, name = s.k === 'B' ? 'Buffert' : 'Etapp ' + s.k + ': ' + s.n;
+      addN({id: hid, cat: s.p >= 100 ? 'inst' : 'kommer', n: name, t: `${s.p} % klart enligt roadmapen. ${fmtDate(s.s)} till ${fmtDate(s.e)}.`, reg: r, d: Math.min(s.s, typeof TODAY !== 'undefined' ? TODAY : s.s), stage: true, s0: s.s, e0: s.e, src: 'Roadmapen (roadmap-data.js)'});
+      linkN(hid, 'r:' + r);
+      s.ok.forEach((x, i) => { addN({id: hid + ':ok' + i, cat: 'inst', n: x, t: 'Gjort i ' + name.toLowerCase() + '.', reg: r, d: Math.min(s.s, typeof TODAY !== 'undefined' ? TODAY : s.s), parent: hid, src: 'Roadmapen (roadmap-data.js)'}); linkN(hid + ':ok' + i, hid); });
+      s.no.forEach((x, i) => { addN({id: hid + ':no' + i, cat: 'kommer', n: x, t: 'Kvar i ' + name.toLowerCase() + '.', reg: r, d: s.e, parent: hid, src: 'Roadmapen (roadmap-data.js)'}); linkN(hid + ':no' + i, hid); });
+    }
+  }
+  const krock = (id, title, text, fix, when, rel, regHint, d, src, lvl) => {
+    const ids = rel.map(ref).filter(Boolean);
+    const regGuess = regHint || (ids.length ? byId[ids[0]].reg : 'core');
+    const k = addN({id, cat: 'krock', n: title, t: text, fix, when, reg: regGuess, d, src, rel: ids, lvl});
+    ids.forEach(x => linkN(id, x)); if (!ids.length) linkN(id, 'r:core');
+    addN({id: id + ':fix', cat: 'losning', n: 'Lösning: ' + title, t: fix, when, reg: k.reg, d, src, krock: id, parent: id}); linkN(id, id + ':fix');
+  };
+  if (HAVE_RM) C.forEach((c, i) => { const m = KROCK_REL.find(([re]) => re.test(c[1])); krock('c:' + i, c[1], c[2], c[3], c[4], m ? m[1] : [], null, typeof TODAY !== 'undefined' ? TODAY : T_START, 'Roadmapen (roadmap-data.js)', c[0]); });
+  if (source.reg || HAVE_RM) {
+    EXTRA.forEach((x, i) => {
+      if (x.cat === 'krock') { const m = KROCK_REL.find(([re]) => re.test(x.n)); krock(x.id, x.n, x.t, x.fix, x.when, m ? m[1] : [], x.reg, day(x.d), 'Hjärnans egen lista (hjarna.html)', 'mid'); return; }
+      const o = addN({id: 'x:' + i, cat: x.cat, n: x.n, t: x.t, reg: x.reg, d: x.d ? day(x.d) : day('2026-12-10'), src: x.cat === 'forslag' ? 'Förslag från Claude' : 'Arbetslistan i Drive'});
+      linkN(o.id, 'r:' + x.reg); (x.rel || []).map(ref).filter(Boolean).forEach(id => linkN(o.id, id));
+    });
+  } else {
+    // Demodata: tydligt märkt, bara när ingen datakälla gick att läsa
+    source.demo = true;
+    const cats = ['inst', 'inst', 'inst', 'kommer', 'kommer', 'forslag'];
+    Object.keys(REG).filter(k => k !== 'core').forEach((k, ri) => {
+      for (let i = 0; i < 6; i++) { const o = addN({id: 'demo:' + k + i, cat: cats[(i + ri) % cats.length], n: `Demokomponent ${ri + 1}.${i + 1}`, t: 'Demodata. Datakällorna kunde inte läsas.', reg: k, d: T_START + (i + ri) * 9 * 864e5, src: 'Demodata'}); linkN(o.id, 'r:' + k); if (i) linkN(o.id, 'demo:' + k + (i - 1)); }
+    });
+    krock('demo:krock', 'Demokrock', 'Demodata.', 'Demolösning.', 'Demo', ['demo:moln1', 'demo:hem2'], 'moln', T_START + 20 * 864e5, 'Demodata', 'hi');
+  }
+  for (const o of nodes) if (BORN[o.id] && !o.hub) { const b = day(BORN[o.id]); if (b < o.d) { o.d = b; o.dSrc = 'första commit i repot'; } }
+  // gemensamma beroenden mellan områden (för trådarna mellan hubbarna)
+  const pairs = new Map();
+  for (const e of edges) { if (e.a.hub || e.b.hub || e.a.reg === e.b.reg) continue; const k = [e.a.reg, e.b.reg].sort().join('|'); pairs.set(k, (pairs.get(k) || 0) + 1); }
+  regLinks = [...pairs.entries()].map(([k, n]) => { const [a, b] = k.split('|'); return {a: byId['r:' + a], b: byId['r:' + b], n, h: (hash(k) % 2000) / 1000 - 1}; }).filter(x => x.a && x.b);
+}
+let regLinks = [];
+
+// ======================================================================================================
+// Former: sfär, galax och träd (samma noder, tre positioner var)
+// ======================================================================================================
+
+const RK = Object.keys(REG).filter(k => k !== 'core');
+const LAYER = {moln: 1, drift: 1, framtid: 1, ai: 2, hem: 2, skarmar: 3, media: 3, data: 3, jobb: 3, familj: 3};
+const LAYER_NAME = ['Quantum Core', 'Infrastruktur', 'Intelligens', 'Ekosystem'];
+const LR = [0, 0.40, 0.60, 0.80];          // sfären: lagrens radier
+const LG = [0, 0.72, 1.15, 1.62];          // galaxen: banornas radier
+const TILT = [[0, 0], [0.20, 0.06], [-0.14, 0.18], [0.24, -0.12]];
+const MODE_SCALE = [1, 0.66, 0.78];
+const regDir = {}, galC = {}, curve = {};
+let trunk, roots = [], branches = [];
+
+function orbitPt(L, a, rs) {
+  const x = Math.cos(a) * LG[L] * rs, z = Math.sin(a) * LG[L] * rs, [tx, tz] = TILT[L];
+  const y1 = -z * Math.sin(tx), z1 = z * Math.cos(tx);
+  return [x * Math.cos(tz) - y1 * Math.sin(tz), x * Math.sin(tz) + y1 * Math.cos(tz), z1];
+}
+const bez = (c, t) => { const u = 1 - t; return [u * u * c.p0[0] + 2 * u * t * c.c[0] + t * t * c.p1[0], u * u * c.p0[1] + 2 * u * t * c.c[1] + t * t * c.p1[1], u * u * c.p0[2] + 2 * u * t * c.c[2] + t * t * c.p1[2]]; };
+
+function setupShapes() {
+  RK.forEach((k, i) => { const y = 1 - (i + 0.5) / RK.length * 2, r = Math.sqrt(1 - y * y), th = i * 2.399963 + 0.7; regDir[k] = norm3([Math.cos(th) * r, y * 0.9, Math.sin(th) * r]); });
+  for (let L = 1; L <= 3; L++) { const ks = RK.filter(k => LAYER[k] === L); ks.forEach((k, i) => { galC[k] = orbitPt(L, i / ks.length * Math.PI * 2 + L * 0.9, 1); }); }
+  const Y0 = -0.05;
+  trunk = {p0: [0, -0.6 + Y0, 0], c: [0, -0.2 + Y0, 0], p1: [0, 0.25 + Y0, 0]};
+  const inf = RK.filter(k => LAYER[k] === 1), up = RK.filter(k => LAYER[k] !== 1);
+  inf.forEach((k, i) => { const a = i / inf.length * Math.PI * 2 + 0.4; curve[k] = {p0: trunk.p0, c: [Math.cos(a) * 0.22, -0.86 + Y0, Math.sin(a) * 0.22], p1: [Math.cos(a) * 0.86, -1.12 + Y0, Math.sin(a) * 0.86]}; roots.push(curve[k]); });
+  up.forEach((k, i) => {
+    const a = i / up.length * Math.PI * 2 + 0.2, h = 0.55 + 0.45 * ((i * 0.618) % 1), hr = 0.98 - 0.3 * (h - 0.55) / 0.45;
+    curve[k] = {p0: trunk.p1, c: [Math.cos(a) * 0.24, 0.25 + h * 0.72 + Y0, Math.sin(a) * 0.24], p1: [Math.cos(a) * hr, 0.25 + h + Y0, Math.sin(a) * hr]}; branches.push(curve[k]);
+  });
+  curve.core = trunk;
+}
+
+function placeNodes() {
+  const layerOf = o => LAYER[o.reg] || 2;
+  const own = (o, spread) => {
+    const r = rng(o.seed), g = gaussOf(r), L = layerOf(o), reg = o.reg in regDir ? o.reg : 'ai';
+    const dir = norm3(add3(regDir[reg], [g(), g(), g()], 0.42 * spread)), rr = clamp(LR[L] + g() * 0.07, 0.15, 0.92);
+    const P0 = [dir[0] * rr, dir[1] * rr, dir[2] * rr];
+    const P1 = add3(galC[reg], [g() * 0.17 * spread, g() * 0.07 * spread, g() * 0.17 * spread]);
+    const P2 = add3(bez(curve[reg], 0.42 + 0.5 * r()), [g(), g(), g()], 0.055 * spread);
+    return [P0, P1, P2];
+  };
+  const near = (o, base, k) => { const r = rng(o.seed ^ 77), g = gaussOf(r); return base.map((p, m) => add3(p, [g(), g(), g()], k * (m === 2 ? 0.75 : 1))); };
+  for (const o of nodes) {
+    if (o.id === 'r:core') o.P = [[0, 0, 0], [0, 0, 0], [0, -0.15, 0]];
+    else if (o.hub) o.P = [regDir[o.reg].map(v => v * LR[LAYER[o.reg]]), galC[o.reg].slice(), bez(curve[o.reg], 0.93)];
+    else if (!o.parent && o.cat !== 'krock') o.P = own(o, o.stage ? 0.7 : 1);
+  }
+  for (const o of nodes) if (o.cat === 'krock') {
+    const rel = (o.rel || []).map(id => byId[id]).filter(x => x && x.P);
+    o.P = rel.length ? near(o, [0, 1, 2].map(m => [0, 1, 2].map(j => rel.reduce((s, x) => s + x.P[m][j], 0) / rel.length)), 0.05) : own(o, 1);
+  }
+  for (const o of nodes) if (o.parent && !o.P) { const p = byId[o.parent]; o.P = near(o, p.P, o.cat === 'losning' ? 0.05 : 0.075); }
+  for (const o of nodes) if (!o.P) o.P = own(o, 1);
+}
+
+// Neuronerna: dekorativa, bara visuella. Samma frö varje gång, så att formen inte ändras mellan besök.
+const MAXN = 3000;
+const NP = [new Float32Array(MAXN * 3), new Float32Array(MAXN * 3), new Float32Array(MAXN * 3)];
+const NB = new Float32Array(MAXN), NS = new Float32Array(MAXN), NPH = new Float32Array(MAXN), NSP = new Float32Array(MAXN), NDL = new Float32Array(MAXN), NR0 = new Float32Array(MAXN);
+const NCOL = new Uint8Array(MAXN);   // 0 blå, 1 champagne, 2 violett, 3 is
+const dens = (x, y, z) => { const n = Math.sin(3.1 * x + 1.3) * Math.sin(2.7 * y + 0.4) * Math.sin(3.3 * z + 2.1) + 0.55 * Math.sin(5.3 * x + 4.1 * z + 0.7) * Math.sin(4.7 * y - 1.9 * x); return 0.22 + 0.78 * smooth(clamp(0.5 + n * 0.9, 0, 1)); };
+function makeNeurons() {
+  const r = rng(20261210), g = gaussOf(r), rdir = () => norm3([g(), g(), g()]);
+  const pick = () => RK[Math.floor(r() * RK.length)];
+  const set = (m, i, p) => { NP[m][i * 3] = p[0]; NP[m][i * 3 + 1] = p[1]; NP[m][i * 3 + 2] = p[2]; };
+  for (let i = 0; i < MAXN; i++) {
+    const reg = pick(), L = LAYER[reg];
+    // sfären: kluster runt områdena, ett fält genom hela volymen och en tät mitt
+    let k = r(), p;
+    if (k < 0.3) { const d = norm3(add3(regDir[reg], rdir(), 0.55)), rr = clamp(LR[L] + g() * 0.12, 0.05, 0.88); p = d.map(v => v * rr); }
+    else if (k < 0.76) { for (let tries = 0; tries < 12; tries++) { const rr = 0.12 + 0.68 * Math.pow(r(), 0.8); p = rdir().map(v => v * rr); if (r() < dens(p[0], p[1], p[2])) break; } }
+    else if (k < 0.87) { const rr = 0.06 + 0.3 * Math.pow(r(), 0.9); p = rdir().map(v => v * rr); }
+    else { const rr = 0.78 + 0.17 * r(); p = rdir().map(v => v * rr); }
+    set(0, i, p);
+    const rr0 = Math.hypot(p[0], p[1], p[2]); NR0[i] = rr0;
+    // galaxen: damm längs banorna, kluster runt områdena och en gloria runt kärnan
+    k = r();
+    if (k < 0.45) { const LL = r() < 0.25 ? 1 : r() < 0.5 ? 2 : 3; p = add3(orbitPt(LL, r() * Math.PI * 2, 1 + g() * 0.03), [0, g() * 0.025, 0]); }
+    else if (k < 0.86) p = add3(galC[reg], [g() * 0.21, g() * 0.09, g() * 0.21]);
+    else { const rr = 0.42 * Math.pow(r(), 1.5); p = rdir().map(v => v * rr); }
+    set(1, i, p);
+    // trädet: filament längs grenar och rötter, stammen och små kvistar
+    k = r();
+    if (k < 0.6) p = add3(bez(curve[reg], 0.06 + 0.94 * r()), rdir(), 0.03 * Math.abs(g()));
+    else if (k < 0.75) p = add3(bez(trunk, r()), rdir(), 0.05 * Math.abs(g()));
+    else if (k < 0.92) { const base = bez(curve[reg], 0.3 + 0.65 * r()), d = rdir(), len = (0.06 + 0.2 * r()) * r(); p = add3(base, d, len); }
+    else p = add3(bez(roots[Math.floor(r() * roots.length)], r()), rdir(), 0.03);
+    set(2, i, p);
+    let b = Math.pow(r(), 2.6); if (rr0 < 0.35) b = Math.min(1, b + 0.14 * (1 - rr0 / 0.35));
+    NB[i] = b; NS[i] = 0.45 + r() * 1.1; NPH[i] = r() * 6.283; NSP[i] = 0.25 + r() * 1.1; NDL[i] = r();
+    const c = r(); NCOL[i] = rr0 < 0.6 && c < 0.62 * (1 - smooth(clamp((rr0 - 0.12) / 0.48, 0, 1))) ? 1 : c > 0.85 ? 2 : b > 0.7 ? 3 : 0;
+  }
+}
+
+// Grannar med ett rutnät (aldrig alla mot alla), en gång per form och antal
+let PAIRS = [null, null, null], PAIRH = [null, null, null], pairsFor = -1;
+function neighbours(m, n) {
+  const thr = [0.155, 0.17, 0.12][m], P = NP[m], cell = thr, grid = new Map();
+  const key = (x, y, z) => ((x + 512) * 1048576) + ((y + 512) * 1024) + (z + 512);
+  for (let i = 0; i < n; i++) { const k = key(Math.floor(P[i * 3] / cell), Math.floor(P[i * 3 + 1] / cell), Math.floor(P[i * 3 + 2] / cell)); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(i); }
+  const out = [], nn = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], cx = Math.floor(x / cell), cy = Math.floor(y / cell), cz = Math.floor(z / cell), best = [];
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+      const a = grid.get(key(cx + dx, cy + dy, cz + dz)); if (!a) continue;
+      for (const j of a) { if (j === i) continue; const d2 = (P[j * 3] - x) ** 2 + (P[j * 3 + 1] - y) ** 2 + (P[j * 3 + 2] - z) ** 2; if (d2 < thr * thr) best.push([j, d2]); }
+    }
+    best.sort((u, v) => u[1] - v[1]); nn[i] = best.slice(0, 3 + (i % 2 === 0 ? 1 : 0)).map(b => b[0]);
+  }
+  for (let i = 0; i < n; i++) for (const j of nn[i]) if (i < j || !nn[j].includes(i)) out.push(i, j);
+  // några längre filament, som i referensen
+  const r = rng(99 + m);
+  for (let k = 0; k < n * 0.5 && out.length < n * 9; k++) { const i = Math.floor(r() * n), j = Math.floor(r() * n), d2 = (P[i * 3] - P[j * 3]) ** 2 + (P[i * 3 + 1] - P[j * 3 + 1]) ** 2 + (P[i * 3 + 2] - P[j * 3 + 2]) ** 2; if (i !== j && d2 < 0.16 && d2 > 0.03) out.push(i, j); }
+  const pairs = new Int32Array(out), h = new Float32Array(out.length / 2);
+  for (let k = 0; k < h.length; k++) h[k] = ((hash(pairs[k * 2] * 7919 + pairs[k * 2 + 1]) % 2000) / 1000 - 1);
+  PAIRS[m] = pairs; PAIRH[m] = h;
+}
+
+// ======================================================================================================
+// Inställningar (utvecklingspanelen)
+// ======================================================================================================
+
+const LS_KEY = 'orti.hjarna.test.v1';
+const PARAMS = [
+  ['brightness', 'Total ljusstyrka'], ['coreBrightness', 'Kärnans ljusstyrka'], ['particleBrightness', 'Partiklarnas ljusstyrka'],
+  ['particleSize', 'Partikelstorlek'], ['particleDensity', 'Partikelantal'], ['glow', 'Glödens radie'],
+  ['lineVisibility', 'Linjernas opacitet'], ['lineWidth', 'Linjernas tjocklek'], ['shellVisibility', 'Sfärens synlighet'],
+  ['reflections', 'Reflektionernas intensitet'], ['holo', 'Holografiska detaljer'], ['rotationSpeed', 'Rotationshastighet'],
+  ['pulseSpeed', 'Energipulsernas hastighet'], ['saturation', 'Färgmättnad'], ['perspective', 'Kamerans perspektiv'], ['animation', 'Animationsintensitet']
+];
+const PRESETS = {
+  Reference: {brightness: 35, coreBrightness: 50, particleBrightness: 52, particleSize: 45, particleDensity: 75, glow: 25, lineVisibility: 15, lineWidth: 30, shellVisibility: 12, reflections: 40, holo: 35, rotationSpeed: 40, pulseSpeed: 45, saturation: 70, perspective: 50, animation: 45},
+  Cinematic: {brightness: 52, coreBrightness: 68, particleBrightness: 62, particleSize: 52, particleDensity: 92, glow: 42, lineVisibility: 24, lineWidth: 38, shellVisibility: 20, reflections: 58, holo: 50, rotationSpeed: 45, pulseSpeed: 55, saturation: 82, perspective: 62, animation: 65},
+  Minimal: {brightness: 24, coreBrightness: 38, particleBrightness: 40, particleSize: 38, particleDensity: 55, glow: 14, lineVisibility: 8, lineWidth: 22, shellVisibility: 6, reflections: 18, holo: 14, rotationSpeed: 30, pulseSpeed: 35, saturation: 45, perspective: 45, animation: 28}
+};
+let S = Object.assign({}, PRESETS.Reference);
+try { const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); if (saved) for (const [k] of PARAMS) if (typeof saved[k] === 'number') S[k] = clamp(saved[k], 0, 100); } catch (e) {}
+const save = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} };
+const V = {};
+function derive() {
+  V.bright = 0.75 + S.brightness / 100 * 2.6;
+  V.core = 0.3 + S.coreBrightness / 100 * 1.4;
+  V.pBright = 0.3 + S.particleBrightness / 100 * 1.4;
+  V.pSize = 0.55 + S.particleSize / 100 * 0.9;
+  V.glow = 0.45 + S.glow / 100 * 2.2;
+  V.lineA = 0.02 + S.lineVisibility / 100 * 0.9;
+  V.lineW = 0.25 + S.lineWidth / 100 * 0.75;
+  V.shell = 0.15 + S.shellVisibility / 100 * 4;
+  V.refl = S.reflections / 100;
+  V.holo = S.holo / 100 * 1.5;
+  V.rot = 0.015 + S.rotationSpeed / 100 * 0.1;
+  V.pulse = 0.4 + S.pulseSpeed / 100 * 1.2;
+  V.sat = S.saturation / 70;
+  V.dist = 7.2 - S.perspective / 100 * 4.4;
+  V.anim = S.animation / 45;
+}
+derive();
+
+// ======================================================================================================
+// Tillstånd (demo) och läge
+// ======================================================================================================
+
+const STATES = {
+  normal: {n: 'Normalt läge', bright: 1, rot: 1, pulses: 6, core: 1, sat: 1, anim: 1, coreRate: 1},
+  idle: {n: 'Viloläge', bright: 0.72, rot: 0.45, pulses: 1.5, core: 0.8, sat: 0.9, anim: 0.75, coreRate: 0.7},
+  active: {n: 'Aktivt läge', bright: 1.14, rot: 1, pulses: 13, core: 1.06, sat: 1.05, anim: 1.15, coreRate: 1.1},
+  processing: {n: 'Bearbetar information', bright: 1.06, rot: 0.85, pulses: 26, core: 1.18, sat: 1.05, anim: 1.2, coreRate: 2.2},
+  searching: {n: 'Söker information', bright: 0.92, rot: 0.5, pulses: 3, core: 0.95, sat: 1, anim: 1, coreRate: 1.3},
+  error: {n: 'Systemfel', bright: 0.95, rot: 0.55, pulses: 3, core: 0.95, sat: 1, anim: 1, coreRate: 1},
+  resolved: {n: 'Problem löst', bright: 1, rot: 0.75, pulses: 4, core: 1.02, sat: 1, anim: 1, coreRate: 1},
+  voice: {n: 'Röstläge', bright: 1, rot: 0.6, pulses: 5, core: 1.15, sat: 1, anim: 1.1, coreRate: 1},
+  night: {n: 'Nattläge', bright: 0.36, rot: 0.42, pulses: 1.2, core: 0.55, sat: 0.35, anim: 0.5, coreRate: 0.6},
+  newcomp: {n: 'Ny komponent', bright: 1, rot: 0.55, pulses: 4, core: 1, sat: 1, anim: 1, coreRate: 1},
+  growth: {n: 'Utvecklingen', bright: 1, rot: 0.45, pulses: 3, core: 1, sat: 1, anim: 1, coreRate: 1}
+};
+const SV = Object.assign({}, STATES.normal);
+let state = 'normal', stateT0 = 0, demo = {};
+let mode = 0, morph = null;            // morph: {from, to, t0, dur}
+const on = {inst: true, kommer: true, krock: true, losning: true, forslag: true}, regOn = {};
+let maxDate = Infinity, query = '', matches = null;
+let sel = null, depMode = 1, focusSet = null, focusEdges = null;
+let animPaused = false, rotPaused = REDUCE;
+const visible = o => o.hub || (on[o.cat] && regOn[o.reg] !== false && o.d <= (demo.grow ? demo.grow.date : maxDate));
+let NSHOW = 1e9;   // hur många neuroner som syns (växer under utvecklingen)
+
+// ======================================================================================================
+// Kamera och projektion
+// ======================================================================================================
+
+const cv = $('cv'), g = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, CX = 0, CY = 0, CY0 = 0, R = 100, R0 = 100, UIS = 1, lod = 0, NC = 0, cyK = 0, szK = 1;
+const cam = {yaw: 0.55, pitch: -0.2, zoom: 1, vel: 0, tYaw: null, tPitch: null, tZoom: null, idleAt: 0, autoK: 1};
+const MODE_PITCH = [-0.2, 0.62, -0.06];
+let cxK = 0;
+function layout() {
+  const w = innerWidth, h = innerHeight, pres = document.body.classList.contains('present');
+  DPR = Math.min(window.devicePixelRatio || 1, w * h > 4e6 ? 1 : lod ? 1.25 : 2);
+  W = w; H = h; cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR);
+  const mob = w <= 820;
+  const top = pres ? 20 : mob ? 118 : 70, bot = pres ? 20 : mob ? 150 : 96;
+  const free = h - top - bot;
+  R = Math.max(80, Math.min(w * (mob ? 0.43 : 0.36), free * (pres ? 0.40 : 0.37)));
+  CX = w / 2; CY0 = CY = top + free * (pres ? 0.47 : 0.45); R0 = R;
+  UIS = clamp(Math.min(w, h * 1.6) / 1150, 1, 2.2);
+}
+addEventListener('resize', layout);
+
+let cy_ = 1, sy_ = 0, cp_ = 1, sp_ = 0, MS = 1, BR = 1, DIST = 5, RZ = 100;
+function setupProj(t) {
+  cy_ = Math.cos(cam.yaw); sy_ = Math.sin(cam.yaw); cp_ = Math.cos(cam.pitch); sp_ = Math.sin(cam.pitch);
+  const w = modeW();
+  MS = MODE_SCALE[0] * w[0] + MODE_SCALE[1] * w[1] + MODE_SCALE[2] * w[2];
+  const breathe = REDUCE || animPaused ? 0 : 0.0075 * Math.sin(t * 0.45) * Math.min(1.4, V.anim * SV.anim);
+  BR = MS * (1 + breathe * w[0]); DIST = V.dist; R = R0 * szK; CY = CY0 + cyK; RZ = R * cam.zoom;
+  CX = W / 2 + cxK;
+}
+// world -> skärm: [x, y, djup, skala]
+function proj(x, y, z, out, o) {
+  x *= BR; y *= BR; z *= BR;
+  const x1 = x * cy_ + z * sy_, z1 = -x * sy_ + z * cy_;
+  const y1 = y * cp_ - z1 * sp_, z2 = y * sp_ + z1 * cp_;
+  const f = DIST / (DIST - z2);
+  out[o] = CX + x1 * f * RZ; out[o + 1] = CY - y1 * f * RZ; out[o + 2] = z2; out[o + 3] = f;
+}
+const modeW = () => {
+  const w = [0, 0, 0];
+  if (!morph) { w[mode] = 1; return w; }
+  const k = smooth(clamp((now - morph.t0) / morph.dur, 0, 1)); w[morph.from] += 1 - k; w[morph.to] += k; return w;
+};
+
+// ======================================================================================================
+// Färger och glödsprites
+// ======================================================================================================
+
+const COL = {neuron: [104, 188, 236], warm: [242, 188, 108], violet: [164, 136, 242], ice: [196, 230, 250], core: [255, 241, 207], white: [255, 255, 255],
+  inst: [143, 211, 240], kommer: [227, 174, 74], krock: [255, 90, 95], losning: [78, 214, 160], forslag: [181, 140, 255], hub: [255, 241, 207], deep: [40, 93, 128], mute: [114, 138, 157]};
+const NCOLS = [COL.neuron, COL.warm, COL.violet, COL.ice];
+let satNow = -1, spr = {}, tints = {};
+function tint(c) { const s = clamp(V.sat * SV.sat, 0, 1.5), L = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]; return c.map(v => clamp(Math.round(L + (v - L) * s), 0, 255)); }
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function sprite(c, hot) {
+  const s = document.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, hot ? 'rgba(255,255,255,1)' : rgba(c.map(v => Math.min(255, v + 60)), 1)); gr.addColorStop(0.1, rgba(c, 0.9)); gr.addColorStop(0.28, rgba(c, 0.32)); gr.addColorStop(0.55, rgba(c, 0.08)); gr.addColorStop(1, rgba(c, 0));
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return s;
+}
+function refreshColors() {
+  const s = Math.round(clamp(V.sat * SV.sat, 0, 1.5) * 50) / 50; if (s === satNow) return; satNow = s;
+  spr = {}; tints = {};
+  for (const [k, c] of Object.entries(COL)) { tints[k] = tint(c); spr[k] = sprite(tints[k], true); }
+  spr.soft = sprite(tints.neuron, false); spr.coreHalo = sprite(tint([96, 150, 210]), false); spr.coreMid = sprite(tints.core, false);
+  NFILL = NCOLS.map(c => rgba(tint(c), 1));
+}
+let NFILL = [];
+
+// ======================================================================================================
+// Energipulser, vågor och partiklar
+// ======================================================================================================
+
+const pulses = [];
+let pulseAcc = 0;
+function spawnPulse(kind, a, b, col, dur, delay) { pulses.push({kind, a, b, col: col || (Math.random() < 0.2 ? 'warm' : 'ice'), t0: now + (delay || 0), dur: (dur || (0.9 + Math.random() * 1.4)) / V.pulse}); }
+const waves = [];   // {t0, dur, col, max}
+const hot = [];     // tillfälligt framhävda kopplingar {e, t0}
+let formParts = null, demoNode = null;
+
+// ======================================================================================================
+// Ritningen
+// ======================================================================================================
+
+const PJ = new Float32Array(MAXN * 4);
+let now = 0, lastT = 0, simT = 0, frames = 0, fpsT = 0, fps = 0, slowSecs = 0;
+
+function frame(ts) {
+  requestAnimationFrame(frame);
+  if (document.hidden || extPause || !nodes.length) { lastT = ts; return; }
+  const dt = Math.min(0.05, (ts - lastT) / 1000 || 0.016); lastT = ts; now = ts / 1000;
+  if (!animPaused) simT += dt;
+  measure(dt);
+  // tillståndet tonas mjukt
+  const tgt = STATES[state];
+  for (const k in tgt) if (typeof tgt[k] === 'number') SV[k] = lerp(SV[k], tgt[k], 1 - Math.exp(-dt * 2.2));
+  refreshColors();
+  updateCamera(dt);
+  const wide = W > 820, right = wide && (!$('det').hidden || !$('dev').hidden), left = wide && !$('ov').classList.contains('closed');
+  const sheet = !wide && (!$('det').hidden || !$('dev').hidden || !$('ov').classList.contains('closed'));
+  const tgtCy = sheet ? (118 + (H * 0.46 - 118) / 2) - CY0 : 0;
+  cyK = lerp(cyK, tgtCy, 1 - Math.exp(-dt * 5)); szK = lerp(szK, sheet ? 0.7 : 1, 1 - Math.exp(-dt * 5));
+  cxK = lerp(cxK, (right ? -(W > 2400 ? 220 : 180) : 0) + (left ? (W > 2400 ? 150 : 120) : 0) * (right ? 0.5 : 1), 1 - Math.exp(-dt * 4));
+  updateDemo(dt);
+  if (morph && now - morph.t0 >= morph.dur) { mode = morph.to; morph = null; }
+  setupProj(simT);
+  draw(dt);
+}
+
+function updateCamera(dt) {
+  const k = 1 - Math.exp(-dt * 3.2);
+  if (cam.tPitch !== null) { cam.pitch += (cam.tPitch - cam.pitch) * k; if (Math.abs(cam.tPitch - cam.pitch) < 0.002) cam.tPitch = null; }
+  if (cam.tYaw !== null) {
+    const d = ((cam.tYaw - cam.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+    cam.yaw += d * k; cam.vel = 0;
+    if (Math.abs(d) < 0.002) cam.tYaw = null;
+  } else if (!dragging) {
+    cam.vel *= Math.exp(-dt * 2.2);
+    const idle = now > cam.idleAt && !sel && !rotPaused && !animPaused;
+    cam.autoK = lerp(cam.autoK, idle ? 1 : 0, 1 - Math.exp(-dt * 0.9));
+    cam.yaw += (cam.vel + cam.autoK * V.rot * SV.rot) * dt;
+  }
+  if (cam.tZoom !== null) { cam.zoom += (cam.tZoom - cam.zoom) * k; if (Math.abs(cam.tZoom - cam.zoom) < 0.002) cam.tZoom = null; }
+}
+
+function draw(dt) {
+  const ctx = g, t = simT, an = REDUCE ? 0 : V.anim * SV.anim, BRI = V.bright * SV.bright;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  // bakgrund: nästan svart, en mycket svag blå radialgradient
+  ctx.fillStyle = '#02060D'; ctx.fillRect(0, 0, W, H);
+  const bg = ctx.createRadialGradient(CX, CY, R * 0.2, CX, CY, R * 2.1);
+  bg.addColorStop(0, rgba([7, 21, 36], 0.28 * Math.min(1, BRI))); bg.addColorStop(1, 'rgba(2,6,13,0)');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  const w = modeW(), wS = w[0], wG = w[1];
+  const shellR = RZ * BR * DIST / Math.sqrt(DIST * DIST - 1);
+  if (wS > 0.01) drawGlass(ctx, shellR, wS);
+  if (wG > 0.01) drawOrbits(ctx, wG);
+
+  // neuronerna: position (med övergång) och projektion
+  const P = PJ, k = morph ? clamp((now - morph.t0) / morph.dur, 0, 1) : 1;
+  const NV = Math.min(NC, NSHOW);
+  for (let i = 0; i < NC; i++) {
+    let x, y, z;
+    if (!morph) { const A = NP[mode]; x = A[i * 3]; y = A[i * 3 + 1]; z = A[i * 3 + 2]; }
+    else { const A = NP[morph.from], B = NP[morph.to], kp = smooth(clamp(k * 1.35 - NDL[i] * 0.35, 0, 1)); x = lerp(A[i * 3], B[i * 3], kp); y = lerp(A[i * 3 + 1], B[i * 3 + 1], kp); z = lerp(A[i * 3 + 2], B[i * 3 + 2], kp); }
+    proj(x, y, z, P, i * 4);
+  }
+  for (const o of nodes) {
+    let p;
+    if (!morph) p = o.P[mode];
+    else { const kp = smooth(clamp(k * 1.35 - ((o.seed % 1000) / 1000) * 0.35, 0, 1)); p = [0, 1, 2].map(j => lerp(o.P[morph.from][j], o.P[morph.to][j], kp)); }
+    if (o.born) { const kb = smooth(clamp((now - o.born) / 1.2, 0, 1)); o.bornK = kb; }
+    o.q = o.q || new Float32Array(4); proj(p[0], p[1], p[2], o.q, 0);
+  }
+  const dim = focusSet || matches ? 0.42 : 1;
+  ctx.globalCompositeOperation = 'lighter';
+
+  // trådar mellan neuronerna (bara de närmaste grannarna, beräknade en gång per form)
+  const lw = V.lineW * UIS, la = V.lineA * BRI * dim * (0.85 + 0.15 * Math.min(1, an));
+  const drawPairs = (m, alpha) => {
+    const pr = PAIRS[m], ph = PAIRH[m]; if (!pr || alpha < 0.002) return;
+    const paths = [[], [], []];  // djupnivåer
+    for (let q = 0; q < pr.length; q += 2) {
+      const i = pr[q], j = pr[q + 1]; if (i >= NV || j >= NV) continue;
+      const zi = P[i * 4 + 2], zj = P[j * 4 + 2], zz = (zi + zj) / 2 / Math.max(0.6, BR);
+      const b = Math.max(NB[i], NB[j]);
+      paths[zz < -0.35 ? 0 : zz < 0.3 ? 1 : 2].push(q);
+      if (b > 0.75) paths[2].push(-1 - q);  // starka neuroner: lite tydligare tråd
+    }
+    const alphas = [0.45, 0.85, 1.3];
+    for (let d = 0; d < 3; d++) {
+      for (let c = 0; c < 3; c++) {
+        ctx.beginPath(); let any = false;
+        for (const qq of paths[d]) {
+          const q = qq < 0 ? -1 - qq : qq, i = pr[q], j = pr[q + 1], ci = NCOL[i] === 1 ? 1 : NCOL[i] === 2 ? 2 : 0;
+          if (ci !== c) continue;
+          const x1 = P[i * 4], y1 = P[i * 4 + 1], x2 = P[j * 4], y2 = P[j * 4 + 1], h = ph[q / 2];
+          const mx = (x1 + x2) / 2 - (y2 - y1) * 0.22 * h, my = (y1 + y2) / 2 + (x2 - x1) * 0.22 * h;
+          ctx.moveTo(x1, y1); ctx.quadraticCurveTo(mx, my, x2, y2); any = true;
+        }
+        if (!any) continue;
+        ctx.strokeStyle = rgba(c === 1 ? tints.warm : c === 2 ? tints.violet : tints.neuron, 1);
+        ctx.globalAlpha = clamp(la * alphas[d] * alpha * (c === 1 ? 1.7 : c === 2 ? 1.35 : 1), 0, 1); ctx.lineWidth = lw * (d === 2 ? 1.05 : 0.8);
+        ctx.stroke();
+        if (d === 2) { ctx.globalAlpha = clamp(la * alphas[d] * alpha * 0.25, 0, 1); ctx.lineWidth = lw * 2.8; ctx.stroke(); }
+      }
+    }
+  };
+  if (morph) { drawPairs(morph.from, Math.pow(1 - k, 1.5)); drawPairs(morph.to, Math.pow(k, 1.5)); } else drawPairs(mode, 1);
+
+  // trådar mellan områden med gemensamma beroenden
+  ctx.lineWidth = lw * 0.9;
+  for (const L of regLinks) {
+    const a = L.a.q, b = L.b.q; const mx = (a[0] + b[0]) / 2 * 0.7 + CX * 0.3 - (b[1] - a[1]) * 0.12 * L.h, my = (a[1] + b[1]) / 2 * 0.7 + CY * 0.3 + (b[0] - a[0]) * 0.12 * L.h;
+    ctx.globalAlpha = clamp(V.lineA * 0.55 * BRI * Math.min(1, 0.4 + L.n * 0.15) * dim, 0, 1); ctx.strokeStyle = rgba(tints.deep.map(v => v + 60), 1);
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(mx, my, b[0], b[1]); ctx.stroke();
+  }
+
+  // de verkliga kopplingarna: neutrala och svaga, tydliga bara när de framhävs
+  const errSet = demo.err ? demo.err.set : null, okSet = demo.ok ? demo.ok.set : null;
+  for (const e of edges) {
+    const A = e.a, B = e.b; if (!visible(A) || !visible(B)) continue;
+    const inFocus = focusEdges && focusEdges.has(e), err = errSet && errSet.has(A.id) && errSet.has(B.id), ok = okSet && okSet.has(A.id) && okSet.has(B.id);
+    const hubLine = A.hub || B.hub;
+    let alpha = V.lineA * 1.25 * BRI * (hubLine ? 0.5 : 1), col = tints.neuron, width = lw;
+    if (focusSet) alpha = inFocus ? 0.45 + 0.2 * Math.min(1, V.lineA * 6) : alpha * 0.25;
+    else if (matches) alpha *= 0.35;
+    if (inFocus) { col = tints[(A === sel ? B : A).hub ? 'hub' : (A === sel ? B : A).cat]; width = lw * 1.7; }
+    if (err) { alpha = 0.32 + 0.22 * Math.sin(now * 4); col = tints.krock; width = lw * 1.6; }
+    if (ok) { alpha = 0.35 * (demo.ok.fade || 1); col = tints.losning; width = lw * 1.6; }
+    let S0 = A.q, S1 = B.q, x2 = S1[0], y2 = S1[1];
+    if (e.growFrom === B) { S0 = B.q; S1 = A.q; x2 = S1[0]; y2 = S1[1]; }
+    if (e.grow) { const kg = smooth(clamp((now - e.grow) / 1.6, 0, 1)); if (kg <= 0) continue; x2 = lerp(S0[0], S1[0], kg); y2 = lerp(S0[1], S1[1], kg); }
+    const mx = (S0[0] + x2) / 2 - (y2 - S0[1]) * 0.1 * e.h, my = (S0[1] + y2) / 2 + (x2 - S0[0]) * 0.1 * e.h;
+    ctx.globalAlpha = clamp(alpha * (0.55 + 0.45 * clamp(((A.q[2] + B.q[2]) / 2 + 1) / 2, 0, 1)), 0, 1); ctx.strokeStyle = rgba(col, 1); ctx.lineWidth = width;
+    ctx.beginPath(); ctx.moveTo(S0[0], S0[1]); ctx.quadraticCurveTo(mx, my, x2, y2); ctx.stroke();
+  }
+  for (let i = hot.length - 1; i >= 0; i--) {
+    const h = hot[i], kk = (now - h.t0) / 1.4; if (kk > 1) { hot.splice(i, 1); continue; }
+    const A = h.e.a.q, B = h.e.b.q; ctx.globalAlpha = 0.35 * Math.sin(kk * Math.PI) * BRI; ctx.strokeStyle = rgba(tints.ice, 1); ctx.lineWidth = lw * 1.4;
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  }
+
+  // neuronerna: små prickar, de flesta mycket diskreta; några få glöder
+  const scan = demo.scan ? demo.scan.r : -1, sizeK = V.pSize * Math.sqrt(cam.zoom) * UIS;
+  for (let c = 0; c < 4; c++) {
+    ctx.fillStyle = NFILL[c];
+    for (let i = 0; i < NV; i++) {
+      if (NCOL[i] !== c) continue;
+      const o = i * 4, zz = P[o + 2] / Math.max(0.6, BR), da = 0.25 + 0.75 * smooth(clamp((zz + 1) / 2, 0, 1));
+      let a = NB[i] * da * V.pBright * BRI * 1.8 * (1 + 0.38 * Math.min(1.5, an) * Math.sin(t * NSP[i] + NPH[i])) * dim;
+      if (scan >= 0) { const rr = NR0[i]; const d = Math.abs(rr - scan); if (d < 0.08) a += (1 - d / 0.08) * 0.6; }
+      if (a < 0.015) continue;
+      const s = NS[i] * P[o + 3] * sizeK;
+      if (NB[i] > 0.82 && a > 0.25) { const gs = s * 5.5 * V.glow; ctx.globalAlpha = clamp(a * 0.55, 0, 1); ctx.drawImage(spr[c === 1 ? 'warm' : c === 2 ? 'violet' : 'ice'], P[o] - gs / 2, P[o + 1] - gs / 2, gs, gs); }
+      ctx.globalAlpha = clamp(a, 0, 1); ctx.fillRect(P[o] - s / 2, P[o + 1] - s / 2, s, s);
+    }
+  }
+
+  drawCore(ctx, t, an, BRI);
+  drawNodes(ctx, BRI, an);
+  drawPulses(ctx, dt, an, BRI);
+  drawWaves(ctx, BRI);
+  if (formParts) drawForming(ctx);
+  if (demo.grow) drawSparks(ctx);
+  ctx.globalCompositeOperation = 'source-over';
+  if (wS > 0.01) drawRim(ctx, shellR, wS);
+  drawLabels(ctx);
+  drawReflection(ctx, shellR, wS);
+  drawReadouts(ctx, shellR);
+  ctx.globalAlpha = 1;
+}
+
+// glaset: en nästan osynlig ton och en fresnelkant
+function drawGlass(ctx, r, w) {
+  const a = V.shell * w;
+  const gr = ctx.createRadialGradient(CX, CY, r * 0.2, CX, CY, r);
+  gr.addColorStop(0, 'rgba(7,21,36,0)'); gr.addColorStop(0.78, rgba([7, 21, 36], 0.22 * a)); gr.addColorStop(0.93, rgba([20, 43, 64], 0.30 * a)); gr.addColorStop(0.985, rgba([139, 200, 232], 0.10 * a * (0.5 + V.refl))); gr.addColorStop(1, 'rgba(139,200,232,0)');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(CX, CY, r, 0, Math.PI * 2); ctx.fill();
+}
+// kanten, högdagrar, paneler och markeringar (ovanpå)
+const PANELS = (() => { const r = rng(4242), out = []; for (let i = 0; i < 11; i++) out.push({lat: (r() * 2 - 1) * 1.1, lon: r() * Math.PI * 2, dla: 0.1 + r() * 0.16, dlo: 0.12 + r() * 0.2}); return out; })();
+function drawRim(ctx, r, w) {
+  const a = V.shell * w, refl = V.refl, holo = V.holo * w;
+  ctx.lineCap = 'round';
+  // tunn kant med fresnelljus på två ställen (inte en lysande ring)
+  const N_ = 96;
+  for (let i = 0; i < N_; i++) {
+    const a0 = i / N_ * Math.PI * 2, a1 = (i + 1.05) / N_ * Math.PI * 2, m = (a0 + a1) / 2;
+    const f = Math.pow(Math.max(0, Math.cos(m + 2.35)), 6) + 0.7 * Math.pow(Math.max(0, Math.cos(m - 0.55)), 10) + 0.25 * Math.pow(Math.max(0, Math.cos(m - 3.4)), 14);
+    ctx.globalAlpha = clamp(a * (0.2 + 1.4 * refl * f), 0, 0.9); ctx.strokeStyle = 'rgb(196,228,242)'; ctx.lineWidth = 0.7 + 1.1 * f;
+    ctx.beginPath(); ctx.arc(CX, CY, r, a0, a1); ctx.stroke();
+  }
+  // inre tunna cirklar (delbågar)
+  ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgb(139,200,232)';
+  const spin = cam.yaw * 0.35;
+  [[0.962, -2.9, -1.55, 0.10], [0.93, 0.15, 1.25, 0.07], [0.945, 2.2, 3.0, 0.05], [0.985, -0.9, -0.2, 0.08]].forEach(([k, s0, s1, al]) => {
+    ctx.globalAlpha = al * holo; ctx.beginPath(); ctx.arc(CX, CY, r * k, s0 + spin, s1 + spin); ctx.stroke();
+  });
+  // högdager uppe (glaskupolen)
+  const hg = ctx.createLinearGradient(0, CY - r, 0, CY - r * 0.55);
+  hg.addColorStop(0, rgba([214, 238, 250], 0.28 * refl * w)); hg.addColorStop(1, 'rgba(214,238,250,0)');
+  ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(CX, CY - r * 0.74, r * 0.62, r * 0.24, 0, Math.PI, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 0.45 * refl * w; ctx.strokeStyle = 'rgb(214,238,250)'; ctx.lineWidth = 0.9;
+  ctx.beginPath(); ctx.ellipse(CX, CY - r * 0.70, r * 0.55, r * 0.22, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+  ctx.globalAlpha = 0.30 * refl * w; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.ellipse(CX, CY + r * 0.72, r * 0.6, r * 0.2, 0, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke();
+  // markeringar runt kanten, roterar långsamt (parallax)
+  ctx.strokeStyle = 'rgb(139,200,232)';
+  for (let i = 0; i < 120; i++) {
+    const an = i / 120 * Math.PI * 2 + cam.yaw * 0.5, long = i % 10 === 0;
+    ctx.globalAlpha = (long ? 0.12 : 0.05) * holo; ctx.lineWidth = 0.6;
+    const r0 = r * 0.987, r1 = r0 - (long ? 7 : 3);
+    ctx.beginPath(); ctx.moveTo(CX + Math.cos(an) * r0, CY + Math.sin(an) * r0); ctx.lineTo(CX + Math.cos(an) * r1, CY + Math.sin(an) * r1); ctx.stroke();
+  }
+  // segmenterade holografiska paneler på skalet, tydligast nära kanten
+  const tmp = new Float32Array(4);
+  for (const p of PANELS) {
+    const pts = []; let zs = 0;
+    const push = (la, lo) => { const x = Math.cos(la) * Math.cos(lo), y = Math.sin(la), z = Math.cos(la) * Math.sin(lo); proj(x / BR * 1.0, y / BR, z / BR, tmp, 0); pts.push([tmp[0], tmp[1]]); zs += tmp[2]; };
+    const lo0 = p.lon + cam.yaw * -0.4;
+    for (let s = 0; s <= 6; s++) push(p.lat, lo0 + p.dlo * s / 6);
+    for (let s = 0; s <= 4; s++) push(p.lat + p.dla * s / 4, lo0 + p.dlo);
+    for (let s = 6; s >= 0; s--) push(p.lat + p.dla, lo0 + p.dlo * s / 6);
+    for (let s = 4; s >= 0; s--) push(p.lat + p.dla * s / 4, lo0);
+    const zn = zs / pts.length / BR; if (zn < -0.15) continue;
+    const edge = 1 - Math.min(1, Math.abs(zn));
+    ctx.globalAlpha = clamp(holo * 0.13 * (0.25 + edge * 1.4), 0, 0.32); ctx.fillStyle = 'rgb(160,206,232)';
+    ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = clamp(holo * 0.24 * (0.2 + edge), 0, 0.45); ctx.strokeStyle = 'rgb(196,228,242)'; ctx.lineWidth = 0.6; ctx.stroke();
+  }
+}
+// galaxens banor
+function drawOrbits(ctx, w) {
+  const tmp = new Float32Array(4); ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgb(139,200,232)';
+  for (let L = 1; L <= 3; L++) {
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++) { const p = orbitPt(L, i / 120 * Math.PI * 2, 1); proj(p[0], p[1], p[2], tmp, 0); i ? ctx.lineTo(tmp[0], tmp[1]) : ctx.moveTo(tmp[0], tmp[1]); }
+    ctx.globalAlpha = 0.07 * w * Math.min(1.4, V.holo + 0.4); ctx.stroke();
+  }
+}
+// kvantkärnan: vit och champagne i mitten, kallblå övergång, fina filament
+const FIL = (() => { const r = rng(777), g = gaussOf(r), out = []; for (let i = 0; i < 44; i++) out.push({d: norm3([g(), g(), g()]), c: norm3([g(), g(), g()]), len: 0.07 + 0.26 * Math.pow(r(), 1.6), sp: 0.04 + r() * 0.1, warm: r() < 0.6}); return out; })();
+function drawCore(ctx, t, an, BRI) {
+  const c = byId['r:core']; if (!c || !c.q) return;
+  const q = c.q, rate = SV.coreRate;
+  let pulse = 1 + (0.06 * Math.sin(t * 0.8 * rate) + 0.03 * Math.sin(t * 2.1 * rate + 1)) * Math.min(1.5, an + 0.2);
+  if (state === 'voice' || state === 'processing') pulse += 0.12 * (demo.amp || 0);
+  const I = V.core * SV.core * Math.min(1.25, 0.45 + BRI * 0.5) * pulse, Rc = RZ * q[3] * BR;
+  const draw = (s, size, a) => { ctx.globalAlpha = clamp(a, 0, 1); ctx.drawImage(s, q[0] - size / 2, q[1] - size / 2, size, size); };
+  draw(spr.coreHalo, Rc * 1.8, 0.16 * I);
+  draw(spr.violet, Rc * 0.95, 0.16 * I);
+  draw(spr.ice, Rc * 0.55, 0.2 * I);
+  draw(spr.warm, Rc * 0.75, 0.07 * I);
+  draw(spr.coreMid, Rc * 0.42, 0.30 * I);
+  draw(spr.coreMid, Rc * 0.20, 0.3 * I);
+  draw(spr.white, Rc * 0.075, 0.8 * I);
+  // filament
+  const tmp = new Float32Array(4), tmp2 = new Float32Array(4); ctx.lineWidth = 0.55;
+  const P = c.P[mode] || [0, 0, 0];
+  for (const f of FIL) {
+    const a = t * f.sp, ca = Math.cos(a), sa = Math.sin(a);
+    const d = [f.d[0] * ca - f.d[2] * sa, f.d[1], f.d[0] * sa + f.d[2] * ca];
+    const L = f.len * (1 + 0.15 * Math.sin(t * 0.7 + f.len * 20));
+    proj(P[0] + d[0] * L, P[1] + d[1] * L, P[2] + d[2] * L, tmp, 0);
+    proj(P[0] + (d[0] + f.c[0] * 0.5) * L * 0.5, P[1] + (d[1] + f.c[1] * 0.5) * L * 0.5, P[2] + (d[2] + f.c[2] * 0.5) * L * 0.5, tmp2, 0);
+    ctx.globalAlpha = clamp(0.16 * I * (1 - f.len), 0, 1); ctx.strokeStyle = rgba(f.warm ? tints.core : tints.ice, 1);
+    ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.quadraticCurveTo(tmp2[0], tmp2[1], tmp[0], tmp[1]); ctx.stroke();
+  }
+  // två genomskinliga energilager
+  for (let L = 0; L < 2; L++) {
+    ctx.beginPath(); const rr = L ? 0.2 : 0.12, tilt = L ? 1.1 : -0.5;
+    for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2 + t * (L ? 0.05 : -0.08); const x = Math.cos(a) * rr, y = Math.sin(a) * rr * Math.cos(tilt), z = Math.sin(a) * rr * Math.sin(tilt); proj(P[0] + x, P[1] + y, P[2] + z, tmp, 0); i ? ctx.lineTo(tmp[0], tmp[1]) : ctx.moveTo(tmp[0], tmp[1]); }
+    ctx.globalAlpha = 0.05 * I; ctx.strokeStyle = rgba(L ? tints.ice : tints.core, 1); ctx.stroke();
+  }
+}
+// de verkliga noderna: statusfärgen sitter i noden, inte i omgivningen
+function drawNodes(ctx, BRI, an) {
+  const errSet = demo.err ? demo.err.set : null, okSet = demo.ok ? demo.ok.set : null, big = W < 600 ? 1 : 1.15 * UIS;
+  for (const o of nodes) {
+    if (o.id === 'r:core' || !visible(o)) continue;
+    const q = o.q, zz = q[2] / Math.max(0.6, BR), da = 0.3 + 0.7 * smooth(clamp((zz + 1) / 2, 0, 1));
+    let base = o.hub ? 2.2 : o.stage ? 2.1 : o.cat === 'krock' ? 2.1 : o.cat === 'inst' ? 1.5 : 1.7;
+    let a = da * BRI * 1.1;
+    if (focusSet) a *= focusSet.has(o.id) ? 1.25 : 0.16;
+    else if (matches) a *= matches.has(o.id) ? (demo.scan && !o.lit ? 0.2 : 1.35) : 0.16;
+    if (o === sel) base *= 1.5;
+    if (o.bornK !== undefined) { base *= o.bornK; a *= o.bornK; }
+    const px = base * q[3] * big * Math.sqrt(cam.zoom) * (0.9 + 0.1 * V.pSize);
+    const key = o.hub ? 'hub' : o.cat;
+    let gs = px * 6 * V.glow;
+    ctx.globalAlpha = clamp(a * (o.hub ? 0.5 : 0.8), 0, 1); ctx.drawImage(spr[key], q[0] - gs / 2, q[1] - gs / 2, gs, gs);
+    if (errSet && errSet.has(o.id)) { const pa = 0.5 + 0.5 * Math.sin(now * 3.6); gs = Math.max(26, px * 15) * V.glow; ctx.globalAlpha = clamp(0.5 + 0.45 * pa, 0, 1); ctx.drawImage(spr.krock, q[0] - gs / 2, q[1] - gs / 2, gs, gs); }
+    if (okSet && okSet.has(o.id)) { gs = Math.max(22, px * 13) * V.glow; ctx.globalAlpha = clamp(0.55 * (demo.ok.fade || 1), 0, 1); ctx.drawImage(spr.losning, q[0] - gs / 2, q[1] - gs / 2, gs, gs); }
+  }
+  if (sel && sel.q && visible(sel)) {
+    const q = sel.q, r = 10 + 1.5 * Math.sin(now * 2.2);
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.55; ctx.lineWidth = 0.8; ctx.strokeStyle = rgba(tints[sel.hub ? 'hub' : sel.cat], 1);
+    ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 0.18; ctx.beginPath(); ctx.arc(q[0], q[1], r + 6, -0.6 + now * 0.4, 0.9 + now * 0.4); ctx.stroke();
+    ctx.globalCompositeOperation = 'lighter';
+  }
+}
+// energipulser längs kopplingar (visar bearbetning, mäter ingen verklig trafik)
+function drawPulses(ctx, dt, an, BRI) {
+  if (!REDUCE && !animPaused) {
+    pulseAcc += dt * SV.pulses * V.pulse * Math.min(1.6, 0.4 + an);
+    while (pulseAcc > 1) {
+      pulseAcc -= 1;
+      const pr = PAIRS[mode];
+      if (state === 'processing' && Math.random() < 0.7 && regLinks.length) { const L = regLinks[Math.floor(Math.random() * regLinks.length)]; spawnPulse('node', L.a, L.b, 'ice', 1.6); }
+      else if (Math.random() < 0.3 && edges.length) { const e = edges[Math.floor(Math.random() * edges.length)]; if (visible(e.a) && visible(e.b)) spawnPulse('node', e.a, e.b); }
+      else if (pr && pr.length) { const q = Math.floor(Math.random() * pr.length / 2) * 2; if (pr[q] < Math.min(NC, NSHOW) && pr[q + 1] < Math.min(NC, NSHOW)) spawnPulse('deco', pr[q], pr[q + 1]); }
+    }
+  }
+  const P = PJ;
+  for (let i = pulses.length - 1; i >= 0; i--) {
+    const p = pulses[i], k = (now - p.t0) / p.dur; if (k < 0) continue; if (k > 1) { pulses.splice(i, 1); continue; }
+    let x1, y1, x2, y2;
+    if (p.kind === 'deco') { x1 = P[p.a * 4]; y1 = P[p.a * 4 + 1]; x2 = P[p.b * 4]; y2 = P[p.b * 4 + 1]; }
+    else { x1 = p.a.q[0]; y1 = p.a.q[1]; x2 = p.b.q[0]; y2 = p.b.q[1]; }
+    const s = 3.2 * V.glow * UIS, fade = Math.sin(k * Math.PI);
+    for (let tl = 0; tl < 3; tl++) {
+      const kk = clamp(k - tl * 0.035, 0, 1), x = lerp(x1, x2, kk), y = lerp(y1, y2, kk), ss = s * (1 - tl * 0.25);
+      ctx.globalAlpha = clamp(fade * (0.75 - tl * 0.22) * BRI * (p.col === 'ice' || p.col === 'warm' ? 0.8 : 1), 0, 1);
+      ctx.drawImage(spr[p.col], x - ss, y - ss, ss * 2, ss * 2);
+    }
+  }
+}
+// vågor: sökning, röst och energivågor (sfärer från kärnan, projicerade som cirklar)
+function drawWaves(ctx, BRI) {
+  const c = byId['r:core']; if (!c || !c.q) return;
+  for (let i = waves.length - 1; i >= 0; i--) {
+    const w = waves[i], k = (now - w.t0) / w.dur; if (k > 1) { waves.splice(i, 1); continue; } if (k < 0) continue;
+    const rr = (w.max || 1) * smooth(k) * RZ * BR * c.q[3];
+    ctx.globalAlpha = clamp((w.a || 0.12) * Math.sin(k * Math.PI) * BRI, 0, 1); ctx.strokeStyle = rgba(tints[w.col || 'ice'], 1); ctx.lineWidth = w.lw || 0.8;
+    ctx.beginPath(); ctx.arc(c.q[0], c.q[1], rr, 0, Math.PI * 2); ctx.stroke();
+  }
+}
+function drawSparks(ctx) {
+  const tmp = new Float32Array(4);
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const sp = sparks[i], k = (now - sp.t0) / 1.1; if (k > 1) { sparks.splice(i, 1); continue; }
+    const tgt = sp.node.P[mode], kk = smooth(k);
+    for (const pt of sp.pts) {
+      const x = lerp(tgt[0] + pt[0], tgt[0], kk), y = lerp(tgt[1] + pt[1], tgt[1], kk), z = lerp(tgt[2] + pt[2], tgt[2], kk);
+      proj(x, y, z, tmp, 0); const ss = 2.2 * V.glow * UIS;
+      ctx.globalAlpha = clamp(0.8 * Math.sin(k * Math.PI), 0, 1); ctx.drawImage(spr[sp.node.cat] || spr.ice, tmp[0] - ss, tmp[1] - ss, ss * 2, ss * 2);
+    }
+  }
+}
+const sparks = [];
+function drawForming(ctx) {
+  const f = formParts, k = (now - f.t0) / 2.4, tmp = new Float32Array(4);
+  if (k > 1.3) { formParts = null; return; }
+  const tgt = f.node.P[mode];
+  for (const p of f.parts) {
+    const kk = smooth(clamp(k * 1.25 - p.d * 0.25, 0, 1)), x = lerp(p.s[0], tgt[0], kk), y = lerp(p.s[1], tgt[1], kk), z = lerp(p.s[2], tgt[2], kk);
+    proj(x, y, z, tmp, 0); const s = 2.4 * V.glow;
+    ctx.globalAlpha = clamp(0.7 * Math.min(1, k * 3) * (1 - Math.max(0, k - 1) / 0.3), 0, 1); ctx.drawImage(spr.kommer, tmp[0] - s, tmp[1] - s, s * 2, s * 2);
+  }
+}
+// namn: små och diskreta; områdena på framsidan och den valdas grannar
+function drawLabels(ctx) {
+  const mob = W <= 820, fs = mob ? 10 : 10.5 * Math.min(1.6, UIS);
+  ctx.font = `500 ${fs}px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  const used = [];
+  const lab = (o, a, color, force) => {
+    const txt = o.n.length > 34 ? o.n.slice(0, 32) + '…' : o.n, w = ctx.measureText(txt).width;
+    const x = clamp(o.q[0], w / 2 + 6, W - w / 2 - 6), y = o.q[1] - (o.hub ? 11 : 9);
+    const box = [x - w / 2 - 3, y - fs, x + w / 2 + 3, y + 3];
+    if (!force && used.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) return;
+    used.push(box);
+    ctx.globalAlpha = a; ctx.strokeStyle = 'rgba(2,6,13,0.85)'; ctx.lineWidth = 3; ctx.strokeText(txt, x, y); ctx.fillStyle = color; ctx.fillText(txt, x, y);
+  };
+  if (sel) {
+    const list = [sel, ...[...sel.links].map(id => byId[id]).filter(o => o && visible(o) && o.id !== 'r:core')];
+    const max = mob ? 5 : 12;
+    list.sort((a, b) => a === sel ? -1 : b === sel ? 1 : b.q[2] - a.q[2]);
+    list.slice(0, max + 1).forEach((o, i) => lab(o, i ? 0.8 : 1, i ? '#C4E4F2' : '#FFF1CF', !i));
+    return;
+  }
+  if (demo.grow) { const g2 = demo.grow; g2.recent.forEach(r => { const a = clamp(1 - (now - r.t) / 2.6, 0, 1); if (a > 0 && r.o.q) lab(r.o, a * 0.9, '#FFF1CF', false); }); return; }
+  if (demo.scan || formParts) return;
+  for (const o of nodes) if (o.hub && o.id !== 'r:core') {
+    const zz = o.q[2] / Math.max(0.6, BR); if (zz < -0.15) continue;
+    lab(o, clamp(0.18 + zz * 0.5, 0.12, 0.62), '#728A9D');
+  }
+}
+// spegling i golvet under sfären: en vänd kopia i en egen duk, maskad mjukt och lagd additivt (ingen kant)
+const RC = document.createElement('canvas'), rg = RC.getContext('2d');
+function drawReflection(ctx, r, wS) {
+  const a = V.refl * 0.7 * Math.max(0.35, wS); if (a < 0.01) return;
+  const k = 0.42, y0 = CY + r * 1.03, sx = CX - r * 1.1, sw = r * 2.2, sy = CY - r * 1.05, sh = r * 2.1;
+  if (y0 > H) return;
+  const dw = Math.max(1, Math.round(sw * DPR)), dh = Math.max(1, Math.round(sh * k * DPR));
+  if (RC.width !== dw || RC.height !== dh) { RC.width = dw; RC.height = dh; }
+  rg.setTransform(1, 0, 0, 1, 0, 0); rg.globalCompositeOperation = 'source-over'; rg.globalAlpha = 1; rg.clearRect(0, 0, dw, dh);
+  rg.save(); rg.translate(0, dh); rg.scale(1, -k); rg.drawImage(cv, sx * DPR, sy * DPR, sw * DPR, sh * DPR, 0, 0, dw, sh * DPR); rg.restore();
+  rg.globalCompositeOperation = 'destination-in';
+  const gy = rg.createLinearGradient(0, 0, 0, dh); gy.addColorStop(0, 'rgba(0,0,0,0.9)'); gy.addColorStop(0.55, 'rgba(0,0,0,0.25)'); gy.addColorStop(1, 'rgba(0,0,0,0)');
+  rg.fillStyle = gy; rg.fillRect(0, 0, dw, dh);
+  const gx = rg.createLinearGradient(0, 0, dw, 0); gx.addColorStop(0, 'rgba(0,0,0,0)'); gx.addColorStop(0.22, 'rgba(0,0,0,1)'); gx.addColorStop(0.78, 'rgba(0,0,0,1)'); gx.addColorStop(1, 'rgba(0,0,0,0)');
+  rg.fillStyle = gx; rg.fillRect(0, 0, dw, dh);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a; ctx.drawImage(RC, sx, y0, sw, sh * k); ctx.restore();
+}
+// diskreta tekniska avläsningar bredvid sfären, med verkliga antal
+let readL = [], readR = [];
+function drawReadouts(ctx, r) {
+  if (W < 760 || V.holo < 0.05) return;
+  const fs = 9.5 * Math.min(1.6, UIS); ctx.font = `${fs}px ui-monospace,SFMono-Regular,Menlo,monospace`;
+  const col = '114,138,157', flick = 0.85 + 0.15 * Math.sin(now * 0.7);
+  const side = (lines, x0, align) => {
+    ctx.textAlign = align;
+    lines.forEach((s, i) => {
+      const y = CY - r * 0.45 + i * r * 0.16, a = clamp(0.34 * V.holo * flick * (i % 3 === 1 ? 0.8 : 1), 0, 0.6);
+      ctx.globalAlpha = a; ctx.fillStyle = `rgb(${col})`; ctx.fillText(s, x0, y);
+      ctx.globalAlpha = a * 0.5; ctx.fillRect(align === 'right' ? x0 - 54 : x0, y + 5, 54 * ((hash(s) % 70 + 30) / 100), 1);
+    });
+  };
+  side(readL, CX - r - 34, 'right'); side(readR, CX + r + 34, 'left');
+}
+
+// ======================================================================================================
+// Demotillstånd
+// ======================================================================================================
+
+function setState(s) {
+  if (demoNode) removeDemoNode();
+  if (sel) select(null);
+  if (demo.grow) endGrowth();
+  demo = {}; formParts = null; waves.length = 0; hot.length = 0;
+  if (state === 'searching' && s !== 'searching') { matches = null; nodes.forEach(o => { o.lit = false; }); }
+  state = s; stateT0 = now;
+  document.querySelectorAll('#stgrid button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s));
+  const ban = $('banner');
+  if (s === 'normal') { ban.classList.add('off'); return; }
+  let txt = 'Demotillstånd: ' + STATES[s].n + ' (simulerat)';
+  const firstKrock = nodes.find(o => o.cat === 'krock' && o.lvl === 'hi') || nodes.find(o => o.cat === 'krock');
+  if ((s === 'error' || s === 'resolved') && firstKrock) {
+    const set = new Set([firstKrock.id, ...(firstKrock.rel || [])]);
+    if (s === 'error') { demo.err = {set, k: firstKrock}; txt += ' · ' + firstKrock.n; }
+    else {
+      const fix = byId[firstKrock.id + ':fix']; set.add(fix.id); demo.ok = {set, k: firstKrock, fade: 1};
+      txt += ' · ' + firstKrock.n;
+      const order = [fix, firstKrock, ...(firstKrock.rel || []).map(id => byId[id])].filter(Boolean);
+      for (let r = 0; r < 3; r++) for (let i = 0; i < order.length - 1; i++) spawnPulse('node', order[Math.min(i, 1)], order[i + 1], 'losning', 1.3, r * 1.4 + i * 0.25);
+      waves.push({t0: now, dur: 3.2, col: 'losning', a: 0.1, max: 1});
+    }
+  }
+  if (s === 'searching') startScan('Home Assistant');
+  if (s === 'newcomp') addDemoNode();
+  if (s === 'growth') { startGrowth(); return; }
+  ban.textContent = txt; ban.classList.remove('off');
+}
+function startGrowth() {
+  const to = Math.min(Date.now(), T_END), list = nodes.filter(o => !o.hub && o.d <= to);
+  const ds = list.map(o => o.d).sort((a, b) => a - b);
+  demo.grow = {t0: now + 0.6, from: T_FIRST - 864e5 * 0.5, to, date: T_FIRST - 864e5, dur: REDUCE ? 4 : 26, shown: new Set(), total: list.length, recent: [], last: '', end: 0, ds};
+  NSHOW = Math.round(NC * 0.1); sparks.length = 0;
+  cam.tZoom = 1; cam.tPitch = MODE_PITCH[mode];
+  $('banner').classList.remove('off');
+}
+function endGrowth() {
+  demo.grow = null; NSHOW = 1e9; sparks.length = 0;
+  for (const o of nodes) { delete o.born; delete o.bornK; }
+  for (const e of edges) { delete e.grow; delete e.growFrom; }
+  counts();
+}
+function updateGrowth() {
+  const g2 = demo.grow, k = clamp((now - g2.t0) / g2.dur, 0, 1);
+  // tempot: hälften kalendertid, hälften efter hur många som tillkommer (så att november inte går tomt och december inte rusar)
+  const lin = g2.from + (g2.to - g2.from) * k, qi = k * (g2.ds.length - 1), q0 = g2.ds[Math.floor(qi)] || g2.to, q1 = g2.ds[Math.ceil(qi)] || g2.to;
+  const qd = k >= 1 ? g2.to : lerp(q0, q1, qi - Math.floor(qi));
+  g2.date = Math.max(g2.date, lerp(lin, qd, 0.55));
+  const born = [];
+  for (const o of nodes) if (!o.hub && o.d <= g2.date && !g2.shown.has(o.id)) { g2.shown.add(o.id); born.push(o); }
+  born.forEach((o, i) => {
+    o.born = now + i * 0.06; o.bornK = 0;
+    const r = rng(o.seed ^ 5), gg = gaussOf(r);
+    if (born.length < 12 || i % 3 === 0) sparks.push({node: o, t0: now + i * 0.06, pts: Array.from({length: 9}, () => [gg() * 0.12, gg() * 0.12, gg() * 0.12])});
+    for (const id of o.links) {
+      const x = byId[id]; if (!x) continue;
+      const e = edges.find(e2 => (e2.a === o && e2.b === x) || (e2.b === o && e2.a === x)); if (!e) continue;
+      e.grow = now + 0.3 + i * 0.06; e.growFrom = x.hub || g2.shown.has(x.id) ? x : o;
+    }
+    g2.recent.push({o, t: now + i * 0.06}); if (g2.recent.length > 3) g2.recent.shift();
+    g2.last = o.n;
+  });
+  const prog = g2.total ? g2.shown.size / g2.total : 1;
+  NSHOW = Math.round(NC * (0.1 + 0.9 * prog));
+  const txt = `Utvecklingen · ${fmtDate(g2.date)} · ${g2.shown.size} komponenter` + (g2.last ? ` · senast: ${g2.last.length > 40 ? g2.last.slice(0, 38) + '…' : g2.last}` : '');
+  if (k >= 1 && !g2.end) { g2.end = now; }
+  const ban = $('banner'), t2 = g2.end ? `I dag: ${g2.shown.size} komponenter, från ${nodes.filter(o => !o.hub && o.d < T_FIRST + 864e5).length} den ${fmtDate(T_FIRST)}` : txt;
+  if (ban.textContent !== t2) ban.textContent = t2;
+  if (born.length && now - (g2.countT || 0) > 0.25) { g2.countT = now; counts(); }
+  if (g2.end && now - g2.end > 6) setState('normal');
+}
+function startScan(q) {
+  const w = q.toLowerCase(); matches = new Set(nodes.filter(o => !o.hub && (o.n + ' ' + o.t).toLowerCase().includes(w)).map(o => o.id));
+  nodes.forEach(o => { o.lit = false; o.rad = Math.hypot(...o.P[0]); });
+  demo.scan = {t0: now, r: 0, q, first: nodes.find(o => matches.has(o.id) && o.n.toLowerCase().includes(w)) || nodes.find(o => matches.has(o.id))};
+  waves.push({t0: now, dur: 2.6, col: 'ice', a: 0.16, max: 1.02});
+}
+function updateDemo(dt) {
+  const k = now - stateT0;
+  if (demo.grow) updateGrowth();
+  if (demo.scan) {
+    demo.scan.r = clamp((now - demo.scan.t0) / 2.6, 0, 1) * 1.02;
+    for (const o of nodes) if (matches && matches.has(o.id) && !o.lit && o.rad <= demo.scan.r) o.lit = true;
+    if (demo.scan.r >= 1.02 && !demo.scan.done) {
+      demo.scan.done = true; const first = demo.scan.first;
+      setTimeout(() => { if (state === 'searching' && first) { demo.scan = null; select(first); } }, 400);
+    }
+  }
+  if (state === 'voice' || state === 'processing') {
+    const amp = state === 'voice' ? clamp(0.45 + 0.35 * Math.sin(now * 5.3) * Math.sin(now * 1.7) + 0.2 * Math.sin(now * 11.9), 0, 1) : 0.5 + 0.5 * Math.sin(now * 3);
+    demo.amp = lerp(demo.amp || 0, amp, 1 - Math.exp(-dt * 10));
+    if (state === 'voice') { demo.waveAcc = (demo.waveAcc || 0) + dt * (0.8 + demo.amp * 1.6); if (demo.waveAcc > 1) { demo.waveAcc = 0; waves.push({t0: now, dur: 2.4, col: Math.random() < 0.5 ? 'core' : 'ice', a: 0.05 + 0.08 * demo.amp, max: 0.55 + 0.4 * demo.amp, lw: 0.7}); } }
+    if (state === 'processing' && Math.random() < dt * 3 && edges.length) hot.push({e: edges[Math.floor(Math.random() * edges.length)], t0: now});
+  }
+  if (state === 'resolved' && demo.ok) { demo.ok.fade = clamp(1 - (k - 4.5) / 2.5, 0, 1); if (k > 7.2) setState('normal'); }
+  if (state === 'error' && demo.err && Math.random() < dt * 3) { const ids = [...demo.err.set]; const a = byId[ids[0]], b = byId[ids[1 + Math.floor(Math.random() * (ids.length - 1))]]; if (a && b) spawnPulse('node', a, b, 'krock', 1.2); }
+}
+function addDemoNode() {
+  const id = 'demo:ny', o = addN({id, cat: 'kommer', n: 'Ny komponent (demo)', t: 'Simulerad: visar hur en ny komponent bildas i hjärnan. Finns inte i registret.', reg: 'hem', d: Date.now(), src: 'Demotillstånd'});
+  const r = rng(o.seed), gg = gaussOf(r);
+  const base = byId['r:hem'];
+  o.P = base.P.map((p, m) => add3(p, [gg(), gg(), gg()], m === 1 ? 0.12 : 0.09));
+  o.born = now + 2.2; o.bornK = 0; o.q = new Float32Array(4);
+  const near = nodes.filter(x => x.reg === 'hem' && !x.hub && x !== o).slice(0, 2);
+  setTimeout(() => { if (demoNode !== o) return; [base, ...near].forEach((x, i) => { const e = linkN(id, x.id); if (e) e.grow = now + i * 0.35; }); }, 2400);
+  formParts = {t0: now, node: o, parts: Array.from({length: 70}, () => { const d = norm3([gg(), gg(), gg()]), rr = 0.5 + r() * 0.45; return {s: d.map(v => v * rr * MODE_SCALE[mode] / MODE_SCALE[mode]), d: r()}; })};
+  demoNode = o; counts();
+}
+function removeDemoNode() {
+  const o = demoNode; demoNode = null; if (!o) return;
+  for (let i = edges.length - 1; i >= 0; i--) if (edges[i].a === o || edges[i].b === o) { const e = edges[i]; e.a.links.delete(e.b.id); e.b.links.delete(e.a.id); edges.splice(i, 1); }
+  nodes.splice(nodes.indexOf(o), 1); delete byId[o.id];
+  if (sel === o) select(null); counts();
+}
+
+// ======================================================================================================
+// Val av nod: fokus, beroendeanalys och detaljpanelen
+// ======================================================================================================
+
+function reach(o, depth) {
+  const seen = new Map([[o.id, 0]]), q = [o]; const es = new Set();
+  while (q.length) {
+    const x = q.shift(), d = seen.get(x.id);
+    if (d >= depth) continue;
+    if (x.hub && x !== o) continue;   // gå inte vidare genom områden eller kärnan
+    for (const id of x.links) { const y = byId[id]; if (!y || !visible(y)) continue; if (!seen.has(id)) { seen.set(id, d + 1); q.push(y); } }
+  }
+  for (const e of edges) if (seen.has(e.a.id) && seen.has(e.b.id) && (Math.abs(seen.get(e.a.id) - seen.get(e.b.id)) === 1)) es.add(e);
+  return {seen, es};
+}
+function applyFocus() {
+  if (!sel) { focusSet = null; focusEdges = null; return; }
+  const {seen, es} = reach(sel, depMode === 3 ? 99 : depMode);
+  focusSet = new Set(seen.keys()); focusEdges = es;
+}
+function select(o) {
+  sel = o || null; depMode = 1; applyFocus();
+  const det = $('det');
+  if (!o) { det.hidden = true; cam.idleAt = now + 2.5; cam.tZoom = null; return; }
+  // kameran vrids mjukt så att noden hamnar framåt
+  const p = o.P[mode];
+  if (Math.hypot(p[0], p[2]) > 0.02) { const yaw = Math.atan2(-p[0], p[2]); const h = Math.hypot(p[0], p[2]); cam.tYaw = yaw; cam.tPitch = clamp(Math.atan2(p[1], h) * 0.8, -0.8, 0.8); }
+  cam.tZoom = Math.max(cam.zoom, 1.15);
+  renderDetails();
+  det.hidden = false; det.scrollTop = 0;
+  if (innerWidth <= 820) { $('ov').classList.add('closed'); $('b-ov').setAttribute('aria-pressed', 'false'); $('dev').hidden = true; }
+}
+// Roadmapen: var en prick finns där ([mål, knapptext]), och hur man kommer dit (i ramen eller som egen sida)
+const NIDS = HAVE_RM ? new Set(N.map(n => n[0])) : new Set(), UNALIAS = Object.fromEntries(Object.entries(ALIAS).map(([k, v]) => [v, k]));
+function rmTarget(o) {
+  let m = /^s:([^:]+)/.exec(o.id); if (m && m[1] !== 'B') return ['#etapp-' + m[1], 'Visa etappen i roadmapen'];
+  m = /^c:(\d+)/.exec(o.id); if (m) return ['#krock-' + m[1], 'Visa krocken i roadmapen'];
+  const nid = NIDS.has(o.id) ? o.id : UNALIAS[o.id]; if (nid && NIDS.has(nid)) return ['karta:' + nid, 'Visa på kopplingskartan'];
+  return null;
+}
+function goRoadmap(target) {
+  try { if (EMBED && parent !== window && parent.document.getElementById('hjarnan')) { parent.dispatchEvent(new parent.CustomEvent('orti:roadmap', {detail: target})); return; } } catch (e) {}
+  location.href = 'roadmap.html' + (target.startsWith('#') ? target : '#kopplingar');
+}
+function catName(o) { return o.hub ? 'Område' : o.stage ? 'Etapp' : {inst: 'Installerat', kommer: 'Kommer', krock: 'Krock', losning: 'Lösning', forslag: 'Förslag'}[o.cat]; }
+function catColor(o) { return o.hub ? '#FFF1CF' : CATS[o.cat].c; }
+function renderDetails() {
+  const o = sel, det = $('det'); if (!o) return;
+  const r1 = reach(o, 1).seen.size - 1, r2 = reach(o, 2).seen.size - 1, rAll = reach(o, 99).seen.size - 1;
+  const direct = [...o.links].map(id => byId[id]).filter(x => x && visible(x)).sort((a, b) => (a.hub - b.hub) || a.n.localeCompare(b.n, 'sv'));
+  const probs = o.cat === 'krock' ? [o] : direct.filter(x => x.cat === 'krock');
+  const fixes = probs.map(k => byId[k.id + ':fix']).filter(Boolean);
+  const regName = REG[o.reg] ? REG[o.reg].n : '';
+  const layer = o.hub || o.id === 'r:core' ? (o.id === 'r:core' ? LAYER_NAME[0] : LAYER_NAME[LAYER[o.reg]]) : LAYER_NAME[LAYER[o.reg] || 2];
+  const dateTxt = o.hub ? '–' : o.stage ? fmtDate(o.s0) + ' – ' + fmtDate(o.e0) : (o.cat === 'inst' ? 'Sedan ' : o.cat === 'kommer' ? 'Planerat till ' : '') + fmtDate(o.d);
+  det.innerHTML = `<button class="x" type="button" data-close="det" aria-label="Stäng">×</button>
+  <div class="cat" style="color:${catColor(o)}"><span class="dot"></span>${esc(catName(o))}</div>
+  <h2>${esc(o.n)}</h2><div class="reg">${esc(regName)} · ${esc(layer)}</div>
+  <p>${esc(o.t)}</p>
+  <dl class="meta"><dt>Status</dt><dd>${esc(catName(o))}</dd><dt>Område</dt><dd>${esc(regName)}</dd><dt>Datum</dt><dd>${esc(dateTxt)}${o.dSrc ? ` <span class="small">(${esc(o.dSrc)})</span>` : ''}</dd><dt>Datakälla</dt><dd>${esc(o.src || '–')}</dd>${o.when ? `<dt>När</dt><dd>${esc(o.when)}</dd>` : ''}</dl>
+  <div class="sec"><div class="ph">Beroendeanalys</div>
+  <div class="dep" role="group"><button type="button" data-dep="1" aria-pressed="${depMode === 1}"><b>${r1}</b>Direkta</button><button type="button" data-dep="2" aria-pressed="${depMode === 2}"><b>${r2}</b>Två steg</button><button type="button" data-dep="3" aria-pressed="${depMode === 3}"><b>${rAll}</b>Hela kedjan</button></div>
+  <canvas id="mini" width="600" height="240"></canvas>
+  <div class="note">Kopplingarna har ingen riktning i datan, så vågen visar vägen genom nätverket, inte vart data flödar.</div></div>
+  ${probs.length ? `<div class="sec"><div class="ph">Kända problem</div>${probs.map(k => `<div class="prob"><b>${esc(k.n)}</b>${esc(k.t)}</div>`).join('')}</div>` : ''}
+  ${fixes.length ? `<div class="sec"><div class="ph">Lösningar</div>${fixes.map(f => `<div class="prob ok"><b>${esc(f.when || '')}</b>${esc(f.t)}</div>`).join('')}</div>` : ''}
+  ${rmTarget(o) ? `<button class="rmlink" type="button" data-rm="${esc(rmTarget(o)[0])}">${esc(rmTarget(o)[1])} ›</button>` : ''}
+  <div class="sec"><div class="ph">Direkta kopplingar (${direct.length})</div><div class="chips">${direct.slice(0, 24).map(x => `<button type="button" data-go="${esc(x.id)}"><span class="dot" style="color:${catColor(x)}"></span>${esc(x.n.length > 38 ? x.n.slice(0, 36) + '…' : x.n)}</button>`).join('')}${direct.length > 24 ? `<span class="small">+${direct.length - 24} till</span>` : ''}</div></div>`;
+  drawMini();
+}
+function drawMini() {
+  const cvm = $('mini'); if (!cvm || !sel) return; const x = cvm.getContext('2d'), w = cvm.width, h = cvm.height;
+  x.clearRect(0, 0, w, h); x.globalCompositeOperation = 'lighter';
+  const {seen} = reach(sel, depMode === 3 ? 99 : Math.max(2, depMode));
+  const ring1 = [], ring2 = [];
+  for (const [id, d] of seen) { if (d === 1) ring1.push(byId[id]); else if (d >= 2) ring2.push(byId[id]); }
+  const pos = new Map([[sel.id, [w / 2, h / 2]]]);
+  ring1.forEach((o, i) => { const a = i / ring1.length * Math.PI * 2 - Math.PI / 2; pos.set(o.id, [w / 2 + Math.cos(a) * w * 0.2, h / 2 + Math.sin(a) * h * 0.32]); });
+  ring2.slice(0, 80).forEach((o, i, arr) => { const a = i / arr.length * Math.PI * 2 - Math.PI / 2 + 0.1; pos.set(o.id, [w / 2 + Math.cos(a) * w * 0.43, h / 2 + Math.sin(a) * h * 0.42]); });
+  x.lineWidth = 1;
+  for (const e of edges) { const A = pos.get(e.a.id), B = pos.get(e.b.id); if (!A || !B) continue; x.globalAlpha = 0.22; x.strokeStyle = '#8BC8E8'; x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(B[0], B[1]); x.stroke(); }
+  for (const [id, p] of pos) { const o = byId[id], s = o === sel ? 26 : seen.get(id) === 1 ? 16 : 10; x.globalAlpha = o === sel ? 1 : 0.85; x.drawImage(spr[o.hub ? 'hub' : o.cat], p[0] - s / 2, p[1] - s / 2, s, s); }
+}
+function depChange(d) {
+  depMode = d; applyFocus(); renderDetails();
+  if (d === 3 && sel) {
+    // en mjuk energipuls genom hela kedjan, steg för steg utifrån den valda noden
+    const {seen} = reach(sel, 99);
+    for (const e of focusEdges) { const da = seen.get(e.a.id), db = seen.get(e.b.id); const [a, b] = da <= db ? [e.a, e.b] : [e.b, e.a]; spawnPulse('node', a, b, sel.hub ? 'hub' : sel.cat === 'inst' ? 'ice' : sel.cat, 1.1, Math.min(da, db) * 0.55); }
+  }
+}
+
+// ======================================================================================================
+// Gränssnittet
+// ======================================================================================================
+
+function counts() {
+  const c = {inst: 0, kommer: 0, krock: 0, losning: 0, forslag: 0}, per = {};
+  const lim = demo.grow ? demo.grow.date : maxDate;
+  for (const o of nodes) { if (o.hub || o.d > lim) continue; c[o.cat]++; per[o.reg] = (per[o.reg] || 0) + 1; }
+  const total = Object.values(c).reduce((a, b) => a + b, 0);
+  $('tot').innerHTML = `${total}<small>komponenter</small>`;
+  $('cnt').innerHTML = Object.entries(CATS).map(([k, v]) => `<span><i class="dot" style="color:${v.c}"></i>${v.n}</span><b>${c[k]}</b>`).join('');
+  if (HAVE_RM) {
+    let ok = 0, all = 0; for (const s of STAGES) { ok += s.ok.length; all += s.ok.length + s.no.length; }
+    const pct = all ? Math.round(ok / all * 100) : 0;
+    $('done').innerHTML = `<div class="small">Roadmapen: ${ok} av ${all} punkter klara</div><div class="meter"><i style="width:${pct}%"></i></div><div class="small">${pct} % (räknat ur roadmap-data.js)</div>`;
+    readL = ['O.R.T.I. · CORE', 'NODER ' + total, 'INSTALLERAT ' + c.inst, 'KOMMER ' + c.kommer, 'ROADMAP ' + pct + ' %'];
+  } else { $('done').innerHTML = '<div class="small">Färdigställande: ingen roadmapdata</div>'; readL = ['O.R.T.I. · CORE', 'NODER ' + total, 'INSTALLERAT ' + c.inst, 'KOMMER ' + c.kommer]; }
+  readR = ['KROCKAR ' + c.krock, 'LÖSNINGAR ' + c.losning, 'FÖRSLAG ' + c.forslag, 'NEURONER ' + NC, 'OMRÅDEN ' + RK.length];
+  $('regs').innerHTML = RK.map(k => `<button type="button" data-reg="${k}" aria-pressed="${regOn[k] !== false}">${esc(REG[k].n)}<b>${per[k] || 0}</b></button>`).join('');
+  $('filters').innerHTML = Object.entries(CATS).map(([k, v]) => `<button type="button" data-cat="${k}" aria-pressed="${on[k]}"><span class="dot" style="color:${v.c}"></span>${v.n} <b>${c[k]}</b></button>`).join('');
+}
+function setMode(m) {
+  if (m === mode && !morph) return;
+  const from = morph ? morph.to : mode;
+  if (morph) mode = morph.to;
+  morph = {from, to: m, t0: now, dur: REDUCE ? 0.35 : 2.0};
+  document.querySelectorAll('.seg [data-mode]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.mode === m));
+  if (!sel) cam.tPitch = MODE_PITCH[m];
+  if (sel) setTimeout(() => sel && select(sel), (morph.dur * 1000) | 0);
+}
+function setNeurons() {
+  const mob = innerWidth <= 820, d = S.particleDensity / 100;
+  let n = mob ? 950 + d * 550 : 2000 + d * 1000;
+  if (d < 0.5) n = (mob ? 950 : 2000) * (0.4 + d * 1.2);
+  n = Math.round(n * (lod === 1 ? 0.72 : lod >= 2 ? 0.5 : 1));
+  n = clamp(n, 300, MAXN);
+  if (n === NC && pairsFor === n) return;
+  NC = n; pairsFor = n; for (let m = 0; m < 3; m++) neighbours(m, NC);
+  counts();
+}
+function measure(dt) {
+  frames++; fpsT += dt;
+  if (fpsT >= 1) {
+    fps = Math.round(frames / fpsT); frames = 0; fpsT = 0;
+    if (!FIXED_LOD && fps < 38) { slowSecs++; if (slowSecs >= 3 && lod < 2) { lod++; slowSecs = 0; layout(); setNeurons(); } } else slowSecs = 0;
+    const lines = (PAIRS[mode] ? PAIRS[mode].length / 2 : 0) | 0;
+    $('fps').textContent = `${fps} bilder/s · ${NC} neuroner · ${lines} trådar · ${nodes.filter(o => !o.hub).length} noder · detaljnivå ${lod}${FIXED_LOD ? ' (låst)' : ''} · ${Math.round(W)}×${Math.round(H)} @${DPR}x`;
+  }
+}
+
+// sökningen
+const qEl = $('q'), hits = $('hits');
+function setQuery(v) {
+  query = v; qEl.value = v;
+  if (!v.trim()) { matches = null; hits.hidden = true; return; }
+  const words = v.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/\s+/).filter(Boolean);
+  const nn = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const res = nodes.filter(o => visible(o) && o.id !== 'r:core' && words.every(w => nn(o.n + ' ' + o.t).includes(w)));
+  res.sort((a, b) => nn(b.n).includes(words[0]) - nn(a.n).includes(words[0]));
+  matches = new Set(res.map(o => o.id));
+  hits.innerHTML = res.slice(0, 8).map(o => `<button type="button" data-go="${esc(o.id)}"><span class="dot" style="color:${catColor(o)}"></span>${esc(o.n)}</button>`).join('') || '<div class="small" style="padding:8px 10px">Inget hittades</div>';
+  hits.hidden = false;
+}
+qEl.addEventListener('input', () => setQuery(qEl.value));
+qEl.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = hits.querySelector('[data-go]'); if (b) b.click(); } });
+document.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]'); if (go) { const o = byId[go.dataset.go]; setQuery(''); qEl.blur(); if (o) select(o); return; }
+  const rmb = e.target.closest('[data-rm]'); if (rmb) { goRoadmap(rmb.dataset.rm); return; }
+  const cl = e.target.closest('[data-close]'); if (cl) { if (cl.dataset.close === 'det') select(null); else { $('dev').hidden = true; $('b-dev').setAttribute('aria-pressed', 'false'); } return; }
+  const dp = e.target.closest('[data-dep]'); if (dp) { depChange(+dp.dataset.dep); return; }
+  const md = e.target.closest('[data-mode]'); if (md) { setMode(+md.dataset.mode); return; }
+  const ct = e.target.closest('#filters [data-cat]'); if (ct) { const k = ct.dataset.cat; const all = Object.values(on).every(Boolean); if (all) for (const x in on) on[x] = x === k; else { on[k] = !on[k]; if (!Object.values(on).some(Boolean)) for (const x in on) on[x] = true; } if (sel && !visible(sel)) select(null); else applyFocus(); counts(); if (query) setQuery(query); return; }
+  const rg = e.target.closest('[data-reg]'); if (rg) { const k = rg.dataset.reg; const allOn = RK.every(x => regOn[x] !== false); if (allOn) RK.forEach(x => regOn[x] = x === k); else { regOn[k] = regOn[k] === false; if (!RK.some(x => regOn[x] !== false)) RK.forEach(x => regOn[x] = true); } if (sel && !visible(sel)) select(null); else applyFocus(); counts(); return; }
+  const st = e.target.closest('[data-s]'); if (st) { setState(st.dataset.s === state ? 'normal' : st.dataset.s); return; }
+  const pr = e.target.closest('[data-preset]'); if (pr) { S = Object.assign({}, PRESETS[pr.dataset.preset]); applySettings(); return; }
+  if (!e.target.closest('.search')) hits.hidden = true;
+});
+
+// knapparna
+$('b-ov').addEventListener('click', () => { const ov = $('ov'), open = ov.classList.toggle('closed') === false; $('b-ov').setAttribute('aria-pressed', open); if (open && innerWidth <= 820) { select(null); $('dev').hidden = true; } });
+$('b-dev').addEventListener('click', () => { const d = $('dev'); d.hidden = !d.hidden; $('b-dev').setAttribute('aria-pressed', !d.hidden); if (!d.hidden) { $('det').hidden = true; sel = null; applyFocus(); if (innerWidth <= 820) $('ov').classList.add('closed'); } });
+$('b-states').addEventListener('click', () => { const s = $('states'); s.hidden = !s.hidden; $('b-states').setAttribute('aria-pressed', !s.hidden); });
+$('b-zi').addEventListener('click', () => { cam.tZoom = clamp(cam.zoom * 1.25, 0.6, 3.2); });
+$('b-zo').addEventListener('click', () => { cam.tZoom = clamp(cam.zoom / 1.25, 0.6, 3.2); });
+$('b-cam').addEventListener('click', resetCam);
+$('b-rot').addEventListener('click', () => { rotPaused = !rotPaused; $('b-rot').setAttribute('aria-pressed', rotPaused); $('b-rot').setAttribute('aria-label', rotPaused ? 'Starta rotationen' : 'Pausa rotationen'); });
+$('b-fs').addEventListener('click', fullscreen);
+$('b-anim').addEventListener('click', () => { animPaused = !animPaused; $('b-anim').setAttribute('aria-pressed', animPaused); $('b-anim').textContent = animPaused ? 'Starta animationer' : 'Pausa animationer'; });
+$('b-present').addEventListener('click', () => present(!document.body.classList.contains('present')));
+function resetCam() { select(null); cam.tYaw = 0.55; cam.tPitch = MODE_PITCH[morph ? morph.to : mode]; cam.tZoom = 1; cam.vel = 0; cam.idleAt = now + 1.5; }
+function fullscreen() {
+  const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else if (req) req.call(el).catch(() => present(true)); else present(true);
+}
+function present(on_) { document.body.classList.toggle('present', on_); $('b-present').setAttribute('aria-pressed', on_); layout(); }
+let peekT = 0; addEventListener('pointermove', () => { if (!document.body.classList.contains('present')) return; document.body.classList.add('peek'); clearTimeout(peekT); peekT = setTimeout(() => document.body.classList.remove('peek'), 2200); });
+addEventListener('keydown', e => {
+  if (e.target === qEl) { if (e.key === 'Escape') { setQuery(''); qEl.blur(); } return; }
+  if (e.key === 'Escape') { if (document.body.classList.contains('present')) present(false); else if (sel) select(null); else { $('dev').hidden = true; $('states').hidden = true; } }
+  else if (e.key === 'f' || e.key === 'F') fullscreen();
+  else if (e.key === 'p' || e.key === 'P') present(!document.body.classList.contains('present'));
+  else if (e.key === ' ') { e.preventDefault(); $('b-rot').click(); }
+  else if (e.key >= '1' && e.key <= '3') setMode(+e.key - 1);
+});
+
+// tidsreglaget och uppspelningen
+const tEl = $('t'), tOut = $('tv'); let playing = null;
+function setTime() {
+  const v = +tEl.value; maxDate = v >= 1000 ? Infinity : T_START + (T_END - T_START) * v / 1000;
+  tOut.textContent = v >= 1000 ? 'Allt planerat' : fmtDate(maxDate);
+  if (sel && !visible(sel)) select(null); else applyFocus();
+  counts(); if (query) setQuery(query);
+}
+tEl.addEventListener('input', () => { stopPlay(); setTime(); });
+function stopPlay() { if (playing) { cancelAnimationFrame(playing); playing = null; $('b-play').innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>'; $('b-play').setAttribute('aria-label', 'Spela upp utvecklingen'); } }
+$('b-play').addEventListener('click', () => {
+  if (playing) { stopPlay(); return; }
+  if (+tEl.value >= 1000) tEl.value = 0;
+  const t0 = performance.now(), v0 = +tEl.value, dur = 14000 * (1 - v0 / 1000);
+  $('b-play').innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>'; $('b-play').setAttribute('aria-label', 'Pausa');
+  const step = ts => { const k = clamp((ts - t0) / dur, 0, 1); tEl.value = Math.round(v0 + (1000 - v0) * k); setTime(); if (k < 1) playing = requestAnimationFrame(step); else stopPlay(); };
+  playing = requestAnimationFrame(step);
+});
+
+// utvecklingspanelen
+function buildDev() {
+  $('presets').innerHTML = Object.keys(PRESETS).map(p => `<button class="ib" type="button" data-preset="${p}">${p}</button>`).join('');
+  $('sliders').innerHTML = PARAMS.map(([k, n]) => `<label>${esc(n)}<output id="o-${k}">${S[k]}</output><input type="range" min="0" max="100" value="${S[k]}" data-p="${k}"></label>`).join('');
+  $('sliders').addEventListener('input', e => { const k = e.target.dataset.p; if (!k) return; S[k] = +e.target.value; $('o-' + k).textContent = S[k]; derive(); save(); if (k === 'particleDensity') { clearTimeout(densT); densT = setTimeout(setNeurons, 250); } });
+  $('b-reset').addEventListener('click', () => { S = Object.assign({}, PRESETS.Reference); applySettings(); });
+  $('b-copy').addEventListener('click', async () => {
+    const txt = JSON.stringify(S, null, 2);
+    try { await navigator.clipboard.writeText(txt); } catch (e) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove(); }
+    $('b-copy').textContent = 'Kopierat'; setTimeout(() => { $('b-copy').textContent = 'Kopiera JSON'; }, 1500);
+  });
+}
+let densT = 0;
+function applySettings() { for (const [k] of PARAMS) { const i = document.querySelector(`[data-p="${k}"]`); if (i) { i.value = S[k]; $('o-' + k).textContent = S[k]; } } derive(); save(); setNeurons(); }
+$('stgrid').innerHTML = Object.entries(STATES).sort((a, b) => (b[0] === 'growth') - (a[0] === 'growth')).map(([k, v]) => `<button type="button" data-s="${k}" aria-pressed="${k === 'normal'}">${k === 'growth' ? '▶ ' : ''}${esc(v.n)}</button>`).join('');
+
+// dra, nyp, zooma och tryck
+let dragging = false, moved = 0, px = 0, py = 0, lastMove = 0; const pts = new Map(); let pinch0 = 0, zoom0 = 1;
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); dragging = true; moved = 0; px = e.clientX; py = e.clientY; lastMove = performance.now(); cam.vel = 0; cam.tYaw = null; cv.classList.add('drag'); hits.hidden = true;
+  if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom0 = cam.zoom; } });
+cv.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size === 2) { const [a, b] = [...pts.values()]; cam.zoom = clamp(zoom0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0, 0.6, 3.2); cam.tZoom = null; moved = 99; return; }
+  const dx = e.clientX - px, dy = e.clientY - py, tn = performance.now(), dts = Math.max(0.008, (tn - lastMove) / 1000); px = e.clientX; py = e.clientY; lastMove = tn; moved += Math.abs(dx) + Math.abs(dy);
+  const s = 0.0055 / Math.sqrt(cam.zoom); cam.yaw += dx * s; cam.pitch = clamp(cam.pitch + dy * s * 0.8, -1.2, 1.2);
+  cam.vel = lerp(cam.vel, dx * s / dts, 0.35);
+});
+const up = e => {
+  pts.delete(e.pointerId); if (pts.size) return; dragging = false; cv.classList.remove('drag'); cam.idleAt = now + 3.5;
+  if (performance.now() - lastMove > 90) cam.vel = 0;
+  cam.vel = clamp(cam.vel, -3, 3);
+  if (moved < 8) {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = (innerWidth <= 820 ? 26 : 18) ** 2;
+    for (const o of nodes) { if (!visible(o) || !o.q) continue; const d2 = (o.q[0] - x) ** 2 + (o.q[1] - y) ** 2 - o.q[2] * 30; if (d2 < bd) { bd = d2; best = o; } }
+    select(best);
+  }
+};
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { if (EMBED && !e.ctrlKey) return; e.preventDefault(); cam.tZoom = null; cam.zoom = clamp(cam.zoom * Math.exp(-e.deltaY * 0.0012), 0.6, 3.2); }, {passive: false});
+
+// ======================================================================================================
+// Start
+// ======================================================================================================
+
+/** Från roadmapen (samma ursprung): visa(id) väljer en prick (hjärnans id eller kopplingskartans), pause(b) när ramen inte syns. */
+window.OrtiHjarna = {
+  visa(id) { const o = byId[id] || byId[ALIAS[id]]; if (!o) return false; if (!visible(o)) { for (const k in on) on[k] = true; RK.forEach(k => { regOn[k] = true; }); tEl.value = 1000; setTime(); } if (state !== 'normal') setState('normal'); select(o); return true; },
+  pause(b) { extPause = !!b; },
+  ready: false
+};
+function start(reg, regErr) {
+  buildGraph(reg);
+  setupShapes(); placeNodes(); makeNeurons();
+  RK.forEach(k => { regOn[k] = true; });
+  layout(); setNeurons(); buildDev(); setTime();
+  const dot = $('srcdot'), txt = $('srctxt');
+  if (source.demo) { dot.style.color = '#E3AE4A'; txt.textContent = 'Demodata · datakällorna kunde inte läsas'; }
+  else if (source.reg && source.rm) { dot.style.color = '#4ED6A0'; txt.textContent = 'Verklig data · kopplingsregistret och roadmapen'; }
+  else { dot.style.color = '#E3AE4A'; txt.textContent = 'Verklig data · ' + (source.reg ? 'roadmapen' : 'kopplingsregistret') + ': datakälla otillgänglig'; }
+  if (innerWidth <= 820) { $('ov').classList.add('closed'); $('b-ov').setAttribute('aria-pressed', 'false'); }
+  const st = QS.get('state'); if (st && STATES[st]) setTimeout(() => setState(st), 300);
+  const md = QS.get('mode'); if (md && /^[0-2]$/.test(md)) { mode = +md; document.querySelectorAll('.seg [data-mode]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.mode === mode)); }
+  if (QS.has('present')) present(true);
+  if (EMBED) { document.body.classList.add('embed'); $('ov').classList.add('closed'); $('b-ov').setAttribute('aria-pressed', 'false'); }
+  else if (history.length > 1 && document.referrer) $('back').addEventListener('click', e => { e.preventDefault(); history.back(); });
+  window.OrtiHjarna.ready = true;
+  requestAnimationFrame(ts => { lastT = ts; requestAnimationFrame(frame); });
+}
+derive(); refreshColors();
+if (window.__KOPPLINGAR) start(window.__KOPPLINGAR);
+else fetch('kopplingar.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => start(j));
+})();
+</script>
+</body>
 </html>
