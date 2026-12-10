@@ -34,6 +34,8 @@ webbläsaren → wss://<tunneln>/ha/ws?t=… → hem.js → ws://<haUrl>/api/web
 - Vakten i `hem.js` släpper bara igenom `get_states`, `subscribe_events` (state_changed), `ping`, Assist
   (`conversation/process`) och tjänster för lampor, media, dammsugare, fläktar, gardiner, scener, skript, fjärrkontroller,
   väder- och kalenderhämtning, alltid på namngivna enheter. Lås, larm, garage, portar och dörrar syns inte och styrs inte.
+- Bara det Huset visar går till webbläsaren (v3): personer, lampor, media, dammsugare, fläktar, gardiner, scener,
+  skript, väder och kalendrar. Sensorer och annat stannar hemma, så att sidan går snabbt.
 - Test utan nät: `node tools/ha-test.mjs`.
 
 ## Sätta upp, uppdatera, ta bort (Terminal på Macen)

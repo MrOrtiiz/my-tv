@@ -22,8 +22,17 @@ window.MobilHus = function (api) {
   // MARK: - Anslutningen (via strömproxyn och hemreläet)
 
   var HA = (function () {
-    var ws = null, states = {}, status = 'off', note = '', nextId = 1, pending = {}, subId = 0;
-    var users = 0, retry = 0, timer = 0, stopTimer = 0, notifyTimer = 0, listeners = [];
+    var ws = null, states = {}, status = 'off', note = '', nextId = 1, pending = {}, subId = 0, asking = false;
+    var users = 0, retry = 0, timer = 0, stopTimer = 0, notifyTimer = 0, saveTimer = 0, listeners = [];
+    // Senast kända läge (bara i den här webbläsaren): vyn ritas direkt när den öppnas, medan anslutningen görs.
+    var CACHE = 'webb.hus.senast';
+    (function () { var c = api.read(CACHE, null); if (c && c.states) c.states.forEach(function (st) { states[st.entity_id] = st; }); })();
+    function save() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
+        try { localStorage.setItem(CACHE, JSON.stringify({t: Date.now(), states: Object.keys(states).map(function (k) { return states[k]; })})); } catch (e) {}
+      }, 2000);
+    }
 
     function strom() { var s = api.read('webb.strom', null); return s && s.url && s.secret ? s : null; }
     function notify() {
@@ -39,19 +48,21 @@ window.MobilHus = function (api) {
 
     function connect() {
       clearTimeout(timer);
-      if (!users || ws) return;
+      if (!users || ws || asking) return;   // en anslutning i taget (biljetten hämtas bara en gång)
       var s = strom();
       if (!s) { setStatus('nostrom'); return; }
       setStatus('connecting');
+      asking = true;
       fetch(s.url.replace(/\/+$/, '') + '/' + encodeURIComponent(s.secret) + '/_ha', {cache: 'no-store'})
         .then(function (r) { if (r.status === 403) throw new Error('fel hemlighet'); return r.json(); })
         .then(function (j) {
+          asking = false;
           if (!users || ws) return;
           if (!j || j.ha === undefined) { setStatus('error', 'Strömproxyn behöver uppdateras.'); later(); return; }
           if (!j.ha) { setStatus('nohem', 'Hemreläet på PC:n svarar inte just nu.'); later(); return; }
           open(j.url + '?t=' + encodeURIComponent(j.t));
         })
-        .catch(function (e) { setStatus('error', /hemlighet/.test(e.message) ? 'Strömproxyns hemlighet stämmer inte.' : 'Ingen kontakt med strömproxyn.'); later(); });
+        .catch(function (e) { asking = false; setStatus('error', /hemlighet/.test(e.message) ? 'Strömproxyns hemlighet stämmer inte.' : 'Ingen kontakt med strömproxyn.'); later(); });
     }
     function open(u) {
       var w, authed = false, fel = '';
@@ -65,6 +76,7 @@ window.MobilHus = function (api) {
             if (err || !res) return;
             states = {};
             res.forEach(function (st) { states[st.entity_id] = st; });
+            save();
             setStatus('ok');
           });
           subId = nextId++;
@@ -75,6 +87,7 @@ window.MobilHus = function (api) {
         if (m.type === 'event' && m.id === subId && m.event && m.event.data) {
           var d = m.event.data;
           if (d.new_state) states[d.entity_id] = d.new_state; else delete states[d.entity_id];
+          save();
           notify();
           return;
         }
@@ -131,6 +144,18 @@ window.MobilHus = function (api) {
       state: function (id) { return states[id] || null; },
       all: function () { return Object.keys(states).map(function (k) { return states[k]; }); },
       onChange: function (f) { listeners.push(f); },
+      /** Visar ett nytt läge direkt (innan Home Assistant svarat), så att ett tryck känns omedelbart. Händelsen
+       *  från Home Assistant skriver sedan över det med det riktiga läget. */
+      local: function (id, state, attrs) {
+        var old = states[id];
+        if (!old) return;
+        var a = {}, k;
+        for (k in old.attributes) if (old.attributes.hasOwnProperty(k)) a[k] = old.attributes[k];
+        if (attrs) for (k in attrs) if (attrs.hasOwnProperty(k)) a[k] = attrs[k];
+        states[id] = {entity_id: id, state: state || old.state, attributes: a};
+        clearTimeout(notifyTimer); notifyTimer = 0;
+        listeners.forEach(function (f) { try { f(); } catch (e) {} });
+      },
       request: request,
       call: function (domain, service, data, target, cb) {
         var m = {type: 'call_service', domain: domain, service: service, service_data: data || {}};
@@ -205,6 +230,8 @@ window.MobilHus = function (api) {
   }
   function toggle(s) {
     var d = domain(s.entity_id);
+    if (HA.status() !== 'ok') { toast('Huset är inte anslutet än.'); return; }
+    if (d === 'light' || d === 'fan') HA.local(s.entity_id, s.state === 'on' ? 'off' : 'on');
     if (d === 'light' || d === 'fan') HA.call(d, 'toggle', {}, s.entity_id);
     else if (d === 'media_player') HA.call(d, on(s) || s.state === 'paused' || s.state === 'idle' ? 'turn_off' : 'turn_on', {}, s.entity_id);
     else if (d === 'vacuum') HA.call(d, s.state === 'cleaning' ? 'pause' : 'start', {}, s.entity_id);
@@ -324,8 +351,9 @@ window.MobilHus = function (api) {
     el('span', 'hus-arktext', t, stateText(s));
     if (d === 'light') {
       var p = el('button', 'hus-knapp' + (on(s) ? '' : ' primar'), b, on(s) ? 'Släck' : 'Tänd');
-      p.onclick = function () { HA.call('light', on(s) ? 'turn_off' : 'turn_on', {}, id); Sheet.close(); };
+      p.onclick = function () { HA.local(id, on(s) ? 'off' : 'on'); HA.call('light', on(s) ? 'turn_off' : 'turn_on', {}, id); Sheet.close(); };
       if (canDim(s)) slider(b, 'Ljusstyrka', on(s) ? pct(s) || 100 : 0, function (v) {
+        HA.local(id, v ? 'on' : 'off', v ? {brightness: Math.round(v * 2.55)} : null);
         HA.call('light', v ? 'turn_on' : 'turn_off', v ? {brightness_pct: v} : {}, id);
       });
     } else if (d === 'media_player') {
@@ -411,7 +439,7 @@ window.MobilHus = function (api) {
     if (dragging) return;
     statusLine();
     var body = parts.body;
-    if (HA.status() !== 'ok') { if (!HA.all().length) { body.textContent = ''; return; } }
+    if (HA.status() !== 'ok' && !HA.all().length) { body.textContent = ''; return; }
     // Textfältet till O.R.T.I. ritas inte om (skrivet text och samtalet ska stå kvar).
     var keep = parts.orti && parts.orti.parentNode === body ? parts.orti : null;
     if (keep) body.removeChild(keep);
@@ -468,7 +496,11 @@ window.MobilHus = function (api) {
       lights.forEach(function (s) { tile(lg, s); });
       if (lit) {
         var all = el('button', 'hus-lank', ls, 'Släck alla lampor');
-        all.onclick = function () { HA.call('light', 'turn_off', {}, lights.filter(on).map(function (s) { return s.entity_id; })); };
+        all.onclick = function () {
+          var ids = lights.filter(on).map(function (s) { return s.entity_id; });
+          ids.forEach(function (i) { HA.local(i, 'off'); });
+          HA.call('light', 'turn_off', {}, ids);
+        };
       }
     }
     var media = list('media_player', function (s) { return s.state !== 'unavailable'; });

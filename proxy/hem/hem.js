@@ -32,7 +32,7 @@ const path = require('path');
 const crypto = require('crypto');
 const {spawn} = require('child_process');
 
-const VERSION = 2;
+const VERSION = 3;
 const DIR = process.argv[2] || __dirname;
 const CONFIG = JSON.parse(fs.readFileSync(path.join(DIR, 'config.json'), 'utf8'));
 const PORT = CONFIG.port || 47801;
@@ -187,6 +187,9 @@ const HA_TOKEN = String(process.env.HEM_HA_TOKEN || CONFIG.haToken || '').trim()
 const HA_MAX = 8;                     // samtidiga webbläsare
 const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 const NEVER_ID = /^(lock|alarm_control_panel)\./;
+// Bara det Huset visar skickas till webbläsaren (v3): sensorer, knappar, uppdateringar m.m. (hundratals, som ändras hela
+// tiden) stannar hemma. Det gör första hämtningen liten och händelseflödet glest.
+const SHOW_ID = /^(person|light|media_player|vacuum|fan|cover|scene|script|weather|calendar|remote)\./;
 const NEVER_CLASS = /^(garage|garage_door|door|gate)$/;
 // Tjänster per domän; '*' = alla tjänster i domänen.
 const SERVICES = {
@@ -312,6 +315,8 @@ function haSocket(cb) {
 function hiddenEntity(id, attrs) {
   return NEVER_ID.test(id) || (/^cover\./.test(id) && NEVER_CLASS.test(String((attrs || {}).device_class || '')));
 }
+/** Skickas till webbläsaren: det Huset visar, aldrig lås, larm, garage eller dörrar. */
+function shownEntity(id, attrs) { return SHOW_ID.test(String(id)) && !hiddenEntity(id, attrs); }
 
 /** Vilka enheter ett call_service riktar sig mot; null = otillåten form (områden, device_id, inga namn). */
 function targets(m) {
@@ -363,7 +368,7 @@ function haUpgrade(req, socket, head0) {
   haOpen++;
   log('ha: webbläsare ansluten (' + haOpen + ')');
 
-  let ha = null, ready = false, nextId = 1;
+  let ha = null, ready = false, nextId = 1, first = null, firstAt = 0;
   const queue = [], ids = new Map(), statesIds = new Set(), subIds = new Set(), classes = {};
   let browser = null;
   const close = function () {
@@ -385,6 +390,10 @@ function haUpgrade(req, socket, head0) {
   if (head0 && head0.length) browser.data(head0);
 
   function forward(m) {
+    if (m.type === 'get_states' && first && Date.now() - firstAt < 15000) {
+      const list = first; first = null;
+      return browser.send(JSON.stringify({id: m.id, type: 'result', success: true, result: list}));
+    }
     const gid = ++nextId;
     ids.set(gid, m.id);
     if (m.type === 'get_states') statesIds.add(gid);
@@ -423,7 +432,12 @@ function haUpgrade(req, socket, head0) {
         return;
       }
       if (m.id === 1 && m.type === 'result') {
-        if (Array.isArray(m.result)) noteStates(m.result);
+        if (Array.isArray(m.result)) {
+          noteStates(m.result);
+          // Webbläsarens första get_states får samma lista direkt (ingen andra hämtning från Home Assistant).
+          first = m.result.filter(function (st) { return st && shownEntity(st.entity_id, st.attributes); });
+          firstAt = Date.now();
+        }
         ready = true;
         browser.send(JSON.stringify({type: 'auth_ok', ha_version: m.ha_version || '', orti: VERSION}));
         queue.splice(0).forEach(forward);
@@ -434,7 +448,7 @@ function haUpgrade(req, socket, head0) {
       if (m.type === 'result') {
         if (statesIds.has(gid) && Array.isArray(m.result)) {
           noteStates(m.result);
-          out.result = m.result.filter(function (st) { return st && !hiddenEntity(st.entity_id, st.attributes); });
+          out.result = m.result.filter(function (st) { return st && shownEntity(st.entity_id, st.attributes); });
           statesIds.delete(gid);
         }
         if (!subIds.has(gid)) ids.delete(gid);
@@ -443,7 +457,7 @@ function haUpgrade(req, socket, head0) {
         if (d && d.entity_id) {
           const st = d.new_state || d.old_state;
           if (/^cover\./.test(d.entity_id) && st) classes[d.entity_id] = (st.attributes || {}).device_class || '';
-          if (hiddenEntity(d.entity_id, st && st.attributes)) return;
+          if (!shownEntity(d.entity_id, st && st.attributes)) return;
         }
       }
       browser.send(JSON.stringify(out));

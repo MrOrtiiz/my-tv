@@ -23,7 +23,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const st = (id, state, a) => ({entity_id: id, state, attributes: Object.assign({friendly_name: id}, a || {})});
 const STATES = [st('person.yuri', 'home'), st('light.kok', 'on', {brightness: 200}), st('light.hall', 'off'),
   st('lock.ytterdorr', 'locked'), st('alarm_control_panel.hem', 'disarmed'), st('cover.garage', 'closed', {device_class: 'garage'}),
-  st('cover.persienn', 'open', {device_class: 'blind'}), st('weather.smhi', 'cloudy', {temperature: 3}), st('script.hitta_telefon', 'off')];
+  st('cover.persienn', 'open', {device_class: 'blind'}), st('sensor.temp', '21'), st('update.ha', 'off'), st('weather.smhi', 'cloudy', {temperature: 3}), st('script.hitta_telefon', 'off')];
 const calls = [];
 const ha = http.createServer();
 ha.on('upgrade', (req, sock) => {
@@ -50,11 +50,12 @@ ha.on('upgrade', (req, sock) => {
       if (m.type === 'auth') { authed = m.access_token === 'riktig'; send({type: authed ? 'auth_ok' : 'auth_invalid', ha_version: '2026.12.1'}); continue; }
       if (!authed) continue;
       if (m.id <= last) ha.badOrder = true; last = m.id;
-      if (m.type === 'get_states') send({id: m.id, type: 'result', success: true, result: STATES});
+      if (m.type === 'get_states') { ha.getStates = (ha.getStates || 0) + 1; } if (m.type === 'get_states') send({id: m.id, type: 'result', success: true, result: STATES});
       else if (m.type === 'subscribe_events') {
         send({id: m.id, type: 'result', success: true, result: null});
         setTimeout(() => {
           send({id: m.id, type: 'event', event: {data: {entity_id: 'lock.ytterdorr', new_state: st('lock.ytterdorr', 'unlocked')}}});
+          send({id: m.id, type: 'event', event: {data: {entity_id: 'sensor.temp', new_state: st('sensor.temp', '22')}}});
           send({id: m.id, type: 'event', event: {data: {entity_id: 'light.hall', new_state: st('light.hall', 'on')}}});
         }, 100);
       } else if (m.type === 'call_service') { calls.push(m); send({id: m.id, type: 'result', success: true, result: {context: {}}}); }
@@ -111,13 +112,16 @@ send({id: 5, type: 'get_states'});
 const states = await waitFor(c.got, m => m.id === 5 && m.type === 'result');
 const ids = states ? states.result.map(s => s.entity_id) : [];
 check('get_states svarar med webbläsarens id', !!states);
+check('Home Assistant fick bara en get_states (reläets lista återanvänds)', ha.getStates === 1, String(ha.getStates));
 check('lås, larm och garage syns inte', ids.length && !ids.some(i => /^(lock|alarm_control_panel)\./.test(i) || i === 'cover.garage'), ids.join(','));
 check('lampor och persienn syns', ids.includes('light.kok') && ids.includes('cover.persienn'));
+check('sensorer och annat skickas inte', !ids.includes('sensor.temp') && !ids.includes('update.ha'));
 send({id: 6, type: 'subscribe_events', event_type: 'state_changed'});
 const ev = await waitFor(c.got, m => m.id === 6 && m.type === 'event' && m.event.data.entity_id === 'light.hall');
 await sleep(150);
 check('händelser kommer fram', !!ev);
 check('låsets händelse filtreras bort', !c.got.some(m => m.type === 'event' && m.event.data.entity_id === 'lock.ytterdorr'));
+check('sensorns händelse skickas inte', !c.got.some(m => m.type === 'event' && m.event.data.entity_id === 'sensor.temp'));
 send({id: 7, type: 'subscribe_events', event_type: 'call_service'});
 check('andra händelser nekas', !!(await waitFor(c.got, m => m.id === 7 && m.success === false)));
 
@@ -172,7 +176,7 @@ check('utan Home Assistant säger loggen det', /inte inlagd/.test(r.logText));
 c = await open((await ticket()).t);
 check('utan Home Assistant nekas anslutningen', !c.ok);
 const ping = await (await fetch('http://127.0.0.1:47811/ping')).json();
-check('ping visar ha false', ping.ha === false && ping.version === 2);
+check('ping visar ha false', ping.ha === false && ping.version === 3);
 r.kill();
 
 ha.close();
