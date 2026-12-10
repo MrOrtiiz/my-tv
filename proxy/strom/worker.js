@@ -19,8 +19,13 @@
 // Då hämtas allt via reläet, alltså från hemadressen; svarar det inte hämtas det direkt som förut. Tunneladressen
 // sparas i KV (bindningen HEM) och räknas som levande i 15 minuter efter senaste anmälan (reläet anmäler var 5:e).
 //   GET /<hemlighet>/_hem                     {hem: true|false, alder: sekunder}  (My TV och felsökning)
+//
+// ORTI Hem på webben (v6, 2026-12-10): Home Assistant nås via samma relä.
+//   GET /<hemlighet>/_ha                      {ha: true, url: "wss://….trycloudflare.com/ha/ws", t: "<biljett>"} eller {ha: false}
+// Biljetten ("<giltig till ms>.<HMAC-SHA256(HEM_SECRET, 'ha.' + tid)>") gäller 2 minuter och en gång; reläet kontrollerar
+// den och loggar själv in i Home Assistant med sin egen nyckel. Webbläsaren får aldrig någon Home Assistant-token.
 
-const VERSION = 5;
+const VERSION = 6;
 const MAX_LIST = 1500000;   // HLS-listor är små; det här läses in och skrivs om
 
 function cors(h) {
@@ -87,6 +92,13 @@ async function hemUrl(env) {
   return hemCache && hemCache.url && Date.now() - hemCache.t < HEM_TTL ? hemCache.url : null;
 }
 
+async function haTicket(env) {
+  const exp = String(Date.now() + 2 * 60 * 1000);
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.HEM_SECRET), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('ha.' + exp)));
+  return exp + '.' + Array.from(sig, function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+}
+
 async function anmal(request, env) {
   if (!env.HEM || !env.HEM_SECRET) return reply('Hemreläet är inte uppsatt (HEM/HEM_SECRET saknas).', 501);
   if (request.method !== 'POST') return reply('Bara POST.', 405);
@@ -121,11 +133,16 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') return reply('Bara GET.', 405);
     if (url.pathname === '/' || url.pathname === '') return reply('My TV – strömproxy.\n', 200);
 
-    const m = /^\/([^\/]+)\/(_diag\/|_hem$)?(?:(https?)\/([^\/]+)(\/[^]*)?)?$/.exec(url.pathname);
+    const m = /^\/([^\/]+)\/(_diag\/|_hem$|_ha$)?(?:(https?)\/([^\/]+)(\/[^]*)?)?$/.exec(url.pathname);
     if (!m || !env.SECRET || !same(decodeURIComponent(m[1]), env.SECRET)) return reply('Fel hemlighet.', 403);
     if (m[2] === '_hem') {
       const hu = await hemUrl(env);
       return reply(JSON.stringify({hem: !!hu, alder: hu ? Math.round((Date.now() - hemCache.t) / 1000) : null}) + '\n', 200, 'application/json');
+    }
+    if (m[2] === '_ha') {
+      const hu = await hemUrl(env);
+      const body = hu ? {ha: true, url: hu.replace(/^https:/, 'wss:') + '/ha/ws', t: await haTicket(env)} : {ha: false};
+      return reply(JSON.stringify(body) + '\n', 200, 'application/json');
     }
     const diag = m[2] === '_diag/';
     if (!m[3]) return reply(JSON.stringify({ok: true, version: VERSION}) + '\n', 200, 'application/json');

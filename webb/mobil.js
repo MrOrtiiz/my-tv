@@ -29,6 +29,7 @@
   }
   var ICON = {
     lista: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+    hus: '<path d="M3.5 11L12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
     sort: '<path d="M7 4v16M3.5 7.5L7 4l3.5 3.5M17 20V4M13.5 16.5L17 20l3.5-3.5"/>',
     live: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M8 2.5l4 3.5 4-3.5"/>',
     film: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M4 16h16M9 3v5M15 3v5M9 16v5M15 16v5"/>',
@@ -146,8 +147,8 @@
 
   // MARK: - Flikarna
 
-  var VIEWS = ['hem', 'bil', 'jobb', 'iptv', 'connect', 'sok', 'mer', 'budget'];
-  var TITLES = {hem: 'Hem', bil: 'Garage', jobb: 'Jobbet', iptv: 'Nöje', connect: 'Connect', sok: 'Sök', mer: 'Mer', budget: 'Budget'};
+  var VIEWS = ['hem', 'bil', 'jobb', 'iptv', 'connect', 'sok', 'mer', 'budget', 'hus'];
+  var TITLES = {hem: 'Hem', bil: 'Garage', jobb: 'Jobbet', iptv: 'Nöje', connect: 'Connect', sok: 'Sök', mer: 'Mer', budget: 'Budget', hus: 'Huset'};
   // Huvudnavigeringen (Hem, Garage, Jobbet, Nöje, Mer; Yuri 2026-12-04: "knappen bilen ska heta garage"); Sök, O.R.T.I. och Connect nås överst i hela appen.
   var TABS = ['hem', 'bil', 'jobb', 'iptv', 'mer'];
   // Gamla adresser: #live och #film är flikarna Live och Filmer i IPTV.
@@ -161,7 +162,8 @@
     if (VIEWS.indexOf(v) < 0) v = 'hem';
     if (cur === 'iptv' && v !== 'iptv') MI.pause();
     if (cur === 'jobb' && v !== 'jobb') Jobb.leave();
-    if (cur === 'hem' && v !== 'hem') Hem.leave();
+    if (cur === 'hem' && v !== 'hem') { Hem.leave(); Hus.hemLeave(); }
+    if (cur === 'hus' && v !== 'hus') Hus.leave();
     // Från Connect: en TV kan ha kopplats eller hämtats där, så Mer ritas om (knappen blir "Hämta från …").
     if (cur === 'connect' && v !== 'connect') { Inbyggd.stop(); if (v !== 'mer') drawn.mer = false; else { drawn.mer = true; Mer.draw(); } }
     if (cur !== 'jobb' && v === 'jobb' && drawn.jobb) Jobb.again();
@@ -170,7 +172,7 @@
     VIEWS.forEach(function (x) { $('v-' + x).hidden = x !== v; });
     document.body.classList.toggle('ipon', v === 'iptv');
     document.body.classList.toggle('con', v === 'connect');
-    var b = $('tabbar').children, ti = TABS.indexOf(v === 'budget' ? 'hem' : v);
+    var b = $('tabbar').children, ti = TABS.indexOf(v === 'budget' || v === 'hus' ? 'hem' : v);
     for (var i = 0; i < b.length; i++) {
       var sel = b[i].getAttribute('data-v') === v;
       b[i].setAttribute('aria-selected', sel ? 'true' : 'false');
@@ -190,8 +192,9 @@
     if (v === 'budget') { Budget.show(); if (location.hash !== '#budget') history.replaceState(null, '', '#budget'); return; }
     if (v === 'connect') { Inbyggd.start(); if (location.hash !== '#connect') history.replaceState(null, '', '#connect'); return; }
     if (!drawn[v]) { drawn[v] = true; DRAW[v](); }
-    else if (v === 'hem') Hem.tick();
+    else if (v === 'hem') { Hem.tick(); Hus.hemShow(); }
     else if (v === 'bil') Bil.again();
+    else if (v === 'hus') Hus.show();
     if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
   }
   $('tabbar').addEventListener('click', function (e) {
@@ -450,9 +453,9 @@
   var Rutor = (function () {
     var KEY = 'webb.mobil.rutor';   // {hem: {order: [id], hide: [id]}, jobb: {…}}; bara den här webbläsaren
     var NAMN = {BILEN: 'Bilen (vald bil)', KARTA: 'Karta', 'HÄLSA': 'Hälsa och service', 'DÖRRAR': 'Dörrar och fönster', RESOR: 'Resor och kostnad',
-      KALENDER: 'Kalender (privat)', FC: 'FC Barcelona', 'ATMOSFÄR': 'Atmosfär', SYSTEM: 'System', CYKLER: 'Cykler', VECKA: 'Vecka', FAVORITER: 'Favoriter',
+      KALENDER: 'Kalender (privat)', HUSET: 'Huset (Home Assistant)', FC: 'FC Barcelona', 'ATMOSFÄR': 'Atmosfär', SYSTEM: 'System', CYKLER: 'Cykler', VECKA: 'Vecka', FAVORITER: 'Favoriter',
       AGENDA: 'Agenda', MISSION: 'Mission Control', SPOTIFY: 'Spotify', TRAFIKEN: 'Trafiken', 'ÅRSHJUL': 'Årshjul', 'HUL-ÄRENDEN': 'HUL-ärenden'};
-    var DEF = {bil: ['BILEN', 'KARTA', 'HÄLSA', 'DÖRRAR', 'RESOR'], hem: ['KALENDER', 'FC', 'ATMOSFÄR', 'SYSTEM', 'CYKLER', 'VECKA', 'FAVORITER'], jobb: ['AGENDA', 'ÅRSHJUL', 'MISSION', 'HUL-ÄRENDEN', 'ATMOSFÄR', 'FC', 'TRAFIKEN', 'SPOTIFY', 'FAVORITER']};
+    var DEF = {bil: ['BILEN', 'KARTA', 'HÄLSA', 'DÖRRAR', 'RESOR'], hem: ['KALENDER', 'HUSET', 'FC', 'ATMOSFÄR', 'SYSTEM', 'CYKLER', 'VECKA', 'FAVORITER'], jobb: ['AGENDA', 'ÅRSHJUL', 'MISSION', 'HUL-ÄRENDEN', 'ATMOSFÄR', 'FC', 'TRAFIKEN', 'SPOTIFY', 'FAVORITER']};
     var VY = {hem: 'v-hem', jobb: 'v-jobb', bil: 'v-bil'}, RUBRIK = {hem: 'Hem', jobb: 'Jobbet', bil: 'Garage'};
 
     function conf(view) { var a = read(KEY, {}) || {}, c = a[view] || {}; return {order: c.order || [], hide: c.hide || []}; }
@@ -539,10 +542,12 @@
       top = hudTop(v, "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE", [
         ['Sport', ICON.sport, function () { show('iptv/sport'); }], ['Live', ICON.live, function () { show('iptv/live'); }],
         ['Filmer', ICON.film, function () { show('iptv/films'); }], ['Budget', ICON.budget, function () { show('budget'); }],
-        ['Lista', ICON.lista, openHemmalistan],
+        ['Lista', ICON.lista, openHemmalistan], ['Huset', ICON.hus, function () { show('hus'); }],
         ['Connect', 'emblem', openConnect], ['Starta om', ICON.sync, restart]]);
       kalP = HUD.panel(v, 'KALENDER  ::  PRIVAT');
       kalN = 0;   // ny ruta: hämta kalendern direkt
+      // Huset (hus.js, 2026-12-10): vilka som är hemma och lamporna, från Home Assistant via hemreläet.
+      Hus.panel(v);
       drawBarca = barcaPanel(v);
       drawWx = wxPanel(v);
       sys = HUD.panel(v, 'SYSTEM  ::  HEMMA');
@@ -2324,7 +2329,10 @@
   // Garage (bil.js, flik-id 'bil'): MyPeugeot och MyToyota via bilservern (proxy/bil). Bara webbversionen, inte TV-apparna.
   var Bil = window.MobilBil({el: el, toast: toast, HUD: HUD, Sheet: Sheet, show: show, jpref: jpref, ROUTE: ROUTE, hhmm: hhmm, rutor: Rutor.apply});
 
-  var DRAW = {hem: Hem.draw, bil: Bil.draw, jobb: Jobb.draw, sok: Sok.draw, mer: Mer.draw};
+  // ORTI Hem (hus.js, vy-id 'hus'): huset från Home Assistant via strömproxyn och hemreläet på PC:n (proxy/hem).
+  var Hus = window.MobilHus({el: el, svg: svg, toast: toast, Sheet: Sheet, read: read, show: show, HUD: HUD});
+
+  var DRAW = {hus: Hus.draw, hem: Hem.draw, bil: Bil.draw, jobb: Jobb.draw, sok: Sok.draw, mer: Mer.draw};
   // Skärmen ändrar storlek (iPad vrids, fönstret på Macen dras): kärnan ritas om i den storlek som nu får plats,
   // med skärmens upplösning, så att vyn alltid fyller skärmen utan att ändra form.
   (function () {

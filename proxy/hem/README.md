@@ -19,6 +19,23 @@ webbläsaren → strömproxyn (workers.dev) → Cloudflare Tunnel → hem.js på
   varje omdirigering). Loggen har inga användarnamn, lösenord eller token.
 - När webbläsaren slutar titta stängs strömmen mot IPTV-servern direkt, så att abonnemangets anslutning blir fri.
 
+## Home Assistant för Huset i webbappen (v2, 2026-12-10)
+
+```
+webbläsaren → strömproxyn: GET /<hemlighet>/_ha → {url: wss://<tunneln>/ha/ws, t: biljett}
+webbläsaren → wss://<tunneln>/ha/ws?t=… → hem.js → ws://<haUrl>/api/websocket
+```
+
+- `config.json` får `"haUrl": "http://192.168.86.44"`. Nyckeln (långlivad token) ges i miljövariabeln `HEM_HA_TOKEN`
+  av det som startar reläet (på PC:n: startskriptet läser den krypterade filen i `C:\ORTI\ha`), eller som `haToken` i
+  `config.json`. Webbläsaren får den aldrig: reläet loggar in själv.
+- Biljetten är `<giltig till>.<HMAC-SHA256(HEM_SECRET, 'ha.' + tid)>`, gäller 2 minuter och en gång. Bara strömproxyn
+  (v6) kan göra en.
+- Vakten i `hem.js` släpper bara igenom `get_states`, `subscribe_events` (state_changed), `ping`, Assist
+  (`conversation/process`) och tjänster för lampor, media, dammsugare, fläktar, gardiner, scener, skript, fjärrkontroller,
+  väder- och kalenderhämtning, alltid på namngivna enheter. Lås, larm, garage, portar och dörrar syns inte och styrs inte.
+- Test utan nät: `node tools/ha-test.mjs`.
+
 ## Sätta upp, uppdatera, ta bort (Terminal på Macen)
 
     bash <(curl -fsSL https://raw.githubusercontent.com/MrOrtiiz/my-tv/main/proxy/hem/satt-upp.command)

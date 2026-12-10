@@ -1,0 +1,118 @@
+/* ORTI Hem på webben (webb/hus.js): huset från Home Assistant i Apple Hem-stil, med O.R.T.I.-temats färger
+   (--t-*). Rutor som är på blir ljusa, som i Apples Hem-app; resten är lugnt och luftigt (8-punktsrutnät). */
+
+#v-hus { padding-left: max(calc(var(--pad) + var(--sal)), calc(50% - 420px)); padding-right: max(calc(var(--pad) + var(--sar)), calc(50% - 420px)); }
+.hus { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif; color: var(--t-text); }
+.hus button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+.hus button:focus-visible, .hus input:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 2px; }
+
+.hus-status { margin: 8px 0 16px; padding: 16px; border-radius: 16px; background: var(--t-panel); border: 1px solid var(--t-line); }
+.hus-status p { margin: 0 0 12px; line-height: 1.4; color: var(--t-muted); }
+.hus-status.connecting p, .hus-status.off p { margin: 0; }
+
+.hus-del { margin: 0 0 24px; }
+.hus-delhuvud { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 4px 8px; }
+.hus-delhuvud h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; color: var(--t-text); }
+.hus-delhuvud span { font-size: 14px; color: var(--t-muted); }
+.hus .dim { color: var(--t-muted); margin: 0; }
+
+/* Idag: vädret och kalendern */
+.hus-idag { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 640px) { .hus-idag { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
+.hus-vader, .hus-kal { padding: 16px; border-radius: 18px; background: var(--t-panel); border: 1px solid var(--t-line); }
+.hus-vader { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; }
+.hus-grad { font-size: 44px; font-weight: 300; line-height: 1; letter-spacing: -.02em; }
+.hus-vader > span { color: var(--t-muted); font-size: 15px; }
+.hus-timmar { grid-column: 1 / -1; display: flex; justify-content: space-between; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--t-line); }
+.hus-timmar div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.hus-timmar span { font-size: 12px; color: var(--t-muted); font-variant-numeric: tabular-nums; }
+.hus-timmar b { font-size: 15px; font-weight: 600; }
+.hus-kalrad { display: grid; grid-template-columns: minmax(64px, auto) 1fr; column-gap: 16px; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--t-line); font-size: 15px; }
+.hus-kalrad:first-child { padding-top: 0; }
+.hus-kalrad:last-child { border-bottom: 0; padding-bottom: 0; }
+.hus-kalrad span { color: var(--t-muted); font-variant-numeric: tabular-nums; }
+.hus-kalrad b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Hemma: personerna (ringen är grön när personen är hemma) */
+.hus-folk { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; }
+.hus-folk::-webkit-scrollbar { display: none; }
+.hus-person { flex: 0 0 auto; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px;
+  border: 0; border-radius: 18px; background: color-mix(in srgb, var(--t-text) 7%, transparent); cursor: pointer; }
+.hus-avatar { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 600;
+  background: color-mix(in srgb, var(--t-text) 10%, var(--t-panel)); color: var(--t-muted); box-shadow: inset 0 0 0 2px var(--t-line); }
+.hus-person.hemma .hus-avatar { color: var(--t-text); box-shadow: inset 0 0 0 2.5px #34C759; }
+.hus-person b { font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hus-person > span:last-child { font-size: 12px; color: var(--t-muted); }
+
+/* Rutorna (som Apples Hem-app) */
+.hus-rutor { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 560px) { .hus-rutor { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 820px) { .hus-rutor { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.hus-ruta { display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 8px 12px 8px 8px; border-radius: 18px;
+  background: color-mix(in srgb, var(--t-text) 7%, transparent); transition: background-color .25s ease, color .25s ease, box-shadow .25s ease; }
+.hus-ruta.pa { background: #FFFFFF; color: #1C1C1E; box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
+.hus-ruta.borta { opacity: .55; }
+.hus-ikon { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; cursor: pointer;
+  background: color-mix(in srgb, var(--t-text) 12%, transparent); color: var(--t-muted); }
+.hus-ikon svg, .hus-rund svg, .hus-chip svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hus-ruta.pa .hus-ikon { background: #FFD60A; color: #1C1C1E; }
+.hus-ruta.pa[data-d=media_player] .hus-ikon { background: #0A84FF; color: #fff; }
+.hus-ruta.pa[data-d=vacuum] .hus-ikon, .hus-ruta.pa[data-d=fan] .hus-ikon, .hus-ruta.pa[data-d=cover] .hus-ikon { background: #30D158; color: #1C1C1E; }
+.hus-rutatext { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; border: 0; padding: 4px 0; background: none; text-align: left; cursor: pointer; }
+.hus-rutatext b { font-size: 15px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hus-rutatext span { font-size: 13px; color: var(--t-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hus-ruta.pa .hus-rutatext span { color: #636366; }
+.hus .hus-lank { margin: 8px 4px 0; padding: 4px 0; border: 0; background: none; color: var(--t-accent); font-size: 15px; cursor: pointer; }
+
+/* Scener */
+.hus-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hus-chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px 10px 12px; border-radius: 999px; border: 0;
+  background: color-mix(in srgb, var(--t-text) 7%, transparent); cursor: pointer; font-size: 15px; }
+.hus-chip svg { width: 18px; height: 18px; color: var(--t-accent); }
+.hus-chip:active, .hus-person:active, .hus-ruta:active { transform: scale(.98); }
+
+/* Fråga O.R.T.I. */
+.hus-orti { padding: 16px; border-radius: 18px; background: var(--t-panel); border: 1px solid var(--t-line); }
+.hus-orti .hus-delhuvud { margin: 0 0 8px; }
+.hus-samtal { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.hus-samtal p { margin: 0; padding: 8px 12px; border-radius: 16px; max-width: 85%; line-height: 1.35; font-size: 15px; }
+.hus-samtal .jag { align-self: flex-end; background: #0A84FF; color: #fff; }
+.hus-samtal .orti { align-self: flex-start; background: color-mix(in srgb, var(--t-text) 10%, transparent); }
+.hus-samtal .fel { color: #FF453A; }
+.hus-samtal .vantar { color: var(--t-muted); }
+.hus-fraga { display: flex; gap: 8px; margin-top: 8px; }
+.hus-fraga input { flex: 1; min-width: 0; height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--t-line);
+  background: color-mix(in srgb, var(--t-bg) 60%, var(--t-panel)); color: var(--t-text); font: inherit; font-size: 16px; }
+
+/* Knappar och arken */
+.hus-knapp { display: block; width: 100%; height: 48px; margin: 8px 0 0; border-radius: 14px; border: 1px solid var(--t-line);
+  background: color-mix(in srgb, var(--t-text) 8%, var(--t-panel)); font-size: 16px; font-weight: 600; cursor: pointer; }
+.hus-knapp.primar { background: var(--t-accent); border-color: transparent; color: var(--t-ink, #1C1C1E); }
+.hus-knapp:disabled { opacity: .5; }
+.hus-status .hus-knapp { width: auto; padding: 0 24px; height: 40px; display: inline-block; }
+.hus-rund { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--t-line); display: grid; place-items: center;
+  background: color-mix(in srgb, var(--t-text) 8%, var(--t-panel)); cursor: pointer; padding: 0; }
+.hus-fraga .hus-rund { width: 44px; height: 44px; background: var(--t-accent); border-color: transparent; color: var(--t-ink, #1C1C1E); }
+
+.hus-ark { padding: 8px 4px 16px; color: var(--t-text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif; }
+.hus-ark button { font: inherit; color: inherit; }
+.hus-arkhuvud { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.hus-arkhuvud .hus-ikon { width: 52px; height: 52px; cursor: default; }
+.hus-arkhuvud .hus-ikon.pa { background: #FFD60A; color: #1C1C1E; }
+#s-body.hus-ark .hus-arkrubrik { margin: 0; font-size: 22px; font-weight: 700; color: var(--t-text); letter-spacing: -.01em; text-transform: none; }
+#s-body.hus-ark .hus-arktext { margin: 4px 0 8px; color: var(--t-muted); line-height: 1.4; display: block; }
+.hus-knapprad { display: flex; justify-content: center; gap: 16px; margin: 16px 0; }
+.hus-knapplista .hus-knapp:first-child { margin-top: 0; }
+.hus-reglage { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; margin-top: 24px; }
+.hus-reglage span { color: var(--t-muted); }
+.hus-reglage b { font-variant-numeric: tabular-nums; font-weight: 600; }
+.hus-reglage input { grid-column: 1 / -1; width: 100%; height: 44px; accent-color: var(--t-accent); }
+
+/* Rutan Huset i fliken Hem */
+.hus-panel .hus-pnamn { margin: 2px 0 4px; font-size: 15px; }
+.hus-panel .hbtn.wide { margin-top: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hus-ruta { transition: none; }
+  .hus-chip:active, .hus-person:active, .hus-ruta:active { transform: none; }
+}
