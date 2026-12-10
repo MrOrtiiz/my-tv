@@ -19,6 +19,8 @@
  *   hemma.hass.url, hemma.hass.token     Home Assistant (2026-12-08): webb.valv.hass, bara för valvet. Webbens Hemma
  *                                        läser dem inte (sidan är https och når inte HA i hemnätet); TV:arna hemma
  *                                        och Paddan får dem från Valvet och kopplingar → TV:arna → Skicka valvet.
+ *   hemma.hass.fjarr                     Home Assistant utifrån (Nabu Casa, https, 2026-12-10): bara webben. Hej ORTI i
+ *                                        mobilvyn (hejorti.js) når Assist med den och hemma.hass.token.
  * TV-apparna (The Frame, projektorn, barnens LG, Paddan och jobbstickan) hämtar valvet själva sedan 2026-12-09
  * (shared/valvtv.js), när de har kopplats en gång från Valvet och kopplingar → TV:arna → Koppla valvet.
  */
@@ -36,7 +38,7 @@ var Valv = (function () {
   // Hemmas egen kalender (fliken Hemma, tv/kalender.js): den privata, skild från jobbets.
   var HEMMA = ['kal.url', 'kal.on', 'kal.extra'], HP = 'webb.hemma:fmtv.prefs';
   // Home Assistant: adressen och token, bara som valvets kopia (inte i webbens Hemma, som inte når hemnätet).
-  var HASS = ['hass.url', 'hass.token'], HASSK = 'webb.valv.hass';
+  var HASS = ['hass.url', 'hass.token', 'hass.fjarr'], HASSK = 'webb.valv.hass';
   var ITER = 310000;
 
   // Rå lagring: shim.js låter webb.* vara som de är, men här behövs inget förled alls.

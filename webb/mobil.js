@@ -54,6 +54,7 @@
     phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
     work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4.5h6V7M3 12.5h18"/>',
     sport: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.6l3.9 2.8-1.5 4.6H9.6l-1.5-4.6zM12 3.5v4.1M15.9 10.4l4.2-1.5M14.4 15l2.6 3.6M9.6 15L7 18.6M8.1 10.4L3.9 8.9"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
     audio: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'
   };
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -1849,6 +1850,19 @@
         LIVE = null;
         channels(function (err, list) { toast(err ? 'Gick inte: ' + err.message : list.length + ' kanaler.'); MI.reset(); }, true);
       });
+      // Hej ORTI (hejorti.js, 2026-12-10): telefonen hör väckordet medan My TV syns, som Paddan.
+      if (window.HejOrti) {
+        var hej = row(s, ICON.mic, 'Hej ORTI', 'Lyssnar efter väckordet medan My TV är öppen', function () {
+          if (!HejOrti.on() && !HejOrti.haReady()) { toast('Lägg in Home Assistant utifrån (Nabu Casa-adressen) först.'); return; }
+          HejOrti.set(!HejOrti.on());
+        }, HejOrti.label());
+        HejOrti.onChange(function () { var v = hej.querySelector('.rv'); if (v) v.textContent = HejOrti.label(); });
+        editRow(s, 'hassfjarr', ICON.link, 'Home Assistant utifrån', function () { return HejOrti.fjarr() ? 'inlagd' : 'saknas'; },
+          'https://….ui.nabu.casa', function () { return HejOrti.fjarr(); }, function (val, msg, done) {
+            if (!HejOrti.setFjarr(val)) { msg('Adressen ska börja med https:// (Nabu Casa: Inställningar → Home Assistant Cloud → Fjärråtkomst).', 'err'); return; }
+            msg(val ? 'Sparad. Token är samma som TV:arna har i valvet.' : 'Borttagen.', 'ok'); done();
+          });
+      }
       var start = row(s, ICON.phone, 'Startvy', 'Vad My TV öppnar med på den här enheten', function () {
         var sk = read('webb.skal', {});
         sk.vy = sk.vy === 'tv' ? 'mobil' : 'tv';

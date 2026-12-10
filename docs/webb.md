@@ -150,6 +150,13 @@ iPhone och iPad öppnar mobilvyn (index.html skickar dit). Byggd för pekskärm,
 - IPTV via `iptv/api.js` + `iptv/store.js` och `shim.js` (proxyn, lagringen som fliken IPTV). Apparna i `appar.js`
   (delas med TV-vyn). På Macen: Inställningar → Mobilvy.
 
+## Hej ORTI i mobilvyn (`hejorti.js`, `hejorti/`, 2026-12-10)
+
+Mobilen hör "Hej ORTI" medan My TV är öppen: Paddans väckordsmotor och modell som WebAssembly, talet till Home
+Assistants Assist via Nabu Casa (`hemma.hass.fjarr` i valvet), svaret uppläst och i en bubbla. Kärnan, ugglan eller
+hjärnan visar läget i ringen (lyssnar, tänker, pratar, fel). På/av och adressen: Mer → Hej ORTI och Home Assistant
+utifrån. Allt om det, och genvägen "Hej Siri, ORTI" för låst skärm: `docs/hejorti.md`. Bygget: `tools/hejorti-wasm/`.
+
 ## O.R.T.I.-valvet: nycklarna på ett ställe (`valv.js`, `proxy/valv/`)
 
 Mobilvyn: Mer → O.R.T.I.-valvet. TV-vyn: Inställningar → O.R.T.I.-valvet. Skriv huvudfrasen: finns valvet hämtas
@@ -372,4 +379,7 @@ knappar; tryck öppnar `hjarna.html`). Sparas per enhet i `webb.utseende` (`assi
 - TV-vyn, fliken Hemma: `tv-web.js` läser valet (och `storage`-händelsen): Ugglan via TV:ns eget `Prefs orti.visas`,
   Hjärnan som `#hjarnaplats` över atomen (`body.hjarna-mitt`). Fliken Jobbet får aldrig den privata hjärnan.
 - TV:arna har kvar sitt eget val (Hemskärm → Utseende → Assistenten: Kärnan eller Ugglan); inget i `tv/` är ändrat.
+- Ugglan i mobilvyn sitter som på TV:n (340 av atomens 480, bildens mitt på atomens mitt) och har ingen text: läget syns
+  som **lägesfärgen** i segmentringen (Redo cyan, Lyssnar blå, Tänker isvit, Pratar bärnsten, Musik violett, Fel
+  röd-orange, Klart grön; egna färger ur TV-vyns `Prefs orti.farg.<läge>` om de finns). `MobilHud.setLage(läge)` byter läge.
 

@@ -42,6 +42,7 @@
     ['hemma.kal.extra', 'Egna kalenderlänkar (lag, Formel 1 …)', 'länk', 'Hemma'],
     ['hemma.hass.url', 'Home Assistant-adress', 'länk', 'Hemma'],
     ['hemma.hass.token', 'Home Assistant-token', 'nyckel', 'Hemma'],
+    ['hemma.hass.fjarr', 'Home Assistant utifrån (Nabu Casa)', 'länk', 'Hemma'],
     ['connect.tvs', 'TV:arna som kopplats i Connect', 'val', 'O.R.T.I. Connect'],
     ['webb.topics', 'Webbens kopplingskoder (samma i alla webbläsare)', 'val', 'O.R.T.I. Connect'],
     ['connect.hus', 'Kanalen där TV:arna anmäler sig', 'val', 'O.R.T.I. Connect']
@@ -67,7 +68,7 @@
   ['orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'].forEach(function (k) {
     TVMAP.push({v: 'jobb.' + k, p: k, g: 'hemma'});
   });
-  var WEB_ONLY = {strom: 1, spotifyId: 1, 'jobb.remTopic': 1, 'hemma.kal.extra': 1};
+  var WEB_ONLY = {strom: 1, spotifyId: 1, 'jobb.remTopic': 1, 'hemma.kal.extra': 1, 'hemma.hass.fjarr': 1};
 
   // Privata uppgifter per koppling (kopplingsboken). En koppling kan lägga till egna i kopplingar.json (uppgifter).
   var PRIV = [{id: 'konto', label: 'Konto / användarnamn'}, {id: 'epost', label: 'E-post'}, {id: 'anteckning', label: 'Anteckning', multi: true}];
