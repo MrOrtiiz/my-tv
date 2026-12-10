@@ -1,5 +1,5 @@
 {
- "updated": 1796839207736,
+ "updated": 1796932247121,
  "source": "iptv-org (github.com/iptv-org/iptv)",
  "groups": [
   {
@@ -686,11 +686,6 @@
      "url": "https://directes-tv-int.3catdirectes.cat/live-origin/canal324-hls/master.m3u8"
     },
     {
-     "name": "7 TeleValencia",
-     "logo": "https://i.imgur.com/ILfXDRs.png",
-     "url": "https://play.cdn.enetres.net/9E9557EFCEBB43A89CEC8FBD3C500247022/028/playlist.m3u8"
-    },
-    {
      "name": "7TV",
      "logo": "https://i.imgur.com/rnzMR9R.png",
      "url": "https://especial7tv.gestec-video.com/hls/7TVSEVILLA.m3u8"
@@ -766,6 +761,11 @@
      "url": "https://cdnapisec.kaltura.com/p/2346171/sp/234617100/playManifest/entryId/1_vfibi2fe/protocol/https/format/applehttp/a.m3u8?referrer=aHR0cHM6Ly9iZXRldmUuY2F0"
     },
     {
+     "name": "Boing",
+     "logo": "https://i.imgur.com/nUYuCAP.png",
+     "url": "http://digisat.ddns.net:4022/udp/239.0.5.177:8208"
+    },
+    {
      "name": "Bom Cine",
      "logo": "https://bomcine.com/img/ico/logo-bom-negro.svg",
      "url": "https://squirrel.cdn.plenitas.pro/bomcine/hls/master.m3u8"
@@ -834,6 +834,11 @@
      "name": "Canal 56",
      "logo": "https://i.imgur.com/pwRVbCz.png",
      "url": "https://videos.canal56.com/directe/stream/index.m3u8"
+    },
+    {
+     "name": "Canal Coin TV",
+     "logo": "https://i.imgur.com/3QPJIpa.png",
+     "url": "https://canalcoin.garjim.es/hls/directo.m3u8"
     },
     {
      "name": "Canal Diocesano",
@@ -1141,6 +1146,11 @@
      "url": "https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=13696&live=1"
     },
     {
+     "name": "Molahits TV",
+     "logo": "https://i.imgur.com/FYcLtqT.png",
+     "url": "https://ventdelnord.tv:8080/mola/directe.m3u8"
+    },
+    {
      "name": "Music TV Granada",
      "logo": "https://i.ibb.co/Swd9NP7n/music-tv-granada.png",
      "url": "https://cloudvideo.servers10.com:8081/8032/index.m3u8"
@@ -1179,6 +1189,11 @@
      "name": "Onda Valencia",
      "logo": "https://i.imgur.com/6HxLUQd.png",
      "url": "https://cloudvideo.servers10.com:8081/8116/index.m3u8"
+    },
+    {
+     "name": "Pirineus TV",
+     "logo": "https://i.imgur.com/8b5znGY.png",
+     "url": "https://s121.ipcamlive.com/streams/79kaqwjr2vmz4enfw/stream.m3u8"
     },
     {
      "name": "Platzi TV",
@@ -1224,6 +1239,11 @@
      "name": "Ribera TV",
      "logo": "https://i.imgur.com/mPvSubP.png",
      "url": "https://common01.todostreaming.es/live/ribera-livestream.m3u8"
+    },
+    {
+     "name": "Rioja Televisión",
+     "logo": "https://i.ibb.co/nRq3YfT/Logo-Rioja-Televisi-n-S-A.png",
+     "url": "https://5924d3ad0efcf.streamlock.net/riojatv/riojatvlive/playlist.m3u8"
     },
     {
      "name": "RNE para todos",
@@ -1339,26 +1359,6 @@
      "name": "Televisión Consciente",
      "logo": "https://i.imgur.com/6QVHKPw.png",
      "url": "https://cdn318.fractalmedia.es/318/live/hls/tvc/master.m3u8"
-    },
-    {
-     "name": "Tenerife Plus TV",
-     "logo": "https://www.tenerifeplus.tv/assets/logo/tfplus.svg",
-     "url": "https://k20.usastreams.com:8081/tenerifeplus/index.m3u8"
-    },
-    {
-     "name": "Tito TV",
-     "logo": "https://tvomix.com/Logos/Titotv.png",
-     "url": "https://cloud.tvomix.com/TITOTV/index.m3u8"
-    },
-    {
-     "name": "Torrevision",
-     "logo": "https://i.imgur.com/3Kb01OO.png",
-     "url": "https://cdnlivevlc.codev8.net/canaltorremolinoslive/smil:channel1.smil/playlist.m3u8"
-    },
-    {
-     "name": "Trece TV",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Trece.svg/960px-Trece.svg.png",
-     "url": "https://play.cdn.enetres.net/091DB7AFBD77442B9BA2F141DCC182F5021/live.smil/playlist.m3u8"
     }
    ]
   },
@@ -1369,11 +1369,6 @@
      "name": "24 Horas",
      "logo": "https://i.ibb.co/21sXZ3GT/24h.png",
      "url": "https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/24h/live.livx/playlist.m3u8"
-    },
-    {
-     "name": "BBC News Europe",
-     "logo": "https://dtil.tmsimg.com/assets/s158142_ld_h15_aa.png?lock=720x540",
-     "url": "https://stream8.cinerama.uz/1251/tracks-v1a1/mono.m3u8"
     },
     {
      "name": "BBC News South Asia",
@@ -1656,11 +1651,6 @@
      "url": "https://directes-tv-int.3catdirectes.cat/live-content/esport3-hls/master.m3u8"
     },
     {
-     "name": "European Racing Channel",
-     "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Arena_Racing_Company_logo.png/960px-Arena_Racing_Company_logo.png",
-     "url": "http://144.2.90.144:8001/1:0:19:1F0E:2E:55:300000:0:0:0"
-    },
-    {
      "name": "Eurovision Sport",
      "logo": "https://images.ctfassets.net/2b1dkanupt14/1A1Z8Gcn2NkbJRzTjxuj6h/2c14436cdc5b78e746a256e9f0c11a70/eurovision-icon.png",
      "url": "https://amg26268-amg26268c34-amgplt0018.playout.now3.amagi.tv/ts-us-e2-n1/playlist/amg26268-amg26268c34-amgplt0018/playlist.m3u8"
@@ -1784,11 +1774,6 @@
      "name": "BBC Four",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/BBC_Four_logo_2021.svg/960px-BBC_Four_logo_2021.svg.png",
      "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/bbc_four/live.livx/playlist.m3u8"
-    },
-    {
-     "name": "BBC News Europe",
-     "logo": "https://dtil.tmsimg.com/assets/s158142_ld_h15_aa.png?lock=720x540",
-     "url": "https://stream8.cinerama.uz/1251/tracks-v1a1/mono.m3u8"
     },
     {
      "name": "BBC News South Asia",
@@ -1996,11 +1981,6 @@
      "url": "http://5.57.74.130/Disney/index.m3u8"
     },
     {
-     "name": "English Club TV (576i)",
-     "logo": "https://i.imgur.com/9FMvaRK.png",
-     "url": "https://stream8.cinerama.uz/1442/tracks-v1a1/mono.m3u8"
-    },
-    {
      "name": "ENT Channel",
      "logo": "https://static.elektamedia.com/ch/entch.png",
      "url": "https://cdn.global.elektamedia.com/live/c7eds/ENT_Channel/SA_LIVE_hls_enc/master.m3u8"
@@ -2009,11 +1989,6 @@
      "name": "ENT Family",
      "logo": "https://static.elektamedia.com/ch/entf.png",
      "url": "https://cdn.global.elektamedia.com/live/c7eds/ENT_Family/SA_LIVE_hls_enc/master.m3u8"
-    },
-    {
-     "name": "European Racing Channel",
-     "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Arena_Racing_Company_logo.png/960px-Arena_Racing_Company_logo.png",
-     "url": "http://144.2.90.144:8001/1:0:19:1F0E:2E:55:300000:0:0:0"
     },
     {
      "name": "Eurovision Sport",
@@ -2101,6 +2076,11 @@
      "url": "https://amg01753-narrativeuk-amg01753c2-lg-gb-1832.playouts.now.amagi.tv/playlist/amg01753-narrativeuk-greatchristmas-lggb/playlist.m3u8"
     },
     {
+     "name": "Hala London",
+     "logo": "https://i.imgur.com/bM4VZDH.png",
+     "url": "https://halalondon-live.ercdn.net/halalondon/halalondon.m3u8"
+    },
+    {
      "name": "Hellenic TV",
      "logo": "https://i.imgur.com/NE7ddhC.png",
      "url": "https://l5.cloudskep.com/hellenictv/htv/playlist.m3u8"
@@ -2174,6 +2154,16 @@
      "name": "Moonbug Kids",
      "logo": "https://i.imgur.com/vZHtxQb.png",
      "url": "https://mumbai-edge.smartplaytv.in/Moonbug/index.m3u8"
+    },
+    {
+     "name": "Mr Bean Live Action",
+     "logo": "https://d2yv6y0n3qsl5c.cloudfront.net/MBEANP/MrBeanLiveAction-LG_LOGO_800x200.png",
+     "url": "https://amg00627-amg00627c40-rakuten-uk-5725.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanpopupcc-rakutenuk/playlist.m3u8"
+    },
+    {
+     "name": "MTA1 World",
+     "logo": "https://i.imgur.com/bYiRfAg.png",
+     "url": "https://chlivemta1.akamaized.net/hls/live/2008145/mta1/playlist.m3u8"
     }
    ]
   }
