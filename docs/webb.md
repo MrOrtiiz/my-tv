@@ -333,16 +333,22 @@ den som genväg på iPhone, iPad och Mac. Grenen `webb` tas aldrig bort; när al
 Mer → O.R.T.I. Studio (mobilvyn och TV-vyn): prova ändringar i den riktiga O.R.T.I. (färger, delar, rutor, skärmsläckare,
 intro, ikoner) och få en prompt till Claude. Sparar aldrig något i O.R.T.I. Se `docs/studio.md`.
 
-## O.R.T.I.:s hjärna (`hjarna.html`, 2026-12-10)
+## O.R.T.I. Roadmap och hjärnan (`roadmap.html`, 2026-12-10)
 
-Mer → O.R.T.I.:s hjärna (mobilvyn och TV-vyn): hela O.R.T.I. som prickar i en hjärna som roterar (Canvas 2D med egen
-3D-projektion, inga bibliotek). Fem färger: installerat (isblå), kommer (guld), krockar (röd), lösningar (grön) och
-förslag (lila). Dra för att vrida, nyp eller scrolla för att zooma, tryck på en prick för panelen. Färgknapparna: första
-trycket visar bara den färgen. Tidsreglaget visar hjärnan fram till ett datum (registreringsdag eller etappens slut).
+Mer → O.R.T.I. Roadmap (mobilvyn och TV-vyn) är en sida: rubriken och siffrorna, sedan **O.R.T.I.:s hjärna**
+(`#hjarnan`, koden i `hjarna.js`), tidslinjen, etapperna, kopplingskartan, krockarna, veckoplanen och besluten.
+`hjarna.html` finns kvar och skickar till `roadmap.html#hjarnan`.
 
-Data, så att hjärnan följer med av sig själv:
+Hjärnan: hela O.R.T.I. som prickar i en roterande hjärna (Canvas 2D med egen 3D-projektion, inga bibliotek). Fem färger:
+installerat (isblå), kommer (guld), krockar (röd), lösningar (grön) och förslag (lila). Dra åt sidan för att vrida
+(lodrätt rullar sidan), nyp eller +/− för att zooma, tryck på en prick för panelen. Färgknapparna: första trycket visar
+bara den färgen. Tidsreglaget visar hjärnan fram till ett datum.
+
+Länkar åt båda håll: panelen har "Visa etappen/krocken i roadmapen" och "Visa på kopplingskartan" (händelsen
+`orti:karta`), och etappkorten, krockkorten och kartans panel har "Visa i hjärnan" (`data-hjarna`, `OrtiHjarna.visa(id)`).
+
+Data, så att allt följer med av sig själv:
 - `kopplingar.json`: varje koppling (aktiv = installerat, annars kommer).
-- `roadmap-data.js`: etapperna (gjort/kvar), kopplingskartan och krockarna med lösningar. Delas med `roadmap.html`,
-  så ändra planen där och båda sidorna följer med.
-- `EXTRA` i `hjarna.html`: det som bara står i arbetslistan i Drive, krockar som inte står i roadmapen än och förslagen.
+- `roadmap-data.js`: etapperna, kopplingskartan, krockarna med lösningar, veckoplanen och besluten. Ändra planen här.
+- `EXTRA` i `hjarna.js`: det som bara står i arbetslistan i Drive, krockar som inte står i roadmapen än och förslagen.
   `KROCK_REL` säger vilka prickar en krock gäller (efter rubriken).
