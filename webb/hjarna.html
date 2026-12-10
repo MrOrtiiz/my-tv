@@ -7,7 +7,7 @@
 <title>O.R.T.I.:s hjärna</title>
 <style>
 /* O.R.T.I.:s hjärna (webb/hjarna.html): Neural Intelligence Sphere. Helskärm här, och inbäddad överst i O.R.T.I. Roadmap
-   (roadmap.html, ?embed). Canvas 2D med egen 3D-projektion, inga bibliotek, inga nycklar, inga CDN. Data: kopplingar.json
+   (roadmap.html, ?embed) och som liten sfär mitt i HUD-ringen när Assistenten är Hjärnan (mobil-hud.js och tv-web.js, ?mini). Canvas 2D med egen 3D-projektion, inga bibliotek, inga nycklar, inga CDN. Data: kopplingar.json
    och roadmap-data.js (samma som roadmapen) plus listan EXTRA nedan, annars tydligt märkt demodata. Moderna webbläsare. */
 :root{color-scheme:dark;--bg:#02060D;--ink:#C4E4F2;--dim:#728A9D;--cream:#FFF1CF;--line:rgba(139,200,232,.12);--glass:rgba(7,21,36,.46);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif}
@@ -135,6 +135,9 @@ body.present.peek #top{opacity:1;pointer-events:auto}
 @media (min-width:821px){ .only-m{display:none} #top .tools{display:flex;gap:6px} }
 @media (min-width:821px) and (max-width:1180px){ #bot{grid-template-columns:1fr auto;grid-template-areas:"f f" "t c"} .search{width:200px} #top .tools .hide-m{display:none} }
 body:not(.embed) .only-embed{display:none}
+html.mini,body.mini{background:transparent}
+body.mini #top,body.mini #bot,body.mini #ov,body.mini .side,body.mini #states,body.mini #banner{display:none!important}
+body.mini canvas#cv{pointer-events:none;cursor:default}
 body.embed #top .back,body.embed #top h1{display:none}
 body.embed canvas#cv{touch-action:pan-y}
 .rmlink{font:inherit;font-size:13px;font-weight:600;color:#E3AE4A;background:none;border:0;padding:8px 0 0;cursor:pointer}
@@ -319,7 +322,8 @@ const T_START = Math.min(DD(12, 3), T_FIRST), T_END = typeof T1 !== 'undefined' 
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const QS = new URLSearchParams(location.search);
 const FIXED_LOD = QS.has('lod');
-const EMBED = QS.has('embed');
+const EMBED = QS.has('embed'), MINI = QS.has('mini');
+if (MINI) { document.documentElement.classList.add('mini'); document.body.classList.add('mini'); }
 let extPause = false;
 
 // ======================================================================================================
@@ -592,10 +596,10 @@ function layout() {
   DPR = Math.min(window.devicePixelRatio || 1, w * h > 4e6 ? 1 : lod ? 1.25 : 2);
   W = w; H = h; cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR);
   const mob = w <= 820;
-  const top = pres ? 20 : mob ? 118 : 70, bot = pres ? 20 : mob ? 150 : 96;
+  const top = MINI ? 0 : pres ? 20 : mob ? 118 : 70, bot = MINI ? 0 : pres ? 20 : mob ? 150 : 96;
   const free = h - top - bot;
-  R = Math.max(80, Math.min(w * (mob ? 0.43 : 0.36), free * (pres ? 0.40 : 0.37)));
-  CX = w / 2; CY0 = CY = top + free * (pres ? 0.47 : 0.45); R0 = R;
+  R = MINI ? Math.min(w, h) * 0.44 : Math.max(80, Math.min(w * (mob ? 0.43 : 0.36), free * (pres ? 0.40 : 0.37)));
+  CX = w / 2; CY0 = CY = MINI ? h / 2 : top + free * (pres ? 0.47 : 0.45); R0 = R;
   UIS = clamp(Math.min(w, h * 1.6) / 1150, 1, 2.2);
 }
 addEventListener('resize', layout);
@@ -708,10 +712,13 @@ function draw(dt) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   // bakgrund: nästan svart, en mycket svag blå radialgradient
-  ctx.fillStyle = '#02060D'; ctx.fillRect(0, 0, W, H);
-  const bg = ctx.createRadialGradient(CX, CY, R * 0.2, CX, CY, R * 2.1);
-  bg.addColorStop(0, rgba([7, 21, 36], 0.28 * Math.min(1, BRI))); bg.addColorStop(1, 'rgba(2,6,13,0)');
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  if (MINI) ctx.clearRect(0, 0, W, H);
+  else {
+    ctx.fillStyle = '#02060D'; ctx.fillRect(0, 0, W, H);
+    const bg = ctx.createRadialGradient(CX, CY, R * 0.2, CX, CY, R * 2.1);
+    bg.addColorStop(0, rgba([7, 21, 36], 0.28 * Math.min(1, BRI))); bg.addColorStop(1, 'rgba(2,6,13,0)');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  }
 
   const w = modeW(), wS = w[0], wG = w[1];
   const shellR = RZ * BR * DIST / Math.sqrt(DIST * DIST - 1);
@@ -827,9 +834,7 @@ function draw(dt) {
   if (demo.grow) drawSparks(ctx);
   ctx.globalCompositeOperation = 'source-over';
   if (wS > 0.01) drawRim(ctx, shellR, wS);
-  drawLabels(ctx);
-  drawReflection(ctx, shellR, wS);
-  drawReadouts(ctx, shellR);
+  if (!MINI) { drawLabels(ctx); drawReflection(ctx, shellR, wS); drawReadouts(ctx, shellR); }
   ctx.globalAlpha = 1;
 }
 
@@ -1328,6 +1333,7 @@ function setNeurons() {
   const mob = innerWidth <= 820, d = S.particleDensity / 100;
   let n = mob ? 950 + d * 550 : 2000 + d * 1000;
   if (d < 0.5) n = (mob ? 950 : 2000) * (0.4 + d * 1.2);
+  if (MINI) n = 800;
   n = Math.round(n * (lod === 1 ? 0.72 : lod >= 2 ? 0.5 : 1));
   n = clamp(n, 300, MAXN);
   if (n === NC && pairsFor === n) return;

@@ -222,6 +222,37 @@ window.MobilHud = (function () {
       imgs[n] = im;
     });
     var elc = canvas(aw, ATOM, ATOM, 'a-el');
+    // Assistenten (Mer → Utseende): atomen (som nu), ugglan (shared/uggla.js) eller hjärnan (hjarna.html?mini) i mitten.
+    // Atomen döljs bara när något annat visas; ringen, tiden och mätarna är desamma.
+    var asEl = null, asKind = 'karna', ugg = null;
+    function brainWin() { try { var f = asEl && asEl.querySelector('iframe'); return f && f.contentWindow && f.contentWindow.OrtiHjarna; } catch (e) { return null; } }
+    function setAssist(v) {
+      v = v === 'uggla' || v === 'hjarna' ? v : 'karna';
+      if (v === asKind && (v === 'karna' || asEl)) return;
+      if (ugg) { try { ugg.destroy(); } catch (e) {} ugg = null; }
+      if (asEl) { asEl.remove(); asEl = null; }
+      asKind = v;
+      aw.style.visibility = v === 'karna' ? '' : 'hidden';
+      if (v === 'uggla' && window.OrtiUggla) {
+        var UW = Math.round(ATOM * 0.92);
+        asEl = el('div', 'hc-uggla', wrap);
+        asEl.style.width = UW + 'px'; asEl.style.left = (CX - UW / 2) + 'px'; asEl.style.top = (CY - UW * 0.47) + 'px';
+        asEl.style.fontSize = Math.max(10, Math.round(13 * k)) + 'px';
+        ugg = OrtiUggla.mount(asEl, {detail: 'mobil', shown: false, calm: function () { return reduce; }});
+        ugg.set('redo'); ugg.show(true);
+      } else if (v === 'hjarna') {
+        var D = Math.round(HUD * 0.97);
+        asEl = el('button', 'hc-hjarna', wrap);
+        asEl.type = 'button';
+        asEl.setAttribute('aria-label', 'Öppna O.R.T.I.:s hjärna');
+        asEl.style.width = asEl.style.height = D + 'px'; asEl.style.left = (CX - D / 2) + 'px'; asEl.style.top = (CY - D / 2) + 'px';
+        var fr = el('iframe', '', asEl);
+        fr.title = 'O.R.T.I.:s hjärna'; fr.setAttribute('tabindex', '-1'); fr.setAttribute('aria-hidden', 'true');
+        fr.src = 'hjarna.html?mini';
+        fr.onload = function () { var h = brainWin(); if (h) h.pause(!on); };
+        asEl.onclick = function () { location.href = (window.WEBB_home || String)('hjarna.html'); };
+      }
+    }
     var sprite = new Image();
     sprite.src = root + 'tv/atom/electron.png';
     var model = {};
@@ -391,6 +422,7 @@ window.MobilHud = (function () {
     }
 
     function drawAtom(ts) {
+      if (asKind !== 'karna') { lastT = ts; return; }
       var dt = lastT ? Math.min(0.25, (ts - lastT) / 1000) : 0, g = elc.g, kk, j;
       lastT = ts;
       phase -= dt * (Math.PI * 2 / 26);
@@ -437,18 +469,20 @@ window.MobilHud = (function () {
       if (on) return;
       on = true;
       minute = -1;
+      var hb = brainWin(); if (hb) hb.pause(false);
       if (reduce) { paint(); drawHud(0); drawAtom(1); clock = setInterval(paint, 30000); return; }
       raf = requestAnimationFrame(loop);
     }
     var clock = 0;
-    function stop() { on = false; if (raf) cancelAnimationFrame(raf); raf = 0; clearInterval(clock); lastT = 0; }
+    function stop() { on = false; if (raf) cancelAnimationFrame(raf); raf = 0; clearInterval(clock); lastT = 0; var hb = brainWin(); if (hb) hb.pause(true); }
 
     paint();
     drawHud(0);
     var api = {
-      el: wrap, start: start, stop: stop, paint: paint, running: function () { return on; },
+      el: wrap, start: start, stop: stop, paint: paint, running: function () { return on; }, setAssist: setAssist,
       update: function (o) { for (var key in o) if (Object.prototype.hasOwnProperty.call(o, key)) model[key] = o[key]; paint(); }
     };
+    setAssist(window.OrtiUtseende ? OrtiUtseende.cfg().assistent : 'karna');
     cores.push(api);
     return api;
   }
@@ -522,6 +556,7 @@ window.MobilHud = (function () {
 
   return {coreSize: function () { var w = window.innerWidth, pad = w >= 700 ? 56 : 0, col = w >= 1000 && w > window.innerHeight ? (Math.min(w, 1400) - 84) * 0.5 : Math.min(w - pad, 720); return Math.round(Math.min(coreMax(), Math.max(300, col))); },
     stopCores: function () { cores.forEach(function (c) { try { c.stop(); } catch (e) {} }); cores.length = 0; },
+    setAssist: function (v) { cores.forEach(function (c) { if (c.setAssist) c.setAssist(v); }); },
     panel: panel, bar: bar, Core: Core, cycles: cycles, weekLine: weekLine, cells: cells, time: time, setBarca: setBarca, setPalette: setPalette, setLugn: setLugn, title: title_,
     rgba: rgba, color: function () { return C; }};
 })();
