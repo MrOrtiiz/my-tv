@@ -37,17 +37,17 @@
     },
     {
       "id": "strom", "namn": "Strömproxyn", "kategori": "server", "status": "aktiv",
-      "vad": "Låter My TV på webben spela IPTV: hämtar http-strömmar och listor åt webbläsaren och lägger till CORS. Strömmarna går via hemreläet när det är igång (v5).",
+      "vad": "Låter My TV på webben spela IPTV: hämtar http-strömmar och listor åt webbläsaren och lägger till CORS. Strömmarna går via hemreläet när det är igång (v5). Sedan v6 (2026-12-10) ger den också biljetten till Huset (Home Assistant via hemreläet).",
       "var": ["Webb", "Mobil"], "konto": "Cloudflare (Worker orti-strom)",
       "nycklar": ["strom"], "utanforValvet": "Hemligheten finns också som variabel i Cloudflare.",
       "filer": ["proxy/strom/", "proxy/hem/"], "registrerad": "2026-12-03"
     },
     {
-      "id": "hemrela", "namn": "Hemreläet (Mac mini)", "kategori": "server", "status": "planerad",
-      "vad": "IPTV-leverantören nekar strömmar från Cloudflare (407). Reläet på Macen hämtar kanaler och filmer från hemadressen åt strömproxyn, genom en Cloudflare Tunnel (cloudflared, tillfällig trycloudflare.com-adress som anmäls till strömproxyn var 5:e minut). Byggt och testat, inte uppsatt: väntar på Mac minin (Yuris beslut 2026-12-03; MacBook Air somnar med locket stängt). Tills dess spelar inte strömmar på webben, listor och tablå fungerar.",
-      "var": ["Webb", "Mobil", "Mac minin"], "konto": "Cloudflare (Tunnel utan konto + KV orti-strom-hem i Worker orti-strom)",
-      "nycklar": [], "utanforValvet": "Reläets hemlighet ligger i ~/Library/Application Support/ORTI-hemrela/config.json på Macen och som HEM_SECRET i Cloudflare.",
-      "filer": ["proxy/hem/"], "registrerad": "2026-12-03"
+      "id": "hemrela", "namn": "Hemreläet (PC:n)", "kategori": "server", "status": "aktiv",
+      "vad": "Kör på PC:n hemma (sedan 2026-12-08, schemalagd uppgift). IPTV-leverantören nekar strömmar från Cloudflare (407); reläet hämtar kanaler och filmer från hemadressen åt strömproxyn, genom en Cloudflare Tunnel (cloudflared, tillfällig trycloudflare.com-adress som anmäls till strömproxyn var 5:e minut). Sedan 2026-12-10 (v2) också vägen till Home Assistant för Huset i webbappen: strömproxyn ger en biljett som gäller 2 minuter och en gång, reläet loggar in i Home Assistant med sin egen nyckel och släpper bara igenom lampor, media, dammsugare, scener, väder, kalender, vem som är hemma och Assist. Lås, larm, garage och dörrar stoppas.",
+      "var": ["Webb", "Mobil", "PC:n"], "konto": "Cloudflare (Tunnel utan konto + KV orti-strom-hem i Worker orti-strom)",
+      "nycklar": [], "utanforValvet": "Reläets hemlighet ligger i reläets config.json på PC:n och som HEM_SECRET i Cloudflare. Home Assistant-nyckeln som reläet använder ligger bara på PC:n (krypterad, C:\\ORTI\\ha).",
+      "filer": ["proxy/hem/", "webb/hus.js"], "registrerad": "2026-12-03"
     },
     {
       "id": "fishproxy", "namn": "Fish Audio-mellanservern", "kategori": "server", "status": "aktiv",
@@ -343,12 +343,12 @@
     },
     {
       "id": "homeassistant", "namn": "Home Assistant", "kategori": "hem", "status": "aktiv",
-      "vad": "Smarta hemmet med Claude som hjärna (Home Assistant OS i hemnätet, sedan 2026-12-08): The Frame, IKEA-lamporna via Dirigera, Nest-högtalarna och Roborock, med Assist på svenska. Paddan styr huset med O.R.T.I. Hem (tv/hemstyr.js): lampor, media, dammsugaren och O.R.T.I.-fältet till Assist. Hemma-TV:arna visar husets läge i Command Center Hemma (tv/hemcc.js). Lås, larm, garage och dörrar styrs aldrig (shared/hass-skydd.js). Adressen och token ligger i valvet och skickas till TV:arna och Paddan från Valvet och kopplingar → TV:arna. Planerat: ström och Art Mode från O.R.T.I. Connect (branchen ha-forberedd), rösten med eget väckord (Hej ORTI) och Peugeots lås och tuta (Stellantis Vehicles, MQTT).",
-      "var": ["Hemma-TV", "Paddan", "Connect", "Mobil"], "konto": "Home Assistant (eget konto på servern hemma)",
+      "vad": "Smarta hemmet med Claude som hjärna (Home Assistant OS i hemnätet, sedan 2026-12-08): The Frame, IKEA-lamporna via Dirigera, Nest-högtalarna och Roborock, med Assist på svenska. Paddan styr huset med O.R.T.I. Hem (tv/hemstyr.js): lampor, media, dammsugaren och O.R.T.I.-fältet till Assist. Webbappen (mobilvyn) har samma sak under Huset (webb/hus.js, sedan 2026-12-10), även utanför hemmet, via strömproxyn och hemreläet på PC:n; webbläsaren får ingen Home Assistant-nyckel. Hemma-TV:arna visar husets läge i Command Center Hemma (tv/hemcc.js). Lås, larm, garage och dörrar styrs aldrig (shared/hass-skydd.js). Adressen och token ligger i valvet och skickas till TV:arna och Paddan från Valvet och kopplingar → TV:arna. Planerat: ström och Art Mode från O.R.T.I. Connect (branchen ha-forberedd), rösten med eget väckord (Hej ORTI) och Peugeots lås och tuta (Stellantis Vehicles, MQTT).",
+      "var": ["Hemma-TV", "Paddan", "Connect", "Mobil", "Webb"], "konto": "Home Assistant (eget konto på servern hemma)",
       "nycklar": ["hemma.hass.url", "hemma.hass.token"],
       "utanforValvet": "Lösenordet till Home Assistant: lösenordshanteraren. Webhook-adressen för strömmen (ha-forberedd) sparas bara i mobilen.",
       "uppgifter": [{"id": "konto", "label": "Användarnamn i Home Assistant", "viktig": true}],
-      "filer": ["tv/hass.js", "tv/hemcc.js", "tv/hemstyr.js", "android/padda.js", "shared/hass-skydd.js", "webb/valv.js", "webb/hejorti.js", "docs/hemma.md"], "registrerad": "2026-12-03"
+      "filer": ["tv/hass.js", "tv/hemcc.js", "tv/hemstyr.js", "android/padda.js", "shared/hass-skydd.js", "webb/valv.js", "webb/hejorti.js", "webb/hus.js", "proxy/hem/hem.js", "docs/hemma.md"], "registrerad": "2026-12-03"
     },
     {
       "id": "ha-claude", "namn": "Claude i Home Assistant (Assist)", "kategori": "hem", "status": "aktiv",
