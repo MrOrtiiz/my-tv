@@ -1,0 +1,845 @@
+# O.R.T.I. – TV-fjärren i Home Assistant (2026-12-11)
+# Ny instrumentpanel: Inställningar → Instrumentpaneler → Lägg till instrumentpanel → Ny från början,
+# namn "TV", adress (URL) "tv". Öppna den → ⋮ → Redigera → ⋮ → Rå konfigurationsredigerare → klistra in allt här → Spara.
+# Byt entiteterna mot dina om de heter annorlunda (Inställningar → Enheter och tjänster → Entiteter, sök på TV:n):
+#   media_player.the_frame / remote.the_frame, media_player.freestyle / remote.freestyle, media_player.barnens_lg
+title: TV
+views:
+  - title: TV:arna
+    path: tvarna
+    icon: mdi:television
+    cards:
+      - type: tile
+        entity: media_player.the_frame
+        name: The Frame
+        icon: mdi:television
+        tap_action:
+          action: navigate
+          navigation_path: /tv/fjarr-the-frame
+        icon_tap_action:
+          action: toggle
+      - type: tile
+        entity: media_player.freestyle
+        name: Freestyle
+        icon: mdi:television
+        tap_action:
+          action: navigate
+          navigation_path: /tv/fjarr-freestyle
+        icon_tap_action:
+          action: toggle
+      - type: tile
+        entity: media_player.barnens_lg
+        name: Barnens LG
+        icon: mdi:television
+        tap_action:
+          action: navigate
+          navigation_path: /tv/fjarr-barnens-lg
+        icon_tap_action:
+          action: toggle
+  - title: The Frame
+    path: fjarr-the-frame
+    subview: true
+    back_path: /tv/tvarna
+    cards:
+      - type: tile
+        entity: media_player.the_frame
+        name: The Frame
+        tap_action:
+          action: toggle
+        features:
+          - type: media-player-volume-slider
+      - type: vertical-stack
+        cards:
+          - type: grid
+            columns: 3
+            square: false
+            cards:
+              - type: button
+                icon: mdi:home
+                name: Hem
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_HOME
+              - type: button
+                icon: mdi:chevron-up
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_UP
+                hold_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_UP
+                    num_repeats: 5
+              - type: button
+                icon: mdi:menu
+                name: Meny
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_MENU
+          - type: grid
+            columns: 3
+            square: false
+            cards:
+              - type: button
+                icon: mdi:chevron-left
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_LEFT
+                hold_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_LEFT
+                    num_repeats: 5
+              - type: button
+                icon: mdi:circle-medium
+                name: OK
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_ENTER
+              - type: button
+                icon: mdi:chevron-right
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_RIGHT
+                hold_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_RIGHT
+                    num_repeats: 5
+          - type: grid
+            columns: 3
+            square: false
+            cards:
+              - type: button
+                icon: mdi:arrow-u-left-top
+                name: Tillbaka
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_RETURN
+              - type: button
+                icon: mdi:chevron-down
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_DOWN
+                hold_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_DOWN
+                    num_repeats: 5
+              - type: button
+                icon: mdi:import
+                name: Källa
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_SOURCE
+          - type: grid
+            columns: 3
+            square: false
+            cards:
+              - type: button
+                icon: mdi:volume-minus
+                name: Volym −
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_VOLDOWN
+                hold_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_VOLDOWN
+                    num_repeats: 5
+              - type: button
+                icon: mdi:volume-off
+                name: Ljud av
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_MUTE
+              - type: button
+                icon: mdi:volume-plus
+                name: Volym +
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_VOLUP
+                hold_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_VOLUP
+                    num_repeats: 5
+          - type: grid
+            columns: 3
+            square: false
+            cards:
+              - type: button
+                icon: mdi:minus-box
+                name: Kanal −
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_CHDOWN
+              - type: button
+                icon: mdi:play
+                name: Spela
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_PLAY
+              - type: button
+                icon: mdi:plus-box
+                name: Kanal +
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_CHUP
+          - type: grid
+            columns: 1
+            square: false
+            cards:
+              - type: button
+                icon: mdi:pause
+                name: Paus
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.the_frame
+                  data:
+                    command: KEY_PAUSE
+      - type: entities
+        title: Källor och appar
+        entities:
+          - entity: media_player.the_frame
+            type: attribute
+            attribute: source
+            name: Visar nu
+      - type: media-control
+        entity: media_player.the_frame
+  - title: Freestyle
+    path: fjarr-freestyle
+    subview: true
+    back_path: /tv/tvarna
+    cards:
+      - type: tile
+        entity: media_player.freestyle
+        name: Freestyle
+        tap_action:
+          action: toggle
+        features:
+          - type: media-player-volume-slider
+      - type: vertical-stack
+        cards:
+          - type: grid
+            columns: 3
+            square: false
+            cards:
+              - type: button
+                icon: mdi:home
+                name: Hem
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_HOME
+              - type: button
+                icon: mdi:chevron-up
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_UP
+                hold_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_UP
+                    num_repeats: 5
+              - type: button
+                icon: mdi:menu
+                name: Meny
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_MENU
+          - type: grid
+            columns: 3
+            square: false
+            cards:
+              - type: button
+                icon: mdi:chevron-left
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_LEFT
+                hold_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_LEFT
+                    num_repeats: 5
+              - type: button
+                icon: mdi:circle-medium
+                name: OK
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_ENTER
+              - type: button
+                icon: mdi:chevron-right
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_RIGHT
+                hold_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_RIGHT
+                    num_repeats: 5
+          - type: grid
+            columns: 3
+            square: false
+            cards:
+              - type: button
+                icon: mdi:arrow-u-left-top
+                name: Tillbaka
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_RETURN
+              - type: button
+                icon: mdi:chevron-down
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_DOWN
+                hold_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_DOWN
+                    num_repeats: 5
+              - type: button
+                icon: mdi:import
+                name: Källa
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_SOURCE
+          - type: grid
+            columns: 3
+            square: false
+            cards:
+              - type: button
+                icon: mdi:volume-minus
+                name: Volym −
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_VOLDOWN
+                hold_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_VOLDOWN
+                    num_repeats: 5
+              - type: button
+                icon: mdi:volume-off
+                name: Ljud av
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_MUTE
+              - type: button
+                icon: mdi:volume-plus
+                name: Volym +
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_VOLUP
+                hold_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_VOLUP
+                    num_repeats: 5
+          - type: grid
+            columns: 3
+            square: false
+            cards:
+              - type: button
+                icon: mdi:minus-box
+                name: Kanal −
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_CHDOWN
+              - type: button
+                icon: mdi:play
+                name: Spela
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_PLAY
+              - type: button
+                icon: mdi:plus-box
+                name: Kanal +
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_CHUP
+          - type: grid
+            columns: 1
+            square: false
+            cards:
+              - type: button
+                icon: mdi:pause
+                name: Paus
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: remote.send_command
+                  target:
+                    entity_id: remote.freestyle
+                  data:
+                    command: KEY_PAUSE
+      - type: entities
+        title: Källor och appar
+        entities:
+          - entity: media_player.freestyle
+            type: attribute
+            attribute: source
+            name: Visar nu
+      - type: media-control
+        entity: media_player.freestyle
+  - title: Barnens LG
+    path: fjarr-barnens-lg
+    subview: true
+    back_path: /tv/tvarna
+    cards:
+      - type: tile
+        entity: media_player.barnens_lg
+        name: Barnens LG
+        tap_action:
+          action: toggle
+        features:
+          - type: media-player-volume-slider
+      - type: vertical-stack
+        cards:
+          - type: grid
+            columns: 3
+            square: false
+            cards:
+              - type: button
+                icon: mdi:home
+                name: Hem
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: HOME
+              - type: button
+                icon: mdi:chevron-up
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: UP
+                hold_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: UP
+              - type: button
+                icon: mdi:menu
+                name: Meny
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: MENU
+          - type: grid
+            columns: 3
+            square: false
+            cards:
+              - type: button
+                icon: mdi:chevron-left
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: LEFT
+                hold_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: LEFT
+              - type: button
+                icon: mdi:circle-medium
+                name: OK
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: ENTER
+              - type: button
+                icon: mdi:chevron-right
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: RIGHT
+                hold_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: RIGHT
+          - type: grid
+            columns: 3
+            square: false
+            cards:
+              - type: button
+                icon: mdi:arrow-u-left-top
+                name: Tillbaka
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: BACK
+              - type: button
+                icon: mdi:chevron-down
+                show_name: false
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: DOWN
+                hold_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: DOWN
+              - type: button
+                icon: mdi:import
+                name: Källa
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: INPUT_HUB
+          - type: grid
+            columns: 3
+            square: false
+            cards:
+              - type: button
+                icon: mdi:volume-minus
+                name: Volym −
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: VOLUMEDOWN
+                hold_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: VOLUMEDOWN
+              - type: button
+                icon: mdi:volume-off
+                name: Ljud av
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: MUTE
+              - type: button
+                icon: mdi:volume-plus
+                name: Volym +
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: VOLUMEUP
+                hold_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: VOLUMEUP
+          - type: grid
+            columns: 3
+            square: false
+            cards:
+              - type: button
+                icon: mdi:minus-box
+                name: Kanal −
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: CHANNELDOWN
+              - type: button
+                icon: mdi:play
+                name: Spela
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: PLAY
+              - type: button
+                icon: mdi:plus-box
+                name: Kanal +
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: CHANNELUP
+          - type: grid
+            columns: 1
+            square: false
+            cards:
+              - type: button
+                icon: mdi:pause
+                name: Paus
+                show_state: false
+                tap_action:
+                  action: perform-action
+                  perform_action: webostv.button
+                  target:
+                    entity_id: media_player.barnens_lg
+                  data:
+                    button: PAUSE
+      - type: entities
+        title: Källor och appar
+        entities:
+          - entity: media_player.barnens_lg
+            type: attribute
+            attribute: source
+            name: Visar nu
+      - type: media-control
+        entity: media_player.barnens_lg
