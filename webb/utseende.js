@@ -7,6 +7,8 @@
  *   kärnan) får bara nya färger: urtavlan via MobilHud.setPalette, alltid på temats mörka scenyta.
  * - Lägesbytet sker utan omladdning (vy, scroll, formulär och uppspelning står kvar); färgerna glider över på 360/300 ms
  *   (mockupens orti-inspired-themes.html).
+ * - Assistenten (mitten av HUD-ringen): 'karna' (atomen, standard), 'uggla' eller 'hjarna' (hjarna.html?mini). Per enhet,
+ *   följer inte med valvet. Mobilvyn via MobilHud.setAssist, TV-vyns flik Hemma via webb/tv-web.js (läser webb.utseende).
  * - Sparas i webb.utseende (den här webbläsaren). "Samma tema på alla enheter" lägger tema, läge, rörelse och intro i
  *   valvet (Valv.post('utseende'), krypterat) när valvet är upplåst; "Bara den här enheten" gör ett lokalt undantag.
  *   Skärmsläckaren är alltid per enhet (TV, dator och mobil kan skilja sig).
@@ -23,7 +25,8 @@ window.OrtiUtseende = (function () {
     intro: {val: 'original', nar: 'kall'},                   // val: original | karnan | glas | fart; nar: kall | forsta | aldrig
     saver: {val: 'tv-karna', min: 5, av: null},           // av: null = enhetens standard (av på telefoner)
     synk: true,                                              // false = lokalt undantag på den här enheten
-    barcaDag: true                                           // Barça-läge på matchdag (tema + Barça-skärmsläckaren), som The Frame
+    barcaDag: true,                                          // Barça-läge på matchdag (tema + Barça-skärmsläckaren), som The Frame
+    assistent: 'karna'                                       // mitten av HUD-ringen: karna | uggla | hjarna (per enhet)
   };
   var listeners = [], syncRev, syncTimer = 0, matchOn = false;
 
@@ -39,6 +42,7 @@ window.OrtiUtseende = (function () {
       o[k] = d && typeof d === 'object' ? Object.assign({}, d, s[k] || {}) : (s[k] === undefined ? d : s[k]);
     });
     if (!T.finns(o.tema)) o.tema = T.standard;
+    if (['karna', 'uggla', 'hjarna'].indexOf(o.assistent) < 0) o.assistent = 'karna';
     return o;
   }
   var cfg = read();
@@ -120,6 +124,7 @@ window.OrtiUtseende = (function () {
       MobilHud.setPalette(hudPal(t));
       MobilHud.setBarca(matchOn && cfg.barcaDag !== false);   // urtavlans Barça-färger på matchdag (som förut)
     }
+    if (window.MobilHud && MobilHud.setAssist) MobilHud.setAssist(cfg.assistent);
     listeners.forEach(function (f) { try { f(state()); } catch (e) {} });
   }
   function state() { var t = T.hamta(cfg.tema); return {tema: t, lage: lage(), lugn: lugn(), cfg: cfg, matchdag: barcaNu(t)}; }

@@ -145,6 +145,19 @@ window.OrtiUtseendeVy = (function () {
         if (sub) sub.textContent = 'Gäller hela appen. Rutorna visar temat i ' + (l === 'light' ? 'ljust' : 'mörkt') + ' läge.';
       });
 
+    el('h3', '', root, 'Assistenten');
+    var asub = el('p', 'ut-sub', root);
+    function aText() {
+      var v = U.cfg().assistent;
+      asub.textContent = v === 'uggla' ? 'Ugglan står mitt i ringen i stället för atomen och visar O.R.T.I.:s läge.'
+        : v === 'hjarna' ? 'O.R.T.I.:s hjärna roterar mitt i ringen: hela O.R.T.I. som ljuspunkter i en glassfär. Tryck på den för att öppna hjärnan.'
+        : 'Atomkärnan mitt i ringen, som på The Frame.';
+    }
+    aText();
+    seg(root, 'Assistenten', [['karna', 'Kärnan'], ['uggla', 'Ugglan'], ['hjarna', 'Hjärnan']],
+      function () { return U.cfg().assistent || 'karna'; }, function (v) { U.set({assistent: v}, {noSync: true}); aText(); });
+    el('p', 'ut-sub', root, 'Gäller mobilvyn och fliken Hemma i TV-vyn på den här enheten. TV:arna har sitt eget val (Hemskärm → Utseende).').style.marginTop = '8px';
+
     el('h3', '', root, 'Rörelse');
     var rsub = el('p', 'ut-sub', root);
     function rText() {

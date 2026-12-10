@@ -362,3 +362,14 @@ Data, så att allt följer med av sig själv:
   `KROCK_REL` (vilka prickar en krock gäller) och `BORN` (födelsedatum ur git-historiken, uträknade 2026-12-10: första
   commit som rör komponentens filer, annars första commit som nämner den; nya kopplingar utan datum där använder
   `registrerad`).
+
+## Assistenten mitt i ringen (Mer → Utseende → Assistenten, 2026-12-10)
+
+Kärnan (atomen, standard), Ugglan (`shared/uggla.js`) eller Hjärnan (`hjarna.html?mini`, en liten roterande sfär utan
+knappar; tryck öppnar `hjarna.html`). Sparas per enhet i `webb.utseende` (`assistent`), följer inte med valvet.
+- Mobilvyn: `mobil-hud.js` (`Core` → `setAssist`, `MobilHud.setAssist`); atomen döljs bara, ringen och tiden är desamma.
+  Hjärnan pausas när kärnan står still.
+- TV-vyn, fliken Hemma: `tv-web.js` läser valet (och `storage`-händelsen): Ugglan via TV:ns eget `Prefs orti.visas`,
+  Hjärnan som `#hjarnaplats` över atomen (`body.hjarna-mitt`). Fliken Jobbet får aldrig den privata hjärnan.
+- TV:arna har kvar sitt eget val (Hemskärm → Utseende → Assistenten: Kärnan eller Ugglan); inget i `tv/` är ändrat.
+

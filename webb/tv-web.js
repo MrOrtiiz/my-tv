@@ -276,4 +276,45 @@
     setTimeout(rum, 800);
     setInterval(rum, 5000);
   }
+
+  // MARK: - Assistenten (Mer → Utseende → Assistenten, webb/utseende.js; bara fliken Hemma)
+  // Webbens val styr mitten av HUD-ringen här också: Ugglan via TV:ns eget val (Prefs orti.visas, tv/uggla.js), Hjärnan som
+  // hjarna.html?mini över atomens plats (#h4atom: 720,228, 480 × 480 på scenen 1920 × 1080; atomen döljs bara). Fliken
+  // Jobbet får aldrig den privata hjärnan. Ändras valet i mobilvyn eller arket syns det direkt (storage-händelsen).
+  (function () {
+    if (!/[?&]flik=hemma/.test(location.search) && /[?&]flik=/.test(location.search)) return;
+    function val() { try { var c = JSON.parse(localStorage.getItem('webb.utseende') || 'null'); return c && c.assistent; } catch (e) { return null; } }
+    var st = document.createElement('style');
+    st.textContent = 'body.v5.hjarna-mitt #h4atom .a5-wrap,body.v5.hjarna-mitt #h4atom .a5-glow{visibility:hidden}' +
+      '#hjarnaplats{position:absolute;left:770px;top:278px;width:380px;height:380px;border-radius:50%;overflow:hidden;z-index:4;pointer-events:none}' +
+      '#hjarnaplats iframe{width:100%;height:100%;border:0;display:block;background:transparent;color-scheme:dark}' +
+      'body:not(.v5) #hjarnaplats,body:not(.hjarna-mitt) #hjarnaplats{display:none}';
+    (document.head || document.documentElement).appendChild(st);
+    var host = null, last = null;
+    function apply() {
+      var v = val();
+      if (!v || v === last) return;
+      last = v;
+      if (window.Prefs && Prefs.set) { try { Prefs.set('orti.visas', v === 'uggla' ? 'uggla' : 'karna'); } catch (e) {} }
+      var on = v === 'hjarna';
+      document.body.classList.toggle('hjarna-mitt', on);
+      if (on && !host) {
+        var stage = document.getElementById('stage');
+        if (!stage) { last = null; return; }
+        host = document.createElement('div');
+        host.id = 'hjarnaplats';
+        var fr = document.createElement('iframe');
+        fr.title = 'O.R.T.I.:s hjärna';
+        fr.setAttribute('aria-hidden', 'true');
+        fr.src = ROT + 'webb/hjarna.html?mini';
+        host.appendChild(fr);
+        stage.appendChild(host);
+      }
+      if (!on && host) { host.remove(); host = null; }
+    }
+    window.addEventListener('storage', function (e) { if (e.key === 'webb.utseende') apply(); });
+    document.addEventListener('visibilitychange', function () { if (host) { try { var h = host.firstChild.contentWindow.OrtiHjarna; if (h) h.pause(document.hidden); } catch (e) {} } });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
+    setTimeout(apply, 1500);
+  })();
 })();
