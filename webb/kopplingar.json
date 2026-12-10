@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "uppdaterad": "2026-12-09",
+  "uppdaterad": "2026-12-10",
   "om": "Alla kopplingar i O.R.T.I. (Free My TV, My TV på webben, O.R.T.I. Connect och servrarna). Repot är publikt: här står bara vad kopplingen gör och vilka valvnycklar den använder, aldrig nycklar, lösenord eller e-post. Konto, e-post och anteckningar skrivs in på sidan Valvet och kopplingar och sparas krypterat i valvet. Regel: varje ny koppling läggs till här samma dag (CLAUDE.md).",
   "kategorier": [
     {"id": "server", "namn": "Egna servrar (Cloudflare)"},
@@ -236,6 +236,13 @@
       "id": "claude-spotify", "namn": "Spotify i Claude", "kategori": "claude", "status": "aktiv",
       "vad": "Claude kan se vad som spelas, söka och göra spellistor på ditt Spotify-konto. Skild från Spotify-rutan i My TV.",
       "var": ["Claude"], "konto": "Spotify-kontot", "nycklar": [], "utanforValvet": "Styrs under Inställningar → Kopplingar i Claude.", "registrerad": "2026-12-03"
+    },
+    {
+      "id": "gpt-github", "namn": "GitHub i ChatGPT", "kategori": "ai", "status": "aktiv",
+      "vad": "Låter ChatGPT läsa repot my-tv och, om behörigheten tillåter det, ändra det. GPT följer samma regler som Claude: AGENTS.md i repot pekar på CLAUDE.md. Båda AI:erna jobbar i samma repo, så GPT gör sina ändringar i en egen gren (gpt/…) och Claude eller Yuri för in dem i webb eller main.",
+      "var": ["ChatGPT"], "konto": "GitHub-användaren MrOrtiiz", "nycklar": [],
+      "utanforValvet": "Styrs i ChatGPT:s inställningar för GitHub-kopplingen och på GitHub under Settings → Applications.",
+      "filer": ["AGENTS.md"], "registrerad": "2026-12-10"
     },
     {
       "id": "bilservern", "namn": "O.R.T.I.-bilen (bilservern)", "kategori": "server", "status": "aktiv",

@@ -40,3 +40,11 @@ Yuris Free My TV-hemskärm. Läs README.md för hur repot hänger ihop.
   eller kontonamn som inte redan är publika. Behöver Yuri komma ihåg en uppgift (t.ex. e-post för kontot): lägg till
   den under `uppgifter` med `"viktig": true`, så visar sidan att den saknas och han skriver in den (krypterad i valvet).
 - Säg till Yuri att kopplingen är loggad.
+
+## Två AI i samma repo (sedan 2026-12-10)
+
+- ChatGPT har också tillgång till repot (kopplingen `gpt-github`). Dess regler står i `AGENTS.md`: egna grenar
+  `gpt/…`, aldrig direkt till `main` eller `webb`.
+- Hämta (`git fetch`) innan du pushar, och skriv aldrig över någon annans commit.
+- En `gpt/`-gren är ett förslag. För in den i `webb` eller `main` bara när Yuri ber om det, efter att ha läst diffen och
+  kört testerna.

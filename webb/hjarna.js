@@ -59,7 +59,8 @@ const KROCK_REL=[
   [/Paddans/,['padda']],
   [/Ugglan/,['frame','webb','voice','connect']],
   [/röster/,['moln','rost','hemrela']],
-  [/Jira/,['stick','k:kalender']]
+  [/Jira/,['stick','k:kalender']],
+  [/Två AI/,['github','k:claude-github','k:gpt-github']]
 ];
 
 // MARK: - Det som inte står i roadmap-data.js än: arbetslistan i Drive, en ny krock och förslagen
@@ -74,6 +75,8 @@ const EXTRA=[
   // Krock och lösning som inte står i roadmapen
   {cat:'krock',reg:'jobb',id:'x:jira',n:'Jira-fönstret mot regeln om jobbdata',t:'Jira-fönstret visar jobbets ärenden, men regeln är att inga jobbdata får finnas i den privata O.R.T.I. Jira togs också bort ur registret i städningen.',d:'2026-12-10',
    fix:'Jira-fönstret byggs bara i jobbets O.R.T.I. (kontor/ på jobbstickan och fliken Jobbet på webben), aldrig i tv/ eller i Core. Det loggas i registret som en jobbkoppling när det byggs.',when:'När Jira-fönstret byggs'},
+  {cat:'krock',reg:'drift',id:'x:tvaai',n:'Två AI i samma repo',t:'Både Claude och ChatGPT kan nu ändra MrOrtiiz/my-tv. TV:arna laddar koden direkt från repot, så två ändringar samtidigt kan skriva över varandra eller lämna en skärm med halv kod.',d:'2026-12-10',
+   fix:'GPT gör sina ändringar i egna grenar (gpt/…) och pushar aldrig direkt till main eller webb (AGENTS.md). Claude hämtar alltid före push och för in en gpt-gren bara när Yuri ber om det, efter att ha läst diffen och kört testerna.',when:'Gäller från 10 dec'},
   // Förslag: nya saker vi kan ha
   {cat:'forslag',reg:'skarmar',n:'Hjärnan som skärmsläckare',t:'Samma hjärna på The Frame. 3D-koden finns redan i orti3d.js (WebGL 1, ES5), så den kan bli ett fjärde val bredvid O.R.T.I., Neural och Barça.',rel:['frame']},
   {cat:'forslag',reg:'moln',n:'Hjärnan lyser rött live',t:'Valvet, reläet, strömproxyn, hemreläet och HA kollas var 5:e minut. Ligger något nere blir pricken röd här och en notis går via ntfy.',rel:['valv','relay','strom','k:hemrela','ha','k:ntfy']},
