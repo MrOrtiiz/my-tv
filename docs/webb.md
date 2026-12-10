@@ -150,6 +150,16 @@ iPhone och iPad öppnar mobilvyn (index.html skickar dit). Byggd för pekskärm,
 - IPTV via `iptv/api.js` + `iptv/store.js` och `shim.js` (proxyn, lagringen som fliken IPTV). Apparna i `appar.js`
   (delas med TV-vyn). På Macen: Inställningar → Mobilvy.
 
+## Fjärrkontrollen i mobilvyn (`fjarr-ha.js`, 2026-12-10)
+
+Hem → **Fjärr** (och Mer → Fjärrkontroll): TV:arna hemma via Home Assistant, som en riktig fjärr. TV:arna hittas i
+Home Assistants entitetsregister: Samsung (`samsungtv`, The Frame och Freestyle-projektorn) med `remote.send_command`
+(KEY_UP, KEY_ENTER, KEY_RETURN …), LG (`webostv`, barnens LG) med `webostv.button` (UP, ENTER, BACK …), Android TV
+(`androidtv_remote`). Andra mediaspelare med `device_class: tv` får bara på/av, volym och källor. Knapparna: på/av,
+pilar och OK (håll in = upprepa), tillbaka, hem, meny, källa, volym, ljud av, kanal, spela/paus och TV:ns källor/appar
+(`media_player.select_source`). Läget uppdateras live (`state_changed`). Samma Home Assistant-uppgifter som Hej ORTI
+(`hemma.hass.fjarr` + `hemma.hass.token`), över WebSocket, så den fungerar även utanför huset. Vald TV: `webb.fjarr`.
+
 ## Hej ORTI i mobilvyn (`hejorti.js`, `hejorti/`, 2026-12-10)
 
 Mobilen hör "Hej ORTI" medan My TV är öppen: Paddans väckordsmotor och modell som WebAssembly, talet till Home

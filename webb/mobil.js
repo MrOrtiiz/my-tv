@@ -56,6 +56,7 @@
     phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
     work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4.5h6V7M3 12.5h18"/>',
     sport: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.6l3.9 2.8-1.5 4.6H9.6l-1.5-4.6zM12 3.5v4.1M15.9 10.4l4.2-1.5M14.4 15l2.6 3.6M9.6 15L7 18.6M8.1 10.4L3.9 8.9"/>',
+    fjarr: '<rect x="7" y="2.5" width="10" height="19" rx="3"/><circle cx="12" cy="8.5" r="2.2"/><path d="M10 14h.01M14 14h.01M10 17h.01M14 17h.01"/>',
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
     audio: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'
   };
@@ -541,6 +542,7 @@
         ['Sport', ICON.sport, function () { show('iptv/sport'); }], ['Live', ICON.live, function () { show('iptv/live'); }],
         ['Filmer', ICON.film, function () { show('iptv/films'); }], ['Budget', ICON.budget, function () { show('budget'); }],
         ['Lista', ICON.lista, openHemmalistan],
+        ['Fjärr', ICON.fjarr, function () { if (window.FjarrHA) FjarrHA.open(); }],
         ['Connect', 'emblem', openConnect], ['Starta om', ICON.sync, restart]]);
       kalP = HUD.panel(v, 'KALENDER  ::  PRIVAT');
       kalN = 0;   // ny ruta: hämta kalendern direkt
@@ -1797,6 +1799,7 @@
       var o = el('div', 'list', v);
       row(o, 'emblem', 'O.R.T.I. Connect', 'Styr TV:arna, sök och prata med O.R.T.I.', openConnect);
       row(o, ICON.budget, 'Hushållsbudget', 'Privat, krypterad i valvet', function () { show('budget'); });
+      if (window.FjarrHA) row(o, ICON.fjarr, 'Fjärrkontroll', 'TV:arna hemma via Home Assistant: pilar, OK, volym, källor', function () { FjarrHA.open(); });
       row(o, ICON.lista, 'Hemmalistan', 'Inköpslistan, det vi har hemma och butikernas priser', openHemmalistan);
       row(o, '<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 7.5l3 3"/><path d="M18 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>', 'O.R.T.I. Studio', 'Prova ändringar och skapa en prompt till Claude', function () {
         location.href = (window.WEBB_home || String)('studio.html');
@@ -2386,6 +2389,7 @@
       toast('Nycklarna uppdaterades från valvet.');
     });
     Valv.auto(function () { location.reload(); });
+    window.MobilVisa = show;   // fjarr-ha.js: knappen Till Mer
   }
   // Rörelsen står still när My TV inte syns (batteriet); tillbaka: minuten och kärnan igen.
   document.addEventListener('visibilitychange', function () {
