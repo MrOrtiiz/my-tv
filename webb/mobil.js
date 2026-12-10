@@ -2147,7 +2147,7 @@
   var HEMMALISTAN_URL = 'https://hemmalistan.lovable.app';
   function openHemmalistan() {
     var w = null;
-    try { w = window.open(HEMMALISTAN_URL, '_blank', 'noopener'); } catch (e) {}
+    try { w = window.open(HEMMALISTAN_URL, '_blank'); if (w) w.opener = null; } catch (e) {}
     if (!w) location.href = HEMMALISTAN_URL;
   }
 

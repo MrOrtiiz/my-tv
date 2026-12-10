@@ -151,7 +151,7 @@
   // Hemmalistan (egen app i Lovable): inköpslistan, det vi har hemma och butikernas priser. Egen flik, egen inloggning.
   rows.hemmalistan = row(og, ICON.lista, 'Hemmalistan', 'Inköpslistan, det vi har hemma och butikernas priser', function () {
     var w = null;
-    try { w = window.open('https://hemmalistan.lovable.app', '_blank', 'noopener'); } catch (e) {}
+    try { w = window.open('https://hemmalistan.lovable.app', '_blank'); if (w) w.opener = null; } catch (e) {}
     if (!w) location.href = 'https://hemmalistan.lovable.app';
   });
   // O.R.T.I. Studio (webb/studio.html): prova ändringar i O.R.T.I. och få en prompt till Claude
