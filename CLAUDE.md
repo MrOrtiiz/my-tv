@@ -49,5 +49,8 @@ Yuris Free My TV-hemskärm. Läs README.md för hur repot hänger ihop.
 - ChatGPT har också tillgång till repot (kopplingen `gpt-github`). Dess regler står i `AGENTS.md`: egna grenar
   `gpt/…`, aldrig direkt till `main` eller `webb`.
 - Hämta (`git fetch`) innan du pushar, och skriv aldrig över någon annans commit.
+- Större ändringar (flera filer, något som syns på TV:arna, en ny koppling): gör dem i en egen gren `claude/…` och öppna
+  en pull request mot `webb` eller `main`, så att Codex kan granska (reglerna i AGENTS.md, Code Review Rules). Små
+  rättningar och text får gå direkt. Rätta det granskningen hittar; Yuri (eller Claude på hans ord) för in den.
 - En `gpt/`-gren är ett förslag. För in den i `webb` eller `main` bara när Yuri ber om det, efter att ha läst diffen och
   kört testerna.

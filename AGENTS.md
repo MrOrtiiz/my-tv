@@ -15,3 +15,18 @@ krock syns på skärmarna hemma och på jobbet.
 - Hämta senaste versionen innan du börjar, och håll ändringarna små och avgränsade.
 - Skriv commit-meddelandet på svenska: vad som ändrats och varför, och vilka enheter det påverkar.
 - Planen för O.R.T.I. (etapper, krockar, beslut) ligger i `webb/roadmap-data.js` och visas på `webb/roadmap.html`.
+
+## Code Review Rules
+
+Regler för Codex när den granskar en pull request (`@codex review` eller automatisk granskning).
+
+- P0: Nycklar, lösenord, e-postadresser, IPTV-länkar eller annat hemligt i ändringen. Repot är publikt.
+- P0: Något som tar bort eller döper om grenen `webb`, eller som gör att `webb/index.html` eller `webb/pin.js` inte
+  laddar längre. Yuris genväg på iPhone, iPad och Mac måste alltid fungera.
+- P1: Kod som inte är ES5 i `tv/`, `kompis/`, `kontor/`, `lg/` eller `android/index.html` (till exempel `let`,
+  `const`, pilfunktioner, mallsträngar, klasser, `async`/`await`, spread). Det körs på gamla TV:ar.
+- P1: En ny koppling (API, tjänst, konto, server eller nyckel) utan en post i `webb/kopplingar.json` i samma ändring.
+- P1: Ändringar i en grupps mapp (`tv/`, `kompis/` eller `kontor/`) som pull requesten inte säger att den gäller.
+  Mapparna får skilja sig åt, och de ska inte göras lika "för säkerhets skull".
+- P1: Ändringar i `data/` eller `phone/` som inte säger att de påverkar alla grupper.
+- P1: Planen ändrad någon annanstans än i `webb/roadmap-data.js` (roadmapen och hjärnan läser den).
