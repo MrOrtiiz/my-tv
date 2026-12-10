@@ -570,11 +570,16 @@
     var st = window.Valv && Valv.status();
     $('v-login').hidden = !!st;
     $('v-in').hidden = !st;
+    $('v-kod').hidden = !!st;
     $('v-f2').hidden = !vCreating;
     $('v-go').textContent = vCreating ? 'Skapa valv' : 'Logga in';
     if (st) vmsg(st.err ? 'Fel: ' + st.err : st.at ? 'Inloggad · synkat ' + new Date(st.at).toLocaleString('sv-SE', {weekday: 'short', hour: '2-digit', minute: '2-digit'}) : 'Inloggad', st.err ? 'err' : 'ok');
     $('v-url').placeholder = window.Valv ? Valv.defaultUrl : '';
   }
+  $('v-pair').addEventListener('click', function () { if (window.ValvKoppla) ValvKoppla.visa(); });
+  $('v-code').addEventListener('click', function () { if (window.ValvKoppla) ValvKoppla.anslut(); });
+  // Frågan på en ny enhet (valv-koppla.js): "Logga in med huvudfrasen i stället" öppnar Inställningar.
+  window.ValvKopplaFras = function () { openSheet(); setTimeout(function () { var p = $('v-p1'); if (p) { p.scrollIntoView({block: 'center'}); p.focus(); } }, 150); };
   $('v-adv').addEventListener('click', function () { $('v-f3').hidden = !$('v-f3').hidden; });
   $('v-login').addEventListener('submit', function (e) { e.preventDefault(); });
   $('v-go').addEventListener('click', function (e) {

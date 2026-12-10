@@ -125,6 +125,7 @@
     var st = loggedIn() ? Valv.status() : null, s = $('state');
     $('login').hidden = !!st;
     $('sync').hidden = !st;
+    $('pair').hidden = !st;
     s.className = st && st.err ? 'err' : '';
     s.textContent = !st ? 'Inte inloggad – kopplingarna syns, men inte valvet' :
       st.err ? 'Valvet: ' + st.err : st.at ? 'Inloggad · synkat ' + when(st.at) : 'Inloggad';
@@ -621,6 +622,9 @@
 
   $('back').href = (window.WEBB_home || String)('index.html');
   $('lf').addEventListener('submit', function (e) { e.preventDefault(); });
+  // Koppla en ny enhet (valv-koppla.js): visa en kod här, eller koppla den här enheten med en kod.
+  $('pair').addEventListener('click', function () { if (window.ValvKoppla) ValvKoppla.visa(); });
+  $('lkod').addEventListener('click', function (e) { e.preventDefault(); if (window.ValvKoppla) ValvKoppla.anslut(); });
   $('lgo').addEventListener('click', function (e) {
     e.preventDefault();
     var m = $('lmsg');
