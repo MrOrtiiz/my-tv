@@ -11,6 +11,7 @@
  *   iptv, tmdb, claude, plex, stremio   webb.delat (delas av flikarna och mobilvyn)
  *   strom                                webb.strom (strömproxyn)
  *   jobb.<fält>                          webb.jobbet:fmtv.prefs: kalenderlänken, kalendrarna, TomTom, O.R.T.I.:s röst
+ *   jobb.lagerkarta.url                  HUL Lagerkartans adress (2026-12-10): bara webben, knappen Lager i Jobbet
  *   webb.topics                          webbens sök- och fjärrämnen (connect-webb.js): webben är samma enhet överallt
  *   connect.tvs                          TV:arna som kopplats i Connect (Hemma, Jobbet), trevägs: borttagen = borta överallt
  *   connect.hus                          hushållets hemliga kanal där TV:arna anmäler sig (connect-webb.js)
@@ -31,7 +32,7 @@ var Valv = (function () {
   var KEY = 'webb.valv', SNAP = 'webb.valv.snap';
   var DELAT = ['iptv', 'tmdb', 'claude', 'plex', 'stremio', 'spotifyId'];
   var JOBB = ['kal.url', 'kal.on', 'tomtomKey', 'orti.azureKey', 'orti.azureRegion', 'orti.azureVoice', 'orti.azureVoiceEn',
-    'orti.engine', 'orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel', 'hul.url'];
+    'orti.engine', 'orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel', 'hul.url', 'lagerkarta.url'];
   // Mission Control (kontor/uppdrag.js): stickans ämne för påminnelserna, bara om det lagts in för hand (satt).
   var REMK = 'webb.jobbet:fmtv.office.rem';
   var JP = 'webb.jobbet:fmtv.prefs';
@@ -380,8 +381,28 @@ var Valv = (function () {
     setInterval(go, 180000);
   }
 
+  /**
+   * En jobblänk ur valvet (t.ex. 'lagerkarta.url' i webb.jobbet:fmtv.prefs), öppnad i en ny flik. Saknas den frågar
+   * sidan efter adressen en gång, sparar den i Jobbets inställningar och skickar den till valvet, så att alla
+   * webbläsare får den. Adressen står aldrig i repot.
+   */
+  function openJobbLink(field, label) {
+    var p = read(JP, {}) || {}, url = p[field];
+    if (!url) {
+      url = (window.prompt(label + ': klistra in adressen (sparas krypterat i valvet)', 'https://') || '').trim();
+      if (!/^https:\/\/[^\s]+\.[^\s]+$/.test(url)) return false;
+      p = read(JP, {}) || {};
+      p[field] = url;
+      write(JP, p);
+      if (cfg()) sync();
+    }
+    window.open(url, '_blank', 'noopener');
+    return true;
+  }
+
   return {
     on: function () { return !!cfg(); },
+    openJobbLink: openJobbLink,
     status: function () { var c = cfg(); return c ? {url: base(c), at: c.at || 0, err: c.err || ''} : null; },
     defaultUrl: DEFAULT_URL,
     login: login, logout: logout, sync: sync, auto: auto,

@@ -303,8 +303,13 @@
     },
     {
       "id": "supabase", "namn": "Supabase (databasen för lagerkartan på jobbet)", "kategori": "jobb", "status": "aktiv",
-      "vad": "Konto hos Supabase för databasen till lagerkartan på jobbet (eget privat repo, inte my-tv). Kopplat till GitHub med O.R.T.I.-kontot, så inloggningen sker med GitHub och inget eget lösenord. Projektet ska ligga i region Stockholm och skickar mejl om nya ärenden via ett flöde i Power Automate. Inget i My TV använder det.",
+      "vad": "Konto hos Supabase för databasen till lagerkartan på jobbet (eget privat repo, inte my-tv). Projektet hul-lagerkarta ligger i region Stockholm (skapat 2026-12-10) och ska skicka mejl om nya ärenden via ett flöde i Power Automate. Inget i My TV använder det.",
       "var": ["Lagerkartan (jobbet)"], "konto": "Supabase, inloggning med GitHub (O.R.T.I.-kontot)", "nycklar": [], "utanforValvet": "Databaslösenordet och tvåfaktorn för Supabase: lösenordshanteraren. Projektets adress och nycklar står bara i lagerkartans egna inställningar.", "uppgifter": [{"id": "projekt", "label": "Supabase-projektets namn", "viktig": false}], "filer": [], "registrerad": "2026-12-06"
+    },
+    {
+      "id": "lagerkarta", "namn": "HUL Lagerkarta (appen)", "kategori": "jobb", "status": "aktiv",
+      "vad": "Jobbets webbapp med planritningen och var artiklarna ligger (eget privat repo, inte my-tv). Knappen Lager i webbens flik Jobbet och i mobilvyns Jobbet öppnar den i en ny flik; adressen ligger krypterad i valvet och frågas efter en gång om den saknas. Inloggningen sker i appen själv: användarna med egen kod eller QR-kod, admin med e-post, lösenord och tvåfaktor. Databasen är kopplingen Supabase.",
+      "var": ["Webb", "Mobil"], "konto": "Cloudflare Pages (samma konto som valvet) och Supabase", "nycklar": ["jobb.lagerkarta.url"], "utanforValvet": "Adminlösenordet och tvåfaktorn: lösenordshanteraren och autentiseringsappen. Användarnas koder delas ut i appen och sparas aldrig här.", "filer": ["webb/valv.js", "webb/app.js", "webb/mobil.js"], "registrerad": "2026-12-10"
     },
     {
       "id": "samsung-cert", "namn": "Samsung-certifikaten (The Frame och projektorn)", "kategori": "drift", "status": "aktiv",

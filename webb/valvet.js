@@ -27,6 +27,7 @@
     ['jobb.kal.on', 'Valda kalendrar', 'val', 'Jobbet'],
     ['jobb.tomtomKey', 'TomTom-nyckel', 'nyckel', 'Jobbet'],
     ['jobb.hul.url', 'Årshjulslänk', 'länk', 'Jobbet'],
+    ['jobb.lagerkarta.url', 'HUL Lagerkarta', 'länk', 'Jobbet'],
     ['jobb.remTopic', 'Mission Control-ämne', 'länk', 'Jobbet'],
     ['jobb.orti.engine', 'Röstmotor', 'val', 'O.R.T.I.:s röst'],
     ['jobb.orti.azureKey', 'Azure-nyckel', 'nyckel', 'O.R.T.I.:s röst'],
@@ -68,7 +69,7 @@
   ['orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'].forEach(function (k) {
     TVMAP.push({v: 'jobb.' + k, p: k, g: 'hemma'});
   });
-  var WEB_ONLY = {strom: 1, spotifyId: 1, 'jobb.remTopic': 1, 'hemma.kal.extra': 1, 'hemma.hass.fjarr': 1};
+  var WEB_ONLY = {strom: 1, spotifyId: 1, 'jobb.remTopic': 1, 'hemma.kal.extra': 1, 'hemma.hass.fjarr': 1, 'jobb.lagerkarta.url': 1};
 
   // Privata uppgifter per koppling (kopplingsboken). En koppling kan lägga till egna i kopplingar.json (uppgifter).
   var PRIV = [{id: 'konto', label: 'Konto / användarnamn'}, {id: 'epost', label: 'E-post'}, {id: 'anteckning', label: 'Anteckning', multi: true}];
