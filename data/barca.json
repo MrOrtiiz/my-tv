@@ -1,5 +1,5 @@
 {
- "updated": 1796850548107,
+ "updated": 1796895799744,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -52,28 +52,21 @@
  ],
  "guide": {
   "channels": 5736,
-  "programmes": 297692,
-  "barca_listings": 59,
-  "until": "2026-12-10T21:00:00+01:00"
+  "programmes": 294565,
+  "barca_listings": 60,
+  "until": "2026-12-11T13:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-09 20:45 | Rukomet – EHF Liga šampiona: Barca – Magdeburg  | 105 min",
-  "12-09 20:45 | Házená: Barcelona - Magdeburg  | 105 min",
+  "12-10 14:30 | Fudbal – Liga šampiona: Barcelona – Manchester City  | 120 min",
   "12-10 14:45 | Futboll: Liga e Kampioneve Sabah - Barcelona  | 135 min",
+  "12-11 10:00 | UEFA Champions League: Barcelona - Manchester City  | 120 min",
   "12-10 16:00 | UEFA Champions League: Barcelona - Manchester City  | 120 min",
   "12-10 16:20 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 135 min",
   "12-10 12:10 | Španjolska košarka: Barcelona - Lleida  | 90 min",
   "12-10 16:00 | UEFA Champions League: Barcelona - Manchester City  | 120 min",
   "12-10 16:00 | UEFA Champions League: Barcelona - Manchester City  | 120 min",
-  "12-10 06:00 | Autourheilu kestävyysajo: FIA WEC - 6 tuntia Barcelona  | 60 min",
-  "12-09 20:39 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg (Direto)  | 120 min",
-  "12-10 04:12 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg  | 108 min",
   "12-10 10:45 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg  | 115 min",
-  "12-09 20:39 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg (Direto)  | 120 min",
-  "12-10 04:12 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg  | 108 min",
   "12-10 10:45 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg  | 115 min",
-  "12-09 20:39 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg (Direto)  | 120 min",
-  "12-10 04:12 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg  | 108 min",
   "12-10 10:45 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg  | 115 min",
   "12-10 16:10 | Andebol Liga Dos Campeões - Barcelona x SC Magdeburg  | 110 min",
   "12-10 13:00 | Premier Padel - Padel - Tour Finals 2026 - Barcelona (Direto)  | 120 min",
@@ -81,7 +74,14 @@
   "12-10 17:00 | Premier Padel - Padel - Tour Finals 2026 - Barcelona (Direto)  | 120 min",
   "12-10 19:00 | Premier Padel - Padel - Tour Finals 2026 - Barcelona (Direto)  | 120 min",
   "12-10 13:00 | Premier Padel - Padel - Tour Finals 2026 - Barcelona (Direto)  | 120 min",
-  "12-10 15:00 | Premier Padel - Padel - Tour Finals 2026 - Barcelona (Direto)  | 120 min"
+  "12-10 15:00 | Premier Padel - Padel - Tour Finals 2026 - Barcelona (Direto)  | 120 min",
+  "12-10 17:00 | Premier Padel - Padel - Tour Finals 2026 - Barcelona (Direto)  | 120 min",
+  "12-10 19:00 | Premier Padel - Padel - Tour Finals 2026 - Barcelona (Direto)  | 120 min",
+  "12-10 13:00 | Liga Acb 26/27 - Girona x Barcelona  | 120 min",
+  "12-10 13:00 | Liga Acb 26/27 - Girona x Barcelona  | 120 min",
+  "12-10 13:00 | Liga Acb 26/27 - Girona x Barcelona  | 120 min",
+  "12-11 10:00 | UEFA Champions League: Barcelona - Manchester City  | 120 min",
+  "12-10 09:30 | LIGA PRVAKA M: BARCELONA - MAGDEBURG, rukomet  | 90 min"
  ],
  "table": {
   "league": "LaLiga",
