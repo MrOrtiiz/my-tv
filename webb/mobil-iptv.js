@@ -1650,7 +1650,7 @@ window.MobilIptv = function (U) {
       btn(btns, pos ? '' : 'gold', pos ? 'Spela från början' : 'Spela', pos ? null : I.play, function () { Store.watched(item, 0, 0); play([item], 0); });
       if (item.kind === 'film') favBtn();
       readTracks(item);
-      if (/\.mkv(\?|$)/i.test(item.url || '') && U.ios) el('p', 'iphint', p.box, 'Filmen är en MKV-fil. iPhone och iPad spelar inte MKV; den går att se i My TV på Macen.');
+      if (/\.mkv(\?|$)/i.test(item.url || '') && U.ios) el('p', 'iphint', p.box, 'Filmen är en MKV-fil, som iPhone och iPad inte spelar i webbläsaren. Spela öppnar den i VLC eller Infuse.');
       return;
     }
     favBtn();

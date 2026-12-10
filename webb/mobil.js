@@ -833,6 +833,47 @@
     function stop() {
       if (eng) { eng.stop(); eng = null; }
       hls = null;
+      $('p-ext').hidden = true;
+      video.parentNode.classList.remove('ext');
+    }
+    // MKV på iPhone/iPad: Safari spelar inte MKV, så filen öppnas i VLC (gratis) eller Infuse, som spelar den direkt
+    // från IPTV-adressen. Fortsätt från-läget sparas inte där; avsnittet räknas som sett i My TV.
+    var APPAR = [
+      {namn: 'VLC', url: function (u) { return 'vlc-x-callback://x-callback-url/stream?url=' + encodeURIComponent(u); }},
+      {namn: 'Infuse', url: function (u) { return 'infuse://x-callback-url/play?url=' + encodeURIComponent(u); }}
+    ];
+    function ext(it, url) {
+      msg('');
+      var box = $('p-ext');
+      box.textContent = '';
+      var p = document.createElement('p');
+      p.textContent = 'Det här är en MKV-fil, som iPhone inte spelar i webbläsaren. Öppna den i VLC eller Infuse.';
+      box.appendChild(p);
+      var row = document.createElement('div');
+      row.className = 'pextrow';
+      APPAR.forEach(function (a, n) {
+        var b = document.createElement('button');
+        b.className = 'pill' + (n ? '' : ' gold');
+        b.textContent = 'Öppna i ' + a.namn;
+        b.onclick = function () {
+          try { Store.watched(it, 0, 0); } catch (e) {}
+          var t0 = Date.now();
+          location.href = a.url(url);
+          setTimeout(function () {
+            if (document.hidden || Date.now() - t0 > 2500 || $('player').hidden) return;
+            hint.hidden = false;
+          }, 1800);
+        };
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+      var hint = document.createElement('p');
+      hint.className = 'pexthint';
+      hint.hidden = true;
+      hint.innerHTML = 'Öppnades inget? <a href="https://apps.apple.com/app/id650377962" target="_blank" rel="noopener">Hämta VLC gratis i App Store</a>.';
+      box.appendChild(hint);
+      box.hidden = false;
+      video.parentNode.classList.add('ext');
     }
 
     function open(list, at, o) {
@@ -871,7 +912,7 @@
       var start = kind() === 'live' ? 0 : Store.position(it);
       if (kind() === 'live') Store.watched(it);
       var url = it.hls || it.url || it.ts, live = kind() === 'live';
-      if (/\.mkv(\?|$)/i.test(url) && ios) { msg('Filmen är en MKV-fil, som iPhone inte spelar. Prova på Macen.'); return; }
+      if (/\.mkv(\?|$)/i.test(url) && ios) { ext(it, url); return; }
       video.onloadedmetadata = function () { if (start > 30) { try { video.currentTime = start; } catch (e) {} } if (!hls) setTimeout(prefs, 300); };
       // Safaris egen HLS → hls.js → MPEG-TS (mpegts.js, även iPhone/iPad från iOS 17.1), tills något spelar.
       eng = MobilStrom.play(video, MobilStrom.plan(url, live ? it.ts : '', video), {

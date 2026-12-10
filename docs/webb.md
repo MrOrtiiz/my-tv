@@ -146,7 +146,7 @@ iPhone och iPad öppnar mobilvyn (index.html skickar dit). Byggd för pekskärm,
   strömproxy, TMDB-nyckel, uppdatera kanallistan, **Startvy** (mobil eller TV-vy på den enheten), glöm allt.
 - TV-vyn har en mobilknapp i listen på pekskärmar, tillbaka till mobilvyn.
 - iPad: Hem i två spalter, IPTV i kolumner som på TV:n; spelaren med tablån bredvid när iPaden ligger.
-- Spelaren: iPhone spelar HLS själv (AirPlay till Apple TV fungerar); annars hls.js. MKV och rå MPEG-TS spelar inte på iPhone.
+- Spelaren: iPhone spelar HLS själv (AirPlay till Apple TV fungerar); annars hls.js. MKV spelar inte i Safari: på iPhone/iPad visar spelaren Öppna i VLC / Infuse (`vlc-x-callback://…/stream?url=`, `infuse://…/play?url=`), som spelar filen direkt från IPTV-adressen; Fortsätt från sparas inte där (2026-12-10).
 - IPTV via `iptv/api.js` + `iptv/store.js` och `shim.js` (proxyn, lagringen som fliken IPTV). Apparna i `appar.js`
   (delas med TV-vyn). På Macen: Inställningar → Mobilvy.
 
