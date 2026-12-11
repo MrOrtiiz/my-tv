@@ -8,8 +8,10 @@ My TV i webbläsaren på Macen och mobilen, med samma kod som TV:arna:
 | Jobbet | `kontor/` + `android/kontor.js` | Jobbets TV: O.R.T.I. Office v5, kalender, trafik, O.R.T.I. |
 | IPTV | `iptv/` | IPTV-appen: live, TV-guide, sport, filmer, serier |
 
-Adress (gren `main`): https://raw.githack.com/MrOrtiiz/my-tv/main/webb/index.html – `#hemma`, `#jobbet` eller `#iptv`
-öppnar en viss flik. På en testgren: byt `main` mot grenens namn.
+Adress: **https://orti-hem.pages.dev/** (Cloudflare Pages, grenen `webb`, sedan 2026-12-11) – `#hemma`, `#jobbet` eller `#iptv`
+öppnar en viss flik. En annan gren har en egen förhandslänk: `https://<gren>.orti-hem.pages.dev/`. Den gamla
+raw.githack-adressen flyttar inställningarna en gång (`webb/flytt.js`) och skickar sedan vidare: raw.githack.com delas
+av alla GitHub-projekt, så nycklar i webbläsarens lagring där kunde läsas av andra sidor.
 
 ## Som app
 
