@@ -1420,6 +1420,8 @@ var Search = (function () {
     // var som helst) ska inte stänga Command Center eller skärmsläckaren.
     var quiet = {hello: 1, tvprefs: 1, getprefs: 1, fest: 1, festget: 1};
     if (!quiet[o.t] && window.FreeMyTV && FreeMyTV.poke) FreeMyTV.poke();
+    // Kasta från ORTI webb (kasta.js): handskakningen för bilden från Macen; svaret går tillbaka på mobilämnet.
+    if (o.t === 'kasta' || o.t === 'kasta-slut') { if (window.Kasta) Kasta.msg(o, tellPhone); return; }
     if (o.t === 'hello') {
       phoneAt = Date.now();
       tellPhone({t: 'note', say: 'Ansluten till ' + tvName() + '.', claude: claudeOn(), plex: plexOn(), tv: tvName(), platform: TV.name,

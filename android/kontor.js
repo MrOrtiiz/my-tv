@@ -54,6 +54,7 @@
     css('orti.css');
     add('fish.js');   // Fish Audio-rösten (Röstleverantör), via Yuris server proxy/fish; ingen nyckel på TV:n
     add('orti.js');
+    add('kasta.js');  // Kasta från ORTI webb: Macens skärm i ett fönster ovanpå O.R.T.I. (webb/kasta.js)
     // O.R.T.I. Office v5 (docs/orti-office.md): kärnan först, sedan lägena, fokus, panelerna och sammanfattningarna,
     // i den ordningen (async = false: skripten körs i den ordning de läggs till).
     css('office.css');
