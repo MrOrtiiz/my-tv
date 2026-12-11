@@ -375,10 +375,25 @@ Länkar åt båda håll: panelen har "Visa etappen/krocken i roadmapen" och "Vis
 Data, så att allt följer med av sig själv:
 - `kopplingar.json`: varje koppling (aktiv = installerat, annars kommer).
 - `roadmap-data.js`: etapperna, kopplingskartan, krockarna med lösningar, veckoplanen och besluten. Ändra planen här.
-- I `hjarna.html`: `EXTRA` (det som bara står i arbetslistan i Drive, krockar som inte står i roadmapen än och förslagen),
+- I `hjarna-data.js` (delas med `neural-universe-test.html` sedan 2026-12-11): `EXTRA` (det som bara står i arbetslistan i Drive, krockar som inte står i roadmapen än och förslagen),
   `KROCK_REL` (vilka prickar en krock gäller) och `BORN` (födelsedatum ur git-historiken, uträknade 2026-12-10: första
   commit som rör komponentens filer, annars första commit som nämner den; nya kopplingar utan datum där använder
   `registrerad`).
+
+## O.R.T.I. Neural Universe, testversion (`neural-universe-test.html`, 2026-12-11)
+
+Isolerad testversion, inte länkad från någon meny och inte i produktion förrän Yuri godkänt den. Fem nivåer:
+Neural Guardian (ugglan, `shared/uggla.js`) → Neural Core (stängd hjärna, tio färgkluster) → Neural Universe (tio
+solsystem, morph i fem faser, ca 4,6 s, Hoppa över, omvänd vid stängning) → Solar System → Component Focus.
+- Moduler: `neural/modell.js` (normaliserad datamodell ur `kopplingar.json`, `roadmap-data.js`, `hjarna-data.js`;
+  `NU.live` är kroken för framtida liveövervakning), `neural/universum.js` (Canvas 2D med egen 3D-projektion,
+  lägena Sphere, Universe, Tree, Network, Evolution), `neural/granssnitt.js` (paneler, sök, filter, beroendeanalys,
+  tidslinje, demonstrationstillstånd, utvecklingspanel sparad i `orti.neural.v1`).
+- Områdesfärg och statusring hålls isär: planeten har områdets färg, ringen visar status (heldragen installerat,
+  streckad kommer, prickad förslag, röd båge krock, grön båge lösning).
+- Kopplingarna saknar riktning i källorna, så uppströms/nedströms visas inte (panelen säger det).
+- Adressval: `?niva=1`, `?niva=2`, `?tv` (presentation), `?utanregister` (test av saknad källa), `?lod` (fast detaljnivå).
+- Kvar till produktion: koppla in i `hjarna.html`/menyerna och ugglans knapp, jämföra med designbilden.
 
 ## Assistenten mitt i ringen (Mer → Utseende → Assistenten, 2026-12-10)
 
