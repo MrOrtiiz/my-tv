@@ -387,7 +387,7 @@ function frame(now) {
   cam.yaw = lerp(cam.yaw, goal.yaw, k); cam.pitch = lerp(cam.pitch, goal.pitch, k); cam.dist = lerp(cam.dist, goal.dist, k);
   cam.tx = lerp(cam.tx, goal.tx, kt); cam.ty = lerp(cam.ty, goal.ty, kt); cam.tz = lerp(cam.tz, goal.tz, kt);
   cyaw = Math.cos(cam.yaw); syaw = Math.sin(cam.yaw); cpit = Math.cos(cam.pitch); spit = Math.sin(cam.pitch);
-  F = Math.min(W, H) * DPR * .92 * st.persp; S.offsetX = lerp(S.offsetX || 0, S.offsetGoal || 0, k); CX = W * DPR / 2 + S.offsetX * DPR; CY = H * DPR / 2;
+  F = Math.min(W, H) * DPR * .92 * st.persp; S.offsetX = lerp(S.offsetX || 0, S.offsetGoal || 0, k); CX = W * DPR / 2 + S.offsetX * DPR; S.offsetY = lerp(S.offsetY || 0, S.offsetYGoal || 0, k); CY = H * DPR / 2 + S.offsetY * DPR;
   draw(dt, STT);
 }
 
@@ -826,7 +826,8 @@ function drawLabels() {
 S.pick = function (x, y) {
   x *= DPR; y *= DPR;
   let best = null, bd = 1e9;
-  const pri = {comp: 0, moon: -4 * DPR, area: 6 * DPR};
+  // i universumet vinner solarna (tryck på en sol = resa in), inne i ett system vinner planeterna
+  const pri = S.level <= 2 && !S.altMode ? {comp: 40 * DPR, moon: 99 * DPR, area: -20 * DPR} : {comp: 0, moon: -4 * DPR, area: 6 * DPR};
   for (const h of hits) { const d = Math.hypot(h.x - x, h.y - y); if (d > h.r) continue; const score = d + (pri[h.kind] || 0) + (S.M < .5 && h.kind !== 'area' ? 30 * DPR : 0); if (score < bd) { bd = score; best = h; } }
   return best;
 };

@@ -85,20 +85,30 @@ function back() {
 NU.go = go;
 
 function layoutOffset() {
-  if (MOBILE() || document.body.classList.contains('tv')) { S.offsetGoal = 0; return; }
+  S.offsetYGoal = 0;
+  if (MOBILE()) { S.offsetGoal = 0; const open = !$('right').classList.contains('closed') || !document.body.classList.contains('noleft') || !$('dev').classList.contains('hide'); if (open) S.offsetYGoal = -Math.round(innerHeight * .2); return; }
+  if (document.body.classList.contains('tv')) { S.offsetGoal = 0; return; }
   const L = document.body.classList.contains('noleft') ? 0 : 288, R = $('right').classList.contains('closed') && $('dev').classList.contains('hide') ? 0 : 376;
   S.offsetGoal = (L - R) / 2;
 }
 function refreshChrome() {
   layoutOffset();
-  // brödsmulor
+  // nivåraden: alla fem nivåer syns alltid och går att trycka på (brödsmulor med nästa steg i grått)
   const A = nav.area && model.areaById[nav.area], C = nav.comp && model.byId[nav.comp];
-  const modeName = S.altMode ? MODES.find(m => m[0] === S.altMode)[1] : (nav.level <= 1 ? 'Hjärna' : 'Universum');
-  const parts = [`<button type="button" data-c="0">O.R.T.I.</button>`, `<span>›</span>`, nav.level >= 3 || C ? `<button type="button" data-c="2">${esc(modeName)}</button>` : `<b>${esc(modeName)}</b>`];
-  if (A) parts.push('<span>›</span>', nav.level === 4 ? `<button type="button" data-c="3" style="color:${A.color}">${esc(A.name)}</button>` : `<b style="color:${A.color}">${esc(A.name)}</b>`);
-  if (C) parts.push('<span>›</span>', `<b>${esc(C.name)}</b>`);
-  $('crumbs').innerHTML = parts.join('');
-  $('crumbs').querySelectorAll('button').forEach(b => b.onclick = () => { const c = +b.dataset.c; if (c === 0) backToGuardian(); else if (c === 2) go(S.altMode ? 2 : (S.M > .5 ? 2 : 1)); else go(3, nav.area); });
+  const lv = nav.level;
+  const steps = [[0, 'Ugglan'], [1, 'Hjärnan'], [2, S.altMode ? MODES.find(m => m[0] === S.altMode)[1] : 'Universum'], [3, A ? A.name : 'Solsystem'], [4, C ? C.name : 'Komponent']];
+  $('crumbs').innerHTML = steps.map(([k, n], i) => (i ? '<span class="sep">›</span>' : '') + `<button type="button" data-c="${k}" class="${k === lv ? 'cur' : k > lv ? 'next' : ''}"${k === 3 && A ? ` style="color:${A.color}"` : ''}${k === lv ? ' aria-current="step"' : ''}>${esc(n)}</button>`).join('');
+  $('crumbs').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const c = +b.dataset.c;
+    if (c === 0) return backToGuardian();
+    if (c === 1) return setView('sphere');
+    if (c === 2) { if (S.altMode) return go(2); return setView('universe'), go(2); }
+    const area = nav.area || (C && C.area) || 'ai';
+    if (c === 3) return go(3, area);
+    const comp = nav.comp || model.areaById[area].comps[0].id;
+    go(4, area, comp);
+  });
+  const curEl = $('crumbs').querySelector('.cur'); if (curEl && curEl.scrollIntoView) curEl.scrollIntoView({block: 'nearest', inline: 'center'});
   // vyknappar
   const cur = S.altMode || (S.Mgoal < .5 ? 'sphere' : 'universe');
   $('views').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cur));

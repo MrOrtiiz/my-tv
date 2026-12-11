@@ -59,7 +59,9 @@ h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
 
 /* brödsmulor */
 #crumbs{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 60px);z-index:5;display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--dim);padding:5px 12px;border-radius:999px;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden}
-#crumbs button{color:var(--dim)} #crumbs button:hover{color:var(--ink)} #crumbs b{font-weight:500;color:var(--ink)}
+#crumbs{overflow-x:auto;scrollbar-width:none} #crumbs::-webkit-scrollbar{display:none}
+#crumbs button{flex:none;color:var(--ink);padding:3px 6px;border-radius:999px;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis} #crumbs button:hover{background:rgba(139,200,232,.08)}
+#crumbs button.cur{font-weight:600;background:rgba(196,228,242,.1)} #crumbs button.next{color:rgba(114,138,157,.75)} #crumbs .sep{color:var(--dim);opacity:.6}
 
 /* vänsterpanel */
 #left{position:fixed;left:16px;top:calc(env(safe-area-inset-top) + 64px);bottom:88px;width:272px;z-index:4;padding:16px;overflow:auto;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s;scrollbar-width:none}
@@ -142,6 +144,8 @@ a{color:#8FD3F0}
 #guardian.go{opacity:0;transform:scale(.86);pointer-events:none}
 #owl{width:min(420px,78vw);height:min(420px,78vw);position:relative}
 #owl .uggla-status{display:none}
+#owl,#owl *{pointer-events:none} #owl{overflow:hidden;flex:none} #guardian .open{position:relative;z-index:2}
+@media (max-width:760px){#owl{width:min(300px,72vw);height:min(300px,72vw)}}
 #guardian h1{font-size:28px;font-weight:600;letter-spacing:.28em;margin:8px 0 4px;color:#E6F3FA;padding-left:.28em}
 #guardian p{margin:0 0 26px;color:var(--dim);font-size:14px}
 #guardian .open{height:46px;padding:0 24px;font-size:15px;font-weight:500;border-color:rgba(255,241,207,.32);color:var(--cream)}
@@ -157,7 +161,8 @@ a{color:#8FD3F0}
   #crumbs{top:calc(env(safe-area-inset-top) + 148px);font-size:12px}
   #hint{top:calc(env(safe-area-inset-top) + 184px)}
   #banner{top:calc(env(safe-area-inset-top) + 184px)}
-  #left,#right,#dev{left:8px;right:8px;width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 74px);max-height:58vh;border-radius:22px}
+  #left,#right,#dev{left:8px;right:8px;width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 74px);max-height:44vh;border-radius:22px}
+  #right{height:44vh;z-index:7}
   #left{bottom:calc(env(safe-area-inset-bottom) + 74px)}
   body.noleft #left{transform:translateY(calc(100% + 90px))}
   #right.closed{transform:translateY(calc(100% + 90px))}
