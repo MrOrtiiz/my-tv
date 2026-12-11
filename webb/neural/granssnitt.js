@@ -52,9 +52,22 @@ function mountGuardian() {
 }
 function openFromGuardian() {
   try { owl && owl.set('tanker'); } catch (e) {}
-  $('guardian').classList.add('go');
+  const el = $('owl'), r = el.getBoundingClientRect();
   go(1, null, null, true);
-  setTimeout(() => { try { owl && owl.destroy(); } catch (e) {} owl = null; const g = $('guardian'); if (g) g.remove(); }, REDUCE ? 50 : 1200);
+  layoutOffset();
+  // punkten mellan ugglans ögon flyttas till hjärnans mitt och växer tills vi är inne i den
+  const px = r.left + r.width / 2, py = r.top + r.height * .33;
+  const tx = innerWidth / 2 + (S.offsetGoal || 0) - px, ty = innerHeight / 2 + (S.offsetYGoal || 0) - py;
+  $('guardian').classList.add('go'); void el.offsetWidth;
+  if (!REDUCE) {
+    el.style.transform = `translate(${tx}px,${ty}px) scale(18)`;
+    // kameran flyger in i hjärnan medan ugglan växer förbi (från en ljuspunkt mellan ögonen till hela sfären)
+    const t0 = performance.now(), far = 70;
+    const fly = () => { const t = (performance.now() - t0) / 1000, k = Math.min(1, Math.max(0, (t - .7) / 1.9)), e = 1 - Math.pow(1 - k, 3);
+      S.cam.dist = far + (S.goal.dist - far) * e; if (k < 1 && nav.level === 1) requestAnimationFrame(fly); };
+    fly();
+  }
+  setTimeout(() => { try { owl && owl.destroy(); } catch (e) {} owl = null; const g = $('guardian'); if (g) g.remove(); }, REDUCE ? 350 : 2500);
 }
 function backToGuardian() { location.href = location.pathname; }
 

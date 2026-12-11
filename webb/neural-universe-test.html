@@ -140,8 +140,16 @@ a{color:#8FD3F0}
 #dev textarea{width:100%;height:90px;background:rgba(2,6,13,.5);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:11px ui-monospace,Menlo,monospace;padding:8px}
 
 /* Neural Guardian (nivå 0) */
-#guardian{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#071524 0%,#02060D 70%);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.8,.2,1)}
-#guardian.go{opacity:0;transform:scale(.86);pointer-events:none}
+#guardian{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#guardian::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#071524 0%,#02060D 70%);transition:opacity 1s ease .95s;z-index:-1}
+#guardian.go{pointer-events:none}
+#guardian.go::before{opacity:0}
+#guardian h1,#guardian p,#guardian .open{transition:opacity .35s ease,transform .5s ease}
+#guardian.go h1,#guardian.go p,#guardian.go .open{opacity:0;transform:translateY(12px)}
+/* in i ugglans hjärna: kameran dyker in mellan ögonen, ugglan växer förbi och hjärnan tänds bakom */
+#owl{will-change:transform,opacity,filter;transform-origin:50% 33%}
+#guardian.go #owl{transition:transform 2.1s cubic-bezier(.6,0,.25,1) .15s,opacity .8s ease 1.45s,filter 1.4s ease .9s;opacity:0;filter:blur(3px) brightness(1.6)}
+@media (prefers-reduced-motion:reduce){#guardian.go{opacity:0;transition:opacity .3s} #guardian.go #owl{transform:none!important}}
 #owl{width:min(420px,78vw);height:min(420px,78vw);position:relative}
 #owl .uggla-status{display:none}
 #owl,#owl *{pointer-events:none} #owl{overflow:hidden;flex:none} #guardian .open{position:relative;z-index:2}
