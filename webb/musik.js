@@ -64,6 +64,7 @@ window.WebMusik = (function () {
     if (stream) stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
     if (ctx) try { ctx.close(); } catch (e) {}
     stream = null; ctx = null; an = null; data = null;
+    try { if (navigator.audioSession && !(window.HejOrti && HejOrti.on())) navigator.audioSession.type = 'ambient'; } catch (e) {}
     if (micState === 'på') micState = '';
   }
   /** Startar mikrofonen utan att fråga, men bara om webbläsaren redan har gett lov. */

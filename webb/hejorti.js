@@ -87,11 +87,15 @@ var HejOrti = (function () {
 
   // MARK: - Mikrofonen
 
+  /** Safari 17+ (navigator.audioSession): 'ambient' = blandas med musiken, 'play-and-record' = mikrofonen på. */
+  function session(t) { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} }
+
   function start() {
     if (ctx) return;
     if (!window.AudioWorkletNode || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.WebAssembly) { setState('stödsaknas'); return; }
     if (!haReady()) { setState('ingen-ha'); return; }
     setState('startar');
+    session('play-and-record');   // mikrofonen kräver det; musiken pausas bara medan Hej ORTI lyssnar
     var AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC();
     var myCtx = ctx;
@@ -124,6 +128,7 @@ var HejOrti = (function () {
     if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
     if (ctx) { try { ctx.close(); } catch (e) {} }
     node = src = stream = ctx = null;
+    session('ambient');   // musiken får spela igen
     if (S.state === 'lyssnar' || S.state === 'hör' || S.state === 'startar') setState('av');
   }
 
@@ -235,7 +240,7 @@ var HejOrti = (function () {
 
   /** iPhone spelar bara upp ljud som en knapptryckning har "låst upp": samma ljudspelare används sedan för svaren. */
   function unlock() {
-    if (unlocked) return;
+    if (unlocked || !want()) return;   // bara när Hej ORTI är på: annars stoppar ljudspelaren musiken (Spotify) på iPhone
     unlocked = true;
     player = new Audio();
     player.setAttribute('playsinline', '');
@@ -303,7 +308,7 @@ var HejOrti = (function () {
   return {
     on: want,
     /** Slår på eller av (från en knapptryckning i Mer, så att Safari släpper fram mikrofonen). */
-    set: function (on) { write(KEY, {on: !!on}); unlock(); sync(); },
+    set: function (on) { write(KEY, {on: !!on}); if (on) unlock(); sync(); },
     state: function () { return S.state; },
     note: function () { return S.note; },
     label: function () { return want() ? (LABEL[S.state] || S.state) : 'Av'; },

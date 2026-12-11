@@ -2,6 +2,11 @@
 <html lang="sv">
 <head>
 <script src="pin.js"></script>
+<script>
+  // Musiken (Spotify m.fl.) ska fortsätta spela när My TV öppnas (Yuri 2026-12-11). iPhone/Safari 17+: sidans ljud
+  // blandas med andras i stället för att ta över ljudet. Hej ORTI byter själv till play-and-record medan den lyssnar.
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>O.R.T.I.</title>
