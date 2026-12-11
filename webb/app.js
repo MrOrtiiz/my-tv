@@ -415,6 +415,18 @@
   $('b-lager').addEventListener('click', function () { if (window.Valv) Valv.openJobbLink('lagerkarta.url', 'HUL Lagerkarta'); });
   // Hushållsbudgeten: egen sida i webben, beloppen krypterade i valvet (budget.js).
   $('b-budget').addEventListener('click', function () { location.href = (window.WEBB_home || String)('budget.html'); });
+  // Kasta (kasta.js): Macens skärm till kontorets TV, i ett fönster ovanpå O.R.T.I. Bara där webbläsaren kan dela skärmen.
+  if (window.Kasta && Kasta.kan() && !touch) {
+    var bk = $('b-kasta'), bks = bk.querySelector('span');
+    bk.hidden = false;
+    bk.addEventListener('click', function () { Kasta.start(); });
+    Kasta.andring(function (text, lage) {
+      bk.classList.toggle('on', lage === 'pa');
+      bk.classList.toggle('vantar', lage === 'vantar');
+      bks.textContent = lage === 'pa' || lage === 'vantar' ? 'Sluta kasta' : 'Kasta';
+      toast(text);
+    });
+  }
   $('b-mobil').hidden = false;
   $('b-mobil').addEventListener('click', function () { location.href = (window.WEBB_home || String)('mobil.html') + '#' + (cur === 'jobbet' ? 'jobb' : cur === 'iptv' ? 'iptv' : 'hem'); });
   $('s-mobil').addEventListener('click', function () { location.href = (window.WEBB_home || String)('mobil.html'); });
