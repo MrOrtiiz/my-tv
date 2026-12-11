@@ -157,19 +157,25 @@ function build() {
     ax: new Float32Array(MAXP), ay: new Float32Array(MAXP), az: new Float32Array(MAXP), bx: new Float32Array(MAXP), by: new Float32Array(MAXP), bz: new Float32Array(MAXP)};
   const r = rng(7), g = gaussOf(r);
   for (let i = 0; i < MAXP; i++) {
-    const kind = i % 7 === 0 ? 1 : 0; // var sjunde: sfärens holografiska skal
-    const ai = (i * 7 + (i >> 3)) % areas.length, A = areas[ai];
-    P.area[i] = ai; P.type[i] = kind; P.d[i] = r(); P.b[i] = .25 + Math.pow(r(), 2.2) * .9; P.s[i] = .6 + r() * .9;
+    const kind = i % 7 === 0 ? 1 : 0; // var sjunde: sfärens holografiska skal (löses upp när hjärnan öppnas)
+    let ai = (i * 7 + (i >> 3)) % areas.length;
+    P.type[i] = kind; P.d[i] = r(); P.b[i] = .25 + Math.pow(r(), 2.2) * .9; P.s[i] = .6 + r() * .9;
     if (kind === 1) { // skalet: jämnt på sfärens yta
       const u = r() * 2 - 1, th = r() * TAU, q = Math.sqrt(1 - u * u), rr = 1 + g() * .012;
       P.sx[i] = Math.cos(th) * q * rr; P.sy[i] = u * rr; P.sz[i] = Math.sin(th) * q * rr;
+    } else if (r() < .42) { // jämnt fält genom hela hjärnan, tätare mot mitten; området blir närmaste kluster
+      const u = r() * 2 - 1, th = r() * TAU, q = Math.sqrt(1 - u * u), rad = .08 + Math.pow(r(), .75) * .88;
+      const x = Math.cos(th) * q * rad, y = u * rad, z = Math.sin(th) * q * rad;
+      let best = 0, bd = -9; areas.forEach((B, k) => { const d = x * B.dir[0] + y * B.dir[1] + z * B.dir[2]; if (d > bd) { bd = d; best = k; } }); ai = best;
+      P.sx[i] = x; P.sy[i] = y; P.sz[i] = z;
     } else { // klustret, med en del partiklar som vävs in mot en granne
-      const nb = areas[(ai + 1 + (i % 3)) % areas.length], t = r() < .22 ? r() * .5 : 0;
+      const A = areas[ai], nb = areas[(ai + 1 + (i % 3)) % areas.length], t = r() < .22 ? r() * .5 : 0;
       const cx = lerp(A.dir[0], nb.dir[0], t), cy = lerp(A.dir[1], nb.dir[1], t), cz = lerp(A.dir[2], nb.dir[2], t);
-      const rad = .28 + Math.pow(r(), .6) * .62;
-      let x = cx * rad + g() * .16, y = cy * rad + g() * .16, z = cz * rad + g() * .16; const l = Math.hypot(x, y, z); if (l > .96) { x *= .96 / l; y *= .96 / l; z *= .96 / l; }
+      const rad = .22 + Math.pow(r(), .6) * .66;
+      let x = cx * rad + g() * .2, y = cy * rad + g() * .2, z = cz * rad + g() * .2; const l = Math.hypot(x, y, z); if (l > .95) { x *= .95 / l; y *= .95 / l; z *= .95 / l; }
       P.sx[i] = x; P.sy[i] = y; P.sz[i] = z;
     }
+    P.area[i] = ai; const A = areas[ai];
     // universums parametrar per stil
     const st = A.st.pstyle; let R = 0, a = r() * TAU, y = 0, w = 0;
     if (kind === 1) { R = 5.5 + r() * 4.5; y = (r() - .5) * 2; w = .004; }
@@ -187,12 +193,20 @@ function build() {
   }
   // Mikrokopplingar i den stängda hjärnan: närmaste granne inom samma kluster, beräknat en gång
   microLinks = [];
-  const sample = []; for (let i = 0; i < 1400; i++) if (P.type[i] === 0) sample.push(i);
-  for (let s = 0; s < sample.length; s += 2) {
-    const i = sample[s]; let best = -1, bd = 1e9;
-    for (let t = 0; t < sample.length; t++) { const j = sample[t]; if (j === i || P.area[j] !== P.area[i]) continue; const dx = P.sx[i] - P.sx[j], dy = P.sy[i] - P.sy[j], dz = P.sz[i] - P.sz[j], d = dx * dx + dy * dy + dz * dz; if (d < bd) { bd = d; best = j; } }
-    if (best >= 0 && bd < .02) microLinks.push(i, best);
+  const sample = []; for (let i = 0; i < 2600; i++) if (P.type[i] === 0) sample.push(i);
+  const NB = 3, cell = .14, grid = new Map(), key = (x, y, z) => ((x + 20) * 64 + (y + 20)) * 64 + (z + 20);
+  for (const i of sample) { const k = key(Math.floor(P.sx[i] / cell), Math.floor(P.sy[i] / cell), Math.floor(P.sz[i] / cell)); (grid.get(k) || grid.set(k, []).get(k)).push(i); }
+  const seen = new Set();
+  for (const i of sample) {
+    const gx = Math.floor(P.sx[i] / cell), gy = Math.floor(P.sy[i] / cell), gz = Math.floor(P.sz[i] / cell), best = [];
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) for (const j of grid.get(key(gx + a, gy + b, gz + c)) || []) {
+      if (j === i) continue; const dx = P.sx[i] - P.sx[j], dy = P.sy[i] - P.sy[j], dz = P.sz[i] - P.sz[j], d = dx * dx + dy * dy + dz * dz;
+      if (d > cell * cell) continue; best.push([d, j]);
+    }
+    best.sort((x, y) => x[0] - y[0]);
+    for (const [, j] of best.slice(0, NB)) { const k2 = i < j ? i * 8192 + j : j * 8192 + i; if (seen.has(k2)) continue; seen.add(k2); microLinks.push(i, j); }
   }
+  S.areaIdx = areas.map((A, k) => { const out = []; for (let i = 0; i < MAXP; i++) if (P.type[i] === 0 && P.area[i] === k) out.push(i); return out; });
   // Stjärnhimmel (bakgrund)
   stars = []; const rs = rng(99);
   for (let i = 0; i < 420; i++) { const u = rs() * 2 - 1, th = rs() * TAU, q = Math.sqrt(1 - u * u); stars.push([Math.cos(th) * q * 40, u * 40, Math.sin(th) * q * 40, .15 + rs() * .5, rs()]); }
@@ -489,26 +503,60 @@ function draw(dt, STT) {
   // stjärnor
   const starS = sprite('star', [196, 228, 242]);
   for (const s of stars) { const p = proj(s[0] + cam.tx * .9, s[1] + cam.ty * .9, s[2] + cam.tz * .9); if (!p.s) continue; const a = s[3] * .5 * bgA * (.7 + .3 * Math.sin(t * .5 + s[4] * 20)); const r = 1.1 * DPR; ctx.globalAlpha = clamp(a, 0, 1); ctx.drawImage(starS, p.x - r * 2, p.y - r * 2, r * 4, r * 4); }
+  // den stängda hjärnan: glaset bakom (nästan osynlig ton och djup)
+  const crisp = (1 - sm(.12, .5, M)) * (1 - S.B);
+  if (crisp > .01) drawGlass(crisp);
   // dekorativa partiklar (additivt, ingen sortering behövs)
   const pa = st.particleAlpha * light, psz = st.particleSize * DPR, n = S.np;
-  const shellA = st.shell;
+  const shellA = st.shell, NEU = [104, 188, 236];
+  // neurala trådar mellan närmaste grannar: tunna, mjukt böjda, i områdets ton (dras per område i en enda bana)
+  const mA = (1 - sm(.03, .2, M)) * (1 - S.B) * st.lineAlpha * .3 * light;
+  if (mA > .005) {
+    const paths = areas.map(() => []);
+    for (let k = 0; k < microLinks.length; k += 2) { const i = microLinks[k], j = microLinks[k + 1]; if (i >= n || j >= n) continue; paths[P.area[i]].push(i, j); }
+    ctx.lineWidth = .5 * DPR * st.lineWidth;
+    areas.forEach((A, ai) => {
+      const L = paths[ai]; if (!L.length || A.alpha < .02) return;
+      ctx.beginPath();
+      for (let k = 0; k < L.length; k += 2) {
+        const i = L[k], j = L[k + 1]; const p = proj(P.px[i], P.py[i], P.pz[i]); if (!p.s) continue; const x1 = p.x, y1 = p.y, z1 = p.z;
+        const q = proj(P.px[j], P.py[j], P.pz[j]); if (!q.s) continue; const hh = ((i * 31 + j) % 7 - 3) * .06;
+        ctx.moveTo(x1, y1); ctx.quadraticCurveTo((x1 + q.x) / 2 - (q.y - y1) * hh, (y1 + q.y) / 2 + (q.x - x1) * hh, q.x, q.y);
+      }
+      ctx.strokeStyle = rgba(mix(NEU, A.rgb, .45), 1); ctx.globalAlpha = clamp(mA * A.alpha, 0, 1); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+  }
+  // i den stängda hjärnan: skarpa små ljuspunkter; några få glöder. I universumet: mjuka partiklar.
+  if (crisp > .02) {
+    areas.forEach((A, ai) => {
+      if (A.alpha < .02) return;
+      ctx.fillStyle = rgba(mix(NEU, A.rgb, .55), 1);
+      const glowS = sprite('p' + A.id, mix([196, 230, 250], A.rgb, .5), true);
+      for (const i of S.areaIdx[ai]) {
+        if (i >= n) continue; const p = proj(P.px[i], P.py[i], P.pz[i]); if (!p.s) continue;
+        const depth = clamp(1.6 - (p.z - cam.dist) * .9, .25, 1.3);
+        const a = P.b[i] * P.b[i] * pa * crisp * A.alpha * depth * (.85 + .15 * Math.sin(t * 1.3 + P.d[i] * 50));
+        if (a < .02) continue;
+        const sz = Math.max(.7 * DPR, P.s[i] * psz * (p.s / F) * 1.5);
+        if (P.b[i] > .95) { const g2 = sz * 4 * st.glow; ctx.globalAlpha = clamp(a * .5, 0, 1); ctx.drawImage(glowS, p.x - g2, p.y - g2, g2 * 2, g2 * 2); }
+        ctx.globalAlpha = clamp(a * 1.1, 0, 1); ctx.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz);
+      }
+    });
+  }
   for (let i = 0; i < n; i++) {
+    const isShell = P.type[i] === 1;
+    if (!isShell && crisp > .98) continue;
     const A = areas[P.area[i]]; const p = proj(P.px[i], P.py[i], P.pz[i]); if (!p.s) continue;
     let a, rgb;
-    if (P.type[i] === 1) { a = P.b[i] * .55 * shellA * (1 - .65 * sm(.15, .6, M)) * (S.B > 0 ? 1 - S.B * .5 : 1); rgb = S.shellRgb; }
-    else { a = P.b[i] * (.75 - .2 * M) * A.alpha; rgb = A.rgb; }
+    // skalet: knappt synligt när hjärnan är stängd, lyser upp när det löses upp i partiklar (fas 2) och blir stjärnstoft
+    if (isShell) { const diss = Math.sin(Math.PI * sm(.08, .55, M)); a = P.b[i] * shellA * (.12 * (1 - M) + .6 * diss + .25 * sm(.5, 1, M)) * (S.B > 0 ? 1 - S.B * .5 : 1); rgb = S.shellRgb; }
+    else { a = P.b[i] * (.75 - .2 * M) * A.alpha * (1 - crisp); rgb = A.rgb; }
     a *= pa; if (a < .01) continue;
-    const r = Math.max(.6 * DPR, P.s[i] * psz * (p.s / F) * 2.6 * (P.type[i] === 1 ? .8 : 1) * (1 + (1 - M) * .3));
-    const spr = sprite('p' + (P.type[i] === 1 ? 'shell' : A.id), rgb, true);
+    const r = Math.max(.6 * DPR, P.s[i] * psz * (p.s / F) * 2.6 * (isShell ? .8 : 1));
+    const spr = sprite('p' + (isShell ? 'shell' : A.id), rgb, true);
     ctx.globalAlpha = clamp(a, 0, 1); ctx.drawImage(spr, p.x - r * 2.2, p.y - r * 2.2, r * 4.4, r * 4.4);
   }
-  // mikrokopplingar i den stängda hjärnan
-  const mA = (1 - sm(.1, .4, M)) * (1 - S.B) * st.lineAlpha * .22 * light;
-  if (mA > .01) {
-    ctx.lineWidth = .55 * DPR * st.lineWidth;
-    for (let k = 0; k < microLinks.length; k += 2) { const i = microLinks[k], j = microLinks[k + 1]; if (i >= n || j >= n) continue; const A = areas[P.area[i]]; const p = proj(P.px[i], P.py[i], P.pz[i]); if (!p.s) continue; const x1 = p.x, y1 = p.y; const q = proj(P.px[j], P.py[j], P.pz[j]); if (!q.s) continue; ctx.strokeStyle = rgba(A.rgb, mA * A.alpha); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(q.x, q.y); ctx.stroke(); }
-  }
-  drawShell(STT);
   drawOrbits();
   drawRels(STT);
   drawCore(STT);
@@ -516,28 +564,52 @@ function draw(dt, STT) {
   // planeter och månar: djupsorterade, normal blandning
   ctx.globalCompositeOperation = 'source-over';
   drawBodies(STT);
+  drawShell(STT);
   drawLabels();
   ctx.globalAlpha = 1;
 }
 
-function drawShell(STT) {
-  const st = NU.settings, a = (1 - sm(.12, .45, S.M)) * (1 - S.B) * .16 * st.holo * st.shell;
-  if (a < .005) return;
-  const c = proj(0, 0, 0); if (!c.s) return;
-  ctx.lineWidth = .7 * DPR;
-  // silhuett och tre storcirklar (diskreta geometriska markeringar)
-  ctx.strokeStyle = rgba([139, 200, 232], a * .9); ctx.beginPath(); ctx.arc(c.x, c.y, 1.0 * c.s, 0, TAU); ctx.stroke();
-  const rings = [[0, 0], [1.2, .3], [.4, 1.1]];
-  for (const [ax, az] of rings) {
-    const m = rotMat(ax, az + S.t * .02), o = [0, 0, 0]; ctx.beginPath();
-    for (let k = 0; k <= 72; k++) { const th = k / 72 * TAU; mulM(m, Math.cos(th), 0, Math.sin(th), o); const p = proj(o[0], o[1], o[2]); if (!p.s) continue; k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }
-    ctx.strokeStyle = rgba([139, 200, 232], a * .45); ctx.stroke();
-  }
-  // små markeringar på ekvatorn
-  ctx.strokeStyle = rgba([255, 241, 207], a * 1.1);
-  for (let k = 0; k < 24; k++) { const th = k / 24 * TAU + S.t * .02; const p = proj(Math.cos(th) * 1.04, 0, Math.sin(th) * 1.04); const q = proj(Math.cos(th) * 1.09, 0, Math.sin(th) * 1.09); if (!p.s || !q.s) continue; ctx.beginPath(); ctx.moveTo(p.x, p.y); const qx = q.x, qy = q.y; ctx.lineTo(qx, qy); ctx.stroke(); }
+function sphereR() { const c = proj(0, 0, 0); if (!c.s) return null; const d = Math.max(1.05, cam.dist); return {x: c.x, y: c.y, r: F * 1.02 / Math.sqrt(d * d - 1)}; }
+function drawGlass(w) {
+  const c = sphereR(); if (!c) return; const a = NU.settings.shell * w;
+  ctx.globalCompositeOperation = 'source-over';
+  const gr = ctx.createRadialGradient(c.x, c.y, c.r * .2, c.x, c.y, c.r);
+  gr.addColorStop(0, 'rgba(7,21,36,0)'); gr.addColorStop(.78, rgba([7, 21, 36], .22 * a)); gr.addColorStop(.93, rgba([20, 43, 64], .34 * a)); gr.addColorStop(.985, rgba([139, 200, 232], .09 * a)); gr.addColorStop(1, 'rgba(139,200,232,0)');
+  ctx.fillStyle = gr; ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, TAU); ctx.fill();
+  ctx.globalCompositeOperation = 'lighter';
 }
-
+function drawShell(STT) {
+  const st = NU.settings, w = (1 - sm(.12, .45, S.M)) * (1 - S.B), a = st.shell * w, holo = st.holo * w;
+  if (a < .005) return;
+  const c = sphereR(); if (!c) return; const r = c.r, CXs = c.x, CYs = c.y;
+  ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round';
+  // tunn kant med fresnelljus på två ställen (inte en lysande ring)
+  for (let i = 0; i < 96; i++) {
+    const a0 = i / 96 * TAU, a1 = (i + 1.05) / 96 * TAU, m = (a0 + a1) / 2;
+    const f = Math.pow(Math.max(0, Math.cos(m + 2.35)), 6) + .7 * Math.pow(Math.max(0, Math.cos(m - .55)), 10) + .25 * Math.pow(Math.max(0, Math.cos(m - 3.4)), 14);
+    ctx.globalAlpha = clamp(a * (.18 + .9 * f), 0, .85); ctx.strokeStyle = 'rgb(196,228,242)'; ctx.lineWidth = (.7 + 1.1 * f) * DPR;
+    ctx.beginPath(); ctx.arc(CXs, CYs, r, a0, a1); ctx.stroke();
+  }
+  // inre delbågar som roterar med kameran
+  ctx.lineWidth = .6 * DPR; ctx.strokeStyle = 'rgb(139,200,232)'; const spin = cam.yaw * .35;
+  [[.962, -2.9, -1.55, .12], [.93, .15, 1.25, .08], [.945, 2.2, 3.0, .06], [.985, -.9, -.2, .09]].forEach(([k, s0, s1, al]) => { ctx.globalAlpha = al * holo; ctx.beginPath(); ctx.arc(CXs, CYs, r * k, s0 + spin, s1 + spin); ctx.stroke(); });
+  // högdager uppe och en svag båge nere (glaskupolen)
+  ctx.save(); ctx.translate(CXs, CYs - r * .78); ctx.scale(1, .36);
+  const hg = ctx.createRadialGradient(0, 0, 0, 0, 0, r * .6); hg.addColorStop(0, rgba([214, 238, 250], .09 * a)); hg.addColorStop(1, 'rgba(214,238,250,0)');
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, r * .6, 0, TAU); ctx.fill(); ctx.restore(); ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = .28 * a; ctx.strokeStyle = 'rgb(214,238,250)'; ctx.lineWidth = .9 * DPR;
+  ctx.beginPath(); ctx.ellipse(CXs, CYs - r * .70, r * .55, r * .22, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+  ctx.globalAlpha = .18 * a; ctx.lineWidth = 1.2 * DPR;
+  ctx.beginPath(); ctx.ellipse(CXs, CYs + r * .72, r * .6, r * .2, 0, Math.PI * .12, Math.PI * .88); ctx.stroke();
+  // fina markeringar runt kanten
+  ctx.strokeStyle = 'rgb(139,200,232)';
+  for (let i = 0; i < 120; i++) { const an = i / 120 * TAU + cam.yaw * .5, long = i % 10 === 0; ctx.globalAlpha = (long ? .12 : .05) * holo; ctx.lineWidth = .6 * DPR; const r0 = r * .987, r1 = r0 - (long ? 7 : 3) * DPR; ctx.beginPath(); ctx.moveTo(CXs + Math.cos(an) * r0, CYs + Math.sin(an) * r0); ctx.lineTo(CXs + Math.cos(an) * r1, CYs + Math.sin(an) * r1); ctx.stroke(); }
+  // spegling i golvet under sfären
+  const fy = CYs + r * 1.16, rg = ctx.createRadialGradient(CXs, fy, 0, CXs, fy, r * .85);
+  rg.addColorStop(0, rgba([139, 200, 232], .07 * a)); rg.addColorStop(1, 'rgba(139,200,232,0)');
+  ctx.globalAlpha = 1; ctx.fillStyle = rg; ctx.beginPath(); ctx.ellipse(CXs, fy, r * .85, r * .13, 0, 0, TAU); ctx.fill();
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1;
+}
 function drawOrbits() {
   const st = NU.settings, oa = sm(.48, .85, S.M) * (1 - S.B) * st.orbits;
   if (oa < .01) return;
@@ -621,7 +693,7 @@ function drawCore(STT) {
   const k = st.core * st.brightness * (S.demo ? STT.light : 1);
   const R = .085 * c.s * pulse * st.glow;
   const gs = sprite('core', S.coreRgb), gh = sprite('coreh', S.coreRgb, true), wh = sprite('white', [255, 255, 255], true);
-  ctx.globalAlpha = clamp(.55 * k, 0, 1); ctx.drawImage(gs, c.x - R * 6, c.y - R * 6, R * 12, R * 12);
+  ctx.globalAlpha = clamp(.38 * k, 0, 1); ctx.drawImage(gs, c.x - R * 5, c.y - R * 5, R * 10, R * 10);
   ctx.globalAlpha = clamp(.9 * k, 0, 1); ctx.drawImage(gh, c.x - R * 2.2, c.y - R * 2.2, R * 4.4, R * 4.4);
   ctx.globalAlpha = clamp(.85 * k, 0, 1); ctx.drawImage(sprite('cream', S.cream, true), c.x - R, c.y - R, R * 2, R * 2);
   ctx.globalAlpha = clamp(.9 * k, 0, 1); ctx.drawImage(wh, c.x - R * .45, c.y - R * .45, R * .9, R * .9);
@@ -684,11 +756,12 @@ function drawBodies(STT) {
     const r = Math.max(1.6 * DPR, p.size * b.s * st.planetSize * (.55 + .45 * p.born)) * (lvl === 4 && S.comp === c.id ? 1.15 : 1);
     // i den stängda hjärnan: ljusnod, i universumet: planet
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = clamp(a * (.55 - bodyA * .2), 0, 1); const gr = r * (1.7 - bodyA * .5) * st.glow; ctx.drawImage(sprite('p' + A.id, A.rgb, true), b.x - gr * 2, b.y - gr * 2, gr * 4, gr * 4);
+    ctx.globalAlpha = clamp(a * (.45 - bodyA * .15), 0, 1); const gr = r * (.75 + bodyA * .5) * st.glow; ctx.drawImage(sprite('p' + A.id, A.rgb, true), b.x - gr * 2, b.y - gr * 2, gr * 4, gr * 4);
+    if (bodyA < .6) { const d = Math.max(1.1 * DPR, r * .32); ctx.globalAlpha = clamp(a * (1 - bodyA * 1.6), 0, 1); ctx.fillStyle = rgba(mix(A.rgb, [255, 255, 255], .55), 1); ctx.beginPath(); ctx.arc(b.x, b.y, d, 0, TAU); ctx.fill(); }
     ctx.globalCompositeOperation = 'source-over';
     if (bodyA > .02) { ctx.globalAlpha = clamp(a * bodyA, 0, 1); ctx.drawImage(planetSprite(A.id, A.rgb), b.x - r, b.y - r, r * 2, r * 2); }
     // statusring (separat från områdets färg): heldragen = installerat, streckad = kommer, prickad = förslag
-    const ringA = a * (.35 + .65 * bodyA);
+    const ringA = a * bodyA;
     if (ringA > .03 && r > 2 * DPR) {
       const sc = S.statusRgb[c.status], rr = r + 3.2 * DPR;
       ctx.lineWidth = 1.05 * DPR; ctx.strokeStyle = rgba(sc, ringA * .9);
