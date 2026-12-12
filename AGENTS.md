@@ -14,7 +14,8 @@ krock syns på skärmarna hemma och på jobbet.
   som Yuris genväg på iPhone, iPad och Mac laddar).
 - Hämta senaste versionen innan du börjar, och håll ändringarna små och avgränsade.
 - Skriv commit-meddelandet på svenska: vad som ändrats och varför, och vilka enheter det påverkar.
-- Planen för O.R.T.I. (etapper, krockar, beslut) ligger i `webb/roadmap-data.js` och visas på `webb/roadmap.html`.
+- Den nya roadmapen, ORTI 3.0, och dess projektstatus ligger i `webb/orti3-status.json` (se `docs/orti3.md`). Den
+  äldre planen för O.R.T.I. 2.0 ligger kvar som historik i `webb/roadmap-data.js` och visas på `webb/roadmap.html`.
 
 ## Code Review Rules
 
@@ -30,3 +31,6 @@ Regler för Codex när den granskar en pull request (`@codex review` eller autom
   Mapparna får skilja sig åt, och de ska inte göras lika "för säkerhets skull".
 - P1: Ändringar i `data/` eller `phone/` som inte säger att de påverkar alla grupper.
 - P1: Planen ändrad någon annanstans än i `webb/roadmap-data.js` (roadmapen och hjärnan läser den).
+- P1: ORTI 3.0-statusen (`webb/orti3-status.json`) ändrad utan att `node tools/orti3/test.mjs` går igenom, eller en
+  uppgift satt till `klar` utan verifiering med underlag. Inget från det privata Nexus-repot utöver ID, namn, status och
+  beslut (se `docs/orti3.md`).

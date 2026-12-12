@@ -1,0 +1,387 @@
+{
+  "schema": "orti3-status/1",
+  "roadmap": {
+    "namn": "ORTI 3.0",
+    "version": "3.0-utkast.1",
+    "revision": 1,
+    "ny": true,
+    "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
+  },
+  "uppdaterad": "2026-12-12T01:40:00Z",
+  "verifierad": {
+    "tid": "2026-12-12T01:05:00Z",
+    "av": "Claude",
+    "underlag": [
+      "Nexus-repot (privat) lästes via GitHub: uppgiftsregistret, statusdokumentet, beslutsregistret och de två öppna utkasten (PR 1 och PR 2) med granskningskommentarerna, läget 2026-12-12 01:05 UTC.",
+      "my-tv (publikt): grenen claude/neural-universe-test vid b886e81, AGENTS.md på main (270e89c och 31d62a7, 2026-12-10) och kopplingsregistret (gpt-github registrerad 2026-12-10).",
+      "O.R.T.I. 2.0-roadmapen (webb/roadmap-data.js, avstämd 2026-12-10) för etapperna Mac mini/Core, röst, familjen och molnet. De uppgifterna är äldre planering och är inte avstämda på nytt."
+    ]
+  },
+  "maxAlderDagar": 7,
+  "publik": {
+    "niva": "begransad",
+    "text": "Begränsad statusbild. Nexus är privat, så här står bara uppgifts-ID, namn, status, ansvarig och beslut som behövs. Inga länkar till det privata repot, inga konton, nycklar, loggar, granskningsfynd i detalj eller personuppgifter."
+  },
+  "metod": {
+    "framsteg": "Framsteg = verifierat klart arbete delat med hela arbetet, räknat i uppskattade arbetstimmar. Bara uppgifter med status Verifierat klar räknas som klara. Varje uppgift har en uppskattad total insats (min–max), så framsteget blir ett intervall: lägsta = klar insats (min) / total insats (max), högsta = klar insats (max) / total insats (min). Intervallet avrundas utåt till hela 5 %. Villkorade uppgifter (som bara görs om Yuri beslutar det) räknas inte.",
+    "aterstaende": "Återstående arbetstimmar = summan av kvar (min–max) för alla uppgifter som inte är verifierat klara och inte är villkorade. Varje uppgift hör till exakt en etapp och räknas en gång, så parallella uppgifter dubbelräknas inte. Timmarna är arbetstid (Claude, GPT och Yuri tillsammans), inte kalendertid.",
+    "kalender": "Kalendertid räknas inte fram ur timmarna. Ett slutdatum visas bara när ett datum finns i en plan som går att peka på; annars står det att underlaget saknas.",
+    "steg": "Implementerad, granskad, testad och driftsatt hålls isär för varje uppgift. En fil, commit eller PR betyder inte att uppgiften är klar: Verifierat klar kräver att acceptanskriteriet är uppfyllt och att underlaget anges."
+  },
+  "etapper": [
+    {
+      "id": "O3-E1",
+      "nr": 1,
+      "namn": "Testad grundmiljö för Codex och Claude",
+      "mal": "Nexus-grunden (gemensamma regler, uppgiftsregister, beslutsregister, överlämning) är granskad, införd av Yuri och provad i en manuell pilot.",
+      "kriterier": [
+        "Grunden och rättelserna är införda i Nexus huvudgren av Yuri, efter oberoende granskning av exakt commit.",
+        "P1-fynden är åtgärdade eller skriftligt riskaccepterade av Yuri, och D001–D008 är bekräftade, ändrade eller avvisade av Yuri.",
+        "Projektminnet i repot är provat: en ny session kan återge status, beslut och nästa uppgift (ORTI-INFRA-002).",
+        "Ett manuellt meddelande med uppgifts-ID och full commit går GPT → Claude → GPT, fel SHA och dubbletter avvisas (ORTI-INFRA-003).",
+        "Säkerhetsgranskningen ORTI-SEC-001 är godkänd av namngiven granskare.",
+        "Automation ingår inte i etappen; den kräver separata beslut (se O3-110)."
+      ],
+      "kriterierKalla": "Nexus uppgiftsregister (acceptanskriterierna) och grindarna i Nexus gemensamma regler. Indelningen i etapp 1 är Claudes förslag.",
+      "markning": "verifierat",
+      "slutdatum": {"datum": null, "grund": "Inget datum är beslutat. Nästa steg väntar på Yuris ägarbeslut."},
+      "osakerhet": "medel",
+      "omrade": "drift"
+    },
+    {
+      "id": "O3-E2",
+      "nr": 2,
+      "namn": "Första användbara versionen av Nexus/Core",
+      "mal": "Core körs på Mac minin med minne, nycklar, händelsebuss och AI-router, och en första funktion går via Core.",
+      "kriterier": [
+        "Mac minin är på plats med extern disk och UPS.",
+        "Core (minne, nycklar, händelsebuss, AI-router) är installerat, granskat och testat.",
+        "Minst en befintlig funktion går via Core i stället för direkt, och PC:n har kvar sina roller (Home Assistant, hemreläet).",
+        "Release-grinden ORTI-REL-001 är uppfylld: namngivna tester, återställningsplan, oberoende granskning och Yuris godkännande av exakt commit."
+      ],
+      "kriterierKalla": "Förslag från Claude, byggt på etapp 2 i O.R.T.I. 2.0-roadmapen och ORTI-REL-001 i Nexus. Inte godkänt av Yuri.",
+      "markning": "forslag",
+      "slutdatum": {"datum": null, "aldreDatum": "2027-03-14", "grund": "O.R.T.I. 2.0-roadmapen (avstämd 10 dec) hade Mac mini och Core 1 feb–14 mar 2027. Det är äldre planering: Nexus beslut D006 pausar nya produktfunktioner tills säkerhetsgrunden är godkänd, så datumet gäller inte förrän det stämts av."},
+      "osakerhet": "hog",
+      "omrade": "framtid"
+    },
+    {
+      "id": "O3-E3",
+      "nr": 3,
+      "namn": "Hela ORTI 3.0",
+      "mal": "Hjärnan, integrationerna, rösten och de funktioner som redan finns i planen fungerar tillsammans ovanpå Core.",
+      "kriterier": [
+        "Hjärnan (Neural Universe) är inkopplad i menyerna och visar verklig driftstatus, skild från projektstatus.",
+        "Statusfrågor från chatt och röst öppnar samma projektstatus, testat på riktigt.",
+        "Röst och hem (lampor, scener, dörrklocka), lokal AI och minne, familjen och iPhone samt eget moln är verifierat klara enligt sina egna kriterier.",
+        "Allt är granskat, och Yuri har godkänt det som förs in i drift."
+      ],
+      "kriterierKalla": "Förslag från Claude, byggt på etapp 3–5 i O.R.T.I. 2.0-roadmapen och Yuris beställning av ORTI 3.0 (2026-12-12). Inga nya funktioner är tillagda som krav.",
+      "markning": "forslag",
+      "slutdatum": {"datum": null, "aldreDatum": "2027-08-15", "grund": "O.R.T.I. 2.0-roadmapen slutade med buffert till 15 aug 2027. Äldre planering, inte avstämd; underlaget räcker inte för ett nytt datum."},
+      "osakerhet": "hog",
+      "omrade": "ai"
+    }
+  ],
+  "uppgifter": [
+    {
+      "id": "O3-101", "etapp": "O3-E1", "nexus": "ORTI-INFRA-001",
+      "namn": "Nexus-grunden: regler, register och överlämning",
+      "ansvarig": "GPT", "granskare": "Claude", "status": "blockerad",
+      "steg": {"implementerad": true, "granskad": true, "testad": false, "driftsatt": false},
+      "beroenden": ["O3-104"],
+      "insats": {"min": 8, "max": 14}, "kvar": {"min": 1, "max": 3},
+      "osakerhet": "lag", "omrade": "drift", "komponenter": ["k:gpt-github", "k:claude-github"],
+      "text": "Utkastet är skrivet och granskat två gånger av Claude (runda 2: godkänt med villkor). Inte infört: två P1-punkter är öppna ägarbeslut. Granskad betyder här en dokumentgranskning, inte ett test av någon teknik.",
+      "blockerare": "Väntar på Yuris ägarbeslut (O3-104) och på att Yuri själv för in den.",
+      "verifiering": {"tid": "2026-12-12T01:05:00Z", "av": "Claude", "underlag": "Nexus PR 1 (privat, utkast) vid 937c801, granskningskommentar runda 2 2026-12-11."},
+      "markning": "verifierat"
+    },
+    {
+      "id": "O3-102", "etapp": "O3-E1", "nexus": "ORTI-QA-001",
+      "namn": "Oberoende granskning av grunden",
+      "ansvarig": "Claude", "granskare": "Yuri", "status": "granskning",
+      "steg": {"implementerad": true, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": [],
+      "insats": {"min": 3, "max": 6}, "kvar": {"min": 0.5, "max": 2},
+      "osakerhet": "lag", "omrade": "drift", "komponenter": ["k:claude-github"],
+      "text": "Runda 1 och 2 av högst 3 är gjorda. Yuri är granskare av själva granskningen. En runda 3 behövs om grunden ändras igen.",
+      "verifiering": {"tid": "2026-12-12T01:05:00Z", "av": "Claude", "underlag": "Nexus uppgiftsregister: RUNDA 2 SLUTFÖRD, 2026-12-11."},
+      "markning": "verifierat"
+    },
+    {
+      "id": "O3-103", "etapp": "O3-E1", "nexus": "ORTI-SEC-002",
+      "namn": "Rättelser efter granskningsrunda 2",
+      "ansvarig": "Claude", "granskare": "GPT", "status": "blockerad",
+      "steg": {"implementerad": true, "granskad": true, "testad": false, "driftsatt": false},
+      "beroenden": ["O3-104"],
+      "insats": {"min": 2, "max": 4}, "kvar": {"min": 0.5, "max": 2},
+      "osakerhet": "lag", "omrade": "drift", "komponenter": ["k:claude-github", "k:gpt-github"],
+      "text": "GPT:s omgranskning (runda 2) gav godkänt med villkor; de två senaste fynden är stängda. Utkastet ligger ovanpå grunden, så ordningen mellan de två utkasten avgör om grunden behöver en runda 3.",
+      "blockerare": "Yuri beslutar ordningen mellan de två utkasten och för in dem.",
+      "verifiering": {"tid": "2026-12-12T01:05:00Z", "av": "Claude", "underlag": "Nexus PR 2 (privat, utkast) vid 88c4efe, GPT:s granskningskommentar runda 2 2026-12-11."},
+      "markning": "verifierat"
+    },
+    {
+      "id": "O3-104", "etapp": "O3-E1", "nexus": "OD001, OD003, D001–D008",
+      "namn": "Yuris ägarbeslut för grunden",
+      "ansvarig": "Yuri", "granskare": null, "status": "planerad",
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": [],
+      "insats": {"min": 1, "max": 3}, "kvar": {"min": 1, "max": 3},
+      "osakerhet": "medel", "omrade": "drift", "komponenter": ["k:github"],
+      "text": "Bekräfta, ändra eller avvisa D001–D008, och välj hur godkännanden skyddas och spåras (OD001, OD003). Besluten ska komma från Yuri i en kanal som går att skilja från agenternas delade konto.",
+      "blockerare": null, "verifiering": null, "markning": "verifierat"
+    },
+    {
+      "id": "O3-105", "etapp": "O3-E1", "nexus": null,
+      "namn": "Yuri för in grunden och rättelserna",
+      "ansvarig": "Yuri", "granskare": null, "status": "planerad",
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": ["O3-101", "O3-102", "O3-103", "O3-104"],
+      "insats": {"min": 0.5, "max": 1}, "kvar": {"min": 0.5, "max": 1},
+      "osakerhet": "lag", "omrade": "drift", "komponenter": ["k:github"],
+      "text": "Bara Yuri får föra in i Nexus huvudgren, efter oberoende granskning av exakt commit.",
+      "blockerare": null, "verifiering": null, "markning": "verifierat"
+    },
+    {
+      "id": "O3-106", "etapp": "O3-E1", "nexus": "ORTI-INFRA-002",
+      "namn": "Projektminnet i repot provat",
+      "ansvarig": "Claude", "granskare": "GPT", "status": "planerad",
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": ["O3-105"],
+      "insats": {"min": 3, "max": 8}, "kvar": {"min": 3, "max": 8},
+      "osakerhet": "medel", "omrade": "drift", "komponenter": ["k:claude-github"],
+      "text": "En ny session ska kunna återge status, beslut och nästa uppgift ur repot. En låtsad konflikt mellan Drive och GitHub ska gå till Yuri.",
+      "blockerare": null, "verifiering": null, "markning": "verifierat"
+    },
+    {
+      "id": "O3-107", "etapp": "O3-E1", "nexus": "ORTI-INFRA-003",
+      "namn": "Manuell meddelandeväg GPT ↔ Claude provad",
+      "ansvarig": "GPT", "granskare": "Claude", "status": "planerad",
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": ["O3-105"],
+      "insats": {"min": 3, "max": 8}, "kvar": {"min": 3, "max": 8},
+      "osakerhet": "medel", "omrade": "ai", "komponenter": ["k:gpt-github", "k:claude-github"],
+      "text": "Ett testmeddelande med uppgifts-ID och full commit går GPT → Claude → GPT. Fel commit och dubbletter ska avvisas.",
+      "blockerare": null, "verifiering": null, "markning": "verifierat"
+    },
+    {
+      "id": "O3-108", "etapp": "O3-E1", "nexus": "ORTI-SEC-001",
+      "namn": "Säkerhetsgranskning av Nexus",
+      "ansvarig": "GPT", "granskare": "Claude", "status": "planerad",
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": ["O3-105"],
+      "insats": {"min": 6, "max": 16}, "kvar": {"min": 6, "max": 16},
+      "osakerhet": "hog", "omrade": "drift", "komponenter": ["k:github", "k:gpt-github", "k:claude-github"],
+      "text": "Hotmodell, behörighetslista och hemlighetsskanning av historiken. En låtsad skadlig instruktion i en fil eller kommentar ska behandlas som data.",
+      "blockerare": null, "verifiering": null, "markning": "verifierat"
+    },
+    {
+      "id": "O3-109", "etapp": "O3-E1", "nexus": null,
+      "namn": "Två AI i my-tv: regler för GPT och Claude",
+      "ansvarig": "Claude", "granskare": "Yuri", "status": "klar",
+      "steg": {"implementerad": true, "granskad": true, "testad": false, "driftsatt": true},
+      "beroenden": [],
+      "insats": {"min": 1, "max": 2}, "kvar": {"min": 0, "max": 0},
+      "osakerhet": "lag", "omrade": "drift", "komponenter": ["k:gpt-github", "k:claude-github", "k:github"],
+      "text": "AGENTS.md i my-tv: GPT jobbar i egna gpt/-grenar och aldrig direkt i main eller webb, plus granskningsregler för Codex. Kopplingen gpt-github är registrerad. Inget automatiskt test finns för reglerna.",
+      "blockerare": null,
+      "verifiering": {"tid": "2026-12-12T01:05:00Z", "av": "Claude", "underlag": "my-tv main: AGENTS.md (commit 270e89c och 31d62a7, 2026-12-10), kopplingar.json post gpt-github (registrerad 2026-12-10)."},
+      "markning": "verifierat"
+    },
+    {
+      "id": "O3-110", "etapp": "O3-E1", "nexus": "ORTI-INFRA-004, OD002, OD004",
+      "namn": "Automation för agenterna (bara om Yuri beslutar det)",
+      "ansvarig": "Claude", "granskare": "GPT", "status": "blockerad", "villkorad": true,
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": ["O3-108"],
+      "insats": {"min": 10, "max": 30}, "kvar": {"min": 10, "max": 30},
+      "osakerhet": "hog", "omrade": "drift", "komponenter": ["k:github"],
+      "text": "Isolerade sessioner, separata identiteter, kostnadstak och stoppfunktion. Obevakad och automatisk körning är förbjuden tills Yuri skriftligen godkänt aktivering. Räknas inte in i timmarna.",
+      "blockerare": "Kräver godkänd säkerhetsgranskning (O3-108) och Yuris beslut OD002 och OD004. Budgeten för nya API-kostnader är 0 kr.",
+      "verifiering": null, "markning": "verifierat"
+    },
+    {
+      "id": "O3-201", "etapp": "O3-E2", "nexus": null,
+      "namn": "Välja och köpa Mac mini",
+      "ansvarig": "Yuri", "granskare": null, "status": "planerad",
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": [],
+      "insats": {"min": 1, "max": 3}, "kvar": {"min": 1, "max": 3},
+      "osakerhet": "medel", "omrade": "framtid", "komponenter": ["k:server"],
+      "text": "Äldre plan: beslut senast 12 feb 2027, förslaget var 32 GB/256 GB plus 4 TB extern disk. Inte avstämt på nytt.",
+      "aldreDatum": "2027-02-12",
+      "blockerare": null, "verifiering": null, "markning": "aldre-plan"
+    },
+    {
+      "id": "O3-202", "etapp": "O3-E2", "nexus": null,
+      "namn": "Mac minin på plats med disk 4 TB och UPS",
+      "ansvarig": "Yuri", "granskare": "Claude", "status": "planerad",
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": ["O3-201"],
+      "insats": {"min": 2, "max": 6}, "kvar": {"min": 2, "max": 6},
+      "osakerhet": "medel", "omrade": "framtid", "komponenter": ["k:server", "pc"],
+      "text": "Från etapp 2 i O.R.T.I. 2.0-roadmapen.",
+      "blockerare": null, "verifiering": null, "markning": "aldre-plan"
+    },
+    {
+      "id": "O3-203", "etapp": "O3-E2", "nexus": null,
+      "namn": "Core: minne, nycklar, händelsebuss och AI-router",
+      "ansvarig": "Claude", "granskare": "GPT", "status": "planerad",
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": ["O3-106", "O3-107", "O3-108", "O3-202"],
+      "insats": {"min": 40, "max": 120}, "kvar": {"min": 40, "max": 120},
+      "osakerhet": "hog", "omrade": "framtid", "komponenter": ["k:server", "k:valvet", "k:claude-api"],
+      "text": "Från etapp 2 i O.R.T.I. 2.0-roadmapen. Ingen design eller kod finns än. Enligt Nexus D006 börjar nya produktfunktioner först när säkerhetsgrunden är godkänd.",
+      "blockerare": null, "verifiering": null, "markning": "aldre-plan"
+    },
+    {
+      "id": "O3-204", "etapp": "O3-E2", "nexus": null,
+      "namn": "Flytta jobb från PC:n enligt rollfördelningen",
+      "ansvarig": "Claude", "granskare": "Yuri", "status": "planerad",
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": ["O3-203"],
+      "insats": {"min": 8, "max": 24}, "kvar": {"min": 8, "max": 24},
+      "osakerhet": "hog", "omrade": "hem", "komponenter": ["pc", "k:server", "k:hemrela"],
+      "text": "Rollerna enligt Yuris beslut 8 dec: PC:n = Home Assistant, hemreläet och backup av Mac minin; Mac minin = Core, lokal AI, minne och nycklar.",
+      "blockerare": null, "verifiering": null, "markning": "aldre-plan"
+    },
+    {
+      "id": "O3-205", "etapp": "O3-E2", "nexus": "ORTI-REL-001",
+      "namn": "Release-grind för första versionen",
+      "ansvarig": "Yuri", "granskare": "Claude", "status": "blockerad",
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": ["O3-203", "O3-204"],
+      "insats": {"min": 2, "max": 6}, "kvar": {"min": 2, "max": 6},
+      "osakerhet": "medel", "omrade": "drift", "komponenter": ["k:github"],
+      "text": "Namngivna tester och utfall, återställningsplan, oberoende granskning och Yuris godkännande av exakt commit. Att den här grinden hör till etapp 2 är Claudes tolkning.",
+      "blockerare": "Står som blockerad i Nexus uppgiftsregister: det finns inget att släppa än.",
+      "verifiering": null, "markning": "osaker"
+    },
+    {
+      "id": "O3-301", "etapp": "O3-E3", "nexus": null,
+      "namn": "Neural Universe (3D-hjärnan), testversion",
+      "ansvarig": "Claude", "granskare": "Yuri", "status": "granskning",
+      "steg": {"implementerad": true, "granskad": false, "testad": true, "driftsatt": false},
+      "beroenden": [],
+      "insats": {"min": 16, "max": 30}, "kvar": {"min": 1, "max": 3},
+      "osakerhet": "lag", "omrade": "skarmar", "komponenter": ["webb", "k:github"],
+      "text": "Byggd och testad i webbläsare på en testgren. Inte granskad av Yuri och inte införd i webben. Testad betyder Claudes egna webbläsartester.",
+      "verifiering": {"tid": "2026-12-12T01:05:00Z", "av": "Claude", "underlag": "my-tv grenen claude/neural-universe-test vid b886e81 (2026-12-11)."},
+      "markning": "verifierat"
+    },
+    {
+      "id": "O3-302", "etapp": "O3-E3", "nexus": null,
+      "namn": "ORTI 3.0-status i hjärnan",
+      "ansvarig": "Claude", "granskare": "Codex", "status": "granskning",
+      "steg": {"implementerad": true, "granskad": false, "testad": true, "driftsatt": false},
+      "beroenden": ["O3-301"],
+      "insats": {"min": 8, "max": 14}, "kvar": {"min": 1, "max": 3},
+      "osakerhet": "lag", "omrade": "skarmar", "komponenter": ["webb", "k:github", "k:gpt-github"],
+      "text": "Den här statusvyn och statuskällan (webb/orti3-status.json). Ligger på testgrenen claude/orti3-status, inte införd i webben.",
+      "verifiering": {"tid": "2026-12-12T01:40:00Z", "av": "Claude", "underlag": "my-tv grenen claude/orti3-status: tools/orti3/test.mjs och tools/orti3/test_vy.py."},
+      "markning": "verifierat"
+    },
+    {
+      "id": "O3-303", "etapp": "O3-E3", "nexus": null,
+      "namn": "Hjärnan inkopplad i menyerna och ugglans knapp",
+      "ansvarig": "Claude", "granskare": "Yuri", "status": "planerad",
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": ["O3-301"],
+      "insats": {"min": 4, "max": 10}, "kvar": {"min": 4, "max": 10},
+      "osakerhet": "medel", "omrade": "skarmar", "komponenter": ["webb", "k:paddan"],
+      "text": "Det som står kvar för Neural Universe: ersätta eller länka från hjarna.html och menyerna, efter Yuris godkännande.",
+      "blockerare": null, "verifiering": null, "markning": "verifierat"
+    },
+    {
+      "id": "O3-304", "etapp": "O3-E3", "nexus": null,
+      "namn": "Driftstatus i hjärnan (online eller offline)",
+      "ansvarig": "Claude", "granskare": "GPT", "status": "planerad",
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": ["O3-203"],
+      "insats": {"min": 8, "max": 20}, "kvar": {"min": 8, "max": 20},
+      "osakerhet": "hog", "omrade": "drift", "komponenter": ["webb", "k:relay", "pc"],
+      "text": "Kroken NU.live finns men inget skickar driftstatus. Installerat betyder inte online.",
+      "blockerare": null, "verifiering": null, "markning": "verifierat"
+    },
+    {
+      "id": "O3-305", "etapp": "O3-E3", "nexus": null,
+      "namn": "Statusfrågor från chatt och röst öppnar statusvyn",
+      "ansvarig": "Claude", "granskare": "GPT", "status": "planerad",
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": ["O3-302"],
+      "insats": {"min": 4, "max": 12}, "kvar": {"min": 4, "max": 12},
+      "osakerhet": "hog", "omrade": "ai", "komponenter": ["k:hejorti-webb", "k:ha-claude", "k:homeassistant", "k:gpt-github"],
+      "text": "Skrivfältet i hjärnan och direktlänken fungerar. Röst (Hej ORTI via Home Assistant) och ChatGPT är inte inkopplade: se docs/orti3.md för gränssnittet som behöver anslutas.",
+      "blockerare": null, "verifiering": null, "markning": "verifierat"
+    },
+    {
+      "id": "O3-306", "etapp": "O3-E3", "nexus": null,
+      "namn": "Röst och hem: lampor, scener och dörrklockan",
+      "ansvarig": "Claude", "granskare": "Yuri", "status": "planerad",
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": [],
+      "insats": {"min": 15, "max": 40}, "kvar": {"min": 15, "max": 40},
+      "osakerhet": "hog", "omrade": "hem", "komponenter": ["k:homeassistant", "k:ha-claude", "voice"],
+      "text": "Från etapp 3 i O.R.T.I. 2.0-roadmapen (planerad till vecka 51). Osäkert: roadmapen säger tre HA Voice hemma, men Yuri sa 9 dec att han inte har några. Claudes HA-nyckel är ogiltig. Nexus regel 3 håller Home Assistant utanför Nexus.",
+      "aldreDatum": "2026-12-20",
+      "blockerare": null, "verifiering": null, "markning": "osaker"
+    },
+    {
+      "id": "O3-307", "etapp": "O3-E3", "nexus": null,
+      "namn": "Lokal AI, minne och Home Command",
+      "ansvarig": "Claude", "granskare": "GPT", "status": "planerad",
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": ["O3-203"],
+      "insats": {"min": 20, "max": 60}, "kvar": {"min": 20, "max": 60},
+      "osakerhet": "hog", "omrade": "ai", "komponenter": ["k:server"],
+      "text": "Från etapp 3 i O.R.T.I. 2.0-roadmapen.",
+      "blockerare": null, "verifiering": null, "markning": "aldre-plan"
+    },
+    {
+      "id": "O3-308", "etapp": "O3-E3", "nexus": null,
+      "namn": "Familjen och iPhone",
+      "ansvarig": "Claude", "granskare": "GPT", "status": "planerad",
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": ["O3-203"],
+      "insats": {"min": 60, "max": 160}, "kvar": {"min": 60, "max": 160},
+      "osakerhet": "hog", "omrade": "familj", "komponenter": ["ios"],
+      "text": "Från etapp 4: iOS-appen, familjekonton, godkänn i telefonen, hemmalistan och Apple Watch. Kräver Apple Developer Program (äldre plan: beslut senast 26 apr 2027).",
+      "aldreDatum": "2027-05-30",
+      "blockerare": null, "verifiering": null, "markning": "aldre-plan"
+    },
+    {
+      "id": "O3-309", "etapp": "O3-E3", "nexus": null,
+      "namn": "Eget moln och resläge",
+      "ansvarig": "Claude", "granskare": "GPT", "status": "planerad",
+      "steg": {"implementerad": false, "granskad": false, "testad": false, "driftsatt": false},
+      "beroenden": ["O3-203"],
+      "insats": {"min": 30, "max": 80}, "kvar": {"min": 30, "max": 80},
+      "osakerhet": "hog", "omrade": "familj", "komponenter": ["k:server"],
+      "text": "Från etapp 5: familjens moln (foton, filer, viktiga papper) och resläget.",
+      "aldreDatum": "2027-06-20",
+      "blockerare": null, "verifiering": null, "markning": "aldre-plan"
+    }
+  ],
+  "beslut": [
+    {"id": "B1", "fraga": "Bekräfta, ändra eller avvisa D001–D008, och välj hur godkännanden skyddas och spåras (OD001, OD003).", "forslag": "Svara punkt för punkt i en kanal som är din egen, inte agenternas delade konto.", "paverkar": ["O3-104", "O3-101"], "senast": null, "markning": "verifierat"},
+    {"id": "B2", "fraga": "I vilken ordning ska de två Nexus-utkasten föras in?", "forslag": "Claudes förslag: avgör grunden först och flytta sedan rättelserna till huvudgrenen, så slipper grunden en runda 3.", "paverkar": ["O3-101", "O3-103", "O3-105"], "senast": null, "markning": "forslag"},
+    {"id": "B3", "fraga": "Får en begränsad statusbild från det privata Nexus visas i det publika my-tv-repot, och vem uppdaterar den?", "forslag": "Ja, som nu: bara ID, namn, status och beslut, uppdaterad för hand av Claude eller GPT i en egen gren, utanför Nexus. Nexus egna agenter rör inte my-tv (Nexus regel 3).", "paverkar": ["O3-302"], "senast": null, "markning": "forslag"},
+    {"id": "B4", "fraga": "Vilken Mac mini ska köpas, och när?", "forslag": "Äldre förslag: 32 GB/256 GB plus 4 TB extern disk, beslut senast 12 feb 2027. Bör stämmas av efter etapp 1.", "paverkar": ["O3-201"], "senast": "2027-02-12", "markning": "aldre-plan"},
+    {"id": "B5", "fraga": "Hur många röstenheter (HA Voice) finns hemma?", "forslag": "Behövs för att planera O3-306. Roadmapen och ditt besked 9 dec säger olika.", "paverkar": ["O3-306"], "senast": null, "markning": "osaker"},
+    {"id": "B6", "fraga": "Ska ORTI 3.0-vyn och Neural Universe föras in i webben?", "forslag": "Efter Codex granskning av PR:en och att du provat testlänken.", "paverkar": ["O3-301", "O3-302", "O3-303"], "senast": null, "markning": "forslag"}
+  ],
+  "hinder": [
+    {"id": "H1", "text": "Nexus-grunden kan inte föras in förrän Yuris ägarbeslut (B1, B2) finns.", "paverkar": ["O3-101", "O3-103", "O3-105"]},
+    {"id": "H2", "text": "Det finns ingen teknisk koppling mellan Nexus och my-tv. Statusbilden här förs över för hand och kan bli gammal.", "paverkar": ["O3-302"]},
+    {"id": "H3", "text": "Nexus D006 pausar nya produktfunktioner (bland annat Core) tills säkerhetsgrunden är godkänd, så de äldre datumen för Mac mini och Core gäller inte.", "paverkar": ["O3-203"]},
+    {"id": "H4", "text": "Röst och ChatGPT är inte kopplade till hjärnan. Bara skrivfältet, knappen och direktlänken fungerar.", "paverkar": ["O3-305"]}
+  ],
+  "nastaSteg": [
+    {"text": "Yuri tar besluten B1 och B2 för Nexus-grunden.", "ansvarig": "Yuri", "uppgift": "O3-104"},
+    {"text": "Yuri för in grunden och rättelserna i Nexus.", "ansvarig": "Yuri", "uppgift": "O3-105"},
+    {"text": "Därefter: GPT tar säkerhetsgranskningen, Claude projektminnet och GPT meddelandevägen.", "ansvarig": "GPT och Claude", "uppgift": "O3-108"},
+    {"text": "Codex granskar ORTI 3.0-vyn i my-tv och Yuri provar testlänken.", "ansvarig": "Codex och Yuri", "uppgift": "O3-302"}
+  ]
+}
