@@ -1,5 +1,5 @@
 {
- "updated": 1797032253489,
+ "updated": 1797087087513,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -11,8 +11,9 @@
    "stop": 1797103800000,
    "live": true,
    "channels": [
-    "LaLiga HD",
+    "ESPN FHD CO",
     "Movistar LaLiga 2 HD",
+    "LaLiga HD",
     "Movistar Liga de Campeones 1",
     "TSN 4 HD CA",
     "SuperSport La Liga",
@@ -21,12 +22,12 @@
     "TV2 Sport Premium 1 HD NO",
     "Eleven Sports 2 FHD",
     "Go3 Sport FHD LT",
-    "beIN SPORTS 4 HEVC°",
-    "Canal+ Sport FHD PL"
+    "beIN SPORTS 4 HEVC°"
    ],
    "channel_ids": [
-    "46:mlaliga.es",
+    "230:espn.co",
     "46:mlaliga2.es",
+    "46:mlaliga.es",
     "46:mligadecampeones1.es",
     "229:tsn4.ca",
     "253:supersportlaliga.za",
@@ -35,24 +36,23 @@
     "157:tv2sportpremium.no",
     "174:elevensports2.pt",
     "209:go3sport.lt",
-    "150:beinsports4.qa",
-    "52:canalplussport.pl"
+    "150:beinsports4.qa"
    ],
    "channel_langs": [
     "es",
     "es",
     "es",
+    "es",
     "en",
     "en",
     "en",
     "en",
-    "xx",
     "xx",
     "xx",
     "xx",
     "xx"
    ],
-   "more": 9
+   "more": 14
   },
   {
    "title": "Real Zaragoza – Barcelona",
@@ -90,37 +90,37 @@
   "thesportsdb: HTTPError"
  ],
  "guide": {
-  "channels": 5735,
-  "programmes": 282263,
-  "barca_listings": 88,
-  "until": "2026-12-13T02:00:00+01:00"
+  "channels": 5734,
+  "programmes": 293720,
+  "barca_listings": 117,
+  "until": "2026-12-13T17:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-12 07:50 | Barcelona Gipsy Balkan Оrchestra1. део\n \n \n Barcelona Gipsy Balkan Оrchestra1. део  | 57 min",
   "12-12 18:31 | Barcelona Gipsy Balkan Оrchestra1. део (R)\n \n \n Barcelona Gipsy Balkan Оrchestra1. део (R) | 59 min",
-  "12-12 00:00 | Košarka – Španska liga: Barcelona – Lleida  | 120 min",
+  "12-13 10:00 | Košarka – Euroleague: Partizan – Barcelona  | 120 min",
+  "12-13 13:00 | Fudbal – Španska liga: Malaga – Barcelona  | 120 min",
   "12-12 18:00 | Barcelona vs. Malaga CF  | 150 min",
+  "12-12 22:50 | Španjolska liga: Malaga - Barcelona  | 110 min",
+  "12-13 07:35 | Španjolska liga: Malaga - Barcelona  | 110 min",
   "12-12 18:30 | Malaga-Barcelona  | 120 min",
+  "12-13 01:00 | Malaga-Barcelona  | 120 min",
+  "12-13 12:00 | Malaga-Barcelona  | 120 min",
   "12-12 18:25 | Piłka nożna: Liga hiszpańska - mecz: Malaga CF - FC Barcelona  | 135 min",
+  "12-13 11:50 | Piłka nożna: Liga hiszpańska - mecz: Malaga CF - FC Barcelona  | 125 min",
   "12-12 18:30 | Futboll: La Liga Malaga - Barcelona  | 150 min",
+  "12-13 01:25 | Futboll: La Liga Malaga - Barcelona  | 135 min",
   "12-12 18:30 | Malaga-Barcelona  | 120 min",
-  "12-12 00:10 | LaLiga EA Sports: Barcelona - Celta  | 115 min",
-  "12-12 02:00 | UEFA Champions League: FC Barcelona - Manchester City  | 120 min",
+  "12-13 01:00 | Malaga-Barcelona  | 120 min",
+  "12-13 12:00 | Malaga-Barcelona  | 120 min",
+  "12-13 06:00 | LaLiga EA Sports: Málaga - Barcelona  | 115 min",
   "12-12 16:10 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Valencia Basket  | 165 min",
   "12-12 22:45 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 160 min",
-  "12-12 04:00 | 6 Hours of Barcelona, Fecha 7  | 60 min",
-  "12-12 01:00 | Euroleague: Partizan - Barcelona  | 105 min",
-  "12-12 11:00 | Euroleague: Partizan - Barcelona  | 90 min",
-  "12-12 02:00 | UEFA Champions League: FC Barcelona - Manchester City  | 120 min",
-  "12-12 22:00 | Málaga vs. Barcelona  | 60 min",
-  "12-12 18:15 | LaLiga: Málaga – Barcelona | 135 min",
-  "12-12 18:15 | LaLiga: Málaga – Barcelona | 135 min",
-  "12-12 18:20 | La Liga EA Sports 2026-27 - Málaga x Barcelona (Direto)  | 130 min",
-  "12-12 18:20 | La Liga EA Sports 2026-27 - Málaga x Barcelona (Direto)  | 130 min",
-  "12-12 18:20 | La Liga EA Sports 2026-27 - Málaga x Barcelona (Direto)  | 130 min",
-  "12-12 00:10 | LaLiga EA Sports: Barcelona - Celta  | 115 min",
-  "12-12 18:30 | Malaga vs Barcelona  | 124 min",
-  "12-12 18:30 | Malaga-Barcelona  | 120 min"
+  "12-12 18:20 | Málaga vs. Barcelona  | 130 min",
+  "12-13 03:20 | Málaga vs. Barcelona  | 60 min",
+  "12-13 13:00 | Málaga vs. Barcelona  | 60 min",
+  "12-13 01:20 | Málaga vs. Barcelona  | 130 min",
+  "12-13 12:00 | Málaga vs. Barcelona  | 60 min",
+  "12-12 18:30 | UŽIVO: Španjolska liga: Malaga - Barcelona  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
