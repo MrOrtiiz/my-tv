@@ -1,5 +1,5 @@
 {
- "updated": 1797022837017,
+ "updated": 1797104844752,
  "source": "iptv-org (github.com/iptv-org/iptv)",
  "groups": [
   {
@@ -39,6 +39,21 @@
      "name": "Expressen TV",
      "logo": "https://i.imgur.com/ai0BIci.png",
      "url": "https://cdn0-03837-liveedge0.dna.ip-only.net/03837-liveedge0/smil:03837-tx2/playlist.m3u8"
+    },
+    {
+     "name": "Investigation Discovery",
+     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/InvestigationDiscoveryLogo2020.svg/960px-InvestigationDiscoveryLogo2020.svg.png",
+     "url": "https://bygeremixd.alwaysdata.net/huhu/huhusito.php?id=4202971985"
+    },
+    {
+     "name": "V Series",
+     "logo": "https://i.imgur.com/IXWuXB0.png",
+     "url": "https://bygeremixd.alwaysdata.net/huhu/huhusito.php?id=1612689771"
+    },
+    {
+     "name": "V Sport Golf",
+     "logo": "https://i.imgur.com/wCw8Pmz.png",
+     "url": "https://bygeremixd.alwaysdata.net/huhu/huhusito.php?id=343931295"
     },
     {
      "name": "Are we there Yet?",
@@ -92,7 +107,7 @@
     },
     {
      "name": "NatureTime",
-     "logo": "https://i.imgur.com/72JmyjM.png",
+     "logo": "",
      "url": "https://amg00090-blueantmedia-naturetime-samsungse-axgcn.amagi.tv/playlist/amg00090-blueantmedia-naturetime-samsungse/playlist.m3u8"
     },
     {
@@ -187,7 +202,7 @@
     },
     {
      "name": "Andromeda",
-     "logo": "https://i.imgur.com/6ot2lmd.png",
+     "logo": "",
      "url": "https://jmp2.uk/plu-617807a1a3a6160007f615e4.m3u8"
     },
     {
@@ -589,21 +604,6 @@
      "name": "Love Boat",
      "logo": "",
      "url": "https://jmp2.uk/plu-654a517ff91d250008ac2d4a.m3u8"
-    },
-    {
-     "name": "Lyxfällan",
-     "logo": "https://images.pluto.tv/channels/61c18f62f5acaf0007f83135/colorLogoPNG.png",
-     "url": "https://jmp2.uk/plu-61c18f62f5acaf0007f83135.m3u8"
-    },
-    {
-     "name": "Lyxfällan Danmark",
-     "logo": "https://images.pluto.tv/channels/61c19165decece0007e9b2f3/colorLogoPNG.png",
-     "url": "https://jmp2.uk/plu-61c19165decece0007e9b2f3.m3u8"
-    },
-    {
-     "name": "Lyxfällan Norge",
-     "logo": "https://images.pluto.tv/channels/67f7d328efc5473b6b4ac5f4/colorLogoPNG_1745915912635.png",
-     "url": "https://jmp2.uk/plu-67f7d328efc5473b6b4ac5f4.m3u8"
     }
    ]
   },
@@ -1031,11 +1031,6 @@
      "url": "https://directes-tv-int.3catdirectes.cat/live-content/esport3-hls/master.m3u8"
     },
     {
-     "name": "Estepona Televisión",
-     "logo": "https://i.imgur.com/rMAB720.png",
-     "url": "https://cloudvideo.servers10.com:8081/8022/index.m3u8"
-    },
-    {
      "name": "ETB 1",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/ETB1_2022_logo.svg/960px-ETB1_2022_logo.svg.png",
      "url": "https://cdn1.etbon.eus/etb1/index.m3u8"
@@ -1106,6 +1101,11 @@
      "url": "https://d1k3vzh2ivy22k.cloudfront.net/Historia1080.m3u8"
     },
     {
+     "name": "Huelva TV",
+     "logo": "https://i.imgur.com/hEnpvKj.png",
+     "url": "https://directo.huelvatv.com/memfs/fea7d645-d064-45ca-ae1e-31e4fdde255c.m3u8"
+    },
+    {
      "name": "Imás TV",
      "logo": "",
      "url": "https://secure3.todostreaming.es/live/imastv-livestream.m3u8"
@@ -1129,16 +1129,6 @@
      "name": "Lancelot TV",
      "logo": "",
      "url": "https://5c0956165db0b.streamlock.net:8090/directo/_definst_/lancelot.television/master.m3u8"
-    },
-    {
-     "name": "Logos TV",
-     "logo": "https://i.imgur.com/Kr3U3Ub.png",
-     "url": "https://streamer1.streamhost.org/salive/logosH/master.m3u8"
-    },
-    {
-     "name": "Logos TV Kids",
-     "logo": "https://i.imgur.com/Kr3U3Ub.png",
-     "url": "https://streamer1.streamhost.org/salive/logoskidsH/playlist.m3u8"
     },
     {
      "name": "Love The Planet",
@@ -1224,11 +1214,6 @@
      "name": "Platzi TV",
      "logo": "https://i.imgur.com/vEzeqHP.png",
      "url": "https://mdstrm.com/live-stream-playlist/629a63ae8df27c082901f78b.m3u8"
-    },
-    {
-     "name": "POP World TV",
-     "logo": "https://i.imgur.com/LQB6G3s.jpg",
-     "url": "https://janus.xpbroadcasting.com:8443/hls/popworld.m3u8"
     },
     {
      "name": "Popular TV Cantabria",
@@ -1359,6 +1344,21 @@
      "name": "Telemino",
      "logo": "https://i.imgur.com/8hWehAQ.png",
      "url": "https://laregionlive.flumotion.cloud/laregionlive/smil:channel1.smil/playlist.m3u8"
+    },
+    {
+     "name": "Telemotril",
+     "logo": "https://i.imgur.com/4nspLHb.png",
+     "url": "https://video.telemotril.com/telemotril-channel-1/index.m3u8"
+    },
+    {
+     "name": "Teleonuba",
+     "logo": "https://i.imgur.com/cHMfmO7.png",
+     "url": "https://5f71743aa95e4.streamlock.net:1936/Teleonuba/endirecto/playlist.m3u8"
+    },
+    {
+     "name": "Television Canaria",
+     "logo": "https://rtvc.es/archivos/2020/03/logo-mobilretina.png",
+     "url": "https://rtvclive.flumotion.cloud/rtvc1live/smil:channel1PRG.smil/playlist.m3u8"
     }
    ]
   },
@@ -1714,6 +1714,11 @@
      "name": "Teledeporte",
      "logo": "https://i.ibb.co/0jxLdjnY/TDP.png",
      "url": "https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8"
+    },
+    {
+     "name": "V Sport Golf",
+     "logo": "https://i.imgur.com/wCw8Pmz.png",
+     "url": "https://bygeremixd.alwaysdata.net/huhu/huhusito.php?id=343931295"
     },
     {
      "name": "Trace Sport Stars",
@@ -2096,11 +2101,6 @@
      "url": "https://amg01753-narrativeuk-amg01753c2-lg-gb-1832.playouts.now.amagi.tv/playlist/amg01753-narrativeuk-greatchristmas-lggb/playlist.m3u8"
     },
     {
-     "name": "Hala London",
-     "logo": "https://i.imgur.com/bM4VZDH.png",
-     "url": "https://halalondon-live.ercdn.net/halalondon/halalondon.m3u8"
-    },
-    {
      "name": "Hellenic TV",
      "logo": "https://i.imgur.com/NE7ddhC.png",
      "url": "https://l5.cloudskep.com/hellenictv/htv/playlist.m3u8"
@@ -2169,6 +2169,11 @@
      "name": "Master Chefs Academy TV",
      "logo": "https://platform-iuoamc.uk/storage/tv/branding/mca-tv-official-logo.png",
      "url": "https://platform-iuoamc.uk/iptv/mca-tv/index.m3u8"
+    },
+    {
+     "name": "Moonbug Kids",
+     "logo": "https://i.imgur.com/vZHtxQb.png",
+     "url": "https://mumbai-edge.smartplaytv.in/Moonbug/index.m3u8"
     }
    ]
   }
