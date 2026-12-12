@@ -11,6 +11,8 @@
   Moduler: neural/modell.js (datamodellen), neural/universum.js (3D-motorn och scenen), neural/granssnitt.js (gränssnittet).
   Data: kopplingar.json, roadmap-data.js och hjarna-data.js (samma som hjarna.html och roadmapen). Inga bibliotek, inga CDN, inga nycklar.
   Adressval: ?niva=1 (stängd hjärna) ?niva=2 (universum) ?tv (presentationsläge) ?utanregister (testa saknad datakälla)
+  ORTI 3.0 (projektstatus, källa orti3-status.json): ?orti3 eller #orti3 öppnar statusen direkt; ?orti3=O3-E1 (etapp),
+  ?orti3=O3-203 (uppgift), &fraga=Var%20är%20vi (visar det korta svaret). Se docs/orti3.md.
 -->
 <style>
 :root{color-scheme:dark;--bg:#02060D;--mid:#071524;--bg2:#030509;--ink:#C4E4F2;--dim:#728A9D;--holo:#285D80;--cream:#FFF1CF;--gold:#E3AE4A;
@@ -184,6 +186,57 @@ a{color:#8FD3F0}
   #skip{bottom:calc(env(safe-area-inset-bottom) + 132px);right:12px}
   #statusmenu{right:8px;left:8px;width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 74px)}
 }
+/* ORTI 3.0: projektstatus (neural/orti3-vy.js) */
+.o3btn{border-color:rgba(78,214,160,.32);color:#BDF2DC}
+.o3btn[aria-pressed=true]{border-color:rgba(78,214,160,.6);background:rgba(78,214,160,.1);color:#E2FBF0}
+#o3{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 64px);bottom:88px;width:380px;z-index:5;display:flex;flex-direction:column;overflow:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#o3.closed{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}
+#o3 .head{padding:16px 16px 10px;display:flex;gap:12px;align-items:flex-start}
+#o3 .head h2{font-size:20px;line-height:1.2}
+#o3 .head .x{margin-left:auto}
+#o3 .body{flex:1;overflow:auto;padding:14px 16px 18px;scrollbar-width:none} #o3 .body::-webkit-scrollbar{display:none}
+.o3state{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.o3state.ok{color:#9BE7C8;border-color:rgba(78,214,160,.3)} .o3state.gammal{color:#F2C77A;border-color:rgba(227,174,74,.4)} .o3state.fel,.o3state.saknas{color:#FFB0A6;border-color:rgba(255,122,107,.45)}
+.o3alert{border:1px solid rgba(255,122,107,.4);background:rgba(255,122,107,.07);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:#FFD2CB}
+.o3alert.gammal{border-color:rgba(227,174,74,.4);background:rgba(227,174,74,.07);color:#F8DDA8}
+.o3steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 14px}
+.o3steps button{position:relative;text-align:left;padding:9px 10px 10px;border-radius:12px;border:1px solid var(--line);font-size:12px;line-height:1.3;color:var(--dim);background:rgba(2,6,13,.2)}
+.o3steps button b{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--dim);margin-bottom:2px}
+.o3steps button.cur{border-color:rgba(78,214,160,.5);color:var(--ink);background:rgba(78,214,160,.07)}
+.o3steps button.cur b{color:#9BE7C8}
+.o3steps button.done{color:var(--ink)}
+.o3here{display:inline-block;margin-top:6px;font-size:10.5px;font-weight:600;color:#9BE7C8}
+.o3big{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.05;color:#E6F3FA;font-variant-numeric:tabular-nums}
+.o3kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 6px}
+.o3kpi>div{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(2,6,13,.2)}
+.o3kpi small{display:block;color:var(--dim);font-size:11.5px;margin-top:4px;line-height:1.3}
+.o3band{position:relative;height:6px;border-radius:3px;background:rgba(139,200,232,.12);margin-top:8px;overflow:hidden}
+.o3band i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,rgba(78,214,160,.55),rgba(255,241,207,.7))}
+.o3band i.lo{background:#4ED6A0}
+.o3answer{border:1px solid rgba(78,214,160,.35);background:rgba(78,214,160,.06);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:13px;white-space:pre-line;color:#D6F5E8}
+.o3answer .q{display:block;font-size:11.5px;color:#9BE7C8;margin-bottom:6px;white-space:normal}
+.o3task{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:8px;border-radius:10px;font-size:13px}
+.o3task:hover{background:rgba(139,200,232,.07)}
+.o3task .id{flex:none;font:11px ui-monospace,Menlo,monospace;color:var(--dim);padding-top:2px;width:48px}
+.o3task .nm{flex:1}
+.o3task .st{flex:none;font-size:11.5px;white-space:nowrap;padding-top:1px}
+.o3dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:0}
+.o3mark{display:inline-block;font-size:11px;color:var(--dim);border:1px dashed rgba(139,200,232,.3);border-radius:999px;padding:1px 7px;margin:2px 4px 2px 0}
+.o3mark.forslag{color:#CDB8FF;border-color:rgba(181,140,255,.45)} .o3mark.aldre-plan{color:#F2C77A;border-color:rgba(227,174,74,.45)} .o3mark.osaker{color:#FFB0A6;border-color:rgba(255,122,107,.45)}
+.o3stg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.o3stg span{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.o3stg span.on{color:#9BE7C8;border-color:rgba(78,214,160,.4)}
+.o3h{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);font-weight:600;margin:14px 0 6px}
+.o3left h3 .new{font-size:10px;letter-spacing:.04em;color:#9BE7C8;border:1px solid rgba(78,214,160,.4);border-radius:999px;padding:1px 6px;margin-left:6px;text-transform:none}
+.o3left .open{margin-top:10px;width:100%;justify-content:center}
+@media (max-width:760px){
+  #o3{left:8px;right:8px;width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 74px);height:56vh;border-radius:22px;z-index:7}
+  #o3.closed{transform:translateY(calc(100% + 90px))}
+  #o3 .head{padding-top:18px} #o3 .head::before{content:"";position:absolute;left:50%;top:7px;width:36px;height:4px;border-radius:2px;background:rgba(196,228,242,.25);transform:translateX(-50%)}
+  .o3btn{order:4}
+}
+body.tv #o3{display:flex!important}
+@media (min-width:2400px){#o3{width:440px}}
 /* TV och presentation: minimalt gränssnitt */
 body.tv #left,body.tv #b-left,body.tv #right,body.tv #crumbs,body.tv .search,body.tv .seg,body.tv #bottom .wide,body.tv #hint{display:none!important}
 body.tv #top .title{font-size:20px}
@@ -205,11 +258,12 @@ body.tv #top .title{font-size:20px}
   <a class="back" href="index.html" id="backlink"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>O.R.T.I.</a>
   <div class="title">O.R.T.I. — Neural Universe<span class="badge">Testversion</span></div>
   <div class="sp"></div>
-  <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="q" type="search" placeholder="Sök i O.R.T.I." autocomplete="off" aria-label="Sök i O.R.T.I."><div id="qres" class="glass hide" role="listbox"></div></div>
+  <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="q" type="search" placeholder="Sök eller fråga: Var är vi?" autocomplete="off" aria-label="Sök i O.R.T.I. eller fråga om ORTI 3.0"><div id="qres" class="glass hide" role="listbox"></div></div>
   <nav class="seg" id="views" aria-label="Visa">
     <button type="button" data-v="universe">Universum</button><button type="button" data-v="sphere">Hjärna</button><button type="button" data-v="network">Nätverk</button><button type="button" data-v="evolution">Tidslinje</button>
   </nav>
-  <button class="ib" type="button" id="b-status" aria-pressed="false" aria-haspopup="true">Status</button>
+  <button class="ib o3btn" type="button" id="b-o3" aria-pressed="false" aria-controls="o3" title="Projektstatus för ORTI 3.0, den nya roadmapen">ORTI 3.0</button>
+  <button class="ib" type="button" id="b-status" aria-pressed="false" aria-haspopup="true" title="Visuella tillstånd (demonstration)">Demo</button>
   <button class="ib icon" type="button" id="b-dev" aria-pressed="false" aria-label="Inställningar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
 </header>
 <nav id="crumbs" class="glass" aria-label="Var du är"></nav>
@@ -219,11 +273,12 @@ body.tv #top .title{font-size:20px}
 
 <aside id="left" class="glass" aria-label="Översikt">
   <canvas id="mini" aria-label="Den stängda hjärnan. Tryck för att stänga hjärnan."></canvas>
+  <div class="sec o3left" id="o3sec" aria-live="polite"></div>
   <div class="sec" style="margin-top:8px"><div class="big" id="total">–</div><div class="muted small" id="totalsub">komponenter</div></div>
   <div class="sec"><h3>Status</h3><div class="chips" id="statuschips"></div></div>
   <div class="sec"><h3>Visualisering</h3><div class="modes" id="modes"></div></div>
   <div class="sec"><h3>Områden</h3><div class="chips" id="areachips"></div></div>
-  <div class="sec" id="progsec"><h3>Projektets färdigställande</h3><div><span id="prog">–</span> <span class="muted small">enligt roadmapen</span></div><div class="bar"><i id="progbar"></i></div></div>
+  <div class="sec" id="progsec"><h3>O.R.T.I. 2.0 · historik</h3><div><span id="prog">–</span> <span class="muted small">enligt den äldre roadmapen, avstämd 10 dec</span></div><div class="bar"><i id="progbar"></i></div></div>
   <div class="sec note" id="srcnote"></div>
 </aside>
 <button class="ib icon" type="button" id="b-left" aria-pressed="false" aria-label="Visa eller dölj översikten"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9 4.5v15"/></svg></button>
@@ -235,6 +290,11 @@ body.tv #top .title{font-size:20px}
   <div class="body" id="rbody"></div>
 </aside>
 
+<aside id="o3" class="glass closed" aria-label="ORTI 3.0: projektstatus">
+  <div class="head"><div><div class="muted small" id="o3kind">Projektstatus · ny roadmap</div><h2 id="o3title">ORTI 3.0</h2><div id="o3sub" class="small" style="margin-top:4px"></div></div><button class="ib icon x" type="button" id="b-o3close" aria-label="Stäng projektstatus"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="tabs" id="o3tabs" role="tablist"></div>
+  <div class="body" id="o3body"></div>
+</aside>
 <div id="statusmenu" class="glass pop hide" role="menu" aria-label="Visuella tillstånd (demonstration)"></div>
 
 <aside id="dev" class="glass hide" aria-label="Utvecklingspanel"></aside>
@@ -270,5 +330,7 @@ body.tv #top .title{font-size:20px}
 <script src="neural/modell.js"></script>
 <script src="neural/universum.js"></script>
 <script src="neural/granssnitt.js"></script>
+<script src="neural/orti3.js"></script>
+<script src="neural/orti3-vy.js"></script>
 </body>
 </html>
