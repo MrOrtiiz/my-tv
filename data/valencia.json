@@ -1,59 +1,8 @@
 {
- "updated": 1797141522882,
+ "updated": 1797198270061,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
-  {
-   "title": "Atlético Madrid – Valencia",
-   "competition": "LaLiga",
-   "rival_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png",
-   "start": 1797166800000,
-   "stop": 1797174000000,
-   "live": true,
-   "channels": [
-    "DAZN La Liga HD",
-    "SuperSport La Liga",
-    "beIN Sports 1 AU",
-    "ESPN Deportes US",
-    "TV2 Sport Premium 1 HD NO",
-    "Go3 Sport 2 FHD LT",
-    "VIP beIN SPORTS 2 FHD",
-    "Nova Sport 4 FHD CZ",
-    "Ziggo Sport 5 FHD NL",
-    "Ziggo Sport Docu HD NL",
-    "Super Sport 2 AL",
-    "Sport Klub 1 FHD HR"
-   ],
-   "channel_ids": [
-    "46:daznlaliga.es",
-    "253:supersportlaliga.za",
-    "227:beinsports1.au",
-    "110:espndeportes.us",
-    "157:tv2sportpremium.no",
-    "209:go3sport2.lt",
-    "150:beinsports2.qa",
-    "258:6123",
-    "252:ziggosport5.nl",
-    "252:ziggosportdocu.nl",
-    "89:supersport2.al",
-    "271:TgRFnlgrT376"
-   ],
-   "channel_langs": [
-    "es",
-    "en",
-    "en",
-    "en",
-    "xx",
-    "xx",
-    "xx",
-    "xx",
-    "xx",
-    "xx",
-    "xx",
-    "xx"
-   ],
-   "more": 7
-  },
   {
    "title": "Sant Andreu – Valencia",
    "competition": "Copa del Rey",
@@ -90,37 +39,37 @@
   "thesportsdb: LookupError"
  ],
  "guide": {
-  "channels": 5734,
-  "programmes": 289013,
-  "barca_listings": 60,
-  "until": "2026-12-14T07:00:00+01:00"
+  "channels": 5733,
+  "programmes": 294704,
+  "barca_listings": 28,
+  "until": "2026-12-14T17:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-13 14:00 | Atl Madrid-Valencia  | 120 min",
-  "12-13 06:50 | Maratón de Valencia  | 165 min",
-  "12-13 10:00 | Maratón de Valencia  | 165 min",
-  "12-13 14:00 | Atl Madrid-Valencia  | 120 min",
+  "12-14 09:00 | Košarka – Euroleague: Valencia – Crvena zvezda  | 120 min",
+  "12-14 12:00 | Fudbal – Španska liga: Atletico Madrid – Valencia  | 120 min",
+  "12-14 14:25 | Španjolska liga: Atletico Madrid - Valencia  | 110 min",
+  "12-14 06:00 | Atl Madrid-Valencia  | 120 min",
+  "12-14 06:00 | Atl Madrid-Valencia  | 120 min",
   "12-14 02:00 | LaLiga HL 26/27 A Madrid v Valencia  | 5 min",
-  "12-13 19:35 | Valencia Marathon HL '26  | 10 min",
-  "12-13 18:00 | UŽIVO: Španjolska košarka: Manresa - Valencia  | 120 min",
-  "12-13 14:00 | UŽIVO: Španjolska liga: Atletico Madrid - Valencia  | 120 min",
-  "12-13 13:45 | LaLiga: Atlético Madrid – Valencia | 135 min",
-  "12-13 13:45 | LaLiga: Atlético Madrid – Valencia | 135 min",
-  "12-13 14:01 | LaLiga: Atlético Madrid – Valencia | 134 min",
-  "12-13 14:01 | LaLiga: Atlético Madrid – Valencia | 134 min",
-  "12-13 14:01 | LaLiga: Atlético Madrid – Valencia | 134 min",
-  "12-13 14:00 | Atletico vs Valencia  | 134 min",
-  "12-13 14:00 | Atl Madrid-Valencia  | 120 min",
-  "12-13 18:00 | Košarka – Španska liga: Manresa – Valencia  | 120 min",
-  "12-13 14:00 | Fudbal – Španska liga: Atletico Madrid – Valencia  | 135 min",
-  "12-13 13:55 | LIVE: LaLiga - Atletico Madrid vs Valencia  | 125 min",
-  "12-13 14:00 | Atletico Madrid - Valencia  | 120 min",
-  "12-13 14:00 | Atletico Madrid - Valencia  | 120 min",
-  "12-13 13:50 | LaLiga: Atlético Madrid – Valencia | 130 min",
-  "12-13 13:45 | LaLiga: Atlético Madrid – Valencia | 120 min",
-  "12-13 15:55 | LaLiga EA Sports - Matchday 16: Atletico Madrid vs Valencia  | 125 min",
+  "12-14 17:35 | Euroleague: Valencia - Crvena zvezda  | 105 min",
+  "12-14 06:00 | Atl Madrid-Valencia  | 120 min",
+  "12-14 15:00 | Fudbal – Španska liga: Atletico Madrid – Valencia  | 120 min",
+  "12-14 06:00 | Košarka – Euroleague: Valencia – Crvena zvezda  | 120 min",
+  "12-14 09:00 | Košarka – Euroleague: Valencia – Crvena zvezda  | 120 min",
   "12-14 01:00 | LaLiga 26/27: A Madrid v Valencia  | 120 min",
-  "12-13 13:55 | Atlético Madrid - Valencia CF (158)  | 135 min"
+  "12-14 07:05 | LaLiga HL 26/27 A Madrid v Valencia  | 5 min",
+  "12-14 07:30 | LaLiga HL 26/27 A Madrid v Valencia  | 5 min",
+  "12-14 07:55 | LaLiga HL 26/27 A Madrid v Valencia  | 5 min",
+  "12-14 10:15 | LaLiga EA Sports - Matchday 16: Atletico Madrid vs Valencia  | 120 min",
+  "12-14 19:30 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
+  "12-14 20:40 | LaLiga EA Sports Blitz Highlights - Matchday 16: Atletico Madrid vs Valencia  | 5 min",
+  "12-14 13:00 | Atlético Madrid - Valencia CF (158)  | 110 min",
+  "12-14 05:00 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
+  "12-13 23:30 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 105 min",
+  "12-13 23:30 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 105 min",
+  "12-14 05:00 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
+  "12-14 05:00 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
+  "12-13 23:30 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 105 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -150,8 +99,8 @@
     "team": "Atlético Madrid",
     "short": "Atlético",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png",
-    "points": 34,
-    "played": 16,
+    "points": 35,
+    "played": 17,
     "gd": 15,
     "barca": false
    },
@@ -177,12 +126,12 @@
    },
    {
     "rank": 6,
-    "team": "Villarreal",
-    "short": "Villarreal",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png",
-    "points": 24,
-    "played": 16,
-    "gd": 6,
+    "team": "Real Sociedad",
+    "short": "Real Sociedad",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/89.png",
+    "points": 25,
+    "played": 17,
+    "gd": -6,
     "barca": false
    },
    {
@@ -190,19 +139,19 @@
     "team": "Athletic Club",
     "short": "Athletic",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/93.png",
-    "points": 23,
-    "played": 15,
+    "points": 24,
+    "played": 16,
     "gd": 9,
     "barca": false
    },
    {
     "rank": 8,
-    "team": "Real Sociedad",
-    "short": "Real Sociedad",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/89.png",
-    "points": 22,
+    "team": "Villarreal",
+    "short": "Villarreal",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png",
+    "points": 24,
     "played": 16,
-    "gd": -8,
+    "gd": 6,
     "barca": false
    },
    {
@@ -227,22 +176,22 @@
    },
    {
     "rank": 11,
+    "team": "Deportivo",
+    "short": "Deportivo",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/90.png",
+    "points": 19,
+    "played": 16,
+    "gd": -4,
+    "barca": false
+   },
+   {
+    "rank": 12,
     "team": "Osasuna",
     "short": "Osasuna",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/97.png",
     "points": 19,
     "played": 15,
     "gd": -8,
-    "barca": false
-   },
-   {
-    "rank": 12,
-    "team": "Deportivo",
-    "short": "Deportivo",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/90.png",
-    "points": 18,
-    "played": 15,
-    "gd": -4,
     "barca": false
    },
    {
@@ -270,8 +219,8 @@
     "team": "Valencia",
     "short": "Valencia",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
-    "points": 16,
-    "played": 15,
+    "points": 17,
+    "played": 16,
     "gd": -8,
     "barca": true
    },
@@ -301,8 +250,8 @@
     "short": "Getafe",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2922.png",
     "points": 13,
-    "played": 15,
-    "gd": -16,
+    "played": 16,
+    "gd": -18,
     "barca": false
    },
    {
@@ -328,14 +277,6 @@
   ]
  },
  "form": [
-  {
-   "date": "2026-11-10T20:00Z",
-   "res": "V",
-   "opp": "UE Tavernes",
-   "home": false,
-   "comp": "Copa del Rey",
-   "score": "6–0"
-  },
   {
    "date": "2026-11-21T15:15Z",
    "res": "V",
@@ -367,13 +308,21 @@
    "home": false,
    "comp": "LaLiga",
    "score": "3–0"
+  },
+  {
+   "date": "2026-12-13T13:00Z",
+   "res": "O",
+   "opp": "Atlético",
+   "home": false,
+   "comp": "LaLiga",
+   "score": "2–2"
   }
  ],
  "scorers": [
   {
    "name": "Raphinha",
    "team": "Barcelona",
-   "goals": 21,
+   "goals": 22,
    "barca": false
   },
   {
@@ -383,14 +332,14 @@
    "barca": false
   },
   {
-   "name": "Lamine Yamal",
-   "team": "Barcelona",
-   "goals": 12,
+   "name": "Yassir Zabiri",
+   "team": "Racing Santander",
+   "goals": 13,
    "barca": false
   },
   {
-   "name": "Yassir Zabiri",
-   "team": "Racing Santander",
+   "name": "Lamine Yamal",
+   "team": "Barcelona",
    "goals": 12,
    "barca": false
   },

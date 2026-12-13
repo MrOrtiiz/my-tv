@@ -1,5 +1,5 @@
 {
- "updated": 1797141500835,
+ "updated": 1797198255724,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -39,37 +39,37 @@
   "thesportsdb: HTTPError"
  ],
  "guide": {
-  "channels": 5734,
-  "programmes": 289013,
-  "barca_listings": 58,
-  "until": "2026-12-14T04:30:00+01:00"
+  "channels": 5733,
+  "programmes": 294704,
+  "barca_listings": 31,
+  "until": "2026-12-14T19:30:00+01:00"
  },
  "barca_titles_seen": [
-  "12-13 10:00 | Košarka – Euroleague: Partizan – Barcelona  | 120 min",
-  "12-13 13:00 | Fudbal – Španska liga: Malaga – Barcelona  | 120 min",
-  "12-13 07:35 | Španjolska liga: Malaga - Barcelona  | 110 min",
-  "12-13 12:00 | Malaga-Barcelona  | 120 min",
-  "12-13 11:50 | Piłka nożna: Liga hiszpańska - mecz: Malaga CF - FC Barcelona  | 125 min",
-  "12-13 12:00 | Malaga-Barcelona  | 120 min",
-  "12-13 06:00 | LaLiga EA Sports: Málaga - Barcelona  | 115 min",
-  "12-13 19:00 | Koszykówka mężczyzn: Liga hiszpańska - mecz: CB San Pablo Burgos - Barca  | 105 min",
-  "12-13 16:00 | Barcelona (Esp) vs. Manchester City (Ing)  | 120 min",
-  "12-13 13:00 | Málaga vs. Barcelona  | 60 min",
-  "12-13 12:00 | Málaga vs. Barcelona  | 60 min",
+  "12-14 16:00 | Fudbal – Španska liga: Malaga – Barcelona  | 120 min",
+  "12-14 18:30 | FCB total  | 30 min",
+  "12-14 19:30 | FCB total  | 30 min",
+  "12-14 20:30 | FCB total  | 30 min",
+  "12-14 21:30 | FCB total  | 30 min",
+  "12-14 22:30 | FCB total  | 30 min",
   "12-14 02:25 | Málaga vs. Barcelona  | 65 min",
+  "12-14 17:00 | Málaga vs. Barcelona  | 60 min",
   "12-14 02:10 | LaLiga HL 26/27 Malaga v Barcelona  | 5 min",
   "12-13 22:20 | Španjolska košarka: Burgos - Barcelona  | 100 min",
-  "12-13 19:30 | Málaga vs. Barcelona  | 120 min",
-  "12-13 12:00 | La Liga EA Sports 2026-27 - Málaga x Barcelona  | 121 min",
-  "12-13 12:00 | La Liga EA Sports 2026-27 - Málaga x Barcelona  | 121 min",
-  "12-13 12:00 | La Liga EA Sports 2026-27 - Málaga x Barcelona  | 121 min",
-  "12-13 06:00 | LaLiga EA Sports: Málaga - Barcelona  | 115 min",
+  "12-14 13:00 | Španjolska košarka: Burgos - Barcelona  | 90 min",
+  "12-13 22:00 | Málaga vs. Barcelona  | 60 min",
+  "12-14 04:55 | Málaga vs. Barcelona  | 63 min",
   "12-13 23:00 | Barcelona vs. Manchester City  | 120 min",
-  "12-13 16:00 | Barcelona (Esp) vs. Manchester City (Ing)  | 120 min",
-  "12-13 12:00 | Malaga-Barcelona  | 120 min",
-  "12-13 17:00 | Rukomet – EHF Liga šampiona: Barca – Magdeburg  | 90 min",
-  "12-13 19:00 | Košarka – Španska liga: San Pablo Burgos – Barcelona  | 120 min",
-  "12-13 10:30 | Fudbal – Španska liga: Malaga – Barcelona  | 120 min"
+  "12-14 17:30 | Padel, Svjetska serija Barcelona finale  | 120 min",
+  "12-14 02:00 | Košarka – Španska liga: San Pablo Burgos – Barcelona  | 120 min",
+  "12-14 08:00 | Košarka – Euroleague: Partizan – Barcelona  | 120 min",
+  "12-14 03:30 | Liga ACB Endesa: Tenerife vs. Barcelona  | 30 min",
+  "12-14 12:00 | Liga ACB Endesa: Tenerife vs. Barcelona  | 30 min",
+  "12-14 14:30 | San Pablo Burgos vs. Barcelona  | 120 min",
+  "12-14 19:00 | Liga ACB Endesa: Tenerife vs. Barcelona  | 30 min",
+  "12-14 19:30 | Basquet Girona vs. Barcelona  | 120 min",
+  "12-13 22:45 | LaLiga HL 26/27 Malaga v Barcelona  | 5 min",
+  "12-14 07:15 | LaLiga HL 26/27 Malaga v Barcelona  | 5 min",
+  "12-14 07:40 | LaLiga HL 26/27 Malaga v Barcelona  | 5 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -99,8 +99,8 @@
     "team": "Atlético Madrid",
     "short": "Atlético",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png",
-    "points": 34,
-    "played": 16,
+    "points": 35,
+    "played": 17,
     "gd": 15,
     "barca": false
    },
@@ -126,12 +126,12 @@
    },
    {
     "rank": 6,
-    "team": "Villarreal",
-    "short": "Villarreal",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png",
-    "points": 24,
-    "played": 16,
-    "gd": 6,
+    "team": "Real Sociedad",
+    "short": "Real Sociedad",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/89.png",
+    "points": 25,
+    "played": 17,
+    "gd": -6,
     "barca": false
    },
    {
@@ -139,19 +139,19 @@
     "team": "Athletic Club",
     "short": "Athletic",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/93.png",
-    "points": 23,
-    "played": 15,
+    "points": 24,
+    "played": 16,
     "gd": 9,
     "barca": false
    },
    {
     "rank": 8,
-    "team": "Real Sociedad",
-    "short": "Real Sociedad",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/89.png",
-    "points": 22,
+    "team": "Villarreal",
+    "short": "Villarreal",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png",
+    "points": 24,
     "played": 16,
-    "gd": -8,
+    "gd": 6,
     "barca": false
    },
    {
@@ -176,22 +176,22 @@
    },
    {
     "rank": 11,
+    "team": "Deportivo",
+    "short": "Deportivo",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/90.png",
+    "points": 19,
+    "played": 16,
+    "gd": -4,
+    "barca": false
+   },
+   {
+    "rank": 12,
     "team": "Osasuna",
     "short": "Osasuna",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/97.png",
     "points": 19,
     "played": 15,
     "gd": -8,
-    "barca": false
-   },
-   {
-    "rank": 12,
-    "team": "Deportivo",
-    "short": "Deportivo",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/90.png",
-    "points": 18,
-    "played": 15,
-    "gd": -4,
     "barca": false
    },
    {
@@ -219,8 +219,8 @@
     "team": "Valencia",
     "short": "Valencia",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
-    "points": 16,
-    "played": 15,
+    "points": 17,
+    "played": 16,
     "gd": -8,
     "barca": false
    },
@@ -250,8 +250,8 @@
     "short": "Getafe",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2922.png",
     "points": 13,
-    "played": 15,
-    "gd": -16,
+    "played": 16,
+    "gd": -18,
     "barca": false
    },
    {
@@ -322,7 +322,7 @@
   {
    "name": "Raphinha",
    "team": "Barcelona",
-   "goals": 21,
+   "goals": 22,
    "barca": true
   },
   {
@@ -332,16 +332,16 @@
    "barca": false
   },
   {
+   "name": "Yassir Zabiri",
+   "team": "Racing Santander",
+   "goals": 13,
+   "barca": false
+  },
+  {
    "name": "Lamine Yamal",
    "team": "Barcelona",
    "goals": 12,
    "barca": true
-  },
-  {
-   "name": "Yassir Zabiri",
-   "team": "Racing Santander",
-   "goals": 12,
-   "barca": false
   },
   {
    "name": "Ante Budimir",
