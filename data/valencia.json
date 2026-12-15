@@ -1,5 +1,5 @@
 {
- "updated": 1797257772209,
+ "updated": 1797336143920,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -39,37 +39,35 @@
   "thesportsdb: LookupError"
  ],
  "guide": {
-  "channels": 5733,
-  "programmes": 296485,
-  "barca_listings": 16,
-  "until": "2026-12-15T15:00:00+01:00"
+  "channels": 5735,
+  "programmes": 296536,
+  "barca_listings": 14,
+  "until": "2026-12-16T11:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-15 00:00 | Košarka – Španska liga: Manresa – Valencia  | 120 min",
-  "12-15 11:00 | Košarka – Španska liga: Manresa – Valencia  | 120 min",
-  "12-14 14:25 | Španjolska liga: Atletico Madrid - Valencia  | 110 min",
-  "12-15 04:00 | LaLiga EA Sports: Atlético - Valencia  | 120 min",
-  "12-15 12:00 | LaLiga HL 26/27 A Madrid v Valencia  | 5 min",
-  "12-14 17:35 | Euroleague: Valencia - Crvena zvezda  | 105 min",
-  "12-14 23:50 | Španjolska liga: Atletico Madrid - Valencia  | 110 min",
-  "12-15 07:30 | Španjolska košarka: Manresa - Valencia  | 95 min",
-  "12-15 04:00 | LaLiga EA Sports: Atlético - Valencia  | 120 min",
-  "12-14 15:00 | Fudbal – Španska liga: Atletico Madrid – Valencia  | 120 min",
-  "12-15 00:00 | Košarka – Španska liga: Manresa – Valencia  | 120 min",
-  "12-15 11:00 | Košarka – Španska liga: Manresa – Valencia  | 120 min",
-  "12-14 19:30 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
-  "12-14 20:40 | LaLiga EA Sports Blitz Highlights - Matchday 16: Atletico Madrid vs Valencia  | 5 min",
-  "12-15 01:30 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
-  "12-15 06:30 | LaLiga HL 26/27: A Madrid v Valencia  | 30 min",
-  "12-15 07:10 | LaLiga HL 26/27 A Madrid v Valencia  | 5 min",
+  "12-15 20:30 | UŽIVO: Euroleague: Valencia - Dubai  | 120 min",
+  "12-15 20:30 | Košarka – Euroleague: Valencia – Dubai  | 120 min",
   "12-15 14:00 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
-  "12-15 09:00 | Atlético Madrid - Valencia CF (158)  | 110 min",
-  "12-15 04:00 | LaLiga EA Sports: Atlético - Valencia  | 120 min",
+  "12-15 21:15 | LaLiga EA Sports - Matchday 16: Atletico Madrid vs Valencia  | 120 min",
+  "12-16 02:00 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
+  "12-16 01:00 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
+  "12-16 01:00 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
+  "12-16 01:00 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
+  "12-16 01:00 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
+  "12-16 01:00 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
   "12-15 13:00 | Fotbal Spania: Elche - Valencia  | 120 min",
+  "12-15 23:00 | Fotbal Spania: Valencia - Real Madrid  | 120 min",
+  "12-16 09:00 | Fotbal Spania: Rayo Vallecano - Valencia  | 120 min",
   "12-15 13:00 | Fotbal Spania: Elche - Valencia  | 120 min",
-  "12-14 19:30 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
-  "12-14 20:40 | LaLiga EA Sports Blitz Highlights - Matchday 16: Atletico Madrid vs Valencia  | 5 min",
-  "12-15 01:30 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min"
+  "12-15 23:00 | Fotbal Spania: Valencia - Real Madrid  | 120 min",
+  "12-16 09:00 | Fotbal Spania: Rayo Vallecano - Valencia  | 120 min",
+  "12-16 01:00 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
+  "12-15 20:00 | LaLiga EA Sports Blitz Highlights - Matchday 16: Atletico Madrid vs Valencia  | 5 min",
+  "12-15 14:00 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
+  "12-15 21:15 | LaLiga EA Sports - Matchday 16: Atletico Madrid vs Valencia  | 120 min",
+  "12-16 02:00 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
+  "12-16 06:30 | LaLiga HL 26/27: A Madrid v Valencia  | 30 min",
+  "12-15 20:30 | Euroliga: Valencia - Dubai, košarka  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -196,22 +194,22 @@
    },
    {
     "rank": 13,
+    "team": "Espanyol",
+    "short": "Espanyol",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/88.png",
+    "points": 18,
+    "played": 16,
+    "gd": 0,
+    "barca": false
+   },
+   {
+    "rank": 14,
     "team": "Rayo Vallecano",
     "short": "Rayo",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/101.png",
     "points": 18,
     "played": 16,
     "gd": -12,
-    "barca": false
-   },
-   {
-    "rank": 14,
-    "team": "Espanyol",
-    "short": "Espanyol",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/88.png",
-    "points": 17,
-    "played": 15,
-    "gd": 0,
     "barca": false
    },
    {
@@ -229,8 +227,8 @@
     "team": "Celta Vigo",
     "short": "Celta Vigo",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/85.png",
-    "points": 13,
-    "played": 15,
+    "points": 14,
+    "played": 16,
     "gd": -5,
     "barca": false
    },
