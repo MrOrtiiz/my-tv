@@ -30,3 +30,8 @@ body.v4 #trafik .warn { color: #FF7A70; font-size: 14px; }
 /* v5 (holo4.css): rubriken i dämpat guld utan band, som de andra panelerna. */
 body.v5.v4 #trafik .name { background: none; padding: 0; color: #CDB38C; font-weight: 500; letter-spacing: 1.5px; font-size: 15px; }
 body.v5.v4 #trafik .head { border-bottom-color: rgba(52, 67, 76, 1); }
+
+/* SELMA mitt i HUD-ringen (Hemskärm → Utseende → Assistenten → SELMA, kontor/uggla.js + selma.js), på atomens plats
+   (#h4atom: 720,228, 480 × 480). Atomen döljs med body.uggla-mitt (shared/uggla.css). */
+#selmaplats { position: absolute; left: 800px; top: 308px; width: 320px; height: 320px; z-index: 4; pointer-events: none; }
+#selmaplats[aria-hidden=true] { display: none; }
