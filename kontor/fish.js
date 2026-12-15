@@ -83,7 +83,7 @@ var FishVoice = (function () {
   }
 
   /**
-   * Läser upp text. o: {lang: 'sv'|'en', volume 0–1, rate 0.5–2}. ev: {generating(), start(env, ms) (första meningen),
+   * Läser upp text. o: {lang: 'sv'|'en', volume 0–1, rate 0.5–2, ref: Fish-röst (annars fishVoice, Jarvis)}. ev: {generating(), start(env, ms) (första meningen),
    * next(env, ms) (följande meningar), end(), error(meddelande, spelatNågot)}.
    */
   function speak(text, o, ev) {
@@ -121,7 +121,7 @@ var FishVoice = (function () {
       };
       x.onerror = function () { if (!j.dead) { p.err = 'Fish-servern svarar inte (nätet).'; p.done = true; settle(j); } };
       x.ontimeout = function () { if (!j.dead) { p.err = 'Fish-servern svarade inte i tid.'; p.done = true; settle(j); } };
-      x.send(JSON.stringify({text: p.text, reference_id: String(pref('fishVoice', '') || ''),
+      x.send(JSON.stringify({text: p.text, reference_id: String(j.o.ref || pref('fishVoice', '') || ''),   // o.ref: S.E.L.M.A:s röst
         model: pref('fishModel', 'free') === 'pro' && pref('fishProOk', false) === true ? 'pro' : 'free',
         speed: Math.max(0.5, Math.min(2, +j.o.rate || 1)), language: j.o.lang === 'en' ? 'en' : 'sv'}));
     } catch (e) { p.err = 'Kunde inte anropa Fish-servern.'; p.done = true; settle(j); }
