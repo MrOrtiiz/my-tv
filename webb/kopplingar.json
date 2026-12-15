@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "uppdaterad": "2026-12-10",
+  "uppdaterad": "2026-12-15",
   "om": "Alla kopplingar i O.R.T.I. (Free My TV, My TV på webben, O.R.T.I. Connect och servrarna). Repot är publikt: här står bara vad kopplingen gör och vilka valvnycklar den använder, aldrig nycklar, lösenord eller e-post. Konto, e-post och anteckningar skrivs in på sidan Valvet och kopplingar och sparas krypterat i valvet. Regel: varje ny koppling läggs till här samma dag (CLAUDE.md).",
   "kategorier": [
     {"id": "server", "namn": "Egna servrar (Cloudflare)"},
@@ -440,6 +440,14 @@
       "var": ["Paddan", "Connect"], "konto": "", "nycklar": ["hemma.hass.url", "hemma.hass.token", "claude", "tmdb", "iptv", "plex", "hemma.kal.url"],
       "utanforValvet": "Upplåsningskoden för plattan: lösenordshanteraren.",
       "filer": ["android/padda.js", "android/build.sh", ".github/workflows/android.yml", "docs/hemma.md"], "registrerad": "2026-12-08"
+    },
+    {
+      "id": "iphone-app", "namn": "O.R.T.I. som iPhone-app (Xcode)", "kategori": "drift", "status": "aktiv",
+      "vad": "En riktig app med O.R.T.I.-ikonen som visar My TV:s mobilvy (webb/mobil.html på grenen webb) i helskärm. Innehållet kommer från webb/ som förut; bara skalet (mikrofon, plats, länkar till andra appar, ljud) ligger i ios/. Byggs och installeras från Xcode på Macen med Apple-ID:t. Har egen lagring: valvets huvudfras skrivs in en gång i appen.",
+      "var": ["Mobil"], "konto": "Apple-ID (utvecklarkonto)", "nycklar": [],
+      "utanforValvet": "Signeringen sköts av Xcode på Macen med Apple-ID:t.",
+      "uppgifter": [{"id": "epost", "label": "Apple-ID som appen signeras med", "viktig": true}],
+      "filer": ["ios/"], "registrerad": "2026-12-15"
     },
     {
       "id": "server", "namn": "O.R.T.I.-servern (Mac mini + PC)", "kategori": "planerat", "status": "planerad",

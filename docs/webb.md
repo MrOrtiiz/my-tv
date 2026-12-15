@@ -14,6 +14,8 @@ Adress (gren `main`): https://raw.githack.com/MrOrtiiz/my-tv/main/webb/index.htm
 ## Som app
 
 - **iPhone**: öppna adressen i Safari → Dela → Lägg till på hemskärmen.
+- **iPhone som riktig app** (2026-12-15): `ios/` är ett Xcode-projekt som visar `mobil.html` i en egen app med
+  mikrofon, länkar till andra appar och egen ikon. Byggs från Macen, se `ios/README.md`.
 - **Mac**: Chrome → ⋮ → Casta, spara och dela → Installera sidan som app (eller Safari → Arkiv → Lägg till i Dock).
 - Inställningarna (reglagen uppe till höger i My TV) visar rätt sätt för den webbläsare du använder.
 
