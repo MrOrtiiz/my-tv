@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.6.9', BUILD = '2026-12-15';
+  var VERSION = '1.7.0', BUILD = '2026-12-15';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
   var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
@@ -342,7 +342,7 @@
     done: function (d) {
       S.current = d.id;
       save(); Conn.open(true); Link.write();
-      Search.switched(); Saved.switched(); Orti.switched();
+      Search.switched(); Saved.switched(); Orti.switched(); Agent.follow();
       Theme.current = ''; Theme.apply();
       Conn.hello(d);
       Motion.haptic(20);
@@ -869,7 +869,7 @@
       save();
       Link.write();
       Theme.apply();
-      Search.switched(); Saved.switched(); Orti.switched();
+      Search.switched(); Saved.switched(); Orti.switched(); Agent.follow();
       Conn.open();
       Conn.hello(d);
       Sheet.close();
@@ -1237,7 +1237,10 @@
     }
   });
 
-  // MARK: - Agenten (vem som svarar: O.R.T.I. eller SELMA, data/orti-agenter.js)
+  // MARK: - Agenten (vem som svarar: O.R.T.I. eller S.E.L.M.A, data/orti-agenter.js)
+  //
+  // Regeln (Yuri 2026-12-15): O.R.T.I. hemma, S.E.L.M.A på jobbet. Agenten följer TV:n du väljer (gruppen KONTOR →
+  // S.E.L.M.A, annars O.R.T.I.). I webbappen (Connect i en ram) säger webben var du är, och Connect följer den.
   //
   // Samma väg för båda: frågan går till TV:n med agent, och TV:n svarar med agent. Valet sparas per enhet
   // (localStorage 'orti.agent', samma som webben i samma webbläsare). Utan filen (gammal cache): bara O.R.T.I.
@@ -1254,12 +1257,18 @@
       box.hidden = false; box.innerHTML = '';
       Agent.A.lista.forEach(function (a) {
         var b = el('button', 'agent', box);
-        b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('data-agent', a.id);
+        b.type = 'button'; b.setAttribute('role', 'listitem'); b.setAttribute('data-agent', a.id);
         var im = el('img', '', b); im.src = Agent.src(a.ikon); im.alt = ''; im.width = im.height = 28;
-        var t = el('span', 'an', b); el('b', '', t, a.namn); el('small', '', t, a.id === 'selma' ? 'Logistik och analys' : 'Assistenten');
-        b.onclick = function () { if (Agent.cur() !== a.id) { Agent.A.valj(a.id); Agent.apply(); } };
+        var t = el('span', 'an', b); el('b', '', t, a.namn); el('small', '', t, a.plats || (a.id === 'selma' ? 'Jobbet' : 'Hemma'));
+        b.disabled = true;   // inget val: agenten följer TV:n (gruppen KONTOR → S.E.L.M.A)
       });
       Agent.A.on(function () { Agent.apply(); });
+      if (window.parent === window) Agent.follow(); else Agent.apply();
+    },
+    /** Agenten efter den valda TV:ns grupp (kontor → S.E.L.M.A, annars O.R.T.I.). */
+    follow: function () {
+      var d = Devices.cur();
+      if (Agent.A && Agent.A.plats && d) Agent.A.plats(d.grp || Devices.guessGrp(d) || '');
       Agent.apply();
     },
     apply: function () {
@@ -2283,6 +2292,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.7.0 (2026-12-15): O.R.T.I. hemma, S.E.L.M.A på jobbet. Agenten väljs av sig själv efter TV:n: jobbets TV (gruppen KONTOR) svarar som S.E.L.M.A, annars O.R.T.I. Inget eget val längre.',
     '1.6.9 (2026-12-15): Fliken O.R.T.I. har en agentväljare: prata med O.R.T.I. eller SELMA (Samordning, Effektivisering, Logistik, Materialflöden och Analys), som svarar på svenska om verksamhetsstöd, logistik och analys. Svaret visar vem som svarade. SELMA finns på jobbets TV när den har fått uppdateringen.',
     '1.6.8 (2026-12-05): System → TV-inställningar för TV:arna hemma: välj tema (samma 22 teman som My TV på webben) och färgläge, introt (originalet, Kärnan vaknar, Glas och ljus, Full fart) och när det visas, och de nya skärmsläckarna Levande kärna, Lugn horisont, Matchkväll och Instrument.',
     '1.6.7 (2026-12-03): Fungerar med många TV:ar och på flera enheter samtidigt (dator, iPad, mobil): lyssnaren delas upp i grupper om 8 ämnen, som reläet kräver. Svarar inte: frågar igen var 20:e sekund. Jobbets skärmsläckare stängs inte längre av att appen öppnas.',

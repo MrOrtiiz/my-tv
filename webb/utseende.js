@@ -26,7 +26,7 @@ window.OrtiUtseende = (function () {
     saver: {val: 'tv-karna', min: 5, av: null},           // av: null = enhetens standard (av på telefoner)
     synk: true,                                              // false = lokalt undantag på den här enheten
     barcaDag: true,                                          // Barça-läge på matchdag (tema + Barça-skärmsläckaren), som The Frame
-    assistent: 'karna'                                       // mitten av HUD-ringen: karna | uggla | hjarna | selma (per enhet)
+    assistent: 'karna'                                       // mitten av HUD-ringen i Hem: karna | uggla | hjarna (per enhet)
   };
   var listeners = [], syncRev, syncTimer = 0, matchOn = false;
 
@@ -42,7 +42,7 @@ window.OrtiUtseende = (function () {
       o[k] = d && typeof d === 'object' ? Object.assign({}, d, s[k] || {}) : (s[k] === undefined ? d : s[k]);
     });
     if (!T.finns(o.tema)) o.tema = T.standard;
-    if (['karna', 'uggla', 'hjarna', 'selma'].indexOf(o.assistent) < 0) o.assistent = 'karna';
+    if (['karna', 'uggla', 'hjarna'].indexOf(o.assistent) < 0) o.assistent = 'karna';   // SELMA står i Jobbet, inte här (2026-12-15)
     return o;
   }
   var cfg = read();

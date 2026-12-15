@@ -156,18 +156,17 @@ window.OrtiUtseendeVy = (function () {
       var v = U.cfg().assistent;
       asub.textContent = v === 'uggla' ? 'Ugglan står mitt i ringen i stället för atomen och visar O.R.T.I.:s läge.'
         : v === 'hjarna' ? 'O.R.T.I.:s hjärna roterar mitt i ringen: hela O.R.T.I. som ljuspunkter i en glassfär. Tryck på den för att öppna hjärnan.'
-        : v === 'selma' ? 'SELMA-emblemet mitt i ringen. Tryck på det för att prata med SELMA. Temat och vem som svarar väljs för sig.'
         : 'Atomkärnan mitt i ringen, som på The Frame.';
     }
     aText();
-    seg(root, 'Assistenten', [['karna', 'Kärnan'], ['uggla', 'Ugglan'], ['hjarna', 'Hjärnan']].concat(window.OrtiAgent ? [['selma', 'SELMA']] : []),
+    seg(root, 'Assistenten', [['karna', 'Kärnan'], ['uggla', 'Ugglan'], ['hjarna', 'Hjärnan']],
       function () { return U.cfg().assistent || 'karna'; }, function (v) { U.set({assistent: v}, {noSync: true}); aText(); });
-    el('p', 'ut-sub', root, 'Gäller mobilvyn och fliken Hemma i TV-vyn på den här enheten. TV:arna har sitt eget val (Hemskärm → Utseende).').style.marginTop = '8px';
+    el('p', 'ut-sub', root, 'Gäller Hem i mobilvyn och fliken Hemma i TV-vyn på den här enheten. I Jobbet står S.E.L.M.A alltid i mitten. TV:arna har sitt eget val (Hemskärm → Utseende).').style.marginTop = '8px';
 
     // Agenten: vem du pratar med (agent.js, samma val som Connects flik O.R.T.I.)
     if (window.OrtiAgent) {
-      el('h3', '', root, 'Agent');
-      el('p', 'ut-sub', root, 'Vem som svarar när du pratar med O.R.T.I. Connect. Temat väljs för sig.');
+      el('h3', '', root, 'Agenterna');
+      el('p', 'ut-sub', root, 'O.R.T.I. hemma, S.E.L.M.A på jobbet. Temat väljs för sig.');
       OrtiAgent.picker(root, ctx && ctx.prata ? {prata: ctx.prata} : {});
     }
 

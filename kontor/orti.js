@@ -291,7 +291,7 @@ var Orti = (function () {
   function say(text, opt) {
     opt = opt || {};
     if (!text) return false;
-    if (window.SelmaNamn) text = SelmaNamn.tal(text);   // jobbets TV heter S.E.L.M.A; rösten säger "Selma"
+    if (window.SelmaNamn && opt.agent !== 'orti') text = SelmaNamn.tal(text);   // O.R.T.I. (frågor hemifrån) heter som förut   // jobbets TV heter S.E.L.M.A; rösten säger "Selma"
     // O.R.T.I. Office (office.js): automatiska meddelanden har en typ; läget (Lunch, Deep Focus), tysta perioder och
     // typernas av/på avgör om de får sägas. Svar på frågor (reply) och tester har ingen typ och går igenom.
     if (opt.kind && window.Office && Office.allowVoice && !Office.allowVoice(opt.kind)) return false;
@@ -650,6 +650,10 @@ var Orti = (function () {
   function ask(q, reply, opt) {
     var quiet = !!(opt && opt.quiet);   // O.R.T.I. Connect: svaret läses upp i mobilen
     var selma = !!(opt && opt.agent === 'selma');   // SELMA (Connect: agentväljaren); annars O.R.T.I.
+    // O.R.T.I. hemma, S.E.L.M.A på jobbet (Yuri 2026-12-15): en fråga med agent 'orti' kommer hemifrån (webbens Hem,
+    // Connect med en TV hemma) och besvaras av O.R.T.I. med sitt eget namn. Allt annat på jobbets TV är S.E.L.M.A.
+    hemFraga = !!(opt && opt.agent === 'orti');
+    var hemAg = hemFraga ? 'orti' : undefined;
     asker = selma ? 'selma' : ''; askerAt = Date.now();
     // Bara ord, med mellanslag runt: has('väder') hittar "vädret" och "väder" men inte "oväder"-delar mitt i ord.
     // (JavaScripts \b räknar inte å, ä och ö som bokstäver, därför inte reguljära ordgränser.)
@@ -657,7 +661,7 @@ var Orti = (function () {
     var s = ' ' + raw.replace(/[^a-z0-9åäöéüç]+/g, ' ').trim() + ' ';
     function has(words) { for (var i = 0; i < words.length; i++) if (s.indexOf(' ' + words[i]) >= 0) return true; return false; }
     var r = selma ? function (text) { say(text, {reply: reply, prio: 5, lang: 'sv', quiet: quiet, agent: 'selma'}); }
-      : function (text, lg) { say(text, {reply: reply, prio: 5, lang: lg, quiet: quiet}); };
+      : function (text, lg) { say(text, {reply: reply, prio: 5, lang: lg, quiet: quiet, agent: hemAg}); };
     // Frågan har kommit: O.R.T.I. bearbetar den. LYSSNAR visas bara medan mobilens mikrofon faktiskt är på (micEvent);
     // mikrofonen stängs av mobilens "av" (eller efter 3 s tystnad från mobilen), inte av att en fråga eller Stoppa kom.
     if (!current) { setStatus('tanker'); setTimeout(settle, 0); }
@@ -775,7 +779,7 @@ var Orti = (function () {
   // MARK: - Fria frågor: Claude (samma nyckel som sökningen, fmtv.search; skickas från mobilen)
 
   // Ett samtal per agent (O.R.T.I. och SELMA minns inte varandras frågor).
-  var AI_MODEL = 'claude-haiku-5-5', talk = [], talkAt = 0, talkS = [], talkSAt = 0;
+  var AI_MODEL = 'claude-haiku-5-5', talk = [], talkAt = 0, talkS = [], talkSAt = 0, hemFraga = false;
   function claudeKey() {
     try { var c = JSON.parse(localStorage.getItem('fmtv.search') || '{}') || {}; return String(c.claude || '').trim(); } catch (e) { return ''; }
   }
@@ -814,6 +818,13 @@ var Orti = (function () {
       + 'Do not invent facts. You cannot browse the web: if something may have changed recently, such as news, prices or results, '
       + 'say briefly that you cannot be certain. If the request is unclear, ask a short question. '
       + 'Current data from the TV (written in Swedish, use it when relevant): ' + aiContext();
+    if (hemFraga) return 'Du är O.R.T.I. (Ortiz\'s Responsive Tactical Intelligence), ' + name() + 's egen assistent för hemmet. '
+      + 'Du svarar via TV:n på hans kontor i Uppsala, men du är hemmets agent; på jobbet heter assistenten S.E.L.M.A. '
+      + 'Du talar med ' + name() + '. Svara på svenska, lugnt, sakligt och kort: högst tre meningar, ingen punktlista, ingen markdown, '
+      + 'inga emojis och inga parenteser, eftersom svaret läses upp. Skriv tal och klockslag så att de låter naturliga uppläst. '
+      + 'Hitta inte på fakta. Du kan inte söka på nätet: om något kan ha ändrats nyligen, som nyheter, priser eller resultat, '
+      + 'säg kort att du inte kan veta det säkert. Är frågan otydlig, ställ en kort motfråga. '
+      + 'Det här vet TV:n just nu (riktiga data, använd dem när de passar): ' + aiContext();
     return 'Du är ' + NAME + ' (Samordning, Effektivisering, Logistik, Materialflöden och Analys), röstassistenten på ' + name() + 's TV på kontoret i Uppsala. '
       + 'Du talar med ' + name() + '. Svara på svenska, lugnt, sakligt och kort: högst tre meningar, ingen punktlista, ingen markdown, '
       + 'inga emojis och inga parenteser, eftersom svaret läses upp. Skriv tal och klockslag så att de låter naturliga uppläst. '

@@ -517,6 +517,8 @@ body[data-theme="alarm"] .tag .b { background: rgba(var(--acc), 0.92); color: #1
 .agentpick .agent.on { border-color: rgb(var(--acc)); background: rgba(var(--acc), 0.16); box-shadow: inset 0 0 0 1px rgb(var(--acc)); }
 .agentpick .agent[data-agent="selma"].on { border-color: #3FC48A; background: rgba(63, 196, 138, 0.14); box-shadow: inset 0 0 0 1px #3FC48A; }
 .agentpick .agent[data-agent="selma"] b { color: #F3DDAE; letter-spacing: 0.04em; }
+.agentpick .agent:disabled { opacity: 1; cursor: default; }
+.agentpick .agent:not(.on) { opacity: .55; }
 .agentpick .agent:focus-visible { outline: 2px solid #8ee3bd; outline-offset: 2px; }
 html[data-agent="selma"] #tab-orti .corestate { color: #3FC48A; }
 html[data-agent="selma"] #tab-orti .mic-big { border-color: rgba(63, 196, 138, 0.55); }

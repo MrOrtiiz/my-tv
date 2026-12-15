@@ -96,6 +96,8 @@
     if (FLIKAR.indexOf(f) < 0) f = 'hemma';
     var el = frame(f);
     cur = f;
+    // Agenten följer fliken (Yuri 2026-12-15): Jobbet → S.E.L.M.A, Hemma och IPTV → O.R.T.I.
+    if (window.OrtiAgent && OrtiAgent.plats) OrtiAgent.plats(f === 'jobbet' ? 'jobb' : 'hem');
     rumColor();
     // iPhone/iPad: bara fliken som syns ligger kvar i minnet (telefonen orkar inte tre hemskärmar samtidigt).
     if (ios) for (var o in frames) if (o !== f) { frames[o].remove(); delete frames[o]; }

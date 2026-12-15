@@ -240,7 +240,7 @@ window.MobilHud = (function () {
     var elc = canvas(aw, ATOM, ATOM, 'a-el');
     // Assistenten (Mer → Utseende): atomen (som nu), ugglan (shared/uggla.js) eller hjärnan (hjarna.html?mini) i mitten.
     // Atomen döljs bara när något annat visas; ringen, tiden och mätarna är desamma.
-    var asEl = null, asKind = 'karna', ugg = null, fc = null, fcAt = 0;
+    var asEl = null, asKind = 'karna', ugg = null, fc = null, fcAt = 0, selmaMus = false;
     function ringCol() {
       var t = lageColor().split(',').map(Number), now = Date.now(), kk = fc ? Math.min(1, (now - fcAt) / 400) : 1;
       fcAt = now;
@@ -250,7 +250,9 @@ window.MobilHud = (function () {
     }
     function brainWin() { try { var f = asEl && asEl.querySelector('iframe'); return f && f.contentWindow && f.contentWindow.OrtiHjarna; } catch (e) { return null; } }
     function setAssist(v) {
-      v = v === 'uggla' || v === 'hjarna' || v === 'selma' ? v : 'karna';
+      // O.R.T.I. hemma, S.E.L.M.A på jobbet (Yuri 2026-12-15): Jobbets kärna är alltid S.E.L.M.A; i Hem väljs
+      // Kärnan, Ugglan eller Hjärnan (Mer → Utseende → Assistenten).
+      v = opts.work && window.OrtiSelma ? 'selma' : v === 'uggla' || v === 'hjarna' ? v : 'karna';
       if (v === asKind && (v === 'karna' || asEl)) return;
       if (ugg) { try { ugg.destroy(); } catch (e) {} ugg = null; }
       if (asEl) { asEl.remove(); asEl = null; }
@@ -280,7 +282,7 @@ window.MobilHud = (function () {
         var SD = Math.round(HUD * 0.74);   // innanför den snurrande segmentringen, så att ringarna syns runt henne
         asEl = el('button', 'hc-selma', wrap);
         asEl.type = 'button';
-        asEl.setAttribute('aria-label', 'Prata med SELMA');
+        asEl.setAttribute('aria-label', 'Prata med S.E.L.M.A');
         asEl.style.width = asEl.style.height = SD + 'px'; asEl.style.left = (CX - SD / 2) + 'px'; asEl.style.top = (CY - SD / 2) + 'px';
         ugg = OrtiSelma.mount(asEl, {calm: function () { return reduce; }});
         ugg.set(lage); ugg.show(true);
@@ -445,6 +447,12 @@ window.MobilHud = (function () {
       if (!mus) return;
       var x = null;
       try { x = opts.music(); } catch (e) { x = null; }
+      // S.E.L.M.A i mitten: musiken syns i hennes kärna (selma-assistent.js, läget musik), inte bara i ringen
+      if (asKind === 'selma' && ugg) {
+        var spelar = !!(x && x.l > 0.02);
+        if (spelar) { ugg.set('musik'); ugg.music({bands: x.b || []}); } else if (selmaMus) ugg.set(lage);
+        selmaMus = spelar;
+      }
       var target = x ? x.l : 0, bands = x ? x.b : [], g = mus.g, i;
       mlv += (target - mlv) * (target > mlv ? 0.6 : 0.18);
       var any = mlv > 0.005;
@@ -529,7 +537,7 @@ window.MobilHud = (function () {
     drawHud(0);
     var api = {
       el: wrap, start: start, stop: stop, paint: paint, running: function () { return on; }, setAssist: setAssist,
-      setLage: function (l) { if (ugg) ugg.set(l); if (!on || reduce) drawHud(0); },
+      setLage: function (l) { if (ugg && !(asKind === 'selma' && selmaMus)) ugg.set(l); if (!on || reduce) drawHud(0); },
       update: function (o) { for (var key in o) if (Object.prototype.hasOwnProperty.call(o, key)) model[key] = o[key]; paint(); }
     };
     setAssist(window.OrtiUtseende ? OrtiUtseende.cfg().assistent : 'karna');

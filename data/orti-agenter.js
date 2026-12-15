@@ -9,7 +9,11 @@
  *   orti   O.R.T.I., Ortiz's Responsive Tactical Intelligence. Standard. Som förut.
  *   selma  SELMA: Samordning, Effektivisering, Logistik, Materialflöden och Analys. Lugn kollega för verksamhetsstöd.
  *
- * Valet sparas per enhet i localStorage 'orti.agent' (rått, utan webbens förled), så att webben och Connect i samma
+ * Regeln (Yuri 2026-12-15): O.R.T.I. är agenten för hemmet och S.E.L.M.A för jobbet, överallt. Agenten väljs alltså av
+ * var man är (plats): Jobbet, jobbets TV och TV-gruppen KONTOR → selma; allt annat (Hemma, Garage, Nöje, hemmets TV:ar)
+ * → orti. Ingen väljer agent för hand längre. platsAgent(p) ger agenten för en plats.
+ *
+ * Agenten som gäller just nu sparas per enhet i localStorage 'orti.agent' (rått, utan webbens förled), så att webben och Connect i samma
  * webbläsare visar samma agent. Bilderna ligger i repot (ingen extern adress): sökvägar från repots rot.
  */
 (function (root) {
@@ -19,15 +23,18 @@
   var LISTA = [
     {id: 'orti', namn: 'O.R.T.I.', kort: 'O.R.T.I.', utlast: 'Ortiz\'s Responsive Tactical Intelligence',
       roll: 'Assistenten i kontrollrummet: tid, väder, trafik, kalender, Barça och fria frågor.',
-      ikon: 'webb/ikoner/emblem.png', accent: '#D9A441', accent2: '#7FD3EE', tema: 'kontrollrum'},
-    {id: 'selma', namn: 'SELMA', kort: 'SELMA', utlast: 'Samordning, Effektivisering, Logistik, Materialflöden och Analys',
+      plats: 'Hemma', ikon: 'webb/ikoner/emblem.png', accent: '#D9A441', accent2: '#7FD3EE', tema: 'kontrollrum'},
+    {id: 'selma', namn: 'S.E.L.M.A', kort: 'S.E.L.M.A', utlast: 'Samordning, Effektivisering, Logistik, Materialflöden och Analys',
       roll: 'Lugn kollega för verksamhetsstöd, logistik, materialflöden, analys och administration.',
-      ikon: 'webb/selma/selma-ikon-192.webp', ikonStor: 'webb/selma/selma-ikon-512.webp',
+      plats: 'Jobbet', ikon: 'webb/selma/selma-ikon-192.webp', ikonStor: 'webb/selma/selma-ikon-512.webp',
       emblem: 'webb/selma/selma-emblem.webp', ordbild: 'webb/selma/selma-ordbild.webp', reveal: 'webb/selma/selma-intro.mp4',
       accent: '#3FC48A', accent2: '#E2B866', tema: 'selma'}
   ];
   var BY = {};
   for (var i = 0; i < LISTA.length; i++) BY[LISTA[i].id] = LISTA[i];
+
+  /** Agenten för en plats: 'jobb', 'jobbet' eller 'kontor' (TV-gruppen) → selma, allt annat → orti. */
+  function platsAgent(p) { return /^(jobb|jobbet|kontor)$/.test(String(p || '')) ? 'selma' : 'orti'; }
 
   var lyss = [];
   function raw() {
@@ -53,6 +60,9 @@
     standard: 'orti',
     valt: valt,
     valj: valj,
+    platsAgent: platsAgent,
+    /** Sätter agenten efter platsen (se regeln överst). */
+    plats: function (p) { var id = platsAgent(p); if (id !== valt()) valj(id); return id; },
     /** f(id) när agenten byts, här eller i en annan flik i samma webbläsare. */
     on: function (f) { lyss.push(f); }
   };

@@ -171,6 +171,12 @@
     if (cur !== 'jobb' && v === 'jobb' && drawn.jobb) Jobb.again();
     if (cur !== 'iptv' && v === 'iptv' && drawn.iptv) MI.resume();
     cur = v;
+    // Agenten följer platsen (Yuri 2026-12-15): Jobbet → S.E.L.M.A; Hem, Garage och Nöje → O.R.T.I. (Mer, Sök och
+    // Connect behåller den som gällde, så att samtalet hör ihop med vyn du kom från.)
+    if (window.OrtiAgent && OrtiAgent.plats) {
+      if (v === 'jobb') OrtiAgent.plats('jobb');
+      else if (v === 'hem' || v === 'bil' || v === 'iptv' || v === 'budget') OrtiAgent.plats('hem');
+    }
     VIEWS.forEach(function (x) { $('v-' + x).hidden = x !== v; });
     document.body.classList.toggle('ipon', v === 'iptv');
     document.body.classList.toggle('con', v === 'connect');
@@ -481,8 +487,8 @@
         ['tvvy', 'TV-vyn', 'tv', function () { tvView('hemma'); }]
       ],
       jobb: [
-        ['orti', 'O.R.T.I.', 'emblem', function () { prataMed('orti'); }],
-        ['selma', 'SELMA', 'selma', function () { prataMed('selma'); }],
+        // Jobbets agent är S.E.L.M.A (Yuri 2026-12-15: O.R.T.I. hemma, S.E.L.M.A på jobbet)
+        ['selma', 'S.E.L.M.A', 'selma', function () { prataMed('selma'); }],
         ['paminn', 'Påminn.', 'check', function () { location.href = 'x-apple-reminderkit://'; }],
         ['outlook', 'Outlook', 'mail', function () { location.href = 'ms-outlook://'; }],
         ['arshjul', 'Årshjul', 'arshjul', function () { openArshjul(); }],
@@ -493,7 +499,7 @@
         ['hem', 'Hem', 'home', function () { show('hem'); }]
       ]
     };
-    var DEF = {hem: ['budget', 'lista', 'fjarr', 'connect', 'omstart'], jobb: ['orti', 'paminn', 'outlook', 'arshjul', 'lager', 'tvvy']};
+    var DEF = {hem: ['budget', 'lista', 'fjarr', 'connect', 'omstart'], jobb: ['selma', 'paminn', 'outlook', 'arshjul', 'lager', 'tvvy']};
     var VY = {hem: 'v-hem', jobb: 'v-jobb'};
 
     function byId(view, id) { return KAT[view].filter(function (k) { return k[0] === id; })[0]; }
@@ -1871,9 +1877,9 @@
       if (window.OrtiAgent) {
         el('h2', 'sec', v, 'Agent');
         var al = el('div', 'list', v), ad = OrtiAgent.def();
-        var ar = row(al, 'emblem', 'Vem du pratar med', ad.namn + (ad.id === 'orti' ? ', assistenten' : ', logistik och analys'), function () {
+        var ar = row(al, 'emblem', 'Agenterna', 'Hemma O.R.T.I., på Jobbet S.E.L.M.A', function () {
           var body = Sheet.open();
-          el('h2', 'sec', body, 'Agent').style.marginTop = '0';
+          el('h2', 'sec', body, 'Agenterna').style.marginTop = '0';
           OrtiAgent.picker(body, {prata: function () { Sheet.close(); prataMed(OrtiAgent.valt()); }});
           drawn.mer = false;
         });
@@ -2416,10 +2422,10 @@
   $('t-sok').onclick = function () { if (!$('sheet').hidden) Sheet.close(); show('sok'); };
   // Assistenten: Connects flik O.R.T.I. (prata, mikrofonen, svaren) – samma som förut, nu ett tryck från varje vy.
   $('t-orti').onclick = function () { Inbyggd.wantTab('orti'); openConnect(); };
-  /** Prata med en viss agent (knapparna O.R.T.I. och SELMA i Jobbet): väljer agenten och öppnar samtalet i Connect. */
+  /** Prata med en agent: platsen följer (selma = Jobbet, annars Hem) och samtalet öppnas i Connect. */
   window.WEBB_prataMed = function (id) { prataMed(id); };
   function prataMed(id) {
-    if (window.OrtiAgent) OrtiAgent.valj(id, {tyst: true});
+    if (window.OrtiAgent) OrtiAgent.plats(id === 'selma' ? 'jobb' : 'hem');
     if (window.ConnectWebb && ConnectWebb.forAgent && ConnectWebb.forAgent()) Inbyggd.changed();
     Inbyggd.wantTab('orti');
     openConnect();

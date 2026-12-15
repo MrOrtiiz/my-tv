@@ -409,7 +409,8 @@ html[data-agent=selma] #top .round.agent-ikon, html[data-agent=selma] #b-agent.a
 .ag-t .ag-ord { height: 22px; width: auto; justify-self: start; margin: 2px 0 3px; }
 .ag-t small { font-size: 12.5px; color: var(--t-muted); }
 .ag-roll { font-size: 13px; color: var(--t-text); opacity: .86; }
-.ag-val[aria-checked=true] { border-color: var(--ag-sel, var(--t-accent)); box-shadow: inset 0 0 0 1px var(--ag-sel, var(--t-accent)); }
+.ag-info .ag-val { cursor: default; }
+.ag-val[aria-checked=true], .ag-val[aria-current=true] { border-color: var(--ag-sel, var(--t-accent)); box-shadow: inset 0 0 0 1px var(--ag-sel, var(--t-accent)); }
 .ag-val[data-agent=selma] { --ag-sel: #3FC48A; }
 .ag-val[data-agent=selma] b { color: #F3DDAE; letter-spacing: .04em; }
 .ag-go { width: 100%; margin: 2px 0 6px; }

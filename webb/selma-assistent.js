@@ -122,13 +122,26 @@ var OrtiSelma = (function () {
 
       // 3. Ljus ovanpå (lighter): kärnan, banorna, gnistan, lägets uttryck
       ctx.globalCompositeOperation = 'lighter';
+      // Musik (Yuri 2026-12-15: "musikanimationen ska vara kärnan i mitten"): kärnan pulserar i takt, basen ger slaget
+      var mb = 0, ml = 0;
+      if (music) {
+        var bb = realBands();
+        if (bb) { for (i = 0; i < 24; i++) { ml += clamp(bb[i]); if (i < 6) mb += clamp(bb[i]); } ml /= 24; mb /= 6; }
+        else { var sl = Math.pow(0.5 + 0.5 * Math.sin(tt * 4.4), 3); mb = 0.25 + 0.6 * sl; ml = 0.3 + 0.25 * Math.sin(tt * 1.7) + 0.2 * sl; }
+      }
       var core = err ? RED : speak ? GOLD : '255, 214, 140';
-      glow(CX, CY, 38 + 14 * breath + v * 46 + (think ? 10 * Math.sin(tt * 6) : 0), core, 0.55 + v * 0.4);
+      glow(CX, CY, 38 + 14 * breath + v * 46 + mb * 64 + (think ? 10 * Math.sin(tt * 6) : 0), core, 0.55 + v * 0.4 + mb * 0.4);
+      if (music) {
+        glow(CX, CY, 70 + ml * 90, EM, 0.18 + ml * 0.35);   // smaragdglöd runt kärnan, följer hela ljudet
+        dot(CX, CY, 7 + mb * 9, '255, 236, 196', 0.85 + mb * 0.15);   // den vita kärnan i mitten slår med basen
+        ring(30 + mb * 34, 0, Math.PI * 2, 2 + mb * 3, GOLD, 0.25 + mb * 0.6);
+        ring(52 + ml * 48, 0, Math.PI * 2, 1.5, EM, 0.15 + ml * 0.45);
+      }
 
       // Planeterna i sin lutande bana runt kärnan
       ctx.save(); ctx.translate(CX, CY + 6); ctx.rotate(0.21);
       for (i = 0; i < 3; i++) {
-        var pa = tt * (think ? 1.6 : 0.45) + i * 2.09, px = Math.cos(pa) * 112, py = Math.sin(pa) * 44;
+        var pa = tt * (think ? 1.6 : music ? 0.45 + ml * 0.9 : 0.45) + i * 2.09, px = Math.cos(pa) * 112, py = Math.sin(pa) * 44;
         dot(px, py, 3.4, GOLD, Math.sin(pa) > -0.2 ? 0.95 : 0.45);
       }
       ctx.restore();
@@ -148,16 +161,6 @@ var OrtiSelma = (function () {
         for (i = 0; i < 3; i++) { var b = tt * 1.8 + i * 2.09; ring(236, b, b + 0.6, 3, GOLD, 0.7); }
       }
       if (speak) ring(60 + v * 40, 0, Math.PI * 2, 2, GOLD, 0.25 + v * 0.5);
-      if (music) {    // 24 streck runt ringen: riktiga band eller ett lugnt dekorativt mönster
-        var bb = realBands();
-        for (i = 0; i < 24; i++) {
-          var lv = bb ? bb[i] : 0.3 + 0.3 * Math.sin(tt * 2.2 + i * 0.7) * Math.sin(tt * 1.3 + i), ba = i / 24 * Math.PI * 2 - Math.PI / 2;
-          var r1 = 232, r2 = 232 + 6 + clamp(lv) * 20;
-          ctx.globalAlpha = 0.5 + clamp(lv) * 0.5; ctx.strokeStyle = 'rgb(' + (i % 2 ? GOLD : EM) + ')'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(CX + Math.cos(ba) * r1, CY + Math.sin(ba) * r1); ctx.lineTo(CX + Math.cos(ba) * r2, CY + Math.sin(ba) * r2); ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-      }
       ctx.globalCompositeOperation = 'source-over';
     }
 

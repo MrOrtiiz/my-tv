@@ -1,5 +1,6 @@
 /*
- * Agenten på webben (mobilvyn och TV-vyn, 2026-12-15): vem du pratar med, O.R.T.I. eller SELMA.
+ * Agenten på webben (mobilvyn och TV-vyn, 2026-12-15): vem du pratar med, O.R.T.I. eller S.E.L.M.A.
+ * Regeln (Yuri 2026-12-15): O.R.T.I. hemma, S.E.L.M.A på jobbet. Vyn säger var du är med OrtiAgent.plats('hem'|'jobb').
  *
  * - Listan och valet kommer från data/orti-agenter.js (OrtiAgenter), samma som O.R.T.I. Connect läser. Valet sparas per
  *   enhet (localStorage 'orti.agent', rått), så att knappen överst, Mer → Agent och Connects flik O.R.T.I. visar samma.
@@ -121,34 +122,40 @@ window.OrtiAgent = (function () {
     if (id !== 'orti' && !(opts && opts.tyst)) reveal(id);
   }
 
-  // MARK: - Väljaren (Mer → Agent i mobilvyn, Utseende i TV-vyn)
+  // MARK: - Platsen avgör agenten (Yuri 2026-12-15: O.R.T.I. hemma, S.E.L.M.A på jobbet, överallt)
 
-  /** Ritar valet i container. opts.prata(): öppna samtalet (Connects flik O.R.T.I.). */
+  /** Mobilvyn och TV-vyn säger var du är ('hem' eller 'jobb'); agenten följer utan reveal. */
+  function plats(p) {
+    var id = A.platsAgent(p);
+    if (id !== A.valt()) A.valj(id);
+    apply();
+    return id;
+  }
+
+  // MARK: - Agenterna (Mer → Agent i mobilvyn, Utseende i TV-vyn): vem som gäller var, inget val
+
+  /** Visar de två agenterna och var de gäller. opts.prata(): öppna samtalet (Connects flik O.R.T.I.). */
   function picker(container, opts) {
     opts = opts || {};
-    var wrap = mk('div', 'ag-pick', container);
-    wrap.setAttribute('role', 'radiogroup');
-    wrap.setAttribute('aria-label', 'Vem du pratar med');
-    var knappar = [];
+    var wrap = mk('div', 'ag-pick ag-info', container);
+    wrap.setAttribute('role', 'list');
+    wrap.setAttribute('aria-label', 'Agenterna');
+    var rader = [];
     A.lista.forEach(function (a) {
-      var b = mk('button', 'ag-val', wrap);
-      b.type = 'button';
-      b.setAttribute('role', 'radio');
+      var b = mk('div', 'ag-val', wrap);
+      b.setAttribute('role', 'listitem');
       b.dataset.agent = a.id;
       var im = mk('img', '', b); im.src = src(a.ikon); im.alt = ''; im.width = im.height = 48;
       var t = mk('span', 'ag-t', b);
-      // SELMA:s namn som hennes runskrift (ordbilden ur emblemet): runor bara här och i emblemet, aldrig i brödtext
-      if (a.ordbild) { var ob = mk('img', 'ag-ord', t); ob.src = src(a.ordbild); ob.alt = a.namn; ob.height = 22; }
-      else mk('b', '', t, a.namn);
+      mk('b', '', t, a.namn + '  ·  ' + a.plats);
       mk('small', '', t, a.utlast);
       mk('span', 'ag-roll', t, a.roll);
-      b.onclick = function () { valj(a.id); mark(); };
-      knappar.push(b);
+      rader.push(b);
     });
     function mark() {
       if (!wrap.isConnected) { var k = lyss.indexOf(mark); if (k >= 0) lyss.splice(k, 1); return; }   // arket är stängt
       var id = A.valt();
-      knappar.forEach(function (b) { b.setAttribute('aria-checked', b.dataset.agent === id ? 'true' : 'false'); });
+      rader.forEach(function (b) { b.setAttribute('aria-current', b.dataset.agent === id ? 'true' : 'false'); });
       if (go) go.textContent = 'Prata med ' + def().namn;
     }
     var go = null;
@@ -157,9 +164,9 @@ window.OrtiAgent = (function () {
       go.type = 'button';
       go.onclick = function () { opts.prata(); };
     }
-    mk('p', 'ag-not', container, 'Du pratar i Connects flik O.R.T.I. (mikrofonen eller skriv). Svaren kommer från jobbets TV, '
-      + 'med Claude-nyckeln som ligger där. SELMA ser inga lager-, order- eller affärssystem: hon räknar och resonerar med '
-      + 'det du berättar och det TV:n redan vet. Hej ORTI-rösten (Home Assistant) är O.R.T.I.');
+    mk('p', 'ag-not', container, 'Hemma pratar du med O.R.T.I., på Jobbet med S.E.L.M.A. Det väljs av sig självt efter var du är. '
+      + 'Du pratar i Connects flik O.R.T.I. (mikrofonen eller skriv). Svaren kommer från jobbets TV, med Claude-nyckeln som '
+      + 'ligger där. S.E.L.M.A ser inga lager-, order- eller affärssystem. Hej ORTI-rösten (Home Assistant) är O.R.T.I.');
     mark();
     lyss.push(mark);
     return wrap;
@@ -170,7 +177,7 @@ window.OrtiAgent = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
 
   return {
-    lista: A.lista, def: def, valt: A.valt, valj: valj, src: src, picker: picker, reveal: reveal, apply: apply,
+    lista: A.lista, def: def, valt: A.valt, valj: valj, plats: plats, src: src, picker: picker, reveal: reveal, apply: apply,
     on: function (f) { lyss.push(f); }
   };
 })();

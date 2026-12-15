@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/orti-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/orti-192.png">
-<link rel="stylesheet" href="connect.css?v=1.6.9">
+<link rel="stylesheet" href="connect.css?v=1.7.0">
 <!--
   Själva appen. Laddas av phone/index.html (laddaren): från jsDelivr på den senaste commiten i main, så att hemskärmsappen
   alltid får senaste koden utan ominstallation (och kopplingarna i mobilen ligger kvar).
@@ -150,7 +150,7 @@
       <div id="ortiMissing" class="panel missing" hidden><h3>O.R.T.I. finns inte på den här TV:n</h3><p id="ortiMissingText"></p><div class="btnrow" id="ortiJump"></div></div>
       <div id="ortiApp">
         <!-- Agentväljaren (data/orti-agenter.js): vem som svarar, O.R.T.I. eller SELMA. Byggs av connect.js (Agent). -->
-        <div class="agentpick" id="agentPick" role="radiogroup" aria-label="Vem pratar du med" hidden></div>
+        <div class="agentpick" id="agentPick" role="list" aria-label="Agenten: O.R.T.I. hemma, S.E.L.M.A på jobbet" hidden></div>
         <button class="mic-big" id="ortiMic"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-3.07A7 7 0 0 0 19 11h-2z"/></svg><span id="ortiMicLbl">Prata med O.R.T.I.</span></button>
         <div class="heard" id="ortiHeard" style="text-align:center"></div>
         <form class="field" id="ortiForm" style="margin-top:10px"><input id="ortiQ" autocomplete="off" enterkeyhint="send" placeholder="…eller skriv en fråga"><button class="btn pri">Fråga</button></form>
@@ -201,7 +201,7 @@
 <div class="sheet" id="sheet" role="dialog" aria-label="Välj TV"><div class="grab"></div><div id="sheetBody"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="../data/orti-agenter.js?v=1"></script>
-<script src="connect.js?v=1.6.9"></script>
+<script src="../data/orti-agenter.js?v=2"></script>
+<script src="connect.js?v=1.7.0"></script>
 </body>
 </html>

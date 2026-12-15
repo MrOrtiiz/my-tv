@@ -297,6 +297,7 @@
       if (!v || v === last) return;
       last = v;
       if (window.Prefs && Prefs.set) { try { Prefs.set('orti.visas', v === 'uggla' ? 'uggla' : 'karna'); } catch (e) {} }
+      if (v === 'selma') v = 'karna';   // O.R.T.I. hemma, S.E.L.M.A på jobbet (2026-12-15): fliken Hemma visar aldrig SELMA
       var on = v === 'hjarna' || v === 'selma';
       document.body.classList.toggle('hjarna-mitt', on);
       if (host && (!on || host.getAttribute('data-v') !== v)) { if (selma) { selma.destroy(); selma = null; } host.remove(); host = null; }
