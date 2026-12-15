@@ -23,6 +23,9 @@
   if (w.OrtiIntro) return;   // bara en gång per sidladdning
 
   var SRC = 'intro/orti-intro.mp4';   // relativt sidan (laddarnas <base> pekar på mappen)
+  // SELMA (2026-12-15): är Assistenten SELMA (Hemskärm → Utseende, Prefs 'orti.visas') spelas hennes intro i stället
+  // (selma/selma-intro.mp4, 13 s, utan ljud). Prefs är inte laddat än, så valet läses direkt ur fmtv.prefs.
+  try { if ((JSON.parse(localStorage.getItem('fmtv.prefs') || '{}') || {})['orti.visas'] === 'selma') SRC = 'selma/selma-intro.mp4'; } catch (e) {}
   var BG = '#02060D';
   var FADE = 200;          // ms, borttoningen efter sista bilden
   var START_MAX = 6000;    // vakt: videon har inte börjat spela
