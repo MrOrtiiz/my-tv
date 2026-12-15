@@ -6,7 +6,7 @@
  * - Att prata går som förut genom Connects flik O.R.T.I. (mikrofonen, skriva, svaret på TV:n eller mobilen). Frågan går
  *   till jobbets TV med agent, och TV:n (kontor/orti.js) låter Claude svara som O.R.T.I. eller SELMA. Ingen egen
  *   AI-koppling här, inga nycklar.
- * - När SELMA väljs visas hennes reveal en gång (webb/selma/selma-reveal.mp4, lokal fil, utan ljudspår, så att musik som
+ * - När SELMA väljs visas hennes reveal en gång (webb/selma/selma-intro.mp4, lokal fil, utan ljudspår, så att musik som
  *   spelar inte stoppas). Med minskad rörelse (enheten eller Utseende → Rörelse) visas emblemet stilla i stället.
  * - html[data-agent] = vald agent: tema.css ger knappen och statusraden agentens accent, oavsett tema.
  *
@@ -78,7 +78,7 @@ window.OrtiAgent = (function () {
     lager = mk('div', 'ag-reveal' + (still ? ' still' : ''), document.body);
     lager.setAttribute('role', 'dialog');
     lager.setAttribute('aria-label', a.namn + ': ' + a.utlast);
-    var box = mk('div', 'ag-box', lager);
+    var box = mk('div', 'ag-box', lager), visaUt = still || !a.reveal;
     if (!still && a.reveal) {
       var v = mk('video', '', box);
       v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
@@ -93,7 +93,7 @@ window.OrtiAgent = (function () {
       box.appendChild(bild(a));
       later(2200);
     }
-    mk('p', 'ag-ut', box, a.utlast);
+    if (visaUt) mk('p', 'ag-ut', box, a.utlast);   // introt visar själv vad S.E.L.M.A står för
     var x = mk('button', 'ag-hoppa', lager, 'Fortsätt');
     x.type = 'button';
     x.onclick = stang;

@@ -39,6 +39,8 @@
   function run() {
 
   var SRC = '../phone/intro/orti-intro.mp4';   // webben: samma video som mobilappen (ingen egen kopia i webb/)
+  // SELMA-temat (Mer → Tema och färgläge → SELMA, 2026-12-15): hennes intro i stället (13 s, utan ljud).
+  try { if ((JSON.parse(localStorage.getItem('webb.utseende') || 'null') || {}).tema === 'selma') SRC = 'selma/selma-intro.mp4'; } catch (e) {}
   var BG = '#02060D';
   var FADE = 200;          // ms, borttoningen efter sista bilden
   var START_MAX = 6000;    // vakt: videon har inte börjat spela
