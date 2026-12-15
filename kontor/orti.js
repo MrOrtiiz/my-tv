@@ -258,6 +258,10 @@ var Orti = (function () {
     try { localStorage.setItem(VLOG, JSON.stringify(vl)); } catch (e) {}
   }
   var JARVIS_ID = '14129c3e320149449d6bada6862f7338';   // Yuris Fish-röst "Jarvis" (fish.audio/m/…, han valde den 2026-11-30)
+  // S.E.L.M.A:s röst hos Fish (vald av Yuri 2026-12-15 på webb/selma-rost.html). Id:t är inte hemligt: det fungerar
+  // bara via Fish-servern med enhetsnyckeln. Kan bytas med Prefs 'orti.fishVoiceSelma'.
+  var SELMA_FISH = '8417746ce7214c008348eb44c0cb9dff';
+  function selmaFish() { var v = String(pref('fishVoiceSelma', '') || ''); return /^[A-Za-z0-9_-]{8,64}$/.test(v) ? v : SELMA_FISH; }
   function fishVoiceName() {
     var id = String(pref('fishVoice', '') || '');
     return !id ? 'Fish standardröst' : id === JARVIS_ID ? 'Fish Jarvis (' + id.slice(0, 8) + ')' : 'Fish-röst ' + id.slice(0, 8);
@@ -325,7 +329,11 @@ var Orti = (function () {
     if (pref('media', true) !== false && (mediaPlaying() || (document.hidden && !opt.reply))) return false;
     if (opt.key) remember(opt.key);
     queue.push({id: 'o' + (++seq), text: text, show: opt.show || '', prio: opt.prio || 0, lang: opt.lang === 'en' ? 'en' : 'sv', forceFish: !!opt.test,
-      agent: opt.agent === 'selma' ? 'selma' : '', noFish: opt.agent === 'selma'});   // Fish-rösten är O.R.T.I.:s egen
+      agent: opt.agent === 'selma' ? 'selma' : '', noFish: false,
+      // S.E.L.M.A har J.A.R.V.I.S.:s torra humor (Yuri 2026-12-15) i båda hennes svenska systemtexter.
+      // S.E.L.M.A:s egen Fish-röst (Yuri 2026-12-15, Voice Design): allt jobbets TV säger på svenska. O.R.T.I. (frågor
+      // hemifrån, agent 'orti') och engelska (Jarvis-stilen) behåller Jarvis-rösten.
+      selma: opt.agent !== 'orti' && opt.lang !== 'en'});
     queue.sort(function (a, b) { return b.prio - a.prio; });
     if (queue.length > 4) queue.length = 4;   // det som inte hann sägas är inte aktuellt längre
     pump();
@@ -344,14 +352,14 @@ var Orti = (function () {
     if (!A) { done(current.id, 'Ingen röst: jobbappen behöver version 1.5.0.'); return; }
     var e = engine(), lg = current.lang, o = {id: current.id, engine: e, lang: lg, volume: +pref('volume', 0.9), rate: +pref('rate', 0.95), pitch: 0.9};
     if (e === 'azure') {
-      var voice = current.agent === 'selma' ? AZURE_VOICES[1][0] : lg === 'en' ? pref('azureVoiceEn', 'en-GB-RyanNeural') : pref('azureVoice', AZURE_VOICES[0][0]), rate = Math.round((o.rate - 1) * 100);
+      var voice = current.selma ? AZURE_VOICES[1][0] : lg === 'en' ? pref('azureVoiceEn', 'en-GB-RyanNeural') : pref('azureVoice', AZURE_VOICES[0][0]), rate = Math.round((o.rate - 1) * 100);
       o.key = azureKey();
       o.region = pref('azureRegion', 'swedencentral');
       o.ssml = '<speak version="1.0" xml:lang="' + (lg === 'en' ? 'en-GB' : 'sv-SE') + '"><voice name="' + voice + '"><prosody rate="' + (rate >= 0 ? '+' : '') + rate + '%" pitch="-3%">' + xml(spoken(current.text, lg)) + '</prosody></voice></speak>';
     } else {
       o.text = spoken(current.text, lg);
       o.voice = lg === 'en' ? pref('voiceEn', '') : pref('voice', '');
-      if (current.agent === 'selma') o.pitch = 1.05;   // Androids röst: en ljusare ton för SELMA
+      if (current.selma) o.pitch = 1.05;   // Androids röst: en ljusare ton för S.E.L.M.A
     }
     try { A.ortiSpeak(JSON.stringify(o)); } catch (x) { done(current.id, 'Bryggan svarade inte.'); return; }
     // Kommer inget svar alls (talsyntesen hänger): vidare efter en stund.
@@ -398,7 +406,8 @@ var Orti = (function () {
       }
       done(id, msg);
     }
-    FishVoice.speak(forFish(item.text, item.lang), {lang: item.lang, volume: +pref('volume', 0.9), rate: +pref('rate', 0.95)}, {
+    FishVoice.speak(forFish(item.text, item.lang), {lang: item.lang, volume: +pref('volume', 0.9), rate: +pref('rate', 0.95),
+      ref: item.selma ? selmaFish() : ''}, {
       start: function (env, ms) { if (!mine()) return; item.started = true; fishFails = 0; clearTimeout(watch); setStatus('talar'); Visual.start(env, ms); vlog('fish', item.lang, '', item.text); },
       next: function (env, ms) { if (mine()) Visual.start(env, ms); },
       end: function () { if (!mine()) return; over = true; clearTimeout(watch); done(id); },
@@ -826,7 +835,8 @@ var Orti = (function () {
       + 'säg kort att du inte kan veta det säkert. Är frågan otydlig, ställ en kort motfråga. '
       + 'Det här vet TV:n just nu (riktiga data, använd dem när de passar): ' + aiContext();
     return 'Du är ' + NAME + ' (Samordning, Effektivisering, Logistik, Materialflöden och Analys), röstassistenten på ' + name() + 's TV på kontoret i Uppsala. '
-      + 'Du talar med ' + name() + '. Svara på svenska, lugnt, sakligt och kort: högst tre meningar, ingen punktlista, ingen markdown, '
+      + 'Du talar med ' + name() + '. ' + 'Du har samma torra humor som J.A.R.V.I.S.: lågmäld, kvick och lite ironisk, med en glimt i ögat och en mild, vänlig sarkasm när ' + name() + ' föreslår något riskabelt eller ologiskt. Humorn är kort och kommer i förbigående, aldrig på bekostnad av svaret, och aldrig utropstecken eller överdriven entusiasm. '
+      + 'Svara på svenska, lugnt, sakligt och kort: högst tre meningar, ingen punktlista, ingen markdown, '
       + 'inga emojis och inga parenteser, eftersom svaret läses upp. Skriv tal och klockslag så att de låter naturliga uppläst. '
       + 'Hitta inte på fakta. Du kan inte söka på nätet: om något kan ha ändrats nyligen, som nyheter, priser eller resultat, '
       + 'säg kort att du inte kan veta det säkert. Är frågan otydlig, ställ en kort motfråga. '
@@ -846,6 +856,7 @@ var Orti = (function () {
       + name() + 's kontor i Uppsala. Du är lugn, kunnig och hjälpsam, med inriktning på verksamhetsstöd, logistik, '
       + 'materialflöden, analys och administration: planera och prioritera, resonera om flöden, lagerplatser och leveranser, '
       + 'räkna och jämföra, och formulera texter och rutiner. Du är en annan agent än ' + NAME + ', som också finns på TV:n. '
+      + 'Du har samma torra humor som J.A.R.V.I.S.: lågmäld, kvick och lite ironisk, med en glimt i ögat och en mild, vänlig sarkasm när ' + name() + ' föreslår något riskabelt eller ologiskt. Humorn är kort och kommer i förbigående, aldrig på bekostnad av svaret, och aldrig utropstecken eller överdriven entusiasm. '
       + 'Svara på svenska, sakligt och kort: högst fyra meningar, ingen punktlista, ingen markdown, inga emojis och inga '
       + 'parenteser, eftersom svaret kan läsas upp. Skriv tal och klockslag så att de låter naturliga uppläst. '
       + 'Du har ingen koppling till lager-, order-, ekonomi- eller affärssystem och kan inte se saldon, beställningar eller '
