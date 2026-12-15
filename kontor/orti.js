@@ -291,7 +291,7 @@ var Orti = (function () {
   function say(text, opt) {
     opt = opt || {};
     if (!text) return false;
-    if (window.SelmaNamn) text = SelmaNamn.byt(text);   // jobbets TV heter SELMA, också när det sägs
+    if (window.SelmaNamn) text = SelmaNamn.tal(text);   // jobbets TV heter S.E.L.M.A; rösten säger "Selma"
     // O.R.T.I. Office (office.js): automatiska meddelanden har en typ; läget (Lunch, Deep Focus), tysta perioder och
     // typernas av/på avgör om de får sägas. Svar på frågor (reply) och tester har ingen typ och går igenom.
     if (opt.kind && window.Office && Office.allowVoice && !Office.allowVoice(opt.kind)) return false;

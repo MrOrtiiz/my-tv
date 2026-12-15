@@ -1,5 +1,5 @@
 /*
- * Jobbets TV heter SELMA (Yuri 2026-12-15: "allt på stickan ska nu heta SELMA istället för ORTI, i command center ska
+ * Jobbets TV heter S.E.L.M.A (Yuri 2026-12-15: "allt på stickan ska nu heta SELMA istället för ORTI, i command center ska
  * selma chippet vara istället för ORTI"). Bara kontor/; hemma-TV:arna och kompisens projektor heter fortfarande O.R.T.I.
  *
  * I stället för att skriva om hundratals rader byts namnet där det visas:
@@ -16,17 +16,22 @@ var SelmaNamn = (function () {
   var RE = [
     [/ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE/g, UT.toUpperCase()],
     [/Ortiz's [Rr]esponsive [Tt]actical [Ii]ntelligence/g, UT],
-    [/O\.R\.T\.I\.?/g, 'SELMA'],
-    [/\bORTI\b/g, 'SELMA'],
-    [/\bOrti\b/g, 'SELMA']
+    [/O\.R\.T\.I\.?/g, 'S.E.L.M.A'],
+    [/\bORTI\b/g, 'S.E.L.M.A'],
+    [/\bOrti\b/g, 'S.E.L.M.A'],
+    [/\bSELMA\b/g, 'S.E.L.M.A'],
+    [/\bSelma\b/g, 'S.E.L.M.A']   // Yuri 2026-12-15: "S.E.L.M.A ska det stå"
   ];
-  var TEST = /O\.R\.T\.I|ORTI\b|Orti\b|ORTIZ'S|Ortiz's/;
+  var TEST = /O\.R\.T\.I|ORTI\b|Orti\b|ORTIZ'S|Ortiz's|\bSELMA\b|\bSelma\b/;
+  var TAL = /O\.R\.T\.I\.?|S\.E\.L\.M\.A\.?|\bORTI\b|\bOrti\b|\bSELMA\b/g;
 
   function byt(s) {
     if (typeof s !== 'string' || !TEST.test(s)) return s;
     for (var i = 0; i < RE.length; i++) s = s.replace(RE[i][0], RE[i][1]);
     return s;
   }
+  /** Det som sägs: "Selma", så att rösten inte bokstaverar S.E.L.M.A. */
+  function tal(s) { return typeof s === 'string' ? s.replace(TAL, 'Selma') : s; }
 
   // Canvas: allt som ritas som text
   try {
@@ -80,5 +85,5 @@ var SelmaNamn = (function () {
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 
-  return {byt: byt, ikon: IKON, utlast: UT};
+  return {byt: byt, tal: tal, ikon: IKON, utlast: UT};
 })();
