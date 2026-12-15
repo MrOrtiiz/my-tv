@@ -250,7 +250,7 @@ window.MobilHud = (function () {
     }
     function brainWin() { try { var f = asEl && asEl.querySelector('iframe'); return f && f.contentWindow && f.contentWindow.OrtiHjarna; } catch (e) { return null; } }
     function setAssist(v) {
-      v = v === 'uggla' || v === 'hjarna' ? v : 'karna';
+      v = v === 'uggla' || v === 'hjarna' || v === 'selma' ? v : 'karna';
       if (v === asKind && (v === 'karna' || asEl)) return;
       if (ugg) { try { ugg.destroy(); } catch (e) {} ugg = null; }
       if (asEl) { asEl.remove(); asEl = null; }
@@ -274,6 +274,17 @@ window.MobilHud = (function () {
         fr.src = 'hjarna.html?mini';
         fr.onload = function () { var h = brainWin(); if (h) h.pause(!on); };
         asEl.onclick = function () { location.href = (window.WEBB_home || String)('hjarna.html'); };
+      } else if (v === 'selma') {
+        // SELMA-emblemet (webb/selma/, Yuris bild) i en rund skiva. Tryck = prata med SELMA (Connect, flik O.R.T.I.).
+        var SD = Math.round(HUD * 0.97);
+        asEl = el('button', 'hc-selma', wrap);
+        asEl.type = 'button';
+        asEl.setAttribute('aria-label', 'Prata med SELMA');
+        asEl.style.width = asEl.style.height = SD + 'px'; asEl.style.left = (CX - SD / 2) + 'px'; asEl.style.top = (CY - SD / 2) + 'px';
+        var si = el('img', '', asEl);
+        si.alt = ''; si.decoding = 'async';
+        si.src = root + 'webb/selma/selma-emblem.webp';
+        asEl.onclick = function () { if (window.WEBB_prataMed) WEBB_prataMed('selma'); };
       }
       fc = null; drawHud(0);
     }

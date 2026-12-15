@@ -2417,6 +2417,7 @@
   // Assistenten: Connects flik O.R.T.I. (prata, mikrofonen, svaren) – samma som förut, nu ett tryck från varje vy.
   $('t-orti').onclick = function () { Inbyggd.wantTab('orti'); openConnect(); };
   /** Prata med en viss agent (knapparna O.R.T.I. och SELMA i Jobbet): väljer agenten och öppnar samtalet i Connect. */
+  window.WEBB_prataMed = function (id) { prataMed(id); };
   function prataMed(id) {
     if (window.OrtiAgent) OrtiAgent.valj(id, {tyst: true});
     if (window.ConnectWebb && ConnectWebb.forAgent && ConnectWebb.forAgent()) Inbyggd.changed();

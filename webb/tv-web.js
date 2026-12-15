@@ -288,6 +288,8 @@
     st.textContent = 'body.v5.hjarna-mitt #h4atom .a5-wrap,body.v5.hjarna-mitt #h4atom .a5-glow{visibility:hidden}' +
       '#hjarnaplats{position:absolute;left:770px;top:278px;width:380px;height:380px;border-radius:50%;overflow:hidden;z-index:4;pointer-events:none}' +
       '#hjarnaplats iframe{width:100%;height:100%;border:0;display:block;background:transparent;color-scheme:dark}' +
+      '#hjarnaplats img{width:100%;height:100%;display:block;object-fit:cover;transform:scale(1.06)}' +
+      '#hjarnaplats[data-v=selma]{background:#020605;box-shadow:0 0 0 2px rgba(226,184,102,.5),0 0 40px rgba(63,196,138,.3)}' +
       'body:not(.v5) #hjarnaplats,body:not(.hjarna-mitt) #hjarnaplats{display:none}';
     (document.head || document.documentElement).appendChild(st);
     var host = null, last = null;
@@ -296,24 +298,33 @@
       if (!v || v === last) return;
       last = v;
       if (window.Prefs && Prefs.set) { try { Prefs.set('orti.visas', v === 'uggla' ? 'uggla' : 'karna'); } catch (e) {} }
-      var on = v === 'hjarna';
+      var on = v === 'hjarna' || v === 'selma';
       document.body.classList.toggle('hjarna-mitt', on);
+      if (host && (!on || host.getAttribute('data-v') !== v)) { host.remove(); host = null; }
       if (on && !host) {
         var stage = document.getElementById('stage');
         if (!stage) { last = null; return; }
         host = document.createElement('div');
         host.id = 'hjarnaplats';
-        var fr = document.createElement('iframe');
-        fr.title = 'O.R.T.I.:s hjärna';
-        fr.setAttribute('aria-hidden', 'true');
-        fr.src = ROT + 'webb/hjarna.html?mini';
-        host.appendChild(fr);
+        host.setAttribute('data-v', v);
+        if (v === 'selma') {
+          // SELMA-emblemet (Mer → Utseende → Assistenten → SELMA) på atomens plats, stilla.
+          var im = document.createElement('img');
+          im.alt = '';
+          im.src = ROT + 'webb/selma/selma-emblem.webp';
+          host.appendChild(im);
+        } else {
+          var fr = document.createElement('iframe');
+          fr.title = 'O.R.T.I.:s hjärna';
+          fr.setAttribute('aria-hidden', 'true');
+          fr.src = ROT + 'webb/hjarna.html?mini';
+          host.appendChild(fr);
+        }
         stage.appendChild(host);
       }
-      if (!on && host) { host.remove(); host = null; }
     }
     window.addEventListener('storage', function (e) { if (e.key === 'webb.utseende') apply(); });
-    document.addEventListener('visibilitychange', function () { if (host) { try { var h = host.firstChild.contentWindow.OrtiHjarna; if (h) h.pause(document.hidden); } catch (e) {} } });
+    document.addEventListener('visibilitychange', function () { if (host) { try { var h = host.firstChild.contentWindow && host.firstChild.contentWindow.OrtiHjarna; if (h) h.pause(document.hidden); } catch (e) {} } });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
     setTimeout(apply, 1500);
   })();

@@ -156,10 +156,11 @@ window.OrtiUtseendeVy = (function () {
       var v = U.cfg().assistent;
       asub.textContent = v === 'uggla' ? 'Ugglan står mitt i ringen i stället för atomen och visar O.R.T.I.:s läge.'
         : v === 'hjarna' ? 'O.R.T.I.:s hjärna roterar mitt i ringen: hela O.R.T.I. som ljuspunkter i en glassfär. Tryck på den för att öppna hjärnan.'
+        : v === 'selma' ? 'SELMA-emblemet mitt i ringen. Tryck på det för att prata med SELMA. Temat och vem som svarar väljs för sig.'
         : 'Atomkärnan mitt i ringen, som på The Frame.';
     }
     aText();
-    seg(root, 'Assistenten', [['karna', 'Kärnan'], ['uggla', 'Ugglan'], ['hjarna', 'Hjärnan']],
+    seg(root, 'Assistenten', [['karna', 'Kärnan'], ['uggla', 'Ugglan'], ['hjarna', 'Hjärnan']].concat(window.OrtiAgent ? [['selma', 'SELMA']] : []),
       function () { return U.cfg().assistent || 'karna'; }, function (v) { U.set({assistent: v}, {noSync: true}); aText(); });
     el('p', 'ut-sub', root, 'Gäller mobilvyn och fliken Hemma i TV-vyn på den här enheten. TV:arna har sitt eget val (Hemskärm → Utseende).').style.marginTop = '8px';
 
