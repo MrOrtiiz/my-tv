@@ -113,6 +113,7 @@ var Holo4 = (function () {
   /** Text längs en ring, centrerad på vinkeln deg (0° uppåt, medurs). På ringens nedre halva vänds den, så att den
    * alltid läses från vänster till höger. Bokstav för bokstav, vridna efter ringens böjning. */
   function arcText(g, s, r, deg, size, color, weight, spacing) {
+    if (window.SelmaNamn) s = SelmaNamn.byt(s);   // jobbets TV heter SELMA (selma-namn.js)
     g.font = (weight || 500) + ' ' + size + 'px Inter, Helvetica Neue, Arial, sans-serif';
     g.fillStyle = color;
     g.textAlign = 'center';
@@ -138,6 +139,7 @@ var Holo4 = (function () {
 
   /** Text på canvas; spärrad tecken för tecken (äldre webbläsare har ingen letter-spacing i canvas). */
   function text(g, s, x, y, size, color, align, weight, spacing) {
+    if (window.SelmaNamn) s = SelmaNamn.byt(s);   // jobbets TV heter SELMA (selma-namn.js)
     if (appleZone && spacing && OrtiApple.caps(s)) { s = OrtiApple.label(s); spacing = 0; size = Math.round(size * 1.15); }
     g.font = (weight || 500) + ' ' + size + 'px Inter, Helvetica Neue, Arial, sans-serif';
     g.fillStyle = color;
