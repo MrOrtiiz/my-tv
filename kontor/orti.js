@@ -331,9 +331,9 @@ var Orti = (function () {
     queue.push({id: 'o' + (++seq), text: text, show: opt.show || '', prio: opt.prio || 0, lang: opt.lang === 'en' ? 'en' : 'sv', forceFish: !!opt.test,
       agent: opt.agent === 'selma' ? 'selma' : '', noFish: false,
       // S.E.L.M.A har J.A.R.V.I.S.:s torra humor (Yuri 2026-12-15) i båda hennes svenska systemtexter.
-      // S.E.L.M.A:s egen Fish-röst (Yuri 2026-12-15, Voice Design): allt jobbets TV säger på svenska. O.R.T.I. (frågor
-      // hemifrån, agent 'orti') och engelska (Jarvis-stilen) behåller Jarvis-rösten.
-      selma: opt.agent !== 'orti' && opt.lang !== 'en'});
+      // S.E.L.M.A:s egen Fish-röst (Yuri 2026-12-15, Voice Design): allt jobbets TV säger, på svenska och engelska
+      // (stickan pratar engelska som standard). Bara O.R.T.I. (frågor hemifrån, agent 'orti') behåller Jarvis-rösten.
+      selma: opt.agent !== 'orti'});
     queue.sort(function (a, b) { return b.prio - a.prio; });
     if (queue.length > 4) queue.length = 4;   // det som inte hann sägas är inte aktuellt längre
     pump();
@@ -352,7 +352,7 @@ var Orti = (function () {
     if (!A) { done(current.id, 'Ingen röst: jobbappen behöver version 1.5.0.'); return; }
     var e = engine(), lg = current.lang, o = {id: current.id, engine: e, lang: lg, volume: +pref('volume', 0.9), rate: +pref('rate', 0.95), pitch: 0.9};
     if (e === 'azure') {
-      var voice = current.selma ? AZURE_VOICES[1][0] : lg === 'en' ? pref('azureVoiceEn', 'en-GB-RyanNeural') : pref('azureVoice', AZURE_VOICES[0][0]), rate = Math.round((o.rate - 1) * 100);
+      var voice = current.selma ? (lg === 'en' ? 'en-GB-SoniaNeural' : AZURE_VOICES[1][0]) : lg === 'en' ? pref('azureVoiceEn', 'en-GB-RyanNeural') : pref('azureVoice', AZURE_VOICES[0][0]), rate = Math.round((o.rate - 1) * 100);
       o.key = azureKey();
       o.region = pref('azureRegion', 'swedencentral');
       o.ssml = '<speak version="1.0" xml:lang="' + (lg === 'en' ? 'en-GB' : 'sv-SE') + '"><voice name="' + voice + '"><prosody rate="' + (rate >= 0 ? '+' : '') + rate + '%" pitch="-3%">' + xml(spoken(current.text, lg)) + '</prosody></voice></speak>';
