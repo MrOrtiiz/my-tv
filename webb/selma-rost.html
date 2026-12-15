@@ -62,14 +62,19 @@
 <script>
 (function () {
   'use strict';
-  var TEXT = 'God morgon, Yuri. Det här är Selma. Leveransen till lagret är på väg, och flödet ser bra ut i dag.';
+  // Yuri 2026-12-15: "inte så robot, att det flyter på bättre" → alla beskrivningar ber om naturligt, flytande tal
+  // (andning, små pauser, levande betoning) och texten är skriven som vardagligt prat.
+  var TEXT = 'Hej Yuri! Du, leveransen till lagret är på väg nu, så det ser riktigt bra ut i dag. Säg till om du vill att jag kollar något mer.';
+  var NATURLIGT = ' She speaks naturally and conversationally, like a real person talking to a colleague: smooth flowing sentences, '
+    + 'relaxed natural rhythm, soft breaths and small natural pauses, lively but gentle intonation that rises and falls, '
+    + 'warm smile in the voice. Not robotic, not monotone, not read aloud, no synthetic or metallic quality. Native Swedish speaker.';
   var FORSLAG = [
-    {id: 'lugn', namn: 'Lugn och varm', om: 'En lugn, varm kvinnoröst runt 35 år. Mjuk, lite mörk och trygg, som en kollega som har koll.',
-      instr: 'A calm, warm Swedish woman in her mid thirties. Soft, slightly low pitch, unhurried and reassuring, natural standard Swedish accent, close-microphone studio quality, no background noise.'},
-    {id: 'klar', namn: 'Klar och professionell', om: 'Tydlig och säker, som en skicklig assistent på ett kontor. Saklig men vänlig.',
-      instr: 'A clear, crisp Swedish female voice, confident and precise like a highly skilled executive assistant. Medium pitch, steady pace, friendly but businesslike, neutral standard Swedish, clean studio recording.'},
-    {id: 'ai', namn: 'Mjuk AI-kollega', om: 'Elegant och lite futuristisk, som en AI i en film. Lugn, med en lätt digital glans.',
-      instr: 'A smooth, elegant female AI assistant voice speaking Swedish. Calm and composed, gentle and intelligent, with a subtle polished synthetic sheen and a faint airy quality, very clean studio sound, no reverb.'}
+    {id: 'lugn', namn: 'Lugn och varm', om: 'En lugn, varm kvinnoröst runt 35 år. Mjuk och trygg, pratar avslappnat som en kollega som har koll.',
+      instr: 'A calm, warm Swedish woman in her mid thirties with a soft, slightly low voice.' + NATURLIGT},
+    {id: 'klar', namn: 'Klar och professionell', om: 'Tydlig och säker, som en skicklig kollega på kontoret. Vänlig och lätt att lyssna på.',
+      instr: 'A clear, confident Swedish woman around thirty, friendly and competent, medium pitch, easy to listen to.' + NATURLIGT},
+    {id: 'ai', namn: 'Mjuk och modern', om: 'Elegant och lugn med en modern känsla, men mänsklig och levande när hon pratar.',
+      instr: 'An elegant, composed Swedish woman with a smooth, modern and slightly airy voice, intelligent and gentle.' + NATURLIGT}
   ];
 
   function $(id) { return document.getElementById(id); }
