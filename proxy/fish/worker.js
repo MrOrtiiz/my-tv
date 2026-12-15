@@ -21,7 +21,7 @@
 const FISH = 'https://api.fish.audio/v1/tts';
 const DESIGN = 'https://api.fish.audio/v1/voice-design';   // Voice Design: röstprov ur en beskrivning (2026-12-15, S.E.L.M.A)
 const MODEL = 'https://api.fish.audio/model';              // spara ett prov som egen, privat röst → reference_id
-const MODELS = {free: 's2.1-pro-free', pro: 's2.1-pro'};
+const MODELS = {free: 's2.1-pro-free', pro: 's2.1-pro', free3: 's3-pro-free'};   // free3: nyare gratismodell (S.E.L.M.A, 2026-12-15)
 
 function json(status, body, cors) {
   return new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json; charset=utf-8', ...cors}});
@@ -100,7 +100,7 @@ export default {
 
     let q;
     try { q = await request.json(); } catch (e) { return json(400, {error: 'json'}, cors); }
-    const kind = q.model === 'pro' ? 'pro' : 'free';
+    const kind = q.model === 'pro' ? 'pro' : q.model === 'free3' ? 'free3' : 'free';
     if (kind === 'pro' && env.ALLOW_PRO !== '1') return json(403, {error: 'pro_disabled', message: 'Pro-modellen är inte tillåten på servern.'}, cors);
     const model = MODELS[kind];
 
@@ -108,13 +108,16 @@ export default {
     const text = clean(q.text).slice(0, max);
     if (!text) return json(400, {error: 'empty', message: 'Ingen text kvar att läsa upp.'}, cors);
 
-    const body = {text, format: 'mp3', mp3_bitrate: 128, latency: 'balanced', normalize: true};
+    // quality 'hog': latency 'normal' = Fish bästa kvalitet (lite längre väntan). Kostar inget extra.
+    const body = {text, format: 'mp3', mp3_bitrate: 128, latency: q.quality === 'hog' ? 'normal' : 'balanced', normalize: true};
     if (/^[A-Za-z0-9_-]{8,64}$/.test(q.reference_id || '')) body.reference_id = q.reference_id;
     const speed = Number(q.speed);
     if (speed >= 0.5 && speed <= 2) body.prosody = {speed};
     if (/^[a-z]{2}(-[A-Z]{2})?$/.test(q.language || '')) body.language = q.language;
 
-    const r = await fishCall(env, body, model);
+    let r = await fishCall(env, body, model);
+    // Den nyare gratismodellen nekar (t.ex. ny modell som inte tar rösten): samma text med s2.1-pro-free.
+    if (!r.ok && kind === 'free3' && r.status !== 429 && r.status !== 401 && r.status !== 403) r = await fishCall(env, body, MODELS.free);
     if (!r.ok) {
       let msg = '';
       try { msg = (await r.json()).message || ''; } catch (e) {}
