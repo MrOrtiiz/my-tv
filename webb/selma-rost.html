@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>S.E.L.M.A:s röst</title>
+<!--
+  Röstprov för S.E.L.M.A (Yuri 2026-12-15: "en röst för S.E.L.M.A så som vi har Jarvis på ORTI").
+  Fish Voice Design gör prov ur en beskrivning via Yuris egen Fish-server (proxy/fish: POST /design och /voice).
+  Servern och enhetsnyckeln läses från valvet i den här webbläsaren (webb.jobbet:fmtv.prefs), eller klistras in.
+  Inget ljud spelas förrän man trycker på Spela. Den valda rösten sparas som egen privat röst hos Fish (id = reference_id).
+-->
+<style>
+  :root { color-scheme: dark; --bg: #04100c; --card: #0b1d17; --line: rgba(63,196,138,.28); --em: #3FC48A; --gold: #E2B866; --ink: #EEF4F0; --dim: #9fb5ab; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(120% 60% at 50% 0%, #0d2a20 0%, var(--bg) 60%); color: var(--ink);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; min-height: 100vh;
+    padding: max(20px, env(safe-area-inset-top)) 18px 40px; }
+  main { max-width: 640px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 14px; margin: 8px 0 18px; }
+  header img { width: 64px; height: 64px; }
+  h1 { font-size: 26px; margin: 0; letter-spacing: .02em; }
+  h1 small { display: block; font-size: 14px; font-weight: 500; color: var(--dim); letter-spacing: 0; }
+  p.lead { color: var(--dim); margin: 0 0 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin: 0 0 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 19px; color: var(--gold); }
+  .card p { margin: 0 0 12px; color: var(--dim); font-size: 14.5px; }
+  button { font: inherit; border: 0; border-radius: 12px; padding: 11px 16px; cursor: pointer; }
+  .go { background: var(--em); color: #03140d; font-weight: 650; width: 100%; }
+  .go[disabled] { opacity: .5; cursor: default; }
+  .prov { display: grid; gap: 10px; margin-top: 12px; }
+  .prov .rad { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.04); border-radius: 12px; padding: 10px; }
+  .prov .rad b { min-width: 64px; }
+  .spela { background: rgba(226,184,102,.16); color: var(--gold); }
+  .valj { background: transparent; color: var(--em); border: 1px solid var(--line); margin-left: auto; }
+  .status { min-height: 1.4em; font-size: 14px; color: var(--dim); margin-top: 8px; }
+  .fel { color: #ff9a8a; }
+  .klar { border-color: var(--em); box-shadow: 0 0 0 1px var(--em) inset; }
+  .klar code { display: block; font-size: 17px; color: var(--gold); word-break: break-all; margin: 8px 0; }
+  details { margin-top: 18px; color: var(--dim); font-size: 14px; }
+  input { width: 100%; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #06140f; color: var(--ink); margin: 8px 0; }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="selma/selma-mitt.webp" alt="">
+    <h1>S.E.L.M.A:s röst <small>Lyssna och välj den du gillar</small></h1>
+  </header>
+  <p class="lead">Varje förslag gör två röstprov. Tryck på Skapa prov, sedan Spela. När du hittat rösten: tryck Välj den här.</p>
+  <div id="lista"></div>
+  <div id="klar"></div>
+  <details id="anslut">
+    <summary>Fish-servern (fylls i av sig själv från valvet)</summary>
+    <p>Klistra in raden från jobbets TV: adressen, ett # och enhetsnyckeln.</p>
+    <input id="rad" placeholder="https://orti-fish.….workers.dev#…" autocomplete="off">
+    <button class="spela" id="spara" type="button">Spara</button>
+  </details>
+</main>
+<script>
+(function () {
+  'use strict';
+  var TEXT = 'God morgon, Yuri. Det här är Selma. Leveransen till lagret är på väg, och flödet ser bra ut i dag.';
+  var FORSLAG = [
+    {id: 'lugn', namn: 'Lugn och varm', om: 'En lugn, varm kvinnoröst runt 35 år. Mjuk, lite mörk och trygg, som en kollega som har koll.',
+      instr: 'A calm, warm Swedish woman in her mid thirties. Soft, slightly low pitch, unhurried and reassuring, natural standard Swedish accent, close-microphone studio quality, no background noise.'},
+    {id: 'klar', namn: 'Klar och professionell', om: 'Tydlig och säker, som en skicklig assistent på ett kontor. Saklig men vänlig.',
+      instr: 'A clear, crisp Swedish female voice, confident and precise like a highly skilled executive assistant. Medium pitch, steady pace, friendly but businesslike, neutral standard Swedish, clean studio recording.'},
+    {id: 'ai', namn: 'Mjuk AI-kollega', om: 'Elegant och lite futuristisk, som en AI i en film. Lugn, med en lätt digital glans.',
+      instr: 'A smooth, elegant female AI assistant voice speaking Swedish. Calm and composed, gentle and intelligent, with a subtle polished synthetic sheen and a faint airy quality, very clean studio sound, no reverb.'}
+  ];
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, parent, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+
+  // Servern och enhetsnyckeln: valvet (jobbets inställningar i webben), annars det som klistrats in här.
+  function server() {
+    var s = '', k = '';
+    try { var j = JSON.parse(localStorage.getItem('webb.jobbet:fmtv.prefs') || '{}') || {}; s = j['orti.fishServer'] || ''; k = j['orti.fishKey'] || ''; } catch (e) {}
+    if (!s || !k) { var r = localStorage.getItem('selma.rost.server') || ''; var i = r.indexOf('#'); if (i > 0) { s = r.slice(0, i); k = r.slice(i + 1); } }
+    if (s.indexOf('#') > 0 && !k) { k = s.slice(s.indexOf('#') + 1); s = s.slice(0, s.indexOf('#')); }
+    return /^https:\/\//.test(s) && k.length >= 16 ? {url: s.replace(/\/+$/, ''), key: k} : null;
+  }
+  function post(path, body) {
+    var c = server();
+    if (!c) return Promise.reject(new Error('Fish-servern saknas. Öppna rutan längst ner och klistra in raden.'));
+    return fetch(c.url + path, {method: 'POST', headers: {'content-type': 'application/json', 'x-device-key': c.key}, body: JSON.stringify(body)})
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(r.status === 404 ? 'Servern har inte röstdesignen än (den behöver uppdateras).' : (j.message || 'Fish svarade ' + r.status + '.'));
+        return j;
+      }); });
+  }
+  function mime(b64) { return b64.slice(0, 4) === 'UklG' ? 'audio/wav' : 'audio/mpeg'; }
+
+  var spelar = null;
+  FORSLAG.forEach(function (f) {
+    var c = el('section', 'card', $('lista'));
+    el('h2', '', c, f.namn);
+    el('p', '', c, f.om);
+    var go = el('button', 'go', c, 'Skapa prov');
+    go.type = 'button';
+    var st = el('div', 'status', c), prov = el('div', 'prov', c);
+    go.onclick = function () {
+      go.disabled = true; st.className = 'status'; st.textContent = 'Fish skapar två prov, det tar ungefär 10–30 sekunder…';
+      post('/design', {instruction: f.instr, text: TEXT, language: 'sv', n: 2}).then(function (j) {
+        prov.textContent = ''; st.textContent = '';
+        (j.candidates || []).forEach(function (k, i) {
+          var rad = el('div', 'rad', prov);
+          el('b', '', rad, 'Prov ' + (i + 1));
+          var a = new Audio('data:' + mime(k.audio_base64) + ';base64,' + k.audio_base64);
+          var sp = el('button', 'spela', rad, 'Spela'); sp.type = 'button';
+          sp.onclick = function () { if (spelar && spelar !== a) spelar.pause(); spelar = a; a.currentTime = 0; a.play(); };
+          var v = el('button', 'valj', rad, 'Välj den här'); v.type = 'button';
+          v.onclick = function () { valj(f, i, k, st); };
+        });
+        go.textContent = 'Gör två nya prov'; go.disabled = false;
+      }, function (e) { st.className = 'status fel'; st.textContent = e.message; go.disabled = false; });
+    };
+  });
+
+  function valj(f, i, k, st) {
+    st.className = 'status'; st.textContent = 'Sparar rösten hos Fish…';
+    post('/voice', {title: 'S.E.L.M.A – ' + f.namn, audio_base64: k.audio_base64, text: TEXT}).then(function (j) {
+      st.textContent = '';
+      try { localStorage.setItem('selma.rost.id', j.id); } catch (e) {}
+      var box = $('klar'); box.textContent = '';
+      var c = el('section', 'card klar', box);
+      el('h2', '', c, 'Klart: ' + f.namn + ', prov ' + (i + 1));
+      el('p', '', c, 'Rösten är sparad. Skicka koden nedan till Claude i tråden, så kopplas den in på S.E.L.M.A.');
+      el('code', '', c, j.id);
+      var cp = el('button', 'go', c, 'Kopiera koden'); cp.type = 'button';
+      cp.onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText(j.id).then(function () { cp.textContent = 'Kopierad'; }); };
+      c.scrollIntoView({behavior: 'smooth', block: 'center'});
+    }, function (e) { st.className = 'status fel'; st.textContent = e.message; });
+  }
+
+  if (!server()) $('anslut').open = true;
+  $('spara').onclick = function () { localStorage.setItem('selma.rost.server', $('rad').value.trim()); $('anslut').open = !server(); };
+})();
+</script>
+</body>
+</html>

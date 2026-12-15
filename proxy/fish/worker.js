@@ -19,6 +19,8 @@
  */
 
 const FISH = 'https://api.fish.audio/v1/tts';
+const DESIGN = 'https://api.fish.audio/v1/voice-design';   // Voice Design: röstprov ur en beskrivning (2026-12-15, S.E.L.M.A)
+const MODEL = 'https://api.fish.audio/model';              // spara ett prov som egen, privat röst → reference_id
 const MODELS = {free: 's2.1-pro-free', pro: 's2.1-pro'};
 
 function json(status, body, cors) {
@@ -87,11 +89,14 @@ export default {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: cors});
     if (url.pathname === '/health') return json(200, {ok: true, pro: env.ALLOW_PRO === '1'}, cors);
-    if (url.pathname !== '/tts' || request.method !== 'POST') return json(404, {error: 'not_found'}, cors);
+    const path = url.pathname;
+    if (!['/tts', '/design', '/voice'].includes(path) || request.method !== 'POST') return json(404, {error: 'not_found'}, cors);
     if (!env.FISH_API_KEY) return json(500, {error: 'no_key', message: 'FISH_API_KEY saknas på servern.'}, cors);
 
     const who = device(env, request.headers.get('x-device-key'));
     if (!who) return json(401, {error: 'device', message: 'Okänd enhetsnyckel.'}, cors);
+    if (path === '/design') return design(env, request, cors);
+    if (path === '/voice') return saveVoice(env, request, cors);
 
     let q;
     try { q = await request.json(); } catch (e) { return json(400, {error: 'json'}, cors); }
@@ -120,3 +125,56 @@ export default {
     return new Response(r.body, {status: 200, headers: {'content-type': 'audio/mpeg', 'cache-control': 'no-store', 'x-model': model, ...cors}});
   },
 };
+
+// MARK: - Röstdesign (2026-12-15: S.E.L.M.A:s egen röst, som O.R.T.I.:s Jarvis-röst)
+//
+// POST /design {instruction, text?, language?, n?, seed?} → {candidates: [{id, audio_base64, sample_rate, duration_ms}]}
+//   Fish Voice Design gör 1–4 röstprov ur en beskrivning. En debitering per anrop (inte per prov).
+// POST /voice {title, audio_base64, text?} → {id}
+//   Sparar ett valt prov som egen privat röst (snabb kloning). id = reference_id till /tts.
+
+async function design(env, request, cors) {
+  let q;
+  try { q = await request.json(); } catch (e) { return json(400, {error: 'json'}, cors); }
+  const instruction = String(q.instruction || '').trim().slice(0, 2000);
+  if (!instruction) return json(400, {error: 'empty', message: 'Beskrivningen saknas.'}, cors);
+  const body = {instruction, n: Math.max(1, Math.min(4, parseInt(q.n, 10) || 2))};
+  const text = clean(q.text).slice(0, 150);
+  if (text) body.reference_text = text;
+  if (/^[a-z]{2}(-[A-Z]{2})?$/.test(q.language || '')) body.language = q.language;
+  if (Number.isInteger(q.seed)) body.seed = q.seed;
+  const r = await fetch(DESIGN, {method: 'POST', body: JSON.stringify(body),
+    headers: {authorization: 'Bearer ' + env.FISH_API_KEY, 'content-type': 'application/json', model: 'voice-design-1'}});
+  if (!r.ok) {
+    let msg = '';
+    try { msg = (await r.json()).message || ''; } catch (e) {}
+    return json(r.status === 429 ? 429 : 502, {error: r.status === 402 ? 'fish_payment' : 'fish_error', status: r.status, message: msg || 'Fish Audio svarade ' + r.status + '.'}, cors);
+  }
+  const j = await r.json();
+  const candidates = (j.candidates || []).map((c) => ({id: c.id, index: c.index, audio_base64: c.audio_base64, sample_rate: c.sample_rate, duration_ms: c.duration_ms}));
+  return json(200, {candidates}, cors);
+}
+
+async function saveVoice(env, request, cors) {
+  let q;
+  try { q = await request.json(); } catch (e) { return json(400, {error: 'json'}, cors); }
+  const b64 = String(q.audio_base64 || '');
+  if (b64.length < 1000 || b64.length > 8000000) return json(400, {error: 'audio', message: 'Ljudprovet saknas eller är för stort.'}, cors);
+  let bytes;
+  try { bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0)); } catch (e) { return json(400, {error: 'audio'}, cors); }
+  const wav = bytes[0] === 0x52 && bytes[1] === 0x49;   // "RIFF"
+  const form = new FormData();
+  form.append('type', 'tts');
+  form.append('title', String(q.title || 'Egen röst').slice(0, 60));
+  form.append('visibility', 'private');
+  form.append('train_mode', 'fast');
+  form.append('enhance_audio_quality', 'false');
+  form.append('voices', new Blob([bytes], {type: wav ? 'audio/wav' : 'audio/mpeg'}), wav ? 'prov.wav' : 'prov.mp3');
+  const text = clean(q.text).slice(0, 300);
+  if (text) form.append('texts', text);
+  const r = await fetch(MODEL, {method: 'POST', body: form, headers: {authorization: 'Bearer ' + env.FISH_API_KEY}});
+  let j = {};
+  try { j = await r.json(); } catch (e) {}
+  if (!r.ok) return json(502, {error: 'fish_error', status: r.status, message: j.message || 'Fish Audio svarade ' + r.status + '.'}, cors);
+  return json(200, {id: j._id || j.id, state: j.state || ''}, cors);
+}
