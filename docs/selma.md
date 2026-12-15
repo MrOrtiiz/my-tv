@@ -50,3 +50,11 @@ ugglan i `shared/uggla.js`: `set(läge)`, `voice`, `music`, `show`, `destroy`) r
 andas, planeterna går i sin bana, gnista längs ringen, och ett eget uttryck per läge (lyssnar: vågor, tänker:
 guldbågar, pratar: kärnan följer rösten, musik: 24 streck, fel: rött, klart: ljusring). Minska rörelse: stilla bild
 per läge. Mobilvyn (tryck = prata med SELMA) och fliken Hemma i TV-vyn.
+
+## SELMA-introt (2026-12-15)
+
+`webb/selma/selma-intro.mp4` och `kontor/selma/selma-intro.mp4` (13 s, 1920 × 1080, utan ljud; källa och skript i
+projektfilerna selma/intro/). Galaxen i smaragd och guld, blixt, ringen, ormen kretsar in, kärnan tänds, hon vaknar,
+AI-ringen, runorna och "Samordning, Effektivisering, Logistik, Materialflöden och Analys".
+Spelas: i webben när SELMA väljs (agent.js reveal) och vid start när temat är SELMA (webb/intro.js); på jobbets TV vid
+start när Assistenten är SELMA (kontor/intro.js). Annars O.R.T.I.-introt som förut.
