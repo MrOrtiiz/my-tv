@@ -43,7 +43,7 @@ jobs:
           done
           # Sedan alla filer i mapparna, 16 åt gången.
           git ls-files tv kontor kompis iptv lg shared \
-            | grep -E '\.(html|js|css|json|png|svg|jpg|webp|woff2?)$' \
+            | grep -E '\.(html|js|css|json|png|svg|jpg|webp|woff2?|mp4)$' \
             | sed "s#^#$BASE/#" \
             | xargs -P 16 -n 1 curl -s -o /dev/null --max-time 60 -w '%{http_code}\n' \
             | sort | uniq -c

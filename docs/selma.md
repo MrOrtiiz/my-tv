@@ -57,4 +57,4 @@ per läge. Mobilvyn (tryck = prata med SELMA) och fliken Hemma i TV-vyn.
 projektfilerna selma/intro/). Galaxen i smaragd och guld, blixt, ringen, ormen kretsar in, kärnan tänds, hon vaknar,
 AI-ringen, runorna och "Samordning, Effektivisering, Logistik, Materialflöden och Analys".
 Spelas: i webben när SELMA väljs (agent.js reveal) och vid start när temat är SELMA (webb/intro.js); på jobbets TV vid
-start när Assistenten är SELMA (kontor/intro.js). Annars O.R.T.I.-introt som förut.
+varje start (kontor/intro.js, Yuri 15 dec). Annars O.R.T.I.-introt som förut.
