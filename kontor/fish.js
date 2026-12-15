@@ -139,7 +139,9 @@ var FishVoice = (function () {
       x.ontimeout = function () { if (!j.dead) { p.err = 'Fish-servern svarade inte i tid.'; p.done = true; settle(j); } };
       // S.E.L.M.A (o.ref) pratar aldrig långsammare än normalt: långsamt tal låter mer uppläst.
       x.send(JSON.stringify({text: p.text, reference_id: String(j.o.ref || pref('fishVoice', '') || ''),   // o.ref: S.E.L.M.A:s röst
-        model: pref('fishModel', 'free') === 'pro' && pref('fishProOk', false) === true ? 'pro' : 'free',
+        // S.E.L.M.A: Fish nyare gratismodell och bästa kvalitet (servern faller tillbaka på den gamla om den nekar;
+        // en äldre server läser 'free3' som 'free').
+        model: pref('fishModel', 'free') === 'pro' && pref('fishProOk', false) === true ? 'pro' : j.o.ref ? 'free3' : 'free', quality: j.o.ref ? 'hog' : '',
         speed: Math.max(j.o.ref ? 1 : 0.5, Math.min(2, +j.o.rate || 1)), language: j.o.lang === 'en' ? 'en' : 'sv'}));
     } catch (e) { p.err = 'Kunde inte anropa Fish-servern.'; p.done = true; settle(j); }
   }
