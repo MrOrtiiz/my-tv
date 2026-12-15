@@ -1135,10 +1135,6 @@ img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px color-
 .hc-uggla .uggla-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .hc-hjarna { position: absolute; z-index: 2; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hc-hjarna iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; background: transparent; color-scheme: dark; }
-.hc-selma { position: absolute; z-index: 2; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: #020605; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 0 0 1px rgba(226, 184, 102, .45), 0 0 26px rgba(63, 196, 138, .28); animation: hc-selma-and 6s ease-in-out infinite; }
-.hc-selma img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); pointer-events: none; }
+.hc-selma { position: absolute; z-index: 2; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hc-selma:focus-visible { outline: 2px solid var(--t-accent, #3FC48A); outline-offset: 3px; }
-@keyframes hc-selma-and { 0%, 100% { box-shadow: 0 0 0 1px rgba(226, 184, 102, .45), 0 0 18px rgba(63, 196, 138, .2); } 50% { box-shadow: 0 0 0 1px rgba(226, 184, 102, .7), 0 0 34px rgba(63, 196, 138, .42); } }
-@media (prefers-reduced-motion: reduce) { .hc-selma { animation: none; } }
 .hc-hjarna:focus-visible { outline: 2px solid var(--t-accent, #D9A441); outline-offset: 3px; }

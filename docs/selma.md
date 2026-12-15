@@ -41,3 +41,12 @@ Runfonten fanns inte som fil: runorna finns bara som bild (ordbilden och embleme
 som har den nya `kontor/`-koden (fliken Jobbet på samma testlänk har den).
 
 Tester: `tools/orti-connect/test.py` (SELMA-stegen i fliken O.R.T.I.).
+
+## SELMA som assistent (mitten av HUD-ringen)
+
+Mer → Tema och färgläge → Assistenten → **SELMA**. `webb/selma-assistent.js` (OrtiSelma, samma gränssnitt som
+ugglan i `shared/uggla.js`: `set(läge)`, `voice`, `music`, `show`, `destroy`) ritar emblemet utan runorna
+(`webb/selma/selma-mitt.webp`, svart bakgrund genomskinlig) centrerat och levande: ljusvåg genom ormen, kärnan
+andas, planeterna går i sin bana, gnista längs ringen, och ett eget uttryck per läge (lyssnar: vågor, tänker:
+guldbågar, pratar: kärnan följer rösten, musik: 24 streck, fel: rött, klart: ljusring). Minska rörelse: stilla bild
+per läge. Mobilvyn (tryck = prata med SELMA) och fliken Hemma i TV-vyn.
