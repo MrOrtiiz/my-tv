@@ -34,9 +34,15 @@ var Holo4 = (function () {
     // lysande, och för atomens HUD-ring (v5) guld och blått.
     arc: ['84, 198, 255', '22, 74, 128', '230, 250, 255', '150, 236, 255', '150, 236, 255', '84, 198, 255'],
     champagne: ['226, 204, 160', '104, 82, 52', '255, 241, 207', '217, 164, 65', '217, 164, 65', '226, 204, 160'],
-    aurora: ['184, 168, 255', '72, 58, 128', '240, 236, 255', '135, 230, 191', '135, 230, 191', '184, 168, 255']}, palette = 'std';
-  var RINGS = ['std', 'arc', 'champagne', 'aurora'];
-  function ringTheme() { var r = typeof Prefs !== 'undefined' && Prefs.h4rings ? Prefs.h4rings() : 'std'; return RINGS.indexOf(r) >= 0 ? r : 'std'; }
+    aurora: ['184, 168, 255', '72, 58, 128', '240, 236, 255', '135, 230, 191', '135, 230, 191', '184, 168, 255'],
+    // SELMA (2026-12-15): smaragd och guld. Väljs under Ringar, och av sig själv när Assistenten är SELMA och Ringar Original.
+    selma: ['63, 196, 138', '24, 74, 56', '236, 244, 239', '226, 184, 102', '226, 184, 102', '63, 196, 138']}, palette = 'std';
+  var RINGS = ['std', 'arc', 'champagne', 'aurora', 'selma'];
+  function ringTheme() {
+    var r = typeof Prefs !== 'undefined' && Prefs.h4rings ? Prefs.h4rings() : 'std';
+    if (r === 'std' && window.OrtiUgglaLage && OrtiUgglaLage.visas && OrtiUgglaLage.visas() === 'selma') return 'selma';
+    return RINGS.indexOf(r) >= 0 ? r : 'std';
+  }
   var DAYS = ['SÖN', 'MÅN', 'TIS', 'ONS', 'TOR', 'FRE', 'LÖR'];
   var MON3 = ['JAN', 'FEB', 'MARS', 'APR', 'MAJ', 'JUNI', 'JULI', 'AUG', 'SEP', 'OKT', 'NOV', 'DEC'];
   // Kontrollrum v5 (body.v5, Yuris val 2026-12-01): O.R.T.I.:s logga, atomen, levande i mitten i stället för klockan;
