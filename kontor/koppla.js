@@ -158,7 +158,9 @@ var Koppla = (function () {
     // O.R.T.I. (orti.js): en fråga från mobilen (talad eller skriven); svaret sägs på TV:n och går tillbaka som text.
     if (o.t === 'orti') {
       if (!window.Orti) { post({t: 'orti', a: 'O.R.T.I. finns inte på ' + tvName() + '.', bad: true}); return; }
-      Orti.ask(String(o.q || '').slice(0, 300), function (text) { post({t: 'orti', a: text}); }, {quiet: o.quiet === true});
+      // agent: 'selma' = SELMA svarar (orti.js, sedan 2026-12-15); svaret säger vem som svarade, så att Connect ser det.
+      var ag = o.agent === 'selma' ? 'selma' : 'orti';
+      Orti.ask(String(o.q || '').slice(0, 300), function (text) { post({t: 'orti', a: text, agent: ag}); }, {quiet: o.quiet === true, agent: ag});
       return;
     }
     // Mobilens mikrofon (O.R.T.I. Connect): på, nivåerna i paket och av, så att kärnan visar LYSSNAR bara när den
