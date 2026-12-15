@@ -288,7 +288,7 @@
     st.textContent = 'body.v5.hjarna-mitt #h4atom .a5-wrap,body.v5.hjarna-mitt #h4atom .a5-glow{visibility:hidden}' +
       '#hjarnaplats{position:absolute;left:770px;top:278px;width:380px;height:380px;border-radius:50%;overflow:hidden;z-index:4;pointer-events:none}' +
       '#hjarnaplats iframe{width:100%;height:100%;border:0;display:block;background:transparent;color-scheme:dark}' +
-      '#hjarnaplats[data-v=selma]{left:745px;top:253px;width:430px;height:430px;overflow:visible}' +
+      '#hjarnaplats[data-v=selma]{left:800px;top:308px;width:320px;height:320px;overflow:visible}' +
       'body:not(.v5) #hjarnaplats,body:not(.hjarna-mitt) #hjarnaplats{display:none}';
     (document.head || document.documentElement).appendChild(st);
     var host = null, last = null, selma = null;

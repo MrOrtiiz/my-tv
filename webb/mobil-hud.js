@@ -277,7 +277,7 @@ window.MobilHud = (function () {
       } else if (v === 'selma' && window.OrtiSelma) {
         // SELMA (webb/selma-assistent.js): Yuris emblem utan runorna, centrerat och levande som ugglan, samma lägen.
         // Tryck = prata med SELMA (Connect, flik O.R.T.I.).
-        var SD = Math.round(HUD * 1.02);
+        var SD = Math.round(HUD * 0.74);   // innanför den snurrande segmentringen, så att ringarna syns runt henne
         asEl = el('button', 'hc-selma', wrap);
         asEl.type = 'button';
         asEl.setAttribute('aria-label', 'Prata med SELMA');
@@ -416,6 +416,17 @@ window.MobilHud = (function () {
       var rot = (ts / 1000) * 3 % 360, back = -(ts / 1000) * 9 % 360;
       // Ugglan: ringen har alltid lägets färg. Kärnan och hjärnan: bara medan O.R.T.I. lyssnar, tänker, pratar … (Hej ORTI).
       var lc = asKind === 'uggla' || lage !== 'redo' ? ringCol() : (fc = null);
+      if (asKind === 'selma') {
+        // SELMA: ringarna runt henne tydligare, i hennes smaragd och guld (lägets färg när O.R.T.I. är upptagen).
+        var SE = '63, 196, 138', SG = '226, 184, 102';
+        [178, 155].forEach(function (r) { arcAt(g, HC, HC, r * hk, 0, 360, 1, rgba(SG, 0.35)); });
+        for (i = 0; i < 24; i++) {
+          var s0 = i * 15 + rot * 2, sg = i % 6 === 0;
+          arcAt(g, HC, HC, 164 * hk, s0, s0 + 10.3, 5.5 * k, rgba(lc || (sg ? SG : SE), sg ? 0.95 : 0.75));
+        }
+        for (i = 0; i < 4; i++) { var t0 = i * 90 + back * 1.5; arcAt(g, HC, HC, 147 * hk, t0, t0 + 40, 2.4 * k, rgba(i % 2 ? SG : SE, 0.85)); }
+        return;
+      }
       for (i = 0; i < 24; i++) {
         var d0 = i * 15 + rot, gold = i % 6 === 0;
         if (lc) arcAt(g, HC, HC, 164 * hk, d0, d0 + 10.3, 4 * k, rgba(lc, gold ? 0.62 : 0.44));
