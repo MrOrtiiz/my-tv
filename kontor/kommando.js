@@ -104,6 +104,7 @@ var CommandSaver = (function () {
 
   function font(size, weight) { g.font = (weight || 400) + ' ' + size + 'px ' + FONT; }
   function txt(s, x, y, size, color, align, weight, spacing) {
+    if (window.SelmaNamn) s = SelmaNamn.byt(s);   // jobbets TV heter SELMA (selma-namn.js); spärrad text ritas tecken för tecken
     font(size, weight);
     g.fillStyle = color; g.textBaseline = 'alphabetic';
     if (!spacing) { g.textAlign = align || 'left'; g.fillText(s, x, y); return; }

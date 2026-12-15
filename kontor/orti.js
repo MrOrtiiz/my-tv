@@ -17,7 +17,7 @@
 var Orti = (function () {
   'use strict';
 
-  var NAME = 'O.R.T.I.', STORE = 'fmtv.orti';
+  var NAME = 'SELMA', STORE = 'fmtv.orti';   // jobbets TV heter SELMA sedan 2026-12-15 (kontor/selma-namn.js)
   var A = window.FMTVAndroid && typeof FMTVAndroid.ortiSpeak === 'function' ? FMTVAndroid : null;
   var C = (window.CONFIG && CONFIG.orti) || {};
   var DAYS = ['söndag', 'måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'lördag'];
@@ -291,6 +291,7 @@ var Orti = (function () {
   function say(text, opt) {
     opt = opt || {};
     if (!text) return false;
+    if (window.SelmaNamn) text = SelmaNamn.byt(text);   // jobbets TV heter SELMA, också när det sägs
     // O.R.T.I. Office (office.js): automatiska meddelanden har en typ; läget (Lunch, Deep Focus), tysta perioder och
     // typernas av/på avgör om de får sägas. Svar på frågor (reply) och tester har ingen typ och går igenom.
     if (opt.kind && window.Office && Office.allowVoice && !Office.allowVoice(opt.kind)) return false;
@@ -800,7 +801,7 @@ var Orti = (function () {
 
   /** O.R.T.I. på engelska: Yuris egen beskrivning (2026-11-29), i Jarvis-stil men med eget namn och egen röst. */
   function persona() {
-    return 'You are ' + NAME + ' (Ortiz\'s Responsive Tactical Intelligence), the AI assistant on ' + name() + '\'s office TV in Uppsala, Sweden. '
+    return 'You are ' + NAME + ' (Samordning, Effektivisering, Logistik, Materialflöden och Analys), the AI assistant on ' + name() + '\'s office TV in Uppsala, Sweden. '
       + 'Speak in the manner of J.A.R.V.I.S., Tony Stark\'s AI assistant: formal, sophisticated, calm and courteous British English. '
       + 'Address the user as Sir. Be extremely efficient, analytical and solution-oriented, seasoned with subtle, dry British humour '
       + 'and gentle sarcasm when the user suggests something risky or illogical. Avoid exclamation marks and excessive enthusiasm. '
@@ -813,7 +814,7 @@ var Orti = (function () {
       + 'Do not invent facts. You cannot browse the web: if something may have changed recently, such as news, prices or results, '
       + 'say briefly that you cannot be certain. If the request is unclear, ask a short question. '
       + 'Current data from the TV (written in Swedish, use it when relevant): ' + aiContext();
-    return 'Du är ' + NAME + ' (Ortiz\'s Responsive Tactical Intelligence), röstassistenten på ' + name() + 's TV på kontoret i Uppsala. '
+    return 'Du är ' + NAME + ' (Samordning, Effektivisering, Logistik, Materialflöden och Analys), röstassistenten på ' + name() + 's TV på kontoret i Uppsala. '
       + 'Du talar med ' + name() + '. Svara på svenska, lugnt, sakligt och kort: högst tre meningar, ingen punktlista, ingen markdown, '
       + 'inga emojis och inga parenteser, eftersom svaret läses upp. Skriv tal och klockslag så att de låter naturliga uppläst. '
       + 'Hitta inte på fakta. Du kan inte söka på nätet: om något kan ha ändrats nyligen, som nyheter, priser eller resultat, '
