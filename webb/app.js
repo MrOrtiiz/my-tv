@@ -466,6 +466,16 @@
   }
   $('c-close').addEventListener('click', closeConnect);
   $('s-connect').addEventListener('click', function () { openConnect(''); });
+  // Agenten (agent.js): knappen visar vem du pratar med och öppnar samtalet, Connects flik O.R.T.I. Agenterna svarar
+  // från jobbets TV, så Connect väljer fliken Jobbet (My TV Jobbet (webb)) när den här webbläsaren är den TV:n.
+  $('b-agent').addEventListener('click', function () {
+    if (window.ConnectWebb) ConnectWebb.select('jobbet');
+    var f = $('c-frame');
+    f.src = CONNECT + '#tab=orti';
+    if (!connectIntro && window.OrtiIntro && OrtiIntro.again) connectIntro = OrtiIntro.again() || connectIntro;
+    $('connect').hidden = false;
+    closeSheet();
+  });
 
   /**
    * Fliken som en enhet i Connect: dess sökämne och fjärrämne (tv/search.js, koppla.js), som i TV:ns QR-kod.

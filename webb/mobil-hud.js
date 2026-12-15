@@ -174,8 +174,11 @@ window.MobilHud = (function () {
     var b = el('div', 'hbar', parent);
     // Som raden överst på TV:n (v5): emblemet, sedan namnet i ett fyllt band.
     var em = el('img', 'em', b);
-    em.alt = ''; em.src = 'ikoner/emblem.png';
-    el('span', 'tag', b, 'O.R.T.I.');
+    // Den valda agenten (agent.js): O.R.T.I. som förut, eller SELMA med hennes emblem
+    var ag = window.OrtiAgent && OrtiAgent.def();
+    em.alt = ''; em.src = ag && ag.id !== 'orti' ? OrtiAgent.src(ag.ikon) : 'ikoner/emblem.png';
+    el('span', 'tag', b, ag ? ag.namn : 'O.R.T.I.');
+    if (ag && ag.id === 'selma') b.classList.add('ag-selma');
     var l = el('span', 'l', b, label);
     return l;
   }

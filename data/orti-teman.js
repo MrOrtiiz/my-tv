@@ -9,6 +9,10 @@
  * orti-inspired-themes.html (båda lägena därifrån). Där mockupen bara gav ett läge är det andra lagt till här, i samma
  * familj (markerat "eget"). "Kontrollrum" är O.R.T.I.:s tidigare utseende (docs/identitet.md), kvar som val.
  *
+ * Serie 3 är agenternas egna teman: SELMA (2026-12-15, Yuris bild och animation i webb/selma/). Ett nionde, valfritt fält
+ * ger extra värden: endastMorkt (temat har bara ett mörkt läge, Ljust visar också det mörka), baraWebb (kopieras inte till
+ * TV:arna hemma av tools/tema/bygg.py), accent2 (andra accentfärgen) och rubrik (rubrikernas färg).
+ *
  * ROERELSE är bara referenser till originalanimationernas tider, för dokumentation och kontroll. Inget tema ändrar dem.
  */
 (function (root) {
@@ -86,6 +90,12 @@
       ['#253349', '#35475e', '#f2f6ff', '#c1ccdc', '#607187', '#9cd9f1', '#193346'],
       ['#edf2f8', '#fbfdff', '#294459', '#6a8093', '#d3e1ec', '#256a86', '#ffffff'], 'dark'],
 
+    // SELMA: svart rymd, smaragdgrönt och mjukt guld (emblemets färger). Bara mörkt läge; bara webben än så länge.
+    ['selma', 'SELMA', 3, 14, 'sans',
+      ['#020605', '#0B1714', '#ECF4EF', '#A3BCB0', '#21403A', '#3FC48A', '#02140C'],
+      ['#020605', '#0B1714', '#ECF4EF', '#A3BCB0', '#21403A', '#3FC48A', '#02140C'], 'dark',
+      {endastMorkt: true, baraWebb: true, accent2: '#E2B866', rubrik: '#F3DDAE'}],
+
     ['kontrollrum', 'Kontrollrum (tidigare)', 0, 14, 'sans',
       ['#02060D', '#0C2033', '#C4E4F2', '#8FB0C0', '#2A4A5E', '#D9A441', '#07121E'],
       ['#EEF3F6', '#FFFFFF', '#0C2033', '#4D6878', '#D3DFE6', '#8C6418', '#FFFFFF'], 'dark']          // ljus: eget
@@ -135,6 +145,9 @@
   for (var i = 0; i < LISTA.length; i++) {
     var r = LISTA[i], t = {id: r[0], namn: r[1], serie: r[2], radie: r[3], typsnitt: TYPSNITT[r[4]], rubrik: RUBRIK[r[4]],
       stil: r[4], dark: {}, light: {}, standardLage: r[7]};
+    var x = r[8] || {};
+    t.endastMorkt = !!x.endastMorkt; t.baraWebb = !!x.baraWebb;
+    t.accent2 = x.accent2 || ''; t.rubrikFarg = x.rubrik || '';
     for (var k = 0; k < KEYS.length; k++) { t.dark[KEYS[k]] = r[5][k]; t.light[KEYS[k]] = r[6][k]; }
     TEMAN.push(t);
     BY[t.id] = t;

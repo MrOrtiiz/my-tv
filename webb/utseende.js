@@ -61,7 +61,10 @@ window.OrtiUtseende = (function () {
 
   var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
   var rq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-  function lage() { return cfg.lage === 'light' || cfg.lage === 'dark' ? cfg.lage : (mq && mq.matches ? 'light' : 'dark'); }
+  function lage() {
+    if (T.hamta(cfg.tema).endastMorkt) return 'dark';   // SELMA: bara mörkt läge (rymden), valet Ljust står kvar till nästa tema
+    return cfg.lage === 'light' || cfg.lage === 'dark' ? cfg.lage : (mq && mq.matches ? 'light' : 'dark');
+  }
   // full: Yuri har själv valt rörelse i O.R.T.I. trots enhetens "Minska rörelse" (introt, skärmsläckaren, urtavlan).
   function lugn() { return cfg.rorelse === 'minskad' || cfg.rorelse === 'pausad' || (cfg.rorelse !== 'full' && !!(rq && rq.matches)); }
   function enhetLugn() { return !!(rq && rq.matches); }
@@ -70,6 +73,9 @@ window.OrtiUtseende = (function () {
   function hudPal(t) {
     if (t.id === 'kontrollrum') return null;
     var d = t.dark;
+    // Två accenter (SELMA): ringarna i smaragd, guldet i guld.
+    if (t.accent2) return {acc: trip(mix(d.accent, d.text, 0.3)), dim: trip(mix(d.line, d.muted, 0.3)), ice: trip(d.text),
+      amb: trip(t.accent2), gold: trip(t.accent2), blue: trip(d.accent)};
     return {acc: trip(mix(d.muted, d.text, 0.35)), dim: trip(mix(d.line, d.muted, 0.3)), ice: trip(d.text),
       amb: trip(d.accent), gold: trip(d.accent), blue: trip(mix(d.muted, d.accent, 0.3))};
   }
@@ -80,7 +86,9 @@ window.OrtiUtseende = (function () {
     var bar = barcaNu(t), p = bar ? T.matchdag[m] : t[m], d = bar ? T.matchdag.dark : t.dark, st = T.status[m], light = m === 'light';
     var v = {
       '--t-bg': p.bg, '--t-panel': p.panel, '--t-text': p.text, '--t-muted': p.muted, '--t-line': p.line,
-      '--t-accent': p.accent, '--t-ink': p.ink, '--t-head': p.text,
+      '--t-accent': p.accent, '--t-ink': p.ink, '--t-head': (!bar && t.rubrikFarg) || p.text,
+      // Andra accenten (guldet i SELMA); annars samma som accenten, så att regler kan använda den i alla teman.
+      '--t-accent2': (!bar && t.accent2) || p.accent,
       '--t-deep': hex(mix(p.bg, p.panel, light ? 0.65 : 0.45)),
       '--t-radius': t.radie + 'px', '--t-radius-s': Math.max(4, Math.round(t.radie * 0.6)) + 'px',
       '--t-font': t.typsnitt, '--t-head-font': t.rubrik,
@@ -192,9 +200,9 @@ window.OrtiUtseende = (function () {
     var t = T.hamta(cfg.tema), st = doc.getElementById('webb-tema'), bar = barcaNu(t);
     if (t.id === 'kontrollrum') { if (st) st.remove(); return; }
     if (!st) { st = doc.createElement('style'); st.id = 'webb-tema'; (doc.head || doc.documentElement).appendChild(st); }
-    var d = bar ? T.matchdag.dark : t.dark;
-    st.textContent = ':root{--acc:' + trip(mix(d.muted, d.text, 0.35)) + ';--acc2:' + trip(d.text) + ';--dimc:' + trip(d.line) +
-      ';--amber:' + trip(d.accent) + ';--bg0:' + d.bg + ';--bg1:' + hex(mix(d.bg, d.panel, 0.5)) + ';--bg2:' + d.panel + '}';
+    var d = bar ? T.matchdag.dark : t.dark, a2 = (!bar && t.accent2) || d.accent;
+    st.textContent = ':root{--acc:' + trip(t.accent2 && !bar ? d.accent : mix(d.muted, d.text, 0.35)) + ';--acc2:' + trip(d.text) + ';--dimc:' + trip(d.line) +
+      ';--amber:' + trip(a2) + ';--bg0:' + d.bg + ';--bg1:' + hex(mix(d.bg, d.panel, 0.5)) + ';--bg2:' + d.panel + '}';
   }
   window.OrtiTemaRam = ram;
   listeners.push(function () { ramar = ramar.filter(function (doc) { try { return !!doc.defaultView; } catch (e) { return false; } }); ramar.forEach(ram); });

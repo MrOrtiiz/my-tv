@@ -146,6 +146,17 @@
   var og = group('O.R.T.I.');
   rows.connect = row(og, ICON.mer, 'O.R.T.I. Connect', 'Styr TV:arna, sök och prata med O.R.T.I.', click('s-connect'));
   rows.connect.querySelector('.mer-ri').innerHTML = '<img src="ikoner/emblem.png" alt="">';
+  if (window.OrtiAgent) {
+    // Agenten: vem som svarar (O.R.T.I. eller SELMA). Väljs i Utseende → Agent eller i Connects flik O.R.T.I.
+    var ad = OrtiAgent.def();
+    rows.agent = row(og, ICON.mer, 'Prata med ' + ad.namn, 'Byt agent under Utseende eller i samtalet', click('b-agent'));
+    var ai = document.createElement('img'); ai.src = ad.id === 'orti' ? 'ikoner/emblem.png' : OrtiAgent.src(ad.ikon); ai.alt = '';
+    var ri = rows.agent.querySelector('.mer-ri'); ri.textContent = ''; ri.appendChild(ai);
+    OrtiAgent.on(function (a) {
+      rows.agent.querySelector('.mer-rt b').textContent = 'Prata med ' + a.namn;
+      ai.src = a.id === 'orti' ? 'ikoner/emblem.png' : OrtiAgent.src(a.ikon);
+    });
+  }
   rows.pair = fold(og, ICON.link, 'Lägg till My TV i Connect', 'Så kan Connect styra den här webbläsaren', old['O.R.T.I. Connect']);
   rows.budget = row(og, ICON.budget, 'Hushållsbudget', 'Privat, krypterad i valvet', click('b-budget'));
   // Hemmalistan (egen app i Lovable): inköpslistan, det vi har hemma och butikernas priser. Egen flik, egen inloggning.

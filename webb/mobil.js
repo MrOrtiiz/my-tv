@@ -326,6 +326,13 @@
 
   // MARK: - Delarna i båda vyerna
 
+  /** Statusradens text: den valda agentens fulla namn (agent.js); O.R.T.I. som förut. */
+  function agentRad() {
+    var a = window.OrtiAgent && OrtiAgent.def();
+    return a && a.id !== 'orti' ? a.utlast.toUpperCase() : "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE";
+  }
+  window.WEBB_agentRad = agentRad;
+
   /** Statusraden, knapparna under den och kärnan. */
   function hudTop(v0, label, buttons, opts) {
     // Toppen (raden, knapparna, kärnan, noderna) i en egen behållare: på stora liggande skärmar står den i vänstra
@@ -343,6 +350,7 @@
     buttons.forEach(function (x) {
       var b = el('button', 'hbtn', bt);
       if (x[1] === 'emblem') el('img', 'em', b).src = 'ikoner/emblem.png';   // O.R.T.I.: emblemet, samma överallt
+      else if (x[1] === 'selma') el('img', 'em ag', b).src = 'selma/selma-ikon-96.webp';   // SELMA: hennes emblem
       else svg(x[1], b);
       el('span', '', b, x[0]);
       b.onclick = x[2];
@@ -473,7 +481,8 @@
         ['tvvy', 'TV-vyn', 'tv', function () { tvView('hemma'); }]
       ],
       jobb: [
-        ['orti', 'O.R.T.I.', 'emblem', function () { openConnect(); }],
+        ['orti', 'O.R.T.I.', 'emblem', function () { prataMed('orti'); }],
+        ['selma', 'SELMA', 'selma', function () { prataMed('selma'); }],
         ['paminn', 'Påminn.', 'check', function () { location.href = 'x-apple-reminderkit://'; }],
         ['outlook', 'Outlook', 'mail', function () { location.href = 'ms-outlook://'; }],
         ['arshjul', 'Årshjul', 'arshjul', function () { openArshjul(); }],
@@ -492,7 +501,7 @@
       var a = (read(KEY, {}) || {})[view];
       return (Array.isArray(a) ? a : DEF[view]).filter(function (id) { return byId(view, id); });
     }
-    function icon(k) { return k[2] === 'emblem' ? 'emblem' : ICON[k[2]] || ICON.tv; }
+    function icon(k) { return k[2] === 'emblem' || k[2] === 'selma' ? k[2] : ICON[k[2]] || ICON.tv; }
     /** Knapparna för hudTop: [namn, ikon, funktion]. */
     function list(view) { return shown(view).map(function (id) { var k = byId(view, id); return [k[1], icon(k), k[3]]; }); }
     function set(view, ids) {
@@ -626,7 +635,7 @@
     function draw() {
       var v = $('v-hem');
       v.textContent = '';
-      top = hudTop(v, "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE", Knappar.list('hem'));
+      top = hudTop(v, agentRad(), Knappar.list('hem'));
       kalP = HUD.panel(v, 'KALENDER  ::  PRIVAT');
       kalN = 0;   // ny ruta: hämta kalendern direkt
       drawBarca = barcaPanel(v);
@@ -651,7 +660,7 @@
       barca(function (d) {
         var today = matchToday(d), m = upcoming(d)[0];
         if (window.OrtiUtseende) OrtiUtseende.matchdag(!!today); else HUD.setBarca(!!today);
-        top.label.textContent = today ? 'BARÇA INTELLIGENCE  ·  MATCHDAG  ·  MÉS QUE UN CLUB' : "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE";
+        top.label.textContent = today ? 'BARÇA INTELLIGENCE  ·  MATCHDAG  ·  MÉS QUE UN CLUB' : agentRad();
         top.core.update({match: m ? {start: m.start} : null, matchDay: !!today});
         wk.match(m ? {start: m.start} : null);
         drawBarca(d);
@@ -1270,7 +1279,7 @@
     function draw() {
       var v = $('v-jobb');
       v.textContent = '';
-      top = hudTop(v, "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE", Knappar.list('jobb'), {work: true, music: function () { return window.WebMusik ? WebMusik.levels() : null; }});
+      top = hudTop(v, agentRad(), Knappar.list('jobb'), {work: true, music: function () { return window.WebMusik ? WebMusik.levels() : null; }});
       plate = el('div', 'hplate');
       top.core.el.after(plate);
 
@@ -1310,7 +1319,7 @@
       barca(function (d) {
         var today = matchToday(d), m = upcoming(d)[0];
         if (window.OrtiUtseende) OrtiUtseende.matchdag(!!today); else HUD.setBarca(!!today);
-        top.label.textContent = today ? 'BARÇA INTELLIGENCE  ·  MATCHDAG  ·  MÉS QUE UN CLUB' : "ORTIZ'S RESPONSIVE TACTICAL INTELLIGENCE";
+        top.label.textContent = today ? 'BARÇA INTELLIGENCE  ·  MATCHDAG  ·  MÉS QUE UN CLUB' : agentRad();
         top.core.update({match: m ? {start: m.start} : null, matchDay: !!today});
         drawNodes(top, d, 'kontor');
         if (drawBarcaJ) drawBarcaJ(d);
@@ -1853,8 +1862,23 @@
         var ul = el('div', 'list', v);
         var us = OrtiUtseende.state();
         var ur = row(ul, '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" stroke="none"/>', 'Tema och färgläge', us.tema.namn + ', ' + ({auto: 'följer enheten', light: 'ljust', dark: 'mörkt'})[us.cfg.lage], function () {
-          OrtiUtseendeVy.open({sheet: Sheet, toast: toast, el: el, svg: svg, ICON: ICON, after: function () { drawn.mer = false; }});
+          OrtiUtseendeVy.open({sheet: Sheet, toast: toast, el: el, svg: svg, ICON: ICON, after: function () { drawn.mer = false; },
+            prata: function () { Sheet.close(); prataMed(window.OrtiAgent ? OrtiAgent.valt() : 'orti'); }});
         });
+      }
+
+      // Agenten: vem som svarar i Connects flik O.R.T.I. (agent.js, data/orti-agenter.js)
+      if (window.OrtiAgent) {
+        el('h2', 'sec', v, 'Agent');
+        var al = el('div', 'list', v), ad = OrtiAgent.def();
+        var ar = row(al, 'emblem', 'Vem du pratar med', ad.namn + (ad.id === 'orti' ? ', assistenten' : ', logistik och analys'), function () {
+          var body = Sheet.open();
+          el('h2', 'sec', body, 'Agent').style.marginTop = '0';
+          OrtiAgent.picker(body, {prata: function () { Sheet.close(); prataMed(OrtiAgent.valt()); }});
+          drawn.mer = false;
+        });
+        var ari = ar.querySelector('.ri img');
+        if (ari) ari.src = ad.id === 'orti' ? 'ikoner/emblem.png' : OrtiAgent.src(ad.ikon);
       }
 
       valvSection(v);
@@ -2392,6 +2416,12 @@
   $('t-sok').onclick = function () { if (!$('sheet').hidden) Sheet.close(); show('sok'); };
   // Assistenten: Connects flik O.R.T.I. (prata, mikrofonen, svaren) – samma som förut, nu ett tryck från varje vy.
   $('t-orti').onclick = function () { Inbyggd.wantTab('orti'); openConnect(); };
+  /** Prata med en viss agent (knapparna O.R.T.I. och SELMA i Jobbet): väljer agenten och öppnar samtalet i Connect. */
+  function prataMed(id) {
+    if (window.OrtiAgent) OrtiAgent.valj(id, {tyst: true});
+    Inbyggd.wantTab('orti');
+    openConnect();
+  }
 
   // MARK: - Start
 

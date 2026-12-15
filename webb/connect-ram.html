@@ -61,6 +61,13 @@
   }
 
   if (!remote) { local(); return; }
+  // Testlänkar (2026-12-15): med ?connect=samma i My TV:s adress och en commit i adressen
+  // (…/my-tv/<sha>/webb/mobil.html?connect=samma) laddas Connect från samma commit i stället för main, så att en
+  // ändring i phone/ syns innan den är installerad. Utan parametern: som förut (main).
+  var same = false;
+  try { same = /[?&]connect=samma\b/.test(parent.location.search + location.search); } catch (e) {}
+  var at = /\/MrOrtiiz\/my-tv\/([0-9a-f]{40})\//i.exec(location.pathname);
+  if (same && at) { open(at[1], local); return; }
   var last = stored();
   get('https://api.github.com/repos/' + REPO + '/commits/main', 5000, {Accept: 'application/vnd.github.sha'}, function (sha) {
     sha = sha && /^[0-9a-f]{40}$/.test(sha.trim()) ? sha.trim() : '';
