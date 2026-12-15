@@ -23,7 +23,7 @@
     {id: 'selma', namn: 'SELMA', kort: 'SELMA', utlast: 'Samordning, Effektivisering, Logistik, Materialflöden och Analys',
       roll: 'Lugn kollega för verksamhetsstöd, logistik, materialflöden, analys och administration.',
       ikon: 'webb/selma/selma-ikon-192.webp', ikonStor: 'webb/selma/selma-ikon-512.webp',
-      emblem: 'webb/selma/selma-emblem.webp', ordbild: 'webb/selma/selma-ordbild.webp', reveal: 'webb/selma/selma-reveal.mp4',
+      emblem: 'webb/selma/selma-emblem.webp', ordbild: 'webb/selma/selma-ordbild.webp', reveal: 'webb/selma/selma-intro.mp4',
       accent: '#3FC48A', accent2: '#E2B866', tema: 'selma'}
   ];
   var BY = {};
