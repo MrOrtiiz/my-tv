@@ -649,7 +649,7 @@ var Orti = (function () {
   function ask(q, reply, opt) {
     var quiet = !!(opt && opt.quiet);   // O.R.T.I. Connect: svaret läses upp i mobilen
     var selma = !!(opt && opt.agent === 'selma');   // SELMA (Connect: agentväljaren); annars O.R.T.I.
-    asker = selma ? 'selma' : '';
+    asker = selma ? 'selma' : ''; askerAt = Date.now();
     // Bara ord, med mellanslag runt: has('väder') hittar "vädret" och "väder" men inte "oväder"-delar mitt i ord.
     // (JavaScripts \b räknar inte å, ä och ö som bokstäver, därför inte reguljära ordgränser.)
     var raw = String(q || '').toLowerCase().replace(/^\s*(hej|hallå)?\s*(orti|o\.r\.t\.i\.?|selma)[\s,!.]*/, '').trim();
@@ -661,9 +661,10 @@ var Orti = (function () {
     // mikrofonen stängs av mobilens "av" (eller efter 3 s tystnad från mobilen), inte av att en fråga eller Stoppa kom.
     if (!current) { setStatus('tanker'); setTimeout(settle, 0); }
     if (!raw || /^(hej|hallå|tjena|god (morgon|dag|kväll|eftermiddag))[\s!.,]*$/.test(raw)) return r(selma ? selmaGreeting() : greeting());
-    if (has(['tyst', 'sluta', 'stopp', 'stop ', 'avbryt'])) { stop(); if (reply) reply('Okej.'); return; }
+    // SELMA: bara hela kommandon (ord som "slutar" eller "stoppa" hör till frågor om flöden och leveranser)
+    if (selma ? /^(tyst|sluta|stopp|stop|avbryt)[\s.!]*$/.test(raw) : has(['tyst', 'sluta', 'stopp', 'stop ', 'avbryt'])) { stop(); if (reply) reply('Okej.'); return; }
     // Jobbets Systemstatus syns bara på fråga: panelen visas en och en halv minut och O.R.T.I. säger läget (inget till Claude).
-    if (window.OfficeView && OfficeView.show && window.OfficeSystem && OfficeView.active() && Office.mod('system')
+    if (!selma && window.OfficeView && OfficeView.show && window.OfficeSystem && OfficeView.active() && Office.mod('system')
         && has(['system', 'status', 'driftstörning', 'störning'])) {
       OfficeView.show('system', 90000);
       OfficeSystem.check();
@@ -671,10 +672,10 @@ var Orti = (function () {
     }
     var open = /(^|\s)(öppna|starta|visa)\s+(.+)$/.exec(raw);
     if (open && !selma) return openApp(open[3].replace(/[.!?]+$/, ''), r);
-    if (selma && has(['vad kan du', 'hjälp', 'kommando'])) return r(aiOn()
+    if (selma && /^(vad kan du( göra)?|hjälp)[\s?.!]*$/.test(raw)) return r(aiOn()
       ? 'Jag hjälper till med planering, logistik, materialflöden, analys och administration. Jag ser inga lager- eller affärssystem, så ge mig uppgifterna så räknar och resonerar vi tillsammans.'
       : 'Jag behöver Claude-nyckeln på TV:n för att svara fritt. Tills dess kan jag säga tid, väder, trafik och kalender.');
-    if (has(['vad kan du', 'hjälp', 'kommando'])) return r('Fråga mig om tid, väder, trafiken hem, kalendern, Barça, premiärer eller status. Jag kan också öppna appar'
+    if (!selma && has(['vad kan du', 'hjälp', 'kommando'])) return r('Fråga mig om tid, väder, trafiken hem, kalendern, Barça, premiärer eller status. Jag kan också öppna appar'
       + (aiOn() ? ' och svara på det mesta annat.' : '.'));
     // Fria frågor: Claude, med läget just nu som underlag. Går det inte svarar reglerna nedan.
     if (aiOn()) { aiAsk(raw, r, function () { rules(); }, selma); return; }
@@ -915,31 +916,32 @@ var Orti = (function () {
 
   /** Frågan till Claude; svaret sägs (r). Går det inte (nätet, nyckeln): fallback(). */
   function aiAsk(q, r, fallback, selma) {
-    // Ett samtal per agent: frågor inom fem minuter hör ihop. SELMA har egen historik och egen systemtext.
-    var c = selma ? {l: talkS, at: talkSAt} : {l: talk, at: talkAt};
-    if (Date.now() - c.at > 5 * 60000) c.l = [];
-    c.l.push({role: 'user', content: q});
-    if (c.l.length > 8) c.l = c.l.slice(c.l.length - 8);
-    function keep() { if (selma) { talkS = c.l; talkSAt = c.at; } else { talk = c.l; talkAt = c.at; } }
-    keep();
-    var x = new XMLHttpRequest(), over = false, my = thinking(x);
+    // Ett samtal per agent: frågor inom fem minuter hör ihop. SELMA har egen historik (talkS) och egen systemtext.
+    function list() { return selma ? talkS : talk; }
+    function setList(l, at) { if (selma) { talkS = l; if (at) talkSAt = at; } else { talk = l; if (at) talkAt = at; } }
+    if (Date.now() - (selma ? talkSAt : talkAt) > 5 * 60000) setList([]);
+    var mine = {role: 'user', content: q};
+    list().push(mine);
+    if (list().length > 8) setList(list().slice(list().length - 8));
+    function drop() { var l = list(), k = l.indexOf(mine); if (k >= 0) l.splice(k, 1); }   // bara den här frågan
+    var x = new XMLHttpRequest(), over = false, my = thinking(x), body = list().slice();
     function end(text, err) {
       if (over) return;
       over = true;
+      asker = '';
       thought(x);
-      if (my !== gen) { c.l.pop(); keep(); settle(); return; }   // avbrutet (tyst/stopp) medan Claude tänkte: svaret sägs inte
+      if (my !== gen) { drop(); settle(); return; }   // avbrutet (tyst/stopp) medan Claude tänkte: svaret sägs inte
       settle();
       if (err || !text) {
-        c.l.pop();
-        keep();
+        drop();
         lastError = err || 'Claude svarade inte';
         if (/401|403/.test(String(err))) { r('Claude-nyckeln godtogs inte. Skicka den igen från mobilen.'); return; }
         fallback();
         return;
       }
-      c.l.push({role: 'assistant', content: text});
-      c.at = Date.now();
-      keep();
+      var l = list(), k = l.indexOf(mine);
+      l.splice(k >= 0 ? k + 1 : l.length, 0, {role: 'assistant', content: text});
+      setList(l, Date.now());
       r(text, selma ? 'sv' : lang());
     }
     try {
@@ -958,7 +960,7 @@ var Orti = (function () {
         end(txt.replace(/[*_#`]+/g, '').replace(/\s+/g, ' ').trim());
       };
       x.ontimeout = x.onerror = function () { end('', 'nätet'); };
-      x.send(JSON.stringify({model: pref('aiModel', AI_MODEL), max_tokens: 300, system: selma ? selmaSystem() : aiSystem(), messages: c.l}));
+      x.send(JSON.stringify({model: pref('aiModel', AI_MODEL), max_tokens: 300, system: selma ? selmaSystem() : aiSystem(), messages: body}));
     } catch (e) { end('', e.message); }
   }
 
@@ -985,7 +987,7 @@ var Orti = (function () {
 
   // MARK: - Bild: vågformen, ringarna, ljuset, texten och statusen
 
-  var asker = '', tagName = null, root = null, canvas = null, g = null, cap = null, tag = null, glow = null, tagState = null, tagSay = null, lamps = null, lampNote = null;
+  var asker = '', askerAt = 0, tagName = null, root = null, canvas = null, g = null, cap = null, tag = null, glow = null, tagState = null, tagSay = null, lamps = null, lampNote = null;
 
   function build() {
     if (root) return;
@@ -1041,7 +1043,8 @@ var Orti = (function () {
     tag.className = 'orti-tag ' + (on() ? s : 'av');
     // v5: meningen ("O.R.T.I. talar") och lamporna; genererar räknas som tänker (rösten skapas); fel och avstängt
     // tänder ingen lampa och står som text efter lamporna.
-    var who = (current ? current.agent : s === 'tanker' || s === 'genererar' ? asker : '') === 'selma' ? SELMA : NAME;
+    // Vem som tänker: frågan som just kom (asker, högst 25 s, nollas när Claude svarat); annars det som sägs nu.
+    var who = (current ? current.agent : (s === 'tanker' || s === 'genererar') && Date.now() - askerAt < 25000 ? asker : '') === 'selma' ? SELMA : NAME;
     if (tagName) tagName.textContent = who;
     tagSay.textContent = who + ' ' + (!on() ? '– rösten av' : SAY[s] || 'i vila');
     var lit = !on() ? '' : s === 'genererar' ? 'tanker' : s, kids = lamps.childNodes;

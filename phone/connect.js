@@ -1346,7 +1346,7 @@
       if (!s) return;
       var map = {redo: 'standby', lyssnar: 'listening', tanker: 'processing', genererar: 'processing', talar: 'speaking', fel: 'alert'};
       if (s === 'redo' && Orti.state === 'processing') return;   // TV:n är redo innan svaret har kommit hit
-      Orti.setState(map[s] || 'standby', s === 'talar' ? 'O.R.T.I. talar på ' + d.name + '.' : s === 'redo' ? ''
+      Orti.setState(map[s] || 'standby', s === 'talar' ? Agent.def(Orti.asked || Agent.cur()).namn + ' talar på ' + d.name + '.' : s === 'redo' ? ''
         : s === 'fel' ? Agent.def().namn + ' på ' + d.name + ' rapporterar ett fel (oftast rösten). Svaret står i texten nedan.' : undefined);
     },
     speak: function (text) {

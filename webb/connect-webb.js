@@ -262,7 +262,15 @@ var ConnectWebb = (function () {
     return true;
   }
 
-  return {topics: topics, setTopics: setTopics, devices: devices, tvs: tvs, mergeTvs: mergeTvs, applyTvs: applyTvs,
+  /** Agenterna (O.R.T.I., SELMA) svarar från jobbets TV: har vald enhet inte O.R.T.I., välj My TV Jobbet (webb). */
+  function forAgent() {
+    var S = store(), cur = null;
+    for (var i = 0; i < S.devices.length && !cur; i++) if (S.devices[i].id === S.current) cur = S.devices[i];
+    if (cur && cur.caps && cur.caps.orti) return false;
+    return select('jobbet');
+  }
+
+  return {forAgent: forAgent, topics: topics, setTopics: setTopics, devices: devices, tvs: tvs, mergeTvs: mergeTvs, applyTvs: applyTvs,
     hus: hus, setHus: setHus, listen: listen, found: found, select: select, active: active, teach: teach,
     /** Vid start: webbens ämnen finns och webben står i Connect. */
     ensure: function () { try { hus(); return devices(); } catch (e) { return false; } }};

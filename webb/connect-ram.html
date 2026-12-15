@@ -51,11 +51,11 @@
       document.getElementById('ld').textContent = 'Kunde inte ladda O.R.T.I. Connect. Kontrollera nätet och försök igen.';
     });
   }
-  function open(sha, otherwise) {
+  function open(sha, otherwise, test) {
     var base = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + sha + '/phone/';
     get(base + 'app.html', 10000, {}, function (html) {
       if (!html || html.indexOf('connect.js') < 0) { otherwise(); return; }
-      store(sha);
+      if (!test) store(sha);   // en testcommit blir aldrig reserv för main
       show(html, base, sha.slice(0, 7));
     });
   }
@@ -67,7 +67,7 @@
   var same = false;
   try { same = /[?&]connect=samma\b/.test(parent.location.search + location.search); } catch (e) {}
   var at = /\/MrOrtiiz\/my-tv\/([0-9a-f]{40})\//i.exec(location.pathname);
-  if (same && at) { open(at[1], local); return; }
+  if (same && at) { open(at[1], local, true); return; }
   var last = stored();
   get('https://api.github.com/repos/' + REPO + '/commits/main', 5000, {Accept: 'application/vnd.github.sha'}, function (sha) {
     sha = sha && /^[0-9a-f]{40}$/.test(sha.trim()) ? sha.trim() : '';

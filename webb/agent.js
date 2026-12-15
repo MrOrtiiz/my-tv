@@ -67,11 +67,13 @@ window.OrtiAgent = (function () {
 
   // MARK: - Reveal (SELMA): animationen en gång, eller emblemet stilla
 
-  var lager = null;
+  var lager = null, timers = [];
+  function later(ms) { timers.push(setTimeout(stang, ms)); }
   function reveal(id) {
     var a = def(id);
     if (!a.reveal && !a.emblem) return;
     if (lager) lager.remove();
+    timers.forEach(clearTimeout); timers = [];   // en tidigare reveal får inte stänga den här
     var still = lugn();
     lager = mk('div', 'ag-reveal' + (still ? ' still' : ''), document.body);
     lager.setAttribute('role', 'dialog');
@@ -81,13 +83,15 @@ window.OrtiAgent = (function () {
       var v = mk('video', '', box);
       v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
       v.preload = 'auto'; v.poster = src(a.emblem); v.src = src(a.reveal);
-      v.addEventListener('ended', function () { setTimeout(stang, 900); });
-      v.addEventListener('error', function () { v.replaceWith(bild(a)); setTimeout(stang, 2200); });
+      var bytt = false;
+      var still = function () { if (bytt) return; bytt = true; if (v.parentNode) v.replaceWith(bild(a)); later(2200); };
+      v.addEventListener('ended', function () { later(900); });
+      v.addEventListener('error', still);
       var p = v.play();
-      if (p && p.catch) p.catch(function () { v.replaceWith(bild(a)); setTimeout(stang, 2200); });
+      if (p && p.catch) p.catch(still);
     } else {
       box.appendChild(bild(a));
-      setTimeout(stang, 2200);
+      later(2200);
     }
     mk('p', 'ag-ut', box, a.utlast);
     var x = mk('button', 'ag-hoppa', lager, 'Fortsätt');
@@ -101,6 +105,7 @@ window.OrtiAgent = (function () {
   function bild(a) { var im = document.createElement('img'); im.src = src(a.emblem); im.alt = ''; im.className = 'ag-emblem'; return im; }
   function esc(e) { if (e.key === 'Escape') stang(); }
   function stang() {
+    timers.forEach(clearTimeout); timers = [];
     document.removeEventListener('keydown', esc);
     if (!lager) return;
     var l = lager;
@@ -141,6 +146,7 @@ window.OrtiAgent = (function () {
       knappar.push(b);
     });
     function mark() {
+      if (!wrap.isConnected) { var k = lyss.indexOf(mark); if (k >= 0) lyss.splice(k, 1); return; }   // arket är stängt
       var id = A.valt();
       knappar.forEach(function (b) { b.setAttribute('aria-checked', b.dataset.agent === id ? 'true' : 'false'); });
       if (go) go.textContent = 'Prata med ' + def().namn;

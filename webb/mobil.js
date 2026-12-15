@@ -2419,6 +2419,7 @@
   /** Prata med en viss agent (knapparna O.R.T.I. och SELMA i Jobbet): väljer agenten och öppnar samtalet i Connect. */
   function prataMed(id) {
     if (window.OrtiAgent) OrtiAgent.valj(id, {tyst: true});
+    if (window.ConnectWebb && ConnectWebb.forAgent && ConnectWebb.forAgent()) Inbyggd.changed();
     Inbyggd.wantTab('orti');
     openConnect();
   }

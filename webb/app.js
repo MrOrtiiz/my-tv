@@ -469,9 +469,9 @@
   // Agenten (agent.js): knappen visar vem du pratar med och öppnar samtalet, Connects flik O.R.T.I. Agenterna svarar
   // från jobbets TV, så Connect väljer fliken Jobbet (My TV Jobbet (webb)) när den här webbläsaren är den TV:n.
   $('b-agent').addEventListener('click', function () {
-    if (window.ConnectWebb) ConnectWebb.select('jobbet');
-    var f = $('c-frame');
-    f.src = CONNECT + '#tab=orti';
+    var changed = window.ConnectWebb && ConnectWebb.forAgent && ConnectWebb.forAgent(), f = $('c-frame');
+    if (changed || !f.getAttribute('src')) f.src = CONNECT + '#tab=orti';
+    else try { f.contentWindow.location.hash = '#tab=orti'; } catch (e) { f.src = CONNECT + '#tab=orti'; }
     if (!connectIntro && window.OrtiIntro && OrtiIntro.again) connectIntro = OrtiIntro.again() || connectIntro;
     $('connect').hidden = false;
     closeSheet();
