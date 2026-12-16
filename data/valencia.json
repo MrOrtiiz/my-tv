@@ -1,5 +1,5 @@
 {
- "updated": 1797336143920,
+ "updated": 1797400720559,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -9,10 +9,28 @@
    "rival_logo": "",
    "start": 1797451200000,
    "stop": 1797458400000,
-   "live": false,
-   "channels": [],
-   "channel_ids": [],
-   "channel_langs": [],
+   "live": true,
+   "channels": [
+    "LaLiga HD",
+    "Movistar LaLigaTV FHD",
+    "Movistar LaLiga 2 HD",
+    "Movistar Liga de Campeones 2",
+    "Teledeporte FHD"
+   ],
+   "channel_ids": [
+    "46:mlaliga.es",
+    "46:mlaliga1.es",
+    "46:mlaliga2.es",
+    "46:mligadecampeones2.es",
+    "46:teledeporte.es"
+   ],
+   "channel_langs": [
+    "es",
+    "es",
+    "es",
+    "es",
+    "es"
+   ],
    "more": 0
   },
   {
@@ -40,34 +58,36 @@
  ],
  "guide": {
   "channels": 5735,
-  "programmes": 296536,
-  "barca_listings": 14,
-  "until": "2026-12-16T11:00:00+01:00"
+  "programmes": 297933,
+  "barca_listings": 25,
+  "until": "2026-12-17T08:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-15 20:30 | UŽIVO: Euroleague: Valencia - Dubai  | 120 min",
-  "12-15 20:30 | Košarka – Euroleague: Valencia – Dubai  | 120 min",
-  "12-15 14:00 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
-  "12-15 21:15 | LaLiga EA Sports - Matchday 16: Atletico Madrid vs Valencia  | 120 min",
-  "12-16 02:00 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
-  "12-16 01:00 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
-  "12-16 01:00 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
-  "12-16 01:00 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
-  "12-16 01:00 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
-  "12-16 01:00 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
-  "12-15 13:00 | Fotbal Spania: Elche - Valencia  | 120 min",
-  "12-15 23:00 | Fotbal Spania: Valencia - Real Madrid  | 120 min",
+  "12-16 08:00 | Košarka – Euroleague: Valencia – Dubai  | 120 min",
+  "12-16 08:00 | Fudbal – Španska liga: Atletico Madrid – Valencia  | 120 min",
+  "12-16 15:40 | Piłka nożna: Liga hiszpańska - mecz: Atletico Madryt - Valencia CF  | 140 min",
+  "12-17 06:30 | MotoGP '26: Valencia Moto3  | 60 min",
+  "12-17 06:00 | LaLiga EA Sports: Atlético - Valencia  | 120 min",
+  "12-16 14:40 | Euroleague: Valencia - Dubai  | 95 min",
+  "12-17 06:00 | LaLiga EA Sports: Atlético - Valencia  | 120 min",
+  "12-16 12:30 | Fudbal – Španska liga: Atletico Madrid – Valencia  | 120 min",
+  "12-16 08:00 | Košarka – Euroleague: Valencia – Dubai  | 120 min",
+  "12-16 12:00 | ŠPANSKA LIGA: Atletico Madrid - Valencia, snimak 13.12., fudbal  | 120 min",
+  "12-16 15:00 | LaLiga 26/27: A Madrid v Valencia  | 120 min",
+  "12-16 22:10 | LaLiga HL 26/27 A Madrid v Valencia  | 5 min",
+  "12-17 06:30 | MotoGP '26: Valencia Moto3  | 60 min",
+  "12-17 06:00 | LaLiga EA Sports: Atlético - Valencia  | 120 min",
+  "12-16 16:30 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
+  "12-16 16:30 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
+  "12-16 16:30 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
+  "12-16 16:30 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
+  "12-16 16:30 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
   "12-16 09:00 | Fotbal Spania: Rayo Vallecano - Valencia  | 120 min",
-  "12-15 13:00 | Fotbal Spania: Elche - Valencia  | 120 min",
-  "12-15 23:00 | Fotbal Spania: Valencia - Real Madrid  | 120 min",
   "12-16 09:00 | Fotbal Spania: Rayo Vallecano - Valencia  | 120 min",
-  "12-16 01:00 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
-  "12-15 20:00 | LaLiga EA Sports Blitz Highlights - Matchday 16: Atletico Madrid vs Valencia  | 5 min",
-  "12-15 14:00 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
-  "12-15 21:15 | LaLiga EA Sports - Matchday 16: Atletico Madrid vs Valencia  | 120 min",
-  "12-16 02:00 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
-  "12-16 06:30 | LaLiga HL 26/27: A Madrid v Valencia  | 30 min",
-  "12-15 20:30 | Euroliga: Valencia - Dubai, košarka  | 120 min"
+  "12-16 16:30 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
+  "12-16 20:50 | Copa del Rey: Sant Andreu – Valencia | 120 min",
+  "12-16 20:50 | Copa del Rey: Sant Andreu – Valencia | 130 min",
+  "12-16 20:50 | Copa del Rey: Sant Andreu – Valencia | 130 min"
  ],
  "table": {
   "league": "LaLiga",
