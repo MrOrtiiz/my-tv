@@ -1,5 +1,5 @@
 {
- "updated": 1797380990770,
+ "updated": 1797434897003,
  "source": "iptv-org (github.com/iptv-org/iptv)",
  "groups": [
   {
@@ -189,6 +189,11 @@
      "name": "Andromeda",
      "logo": "",
      "url": "https://jmp2.uk/plu-617807a1a3a6160007f615e4.m3u8"
+    },
+    {
+     "name": "Anger Management",
+     "logo": "https://i.imgur.com/VXZgrNy.png",
+     "url": "https://jmp2.uk/plu-6964b7e007ea70192df28d43.m3u8"
     },
     {
      "name": "Antiques Road Trip",
@@ -599,11 +604,6 @@
      "name": "Lyxfällan Norge",
      "logo": "https://images.pluto.tv/channels/67f7d328efc5473b6b4ac5f4/colorLogoPNG_1745915912635.png",
      "url": "https://jmp2.uk/plu-67f7d328efc5473b6b4ac5f4.m3u8"
-    },
-    {
-     "name": "MacGyver",
-     "logo": "",
-     "url": "https://jmp2.uk/plu-63a19eceb3d0eb0007439c34.m3u8"
     }
    ]
   },
@@ -666,11 +666,6 @@
      "url": "https://amg00793-amg00793c40-rakuten-es-5444.playouts.now.amagi.tv/playlist.m3u8"
     },
     {
-     "name": "28 Kanala Tolosa",
-     "logo": "https://i.imgur.com/DyvK28q.png",
-     "url": "https://streaming.28kanala.eus/hls/z.m3u8"
-    },
-    {
      "name": "3Cat Càmeres del temps",
      "logo": "https://i.imgur.com/zXy2kbe.png",
      "url": "https://directes-tv-int.3catdirectes.cat/live-content/beauties-hls/master.m3u8"
@@ -693,7 +688,22 @@
     {
      "name": "7TV",
      "logo": "https://i.imgur.com/rnzMR9R.png",
-     "url": "https://streaming004.gestec-video.com/hls/7TVCORDOBA.m3u8"
+     "url": "https://especial7tv.gestec-video.com/hls/7TVSEVILLA.m3u8"
+    },
+    {
+     "name": "7TV Bahia",
+     "logo": "https://i.imgur.com/rnzMR9R.png",
+     "url": "https://streaming004.gestec-video.com/hls/7TVCADIZ.m3u8"
+    },
+    {
+     "name": "7TV Costa Noroeste",
+     "logo": "https://i.imgur.com/rnzMR9R.png",
+     "url": "https://streaming004.gestec-video.com/hls/7TVROTA.m3u8"
+    },
+    {
+     "name": "7TV Sierra",
+     "logo": "https://i.imgur.com/rnzMR9R.png",
+     "url": "https://streaming004.gestec-video.com/hls/7TVARCOS.m3u8"
     },
     {
      "name": "8 La Marina TV",
@@ -869,6 +879,11 @@
      "name": "Canal Diocesano",
      "logo": "https://i.imgur.com/uWhVKL3.png",
      "url": "https://nlb2-live.emitstream.com/hls/5i3pxfuz4az356yu22ij/master.m3u8"
+    },
+    {
+     "name": "Canal Doñana",
+     "logo": "https://i.imgur.com/0WrKIxm.png",
+     "url": "https://secure5.todostreaming.es/live/division-alm.m3u8"
     },
     {
      "name": "Canal Extremadura",
@@ -1111,11 +1126,6 @@
      "url": "https://directo.huelvatv.com/memfs/fea7d645-d064-45ca-ae1e-31e4fdde255c.m3u8"
     },
     {
-     "name": "Imas TV Ciudad Real",
-     "logo": "https://i.imgur.com/a9hgTmM.png",
-     "url": "https://secure3.todostreaming.es/live/imastv-livestream.m3u8"
-    },
-    {
      "name": "Interalmeria TV",
      "logo": "https://i.imgur.com/ulSkAjZ.png",
      "url": "https://interalmeria.tv/directo/live.m3u8"
@@ -1129,6 +1139,11 @@
      "name": "La 8 Mediterraneo",
      "logo": "https://tbsfibra.es/wp-content/uploads/2022/07/17-8-MEDITERRANEO.png",
      "url": "https://newscript.gestec-video.com/hls/8TVEVENTOS.m3u8"
+    },
+    {
+     "name": "Logos TV Kids",
+     "logo": "https://i.imgur.com/Kr3U3Ub.png",
+     "url": "https://streamer1.streamhost.org/salive/logoskidsH/playlist.m3u8"
     },
     {
      "name": "Love The Planet",
@@ -1189,6 +1204,11 @@
      "name": "Onda Algeciras TV",
      "logo": "https://i.imgur.com/kUhFkVF.png",
      "url": "https://cloudtv.provideo.es/live/algecirastv-livestream.m3u8"
+    },
+    {
+     "name": "Onda Cádiz 24h",
+     "logo": "https://i.imgur.com/sOBMnby.png",
+     "url": "https://ondacadiztv.es:30443/octv/24h/playlist.m3u8"
     },
     {
      "name": "Onda Madrid",
@@ -1339,26 +1359,6 @@
      "name": "Teleganés",
      "logo": "https://i.imgur.com/BXyplMX.png",
      "url": "https://nlb2-live.emitstream.com/hls/5z6oj7ziwxzfnj78vg2m/master.m3u8"
-    },
-    {
-     "name": "Telemadrid HD",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/TeleMadrid.svg/960px-TeleMadrid.svg.png",
-     "url": "https://live.telemadrid.cross-media.es/6389770581112/eu-central-1/6416060453001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiajI5YjgyLmVncmVzcy5haGc3NmwiLCJhY2NvdW50X2lkIjoiNjQxNjA2MDQ1MzAwMSIsImVobiI6ImxpdmUudGVsZW1hZHJpZC5jcm9zcy1tZWRpYS5lcyIsImlzcyI6ImJsaXZlLXBsYXliYWNrLXNvdXJjZS1hcGkiLCJzdWIiOiJwYXRobWFwdG9rZW4iLCJhdWQiOlsiNjQxNjA2MDQ1MzAwMSJdLCJqdGkiOiI2Mzg5NzcwNTgxMTEyIn0.kqriAMUkHT6m0V6wkCHJum_EUyL4PAi1zJMKlfmYHEU/playlist-hls.m3u8"
-    },
-    {
-     "name": "Telemadrid INT",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/TeleMadrid_INT_Logo.jpg/960px-TeleMadrid_INT_Logo.jpg",
-     "url": "https://live.telemadrid.cross-media.es/6389768804112/eu-central-1/6416060453001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiajI5YjgyLmVncmVzcy5haGc3NmwiLCJhY2NvdW50X2lkIjoiNjQxNjA2MDQ1MzAwMSIsImVobiI6ImxpdmUudGVsZW1hZHJpZC5jcm9zcy1tZWRpYS5lcyIsImlzcyI6ImJsaXZlLXBsYXliYWNrLXNvdXJjZS1hcGkiLCJzdWIiOiJwYXRobWFwdG9rZW4iLCJhdWQiOlsiNjQxNjA2MDQ1MzAwMSJdLCJqdGkiOiI2Mzg5NzY4ODA0MTEyIn0.BFiWvnDeEhA-nK2xb_GTgSA9SW3E72vcdXuGHYkLx2U/playlist-hls.m3u8"
-    },
-    {
-     "name": "Telemino",
-     "logo": "https://i.imgur.com/8hWehAQ.png",
-     "url": "https://laregionlive.flumotion.cloud/laregionlive/smil:channel1.smil/playlist.m3u8"
-    },
-    {
-     "name": "Telemotril",
-     "logo": "https://i.imgur.com/4nspLHb.png",
-     "url": "https://video.telemotril.com/telemotril-channel-1/index.m3u8"
     }
    ]
   },
@@ -1464,6 +1464,11 @@
      "name": "OcioNews TV",
      "logo": "https://tv.ocionews.com/core/modules/ocionews-tv-platform/assets/channel-logos-cwv/OcioNews-TV-150i.webp?v=20261022",
      "url": "https://stream.ocionews.com/ocionews/index.m3u8"
+    },
+    {
+     "name": "Onda Cádiz 24h",
+     "logo": "https://i.imgur.com/sOBMnby.png",
+     "url": "https://ondacadiztv.es:30443/octv/24h/playlist.m3u8"
     },
     {
      "name": "GB News",
@@ -1931,11 +1936,6 @@
      "url": "http://edge01.cdn.omxx.net/live/ar/ae/osn/cartoon_network/index.m3u8"
     },
     {
-     "name": "Cartoon Network Western Europe Portugal",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png",
-     "url": "https://vuvuu-geil-m3u8.yaskar661.workers.dev/?url=https%3A%2F%2Fvavoo.to%2Fvavoo-iptv%2Fplay%2F327818589842dbaee1327c"
-    },
-    {
      "name": "Cartoonito CEE Bulgary",
      "logo": "https://i.imgur.com/9MrzLb1.png",
      "url": "http://213.91.179.28:8000/play/a0c7"
@@ -2164,6 +2164,11 @@
      "name": "Magnavision TV",
      "logo": "https://i.imgur.com/mUHixbi.png",
      "url": "https://manatv.akamaized.net/120723/smil:magnavision.smil/playlist.m3u8"
+    },
+    {
+     "name": "Master Chefs Academy TV",
+     "logo": "https://platform-iuoamc.uk/storage/tv/branding/mca-tv-official-logo.png",
+     "url": "https://platform-iuoamc.uk/iptv/mca-tv/index.m3u8"
     }
    ]
   }
