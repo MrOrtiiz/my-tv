@@ -28,6 +28,8 @@
 	<string>O.R.T.I. lyssnar efter "Hej ORTI" och på musiken när du slår på det.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Kameran används för att läsa QR-koder när du kopplar en TV i O.R.T.I. Connect.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Taligenkänningen används när du pratar med O.R.T.I. Connect.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Platsen används i Garage för att visa laddare och mackar nära dig.</string>
 	<key>UIApplicationSceneManifest</key>
