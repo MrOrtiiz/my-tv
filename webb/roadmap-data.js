@@ -26,8 +26,9 @@ const STAGES=[
 {k:'3',n:'AI och röst hemma',s:D(3,15,2027),e:D(4,25,2027),p:25,
  ok:['Home Assistant i VM på PC:n','Claude som samtalsagent i HA','Whisper och Piper på svenska','Ugglans sju lägen och lägesfärger','Röst på Paddan som standard'],
  no:['Koppla in de 3 HA Voice','Lampor, scener och dörrklockan','Lokal AI och minne (Mac minin)','Home Command']},
-{k:'4',n:'Familjen och iPhone',s:D(4,26,2027),e:D(5,30,2027),p:0,dec:[D(4,26,2027)],
- ok:[],no:['Apple Developer Program senast 26 apr','iOS-appen','Familjekonton och Familjen-kontot','Godkänn i telefonen, hemmalistan, Apple Watch']},
+{k:'4',n:'Familjen och iPhone',s:D(4,26,2027),e:D(5,30,2027),p:10,dec:[D(4,26,2027)],
+ ok:['iOS-appen: skalet byggt 15–16 dec (ios/, PR #20): mobilvyn som riktig app, start utan nät, skärmen tänd, IPTV-ljud med låst skärm. Väntar på första bygget i Xcode'],
+ no:['Apple Developer Program senast 26 apr','Appen: Face ID för valvet (huvudfrasen i nyckelringen)','Appen: telefonen till Home Assistant (hemma/borta, batteri, Välkommen hem)','Appen: Hej Siri, ORTI och Action-knappen (ersätter genvägen)','Appen: Dela till O.R.T.I. (film till bevakningslistan, vara till Hemmalistan, idé till roadmapen)','Appen: widgets (nästa Barça-match, väder, HA-knappar)','Appen: Barça live på låsskärmen och i Dynamic Island','Appen: knappar i Kontrollcenter (tänd/släck, scener, Starta Hej ORTI)','Appen: hitta TV:arna på wifi (i stället för QR-koden i Connect)','Appen: notiser (Barça-mål, Jira, Mission Control, dörrklockan). Kräver Developer Program','Familjekonton och Familjen-kontot','Godkänn i telefonen, hemmalistan, Apple Watch']},
 {k:'5',n:'Eget moln och resläge',s:D(6,1,2027),e:D(6,20,2027),p:0,
  ok:[],no:['Familjens moln: foton, filer, viktiga papper','Resläget']},
 {k:'B',n:'Buffert',s:D(6,21,2027),e:D(8,15,2027),p:0,buf:1,
@@ -45,7 +46,7 @@ const N=[
 ['webb',1,'Webben','akt','Hemma- och Jobbet-flikarna i webbläsaren. Spelar IPTV via strömproxyn och hemreläet. Saknar tv/orti.js, så ugglan har inga riktiga händelser här.'],
 ['connect',1,'Connect','akt','Kopplar TV:arna till valvet och reläet, och delar nycklar (Azure, Fish, Spotify) till skärmarna.'],
 ['studio',1,'Studio','akt','Prova ändringar i webben och få en färdig prompt till Claude. Inbyggd under Mer.'],
-['ios',1,'iOS-appen','plan','Etapp 4. Kräver Apple Developer Program (beslut senast 26 apr) och Core på Mac minin.'],
+['ios',1,'iOS-appen','plan','Skalet byggt 16 dec (ios/, PR #20): mobilvyn som riktig app med start utan nät, skärmen tänd och IPTV-ljud med låst skärm. Nästa: Face ID för valvet och telefonen till Home Assistant, sedan Hej Siri, Dela till O.R.T.I., widgets, Barça live, Kontrollcenter, hitta TV:arna och notiser (notiserna kräver Apple Developer Program, beslut senast 26 apr).'],
 ['github',2,'GitHub my-tv','akt','MrOrtiiz/my-tv, all kod. Alla laddare har adressen inbyggd. Claude pushar via kontot ortiquantum-sketch.'],
 ['cdn',2,'jsDelivr och githack','akt','Levererar koden till TV:arna och webben. Cachar, så en ändring kan dröja innan den syns.'],
 ['relay',2,'Reläet','akt','orti-relay på Cloudflare: meddelanden mellan Connect, webben och TV:arna. ntfy.sh är reserv.'],
@@ -65,7 +66,7 @@ const N=[
 ];
 const E=[['github','cdn'],['cdn','frame'],['cdn','lg'],['cdn','padda'],['cdn','stick'],['cdn','kompis'],['cdn','webb'],['github','backup'],['webb','studio'],
 ['connect','relay'],['relay','frame'],['relay','lg'],['relay','padda'],['relay','stick'],['webb','relay'],['connect','valv'],['webb','valv'],
-['webb','strom'],['strom','hemrela'],['hemrela','pc'],['ha','pc'],['rost','ha'],['voice','ha'],['ha','claude'],['mac','pc'],['mac','ha'],['ios','mac'],['ios','relay'],
+['webb','strom'],['strom','hemrela'],['hemrela','pc'],['ha','pc'],['rost','ha'],['voice','ha'],['ha','claude'],['mac','pc'],['mac','ha'],['ios','mac'],['ios','relay'],['ios','webb'],['ios','valv'],['ios','ha'],
 ['frame','moln'],['stick','moln'],['padda','moln'],['stick','claude'],['frame','claude'],['konto','pc'],['ha','konto'],['backup','konto'],['data','frame'],['data','stick'],['data','webb'],['valv','konto']];
 
 const C=[
