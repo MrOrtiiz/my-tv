@@ -1,5 +1,5 @@
 {
- "updated": 1797282324221,
+ "updated": 1797380990770,
  "source": "iptv-org (github.com/iptv-org/iptv)",
  "groups": [
   {
@@ -189,11 +189,6 @@
      "name": "Andromeda",
      "logo": "",
      "url": "https://jmp2.uk/plu-617807a1a3a6160007f615e4.m3u8"
-    },
-    {
-     "name": "Anger Management",
-     "logo": "https://i.imgur.com/VXZgrNy.png",
-     "url": "https://jmp2.uk/plu-6964b7e007ea70192df28d43.m3u8"
     },
     {
      "name": "Antiques Road Trip",
@@ -604,6 +599,11 @@
      "name": "Lyxfällan Norge",
      "logo": "https://images.pluto.tv/channels/67f7d328efc5473b6b4ac5f4/colorLogoPNG_1745915912635.png",
      "url": "https://jmp2.uk/plu-67f7d328efc5473b6b4ac5f4.m3u8"
+    },
+    {
+     "name": "MacGyver",
+     "logo": "",
+     "url": "https://jmp2.uk/plu-63a19eceb3d0eb0007439c34.m3u8"
     }
    ]
   },
@@ -693,12 +693,17 @@
     {
      "name": "7TV",
      "logo": "https://i.imgur.com/rnzMR9R.png",
-     "url": "https://especial7tv.gestec-video.com/hls/7TVSEVILLA.m3u8"
+     "url": "https://streaming004.gestec-video.com/hls/7TVCORDOBA.m3u8"
     },
     {
      "name": "8 La Marina TV",
      "logo": "https://i.imgur.com/BTJvvBK.png",
      "url": "https://streaming005.gestec-video.com/hls/canal24.m3u8"
+    },
+    {
+     "name": "8 TV Cadiz",
+     "logo": "https://i.imgur.com/WGh5ULv.png",
+     "url": "https://s.emisoras.tv:8081/sierradecadiz/index.m3u8"
     },
     {
      "name": "A Nove TV",
@@ -866,11 +871,6 @@
      "url": "https://nlb2-live.emitstream.com/hls/5i3pxfuz4az356yu22ij/master.m3u8"
     },
     {
-     "name": "Canal Doñana",
-     "logo": "https://i.imgur.com/0WrKIxm.png",
-     "url": "https://secure5.todostreaming.es/live/division-alm.m3u8"
-    },
-    {
      "name": "Canal Extremadura",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/CEXMA_new.png/500px-CEXMA_new.png",
      "url": "https://d2ymuyhevki1a1.cloudfront.net/wct-ddd2992e-86fc-4611-a491-7f392259e9ba/continuous/9be76611-d2cd-474d-bf19-ef702ba31b02/index.m3u8"
@@ -889,11 +889,6 @@
      "name": "Canal San Roque",
      "logo": "https://i.imgur.com/SN9kFKh.png",
      "url": "https://cdnlivevlc.codev8.net/aytosanroquelive/smil:channel1.smil/playlist.m3u8"
-    },
-    {
-     "name": "Canal Sierra de Cádiz",
-     "logo": "https://i.imgur.com/94rn7pb.png",
-     "url": "https://s.emisoras.tv:8081/sierradecadiz/index.m3u8"
     },
     {
      "name": "Canal Sur Andalucia",
@@ -1016,9 +1011,14 @@
      "url": "https://directes-tv-int.3catdirectes.cat/live-content/c33-super3-hls/master.m3u8"
     },
     {
+     "name": "El Pais TV",
+     "logo": "https://i.imgur.com/JzAzsft.png",
+     "url": "https://d2epgk1fomaa1g.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-9n8y4tw0bk3an/live/fast-channel-el-pais/fast-channel-el-pais.m3u8"
+    },
+    {
      "name": "El Toro TV",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/9/93/Eltorotv.png",
-     "url": "https://streaming-1.eltorotv.com/lb0/eltorotv-streaming-web/index.m3u8"
+     "url": "https://edge-nodo-003.streaming.hitcloser.net/eltorotv-streaming-web/index.m3u8"
     },
     {
      "name": "Elche 7 TV",
@@ -1111,6 +1111,11 @@
      "url": "https://directo.huelvatv.com/memfs/fea7d645-d064-45ca-ae1e-31e4fdde255c.m3u8"
     },
     {
+     "name": "Imas TV Ciudad Real",
+     "logo": "https://i.imgur.com/a9hgTmM.png",
+     "url": "https://secure3.todostreaming.es/live/imastv-livestream.m3u8"
+    },
+    {
      "name": "Interalmeria TV",
      "logo": "https://i.imgur.com/ulSkAjZ.png",
      "url": "https://interalmeria.tv/directo/live.m3u8"
@@ -1186,11 +1191,6 @@
      "url": "https://cloudtv.provideo.es/live/algecirastv-livestream.m3u8"
     },
     {
-     "name": "Onda Cádiz 24h",
-     "logo": "https://i.imgur.com/sOBMnby.png",
-     "url": "https://ondacadiztv.es:30443/octv/24h/playlist.m3u8"
-    },
-    {
      "name": "Onda Madrid",
      "logo": "https://i.imgur.com/Q1YwYsR.png",
      "url": "https://live.telemadrid.cross-media.es/6389769037112/eu-central-1/6416060453001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiajI5YjgyLmVncmVzcy5haGc3NmwiLCJhY2NvdW50X2lkIjoiNjQxNjA2MDQ1MzAwMSIsImVobiI6ImxpdmUudGVsZW1hZHJpZC5jcm9zcy1tZWRpYS5lcyIsImlzcyI6ImJsaXZlLXBsYXliYWNrLXNvdXJjZS1hcGkiLCJzdWIiOiJwYXRobWFwdG9rZW4iLCJhdWQiOlsiNjQxNjA2MDQ1MzAwMSJdLCJqdGkiOiI2Mzg5NzY5MDM3MTEyIn0.mSEPQICNIKBAWWzolDpDk6cERGe7k93rkqQunSc6cG4/playlist-hls.m3u8"
@@ -1199,6 +1199,11 @@
      "name": "Onda Valencia",
      "logo": "https://i.imgur.com/6HxLUQd.png",
      "url": "https://cloudvideo.servers10.com:8081/8116/index.m3u8"
+    },
+    {
+     "name": "Pequeradio",
+     "logo": "https://i.imgur.com/BNqZwxS.png",
+     "url": "https://vps-9f1e2662.vps.ovh.net/hls/antenitatv.m3u8"
     },
     {
      "name": "Platzi TV",
@@ -1239,6 +1244,11 @@
      "name": "Real Madrid TV English",
      "logo": "https://i.imgur.com/5pMo7dL.png",
      "url": "http://88.212.15.50/live/real_madrid_tv/index.m3u8"
+    },
+    {
+     "name": "Real Madrid TV English HD",
+     "logo": "https://i.imgur.com/5pMo7dL.png",
+     "url": "https://rmtv.akamaized.net/hls/live/2043154/rmtv-en-web/master.m3u8"
     },
     {
      "name": "Ribera TV",
@@ -1326,6 +1336,11 @@
      "url": "https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8"
     },
     {
+     "name": "Teleganés",
+     "logo": "https://i.imgur.com/BXyplMX.png",
+     "url": "https://nlb2-live.emitstream.com/hls/5z6oj7ziwxzfnj78vg2m/master.m3u8"
+    },
+    {
      "name": "Telemadrid HD",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/TeleMadrid.svg/960px-TeleMadrid.svg.png",
      "url": "https://live.telemadrid.cross-media.es/6389770581112/eu-central-1/6416060453001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiajI5YjgyLmVncmVzcy5haGc3NmwiLCJhY2NvdW50X2lkIjoiNjQxNjA2MDQ1MzAwMSIsImVobiI6ImxpdmUudGVsZW1hZHJpZC5jcm9zcy1tZWRpYS5lcyIsImlzcyI6ImJsaXZlLXBsYXliYWNrLXNvdXJjZS1hcGkiLCJzdWIiOiJwYXRobWFwdG9rZW4iLCJhdWQiOlsiNjQxNjA2MDQ1MzAwMSJdLCJqdGkiOiI2Mzg5NzcwNTgxMTEyIn0.kqriAMUkHT6m0V6wkCHJum_EUyL4PAi1zJMKlfmYHEU/playlist-hls.m3u8"
@@ -1344,21 +1359,6 @@
      "name": "Telemotril",
      "logo": "https://i.imgur.com/4nspLHb.png",
      "url": "https://video.telemotril.com/telemotril-channel-1/index.m3u8"
-    },
-    {
-     "name": "Teleonuba",
-     "logo": "https://i.imgur.com/cHMfmO7.png",
-     "url": "https://5f71743aa95e4.streamlock.net:1936/Teleonuba/endirecto/playlist.m3u8"
-    },
-    {
-     "name": "Television Aranda de Duero",
-     "logo": "https://i.imgur.com/FwIIdKG.png",
-     "url": "https://cloud.streamingconnect.tv/hls/telearanda/telearanda.m3u8"
-    },
-    {
-     "name": "Television Canaria",
-     "logo": "https://rtvc.es/archivos/2020/03/logo-mobilretina.png",
-     "url": "https://rtvclive.flumotion.cloud/rtvc1live/smil:channel1PRG.smil/playlist.m3u8"
     }
    ]
   },
@@ -1464,11 +1464,6 @@
      "name": "OcioNews TV",
      "logo": "https://tv.ocionews.com/core/modules/ocionews-tv-platform/assets/channel-logos-cwv/OcioNews-TV-150i.webp?v=20261022",
      "url": "https://stream.ocionews.com/ocionews/index.m3u8"
-    },
-    {
-     "name": "Onda Cádiz 24h",
-     "logo": "https://i.imgur.com/sOBMnby.png",
-     "url": "https://ondacadiztv.es:30443/octv/24h/playlist.m3u8"
     },
     {
      "name": "GB News",
@@ -1776,6 +1771,11 @@
      "url": "http://88.212.7.14/live/test_bbc_eartch_hevc/playlist.m3u8"
     },
     {
+     "name": "BBC Earth Middle East",
+     "logo": "https://i.imgur.com/nGSsUd4.png",
+     "url": "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_bbc_earth_hd/index.m3u8"
+    },
+    {
      "name": "BBC First Romania (576i)",
      "logo": "https://i.imgur.com/UBoBYUI.png",
      "url": "https://rundle.tv/proxy5.php?src=https://onyx1.mofta001.cfd/bibi1/usergendxn09l2s6cek.m3u8"
@@ -1871,6 +1871,11 @@
      "url": "https://live-anandtv.anandmedia.net/anandtvapp/anandtv/index.m3u8"
     },
     {
+     "name": "Animal Planet Europe",
+     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/2018_Animal_Planet_logo.svg/960px-2018_Animal_Planet_logo.svg.png",
+     "url": "http://edge01.cdn.omxx.net/live/ar/ae/osn/animal_planet_hd/index.m3u8"
+    },
+    {
      "name": "ATN Bangla UK",
      "logo": "https://i.imgur.com/vFpjggf.png",
      "url": "https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/atnbanglauk-off.stream/playlist.m3u8"
@@ -1879,6 +1884,11 @@
      "name": "BabyTV Latin America",
      "logo": "https://i.imgur.com/4BDJ5FT.png",
      "url": "https://cdnbarinas.tvzamora.com/babytv/index.m3u8"
+    },
+    {
+     "name": "BabyTV MENA",
+     "logo": "https://i.imgur.com/4BDJ5FT.png",
+     "url": "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_baby/index.m3u8"
     },
     {
      "name": "Bloomberg TV EMEA Live Event",
@@ -1911,11 +1921,6 @@
      "url": "http://88.212.7.14/live/test_cartoon_network_tizen/playlist.m3u8"
     },
     {
-     "name": "Cartoon Network CEE Poland",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png",
-     "url": "http://92.114.85.87:8007/play/a009"
-    },
-    {
      "name": "Cartoon Network CEE Ukraine",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png",
      "url": "http://45.132.87.69:8080/cartoon_network/index.m3u8"
@@ -1924,6 +1929,11 @@
      "name": "Cartoon Network MENA",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png",
      "url": "http://edge01.cdn.omxx.net/live/ar/ae/osn/cartoon_network/index.m3u8"
+    },
+    {
+     "name": "Cartoon Network Western Europe Portugal",
+     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png",
+     "url": "https://vuvuu-geil-m3u8.yaskar661.workers.dev/?url=https%3A%2F%2Fvavoo.to%2Fvavoo-iptv%2Fplay%2F327818589842dbaee1327c"
     },
     {
      "name": "Cartoonito CEE Bulgary",
@@ -1936,14 +1946,14 @@
      "url": "http://88.212.7.14/live/test_boomerang_tizen/playlist.m3u8"
     },
     {
-     "name": "Cartoonito CEE Poland",
-     "logo": "https://i.imgur.com/9MrzLb1.png",
-     "url": "http://92.114.85.87:8007/play/a008"
-    },
-    {
      "name": "Cartoonito CEE Romania (576i)",
      "logo": "https://i.imgur.com/9MrzLb1.png",
      "url": "https://rundle.tv/proxy5.php?src=https://flash1.bogulus1.cfd/bomer/usergenrx2c86jey.m3u8"
+    },
+    {
+     "name": "Cartoonito MENA",
+     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Cartoonito_-_Logo_2021.svg/960px-Cartoonito_-_Logo_2021.svg.png",
+     "url": "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_boomerang_hd/index.m3u8"
     },
     {
      "name": "CBeebies Asia Vietnam",
@@ -1994,6 +2004,11 @@
      "name": "Disney Channel EMEA",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/3/3d/2022_Disney_Channel_logo.svg",
      "url": "http://5.57.74.130/Disney/index.m3u8"
+    },
+    {
+     "name": "DMAX",
+     "logo": "https://i.imgur.com/CDsoyjN.png",
+     "url": "http://85.237.89.70:9590/uk-s/Dmax/index.m3u8"
     },
     {
      "name": "ENT Channel",
@@ -2106,14 +2121,19 @@
      "url": "https://hnc-free-viewlift.amagi.tv/HNC_AUSTRALIA.m3u8"
     },
     {
+     "name": "IBC Bakthi",
+     "logo": "https://i.imgur.com/ZNEz5Wx.png",
+     "url": "https://ibc.massstream.net/IBC2/index.m3u8"
+    },
+    {
+     "name": "IBC Tamil",
+     "logo": "https://i.imgur.com/uVt9vBa.png",
+     "url": "https://ibc.massstream.net/IBC/index.m3u8"
+    },
+    {
      "name": "iHypnosis TV",
      "logo": "https://tv.ihypnosis.org.uk/logo.png",
      "url": "https://tv.ihypnosis.org.uk/live/index.m3u8"
-    },
-    {
-     "name": "Iqra Bangla",
-     "logo": "https://i.imgur.com/BZBZAeC.png",
-     "url": "https://tvsen3.aynaott.com/EuEy5mBW/index.m3u8"
     },
     {
      "name": "Iran International",
@@ -2124,6 +2144,11 @@
      "name": "IraneFarda TV",
      "logo": "https://i.imgur.com/ixgcgZY.png",
      "url": "https://iranefardalive.com/stream/live.m3u8"
+    },
+    {
+     "name": "JimJam Europe",
+     "logo": "https://i.imgur.com/ODhkYyx.png",
+     "url": "http://212.5.144.156:8080/jimjam/index.m3u8"
     },
     {
      "name": "Kanshi TV",
@@ -2139,36 +2164,6 @@
      "name": "Magnavision TV",
      "logo": "https://i.imgur.com/mUHixbi.png",
      "url": "https://manatv.akamaized.net/120723/smil:magnavision.smil/playlist.m3u8"
-    },
-    {
-     "name": "Master Chefs Academy TV",
-     "logo": "https://platform-iuoamc.uk/storage/tv/branding/mca-tv-official-logo.png",
-     "url": "https://platform-iuoamc.uk/iptv/mca-tv/index.m3u8"
-    },
-    {
-     "name": "Moonbug Kids",
-     "logo": "https://i.imgur.com/vZHtxQb.png",
-     "url": "https://mumbai-edge.smartplaytv.in/Moonbug/index.m3u8"
-    },
-    {
-     "name": "Mr Bean Live Action",
-     "logo": "https://d2yv6y0n3qsl5c.cloudfront.net/MBEANP/MrBeanLiveAction-LG_LOGO_800x200.png",
-     "url": "https://amg00627-amg00627c40-rakuten-uk-5725.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanpopupcc-rakutenuk/playlist.m3u8"
-    },
-    {
-     "name": "MTA1 World",
-     "logo": "https://i.imgur.com/bYiRfAg.png",
-     "url": "https://chlivemta1.akamaized.net/hls/live/2008145/mta1/playlist.m3u8"
-    },
-    {
-     "name": "MTA2 Europe",
-     "logo": "https://i.imgur.com/aVts0sz.png",
-     "url": "https://chlivemta1.akamaized.net/hls/live/2008145/mta2/playlist.m3u8"
-    },
-    {
-     "name": "MTA3 Al-Arabia",
-     "logo": "https://i.imgur.com/m3PEldJ.png",
-     "url": "https://chlivemta1.akamaized.net/hls/live/2010556/mta3alarabia/playlist.m3u8"
     }
    ]
   }
