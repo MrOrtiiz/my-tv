@@ -32,6 +32,19 @@
 	<string>Taligenkänningen används när du pratar med O.R.T.I. Connect.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Platsen används i Garage för att visa laddare och mackar nära dig.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
+	<key>WKAppBoundDomains</key>
+	<array>
+		<string>raw.githack.com</string>
+		<string>rawcdn.githack.com</string>
+		<string>cdn.jsdelivr.net</string>
+		<string>accounts.spotify.com</string>
+		<string>challenge.spotify.com</string>
+		<string>appleid.apple.com</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

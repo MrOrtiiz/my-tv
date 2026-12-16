@@ -12,7 +12,16 @@ behöver byggas om. Appen behöver byggas om bara när något i `ios/` ändras.
   sker inne i appen så att den kommer tillbaka hit.
 - Ljudet blandas med andra appar (Spotify fortsätter) och IPTV hörs även när ljudet är avstängt på sidan.
 - `alert`/`confirm` fungerar, och nedladdningar (budgetens export) öppnar Dela-arket.
-- Ingen kontakt: en sida med "Försök igen". Har appen legat i bakgrunden i över 4 timmar laddas senaste versionen.
+- **Startar utan nät** (2026-12-16): `webb/sw.js` sparar det som laddats, som i Safari. I en app-webbvy fungerar det bara
+  för domäner i `WKAppBoundDomains` (Info.plist, högst 10) med `limitsNavigationsToAppBoundDomains`. Därför visas bara
+  de domänerna (`ORTI.hemma` + `ORTI.inloggning` i `ORTIView.swift`, ska vara samma lista) i appen, allt annat öppnas i
+  Safari eller sin app. Appen måste ha öppnats med nät en gång. Är inget sparat: en sida med "Försök igen".
+- **Håller skärmen tänd** (Jobbet, Vila → Håll skärmen tänd): `navigator.wakeLock` går via appen (`AppSkript.swift`),
+  så `vila.js` och `tv-web.js` är oförändrade.
+- **IPTV hörs när skärmen är låst** (bakgrundsljud): medan en lång video eller ljud spelar blir ljudsessionen `playback`
+  i stället för sidans `ambient`, sedan tillbaka. Då pausas Spotify när du startar en kanal, som i andra TV-appar.
+  Hej ORTI (`play-and-record`) går alltid före. Bilden fortsätter inte i bakgrunden, bara ljudet.
+- Har appen legat i bakgrunden i över 4 timmar laddas senaste versionen (inte medan IPTV spelar).
 - Sidorna ser att de körs i appen: `window.ORTI_APP = {plattform: 'ios', version}` och klassen `orti-app` på `<html>`.
   Det är kroken för det som bara appen kan göra senare (t.ex. rapportera telefonen till Home Assistant).
 
@@ -37,6 +46,9 @@ Safari på Macen → Utvecklare → [iPhonen] → O.R.T.I. visar konsolen för s
 ## Filer
 
 - `ORTI/ORTIApp.swift` – appen och ljudet.
-- `ORTI/ORTIView.swift` – webbvyn: startadressen, vilka sidor som visas i appen, länkar, mikrofon, dialoger, nedladdningar.
+- `ORTI/ORTIView.swift` – webbvyn: startadressen, vilka sidor som visas i appen, länkar, mikrofon, dialoger, nedladdningar,
+  skärmlåset och meddelandena från sidan (`webkit.messageHandlers.orti`: `vaken`, `ljud`).
+- `ORTI/AppSkript.swift` – JavaScript som appen lägger in i sidorna: `window.ORTI_APP`, `navigator.wakeLock` och ljudsessionen.
 - `ORTI/Assets.xcassets` – ikonen (från `webb/ikoner/mytv-maskable-512.png`) och bakgrundsfärgen.
-- `Info.plist` – namnet O.R.T.I., texterna när appen ber om mikrofon, kamera och plats.
+- `Info.plist` – namnet O.R.T.I., texterna när appen ber om mikrofon, kamera, plats och taligenkänning,
+  bakgrundsljudet och `WKAppBoundDomains`.

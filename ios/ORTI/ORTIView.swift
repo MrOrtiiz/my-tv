@@ -8,8 +8,10 @@ enum ORTI {
     static let start = URL(string: "https://raw.githack.com/MrOrtiiz/my-tv/webb/webb/mobil.html")!
     /// Sidor som visas inne i appen. Allt annat (Hemmalistan, Kartor, claude.ai …) öppnas i rätt app eller i Safari.
     static let hemma: Set<String> = ["raw.githack.com", "rawcdn.githack.com", "cdn.jsdelivr.net"]
-    /// Inloggningar som ska ske inne i appen, så att svaret kommer tillbaka hit (Spotify).
-    static let inloggning: Set<String> = ["accounts.spotify.com"]
+    /// Inloggningar som ska ske inne i appen, så att svaret kommer tillbaka hit (Spotify, med Apple-ID).
+    static let inloggning: Set<String> = ["accounts.spotify.com", "challenge.spotify.com", "appleid.apple.com"]
+    // hemma + inloggning ska stå i WKAppBoundDomains i Info.plist (högst 10). Bara de domänerna får sidan visa i appen,
+    // och det är det som gör att sw.js (offlinestarten) och app-skripten fungerar i en app-webbvy.
     /// Laddas om när appen öppnas efter så här lång tid i bakgrunden, så att senaste versionen visas.
     static let laddaOmEfter: TimeInterval = 4 * 3600
     static let version = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0"
@@ -20,12 +22,25 @@ struct ORTIView: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: WebbController, context: Context) {}
 }
 
-final class WebbController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
+/// Skickar sidans meddelanden vidare utan att hålla kvar controllern (WKUserContentController håller sina mottagare).
+private final class Mottagare: NSObject, WKScriptMessageHandler {
+    weak var mal: WKScriptMessageHandler?
+    init(_ mal: WKScriptMessageHandler) { self.mal = mal }
+    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+        mal?.userContentController(c, didReceive: m)
+    }
+}
+
+final class WebbController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
     private var webView: WKWebView!
     private let felvy = UIStackView()
     private var senastExternt: (url: URL, tid: Date)?
     private var bakgrundSedan: Date?
+    /// IPTV eller en film spelar (AppSkript). Då laddas sidan inte om när appen kommer tillbaka.
+    private var spelarLjud = false
     private var nedladdningar: [WKDownload: URL] = [:]
+    /// Skärmlås som sidan håller (navigator.wakeLock i AppSkript). Skärmen hålls tänd så länge något finns här.
+    private var vakna: Set<String> = [] { didSet { UIApplication.shared.isIdleTimerDisabled = !vakna.isEmpty } }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
@@ -39,15 +54,13 @@ final class WebbController: UIViewController, WKNavigationDelegate, WKUIDelegate
         config.allowsPictureInPictureMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []   // introt och IPTV startar utan extra tryck
         config.websiteDataStore = .default()                     // valvet, inloggningar och inställningar sparas
+        config.limitsNavigationsToAppBoundDomains = true         // sw.js (start utan nät) och app-skripten
         // Sidorna ser att de körs i appen (window.ORTI_APP), t.ex. för att senare rapportera telefonen till Home Assistant.
         // Safari-ordet i namnet gör att tjänster (Spotify) behandlar appen som Safari.
         config.applicationNameForUserAgent = "Mobile/15E148 Safari/604.1 ORTIApp/\(ORTI.version)"
-        let flagga = """
-        window.ORTI_APP = {plattform: 'ios', version: '\(ORTI.version)'};
-        document.documentElement && document.documentElement.classList.add('orti-app');
-        """
         config.userContentController.addUserScript(
-            WKUserScript(source: flagga, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+            WKUserScript(source: AppSkript.kalla(version: ORTI.version), injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        config.userContentController.add(Mottagare(self), name: "orti")
 
         webView = WKWebView(frame: view.bounds, configuration: config)
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -74,7 +87,7 @@ final class WebbController: UIViewController, WKNavigationDelegate, WKUIDelegate
     @objc private func tillBakgrund() { bakgrundSedan = Date() }
 
     @objc private func tillForgrund() {
-        if let sedan = bakgrundSedan, Date().timeIntervalSince(sedan) > ORTI.laddaOmEfter { laddaOm() }
+        if let sedan = bakgrundSedan, !spelarLjud, Date().timeIntervalSince(sedan) > ORTI.laddaOmEfter { laddaOm() }
         bakgrundSedan = nil
     }
 
@@ -118,24 +131,45 @@ final class WebbController: UIViewController, WKNavigationDelegate, WKUIDelegate
     }
 
     private func visaFel(_ error: Error) {
-        let kod = (error as NSError).code
-        if kod == NSURLErrorCancelled || kod == 102 { return }   // avbruten laddning eller sida som öppnats externt
+        let ns = error as NSError
+        if ns.code == NSURLErrorCancelled || ns.code == 102 { return }   // avbruten laddning eller sida som öppnats externt
+        // En sida utanför appens domäner (t.ex. en inloggning som går vidare till en annan sajt): öppna den i Safari.
+        if ns.domain == WKError.errorDomain, ns.code == WKError.Code.navigationAppBoundDomain.rawValue {
+            if let url = ns.userInfo[NSURLErrorFailingURLErrorKey] as? URL { oppnaExternt(url) }
+            return
+        }
         felvy.isHidden = false
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { visaFel(error) }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { visaFel(error) }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { felvy.isHidden = true }
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        vakna.removeAll()
+        spelarLjud = false
+    }
+
+    // MARK: Meddelanden från sidan (AppSkript)
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let d = message.body as? [String: Any], let typ = d["typ"] as? String else { return }
+        switch typ {
+        case "ljud":
+            spelarLjud = (d["pa"] as? Bool) == true
+        case "vaken":
+            guard let id = d["id"] as? String else { return }
+            if (d["pa"] as? Bool) == true { vakna.insert(id) } else { vakna.remove(id) }
+        default:
+            break
+        }
+    }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { laddaOm() }
 
     // MARK: Länkar: inne i appen eller i en annan app
 
     private func visasHar(_ url: URL) -> Bool {
         guard let host = url.host?.lowercased() else { return true }
-        if ORTI.hemma.contains(host) || ORTI.inloggning.contains(host) { return true }
-        // Mitt i en inloggning (sidan som visas är inte My TV): låt den gå klart här, så att svaret kommer tillbaka.
-        if let nu = webView.url?.host?.lowercased(), !ORTI.hemma.contains(nu) { return true }
-        return false
+        return ORTI.hemma.contains(host) || ORTI.inloggning.contains(host)
     }
 
     private func oppnaExternt(_ url: URL) {
