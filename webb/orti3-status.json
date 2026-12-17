@@ -855,7 +855,7 @@
       "id": "O3-210",
       "etapp": "O3-E2",
       "nexus": null,
-      "namn": "Nexus på rätt dator",
+      "namn": "Nexus: välja var det ska köras permanent",
       "ansvarig": "Claude",
       "granskare": "Yuri",
       "status": "planerad",
@@ -866,7 +866,8 @@
         "driftsatt": false
       },
       "beroenden": [
-        "O3-202",
+        "O3-104",
+        "O3-108",
         "O3-111"
       ],
       "insats": {
@@ -883,13 +884,13 @@
         "k:server",
         "pc"
       ],
-      "text": "Yuri vet inte än om Nexus i dag är installerat på Macen eller PC:n (17 dec). Först ta reda på var, sedan flytta till Mac minin med egna konton, startskript och behörigheter, och prova. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "text": "Nuvarande miljö: Nexus finns på MacBook Air M4, med separata miljöer för Codex och Claude (Yuri 17 dec). Framtida driftmiljö: öppet beslut, Mac mini eller mini-PC. Status: ingen migrering genomförd eller godkänd. Nexus säkerhetsgrindar och ägarbesluten slutförs innan driftmiljön väljs eller agenterna startas.",
       "blockerare": null,
       "verifiering": null,
-      "markning": "osaker",
-      "enkelt": "Vi tar reda på var Nexus ligger i dag (Macen eller PC:n) och flyttar det till Mac minin.",
-      "konsekvens": "Nexus blir kvar på en dator som inte är tänkt för det.",
-      "risk": "Något kan glömmas i flytten, till exempel ett konto eller en behörighet."
+      "markning": "forslag",
+      "enkelt": "Nexus ligger i dag på din MacBook Air. Senare väljer du om det ska köras på Mac minin eller på datorn hemma. Inget flyttas förrän säkerheten är klar.",
+      "konsekvens": "Nexus stannar på MacBook Air, som inte är på hela tiden.",
+      "risk": "Körs Nexus på datorn hemma ligger det nära Home Assistant och IPTV-reläet, så nätverksreglerna måste vara klara först."
     },
     {
       "id": "O3-205",
@@ -1591,8 +1592,8 @@
     },
     {
       "id": "B7",
-      "fraga": "Var är Nexus installerat i dag, på Macen eller PC:n? Och hur ska Mac minin och PC:n samarbeta i UniFi-nätverket utan att Nexus når Home Assistant?",
-      "forslag": "Claude tar reda på var Nexus ligger och föreslår nätverksregler som du godkänner.",
+      "fraga": "Var ska Nexus köras permanent: Mac minin eller mini-PC:n? (I dag: MacBook Air M4.)",
+      "forslag": "Bestäms efter Nexus säkerhetsgrindar och ägarbesluten. Ingen migrering är gjord eller godkänd.",
       "paverkar": [
         "O3-209",
         "O3-210"
@@ -1634,7 +1635,7 @@
   ],
   "nastaSteg": [
     {
-      "text": "Yuri tar besluten B1 och B2 för Nexus-grunden.",
+      "text": "Yuri tar besluten B1 och B2 för Nexus-grunden. Nexus säkerhetsgrindar och ägarbesluten går före val av driftmiljö och före att agenterna startas.",
       "ansvarig": "Yuri",
       "uppgift": "O3-104"
     },
