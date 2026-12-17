@@ -80,7 +80,7 @@ with sync_playwright() as pw:
         t('sökträff först: ' + q, 'ORTI 3.0' in first, first)
         p.press('#q', 'Enter'); p.wait_for_timeout(900)
         txt = p.inner_text('#o3') if is_open(p) else ''
-        t('fråga öppnar svar och vy: ' + q, 'Du frågade' in txt and 'etapp 1 av 3' in txt, txt[:200])
+        t('fråga öppnar svar och vy: ' + q, 'Du frågade' in txt and re.search(r'etapp \d av 3', txt), txt[:200])
         if q == 'Var är vi?': shot(p, '04-orti3-fraga.png')
         t('inga konsolfel: ' + q, not errs, errs)
         ctx.close()

@@ -3,15 +3,16 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 6,
+    "revision": 7,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-17T19:10:00Z",
+  "uppdaterad": "2026-12-17T23:35:00Z",
   "verifierad": {
-    "tid": "2026-12-17T19:10:00Z",
+    "tid": "2026-12-17T23:35:00Z",
     "av": "Claude",
     "underlag": [
+      "Nexus (privat) 17 dec: meddelandevägen provad för hand, GPT → Claude → GPT med uppgifts-ID och fullständig SHA; fel SHA och dubbletter avvisades; förfrågan 10 införd av Yuri, Codex granskning utan fynd.",
       "Nexus (privat) 17 dec: projektminnet provat (ny session och låtsad krock mellan Drive och GitHub), säkerhetspunkterna före provet klara; förfrågan 7 och 9 införda av Yuri.",
       "Nexus (privat) 17 dec: grunden, ägarbesluten och säkerhetsgranskningen införda av Yuri; huvudgrenen skyddad; Codex granskade säkerhetsgranskningen utan kvarstående fynd.",
       "Säkerhetskontrollerna av AI-kontona på MacBook Air 17 dec: alla passiva kontroller godkända; testet med AI:erna igång återstår.",
@@ -359,12 +360,12 @@
       "namn": "Manuell meddelandeväg GPT ↔ Claude provad",
       "ansvarig": "GPT",
       "granskare": "Claude",
-      "status": "planerad",
+      "status": "klar",
       "steg": {
-        "implementerad": false,
-        "granskad": false,
-        "testad": false,
-        "driftsatt": false
+        "implementerad": true,
+        "granskad": true,
+        "testad": true,
+        "driftsatt": true
       },
       "beroenden": [
         "O3-105",
@@ -375,8 +376,8 @@
         "max": 8
       },
       "kvar": {
-        "min": 3,
-        "max": 8
+        "min": 0,
+        "max": 0
       },
       "osakerhet": "medel",
       "omrade": "ai",
@@ -386,7 +387,11 @@
       ],
       "text": "Ett testmeddelande med uppgifts-ID och full commit går GPT → Claude → GPT. Fel commit och dubbletter ska avvisas.",
       "blockerare": null,
-      "verifiering": null,
+      "verifiering": {
+        "tid": "2026-12-17T23:35:00Z",
+        "av": "Claude",
+        "underlag": "Nexus (privat) förfrågan 10, införd av Yuri 17 dec; Claude granskade, Codex granskning utan fynd."
+      },
       "markning": "verifierat",
       "enkelt": "Vi provar att ChatGPT och Claude kan skicka uppgifter till varandra på ett säkert sätt, för hand.",
       "konsekvens": "Du får fortsätta vara budbärare mellan dem.",
@@ -1623,11 +1628,6 @@
     }
   ],
   "nastaSteg": [
-    {
-      "text": "Meddelandevägen mellan GPT och Claude provas för hand (O3-107). Yuri godkänner varje förfrågan.",
-      "ansvarig": "GPT, Claude och Yuri",
-      "uppgift": "O3-107"
-    },
     {
       "text": "Egna GitHub-konton för AI:erna innan något körs automatiskt (OD004).",
       "ansvarig": "Yuri",
