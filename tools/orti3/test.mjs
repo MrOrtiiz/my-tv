@@ -27,13 +27,14 @@ bad('blockerad utan blockerare', d => { const u = d.uppgifter.find(u => u.status
 bad('e-post i publik källa', d => { d.uppgifter[0].text += ' kontakt namn@example.com'; }, /e-post/);
 bad('token i publik källa', d => { d.uppgifter[0].text += ' ghp_' + 'a'.repeat(30); }, /nyckel eller token/);
 bad('länk till privat repo', d => { d.uppgifter[0].text += ' https://github.com/x/orti-nexus/pull/1'; }, /privata källor/);
+bad('återstående utan risk', d => { delete d.uppgifter.find(u => u.status !== 'klar').risk; }, /risk/);
 bad('etapp utan slutdatumgrund', d => { delete d.etapper[0].slutdatum.grund; }, /slutdatum/);
 
 // 3. Framsteg: bara verifierat klart räknas, intervall, avrundat utåt till 5 %, villkorade räknas inte
 const mk = us => ({schema: 'orti3-status/1', roadmap: {namn: 'x', version: '1', revision: 1}, uppdaterad: '2026-12-12T00:00:00Z',
   verifierad: {tid: '2026-12-12T00:00:00Z', av: 'test', underlag: ['test']}, maxAlderDagar: 7, metod: {framsteg: 'x', aterstaende: 'x'},
   etapper: [{id: 'E', nr: 1, namn: 'E', mal: '', kriterier: ['k'], markning: 'verifierat', slutdatum: {datum: null, grund: 'g'}, osakerhet: 'lag', omrade: 'drift'}],
-  uppgifter: us.map((u, i) => Object.assign({id: 'U' + i, etapp: 'E', namn: 'u' + i, ansvarig: 'x', markning: 'verifierat', osakerhet: 'lag', beroenden: [],
+  uppgifter: us.map((u, i) => Object.assign({id: 'U' + i, etapp: 'E', namn: 'u' + i, ansvarig: 'x', markning: 'verifierat', osakerhet: 'lag', beroenden: [], enkelt: 'enkel text', konsekvens: 'konsekvens', risk: 'en risk här',
     steg: {implementerad: u.status === 'klar', granskad: false, testad: false, driftsatt: false}, verifiering: u.status === 'klar' ? {tid: '2026-12-12T00:00:00Z', underlag: 'x'} : null}, u))});
 let d = mk([{status: 'klar', insats: {min: 10, max: 10}, kvar: {min: 0, max: 0}}, {status: 'planerad', insats: {min: 10, max: 30}, kvar: {min: 10, max: 30}}]);
 t('syntetisk källa giltig', O3.validate(d).length === 0, O3.validate(d));

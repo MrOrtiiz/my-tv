@@ -160,6 +160,7 @@ function overview() {
   h += grp('Blockerat', R.blockerade.filter(u => !u.villkorad));
   h += grp('Verifierat klart', R.klara);
   h += `<div class="card"><h4>Beslut som behövs från Yuri: ${R.beslut.length}</h4><p>${esc(R.beslut[0] ? R.beslut[0].fraga : '')}</p><button type="button" class="ib" data-tab="hinder">Visa hinder och beslut</button></div>`;
+  h += `<a class="ib" href="orti3-genomgang.html" style="margin:6px 0 4px;text-decoration:none">▶︎ Spela genomgången: alla steg som är kvar</a>`;
   h += `<div class="note">Projektstatus, inte driftstatus: att något är installerat säger inte om det är online. Ingen liveövervakning är inkopplad än (O3-304).</div>`;
   return h;
 }

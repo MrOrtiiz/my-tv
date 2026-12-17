@@ -81,6 +81,8 @@ function validate(d) {
     }
     if (u.status === 'granskning') need(u.steg && u.steg.implementerad, p + 'inväntar granskning men är inte implementerad.');
     if (u.status === 'blockerad') need(u.blockerare, p + 'blockerad kräver en blockerare.');
+    // det som återstår ska gå att förklara i genomgången: vad det är, vad som händer utan det, och risken
+    if (u.status !== 'klar') for (const k of ['enkelt', 'konsekvens', 'risk']) need(typeof u[k] === 'string' && u[k].length > 5, p + k + ' (enkel förklaring) krävs för det som återstår.');
   }
   // inga cykler i beroendena
   const seen = {}, stack = {};
