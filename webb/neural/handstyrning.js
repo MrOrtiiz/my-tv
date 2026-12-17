@@ -55,9 +55,24 @@ const css = `
 .hand-cur.on{opacity:1}
 .hand-cur.pinch{width:16px;height:16px;margin:-8px 0 0 -8px;background:rgba(255,241,207,.9)}
 .hand-hover{box-shadow:0 0 0 2px rgba(255,241,207,.55)!important}
-@media (max-width:760px){#hand-cam{right:10px;bottom:calc(env(safe-area-inset-bottom) + 70px);width:116px}#hand-cam .vid{width:104px;height:78px}}
+@media (max-width:760px){#hand-cam{right:10px;bottom:calc(env(safe-area-inset-bottom) + 70px);width:140px}#hand-cam .vid{width:128px;height:84px}#hand-cam .hc-seg button{font-size:10.5px}}
 @media (prefers-reduced-motion:reduce){#hand-sheet,#hand-sheet .card,#hand-cam{transition:none}}
 body.tv #b-hand{display:none!important}
+#hand-cam .hc-seg{display:flex;gap:2px;margin-top:6px;padding:2px;border-radius:999px;background:rgba(139,200,232,.06)}
+#hand-cam .hc-seg button{flex:1;height:22px;border-radius:999px;font-size:11px;color:var(--dim)}
+#hand-cam .hc-seg button[aria-pressed=true]{background:rgba(196,228,242,.14);color:var(--ink)}
+#hand-cal{position:fixed;left:50%;top:50%;z-index:31;width:min(340px,calc(100vw - 32px));padding:24px 22px 20px;border-radius:26px;background:rgba(9,24,39,.82);text-align:center;transform:translate(-50%,-50%);opacity:0;transition:opacity .3s}
+#hand-cal.on{opacity:1}
+#hand-cal .step{font-size:12px;color:var(--dim);margin-bottom:6px}
+#hand-cal h2{font-size:18px;margin-bottom:6px}
+#hand-cal p{margin:0 0 16px;font-size:13px;color:var(--dim)}
+#hand-cal .ringp{width:64px;height:64px;margin:0 auto 14px;position:relative;color:var(--cream)}
+#hand-cal .ringp svg{width:64px;height:64px;transform:rotate(-90deg)}
+#hand-cal .ringp .ic2{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#hand-cal .ringp .ic2 svg{width:26px;height:26px;transform:none}
+#hand-cal .row{display:flex;gap:10px}
+#hand-cal .row button{flex:1;height:40px;border-radius:14px;font-size:14px;font-weight:500;background:rgba(139,200,232,.08)}
+#hand-cal .row button.yes{background:var(--cream);color:#0A1422}
 `;
 const ICON = {
   hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.5V6.2a1.4 1.4 0 0 1 2.8 0V11"/><path d="M10.8 10.5V4.9a1.4 1.4 0 0 1 2.8 0v5.6"/><path d="M13.6 10.5V6.1a1.4 1.4 0 0 1 2.8 0v6.4"/><path d="M16.4 9.6a1.4 1.4 0 0 1 2.8 0v4.6a6.6 6.6 0 0 1-6.6 6.6h-.8a6 6 0 0 1-4.6-2.2L4.4 15a1.5 1.5 0 0 1 2.2-2l1.4 1.3"/></svg>',
@@ -66,6 +81,7 @@ const ICON = {
   turn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M6 21v-4h4"/></svg>',
   zoom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 15v5h-5"/><path d="M4 4l6 6M20 20l-6-6"/></svg>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 
@@ -73,6 +89,31 @@ const ICON = {
 let on = false, starting = false, stream = null, video = null, lm = null, raf = 0, lastVT = -1, ui = null;
 let hands = {};          // per hand (Left/Right): punkt, nyp, start, flyttat
 let zoomD = 0, lastTap = 0, hoverEl = null;
+
+// Känslighet. Lugn är standard: mjukare prick, darr räknas inte, nypet måste hållas en kort stund.
+//   cut/beta: One Euro-filtret (lägre cut = lugnare prick när handen står still, beta = hur snabbt den hänger med i fart)
+//   hold: ms ett nyp måste hållas · dead: px darr som inte vrider · drag: px innan ett nyp blir vridning
+const SENS = {
+  lugn:   {n: 'Lugn',   cut: .8,  beta: .004, rot: .0032, zoom: .5,  hold: 150, dead: 3,  drag: 40},
+  mellan: {n: 'Mellan', cut: 1.2, beta: .007, rot: .0045, zoom: .75, hold: 100, dead: 2,  drag: 32},
+  snabb:  {n: 'Snabb',  cut: 2,   beta: .012, rot: .006,  zoom: 1,   hold: 50,  dead: .5, drag: 26}
+};
+const SENS_KEY = 'orti.neural.hand.sens', CAL_KEY = 'orti.neural.hand.cal';
+let sens = 'lugn'; try { sens = SENS[localStorage.getItem(SENS_KEY)] ? localStorage.getItem(SENS_KEY) : 'lugn'; } catch (e) {}
+// Kalibrering: din öppna hand och ditt nyp (avstånd tumme–pekfinger delat med handens storlek)
+let cal = null; try { cal = JSON.parse(localStorage.getItem(CAL_KEY) || 'null'); } catch (e) {}
+function thresholds() {
+  if (!cal || !(cal.open > cal.closed)) return {on: .3, off: .48};
+  const span = cal.open - cal.closed; return {on: cal.closed + span * .3, off: cal.closed + span * .55};
+}
+let calib = null; // pågående kalibrering
+// One Euro-filter (Casiez m.fl.): lugn när handen står still, följer med när den rör sig snabbt
+function lowA(cut, dt) { const tau = 1 / (2 * Math.PI * cut); return 1 / (1 + tau / dt); }
+function euro(f, x, dt, P) {
+  if (f.x == null) { f.x = x; f.dx = 0; return x; }
+  const dx = (x - f.x) / dt; f.dx += (dx - f.dx) * lowA(1, dt);
+  const cut = P.cut + P.beta * Math.abs(f.dx); f.x += (x - f.x) * lowA(cut, dt); return f.x;
+}
 
 function btn() { return $('b-hand'); }
 function setStatus(t, live) { if (!ui) return; const s = ui.st; s.className = 'st' + (live ? ' live' : ''); s.innerHTML = (live ? '<i></i>' : '') + t; }
@@ -87,6 +128,7 @@ function sheet() {
       <li><span class="g">${ICON.pinch}</span><span><b>Nyp</b> tumme mot pekfinger för att trycka.</span></li>
       <li><span class="g">${ICON.turn}</span><span><b>Nyp och dra</b> för att vrida hjärnan.</span></li>
       <li><span class="g">${ICON.zoom}</span><span><b>Nyp med båda händerna</b> och dra isär för att zooma.</span></li></ul>
+      <p style="margin:-4px 0 14px">Första gången lär sig O.R.T.I. hur din hand ser ut (4 sekunder).</p>
       <div class="priv">${ICON.lock}<span>Kameran används bara här i webbläsaren. Ingen bild sparas eller skickas någonstans.</span></div>
       <div class="row"><button type="button" class="no">Inte nu</button><button type="button" class="yes">Starta kameran</button></div></div>`;
     document.body.appendChild(d); requestAnimationFrame(() => d.classList.add('on'));
@@ -102,15 +144,23 @@ function sheet() {
 
 function buildUi() {
   const w = document.createElement('div'); w.id = 'hand-cam'; w.className = 'glass';
-  w.innerHTML = '<div class="vid"><video playsinline muted autoplay></video><canvas></canvas></div><div class="hc-bar"><span class="st"></span><button type="button" aria-label="Stäng av handstyrningen">' + ICON.x + '</button></div>';
+  w.innerHTML = '<div class="vid"><video playsinline muted autoplay></video><canvas></canvas></div><div class="hc-seg" role="group" aria-label="Känslighet">' + Object.keys(SENS).map(k => '<button type="button" data-s="' + k + '">' + SENS[k].n + '</button>').join('') + '</div><div class="hc-bar"><span class="st"></span><button type="button" class="cal" aria-label="Lär känna din hand igen" title="Lär känna din hand igen">' + ICON.cal + '</button><button type="button" class="x" aria-label="Stäng av handstyrningen">' + ICON.x + '</button></div>';
   document.body.appendChild(w);
   const curs = [0, 1].map(() => { const c = document.createElement('div'); c.className = 'hand-cur'; document.body.appendChild(c); return c; });
   ui = {w, video: w.querySelector('video'), cv: w.querySelector('canvas'), st: w.querySelector('.st'), curs};
-  w.querySelector('.hc-bar button').onclick = () => stop();
+  w.querySelector('.hc-bar .x').onclick = () => stop();
+  w.querySelector('.hc-bar .cal').onclick = () => calibrate();
+  w.querySelectorAll('.hc-seg button').forEach(b => b.onclick = () => setSens(b.dataset.s));
+  setSens(sens, true);
   requestAnimationFrame(() => w.classList.add('on'));
 }
+function setSens(k, quiet) {
+  if (!SENS[k]) return; sens = k; try { localStorage.setItem(SENS_KEY, k); } catch (e) {}
+  if (ui) ui.w.querySelectorAll('.hc-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === k)));
+  if (!quiet) hint('Känslighet: ' + SENS[k].n + '.');
+}
 function removeUi() {
-  if (!ui) return; const u = ui; ui = null; u.w.classList.remove('on'); u.curs.forEach(c => c.remove()); setTimeout(() => u.w.remove(), 400);
+  endCalib(); if (!ui) return; const u = ui; ui = null; u.w.classList.remove('on'); u.curs.forEach(c => c.remove()); setTimeout(() => u.w.remove(), 400);
   setHover(null);
 }
 
@@ -142,8 +192,9 @@ async function start() {
     stopTracks(); removeUi(); btn() && btn().setAttribute('aria-pressed', 'false'); starting = false; hint(msg); return;
   }
   video = ui.video; on = true; starting = false; hands = {}; zoomD = 0;
-  setStatus('Visa handen', false); hint('Handstyrningen är på. Nyp för att trycka.');
+  setStatus('Visa handen', false);
   loop();
+  if (!cal) calibrate(); else hint('Handstyrningen är på. Nyp för att trycka.');
 }
 function stopTracks() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
 function stop() {
@@ -171,17 +222,56 @@ function drawPreview(list) {
 function toScreen(p) { return [clamp((1 - (p.x - .12) / .76) * innerWidth, 0, innerWidth - 1), clamp((p.y - .12) / .7 * innerHeight, 0, innerHeight - 1)]; }
 function pinchRatio(l) { const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y); return d(l[4], l[8]) / Math.max(1e-4, d(l[0], l[9])); }
 
+// ---------------------------------------------------------------------------------------------- kalibrering
+// Två steg à 2 sekunder med handen synlig: öppen hand, sedan nyp. Medianen av varje steg sparas.
+const CAL_STEPS = [
+  {t: 'Håll upp en öppen hand', p: 'Sträck ut fingrarna mot kameran och håll handen stilla.', icon: 'hand'},
+  {t: 'Nyp och håll kvar', p: 'Tryck ihop tummen och pekfingret och håll dem ihop.', icon: 'pinch'}
+];
+function calibrate() {
+  if (!ui) return; endCalib();
+  const d = document.createElement('div'); d.id = 'hand-cal'; d.className = 'glass'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Lär känna din hand');
+  document.body.appendChild(d); requestAnimationFrame(() => d.classList.add('on'));
+  calib = {el: d, step: 0, got: [], ms: 0, last: 0, open: 0};
+  drawCalib();
+}
+function drawCalib(done, fail) {
+  const c = calib; if (!c) return; const d = c.el;
+  if (done) { d.innerHTML = '<div class="ringp"><div class="ic2" style="color:#6FD39A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div></div><h2>Klart</h2><p>Nu känner O.R.T.I. din hand.</p>'; setTimeout(endCalib, 1600); return; }
+  if (fail) { d.innerHTML = '<h2>Försök igen</h2><p>Öppen hand och nyp såg för lika ut. Håll handen närmare kameran och nyp ordentligt.</p><div class="row"><button type="button" class="no">Hoppa över</button><button type="button" class="yes">Försök igen</button></div>'; d.querySelector('.no').onclick = endCalib; d.querySelector('.yes').onclick = calibrate; return; }
+  const st = CAL_STEPS[c.step], pr = Math.min(1, c.ms / 2000), C = 2 * Math.PI * 28;
+  d.innerHTML = `<div class="step">Lär känna din hand · ${c.step + 1} av 2</div><div class="ringp"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="rgba(139,200,232,.15)" stroke-width="4"/><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pr)}"/></svg><div class="ic2">${ICON[st.icon]}</div></div><h2>${st.t}</h2><p>${st.p}</p><div class="row"><button type="button" class="no">Hoppa över</button></div>`;
+  d.querySelector('.no').onclick = endCalib;
+}
+function endCalib() { if (!calib) return; const d = calib.el; calib = null; d.classList.remove('on'); setTimeout(() => d.remove(), 300); }
+function calibFeed(list, now) {
+  const c = calib, dt = c.last ? Math.min(100, now - c.last) : 0; c.last = now;
+  if (!list.length) { drawCalib(); return; }
+  const r = pinchRatio(list[0].lm); c.got.push(r); c.ms += dt;
+  if (c.ms < 2000) { if ((c.ms / 100 | 0) !== (c.drawn | 0)) { c.drawn = c.ms / 100 | 0; drawCalib(); } return; }
+  const med = c.got.slice().sort((a, b) => a - b)[c.got.length >> 1];
+  if (c.step === 0) { c.open = med; c.step = 1; c.got = []; c.ms = 0; drawCalib(); return; }
+  if (!(c.open > med * 1.8)) { drawCalib(false, true); c.ms = -1e9; return; }
+  cal = {open: c.open, closed: med}; try { localStorage.setItem(CAL_KEY, JSON.stringify(cal)); } catch (e) {}
+  c.ms = -1e9; drawCalib(true);
+}
+
 function process(list, now) {
+  if (calib) { if (ui) ui.curs.forEach(c => c.classList.remove('on')); if (calib.ms >= 0) calibFeed(list, now); if (ui) setStatus(list.length ? 'Lär känna din hand' : 'Visa handen', !!list.length); return; }
+  const P = SENS[sens], TH = thresholds();
   const seen = {};
   list.forEach((h, i) => {
     const l = h.lm, k = h.side; seen[k] = 1;
-    const st = hands[k] || (hands[k] = {x: 0, y: 0, pinch: false, t0: 0, x0: 0, y0: 0, moved: 0, used: false, fresh: true});
+    const st = hands[k] || (hands[k] = {x: 0, y: 0, fx: {}, fy: {}, pinch: false, cand: 0, t0: 0, x0: 0, y0: 0, moved: 0, used: false, seen: now});
     const mid = {x: (l[4].x + l[8].x) / 2, y: (l[4].y + l[8].y) / 2};
-    const r = pinchRatio(l), wasPinch = st.pinch;
-    st.pinch = wasPinch ? r < .5 : r < .32;
+    const r = pinchRatio(l), wasPinch = st.pinch, dt = Math.max(.008, Math.min(.1, (now - st.seen) / 1000 || .033));
+    // nyp: under gränsen en stund (hold) → nyp; släpps först över den högre gränsen (inget fladder)
+    if (!wasPinch) { if (r < TH.on) { st.cand = st.cand || now; st.pinch = now - st.cand >= P.hold; } else st.cand = 0; }
+    else if (r > TH.off) { st.pinch = false; st.cand = 0; }
     const [tx, ty] = toScreen(mid); // punkten mellan tumme och pekfinger står still när man nyper
-    const a = st.fresh ? 1 : .45; st.px = st.x; st.py = st.y; st.x += (tx - st.x) * a; st.y += (ty - st.y) * a; st.fresh = false; st.seen = now;
-    if (st.pinch && !wasPinch) { st.t0 = now; st.x0 = st.x; st.y0 = st.y; st.moved = 0; st.used = false; st.px = st.x; st.py = st.y; }
+    st.px = st.x; st.py = st.y; st.x = euro(st.fx, tx, dt, P); st.y = euro(st.fy, ty, dt, P); st.seen = now;
+    if (st.pinch && !wasPinch) { st.t0 = now; st.x0 = st.cx != null ? st.cx : st.x; st.y0 = st.cy != null ? st.cy : st.y; st.moved = 0; st.used = false; st.px = st.x; st.py = st.y; }
+    if (!st.pinch && !st.cand) { st.cx = st.x; st.cy = st.y; } // där pricken stod precis innan nypet började
     st.idx = i;
   });
   for (const k in hands) if (!seen[k] && now - hands[k].seen > 350) { if (hands[k].pinch) S.dragging = false; delete hands[k]; }
@@ -189,17 +279,18 @@ function process(list, now) {
 
   if (pin.length >= 2) { // två händer: zooma
     const a = hands[pin[0]], b = hands[pin[1]], d = Math.hypot(a.x - b.x, a.y - b.y);
-    if (zoomD) S.zoom(clamp(zoomD / d, .8, 1.25)); zoomD = d; a.used = b.used = true; S.dragging = false;
+    if (zoomD) S.zoom(Math.pow(clamp(zoomD / d, .8, 1.25), P.zoom)); zoomD = d; a.used = b.used = true; S.dragging = false;
   } else {
     zoomD = 0;
     if (pin.length === 1) { // en hand: vrid när den dras
-      const s = hands[pin[0]], dx = s.x - s.px, dy = s.y - s.py; s.moved = Math.max(s.moved, Math.hypot(s.x - s.x0, s.y - s.y0));
-      if (!s.used && s.moved > 28 && overCanvas(s.x0, s.y0)) { s.used = true; S.dragging = true; }
-      if (s.used && S.dragging) { S.rotate(dx * .006, dy * .005); S.cam.yaw = S.goal.yaw - (S.goal.yaw - S.cam.yaw) * .5; }
+      const s = hands[pin[0]]; let dx = s.x - s.px, dy = s.y - s.py; s.moved = Math.max(s.moved, Math.hypot(s.x - s.x0, s.y - s.y0));
+      if (Math.hypot(dx, dy) < P.dead) dx = dy = 0;
+      if (!s.used && s.moved > P.drag && overCanvas(s.x0, s.y0)) { s.used = true; S.dragging = true; }
+      if (s.used && S.dragging) { S.rotate(dx * P.rot, dy * P.rot * .85); }
     }
   }
   // släppta nyp: tryck
-  for (const k of ks) { const s = hands[k]; if (s._was && !s.pinch) { if (!s.used && s.moved <= 28 && now - s.t0 < 800) tap(s.x0, s.y0, now); else if (s.used) S.dragging = false; } s._was = s.pinch; }
+  for (const k of ks) { const s = hands[k]; if (s._was && !s.pinch) { if (!s.used && s.moved <= P.drag && now - s.t0 < 900) tap(s.x0, s.y0, now); else if (s.used) S.dragging = false; } s._was = s.pinch; }
 
   // prickarna och vad de står på
   if (ui) ui.curs.forEach((c, i) => { const k = ks[i], s = k && hands[k]; c.classList.toggle('on', !!s); if (!s) return; c.style.transform = `translate(${s.x}px,${s.y}px)`; c.classList.toggle('pinch', s.pinch); });
@@ -231,6 +322,6 @@ function init() {
   document.addEventListener('visibilitychange', () => { if (document.hidden && on) stop(); });
   addEventListener('pagehide', stop);
 }
-NU.hand = {start, stop, get on() { return on; }, _process: process, _buildUi: () => { if (!ui) buildUi(); on = true; }};
+NU.hand = {start, stop, get on() { return on; }, _process: process, calibrate, setSens, get calib() { return cal; }, _buildUi: () => { if (!ui) buildUi(); on = true; }};
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

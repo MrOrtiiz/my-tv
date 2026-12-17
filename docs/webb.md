@@ -403,6 +403,10 @@ modell från storage.googleapis.com) hittar händerna i webbläsaren. Gester: pe
 nyp = tryck (`NU.tapAt` i granssnitt.js, eller `.click()` på knappar), nyp och dra = vrid, nyp med två händer = zooma.
 Stängs av med krysset, när fliken döljs eller med knappen igen. Test utan kamera: `NU.hand._buildUi()` och
 `NU.hand._process([{lm: [21 punkter], side: 'Left'}], tid)`. `?mp=<mapp>&mpmodel=<fil>` byter källa (lokalt test).
+Mindre känslig (Yuri 2026-12-17): One Euro-filter på pricken, nypet måste hållas en stund (`hold`), darr under `dead` px
+vrider inte. Tre lägen i kamerarutan, Lugn (standard), Mellan, Snabb (`SENS`, sparas i `orti.neural.hand.sens`).
+Kalibrering "Lär känna din hand" (första starten och knappen med siktet): 2 s öppen hand + 2 s nyp, medianerna sparas i
+`orti.neural.hand.cal` och ger nypgränserna (30 % och 55 % mellan nyp och öppen hand).
 
 ## Assistenten mitt i ringen (Mer → Utseende → Assistenten, 2026-12-10)
 
