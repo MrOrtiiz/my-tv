@@ -2180,7 +2180,7 @@
         var hdet = el('details', 'sum', p); el('summary', '', hdet, 'Koppla Home Assistant');
         el('p', 'hint', hdet, 'Adressen till Home Assistant i hemnätet och en långlivad åtkomsttoken (Home Assistant → din profil → Säkerhet → Långlivade åtkomsttokens).');
         var hf = el('form', 'field', hdet), hu = el('input', 'inp', hf), ht = el('input', 'inp', hf);
-        hu.placeholder = 'http://192.168.86.21:8123'; ht.placeholder = 'Token (eyJ…)'; ht.type = 'password';
+        hu.placeholder = 'http://192.168.1.8'; ht.placeholder = 'Token (eyJ…)'; ht.type = 'password';
         [hu, ht].forEach(function (i) { i.autocomplete = 'off'; i.autocapitalize = 'off'; i.spellcheck = false; });
         el('button', 'btn pri', hf, 'Skicka'); el('div', 'note', hdet).id = 'hassNote';
         hf.onsubmit = function (e) {

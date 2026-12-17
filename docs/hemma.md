@@ -29,7 +29,7 @@ Innan Home Assistant är kopplad står rutorna kvar med "Home Assistant är inte
 
 1. I Home Assistant: din profil → **Säkerhet** → **Långlivade åtkomsttokens** → Skapa token (t.ex. "The Frame").
 2. I O.R.T.I. Connect: välj TV:n → **System** → **Integrationer** → **Koppla Home Assistant**: adressen i hemnätet
-   (t.ex. `http://192.168.86.21:8123` när Home Assistant körs på Macen) och token → Skicka.
+   (t.ex. `http://192.168.1.8` när Home Assistant körs på Macen) och token → Skicka.
 3. TV:n sparar dem bara hos sig (`hass.url`, `hass.token`), aldrig i mobilen eller repot. Status syns under
    Hemskärm → Home Assistant och i mobilen.
 
@@ -77,7 +77,7 @@ med ikoner i Apples stil (`CONFIG.egnaFavoriter` i padda.js). Androids bakåtkna
 - **Aldrig:** lås, larm, garage, portar och dörrar visas inte och styrs inte (Yuris regel).
 - **O.R.T.I.-fältet** skickar texten till Assist (`conversation/process` via `Hass.request`), som går till Claude, och
   visar svaret. Samma samtal fortsätter tills panelen stängs.
-- **Koppling:** adressen `http://192.168.86.44` är förifylld; token skickas från O.R.T.I. Connect som för TV:arna
+- **Koppling:** adressen `http://192.168.1.8` är förifylld; token skickas från O.R.T.I. Connect som för TV:arna
   (välj Paddan → System → Integrationer → Koppla Home Assistant). Appen tillåter `ws://` i hemnätet (WebView med
   mixed content), vilket webbversionen inte kan.
 - **Första starten** sätter skärmsläckaren till Command Center Hemma, och skärmen hålls vaken medan appen syns.

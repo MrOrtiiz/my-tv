@@ -6,7 +6,7 @@
  *  - O.R.T.I. Hem öppnas när appen startar, i vila (stor uggla, klockan, vädret; ett tryck visar huset med ugglan i hörnet,
  *    tv/hemstyr.js). En skärm (CONFIG.hemstyrEnda, 2026-12-09): My TV är ingen egen skärm här, favoriterna, Sök, Alla
  *    appar och Inställningar ligger under Appar i panelen, och panelen kommer tillbaka när hemskärmens fönster stängs.
- *  - Home Assistant: adressen är förifylld (http://192.168.86.44, hemnätet); token skickas från O.R.T.I. Connect
+ *  - Home Assistant: adressen är förifylld (http://192.168.1.8, hemnätet); token skickas från O.R.T.I. Connect
  *    (System → Integrationer → Koppla Home Assistant) och sparas bara på plattan. Inga nycklar i repot.
  *  - Första starten: skärmsläckaren blir Command Center Hemma ('hem'), som visar husets läge.
  *  - Inget intro: videon är för tung för plattan (Hemskärm → Visa introt = aldrig, om inget annat valts på plattan).
@@ -43,7 +43,7 @@
         '<rect x="35" y="72.5" width="10" height="2.5" rx="1.25" fill="#2C8CFF"/>' +
         '<path d="M64 40 A13 13 0 0 1 64 60" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>' +
         '<path d="M71.5 32 A24 24 0 0 1 71.5 68" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></svg>'}];
-  var HASS_URL = 'http://192.168.86.44';
+  var HASS_URL = 'http://192.168.1.8';
 
   // Nyaste koden även utan omstart: när appen kommer tillbaka och sidan är äldre än en timme laddas den om.
   var loadedAt = Date.now();

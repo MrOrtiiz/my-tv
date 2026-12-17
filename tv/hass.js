@@ -2,7 +2,7 @@
  * Home Assistant för hemma-TV:arna (Command Center Hemma, hemcc.js): läser husets lägen direkt från Home Assistant
  * via dess WebSocket-API, så att allt uppdateras när det händer (ingen hämtning var n:e sekund).
  *
- *   koppling  Adressen (t.ex. http://192.168.86.21:8123) och en långlivad åtkomsttoken (Home Assistant → din profil →
+ *   koppling  Adressen (t.ex. http://192.168.1.8) och en långlivad åtkomsttoken (Home Assistant → din profil →
  *             Säkerhet → Långlivade åtkomsttokens) skickas från O.R.T.I. Connect (System → Integrationer → Koppla Home Assistant, koppla.js
  *             tar emot meddelandet 'hass') och sparas bara på TV:n (Prefs 'hass.url', 'hass.token'). Aldrig i repot.
  *   ström     Ansluter när Command Center visas (Hass.start) och stänger två minuter efter att den döljs (Hass.stop),

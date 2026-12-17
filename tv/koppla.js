@@ -178,7 +178,7 @@ var Koppla = (function () {
     if (o.t === 'hass') {   // Home Assistant (hass.js): adress och token från O.R.T.I. Connect, sparas bara här
       var hu = String(o.url || '').replace(/\s+/g, '').replace(/\/+$/, ''), ht = String(o.token || '').replace(/\s+/g, '');
       if (!window.Hass || typeof Prefs === 'undefined' || !Prefs.hass) { post({t: 'note', say: 'Den här TV:n har inget Command Center för Home Assistant.', bad: true, hass: 1}); return; }
-      if (!/^https?:\/\/[^\/\s]+/i.test(hu)) { post({t: 'note', say: 'Adressen ska börja med http:// (t.ex. http://192.168.86.21:8123).', bad: true, hass: 1}); return; }
+      if (!/^https?:\/\/[^\/\s]+/i.test(hu)) { post({t: 'note', say: 'Adressen ska börja med http:// (t.ex. http://192.168.1.8).', bad: true, hass: 1}); return; }
       Prefs.set('hass.url', hu);
       if (ht) Prefs.set('hass.token', ht);
       Hass.reconnect();

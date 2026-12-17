@@ -673,8 +673,8 @@ var HemStyr = (function () {
     f.appendChild(el('div', 'hs-empty-small', 'Skapa en token i Home Assistant: ditt namn → Säkerhet → Långlivade åtkomsttokens → Skapa token. Klistra in den här, eller skicka valvet till Paddan från Valvet och kopplingar.'));
     var url = el('input', 'hs-field');
     url.type = 'text';
-    url.value = (window.Hass && Hass.url()) || 'http://192.168.86.44';
-    url.placeholder = 'Adress, t.ex. http://192.168.86.44';
+    url.value = (window.Hass && Hass.url()) || 'http://192.168.1.8';
+    url.placeholder = 'Adress, t.ex. http://192.168.1.8';
     var tok = el('input', 'hs-field');
     tok.type = 'password';
     tok.placeholder = 'Långlivad token';
