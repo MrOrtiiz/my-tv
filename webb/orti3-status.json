@@ -3,19 +3,20 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 2,
+    "revision": 3,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-17T13:10:00Z",
+  "uppdaterad": "2026-12-17T14:20:00Z",
   "verifierad": {
-    "tid": "2026-12-17T12:50:00Z",
+    "tid": "2026-12-17T14:10:00Z",
     "av": "Claude",
     "underlag": [
       "Nexus-repot (privat) kontrollerat via GitHub 2026-12-17: ingen ändring sedan 2026-12-11 (utkasten PR 1 och PR 2 oförändrade, huvudgrenen orörd).",
       "my-tv (publikt): PR 13 fortfarande utkast utan granskning; claude/neural-universe-test vid b886e81; claude/handstyrning-test vid 0d14cd6 (2026-12-17).",
       "Mac mini: Claudes prisläge och förslag 15 dec (projektets anteckningar). Yuri har inte valt.",
-      "Etapp 2–3 bygger fortfarande på O.R.T.I. 2.0-roadmapen (avstämd 2026-12-10) och är inte avstämda på nytt."
+      "Etapp 2–3 bygger fortfarande på O.R.T.I. 2.0-roadmapen (avstämd 2026-12-10) och är inte avstämda på nytt.",
+      "Yuri 17 dec: Mac mini 32/256 beställd, UniFi med uppdelat nätverk, oklart om Nexus ligger på Macen eller PC:n."
     ]
   },
   "maxAlderDagar": 7,
@@ -314,7 +315,8 @@
         "driftsatt": false
       },
       "beroenden": [
-        "O3-105"
+        "O3-105",
+        "O3-111"
       ],
       "insats": {
         "min": 3,
@@ -352,7 +354,8 @@
         "driftsatt": false
       },
       "beroenden": [
-        "O3-105"
+        "O3-105",
+        "O3-111"
       ],
       "insats": {
         "min": 3,
@@ -394,12 +397,12 @@
         "O3-105"
       ],
       "insats": {
-        "min": 6,
-        "max": 16
+        "min": 4,
+        "max": 10
       },
       "kvar": {
-        "min": 6,
-        "max": 16
+        "min": 4,
+        "max": 10
       },
       "osakerhet": "hog",
       "omrade": "drift",
@@ -408,13 +411,53 @@
         "k:gpt-github",
         "k:claude-github"
       ],
-      "text": "Hotmodell, behörighetslista och hemlighetsskanning av historiken. En låtsad skadlig instruktion i en fil eller kommentar ska behandlas som data.",
+      "text": "Hotmodell, behörighetslista och hemlighetsskanning av historiken. En låtsad skadlig instruktion i en fil eller kommentar ska behandlas som data. Den tekniska kontrollen av att agenterna är avskilda är utbruten till O3-111 och görs före agenttesterna. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
       "blockerare": null,
       "verifiering": null,
       "markning": "verifierat",
       "enkelt": "En ordentlig säkerhetskontroll av Nexus: vem kommer åt vad, och har något hemligt råkat sparas.",
       "konsekvens": "Ingen automation får byggas, och vi vet inte om något läckt.",
       "risk": "Hittas en läckt nyckel måste den bytas, och det kan ta tid."
+    },
+    {
+      "id": "O3-111",
+      "etapp": "O3-E1",
+      "nexus": null,
+      "namn": "Kontroll att AI:erna är avskilda (före agenttesterna)",
+      "ansvarig": "Claude",
+      "granskare": "GPT",
+      "status": "planerad",
+      "steg": {
+        "implementerad": false,
+        "granskad": false,
+        "testad": false,
+        "driftsatt": false
+      },
+      "beroenden": [
+        "O3-104"
+      ],
+      "insats": {
+        "min": 2,
+        "max": 6
+      },
+      "kvar": {
+        "min": 2,
+        "max": 6
+      },
+      "osakerhet": "hog",
+      "omrade": "drift",
+      "komponenter": [
+        "k:github",
+        "k:gpt-github",
+        "k:claude-github"
+      ],
+      "text": "Teknisk kontroll av konton, behörigheter, nycklar och nätverk innan GPT och Claude provar att skicka uppgifter till varandra. Behöver inte vänta på att Nexus-grunden förs in. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "blockerare": null,
+      "verifiering": null,
+      "markning": "forslag",
+      "enkelt": "Vi kontrollerar på riktigt att AI:erna inte kommer åt mer än de ska, innan de börjar prova att jobba ihop.",
+      "konsekvens": "Agenttesterna kan köras med för breda behörigheter utan att någon märker det.",
+      "risk": "Hittas en för bred behörighet måste den stängas först, vilket kan skjuta upp testerna."
     },
     {
       "id": "O3-109",
@@ -471,7 +514,8 @@
         "driftsatt": false
       },
       "beroenden": [
-        "O3-108"
+        "O3-108",
+        "O3-111"
       ],
       "insats": {
         "min": 10,
@@ -498,10 +542,10 @@
       "id": "O3-201",
       "etapp": "O3-E2",
       "nexus": null,
-      "namn": "Välja och köpa Mac mini",
+      "namn": "Mac mini 32 GB/256 GB beställd, väntar på leverans",
       "ansvarig": "Yuri",
       "granskare": null,
-      "status": "planerad",
+      "status": "pagar",
       "steg": {
         "implementerad": false,
         "granskad": false,
@@ -514,22 +558,21 @@
         "max": 3
       },
       "kvar": {
-        "min": 1,
-        "max": 3
+        "min": 0.5,
+        "max": 1
       },
       "osakerhet": "medel",
       "omrade": "framtid",
       "komponenter": [
         "k:server"
       ],
-      "text": "Äldre plan: beslut senast 12 feb 2027. 15 dec: modellen i planen (32 GB/256 GB) var slut överallt; Claude föreslog 24 GB/256 GB som finns i lager. Yuri har inte valt än.",
-      "aldreDatum": "2027-02-12",
+      "text": "Yuri bekräftade 17 dec att Mac mini med 32 GB minne och 256 GB lagring är beställd (planens modell). Kvar: ta emot den och kontrollera att det är rätt modell. Lagringen kompletteras med den externa 4 TB-disken.",
       "blockerare": null,
       "verifiering": null,
-      "markning": "aldre-plan",
-      "enkelt": "Du väljer vilken Mac mini som ska köpas. Modellen i planen är slut; Claude föreslog 24 GB/256 GB som finns i lager.",
-      "konsekvens": "Core kan inte byggas utan datorn.",
-      "risk": "Väntar vi på 32 GB-modellen kan det dröja; köper vi för lite minne räcker den kortare tid för lokal AI."
+      "markning": "verifierat",
+      "enkelt": "Mac minin är beställd (32 GB minne, 256 GB lagring). Nu väntar vi på att den kommer.",
+      "konsekvens": "Kommer den inte kan inget i etapp 2 börja.",
+      "risk": "Leveransen kan dröja; modellen var slut i lager i mitten av december."
     },
     {
       "id": "O3-202",
@@ -574,7 +617,7 @@
       "id": "O3-203",
       "etapp": "O3-E2",
       "nexus": null,
-      "namn": "Core: minne, nycklar, händelsebuss och AI-router",
+      "namn": "Core del 1: minne och nycklar",
       "ansvarig": "Claude",
       "granskare": "GPT",
       "status": "planerad",
@@ -591,12 +634,12 @@
         "O3-202"
       ],
       "insats": {
-        "min": 40,
-        "max": 120
+        "min": 15,
+        "max": 40
       },
       "kvar": {
-        "min": 40,
-        "max": 120
+        "min": 15,
+        "max": 40
       },
       "osakerhet": "hog",
       "omrade": "framtid",
@@ -605,19 +648,96 @@
         "k:valvet",
         "k:claude-api"
       ],
-      "text": "Från etapp 2 i O.R.T.I. 2.0-roadmapen. Ingen design eller kod finns än. Enligt Nexus D006 börjar nya produktfunktioner först när säkerhetsgrunden är godkänd.",
+      "text": "Från etapp 2 i O.R.T.I. 2.0-roadmapen. Ingen design eller kod finns än. Enligt Nexus D006 börjar nya produktfunktioner först när säkerhetsgrunden är godkänd. Core är uppdelad i tre delar: O3-203 minne och nycklar, O3-206 händelsebuss, O3-207 AI-router. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
       "blockerare": null,
       "verifiering": null,
       "markning": "aldre-plan",
-      "enkelt": "Själva hjärtat i ORTI 3.0: minnet, nycklarna, en central brevlåda för händelser och en växel som väljer AI.",
+      "enkelt": "Första delen av hjärtat i ORTI 3.0: ett minne och ett säkert ställe för nycklarna.",
       "konsekvens": "Hela etapp 2 och det mesta i etapp 3 står still.",
-      "risk": "Det största och mest osäkra steget. Kan ta mycket längre tid än beräknat."
+      "risk": "Det mest osäkra området. Görs nycklarna fel kan de läcka."
+    },
+    {
+      "id": "O3-206",
+      "etapp": "O3-E2",
+      "nexus": null,
+      "namn": "Core del 2: händelsebuss",
+      "ansvarig": "Claude",
+      "granskare": "GPT",
+      "status": "planerad",
+      "steg": {
+        "implementerad": false,
+        "granskad": false,
+        "testad": false,
+        "driftsatt": false
+      },
+      "beroenden": [
+        "O3-203"
+      ],
+      "insats": {
+        "min": 10,
+        "max": 35
+      },
+      "kvar": {
+        "min": 10,
+        "max": 35
+      },
+      "osakerhet": "hog",
+      "omrade": "framtid",
+      "komponenter": [
+        "k:server"
+      ],
+      "text": "Central brevlåda där delarna i ORTI skickar och tar emot händelser. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "blockerare": null,
+      "verifiering": null,
+      "markning": "forslag",
+      "enkelt": "En central brevlåda där alla delar i ORTI lämnar och hämtar meddelanden.",
+      "konsekvens": "Delarna kan inte prata med varandra, så driftstatus och röst får vänta.",
+      "risk": "Går brevlådan ner stannar mycket samtidigt."
+    },
+    {
+      "id": "O3-207",
+      "etapp": "O3-E2",
+      "nexus": null,
+      "namn": "Core del 3: AI-router",
+      "ansvarig": "Claude",
+      "granskare": "GPT",
+      "status": "planerad",
+      "steg": {
+        "implementerad": false,
+        "granskad": false,
+        "testad": false,
+        "driftsatt": false
+      },
+      "beroenden": [
+        "O3-203"
+      ],
+      "insats": {
+        "min": 15,
+        "max": 45
+      },
+      "kvar": {
+        "min": 15,
+        "max": 45
+      },
+      "osakerhet": "hog",
+      "omrade": "framtid",
+      "komponenter": [
+        "k:server",
+        "k:claude-api"
+      ],
+      "text": "Växeln som väljer vilken AI (lokal eller i molnet) som svarar på en fråga. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "blockerare": null,
+      "verifiering": null,
+      "markning": "forslag",
+      "enkelt": "En växel som väljer vilken AI som ska svara: den hemma på Mac minin eller den i molnet.",
+      "konsekvens": "Allt går till molnet och kostar per fråga.",
+      "risk": "Fel val kan skicka privata uppgifter till molnet. Kostnadstak behövs."
     },
     {
       "id": "O3-204",
       "etapp": "O3-E2",
       "nexus": null,
-      "namn": "Flytta jobb från PC:n enligt rollfördelningen",
+      "namn": "Flytta de tillfälliga jobben från PC:n till Mac minin",
       "ansvarig": "Claude",
       "granskare": "Yuri",
       "status": "planerad",
@@ -645,13 +765,131 @@
         "k:server",
         "k:hemrela"
       ],
-      "text": "Rollerna enligt Yuris beslut 8 dec: PC:n = Home Assistant, hemreläet och backup av Mac minin; Mac minin = Core, lokal AI, minne och nycklar.",
+      "text": "Rollerna enligt Yuris beslut 8 dec: PC:n = Home Assistant, hemreläet och backup av Mac minin; Mac minin = Core, lokal AI, minne och nycklar. PC:n töms inte: Home Assistant och hemreläet stannar där. Bara det som ligger där tillfälligt flyttas, och varje flytt godkänns av Yuri. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
       "blockerare": null,
       "verifiering": null,
       "markning": "aldre-plan",
-      "enkelt": "Det som PC:n gör tillfälligt flyttas till Mac minin, enligt fördelningen ni bestämde 8 december.",
+      "enkelt": "PC:n behåller Home Assistant och hemreläet. Bara det som ligger på PC:n tillfälligt flyttar till Mac minin.",
       "konsekvens": "PC:n (8 GB) blir överbelastad och allt hänger på en dator.",
-      "risk": "Något kan sluta fungera under flytten, till exempel IPTV eller Home Assistant, en stund."
+      "risk": "Något tillfälligt kan sluta fungera en stund under flytten. Home Assistant och IPTV ska inte röras."
+    },
+    {
+      "id": "O3-208",
+      "etapp": "O3-E2",
+      "nexus": null,
+      "namn": "Backup och övning i att återställa",
+      "ansvarig": "Claude",
+      "granskare": "Yuri",
+      "status": "planerad",
+      "steg": {
+        "implementerad": false,
+        "granskad": false,
+        "testad": false,
+        "driftsatt": false
+      },
+      "beroenden": [
+        "O3-202"
+      ],
+      "insats": {
+        "min": 3,
+        "max": 8
+      },
+      "kvar": {
+        "min": 3,
+        "max": 8
+      },
+      "osakerhet": "medel",
+      "omrade": "framtid",
+      "komponenter": [
+        "k:server",
+        "pc"
+      ],
+      "text": "Backup av Mac minin (intern disk 256 GB och extern 4 TB) och en riktig övning där allt återställs från backupen. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "blockerare": null,
+      "verifiering": null,
+      "markning": "forslag",
+      "enkelt": "Vi tar backup på Mac minin och provar på riktigt att få tillbaka allt från backupen.",
+      "konsekvens": "Vi vet inte om backupen fungerar förrän den behövs.",
+      "risk": "En backup som aldrig provats kan vara tom eller trasig."
+    },
+    {
+      "id": "O3-209",
+      "etapp": "O3-E2",
+      "nexus": null,
+      "namn": "UniFi-nätverket: egna delar för servern och prylarna",
+      "ansvarig": "Claude",
+      "granskare": "Yuri",
+      "status": "planerad",
+      "steg": {
+        "implementerad": false,
+        "granskad": false,
+        "testad": false,
+        "driftsatt": false
+      },
+      "beroenden": [
+        "O3-202"
+      ],
+      "insats": {
+        "min": 3,
+        "max": 8
+      },
+      "kvar": {
+        "min": 3,
+        "max": 8
+      },
+      "osakerhet": "medel",
+      "omrade": "framtid",
+      "komponenter": [
+        "k:server",
+        "pc"
+      ],
+      "text": "Yuri har UniFi med uppdelat nätverk (bekräftat 17 dec). Mac minin, PC:n, privata enheter och smarta prylar får egna delar, och bara godkänd trafik släpps mellan dem. Nexus ska aldrig nå Home Assistant direkt. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "blockerare": null,
+      "verifiering": null,
+      "markning": "forslag",
+      "enkelt": "Hemmanätverket delas upp så att servern, datorerna och de smarta prylarna bara når det de behöver.",
+      "konsekvens": "Ett fel på en pryl eller en AI kan sprida sig till resten av hemmet.",
+      "risk": "En felaktig regel kan stänga av något som fungerar i dag, till exempel IPTV."
+    },
+    {
+      "id": "O3-210",
+      "etapp": "O3-E2",
+      "nexus": null,
+      "namn": "Nexus på rätt dator",
+      "ansvarig": "Claude",
+      "granskare": "Yuri",
+      "status": "planerad",
+      "steg": {
+        "implementerad": false,
+        "granskad": false,
+        "testad": false,
+        "driftsatt": false
+      },
+      "beroenden": [
+        "O3-202",
+        "O3-111"
+      ],
+      "insats": {
+        "min": 2,
+        "max": 8
+      },
+      "kvar": {
+        "min": 2,
+        "max": 8
+      },
+      "osakerhet": "medel",
+      "omrade": "framtid",
+      "komponenter": [
+        "k:server",
+        "pc"
+      ],
+      "text": "Yuri vet inte än om Nexus i dag är installerat på Macen eller PC:n (17 dec). Först ta reda på var, sedan flytta till Mac minin med egna konton, startskript och behörigheter, och prova. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "blockerare": null,
+      "verifiering": null,
+      "markning": "osaker",
+      "enkelt": "Vi tar reda på var Nexus ligger i dag (Macen eller PC:n) och flyttar det till Mac minin.",
+      "konsekvens": "Nexus blir kvar på en dator som inte är tänkt för det.",
+      "risk": "Något kan glömmas i flytten, till exempel ett konto eller en behörighet."
     },
     {
       "id": "O3-205",
@@ -669,7 +907,12 @@
       },
       "beroenden": [
         "O3-203",
-        "O3-204"
+        "O3-204",
+        "O3-206",
+        "O3-207",
+        "O3-208",
+        "O3-209",
+        "O3-210"
       ],
       "insats": {
         "min": 2,
@@ -829,7 +1072,7 @@
         "driftsatt": false
       },
       "beroenden": [
-        "O3-203"
+        "O3-206"
       ],
       "insats": {
         "min": 8,
@@ -846,11 +1089,11 @@
         "k:relay",
         "pc"
       ],
-      "text": "Kroken NU.live finns men inget skickar driftstatus. Installerat betyder inte online.",
+      "text": "Kroken NU.live finns men inget skickar driftstatus. Installerat betyder inte online. Tre lägen: igång, avstängd och okänt (när övervakningen inte fått svar). Okänt visas aldrig som avstängt, och inga privata adresser visas. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
       "blockerare": null,
       "verifiering": null,
       "markning": "verifierat",
-      "enkelt": "Hjärnan visar om varje del är igång just nu (online eller offline), inte bara att den finns.",
+      "enkelt": "Hjärnan visar om varje del är igång, avstängd eller okänd just nu, inte bara att den finns.",
       "konsekvens": "Du ser inte när något har slutat fungera.",
       "risk": "Kräver Core. Fel larm om övervakningen själv krånglar."
     },
@@ -909,7 +1152,10 @@
         "testad": false,
         "driftsatt": false
       },
-      "beroenden": [],
+      "beroenden": [
+        "O3-108",
+        "O3-111"
+      ],
       "insats": {
         "min": 15,
         "max": 40
@@ -925,14 +1171,14 @@
         "k:ha-claude",
         "voice"
       ],
-      "text": "Från etapp 3 i O.R.T.I. 2.0-roadmapen (planerad till vecka 51). Osäkert: roadmapen säger tre HA Voice hemma, men Yuri sa 9 dec att han inte har några. Claudes HA-nyckel är ogiltig. Nexus regel 3 håller Home Assistant utanför Nexus.",
+      "text": "Från etapp 3 i O.R.T.I. 2.0-roadmapen (planerad till vecka 51). Osäkert: roadmapen säger tre HA Voice hemma, men Yuri sa 9 dec att han inte har några. Claudes HA-nyckel är ogiltig. Nexus regel 3 håller Home Assistant utanför Nexus. Inget kopplas till riktiga lampor eller dörrklockan förrän säkerhetsgranskningen är godkänd och Yuri uttryckligen sagt ja till Home Assistant-kopplingen. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
       "aldreDatum": "2026-12-20",
       "blockerare": null,
       "verifiering": null,
       "markning": "osaker",
       "enkelt": "Rösten styr lampor, scener och dörrklockan via Home Assistant.",
       "konsekvens": "Allt hemma styrs fortfarande för hand eller i appen.",
-      "risk": "Oklart vilka röstenheter som finns, och Claudes nyckel till Home Assistant fungerar inte. Ett röstfel kan tända eller släcka fel sak."
+      "risk": "Ett röstfel kan tända eller släcka fel sak. Därför väntar steget på säkerhetsgranskningen och ditt ja. Oklart vilka röstenheter som finns, och Claudes nyckel till Home Assistant fungerar inte."
     },
     {
       "id": "O3-307",
@@ -949,7 +1195,7 @@
         "driftsatt": false
       },
       "beroenden": [
-        "O3-203"
+        "O3-207"
       ],
       "insats": {
         "min": 20,
@@ -970,13 +1216,13 @@
       "markning": "aldre-plan",
       "enkelt": "En AI som körs hemma på Mac minin, med ett eget minne, och Home Command.",
       "konsekvens": "Allt AI-arbete går via molnet och kostar per fråga.",
-      "risk": "Lokal AI kräver mycket minne; med 24 GB blir modellerna mindre."
+      "risk": "Lokal AI kräver mycket minne. 32 GB räcker för mellanstora modeller; vi testar var den fungerar bäst."
     },
     {
       "id": "O3-308",
       "etapp": "O3-E3",
       "nexus": null,
-      "namn": "Familjen och iPhone",
+      "namn": "iPhone-appen: grunden",
       "ansvarig": "Claude",
       "granskare": "GPT",
       "status": "planerad",
@@ -987,35 +1233,36 @@
         "driftsatt": false
       },
       "beroenden": [
-        "O3-203"
+        "O3-203",
+        "O3-311"
       ],
       "insats": {
-        "min": 60,
-        "max": 160
+        "min": 25,
+        "max": 60
       },
       "kvar": {
-        "min": 60,
-        "max": 160
+        "min": 25,
+        "max": 60
       },
       "osakerhet": "hog",
       "omrade": "familj",
       "komponenter": [
         "ios"
       ],
-      "text": "Från etapp 4: iOS-appen, familjekonton, godkänn i telefonen, hemmalistan och Apple Watch. Kräver Apple Developer Program (äldre plan: beslut senast 26 apr 2027).",
+      "text": "Från etapp 4: iOS-appen, familjekonton, godkänn i telefonen, hemmalistan och Apple Watch. Kräver Apple Developer Program (äldre plan: beslut senast 26 apr 2027). Uppdelad: O3-308 grunden, O3-311 familjens uppgifter, O3-312 godkännanden och hemmalistan, O3-313 Apple Watch. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
       "aldreDatum": "2027-05-30",
       "blockerare": null,
       "verifiering": null,
       "markning": "aldre-plan",
-      "enkelt": "En egen iPhone-app för familjen med konton, godkännanden i telefonen, hemmalistan och Apple Watch.",
+      "enkelt": "En egen iPhone-app för O.R.T.I.: inloggning, start och de första vyerna.",
       "konsekvens": "Familjen använder webben i stället.",
-      "risk": "Det största steget i tid. Kräver Apple Developer (cirka 80 kr/mån) och App Store-granskning."
+      "risk": "Kräver Apple Developer (cirka 80 kr/mån) och App Store-granskning."
     },
     {
       "id": "O3-309",
       "etapp": "O3-E3",
       "nexus": null,
-      "namn": "Eget moln och resläge",
+      "namn": "Eget moln: foton och filer",
       "ansvarig": "Claude",
       "granskare": "GPT",
       "status": "planerad",
@@ -1026,29 +1273,30 @@
         "driftsatt": false
       },
       "beroenden": [
-        "O3-203"
+        "O3-203",
+        "O3-208"
       ],
       "insats": {
-        "min": 30,
-        "max": 80
+        "min": 15,
+        "max": 40
       },
       "kvar": {
-        "min": 30,
-        "max": 80
+        "min": 15,
+        "max": 40
       },
       "osakerhet": "hog",
       "omrade": "familj",
       "komponenter": [
         "k:server"
       ],
-      "text": "Från etapp 5: familjens moln (foton, filer, viktiga papper) och resläget.",
+      "text": "Från etapp 5: familjens moln (foton, filer, viktiga papper) och resläget. Uppdelad: O3-309 foton och filer, O3-314 viktiga papper, O3-315 resläge. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
       "aldreDatum": "2027-06-20",
       "blockerare": null,
       "verifiering": null,
       "markning": "aldre-plan",
-      "enkelt": "Familjens egna moln för foton, filer och viktiga papper, och ett resläge.",
+      "enkelt": "Familjens egna moln för foton och filer, hemma på Mac minin.",
       "konsekvens": "Bilder och papper ligger kvar hos Google och Apple.",
-      "risk": "Viktiga papper kräver bra backup; försvinner disken utan backup försvinner allt."
+      "risk": "Försvinner disken utan fungerande backup försvinner bilderna. Därför väntar steget på backupövningen."
     },
     {
       "id": "O3-310",
@@ -1091,6 +1339,198 @@
         "underlag": "my-tv grenen claude/handstyrning-test vid 0d14cd6 (2026-12-17)."
       },
       "markning": "verifierat"
+    },
+    {
+      "id": "O3-311",
+      "etapp": "O3-E3",
+      "nexus": null,
+      "namn": "Familjens uppgifter, säkert",
+      "ansvarig": "Claude",
+      "granskare": "GPT",
+      "status": "planerad",
+      "steg": {
+        "implementerad": false,
+        "granskad": false,
+        "testad": false,
+        "driftsatt": false
+      },
+      "beroenden": [
+        "O3-203"
+      ],
+      "insats": {
+        "min": 8,
+        "max": 20
+      },
+      "kvar": {
+        "min": 8,
+        "max": 20
+      },
+      "osakerhet": "hog",
+      "omrade": "familj",
+      "komponenter": [
+        "k:server",
+        "k:valvet"
+      ],
+      "text": "Familjekonton, vem får se vad, var uppgifterna sparas och hur de raderas. Särskilt barnens uppgifter. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "blockerare": null,
+      "verifiering": null,
+      "markning": "forslag",
+      "enkelt": "Regler för familjens konton: vem får se vad, var det sparas och hur det tas bort. Barnens uppgifter skyddas extra.",
+      "konsekvens": "Familjeappen kan inte byggas säkert.",
+      "risk": "Fel behörighet kan visa någons uppgifter för fel person."
+    },
+    {
+      "id": "O3-312",
+      "etapp": "O3-E3",
+      "nexus": null,
+      "namn": "Godkännanden i telefonen och hemmalistan",
+      "ansvarig": "Claude",
+      "granskare": "GPT",
+      "status": "planerad",
+      "steg": {
+        "implementerad": false,
+        "granskad": false,
+        "testad": false,
+        "driftsatt": false
+      },
+      "beroenden": [
+        "O3-308"
+      ],
+      "insats": {
+        "min": 20,
+        "max": 60
+      },
+      "kvar": {
+        "min": 20,
+        "max": 60
+      },
+      "osakerhet": "hog",
+      "omrade": "familj",
+      "komponenter": [
+        "ios"
+      ],
+      "text": "Godkänn i telefonen och hemmalistan, från etapp 4 i O.R.T.I. 2.0-roadmapen. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "blockerare": null,
+      "verifiering": null,
+      "markning": "aldre-plan",
+      "enkelt": "Du godkänner saker direkt i telefonen, och familjen delar hemmalistan.",
+      "konsekvens": "Godkännanden och listor görs fortfarande på webben.",
+      "risk": "Ett godkännande måste gå att spåra till rätt person."
+    },
+    {
+      "id": "O3-313",
+      "etapp": "O3-E3",
+      "nexus": null,
+      "namn": "Apple Watch",
+      "ansvarig": "Claude",
+      "granskare": "GPT",
+      "status": "planerad",
+      "steg": {
+        "implementerad": false,
+        "granskad": false,
+        "testad": false,
+        "driftsatt": false
+      },
+      "beroenden": [
+        "O3-312"
+      ],
+      "insats": {
+        "min": 15,
+        "max": 40
+      },
+      "kvar": {
+        "min": 15,
+        "max": 40
+      },
+      "osakerhet": "hog",
+      "omrade": "familj",
+      "komponenter": [
+        "ios"
+      ],
+      "text": "Apple Watch-delen, från etapp 4 i O.R.T.I. 2.0-roadmapen. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "blockerare": null,
+      "verifiering": null,
+      "markning": "aldre-plan",
+      "enkelt": "O.R.T.I. på klockan: se och godkänna direkt på handleden.",
+      "konsekvens": "Du får använda telefonen i stället.",
+      "risk": "Liten risk. Klockan har lite plats, så bara det viktigaste får plats."
+    },
+    {
+      "id": "O3-314",
+      "etapp": "O3-E3",
+      "nexus": null,
+      "namn": "Viktiga papper, krypterade",
+      "ansvarig": "Claude",
+      "granskare": "GPT",
+      "status": "planerad",
+      "steg": {
+        "implementerad": false,
+        "granskad": false,
+        "testad": false,
+        "driftsatt": false
+      },
+      "beroenden": [
+        "O3-309",
+        "O3-311"
+      ],
+      "insats": {
+        "min": 8,
+        "max": 20
+      },
+      "kvar": {
+        "min": 8,
+        "max": 20
+      },
+      "osakerhet": "hog",
+      "omrade": "familj",
+      "komponenter": [
+        "k:server"
+      ],
+      "text": "Viktiga papper krypterade i det egna molnet, med backup och återställning provad. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "blockerare": null,
+      "verifiering": null,
+      "markning": "aldre-plan",
+      "enkelt": "Viktiga papper (till exempel pass och avtal) sparas låsta i ert eget moln.",
+      "konsekvens": "Papperen ligger kvar hos Google och Apple eller i pärmar.",
+      "risk": "Tappas nyckeln till låset går papperen inte att öppna."
+    },
+    {
+      "id": "O3-315",
+      "etapp": "O3-E3",
+      "nexus": null,
+      "namn": "Resläge och säker fjärråtkomst",
+      "ansvarig": "Claude",
+      "granskare": "GPT",
+      "status": "planerad",
+      "steg": {
+        "implementerad": false,
+        "granskad": false,
+        "testad": false,
+        "driftsatt": false
+      },
+      "beroenden": [
+        "O3-309"
+      ],
+      "insats": {
+        "min": 7,
+        "max": 20
+      },
+      "kvar": {
+        "min": 7,
+        "max": 20
+      },
+      "osakerhet": "hog",
+      "omrade": "familj",
+      "komponenter": [
+        "k:server"
+      ],
+      "text": "Resläget och säker åtkomst hemifrån när familjen är bortrest. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "blockerare": null,
+      "verifiering": null,
+      "markning": "aldre-plan",
+      "enkelt": "När ni är bortresta kommer ni säkert åt hemmet och era filer.",
+      "konsekvens": "Ni kommer inte åt det egna molnet när ni är borta.",
+      "risk": "En öppning mot internet kan släppa in fel personer om den görs fel."
     }
   ],
   "beslut": [
@@ -1128,16 +1568,6 @@
       "markning": "forslag"
     },
     {
-      "id": "B4",
-      "fraga": "Vilken Mac mini ska köpas nu när modellen i planen är slut?",
-      "forslag": "Claudes förslag 15 dec: M6 24 GB/256 GB (finns i lager), lagring på den externa 4 TB-disken. Alternativ: vänta på 24/512 eller 32/256.",
-      "paverkar": [
-        "O3-201"
-      ],
-      "senast": "2027-02-12",
-      "markning": "forslag"
-    },
-    {
       "id": "B5",
       "fraga": "Hur många röstenheter (HA Voice) finns hemma?",
       "forslag": "Behövs för att planera O3-306. Roadmapen och ditt besked 9 dec säger olika.",
@@ -1157,6 +1587,16 @@
         "O3-303"
       ],
       "senast": null,
+      "markning": "forslag"
+    },
+    {
+      "id": "B7",
+      "fraga": "Var är Nexus installerat i dag, på Macen eller PC:n? Och hur ska Mac minin och PC:n samarbeta i UniFi-nätverket utan att Nexus når Home Assistant?",
+      "forslag": "Claude tar reda på var Nexus ligger och föreslår nätverksregler som du godkänner.",
+      "paverkar": [
+        "O3-209",
+        "O3-210"
+      ],
       "markning": "forslag"
     }
   ],
@@ -1204,7 +1644,7 @@
       "uppgift": "O3-105"
     },
     {
-      "text": "Därefter: GPT tar säkerhetsgranskningen, Claude projektminnet och GPT meddelandevägen.",
+      "text": "Därefter: Claude kontrollerar att AI:erna är avskilda (O3-111), GPT tar säkerhetsgranskningen, Claude projektminnet och GPT meddelandevägen.",
       "ansvarig": "GPT och Claude",
       "uppgift": "O3-108"
     },
