@@ -413,6 +413,9 @@ Egen gest: 2 s inspelning av handens form (20 punkter relativt handleden, delat 
 spegelvänd), närmaste granne med gräns efter spridningen; den öppna handen från kalibreringen (`G.neutral`) spärrar.
 Egen zoomgest: håll gesten och flytta handen upp (in) eller ner (ut). Fart eller hålltid per rörelse. Raden lyser grönt
 när gesten syns. Allt i `localStorage` `orti.neural.hand.gester`.
+Alla fingrar (Yuri 2026-12-17): varje rörelse väljer gest i en lista (`GOPT`): tumme + pek-, lång-, ring- eller
+lillfinger (`p8`/`p12`/`p16`/`p20`, närmaste fingret till tummen vinner), knytnäve, båda händerna isär (bara Zooma) eller
+egen inspelad. Samma gest får bara användas av en rörelse (Välj och Snurra får dela). Pricken följer knogarna (`anchor`).
 
 ## Assistenten mitt i ringen (Mer → Utseende → Assistenten, 2026-12-10)
 

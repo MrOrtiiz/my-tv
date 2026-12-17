@@ -7,7 +7,7 @@
  *   nyp och dra                    → vrid hjärnan
  *   nyp med båda händerna, dra isär → zooma in (ihop = zooma ut)
  *   knytnäve (håll en stund)        → tillbaka ett steg
- * Varje rörelse kan få en egen inspelad gest och egen fart/hålltid i rutan Gester (GEST, sparas i localStorage).
+ * Varje rörelse kan få ett annat finger (tumme + pek-, lång-, ring- eller lillfinger), knytnäve, eller en egen inspelad gest och egen fart/hålltid i rutan Gester (GEST, sparas i localStorage).
  * Bibliotek och modell hämtas första gången: ?mp=<mapp> och ?mpmodel=<fil> byter källa (för test).
  */
 (function () {
@@ -80,6 +80,8 @@ body.tv #b-hand{display:none!important}
 #hand-panel .tt small{font-size:12px;color:var(--dim)}
 #hand-panel .live{width:8px;height:8px;border-radius:50%;background:rgba(139,200,232,.18)}
 #hand-panel .grp.hit .live{background:#6FD39A;box-shadow:0 0 10px #6FD39A}
+#hand-panel .gsel{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:var(--dim)}
+#hand-panel .gsel select{flex:1;height:32px;border-radius:10px;border:1px solid var(--line);background:rgba(7,21,36,.6);color:var(--ink);padding:0 8px;font-size:13px}
 #hand-panel .rowb{display:flex;gap:8px;margin-top:10px}
 #hand-panel .rowb button{height:32px;padding:0 12px;border-radius:10px;font-size:13px;background:rgba(139,200,232,.1)}
 #hand-panel .rowb .recb{background:rgba(255,241,207,.12);color:var(--cream)}
@@ -258,7 +260,9 @@ function drawPreview(list) {
 // ---------------------------------------------------------------------------------------------- gesterna
 // Kamerans mittersta del täcker hela skärmen, spegelvänt (som en spegel).
 function toScreen(p) { return [clamp((1 - (p.x - .12) / .76) * innerWidth, 0, innerWidth - 1), clamp((p.y - .12) / .7 * innerHeight, 0, innerHeight - 1)]; }
-function pinchRatio(l) { const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y); return d(l[4], l[8]) / Math.max(1e-4, d(l[0], l[9])); }
+function pinchRatio(l, f) { const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y); return d(l[4], l[f || 8]) / Math.max(1e-4, d(l[0], l[9])); }
+// Pricken följer knogarna (pek-, lång-, ring- och lillfingrets knogar). De står still när du nyper med vilket finger som helst.
+function anchor(l) { return {x: (l[5].x + l[9].x + l[13].x + l[17].x) / 4, y: (l[5].y + l[9].y + l[13].y + l[17].y) / 4}; }
 
 // ---------------------------------------------------------------------------------------------- gesterna (inställningar)
 // Fyra rörelser. Standardgester: nyp = välj och snurra, två händer som nyper = zooma, knytnäve = tillbaka.
@@ -270,9 +274,21 @@ const ACT = {
   zooma:    {n: 'Zooma',    std: 'Nyp med båda händerna, dra isär', egenTxt: 'Håll gesten, handen upp = in, ner = ut', icon: 'zoom', p: 'fart', pn: 'Fart', min: .3, max: 2.5, def: 1, unit: '×'},
   tillbaka: {n: 'Tillbaka', std: 'Knytnäve en stund',            egenTxt: 'Håll gesten en stund',               icon: 'back',  p: 'hall', pn: 'Hålltid', min: 200, max: 1500, def: 600, unit: 'ms'}
 };
+// Gester att välja mellan för varje rörelse
+const GOPT = {
+  p8:   {n: 'Tumme + pekfinger', short: 'Nyp med pekfingret'},
+  p12:  {n: 'Tumme + långfinger', short: 'Nyp med långfingret'},
+  p16:  {n: 'Tumme + ringfinger', short: 'Nyp med ringfingret'},
+  p20:  {n: 'Tumme + lillfinger', short: 'Nyp med lillfingret'},
+  fist: {n: 'Knytnäve', short: 'Knytnäve'},
+  two:  {n: 'Båda händerna isär', short: 'Nyp med båda händerna, dra isär', only: 'zooma'},
+  egen: {n: 'Egen inspelad gest', short: 'Din egen gest'}
+};
+const GDEF = {valj: 'p8', snurra: 'p8', zooma: 'two', tillbaka: 'fist'};
+const FING = {p8: 8, p12: 12, p16: 16, p20: 20};
 let G = {};
 try { G = JSON.parse(localStorage.getItem(G_KEY) || '{}') || {}; } catch (e) { G = {}; }
-for (const k in ACT) { G[k] = Object.assign({egen: null, spread: 0}, G[k]); if (G[k][ACT[k].p] == null) G[k][ACT[k].p] = ACT[k].def; }
+for (const k in ACT) { G[k] = Object.assign({egen: null, spread: 0}, G[k]); if (G[k][ACT[k].p] == null) G[k][ACT[k].p] = ACT[k].def; if (!GOPT[G[k].g]) G[k].g = G[k].egen ? 'egen' : GDEF[k]; }
 function saveG() { try { localStorage.setItem(G_KEY, JSON.stringify(G)); } catch (e) {} }
 function param(k) { const v = G[k][ACT[k].p]; return k === 'valj' && !v ? SENS[sens].hold : v; }
 
@@ -289,15 +305,17 @@ function isFist(l) { const s = Math.hypot(l[0].x - l[9].x, l[0].y - l[9].y); ret
 // Vilken gest visar handen just nu? Egna gester först, sedan knytnäve, sedan nyp.
 function classify(l, side, prev, TH) {
   const f = features(l, side); let best = null, bd = 1e9;
-  for (const k in ACT) if (G[k].egen) { const d = nearest(f, G[k].egen); if (d < limit(k) && d < bd) { bd = d; best = 'c:' + k; } }
+  for (const k in ACT) if (G[k].g === 'egen' && G[k].egen) { const d = nearest(f, G[k].egen); if (d < limit(k) && d < bd) { bd = d; best = 'c:' + k; } }
   if (best && G.neutral && nearest(f, G.neutral) < bd) best = null; // liknar mer din vanliga öppna hand
   if (best) return best;
   if (isFist(l)) return 'fist';
-  const r = pinchRatio(l);
-  return (prev === 'pinch' ? r < TH.off : r < TH.on) ? 'pinch' : null;
+  // nyp: det finger som är närmast tummen, under gränsen (ringfinger och lillfinger får lite mer marginal)
+  let bf = null, br = 1e9;
+  for (const k in FING) { const r = pinchRatio(l, FING[k]) / (FING[k] >= 16 ? 1.12 : 1); if (r < br) { br = r; bf = k; } }
+  return (prev === bf ? br < TH.off : br < TH.on) ? bf : null;
 }
-const poseOf = {valj: () => G.valj.egen ? 'c:valj' : 'pinch', snurra: () => G.snurra.egen ? 'c:snurra' : 'pinch', zooma: () => G.zooma.egen ? 'c:zooma' : null, tillbaka: () => G.tillbaka.egen ? 'c:tillbaka' : 'fist'};
-function holdFor(pose) { if (pose === poseOf.valj()) return param('valj'); if (pose === 'pinch') return SENS[sens].hold; return 120; }
+const poseOf = {}; for (const k in ACT) poseOf[k] = () => { const g = G[k].g; return g === 'egen' ? (G[k].egen ? 'c:' + k : null) : g === 'two' ? null : g; };
+function holdFor(pose) { if (pose === poseOf.valj()) return param('valj'); if (FING[pose]) return SENS[sens].hold; return 120; }
 
 // ---------------------------------------------------------------------------------------------- kalibrering
 // Två steg à 2 sekunder med handen synlig: öppen hand, sedan nyp. Medianen av varje steg sparas.
@@ -345,13 +363,13 @@ function process(list, now) {
     const st = hands[k] || (hands[k] = {x: 0, y: 0, fx: {}, fy: {}, pose: null, raw: null, cand: null, ct: 0, miss: 0, t0: 0, x0: 0, y0: 0, moved: 0, used: false, seen: now});
     const dt = Math.max(.008, Math.min(.1, (now - st.seen) / 1000 || .033));
     const raw = classify(l, k, st.pose, TH); st.raw = raw;
-    const [tx, ty] = toScreen({x: (l[4].x + l[8].x) / 2, y: (l[4].y + l[8].y) / 2}); // punkten mellan tumme och pekfinger
+    const [tx, ty] = toScreen(anchor(l)); // knogarna: står still när du nyper
     st.px = st.x; st.py = st.y; st.x = euro(st.fx, tx, dt, P); st.y = euro(st.fy, ty, dt, P); st.seen = now;
     const was = st.pose;
     // en gest räknas först när den hållits en stund; släpps när den varit borta i tre bilder
     if (raw && raw !== st.pose) { if (st.cand !== raw) { st.cand = raw; st.ct = now; } if (now - st.ct >= holdFor(raw)) { st.pose = raw; st.miss = 0; } }
     else if (raw === st.pose) { st.miss = 0; st.cand = null; }
-    if (!raw) { st.cand = null; if (st.pose && ++st.miss >= (st.pose === 'pinch' ? 1 : 3)) st.pose = null; }
+    if (!raw) { st.cand = null; if (st.pose && ++st.miss >= (FING[st.pose] ? 1 : 3)) st.pose = null; }
     st.ended = was && was !== st.pose ? was : null;
     if (st.pose && st.pose !== was) { st.t0 = now; st.x0 = st.cx != null ? st.cx : st.x; st.y0 = st.cy != null ? st.cy : st.y; st.moved = 0; st.used = false; st.px = st.x; st.py = st.y; }
     if (!st.pose && !st.cand) { st.cx = st.x; st.cy = st.y; } // där pricken stod precis innan gesten började
@@ -361,7 +379,7 @@ function process(list, now) {
   if (panel) { livePanel(ks.map(k => hands[k])); cursors(ks); setStatus(ks.length ? 'Ser din hand' : 'Visa handen', !!ks.length); return; }
   let mode = '';
 
-  const two = !zp && ks.length >= 2 && hands[ks[0]].pose === 'pinch' && hands[ks[1]].pose === 'pinch';
+  const two = G.zooma.g === 'two' && ks.length >= 2 && hands[ks[0]].pose === 'p8' && hands[ks[1]].pose === 'p8';
   if (two) { // två händer som nyper: zooma
     const a = hands[ks[0]], b = hands[ks[1]], d = Math.hypot(a.x - b.x, a.y - b.y);
     if (zoomD) S.zoom(Math.pow(clamp(zoomD / d, .8, 1.25), P.zoom * G.zooma.fart)); zoomD = d; a.used = b.used = true; S.dragging = false; mode = 'Zoomar';
@@ -371,9 +389,9 @@ function process(list, now) {
       const s = hands[k]; if (!s.pose) continue;
       let dx = s.x - s.px, dy = s.y - s.py; s.moved = Math.max(s.moved, Math.hypot(s.x - s.x0, s.y - s.y0));
       if (Math.hypot(dx, dy) < P.dead) dx = dy = 0;
-      if (s.pose === zp) { S.zoom(Math.exp(dy * .004 * G.zooma.fart)); s.used = true; mode = 'Zoomar'; continue; }
-      if (s.pose === bk) { if (!s.used && now - s.t0 >= G.tillbaka.hall) { s.used = true; NU.back && NU.back(); hint('Tillbaka'); } mode = 'Tillbaka'; continue; }
-      if (s.pose === rot) {
+      if (zp && s.pose === zp) { S.zoom(Math.exp(dy * .004 * G.zooma.fart)); s.used = true; mode = 'Zoomar'; continue; }
+      if (bk && s.pose === bk) { if (!s.used && now - s.t0 >= G.tillbaka.hall) { s.used = true; NU.back && NU.back(); hint('Tillbaka'); } mode = 'Tillbaka'; continue; }
+      if (rot && s.pose === rot) {
         const shared = rot === sel; // samma gest som Välj: vrid först när handen dragits en bit
         if (!s.used && (!shared || (s.moved > P.drag && overCanvas(s.x0, s.y0)))) { s.used = true; S.dragging = true; }
         if (s.used && S.dragging) { S.rotate(dx * P.rot * G.snurra.fart, dy * P.rot * .85 * G.snurra.fart); mode = 'Snurrar'; }
@@ -381,7 +399,7 @@ function process(list, now) {
     }
   }
   // avslutade gester: tryck
-  for (const k of ks) { const s = hands[k]; if (!s.ended) continue; if (s.ended === sel && !s.used && s.moved <= P.drag && now - s.t0 < 900) tap(s.x0, s.y0, now); if (s.ended === rot) S.dragging = false; }
+  for (const k of ks) { const s = hands[k]; if (!s.ended) continue; if (sel && s.ended === sel && !s.used && s.moved <= P.drag && now - s.t0 < 900) tap(s.x0, s.y0, now); if (s.ended === rot) S.dragging = false; }
 
   cursors(ks);
   const p = ks.length ? hands[ks[0]] : null;
@@ -405,11 +423,12 @@ function openPanel() {
 function closePanel() { if (!panel) return; const d = panel; panel = null; rec = null; d.classList.remove('on'); setTimeout(() => d.remove(), 300); }
 function renderPanel() {
   const d = panel; if (!d) return;
-  let h = '<div class="ph"><h2>Gester</h2><button type="button" class="done">Klar</button></div><p class="lead">Ställ in hur du gör varje rörelse. Spela in en egen gest genom att hålla handen still i 2 sekunder.</p>';
+  let h = '<div class="ph"><h2>Gester</h2><button type="button" class="done">Klar</button></div><p class="lead">Välj vilket finger eller vilken gest som gör vad. Du kan också spela in en egen gest (håll handen still i 2 sekunder). Pricken följer dina knogar.</p>';
   for (const k in ACT) {
     const a = ACT[k], g = G[k], val = a.unit === 'ms' && k === 'valj' && !g.hall ? SENS[sens].hold : g[a.p];
-    h += `<section class="grp" data-k="${k}"><div class="rowh"><span class="g">${ICON[a.icon]}</span><div class="tt"><b>${a.n}</b><small>${g.egen ? 'Din egen gest · ' + a.egenTxt : a.std}</small></div><i class="live" aria-hidden="true"></i></div>
-      <div class="rowb"><button type="button" class="recb">${g.egen ? 'Spela in igen' : 'Spela in egen gest'}</button>${g.egen ? '<button type="button" class="stdb">Använd standard</button>' : ''}</div>
+    h += `<section class="grp" data-k="${k}"><div class="rowh"><span class="g">${ICON[a.icon]}</span><div class="tt"><b>${a.n}</b><small>${g.g === 'egen' ? (g.egen ? 'Din egen gest · ' + a.egenTxt : 'Ingen gest inspelad än') : GOPT[g.g].short + (k === 'zooma' && g.g !== 'two' ? ' · handen upp = in, ner = ut' : k === 'snurra' && g.g === poseOf.valj() ? ' och dra' : '')}</small></div><i class="live" aria-hidden="true"></i></div>
+      <label class="gsel"><span>Gest</span><select aria-label="Gest för ${a.n}">${Object.keys(GOPT).filter(o => !GOPT[o].only || GOPT[o].only === k).map(o => `<option value="${o}"${o === g.g ? ' selected' : ''}>${GOPT[o].n}</option>`).join('')}</select></label>
+      ${g.g === 'egen' ? `<div class="rowb"><button type="button" class="recb">${g.egen ? 'Spela in igen' : 'Spela in egen gest'}</button></div>` : ''}
       <label class="sl"><span>${a.pn}</span><input type="range" min="${a.min}" max="${a.max}" step="${a.unit === 'ms' ? 10 : .1}" value="${val}" aria-label="${a.pn} för ${a.n}"><output>${fmt(k)}</output></label></section>`;
   }
   h += `<section class="grp"><div class="rowh"><span class="g">${ICON.point}</span><div class="tt"><b>Pricken</b><small>Hur lugnt pricken följer handen</small></div></div>
@@ -420,17 +439,23 @@ function renderPanel() {
   d.querySelector('.done').onclick = closePanel;
   d.querySelector('.calb').onclick = () => { closePanel(); calibrate(); };
   d.querySelectorAll('.hc-seg button').forEach(b => b.onclick = () => { setSens(b.dataset.s); renderPanel(); });
-  d.querySelector('.reset').onclick = () => { for (const k in ACT) { G[k] = {egen: null, spread: 0}; G[k][ACT[k].p] = ACT[k].def; } saveG(); renderPanel(); hint('Alla gester är tillbaka till standard.'); };
+  d.querySelector('.reset').onclick = () => { for (const k in ACT) { G[k] = {egen: null, spread: 0, g: GDEF[k]}; G[k][ACT[k].p] = ACT[k].def; } saveG(); renderPanel(); hint('Alla gester är tillbaka till standard.'); };
   d.querySelectorAll('section[data-k]').forEach(sec => {
     const k = sec.dataset.k, a = ACT[k];
-    sec.querySelector('.recb').onclick = () => startRec(k);
-    const sb = sec.querySelector('.stdb'); if (sb) sb.onclick = () => { G[k].egen = null; saveG(); renderPanel(); };
+    const rb = sec.querySelector('.recb'); if (rb) rb.onclick = () => startRec(k);
+    sec.querySelector('select').onchange = e => {
+      const v = e.target.value, prev = G[k].g; G[k].g = v;
+      // samma gest får bara användas av en rörelse (Välj och Snurra får dela: tryck eller dra)
+      const used = v !== 'egen' && Object.keys(ACT).find(o => o !== k && poseOf[o]() === v && !((k === 'valj' && o === 'snurra') || (k === 'snurra' && o === 'valj')));
+      if (used) { G[k].g = prev; renderPanel(); hint(GOPT[v].n + ' används redan för ' + ACT[used].n + '. Byt där först.'); return; }
+      saveG(); renderPanel(); if (v === 'egen' && !G[k].egen) startRec(k);
+    };
     const r = sec.querySelector('input'); r.oninput = () => { G[k][a.p] = +r.value; saveG(); sec.querySelector('output').textContent = fmt(k); };
   });
 }
 function livePanel(hs) {
   if (!panel || rec) return;
-  const poses = hs.map(s => s.pose || s.cand).filter(Boolean), two = !G.zooma.egen && hs.length >= 2 && hs.every(s => (s.pose || s.cand) === 'pinch');
+  const poses = hs.map(s => s.pose || s.cand).filter(Boolean), two = G.zooma.g === 'two' && hs.length >= 2 && hs.every(s => (s.pose || s.cand) === 'p8');
   panel.querySelectorAll('section[data-k]').forEach(sec => {
     const k = sec.dataset.k, p = poseOf[k]();
     sec.classList.toggle('hit', k === 'zooma' ? (two || (!!p && poses.includes(p))) : (!two && poses.includes(p)));
@@ -455,11 +480,11 @@ function recFeed(list, now) {
   // hur lika proverna är varandra (för gränsen) och om gesten krockar med en annan
   let sp = 0; for (const f of set) { let m = 1e9; for (const g of set) if (g !== f) m = Math.min(m, fdist(f, g)); sp += m; } sp /= set.length;
   let clash = null;
-  for (const o in ACT) if (o !== k && G[o].egen && nearest(set[set.length >> 1], G[o].egen) < Math.max(limit(o), .2)) clash = ACT[o].n;
+  for (const o in ACT) if (o !== k && G[o].g === 'egen' && G[o].egen && nearest(set[set.length >> 1], G[o].egen) < Math.max(limit(o), .2)) clash = ACT[o].n;
   if (!clash && G.neutral && nearest(set[set.length >> 1], G.neutral) < .2) clash = 'din vanliga öppna hand';
   rec = null;
   if (clash) { renderPanel(); hint('Gesten liknar ' + clash + '. Välj en annan gest och försök igen.'); return; }
-  G[k].egen = set; G[k].spread = sp; saveG(); renderPanel(); hint('Sparat. Prova gesten för ' + ACT[k].n + ' nu.');
+  G[k].egen = set; G[k].spread = sp; G[k].g = 'egen'; saveG(); renderPanel(); hint('Sparat. Prova gesten för ' + ACT[k].n + ' nu.');
 }
 
 function target(x, y) {
