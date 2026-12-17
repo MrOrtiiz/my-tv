@@ -1,5 +1,5 @@
 {
- "updated": 1797466214936,
+ "updated": 1797487052910,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -27,37 +27,37 @@
   "thesportsdb: LookupError"
  ],
  "guide": {
-  "channels": 5736,
-  "programmes": 297269,
-  "barca_listings": 8,
-  "until": "2026-12-17T18:00:00+01:00"
+  "channels": 5740,
+  "programmes": 299990,
+  "barca_listings": 12,
+  "until": "2026-12-18T02:00:00+01:00"
  },
  "barca_titles_seen": [
+  "12-18 00:00 | Fudbal – Španska liga: Atletico Madrid – Valencia  | 120 min",
+  "12-17 23:55 | Euroleague: Real Madrid - Valencia  | 95 min",
   "12-17 09:00 | Piłka nożna: Liga hiszpańska - mecz: Atletico Madryt - Valencia CF  | 140 min",
   "12-17 06:30 | MotoGP '26: Valencia Moto3  | 60 min",
   "12-17 07:30 | MotoGP '26: Valencia Moto2  | 60 min",
   "12-17 08:30 | MotoGP '26: Valencia MotoGP  | 60 min",
   "12-17 06:00 | LaLiga EA Sports: Atlético - Valencia  | 120 min",
   "12-17 12:00 | Euroleague: Valencia - Dubai  | 105 min",
-  "12-17 04:30 | Euroleague: Valencia - Dubai  | 95 min",
+  "12-17 20:45 | UŽIVO: Euroleague: Real Madrid - Valencia  | 120 min",
   "12-17 23:30 | Basquetebol: Euroliga - Real Madrid x Valencia  | 115 min",
   "12-17 20:40 | Basquetebol: Euroliga - Real Madrid x Valencia (Direto)  | 125 min",
   "12-17 20:40 | Basquetebol: Euroliga - Real Madrid x Valencia (Direto)  | 125 min",
   "12-17 06:00 | LaLiga EA Sports: Atlético - Valencia  | 120 min",
+  "12-17 20:45 | Košarka – Euroleague: Real Madrid – Valencia  | 135 min",
+  "12-17 10:00 | ŠPANSKA LIGA: Atletico Madrid - Valencia, snimak 13.12., fudbal  | 120 min",
   "12-17 08:00 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
   "12-17 13:20 | LaLiga EA Sports Blitz Highlights - Matchday 16: Atletico Madrid vs Valencia  | 5 min",
   "12-17 16:00 | LaLiga EA Sports - Matchday 16: Atletico Madrid vs Valencia  | 120 min",
+  "12-18 04:00 | LaLiga HL 26/27: A Madrid v Valencia  | 30 min",
   "12-17 06:30 | MotoGP '26: Valencia Moto3  | 60 min",
   "12-17 07:30 | MotoGP '26: Valencia Moto2  | 60 min",
   "12-17 08:30 | MotoGP '26: Valencia MotoGP  | 60 min",
+  "12-17 23:00 | Atlético Madrid - Valencia CF (158)  | 120 min",
   "12-17 06:00 | LaLiga EA Sports: Atlético - Valencia  | 120 min",
-  "12-17 23:30 | Basquetebol: Euroliga - Real Madrid x Valencia  | 115 min",
-  "12-17 20:40 | Basquetebol: Euroliga - Real Madrid x Valencia (Direto)  | 125 min",
-  "12-17 09:00 | Fotbal Spania: Valencia - Osasuna  | 120 min",
-  "12-17 09:00 | Fotbal Spania: Valencia - Osasuna  | 120 min",
-  "12-17 08:00 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
-  "12-17 13:20 | LaLiga EA Sports Blitz Highlights - Matchday 16: Atletico Madrid vs Valencia  | 5 min",
-  "12-17 16:00 | LaLiga EA Sports - Matchday 16: Atletico Madrid vs Valencia  | 120 min"
+  "12-17 23:30 | Basquetebol: Euroliga - Real Madrid x Valencia  | 115 min"
  ],
  "table": {
   "league": "LaLiga",
