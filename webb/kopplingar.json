@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "uppdaterad": "2026-12-10",
+  "uppdaterad": "2026-12-11",
   "om": "Alla kopplingar i O.R.T.I. (Free My TV, My TV på webben, O.R.T.I. Connect och servrarna). Repot är publikt: här står bara vad kopplingen gör och vilka valvnycklar den använder, aldrig nycklar, lösenord eller e-post. Konto, e-post och anteckningar skrivs in på sidan Valvet och kopplingar och sparas krypterat i valvet. Regel: varje ny koppling läggs till här samma dag (CLAUDE.md).",
   "kategorier": [
     {"id": "server", "namn": "Egna servrar (Cloudflare)"},
@@ -209,6 +209,14 @@
       "vad": "Levererar koden från GitHub: jsDelivr till TV:arna (förvärms efter varje push), raw.githack till My TV på webben och Connect.",
       "var": ["Hemma-TV", "Jobb-TV", "Kompisens projektor", "Webb", "Connect"], "konto": "Inget konto",
       "nycklar": [], "utanforValvet": "", "filer": [".github/workflows/jsdelivr.yml"], "registrerad": "2026-12-03"
+    },
+    {
+      "id": "cloudflare-pages", "namn": "Cloudflare Pages (My TV:s egen adress)", "kategori": "drift", "status": "planerad",
+      "vad": "My TV på webben på en egen adress (orti-hem.pages.dev) i stället för raw.githack, så att ingen annan sida kan läsa webbläsarens lagring. Byggs från grenen webb vid varje push; andra grenar får egna förhandslänkar.",
+      "var": ["Webb"], "konto": "Cloudflare (samma konto som workers.dev)",
+      "nycklar": [], "utanforValvet": "",
+      "filer": ["_redirects", "_headers", "webb/flytt.js"],
+      "registrerad": "2026-12-11"
     },
     {
       "id": "cloudflare", "namn": "Cloudflare-kontot", "kategori": "drift", "status": "aktiv",
