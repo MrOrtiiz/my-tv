@@ -3,15 +3,16 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 5,
+    "revision": 6,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-17T17:40:00Z",
+  "uppdaterad": "2026-12-17T19:10:00Z",
   "verifierad": {
-    "tid": "2026-12-17T17:40:00Z",
+    "tid": "2026-12-17T19:10:00Z",
     "av": "Claude",
     "underlag": [
+      "Nexus (privat) 17 dec: projektminnet provat (ny session och låtsad krock mellan Drive och GitHub), säkerhetspunkterna före provet klara; förfrågan 7 och 9 införda av Yuri.",
       "Nexus (privat) 17 dec: grunden, ägarbesluten och säkerhetsgranskningen införda av Yuri; huvudgrenen skyddad; Codex granskade säkerhetsgranskningen utan kvarstående fynd.",
       "Säkerhetskontrollerna av AI-kontona på MacBook Air 17 dec: alla passiva kontroller godkända; testet med AI:erna igång återstår.",
       "Yuri 17 dec: Mac mini 32/256 beställd, UniFi med uppdelat nätverk, Nexus finns i dag på MacBook Air M4.",
@@ -315,12 +316,12 @@
       "namn": "Projektminnet i repot provat",
       "ansvarig": "Claude",
       "granskare": "GPT",
-      "status": "planerad",
+      "status": "klar",
       "steg": {
-        "implementerad": false,
-        "granskad": false,
-        "testad": false,
-        "driftsatt": false
+        "implementerad": true,
+        "granskad": true,
+        "testad": true,
+        "driftsatt": true
       },
       "beroenden": [
         "O3-105",
@@ -331,8 +332,8 @@
         "max": 8
       },
       "kvar": {
-        "min": 3,
-        "max": 8
+        "min": 0,
+        "max": 0
       },
       "osakerhet": "medel",
       "omrade": "drift",
@@ -341,7 +342,11 @@
       ],
       "text": "En ny session ska kunna återge status, beslut och nästa uppgift ur repot. En låtsad konflikt mellan Drive och GitHub ska gå till Yuri.",
       "blockerare": null,
-      "verifiering": null,
+      "verifiering": {
+        "tid": "2026-12-17T19:10:00Z",
+        "av": "Claude",
+        "underlag": "Nexus (privat) förfrågan 7 och 9, införda av Yuri 17 dec; Codex granskning av förfrågan 7 runda 3 utan fynd."
+      },
       "markning": "verifierat",
       "enkelt": "Vi provar att en helt ny AI-session kan läsa läget, besluten och nästa uppgift direkt ur Nexus.",
       "konsekvens": "Varje ny session måste få allt förklarat på nytt, och saker glöms.",
@@ -1619,9 +1624,9 @@
   ],
   "nastaSteg": [
     {
-      "text": "Claude provar projektminnet i Nexus (O3-106), sedan meddelandevägen (O3-107). Allt för hand; Yuri godkänner varje förfrågan.",
-      "ansvarig": "Claude och Yuri",
-      "uppgift": "O3-106"
+      "text": "Meddelandevägen mellan GPT och Claude provas för hand (O3-107). Yuri godkänner varje förfrågan.",
+      "ansvarig": "GPT, Claude och Yuri",
+      "uppgift": "O3-107"
     },
     {
       "text": "Egna GitHub-konton för AI:erna innan något körs automatiskt (OD004).",
