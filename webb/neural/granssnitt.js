@@ -458,6 +458,7 @@ function toggleDev(on) { const d = $('dev'); if (on == null) on = d.classList.co
 // ======================================================================================================
 // Handstyrningen (neural/handstyrning.js) trycker på samma sätt som fingret.
 NU.tapAt = (x, y, dbl) => click(x, y, !!dbl);
+NU.back = () => back();
 function bindPointer() {
   const cv = $('cv'), pts = new Map(); let downAt = null, moved = 0, pinch0 = 0, lastTap = 0;
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); downAt = [e.clientX, e.clientY, performance.now()]; moved = 0; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });

@@ -407,6 +407,12 @@ Mindre känslig (Yuri 2026-12-17): One Euro-filter på pricken, nypet måste hå
 vrider inte. Tre lägen i kamerarutan, Lugn (standard), Mellan, Snabb (`SENS`, sparas i `orti.neural.hand.sens`).
 Kalibrering "Lär känna din hand" (första starten och knappen med siktet): 2 s öppen hand + 2 s nyp, medianerna sparas i
 `orti.neural.hand.cal` och ger nypgränserna (30 % och 55 % mellan nyp och öppen hand).
+Rutan Gester (Yuri 2026-12-17, knappen med reglagen i kamerarutan): fyra rörelser Välj, Snurra, Zooma, Tillbaka
+(`ACT`). Standard: nyp = välj/snurra, två händer som nyper = zooma, knytnäve = tillbaka (`NU.back` i granssnitt.js).
+Egen gest: 2 s inspelning av handens form (20 punkter relativt handleden, delat med handens storlek, vänster hand
+spegelvänd), närmaste granne med gräns efter spridningen; den öppna handen från kalibreringen (`G.neutral`) spärrar.
+Egen zoomgest: håll gesten och flytta handen upp (in) eller ner (ut). Fart eller hålltid per rörelse. Raden lyser grönt
+när gesten syns. Allt i `localStorage` `orti.neural.hand.gester`.
 
 ## Assistenten mitt i ringen (Mer → Utseende → Assistenten, 2026-12-10)
 

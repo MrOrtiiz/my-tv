@@ -6,6 +6,8 @@
  *   nyp (tumme mot pekfinger)      → tryck där pricken är (två snabba nyp = dubbeltryck)
  *   nyp och dra                    → vrid hjärnan
  *   nyp med båda händerna, dra isär → zooma in (ihop = zooma ut)
+ *   knytnäve (håll en stund)        → tillbaka ett steg
+ * Varje rörelse kan få en egen inspelad gest och egen fart/hålltid i rutan Gester (GEST, sparas i localStorage).
  * Bibliotek och modell hämtas första gången: ?mp=<mapp> och ?mpmodel=<fil> byter källa (för test).
  */
 (function () {
@@ -61,6 +63,40 @@ body.tv #b-hand{display:none!important}
 #hand-cam .hc-seg{display:flex;gap:2px;margin-top:6px;padding:2px;border-radius:999px;background:rgba(139,200,232,.06)}
 #hand-cam .hc-seg button{flex:1;height:22px;border-radius:999px;font-size:11px;color:var(--dim)}
 #hand-cam .hc-seg button[aria-pressed=true]{background:rgba(196,228,242,.14);color:var(--ink)}
+#hand-panel{position:fixed;right:184px;bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:30;width:min(380px,calc(100vw - 32px));max-height:calc(100vh - 150px);overflow:auto;padding:18px 16px 16px;border-radius:24px;background:rgba(9,24,39,.86);opacity:0;transform:translateY(8px);transition:opacity .3s,transform .35s cubic-bezier(.2,.8,.2,1);scrollbar-width:none}
+#hand-panel.on{opacity:1;transform:none}
+#hand-panel .ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+#hand-panel .ph h2{font-size:20px}
+#hand-panel .ph .done{font-size:15px;font-weight:600;color:var(--cream);padding:4px 6px}
+#hand-panel .lead{margin:0 0 12px;font-size:12.5px;color:var(--dim)}
+#hand-panel .grp{padding:12px;border-radius:16px;background:rgba(139,200,232,.05);margin-bottom:10px;transition:background .2s,box-shadow .2s,opacity .2s}
+#hand-panel .grp.hit{background:rgba(111,211,154,.1);box-shadow:inset 0 0 0 1px rgba(111,211,154,.45)}
+#hand-panel .grp.dim{opacity:.35}
+#hand-panel .rowh{display:flex;align-items:center;gap:10px}
+#hand-panel .rowh .g{width:30px;height:30px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(139,200,232,.08)}
+#hand-panel .rowh .g svg{width:17px;height:17px}
+#hand-panel .tt{flex:1;display:flex;flex-direction:column}
+#hand-panel .tt b{font-size:14.5px;font-weight:600;color:#E2F1F8}
+#hand-panel .tt small{font-size:12px;color:var(--dim)}
+#hand-panel .live{width:8px;height:8px;border-radius:50%;background:rgba(139,200,232,.18)}
+#hand-panel .grp.hit .live{background:#6FD39A;box-shadow:0 0 10px #6FD39A}
+#hand-panel .rowb{display:flex;gap:8px;margin-top:10px}
+#hand-panel .rowb button{height:32px;padding:0 12px;border-radius:10px;font-size:13px;background:rgba(139,200,232,.1)}
+#hand-panel .rowb .recb{background:rgba(255,241,207,.12);color:var(--cream)}
+#hand-panel .sl{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:var(--dim)}
+#hand-panel .sl input{flex:1;accent-color:#FFF1CF}
+#hand-panel .sl output{min-width:48px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+#hand-panel .hc-seg{display:flex;gap:2px;margin-top:10px;padding:2px;border-radius:999px;background:rgba(139,200,232,.06)}
+#hand-panel .hc-seg button{flex:1;height:28px;border-radius:999px;font-size:13px;color:var(--dim)}
+#hand-panel .hc-seg button[aria-pressed=true]{background:rgba(196,228,242,.14);color:var(--ink)}
+#hand-panel .reset{width:100%;height:40px;border-radius:14px;font-size:14px;color:#FF8A80;background:rgba(255,138,128,.08)}
+#hand-panel .recbox{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px;border-radius:12px;background:rgba(255,241,207,.06)}
+#hand-panel .recbox .ringp{width:44px;height:44px;flex:none;color:var(--cream)}
+#hand-panel .recbox .ringp svg{width:44px;height:44px;transform:rotate(-90deg)}
+#hand-panel .recbox div:nth-child(2){flex:1;display:flex;flex-direction:column;font-size:13px}
+#hand-panel .recbox small{color:var(--dim);font-size:12px}
+#hand-panel .recbox .stop{font-size:13px;color:var(--dim)}
+@media (max-width:760px){#hand-panel{left:8px;right:8px;width:auto;top:calc(env(safe-area-inset-top) + 60px);bottom:auto;max-height:calc(100vh - 230px)}}
 #hand-cal{position:fixed;left:50%;top:50%;z-index:31;width:min(340px,calc(100vw - 32px));padding:24px 22px 20px;border-radius:26px;background:rgba(9,24,39,.82);text-align:center;transform:translate(-50%,-50%);opacity:0;transition:opacity .3s}
 #hand-cal.on{opacity:1}
 #hand-cal .step{font-size:12px;color:var(--dim);margin-bottom:6px}
@@ -82,6 +118,9 @@ const ICON = {
   zoom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 15v5h-5"/><path d="M4 4l6 6M20 20l-6-6"/></svg>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
+  fist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="7" width="12" height="9" rx="3.5"/><path d="M9.5 7v4M12.5 7v4M15.5 7v4M10 16v4h6v-4"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 
@@ -127,8 +166,9 @@ function sheet() {
       <ul><li><span class="g">${ICON.point}</span><span><b>Peka</b>: en ljusprick följer din hand.</span></li>
       <li><span class="g">${ICON.pinch}</span><span><b>Nyp</b> tumme mot pekfinger för att trycka.</span></li>
       <li><span class="g">${ICON.turn}</span><span><b>Nyp och dra</b> för att vrida hjärnan.</span></li>
-      <li><span class="g">${ICON.zoom}</span><span><b>Nyp med båda händerna</b> och dra isär för att zooma.</span></li></ul>
-      <p style="margin:-4px 0 14px">Första gången lär sig O.R.T.I. hur din hand ser ut (4 sekunder).</p>
+      <li><span class="g">${ICON.zoom}</span><span><b>Nyp med båda händerna</b> och dra isär för att zooma.</span></li>
+      <li><span class="g">${ICON.fist}</span><span><b>Knytnäve</b> en stund för att gå tillbaka.</span></li></ul>
+      <p style="margin:-4px 0 14px">Allt kan ändras och spelas in med dina egna gester under Gester.</p>
       <div class="priv">${ICON.lock}<span>Kameran används bara här i webbläsaren. Ingen bild sparas eller skickas någonstans.</span></div>
       <div class="row"><button type="button" class="no">Inte nu</button><button type="button" class="yes">Starta kameran</button></div></div>`;
     document.body.appendChild(d); requestAnimationFrame(() => d.classList.add('on'));
@@ -144,23 +184,21 @@ function sheet() {
 
 function buildUi() {
   const w = document.createElement('div'); w.id = 'hand-cam'; w.className = 'glass';
-  w.innerHTML = '<div class="vid"><video playsinline muted autoplay></video><canvas></canvas></div><div class="hc-seg" role="group" aria-label="Känslighet">' + Object.keys(SENS).map(k => '<button type="button" data-s="' + k + '">' + SENS[k].n + '</button>').join('') + '</div><div class="hc-bar"><span class="st"></span><button type="button" class="cal" aria-label="Lär känna din hand igen" title="Lär känna din hand igen">' + ICON.cal + '</button><button type="button" class="x" aria-label="Stäng av handstyrningen">' + ICON.x + '</button></div>';
+  w.innerHTML = '<div class="vid"><video playsinline muted autoplay></video><canvas></canvas></div><div class="hc-bar"><span class="st"></span><button type="button" class="cal" aria-label="Gester och inställningar" title="Gester och inställningar">' + ICON.sliders + '</button><button type="button" class="x" aria-label="Stäng av handstyrningen">' + ICON.x + '</button></div>';
   document.body.appendChild(w);
   const curs = [0, 1].map(() => { const c = document.createElement('div'); c.className = 'hand-cur'; document.body.appendChild(c); return c; });
   ui = {w, video: w.querySelector('video'), cv: w.querySelector('canvas'), st: w.querySelector('.st'), curs};
   w.querySelector('.hc-bar .x').onclick = () => stop();
-  w.querySelector('.hc-bar .cal').onclick = () => calibrate();
-  w.querySelectorAll('.hc-seg button').forEach(b => b.onclick = () => setSens(b.dataset.s));
-  setSens(sens, true);
+  w.querySelector('.hc-bar .cal').onclick = () => panel ? closePanel() : openPanel();
   requestAnimationFrame(() => w.classList.add('on'));
 }
 function setSens(k, quiet) {
   if (!SENS[k]) return; sens = k; try { localStorage.setItem(SENS_KEY, k); } catch (e) {}
-  if (ui) ui.w.querySelectorAll('.hc-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === k)));
+  if (panel) panel.querySelectorAll('.hc-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === k)));
   if (!quiet) hint('Känslighet: ' + SENS[k].n + '.');
 }
 function removeUi() {
-  endCalib(); if (!ui) return; const u = ui; ui = null; u.w.classList.remove('on'); u.curs.forEach(c => c.remove()); setTimeout(() => u.w.remove(), 400);
+  endCalib(); closePanel(); if (!ui) return; const u = ui; ui = null; u.w.classList.remove('on'); u.curs.forEach(c => c.remove()); setTimeout(() => u.w.remove(), 400);
   setHover(null);
 }
 
@@ -222,6 +260,45 @@ function drawPreview(list) {
 function toScreen(p) { return [clamp((1 - (p.x - .12) / .76) * innerWidth, 0, innerWidth - 1), clamp((p.y - .12) / .7 * innerHeight, 0, innerHeight - 1)]; }
 function pinchRatio(l) { const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y); return d(l[4], l[8]) / Math.max(1e-4, d(l[0], l[9])); }
 
+// ---------------------------------------------------------------------------------------------- gesterna (inställningar)
+// Fyra rörelser. Standardgester: nyp = välj och snurra, två händer som nyper = zooma, knytnäve = tillbaka.
+// Varje rörelse kan få en egen inspelad gest (handens form, 2 s) och egen fart eller hålltid.
+const G_KEY = 'orti.neural.hand.gester';
+const ACT = {
+  valj:     {n: 'Välj',     std: 'Nyp ihop tumme och pekfinger', egenTxt: 'Gör gesten snabbt där pricken står', icon: 'pinch', p: 'hall', pn: 'Hålltid', min: 30,  max: 400,  def: 0,   unit: 'ms'},
+  snurra:   {n: 'Snurra',   std: 'Nyp och dra',                  egenTxt: 'Håll gesten och flytta handen',      icon: 'turn',  p: 'fart', pn: 'Fart',    min: .3,  max: 2.5,  def: 1,   unit: '×'},
+  zooma:    {n: 'Zooma',    std: 'Nyp med båda händerna, dra isär', egenTxt: 'Håll gesten, handen upp = in, ner = ut', icon: 'zoom', p: 'fart', pn: 'Fart', min: .3, max: 2.5, def: 1, unit: '×'},
+  tillbaka: {n: 'Tillbaka', std: 'Knytnäve en stund',            egenTxt: 'Håll gesten en stund',               icon: 'back',  p: 'hall', pn: 'Hålltid', min: 200, max: 1500, def: 600, unit: 'ms'}
+};
+let G = {};
+try { G = JSON.parse(localStorage.getItem(G_KEY) || '{}') || {}; } catch (e) { G = {}; }
+for (const k in ACT) { G[k] = Object.assign({egen: null, spread: 0}, G[k]); if (G[k][ACT[k].p] == null) G[k][ACT[k].p] = ACT[k].def; }
+function saveG() { try { localStorage.setItem(G_KEY, JSON.stringify(G)); } catch (e) {} }
+function param(k) { const v = G[k][ACT[k].p]; return k === 'valj' && !v ? SENS[sens].hold : v; }
+
+// Handens form: 20 punkter i förhållande till handleden, delat med handens storlek, vänster hand spegelvänd.
+function features(l, side) {
+  const s = Math.max(1e-4, Math.hypot(l[0].x - l[9].x, l[0].y - l[9].y)), m = side === 'Left' ? -1 : 1, f = [];
+  for (let i = 1; i < 21; i++) f.push(m * (l[i].x - l[0].x) * 4 / 3 / s, (l[i].y - l[0].y) / s);
+  return f;
+}
+function fdist(a, b) { let t = 0; for (let i = 0; i < a.length; i += 2) t += Math.hypot(a[i] - b[i], a[i + 1] - b[i + 1]); return t / (a.length / 2); }
+function nearest(f, set) { let d = 1e9; for (const t of set) { const x = fdist(f, t); if (x < d) d = x; } return d; }
+function limit(k) { return clamp((G[k].spread || .05) * 3 + .1, .15, .42); }
+function isFist(l) { const s = Math.hypot(l[0].x - l[9].x, l[0].y - l[9].y); return [8, 12, 16, 20].every(i => Math.hypot(l[i].x - l[0].x, l[i].y - l[0].y) < 1.15 * s) && pinchRatio(l) > .15; }
+// Vilken gest visar handen just nu? Egna gester först, sedan knytnäve, sedan nyp.
+function classify(l, side, prev, TH) {
+  const f = features(l, side); let best = null, bd = 1e9;
+  for (const k in ACT) if (G[k].egen) { const d = nearest(f, G[k].egen); if (d < limit(k) && d < bd) { bd = d; best = 'c:' + k; } }
+  if (best && G.neutral && nearest(f, G.neutral) < bd) best = null; // liknar mer din vanliga öppna hand
+  if (best) return best;
+  if (isFist(l)) return 'fist';
+  const r = pinchRatio(l);
+  return (prev === 'pinch' ? r < TH.off : r < TH.on) ? 'pinch' : null;
+}
+const poseOf = {valj: () => G.valj.egen ? 'c:valj' : 'pinch', snurra: () => G.snurra.egen ? 'c:snurra' : 'pinch', zooma: () => G.zooma.egen ? 'c:zooma' : null, tillbaka: () => G.tillbaka.egen ? 'c:tillbaka' : 'fist'};
+function holdFor(pose) { if (pose === poseOf.valj()) return param('valj'); if (pose === 'pinch') return SENS[sens].hold; return 120; }
+
 // ---------------------------------------------------------------------------------------------- kalibrering
 // Två steg à 2 sekunder med handen synlig: öppen hand, sedan nyp. Medianen av varje steg sparas.
 const CAL_STEPS = [
@@ -248,57 +325,143 @@ function calibFeed(list, now) {
   const c = calib, dt = c.last ? Math.min(100, now - c.last) : 0; c.last = now;
   if (!list.length) { drawCalib(); return; }
   const r = pinchRatio(list[0].lm); c.got.push(r); c.ms += dt;
+  if (c.step === 0 && c.got.length % 3 === 0) (c.neu = c.neu || []).push(features(list[0].lm, list[0].side));
   if (c.ms < 2000) { if ((c.ms / 100 | 0) !== (c.drawn | 0)) { c.drawn = c.ms / 100 | 0; drawCalib(); } return; }
   const med = c.got.slice().sort((a, b) => a - b)[c.got.length >> 1];
   if (c.step === 0) { c.open = med; c.step = 1; c.got = []; c.ms = 0; drawCalib(); return; }
   if (!(c.open > med * 1.8)) { drawCalib(false, true); c.ms = -1e9; return; }
   cal = {open: c.open, closed: med}; try { localStorage.setItem(CAL_KEY, JSON.stringify(cal)); } catch (e) {}
+  if (c.neu && c.neu.length) { G.neutral = c.neu.slice(0, 24); saveG(); }
   c.ms = -1e9; drawCalib(true);
 }
 
 function process(list, now) {
   if (calib) { if (ui) ui.curs.forEach(c => c.classList.remove('on')); if (calib.ms >= 0) calibFeed(list, now); if (ui) setStatus(list.length ? 'Lär känna din hand' : 'Visa handen', !!list.length); return; }
-  const P = SENS[sens], TH = thresholds();
+  if (rec) { recFeed(list, now); return; }
+  const P = SENS[sens], TH = thresholds(), sel = poseOf.valj(), rot = poseOf.snurra(), zp = poseOf.zooma(), bk = poseOf.tillbaka();
   const seen = {};
-  list.forEach((h, i) => {
+  list.forEach(h => {
     const l = h.lm, k = h.side; seen[k] = 1;
-    const st = hands[k] || (hands[k] = {x: 0, y: 0, fx: {}, fy: {}, pinch: false, cand: 0, t0: 0, x0: 0, y0: 0, moved: 0, used: false, seen: now});
-    const mid = {x: (l[4].x + l[8].x) / 2, y: (l[4].y + l[8].y) / 2};
-    const r = pinchRatio(l), wasPinch = st.pinch, dt = Math.max(.008, Math.min(.1, (now - st.seen) / 1000 || .033));
-    // nyp: under gränsen en stund (hold) → nyp; släpps först över den högre gränsen (inget fladder)
-    if (!wasPinch) { if (r < TH.on) { st.cand = st.cand || now; st.pinch = now - st.cand >= P.hold; } else st.cand = 0; }
-    else if (r > TH.off) { st.pinch = false; st.cand = 0; }
-    const [tx, ty] = toScreen(mid); // punkten mellan tumme och pekfinger står still när man nyper
+    const st = hands[k] || (hands[k] = {x: 0, y: 0, fx: {}, fy: {}, pose: null, raw: null, cand: null, ct: 0, miss: 0, t0: 0, x0: 0, y0: 0, moved: 0, used: false, seen: now});
+    const dt = Math.max(.008, Math.min(.1, (now - st.seen) / 1000 || .033));
+    const raw = classify(l, k, st.pose, TH); st.raw = raw;
+    const [tx, ty] = toScreen({x: (l[4].x + l[8].x) / 2, y: (l[4].y + l[8].y) / 2}); // punkten mellan tumme och pekfinger
     st.px = st.x; st.py = st.y; st.x = euro(st.fx, tx, dt, P); st.y = euro(st.fy, ty, dt, P); st.seen = now;
-    if (st.pinch && !wasPinch) { st.t0 = now; st.x0 = st.cx != null ? st.cx : st.x; st.y0 = st.cy != null ? st.cy : st.y; st.moved = 0; st.used = false; st.px = st.x; st.py = st.y; }
-    if (!st.pinch && !st.cand) { st.cx = st.x; st.cy = st.y; } // där pricken stod precis innan nypet började
-    st.idx = i;
+    const was = st.pose;
+    // en gest räknas först när den hållits en stund; släpps när den varit borta i tre bilder
+    if (raw && raw !== st.pose) { if (st.cand !== raw) { st.cand = raw; st.ct = now; } if (now - st.ct >= holdFor(raw)) { st.pose = raw; st.miss = 0; } }
+    else if (raw === st.pose) { st.miss = 0; st.cand = null; }
+    if (!raw) { st.cand = null; if (st.pose && ++st.miss >= (st.pose === 'pinch' ? 1 : 3)) st.pose = null; }
+    st.ended = was && was !== st.pose ? was : null;
+    if (st.pose && st.pose !== was) { st.t0 = now; st.x0 = st.cx != null ? st.cx : st.x; st.y0 = st.cy != null ? st.cy : st.y; st.moved = 0; st.used = false; st.px = st.x; st.py = st.y; }
+    if (!st.pose && !st.cand) { st.cx = st.x; st.cy = st.y; } // där pricken stod precis innan gesten började
   });
-  for (const k in hands) if (!seen[k] && now - hands[k].seen > 350) { if (hands[k].pinch) S.dragging = false; delete hands[k]; }
-  const ks = Object.keys(hands).filter(k => seen[k]), pin = ks.filter(k => hands[k].pinch);
+  for (const k in hands) if (!seen[k] && now - hands[k].seen > 350) { if (hands[k].pose) S.dragging = false; delete hands[k]; }
+  const ks = Object.keys(hands).filter(k => seen[k]);
+  if (panel) { livePanel(ks.map(k => hands[k])); cursors(ks); setStatus(ks.length ? 'Ser din hand' : 'Visa handen', !!ks.length); return; }
+  let mode = '';
 
-  if (pin.length >= 2) { // två händer: zooma
-    const a = hands[pin[0]], b = hands[pin[1]], d = Math.hypot(a.x - b.x, a.y - b.y);
-    if (zoomD) S.zoom(Math.pow(clamp(zoomD / d, .8, 1.25), P.zoom)); zoomD = d; a.used = b.used = true; S.dragging = false;
+  const two = !zp && ks.length >= 2 && hands[ks[0]].pose === 'pinch' && hands[ks[1]].pose === 'pinch';
+  if (two) { // två händer som nyper: zooma
+    const a = hands[ks[0]], b = hands[ks[1]], d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (zoomD) S.zoom(Math.pow(clamp(zoomD / d, .8, 1.25), P.zoom * G.zooma.fart)); zoomD = d; a.used = b.used = true; S.dragging = false; mode = 'Zoomar';
   } else {
     zoomD = 0;
-    if (pin.length === 1) { // en hand: vrid när den dras
-      const s = hands[pin[0]]; let dx = s.x - s.px, dy = s.y - s.py; s.moved = Math.max(s.moved, Math.hypot(s.x - s.x0, s.y - s.y0));
+    for (const k of ks) {
+      const s = hands[k]; if (!s.pose) continue;
+      let dx = s.x - s.px, dy = s.y - s.py; s.moved = Math.max(s.moved, Math.hypot(s.x - s.x0, s.y - s.y0));
       if (Math.hypot(dx, dy) < P.dead) dx = dy = 0;
-      if (!s.used && s.moved > P.drag && overCanvas(s.x0, s.y0)) { s.used = true; S.dragging = true; }
-      if (s.used && S.dragging) { S.rotate(dx * P.rot, dy * P.rot * .85); }
+      if (s.pose === zp) { S.zoom(Math.exp(dy * .004 * G.zooma.fart)); s.used = true; mode = 'Zoomar'; continue; }
+      if (s.pose === bk) { if (!s.used && now - s.t0 >= G.tillbaka.hall) { s.used = true; NU.back && NU.back(); hint('Tillbaka'); } mode = 'Tillbaka'; continue; }
+      if (s.pose === rot) {
+        const shared = rot === sel; // samma gest som Välj: vrid först när handen dragits en bit
+        if (!s.used && (!shared || (s.moved > P.drag && overCanvas(s.x0, s.y0)))) { s.used = true; S.dragging = true; }
+        if (s.used && S.dragging) { S.rotate(dx * P.rot * G.snurra.fart, dy * P.rot * .85 * G.snurra.fart); mode = 'Snurrar'; }
+      }
     }
   }
-  // släppta nyp: tryck
-  for (const k of ks) { const s = hands[k]; if (s._was && !s.pinch) { if (!s.used && s.moved <= P.drag && now - s.t0 < 900) tap(s.x0, s.y0, now); else if (s.used) S.dragging = false; } s._was = s.pinch; }
+  // avslutade gester: tryck
+  for (const k of ks) { const s = hands[k]; if (!s.ended) continue; if (s.ended === sel && !s.used && s.moved <= P.drag && now - s.t0 < 900) tap(s.x0, s.y0, now); if (s.ended === rot) S.dragging = false; }
 
-  // prickarna och vad de står på
-  if (ui) ui.curs.forEach((c, i) => { const k = ks[i], s = k && hands[k]; c.classList.toggle('on', !!s); if (!s) return; c.style.transform = `translate(${s.x}px,${s.y}px)`; c.classList.toggle('pinch', s.pinch); });
+  cursors(ks);
   const p = ks.length ? hands[ks[0]] : null;
-  if (p && !p.pinch) { const el = target(p.x, p.y); setHover(el && el.id !== 'cv' ? el : null); if (el && el.id === 'cv') { const h = S.pick(p.x, p.y); S.hover = h; } }
+  if (p && !p.pose) { const el = target(p.x, p.y); setHover(el && el.id !== 'cv' ? el : null); if (el && el.id === 'cv') { const h = S.pick(p.x, p.y); S.hover = h; } }
   else if (!p) { setHover(null); }
-  if (ui) setStatus(!ks.length ? 'Visa handen' : pin.length >= 2 ? 'Zoomar' : pin.length && hands[pin[0]].used ? 'Vrider' : 'Ser din hand', !!ks.length);
+  if (ui) setStatus(!ks.length ? 'Visa handen' : mode || 'Ser din hand', !!ks.length);
 }
+function cursors(ks) {
+  if (ui) ui.curs.forEach((c, i) => { const k = ks[i], s = k && hands[k]; c.classList.toggle('on', !!s); if (!s) return; c.style.transform = `translate(${s.x}px,${s.y}px)`; c.classList.toggle('pinch', !!s.pose); });
+}
+
+// ---------------------------------------------------------------------------------------------- rutan Gester
+let panel = null, rec = null;
+function fmt(k) { const a = ACT[k], v = param(k); return a.unit === 'ms' ? (Math.round(v / 10) / 100).toFixed(2).replace('.', ',') + ' s' : String(Math.round(v * 10) / 10).replace('.', ',') + '×'; }
+function openPanel() {
+  if (panel || !ui) return;
+  const d = document.createElement('div'); d.id = 'hand-panel'; d.className = 'glass'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Gester');
+  document.body.appendChild(d); panel = d; renderPanel(); requestAnimationFrame(() => d.classList.add('on'));
+  hint('Prova en gest: raden lyser när O.R.T.I. ser den.');
+}
+function closePanel() { if (!panel) return; const d = panel; panel = null; rec = null; d.classList.remove('on'); setTimeout(() => d.remove(), 300); }
+function renderPanel() {
+  const d = panel; if (!d) return;
+  let h = '<div class="ph"><h2>Gester</h2><button type="button" class="done">Klar</button></div><p class="lead">Ställ in hur du gör varje rörelse. Spela in en egen gest genom att hålla handen still i 2 sekunder.</p>';
+  for (const k in ACT) {
+    const a = ACT[k], g = G[k], val = a.unit === 'ms' && k === 'valj' && !g.hall ? SENS[sens].hold : g[a.p];
+    h += `<section class="grp" data-k="${k}"><div class="rowh"><span class="g">${ICON[a.icon]}</span><div class="tt"><b>${a.n}</b><small>${g.egen ? 'Din egen gest · ' + a.egenTxt : a.std}</small></div><i class="live" aria-hidden="true"></i></div>
+      <div class="rowb"><button type="button" class="recb">${g.egen ? 'Spela in igen' : 'Spela in egen gest'}</button>${g.egen ? '<button type="button" class="stdb">Använd standard</button>' : ''}</div>
+      <label class="sl"><span>${a.pn}</span><input type="range" min="${a.min}" max="${a.max}" step="${a.unit === 'ms' ? 10 : .1}" value="${val}" aria-label="${a.pn} för ${a.n}"><output>${fmt(k)}</output></label></section>`;
+  }
+  h += `<section class="grp"><div class="rowh"><span class="g">${ICON.point}</span><div class="tt"><b>Pricken</b><small>Hur lugnt pricken följer handen</small></div></div>
+    <div class="hc-seg" role="group" aria-label="Känslighet">${Object.keys(SENS).map(k => `<button type="button" data-s="${k}" aria-pressed="${k === sens}">${SENS[k].n}</button>`).join('')}</div>
+    <div class="rowb"><button type="button" class="calb">Lär känna din hand igen</button></div></section>
+    <button type="button" class="reset">Återställ alla gester</button>`;
+  d.innerHTML = h;
+  d.querySelector('.done').onclick = closePanel;
+  d.querySelector('.calb').onclick = () => { closePanel(); calibrate(); };
+  d.querySelectorAll('.hc-seg button').forEach(b => b.onclick = () => { setSens(b.dataset.s); renderPanel(); });
+  d.querySelector('.reset').onclick = () => { for (const k in ACT) { G[k] = {egen: null, spread: 0}; G[k][ACT[k].p] = ACT[k].def; } saveG(); renderPanel(); hint('Alla gester är tillbaka till standard.'); };
+  d.querySelectorAll('section[data-k]').forEach(sec => {
+    const k = sec.dataset.k, a = ACT[k];
+    sec.querySelector('.recb').onclick = () => startRec(k);
+    const sb = sec.querySelector('.stdb'); if (sb) sb.onclick = () => { G[k].egen = null; saveG(); renderPanel(); };
+    const r = sec.querySelector('input'); r.oninput = () => { G[k][a.p] = +r.value; saveG(); sec.querySelector('output').textContent = fmt(k); };
+  });
+}
+function livePanel(hs) {
+  if (!panel || rec) return;
+  const poses = hs.map(s => s.pose || s.cand).filter(Boolean), two = !G.zooma.egen && hs.length >= 2 && hs.every(s => (s.pose || s.cand) === 'pinch');
+  panel.querySelectorAll('section[data-k]').forEach(sec => {
+    const k = sec.dataset.k, p = poseOf[k]();
+    sec.classList.toggle('hit', k === 'zooma' ? (two || (!!p && poses.includes(p))) : (!two && poses.includes(p)));
+  });
+}
+function startRec(k) {
+  rec = {k, got: [], ms: 0, last: 0}; const sec = panel.querySelector(`section[data-k="${k}"]`);
+  panel.querySelectorAll('section').forEach(s => s.classList.toggle('dim', s !== sec));
+  const box = document.createElement('div'); box.className = 'recbox';
+  box.innerHTML = `<div class="ringp"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="rgba(139,200,232,.15)" stroke-width="4"/><circle class="arc" cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="176" stroke-dashoffset="176"/></svg></div><div><b>Visa din gest för ${ACT[k].n}</b><small>Håll handen still tills ringen är full.</small></div><button type="button" class="stop">Avbryt</button>`;
+  sec.appendChild(box); rec.box = box;
+  box.querySelector('.stop').onclick = () => { rec = null; renderPanel(); };
+}
+function recFeed(list, now) {
+  const r = rec, dt = r.last ? Math.min(100, now - r.last) : 0; r.last = now;
+  if (ui) { ui.curs.forEach(c => c.classList.remove('on')); setStatus(list.length ? 'Spelar in' : 'Visa handen', !!list.length); }
+  if (!list.length || !r.box) return;
+  r.got.push(features(list[0].lm, list[0].side)); r.ms += dt;
+  r.box.querySelector('.arc').setAttribute('stroke-dashoffset', String(176 * (1 - Math.min(1, r.ms / 2000))));
+  if (r.ms < 2000) return;
+  const set = r.got.filter((_, i) => i % 2 === 0).slice(0, 30), k = r.k;
+  // hur lika proverna är varandra (för gränsen) och om gesten krockar med en annan
+  let sp = 0; for (const f of set) { let m = 1e9; for (const g of set) if (g !== f) m = Math.min(m, fdist(f, g)); sp += m; } sp /= set.length;
+  let clash = null;
+  for (const o in ACT) if (o !== k && G[o].egen && nearest(set[set.length >> 1], G[o].egen) < Math.max(limit(o), .2)) clash = ACT[o].n;
+  if (!clash && G.neutral && nearest(set[set.length >> 1], G.neutral) < .2) clash = 'din vanliga öppna hand';
+  rec = null;
+  if (clash) { renderPanel(); hint('Gesten liknar ' + clash + '. Välj en annan gest och försök igen.'); return; }
+  G[k].egen = set; G[k].spread = sp; saveG(); renderPanel(); hint('Sparat. Prova gesten för ' + ACT[k].n + ' nu.');
+}
+
 function target(x, y) {
   const el = document.elementFromPoint(x, y); if (!el) return null;
   if (el.id === 'cv') return el;
@@ -322,6 +485,6 @@ function init() {
   document.addEventListener('visibilitychange', () => { if (document.hidden && on) stop(); });
   addEventListener('pagehide', stop);
 }
-NU.hand = {start, stop, get on() { return on; }, _process: process, calibrate, setSens, get calib() { return cal; }, _buildUi: () => { if (!ui) buildUi(); on = true; }};
+NU.hand = {start, stop, get on() { return on; }, _process: process, calibrate, setSens, openPanel, closePanel, startRec, get calib() { return cal; }, get gester() { return G; }, _buildUi: () => { if (!ui) buildUi(); on = true; }};
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
