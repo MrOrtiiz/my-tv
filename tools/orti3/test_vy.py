@@ -3,6 +3,7 @@
 Kör från repots rot:  python3 -m http.server 8800 &  python3 tools/orti3/test_vy.py [mapp för skärmbilder]
 Kräver pip-paketet playwright och Chrome (/usr/bin/google-chrome).
 """
+import re
 import json, sys, os, datetime
 from playwright.sync_api import sync_playwright
 
@@ -36,7 +37,7 @@ with sync_playwright() as pw:
     body = p.inner_text('#o3')
     t('Vi är här', 'Vi är här' in body, body[:300])
     t('aktuell data', 'Aktuell' in body)
-    t('intervall, ingen exakt procent', '0–5 %' in body)
+    t('intervall, ingen exakt procent', bool(re.search(r'\d+–\d+ %', body)))
     t('senast verifierad', 'senast verifierad' in body)
     t('projekt- och driftstatus skils', 'inte driftstatus' in body)
     t('vänsterpanelen har ingången', 'ORTI 3.0' in p.inner_text('#o3sec') and 'Vi är här' in p.inner_text('#o3sec'))

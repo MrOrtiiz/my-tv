@@ -16,7 +16,7 @@ t('källan är giltig', errs.length === 0, errs);
 
 // 2. Kontrollen hittar fel
 const bad = (name, mut, re) => { const d = clone(); mut(d); const e = O3.validate(d); t('hittar: ' + name, e.some(x => re.test(x)), e); };
-bad('klar utan verifiering', d => { const u = d.uppgifter.find(u => u.id === 'O3-104'); u.status = 'klar'; u.kvar = {min: 0, max: 0}; u.steg.implementerad = true; }, /kräver verifiering/);
+bad('klar utan verifiering', d => { const u = d.uppgifter.find(u => u.id === 'O3-106'); u.status = 'klar'; u.kvar = {min: 0, max: 0}; u.steg.implementerad = true; }, /kräver verifiering/);
 bad('klar med kvar', d => { d.uppgifter.find(u => u.status === 'klar').kvar = {min: 1, max: 2}; }, /kvar är inte 0/);
 bad('okänt beroende', d => { d.uppgifter[0].beroenden = ['O3-999']; }, /okänt beroende/);
 bad('cykel', d => { d.uppgifter.find(u => u.id === 'O3-104').beroenden = ['O3-101']; }, /Cykel/);

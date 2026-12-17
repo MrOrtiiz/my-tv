@@ -3,20 +3,19 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 3,
+    "revision": 4,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-17T14:20:00Z",
+  "uppdaterad": "2026-12-17T17:00:00Z",
   "verifierad": {
-    "tid": "2026-12-17T14:10:00Z",
+    "tid": "2026-12-17T17:00:00Z",
     "av": "Claude",
     "underlag": [
-      "Nexus-repot (privat) kontrollerat via GitHub 2026-12-17: ingen ändring sedan 2026-12-11 (utkasten PR 1 och PR 2 oförändrade, huvudgrenen orörd).",
-      "my-tv (publikt): PR 13 fortfarande utkast utan granskning; claude/neural-universe-test vid b886e81; claude/handstyrning-test vid 0d14cd6 (2026-12-17).",
-      "Mac mini: Claudes prisläge och förslag 15 dec (projektets anteckningar). Yuri har inte valt.",
-      "Etapp 2–3 bygger fortfarande på O.R.T.I. 2.0-roadmapen (avstämd 2026-12-10) och är inte avstämda på nytt.",
-      "Yuri 17 dec: Mac mini 32/256 beställd, UniFi med uppdelat nätverk, oklart om Nexus ligger på Macen eller PC:n."
+      "Nexus (privat) kontrollerat via GitHub 2026-12-17: grunden och rättelserna införda av Yuri, huvudgrenen skyddad (GitHub Pro), ägarbesluten införda i beslutsregistret.",
+      "Säkerhetskontrollerna av AI-kontona på MacBook Air 17 dec: alla passiva kontroller godkända; testet med AI:erna igång återstår.",
+      "Yuri 17 dec: Mac mini 32/256 beställd, UniFi med uppdelat nätverk, Nexus finns i dag på MacBook Air M4.",
+      "Etapp 2–3 bygger fortfarande på O.R.T.I. 2.0-roadmapen (avstämd 2026-12-10) och är inte avstämda på nytt."
     ]
   },
   "maxAlderDagar": 7,
@@ -49,7 +48,7 @@
       "markning": "verifierat",
       "slutdatum": {
         "datum": null,
-        "grund": "Inget datum är beslutat. Nästa steg väntar på Yuris ägarbeslut."
+        "grund": "Inget datum är beslutat. Ägarbesluten är tagna; nästa steg är det begränsade testet av AI:erna."
       },
       "osakerhet": "medel",
       "omrade": "drift"
@@ -105,12 +104,12 @@
       "namn": "Nexus-grunden: regler, register och överlämning",
       "ansvarig": "GPT",
       "granskare": "Claude",
-      "status": "blockerad",
+      "status": "klar",
       "steg": {
         "implementerad": true,
         "granskad": true,
         "testad": false,
-        "driftsatt": false
+        "driftsatt": true
       },
       "beroenden": [
         "O3-104"
@@ -120,8 +119,8 @@
         "max": 14
       },
       "kvar": {
-        "min": 1,
-        "max": 3
+        "min": 0,
+        "max": 0
       },
       "osakerhet": "lag",
       "omrade": "drift",
@@ -129,15 +128,15 @@
         "k:gpt-github",
         "k:claude-github"
       ],
-      "text": "Utkastet är skrivet och granskat två gånger av Claude (runda 2: godkänt med villkor). Inte infört: två P1-punkter är öppna ägarbeslut. Granskad betyder här en dokumentgranskning, inte ett test av någon teknik.",
-      "blockerare": "Väntar på Yuris ägarbeslut (O3-104) och på att Yuri själv för in den.",
+      "text": "Grundreglerna är införda i Nexus huvudgren. Yuri godkände och förde in dem själv med sitt eget konto.",
+      "blockerare": null,
       "verifiering": {
-        "tid": "2026-12-12T01:05:00Z",
+        "tid": "2026-12-17T17:00:00Z",
         "av": "Claude",
-        "underlag": "Nexus PR 1 (privat, utkast) vid 937c801, granskningskommentar runda 2 2026-12-11."
+        "underlag": "Nexus (privat) huvudgren 2026-12-17: sammanfogad via förfrågan 3, godkänd av Yuri på exakt commit."
       },
       "markning": "verifierat",
-      "enkelt": "Grundreglerna för hur Claude och ChatGPT jobbar tillsammans i Nexus. Texten är skriven och kontrollerad, men inte införd.",
+      "enkelt": "Grundreglerna för hur Claude och ChatGPT jobbar tillsammans i Nexus. Klara och införda.",
       "konsekvens": "Utan dem finns inga gemensamma regler, så de två AI:erna kan krocka eller göra saker du inte godkänt.",
       "risk": "Om grunden ändras igen behövs en sista granskningsrunda (runda 3), vilket tar längre tid."
     },
@@ -148,10 +147,10 @@
       "namn": "Oberoende granskning av grunden",
       "ansvarig": "Claude",
       "granskare": "Yuri",
-      "status": "granskning",
+      "status": "klar",
       "steg": {
         "implementerad": true,
-        "granskad": false,
+        "granskad": true,
         "testad": false,
         "driftsatt": false
       },
@@ -161,24 +160,25 @@
         "max": 6
       },
       "kvar": {
-        "min": 0.5,
-        "max": 2
+        "min": 0,
+        "max": 0
       },
       "osakerhet": "lag",
       "omrade": "drift",
       "komponenter": [
         "k:claude-github"
       ],
-      "text": "Runda 1 och 2 av högst 3 är gjorda. Yuri är granskare av själva granskningen. En runda 3 behövs om grunden ändras igen.",
+      "text": "Två granskningsrundor räckte. Ingen runda 3 behövdes eftersom grunden och rättelserna fördes in i den granskade formen.",
       "verifiering": {
-        "tid": "2026-12-12T01:05:00Z",
+        "tid": "2026-12-17T17:00:00Z",
         "av": "Claude",
-        "underlag": "Nexus uppgiftsregister: RUNDA 2 SLUTFÖRD, 2026-12-11."
+        "underlag": "Nexus huvudgren 2026-12-17: innehållet identiskt med den granskade versionen (diff tom)."
       },
       "markning": "verifierat",
       "enkelt": "Claudes kontroll av grundreglerna. Två av högst tre rundor är gjorda; du tittar på resultatet.",
       "konsekvens": "Utan din titt vet ingen att granskningen räcker.",
-      "risk": "Liten risk. Hittas nya fel blir det runda 3, sedan måste du avgöra resten själv."
+      "risk": "Liten risk. Hittas nya fel blir det runda 3, sedan måste du avgöra resten själv.",
+      "blockerare": null
     },
     {
       "id": "O3-103",
@@ -187,12 +187,12 @@
       "namn": "Rättelser efter granskningsrunda 2",
       "ansvarig": "Claude",
       "granskare": "GPT",
-      "status": "blockerad",
+      "status": "klar",
       "steg": {
         "implementerad": true,
         "granskad": true,
         "testad": false,
-        "driftsatt": false
+        "driftsatt": true
       },
       "beroenden": [
         "O3-104"
@@ -202,8 +202,8 @@
         "max": 4
       },
       "kvar": {
-        "min": 0.5,
-        "max": 2
+        "min": 0,
+        "max": 0
       },
       "osakerhet": "lag",
       "omrade": "drift",
@@ -211,12 +211,12 @@
         "k:claude-github",
         "k:gpt-github"
       ],
-      "text": "GPT:s omgranskning (runda 2) gav godkänt med villkor; de två senaste fynden är stängda. Utkastet ligger ovanpå grunden, så ordningen mellan de två utkasten avgör om grunden behöver en runda 3.",
-      "blockerare": "Yuri beslutar ordningen mellan de två utkasten och för in dem.",
+      "text": "Rättelserna är införda tillsammans med grunden, i den ordning Claude föreslog.",
+      "blockerare": null,
       "verifiering": {
-        "tid": "2026-12-12T01:05:00Z",
+        "tid": "2026-12-17T17:00:00Z",
         "av": "Claude",
-        "underlag": "Nexus PR 2 (privat, utkast) vid 88c4efe, GPT:s granskningskommentar runda 2 2026-12-11."
+        "underlag": "Nexus huvudgren 2026-12-17: rättelserna ingår i förfrågan 3, godkänd och införd av Yuri."
       },
       "markning": "verifierat",
       "enkelt": "Rättelserna efter andra granskningen. ChatGPT har godkänt dem med villkor.",
@@ -230,12 +230,12 @@
       "namn": "Yuris ägarbeslut för grunden",
       "ansvarig": "Yuri",
       "granskare": null,
-      "status": "planerad",
+      "status": "klar",
       "steg": {
-        "implementerad": false,
-        "granskad": false,
+        "implementerad": true,
+        "granskad": true,
         "testad": false,
-        "driftsatt": false
+        "driftsatt": true
       },
       "beroenden": [],
       "insats": {
@@ -243,17 +243,21 @@
         "max": 3
       },
       "kvar": {
-        "min": 1,
-        "max": 3
+        "min": 0,
+        "max": 0
       },
       "osakerhet": "medel",
       "omrade": "drift",
       "komponenter": [
         "k:github"
       ],
-      "text": "Bekräfta, ändra eller avvisa D001–D008, och välj hur godkännanden skyddas och spåras (OD001, OD003). Besluten ska komma från Yuri i en kanal som går att skilja från agenternas delade konto.",
+      "text": "Yuri bekräftade D001–D007, ändrade D008 (allt i GitHub, Drive bara kopia) och avgjorde OD001–OD004 den 17 dec: GitHub Pro med skyddad huvudgren, ingen betald pilot nu, Yuri godkänner med sitt eget konto, egna GitHub-konton för AI:erna före automation.",
       "blockerare": null,
-      "verifiering": null,
+      "verifiering": {
+        "tid": "2026-12-17T17:00:00Z",
+        "av": "Claude",
+        "underlag": "Yuris beslutskort i Claude-projektet 2026-12-17 15:52–16:19 UTC; införda i Nexus beslutsregister via förfrågan 4, godkänd och sammanfogad av Yuri."
+      },
       "markning": "verifierat",
       "enkelt": "Du svarar på några frågor: stämmer de åtta grundbesluten, och hur ska ditt godkännande se ut så att det syns att det är du?",
       "konsekvens": "Inget i Nexus kan föras in förrän du svarat. Allt annat väntar.",
@@ -266,12 +270,12 @@
       "namn": "Yuri för in grunden och rättelserna",
       "ansvarig": "Yuri",
       "granskare": null,
-      "status": "planerad",
+      "status": "klar",
       "steg": {
-        "implementerad": false,
-        "granskad": false,
+        "implementerad": true,
+        "granskad": true,
         "testad": false,
-        "driftsatt": false
+        "driftsatt": true
       },
       "beroenden": [
         "O3-101",
@@ -284,17 +288,21 @@
         "max": 1
       },
       "kvar": {
-        "min": 0.5,
-        "max": 1
+        "min": 0,
+        "max": 0
       },
       "osakerhet": "lag",
       "omrade": "drift",
       "komponenter": [
         "k:github"
       ],
-      "text": "Bara Yuri får föra in i Nexus huvudgren, efter oberoende granskning av exakt commit.",
+      "text": "Yuri förde själv in grunden och rättelserna i Nexus huvudgren. Huvudgrenen är tekniskt skyddad: ändringar kräver förfrågan och Yuris godkännande.",
       "blockerare": null,
-      "verifiering": null,
+      "verifiering": {
+        "tid": "2026-12-17T17:00:00Z",
+        "av": "Claude",
+        "underlag": "Nexus huvudgren 2026-12-17 (förfrågan 3) och branchskyddet kontrollerat via GitHubs API."
+      },
       "markning": "verifierat",
       "enkelt": "Du trycker själv på knappen som för in reglerna i Nexus. Bara du får göra det.",
       "konsekvens": "Nexus fortsätter vara ett utkast.",
@@ -426,9 +434,9 @@
       "namn": "Kontroll att AI:erna är avskilda (före agenttesterna)",
       "ansvarig": "Claude",
       "granskare": "GPT",
-      "status": "planerad",
+      "status": "pagar",
       "steg": {
-        "implementerad": false,
+        "implementerad": true,
         "granskad": false,
         "testad": false,
         "driftsatt": false
@@ -441,8 +449,8 @@
         "max": 6
       },
       "kvar": {
-        "min": 2,
-        "max": 6
+        "min": 1,
+        "max": 3
       },
       "osakerhet": "hog",
       "omrade": "drift",
@@ -451,11 +459,15 @@
         "k:gpt-github",
         "k:claude-github"
       ],
-      "text": "Teknisk kontroll av konton, behörigheter, nycklar och nätverk innan GPT och Claude provar att skicka uppgifter till varandra. Behöver inte vänta på att Nexus-grunden förs in. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "text": "Gjort 17 dec: AI-kontona på Macen saknar administratörsrätt och inloggningar, är spärrade från hemnätet (även Home Assistant) men når GitHub, Codex sandlåda nekar skrivning och nät, och GitHub-kontot har inga nycklar eller tokens. Kvar: ett begränsat test av hur AI:erna beter sig när de faktiskt körs, efter Yuris ja.",
       "blockerare": null,
-      "verifiering": null,
-      "markning": "forslag",
-      "enkelt": "Vi kontrollerar på riktigt att AI:erna inte kommer åt mer än de ska, innan de börjar prova att jobba ihop.",
+      "verifiering": {
+        "tid": "2026-12-17T17:00:00Z",
+        "av": "Claude",
+        "underlag": "Passiva kontroller som Yuri körde på MacBook Air och Claude granskade 2026-12-17 (råutdata hålls utanför det publika repot)."
+      },
+      "markning": "verifierat",
+      "enkelt": "Vi har kontrollerat att AI:erna inte kommer åt mer än de ska. Ett sista prov återstår: att se hur de beter sig när de är igång.",
       "konsekvens": "Agenttesterna kan köras med för breda behörigheter utan att någon märker det.",
       "risk": "Hittas en för bred behörighet måste den stängas först, vilket kan skjuta upp testerna."
     },
@@ -531,7 +543,7 @@
         "k:github"
       ],
       "text": "Isolerade sessioner, separata identiteter, kostnadstak och stoppfunktion. Obevakad och automatisk körning är förbjuden tills Yuri skriftligen godkänt aktivering. Räknas inte in i timmarna.",
-      "blockerare": "Kräver godkänd säkerhetsgranskning (O3-108) och Yuris beslut OD002 och OD004. Budgeten för nya API-kostnader är 0 kr.",
+      "blockerare": "Kräver godkänd säkerhetsgranskning (O3-108) och egna GitHub-konton för AI:erna (Yuris beslut OD004). Ingen betald pilot nu (OD002). Budgeten för nya API-kostnader är 0 kr.",
       "verifiering": null,
       "markning": "verifierat",
       "enkelt": "Bara om du vill: att AI:erna får jobba själva utan att du sitter bredvid.",
@@ -1536,29 +1548,6 @@
   ],
   "beslut": [
     {
-      "id": "B1",
-      "fraga": "Bekräfta, ändra eller avvisa D001–D008, och välj hur godkännanden skyddas och spåras (OD001, OD003).",
-      "forslag": "Svara punkt för punkt i en kanal som är din egen, inte agenternas delade konto.",
-      "paverkar": [
-        "O3-104",
-        "O3-101"
-      ],
-      "senast": null,
-      "markning": "verifierat"
-    },
-    {
-      "id": "B2",
-      "fraga": "I vilken ordning ska de två Nexus-utkasten föras in?",
-      "forslag": "Claudes förslag: avgör grunden först och flytta sedan rättelserna till huvudgrenen, så slipper grunden en runda 3.",
-      "paverkar": [
-        "O3-101",
-        "O3-103",
-        "O3-105"
-      ],
-      "senast": null,
-      "markning": "forslag"
-    },
-    {
       "id": "B3",
       "fraga": "Får en begränsad statusbild från det privata Nexus visas i det publika my-tv-repot, och vem uppdaterar den?",
       "forslag": "Ja, som nu: bara ID, namn, status och beslut, uppdaterad för hand av Claude eller GPT i en egen gren, utanför Nexus. Nexus egna agenter rör inte my-tv (Nexus regel 3).",
@@ -1603,15 +1592,6 @@
   ],
   "hinder": [
     {
-      "id": "H1",
-      "text": "Nexus-grunden kan inte föras in förrän Yuris ägarbeslut (B1, B2) finns.",
-      "paverkar": [
-        "O3-101",
-        "O3-103",
-        "O3-105"
-      ]
-    },
-    {
       "id": "H2",
       "text": "Det finns ingen teknisk koppling mellan Nexus och my-tv. Statusbilden här förs över för hand och kan bli gammal.",
       "paverkar": [
@@ -1635,19 +1615,19 @@
   ],
   "nastaSteg": [
     {
-      "text": "Yuri tar besluten B1 och B2 för Nexus-grunden. Nexus säkerhetsgrindar och ägarbesluten går före val av driftmiljö och före att agenterna startas.",
-      "ansvarig": "Yuri",
-      "uppgift": "O3-104"
+      "text": "Begränsat test av hur AI:erna beter sig när de körs (sista delen av O3-111), efter Yuris ja.",
+      "ansvarig": "Claude och Yuri",
+      "uppgift": "O3-111"
     },
     {
-      "text": "Yuri för in grunden och rättelserna i Nexus.",
-      "ansvarig": "Yuri",
-      "uppgift": "O3-105"
-    },
-    {
-      "text": "Därefter: Claude kontrollerar att AI:erna är avskilda (O3-111), GPT tar säkerhetsgranskningen, Claude projektminnet och GPT meddelandevägen.",
+      "text": "Därefter: GPT tar säkerhetsgranskningen, Claude projektminnet och GPT meddelandevägen.",
       "ansvarig": "GPT och Claude",
       "uppgift": "O3-108"
+    },
+    {
+      "text": "Egna GitHub-konton för AI:erna innan något körs automatiskt (OD004).",
+      "ansvarig": "Yuri",
+      "uppgift": "O3-110"
     },
     {
       "text": "Codex granskar ORTI 3.0-vyn i my-tv och Yuri provar testlänken.",
