@@ -152,7 +152,7 @@ O3.load('orti3-status.json', res => {
   if (res.state === 'gammal') alertMsg('gammal', `Statusen är för gammal: senast kontrollerad ${O3.fmtTime(R.verifiedAt)}. Den kan ha ändrats sedan dess.`);
   build(); render();
   const s = QS.get('steg'); if (s) { const i = scenes.findIndex(x => x.id === s.toUpperCase()); if (i >= 0) go(i); }
-  window.__film = {scenes: () => scenes.map(s => ({id: s.id, dur: s.dur})), go, cur: () => cur, total: () => scenes.reduce((a, s) => a + s.dur, 0)};
+  window.__film = {scenes: () => scenes.map(s => ({id: s.id, dur: s.dur, say: s.say || ''})), setDur: (i, d) => { if (REC && scenes[i] && d > 0) scenes[i].dur = d; }, go, cur: () => cur, total: () => scenes.reduce((a, s) => a + s.dur, 0)};
 });
 
 // MARK: - Scenerna, i den ordning som är kvar
