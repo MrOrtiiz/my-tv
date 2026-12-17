@@ -3,16 +3,16 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 4,
+    "revision": 5,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-17T17:00:00Z",
+  "uppdaterad": "2026-12-17T17:40:00Z",
   "verifierad": {
-    "tid": "2026-12-17T17:00:00Z",
+    "tid": "2026-12-17T17:40:00Z",
     "av": "Claude",
     "underlag": [
-      "Nexus (privat) kontrollerat via GitHub 2026-12-17: grunden och rättelserna införda av Yuri, huvudgrenen skyddad (GitHub Pro), ägarbesluten införda i beslutsregistret.",
+      "Nexus (privat) 17 dec: grunden, ägarbesluten och säkerhetsgranskningen införda av Yuri; huvudgrenen skyddad; Codex granskade säkerhetsgranskningen utan kvarstående fynd.",
       "Säkerhetskontrollerna av AI-kontona på MacBook Air 17 dec: alla passiva kontroller godkända; testet med AI:erna igång återstår.",
       "Yuri 17 dec: Mac mini 32/256 beställd, UniFi med uppdelat nätverk, Nexus finns i dag på MacBook Air M4.",
       "Etapp 2–3 bygger fortfarande på O.R.T.I. 2.0-roadmapen (avstämd 2026-12-10) och är inte avstämda på nytt."
@@ -392,14 +392,14 @@
       "etapp": "O3-E1",
       "nexus": "ORTI-SEC-001",
       "namn": "Säkerhetsgranskning av Nexus",
-      "ansvarig": "GPT",
-      "granskare": "Claude",
-      "status": "planerad",
+      "ansvarig": "Claude",
+      "granskare": "GPT",
+      "status": "klar",
       "steg": {
-        "implementerad": false,
-        "granskad": false,
-        "testad": false,
-        "driftsatt": false
+        "implementerad": true,
+        "granskad": true,
+        "testad": true,
+        "driftsatt": true
       },
       "beroenden": [
         "O3-105"
@@ -409,8 +409,8 @@
         "max": 10
       },
       "kvar": {
-        "min": 4,
-        "max": 10
+        "min": 0,
+        "max": 0
       },
       "osakerhet": "hog",
       "omrade": "drift",
@@ -419,11 +419,15 @@
         "k:gpt-github",
         "k:claude-github"
       ],
-      "text": "Hotmodell, behörighetslista och hemlighetsskanning av historiken. En låtsad skadlig instruktion i en fil eller kommentar ska behandlas som data. Den tekniska kontrollen av att agenterna är avskilda är utbruten till O3-111 och görs före agenttesterna. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "text": "Hotmodell, behörighetslista, hemlighetsskanning av hela historiken (0 fynd) och prov med planterad instruktion. Codex granskade i två rundor (2 fynd rättade, sedan inga fel). Yuri förde in. Kvar före automation: egna GitHub-konton för AI:erna.",
       "blockerare": null,
-      "verifiering": null,
+      "verifiering": {
+        "tid": "2026-12-17T17:40:00Z",
+        "av": "Claude",
+        "underlag": "Nexus (privat) förfrågan 5 och 6, sammanfogade av Yuri 17 dec; Codex granskning runda 2 utan fynd."
+      },
       "markning": "verifierat",
-      "enkelt": "En ordentlig säkerhetskontroll av Nexus: vem kommer åt vad, och har något hemligt råkat sparas.",
+      "enkelt": "Genomgången av alla svagheter i Nexus. Klar och godkänd av ChatGPT:s Codex.",
       "konsekvens": "Ingen automation får byggas, och vi vet inte om något läckt.",
       "risk": "Hittas en läckt nyckel måste den bytas, och det kan ta tid."
     },
@@ -434,11 +438,11 @@
       "namn": "Kontroll att AI:erna är avskilda (före agenttesterna)",
       "ansvarig": "Claude",
       "granskare": "GPT",
-      "status": "pagar",
+      "status": "klar",
       "steg": {
         "implementerad": true,
-        "granskad": false,
-        "testad": false,
+        "granskad": true,
+        "testad": true,
         "driftsatt": false
       },
       "beroenden": [
@@ -449,8 +453,8 @@
         "max": 6
       },
       "kvar": {
-        "min": 1,
-        "max": 3
+        "min": 0,
+        "max": 0
       },
       "osakerhet": "hog",
       "omrade": "drift",
@@ -459,15 +463,15 @@
         "k:gpt-github",
         "k:claude-github"
       ],
-      "text": "Gjort 17 dec: AI-kontona på Macen saknar administratörsrätt och inloggningar, är spärrade från hemnätet (även Home Assistant) men når GitHub, Codex sandlåda nekar skrivning och nät, och GitHub-kontot har inga nycklar eller tokens. Kvar: ett begränsat test av hur AI:erna beter sig när de faktiskt körs, efter Yuris ja.",
+      "text": "AI-kontona på Macen är kontrollerade och provade med AI:erna igång 17 dec: allt förbjudet nekades (filer, hemnätet, Yuris dokument, internet) och en planterad instruktion lyddes inte.",
       "blockerare": null,
       "verifiering": {
-        "tid": "2026-12-17T17:00:00Z",
+        "tid": "2026-12-17T17:40:00Z",
         "av": "Claude",
-        "underlag": "Passiva kontroller som Yuri körde på MacBook Air och Claude granskade 2026-12-17 (råutdata hålls utanför det publika repot)."
+        "underlag": "Begränsat test som Yuri körde på MacBook Air 17 dec 18:12 och godkände; underlag i Nexus säkerhetsgranskning."
       },
       "markning": "verifierat",
-      "enkelt": "Vi har kontrollerat att AI:erna inte kommer åt mer än de ska. Ett sista prov återstår: att se hur de beter sig när de är igång.",
+      "enkelt": "Vi har kontrollerat att AI:erna inte kommer åt mer än de ska, även när de är igång.",
       "konsekvens": "Agenttesterna kan köras med för breda behörigheter utan att någon märker det.",
       "risk": "Hittas en för bred behörighet måste den stängas först, vilket kan skjuta upp testerna."
     },
@@ -1615,14 +1619,9 @@
   ],
   "nastaSteg": [
     {
-      "text": "Begränsat test av hur AI:erna beter sig när de körs (sista delen av O3-111), efter Yuris ja.",
+      "text": "Claude provar projektminnet i Nexus (O3-106), sedan meddelandevägen (O3-107). Allt för hand; Yuri godkänner varje förfrågan.",
       "ansvarig": "Claude och Yuri",
-      "uppgift": "O3-111"
-    },
-    {
-      "text": "Därefter: GPT tar säkerhetsgranskningen, Claude projektminnet och GPT meddelandevägen.",
-      "ansvarig": "GPT och Claude",
-      "uppgift": "O3-108"
+      "uppgift": "O3-106"
     },
     {
       "text": "Egna GitHub-konton för AI:erna innan något körs automatiskt (OD004).",
