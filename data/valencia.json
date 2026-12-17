@@ -1,35 +1,8 @@
 {
- "updated": 1797441493829,
+ "updated": 1797466214936,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
-  {
-   "title": "Sant Andreu – Valencia",
-   "competition": "Copa del Rey",
-   "rival_logo": "",
-   "start": 1797451200000,
-   "stop": 1797458400000,
-   "live": true,
-   "channels": [
-    "Movistar LaLigaTV FHD",
-    "Movistar LaLiga 2 HD",
-    "Movistar Liga de Campeones 2",
-    "Teledeporte FHD"
-   ],
-   "channel_ids": [
-    "46:mlaliga1.es",
-    "46:mlaliga2.es",
-    "46:mligadecampeones2.es",
-    "46:teledeporte.es"
-   ],
-   "channel_langs": [
-    "es",
-    "es",
-    "es",
-    "es"
-   ],
-   "more": 0
-  },
   {
    "title": "Valencia – Espanyol",
    "competition": "LaLiga",
@@ -55,8 +28,8 @@
  ],
  "guide": {
   "channels": 5736,
-  "programmes": 299422,
-  "barca_listings": 21,
+  "programmes": 297269,
+  "barca_listings": 8,
   "until": "2026-12-17T18:00:00+01:00"
  },
  "barca_titles_seen": [
@@ -67,8 +40,10 @@
   "12-17 06:00 | LaLiga EA Sports: Atlético - Valencia  | 120 min",
   "12-17 12:00 | Euroleague: Valencia - Dubai  | 105 min",
   "12-17 04:30 | Euroleague: Valencia - Dubai  | 95 min",
+  "12-17 23:30 | Basquetebol: Euroliga - Real Madrid x Valencia  | 115 min",
+  "12-17 20:40 | Basquetebol: Euroliga - Real Madrid x Valencia (Direto)  | 125 min",
+  "12-17 20:40 | Basquetebol: Euroliga - Real Madrid x Valencia (Direto)  | 125 min",
   "12-17 06:00 | LaLiga EA Sports: Atlético - Valencia  | 120 min",
-  "12-16 22:10 | LaLiga HL 26/27 A Madrid v Valencia  | 5 min",
   "12-17 08:00 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
   "12-17 13:20 | LaLiga EA Sports Blitz Highlights - Matchday 16: Atletico Madrid vs Valencia  | 5 min",
   "12-17 16:00 | LaLiga EA Sports - Matchday 16: Atletico Madrid vs Valencia  | 120 min",
@@ -76,15 +51,13 @@
   "12-17 07:30 | MotoGP '26: Valencia Moto2  | 60 min",
   "12-17 08:30 | MotoGP '26: Valencia MotoGP  | 60 min",
   "12-17 06:00 | LaLiga EA Sports: Atlético - Valencia  | 120 min",
-  "12-16 16:30 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
-  "12-16 16:30 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
-  "12-16 16:30 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
-  "12-16 16:30 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
-  "12-16 16:30 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
+  "12-17 23:30 | Basquetebol: Euroliga - Real Madrid x Valencia  | 115 min",
+  "12-17 20:40 | Basquetebol: Euroliga - Real Madrid x Valencia (Direto)  | 125 min",
   "12-17 09:00 | Fotbal Spania: Valencia - Osasuna  | 120 min",
   "12-17 09:00 | Fotbal Spania: Valencia - Osasuna  | 120 min",
-  "12-16 16:30 | Atlético de Madrid vs Valencia - Spanish LaLiga 2026/2027 - Week 16  | 120 min",
-  "12-16 20:50 | Copa del Rey: Sant Andreu – Valencia | 130 min"
+  "12-17 08:00 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
+  "12-17 13:20 | LaLiga EA Sports Blitz Highlights - Matchday 16: Atletico Madrid vs Valencia  | 5 min",
+  "12-17 16:00 | LaLiga EA Sports - Matchday 16: Atletico Madrid vs Valencia  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -293,14 +266,6 @@
  },
  "form": [
   {
-   "date": "2026-11-21T15:15Z",
-   "res": "V",
-   "opp": "Rayo",
-   "home": false,
-   "comp": "LaLiga",
-   "score": "1–0"
-  },
-  {
    "date": "2026-11-29T13:00Z",
    "res": "O",
    "opp": "Osasuna",
@@ -331,6 +296,14 @@
    "home": false,
    "comp": "LaLiga",
    "score": "2–2"
+  },
+  {
+   "date": "2026-12-16T20:00Z",
+   "res": "V",
+   "opp": "Sant Andreu",
+   "home": false,
+   "comp": "Copa del Rey",
+   "score": "2–1"
   }
  ],
  "scorers": [
