@@ -3,11 +3,11 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 5,
+    "revision": 6,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-17T17:40:00Z",
+  "uppdaterad": "2026-12-17T17:45:00Z",
   "verifierad": {
     "tid": "2026-12-17T17:40:00Z",
     "av": "Claude",
@@ -553,6 +553,47 @@
       "enkelt": "Bara om du vill: att AI:erna får jobba själva utan att du sitter bredvid.",
       "konsekvens": "Allt fortsätter göras för hand, som nu. Det är säkert men långsammare.",
       "risk": "Kostnader och misstag kan växa utan att någon ser dem. Därför krävs kostnadstak och en stoppknapp först."
+    },
+    {
+      "id": "O3-112",
+      "etapp": "O3-E1",
+      "nexus": null,
+      "namn": "Codex-pluginet i Claude Code: GPT granskar i samma fönster",
+      "ansvarig": "Claude",
+      "granskare": "GPT",
+      "status": "planerad",
+      "villkorad": true,
+      "steg": {
+        "implementerad": false,
+        "granskad": false,
+        "testad": false,
+        "driftsatt": false
+      },
+      "beroenden": [
+        "O3-107",
+        "O3-111"
+      ],
+      "insats": {
+        "min": 2,
+        "max": 6
+      },
+      "kvar": {
+        "min": 2,
+        "max": 6
+      },
+      "osakerhet": "medel",
+      "omrade": "ai",
+      "komponenter": [
+        "k:gpt-github",
+        "k:claude-github"
+      ],
+      "text": "Förslag från Yuri 17 dec, inte beslutat. OpenAI:s officiella plugin codex-plugin-cc låter Claude Code anropa Codex med Yuris ChatGPT Plus (inga nya API-kostnader): /codex:review och /codex:adversarial-review läser bara, /codex:rescue lämnar över en uppgift och /codex:transfer fortsätter sessionen i Codex när Claudes gräns tar slut. Anpassning till ORTI 3.0: Claude bygger och Codex granskar, som rollerna i 3.0. Adversarial review för säkerhetskritiska ändringar (valvet, dörren via Home Assistant, inloggning). Högst tre granskningsrundor. Review gate (automatisk granskning vid varje stopp) av. Codex låst till projektmappen utan nät i en .codex/config.toml. Överlämningen skrivs enligt Nexus mall före /codex:transfer. Bara manuella sessioner som Yuri följer. Pluginet kör Codex i samma Mac-konto, med samma inloggning och kodmapp som Claude, så det får inte ersätta de avskilda miljöerna från O3-111.",
+      "blockerare": null,
+      "verifiering": null,
+      "markning": "forslag",
+      "enkelt": "Bara om du vill: ChatGPT granskar Claudes kod direkt i samma fönster, i stället för att du flyttar den mellan dem.",
+      "konsekvens": "Granskningen fortsätter som nu, via pull requests och för hand. Inget går förlorat.",
+      "risk": "Codex och Claude delar konto och kodmapp när pluginet används, och automatisk granskning kan tömma gränserna i en loop. Därför bara läsande granskning, för hand, tills O3-110 är beslutad."
     },
     {
       "id": "O3-201",
@@ -1591,6 +1632,18 @@
         "O3-209",
         "O3-210"
       ],
+      "markning": "forslag"
+    },
+    {
+      "id": "B8",
+      "fraga": "Ska Codex-pluginet (O3-112) användas, och var: i Claudes avskilda miljö i Nexus eller bara i my-tv?",
+      "forslag": "Prova efter O3-107, bara läsande granskning och för hand, sedan Yuri godkänt att Codex loggas in i Claudes miljö. Review gate och bakgrundsjobb av tills automation (O3-110) är beslutad.",
+      "paverkar": [
+        "O3-112",
+        "O3-107",
+        "O3-110"
+      ],
+      "senast": null,
       "markning": "forslag"
     }
   ],
