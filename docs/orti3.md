@@ -81,6 +81,21 @@ Knappen som förut hette Status heter nu **Demo**: den visar bara demonstrations
    `…/neural-universe-test.html?orti3&fraga=…` som svar. Att öppna vyn av sig själv kräver en skärm som tar emot
    kommandon (reläet), vilket inte finns för hjärnan än.
 
+## Karta: visuell roadmap och processkarta (2026-12-18)
+
+`webb/neural/orti3-karta.js` lägger en helskärmsvy över hjärnan med två lägen:
+
+- **Roadmap**: tre etapper som kolumner med alla uppgifter som kort (status, ansvarig, timmar kvar), en tidslinje med
+  "Vi är här" och klara steg ihopfällda. Pekaren över ett kort (eller långt tryck på iPhone) markerar vad det väntar på
+  och vad som väntar på det. Ett tryck öppnar uppgiften i hjärnan. Allt räknas från statuskällan, inga egna siffror.
+- **Processen**: hur en uppgift går från idé till klar enligt Nexus regler (egen gren, förfrågan, oberoende granskning
+  i högst tre rundor, Yuri godkänner och för in, statusen uppdateras) och grindarna som alltid gäller. Ritas som
+  simbanor på Mac/iPad och som lodrät lista på iPhone. Stegen står i `STEPS` i filen; ändra dem när reglerna ändras.
+
+Öppnas med `?orti3=karta`, `?orti3=process` (även efter `#`), knappen Karta i statuspanelen, knapparna Roadmap/Processen
+i vänsterpanelen, sökorden "karta"/"process" och `NU.orti3.karta('roadmap' | 'process')`. Tester: avsnitt 11 i
+`tools/orti3/test_vy.py`.
+
 ## Uppdatera statusen
 
 Ingen 3D-kod behöver ändras.

@@ -235,6 +235,99 @@ a{color:#8FD3F0}
   #o3 .head{padding-top:18px} #o3 .head::before{content:"";position:absolute;left:50%;top:7px;width:36px;height:4px;border-radius:2px;background:rgba(196,228,242,.25);transform:translateX(-50%)}
   .o3btn{order:4}
 }
+/* ORTI 3.0-kartan: visuell roadmap och processkarta (neural/orti3-karta.js) */
+.o3mapbtns{display:flex;gap:8px;margin:0 0 12px} .o3mapbtns .ib{flex:1;justify-content:center}
+.o3leftmap{display:flex;gap:6px;margin-top:6px} .o3leftmap .ib{flex:1;justify-content:center;height:30px;font-size:12px}
+.o3maptab{color:#9BE7C8!important}
+#o3map{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:rgba(2,6,13,.55);backdrop-filter:blur(18px) saturate(120%);-webkit-backdrop-filter:blur(18px) saturate(120%);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+#o3map.closed{opacity:0;transform:scale(.985);pointer-events:none}
+#o3map .mhead{margin:calc(env(safe-area-inset-top) + 12px) 16px 0;padding:12px 14px 12px 18px;display:flex;align-items:center;gap:14px}
+#o3map .mhead h2{font-size:20px}
+#o3map .mhead .seg{margin-left:auto}
+#o3map .mbody{flex:1;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 24px);max-width:1320px;width:100%;margin:0 auto}
+.mtrack{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.mtrack .seg3{flex:1}
+.mtrack .lbl{font-size:12px;color:var(--dim);margin-bottom:6px} .mtrack .lbl b{color:var(--ink);font-weight:600}
+.mtrack .cur .lbl{color:#9BE7C8} .mtrack .done .lbl{color:#9BE7C8}
+.mtrack .bar{position:relative;height:10px;border-radius:5px;background:rgba(139,200,232,.12)}
+.mtrack .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#4ED6A0}
+.mtrack .done .bar i{width:100%!important;opacity:1!important}
+.mtrack .here{position:absolute;top:-4px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#E6FFF4;box-shadow:0 0 0 4px rgba(78,214,160,.35),0 0 18px rgba(78,214,160,.8);animation:o3pulse 2.4s ease-in-out infinite}
+.mtrack .arr{color:var(--dim);font-size:20px;padding-top:16px}
+@keyframes o3pulse{50%{box-shadow:0 0 0 8px rgba(78,214,160,.12),0 0 26px rgba(78,214,160,.9)}}
+@media (prefers-reduced-motion:reduce){.mtrack .here{animation:none}}
+.msum{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:13px;color:var(--dim);margin:0 0 16px}
+.msum b{color:#E6F3FA;font-weight:600}
+.msum .legend{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px} .msum .legend i{font-style:normal}
+.mcols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+.mcol{border:1px solid var(--line);border-radius:20px;padding:14px;background:rgba(7,21,36,.5)}
+.mcol.cur{border-color:rgba(78,214,160,.45);box-shadow:0 0 0 1px rgba(78,214,160,.15),0 12px 40px rgba(78,214,160,.08)}
+.mcol.done{opacity:.92}
+.mch{display:flex;gap:12px;align-items:flex-start}
+.mch .nr{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink)}
+.mcol.cur .mch .nr{border-color:rgba(78,214,160,.6);color:#9BE7C8;background:rgba(78,214,160,.1)}
+.mcol.done .mch .nr{background:#4ED6A0;color:#02060D;border-color:#4ED6A0}
+.mch h3{font-size:15px;line-height:1.25;margin-bottom:2px}
+.mhere{display:inline-block;margin:10px 0 0;font-size:11.5px;font-weight:600;color:#9BE7C8;border:1px solid rgba(78,214,160,.4);border-radius:999px;padding:2px 10px}
+.mgoal{font-size:12.5px;color:var(--dim);margin:10px 0 12px;line-height:1.4}
+.mlist{display:flex;flex-direction:column;gap:6px}
+.mcard{display:flex;flex-direction:column;gap:3px;text-align:left;padding:9px 11px 10px;border-radius:14px;border:1px solid var(--line);border-left:3px solid var(--c);background:rgba(2,6,13,.35);transition:transform .2s,background .2s,opacity .2s,border-color .2s}
+.mcard:hover{background:rgba(20,43,64,.55)}
+.mcard .top{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim)}
+.mcard .top .o3dot{margin-right:0}
+.mcard .id{font:11px ui-monospace,Menlo,monospace}
+.mcard .who{margin-left:auto;border:1px solid var(--line);border-radius:999px;padding:0 7px;font-size:10.5px}
+.mcard .nm{font-size:13px;line-height:1.3;color:var(--ink)}
+.mcard .st{font-size:11px;color:var(--c)}
+.mcard.s-klar .nm{color:var(--dim)}
+.mcard.vill{border-style:dashed;border-left-style:solid;opacity:.85}
+.mbody.hl .mcard{opacity:.35}
+.mbody.hl .mcard.me,.mbody.hl .mcard.dep,.mbody.hl .mcard.req{opacity:1}
+.mcard.me{border-color:#FFF1CF;transform:translateX(2px)}
+.mcard.dep{border-color:#E3AE4A;box-shadow:0 0 0 1px rgba(227,174,74,.35)}
+.mcard.dep::after{content:"väntar på den här";font-size:10.5px;color:#E3AE4A}
+.mcard.req{border-color:#B58CFF;box-shadow:0 0 0 1px rgba(181,140,255,.35)}
+.mcard.req::after{content:"behöver den markerade";font-size:10.5px;color:#CDB8FF}
+.mdone{margin-top:10px} .mdone summary{font-size:12.5px;color:#9BE7C8;cursor:pointer;padding:4px 0;list-style:none} .mdone summary::-webkit-details-marker{display:none}
+.mdone .mlist{margin-top:6px}
+.mvill{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.mallklar{font-size:13px;color:#9BE7C8;padding:8px 0}
+.mintro{font-size:14px;color:var(--ink);max-width:760px;margin:2px 0 14px}
+.mprocwrap{border:1px solid var(--line);border-radius:20px;padding:12px;background:rgba(7,21,36,.5)}
+.mproc{width:100%;height:auto;display:block}
+.mproc .ln{font-size:15px;font-weight:600} .mproc .ls{font-size:12px;fill:#728A9D}
+.mproc .fl{fill:none;stroke:#C4E4F2;stroke-opacity:.55;stroke-width:1.6}
+.mproc .fl.loop{stroke:#B58CFF;stroke-opacity:.8;stroke-dasharray:4 4}
+.mproc .fll{font-size:11.5px;fill:#CDB8FF}
+.mproc .nn{font-size:12px;font-weight:700}
+.mproc .nt{font-size:13px;font-weight:600;fill:#E6F3FA}
+.mproc .done{font-size:14px;font-weight:600;fill:#4ED6A0}
+.mproc .nd:focus{outline:none} .mproc .nd:focus rect,.mproc .nd:hover rect{stroke-opacity:1;fill-opacity:1}
+.msteps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.msteps>div{border:1px solid var(--line);border-top:2px solid var(--c);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--dim);display:flex;flex-direction:column;gap:2px}
+.msteps b{color:var(--ink);font-size:13px} .msteps .nr{color:var(--c);font-weight:700;font-size:11px}
+.mvlist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0}
+.mvlist li{display:flex;gap:12px;position:relative;padding:0 0 16px}
+.mvlist li:not(:last-child)::before{content:"";position:absolute;left:15px;top:32px;bottom:2px;width:2px;background:linear-gradient(var(--c),rgba(139,200,232,.15))}
+.mvlist .nr{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--c);border:1px solid var(--c);background:rgba(7,21,36,.8)}
+.mvlist .who{display:inline-block;font-size:11px;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:0 8px;margin-bottom:3px;opacity:.9}
+.mvlist b{display:block;font-size:14px} .mvlist p{margin:2px 0 0;font-size:12.5px;color:var(--dim)}
+.mvlist .loop{display:inline-block;margin-top:6px;font-size:11.5px;color:#CDB8FF}
+.mgates{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.mgates>div{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(7,21,36,.45);display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--dim)}
+.mgates b{color:#F8DDA8;font-size:13px}
+#o3map .note{margin-top:16px}
+body.o3map-on #top,body.o3map-on #o3{visibility:hidden}
+@media (max-width:1000px){.mcols{grid-template-columns:1fr}.mgates{grid-template-columns:1fr 1fr}.msteps{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){
+  #o3map .mhead{margin:calc(env(safe-area-inset-top) + 8px) 8px 0;flex-wrap:wrap;padding:10px 12px}
+  #o3map .mhead .seg{order:3;margin-left:0;width:100%} #o3map .mhead .seg button{flex:1}
+  #o3map .mhead .x{margin-left:auto}
+  #o3map .mbody{padding:12px 10px calc(env(safe-area-inset-bottom) + 24px)}
+  .mtrack{gap:4px} .mtrack .arr{display:none} .mtrack .lbl{font-size:11px}
+  .msum .legend{margin-left:0}
+  .mgates{grid-template-columns:1fr}
+}
 body.tv #o3{display:flex!important}
 @media (min-width:2400px){#o3{width:440px}}
 /* TV och presentation: minimalt gränssnitt */
@@ -332,5 +425,6 @@ body.tv #top .title{font-size:20px}
 <script src="neural/granssnitt.js"></script>
 <script src="neural/orti3.js"></script>
 <script src="neural/orti3-vy.js"></script>
+<script src="neural/orti3-karta.js"></script>
 </body>
 </html>

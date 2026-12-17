@@ -60,6 +60,8 @@ function open(o) {
   $('o3').classList.remove('closed'); $('b-o3').setAttribute('aria-pressed', 'true');
   answer = o.fraga ? {q: o.fraga} : null;
   focus = null; tab = 'oversikt';
+  const kv = String(o.fokus || '').toLowerCase();
+  if (kv === 'karta' || kv === 'roadmap' || kv === 'process') { o.fokus = null; setTimeout(() => O3.karta && O3.karta(kv === 'process' ? 'process' : 'roadmap'), 0); }
   if (o.fokus && R) {
     const id = String(o.fokus).toUpperCase().replace(/^E(\d)$/, 'O3-E$1');
     if (R.byId[id]) { focus = id; tab = 'uppgift'; }
@@ -108,8 +110,10 @@ function renderLeft() {
     if (res.state === 'gammal') h += `<div class="o3alert gammal" style="margin-top:8px">För gammal: senast verifierad ${esc(O3.fmtTime(R.verifiedAt))}.</div>`;
   }
   h += `<button class="ib open" type="button" id="b-o3left">Visa projektstatus</button>`;
+  h += `<div class="o3leftmap"><button class="ib" type="button" data-map="roadmap">Roadmap</button><button class="ib" type="button" data-map="process">Processen</button></div>`;
   el.innerHTML = h;
   $('b-o3left').onclick = () => open({});
+  el.querySelectorAll('[data-map]').forEach(b => b.onclick = () => O3.karta(b.dataset.map));
 }
 
 // MARK: - Statuspanelen
@@ -131,7 +135,8 @@ function render() {
   if (focus) T.splice(1, 0, ['uppgift', focus]);
   if (!T.find(t => t[0] === tab)) tab = 'oversikt';
   $('o3tabs').innerHTML = T.map(([k, n]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === tab}">${esc(n)}</button>`).join('');
-  $('o3tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+  $('o3tabs').innerHTML += `<button type="button" class="o3maptab" data-map="roadmap" title="Visuell roadmap och processkarta">Karta</button>`;
+  $('o3tabs').querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.map) { O3.karta(b.dataset.map); return; } tab = b.dataset.t; render(); });
   let h = '';
   if (res.state === 'gammal') h += `<div class="o3alert gammal">Statusen är för gammal: senast verifierad ${esc(O3.fmtTime(R.verifiedAt))}, mer än ${d.maxAlderDagar} dagar sedan. Den kan vara inaktuell.</div>`;
   if (answer && tab === 'oversikt') h += `<div class="o3answer"><span class="q">Du frågade: ”${esc(answer.q)}”</span>${esc(O3.summary(d))}</div>`;
@@ -142,6 +147,7 @@ function render() {
   else if (tab === 'metod') h += method();
   body.innerHTML = h;
   bind(body);
+  body.querySelectorAll('[data-map]').forEach(b => b.onclick = () => O3.karta(b.dataset.map));
   body.querySelectorAll('[data-etapp]').forEach(b => b.onclick = () => { const e = R.etapper.find(x => x.id === b.dataset.etapp); tab = 'uppgifter'; focus = null; render(); showArea(e.omrade, e.uppg); });
   body.querySelectorAll('[data-comp]').forEach(b => b.onclick = () => { const c = UI.model.byId[b.dataset.comp]; if (!c) return; hide(true); UI.go(4, c.area, c.id); });
   body.querySelectorAll('[data-area3]').forEach(b => b.onclick = () => showArea(b.dataset.area3, focus ? [R.byId[focus]] : []));
@@ -149,7 +155,8 @@ function render() {
 
 function overview() {
   const d = R.data, e = R.current;
-  let h = `<div class="o3steps">${R.etapper.map(x => `<button type="button" data-etapp="${x.id}" class="${x === e ? 'cur' : x.klar ? 'done' : ''}"><b>ETAPP ${x.nr}</b>${esc(x.namn)}${x === e ? '<br><span class="o3here">● Vi är här</span>' : ''}</button>`).join('')}</div>`;
+  let h = `<div class="o3mapbtns"><button type="button" class="ib" data-map="roadmap">◫ Visuell roadmap</button><button type="button" class="ib" data-map="process">⇢ Processkarta</button></div>`;
+  h += `<div class="o3steps">${R.etapper.map(x => `<button type="button" data-etapp="${x.id}" class="${x === e ? 'cur' : x.klar ? 'done' : ''}"><b>ETAPP ${x.nr}</b>${esc(x.namn)}${x === e ? '<br><span class="o3here">● Vi är här</span>' : ''}</button>`).join('')}</div>`;
   h += `<div class="o3kpi"><div><div class="o3big">${O3.pctRange(R.progress)}</div><small>verifierat klart av hela ORTI 3.0 (arbetstimmar)</small><div class="o3band"><i style="left:${R.progress.min}%;width:${Math.max(1.5, R.progress.max - R.progress.min)}%"></i></div></div>`;
   h += `<div><div class="o3big">${O3.range(R.kvar)} h</div><small>kvar, osäkerhet ${O3.OSAK[R.osakerhet]}. Arbetstid, inte kalendertid.</small></div></div>`;
   h += `<div class="card"><h4>Etapp ${e.nr}: ${esc(e.namn)}</h4><p>${esc(e.mal)}</p>${mark(e.markning)}<dl><dt>Framsteg</dt><dd>${O3.pctRange(e.progress)} verifierat klart</dd><dt>Kvar</dt><dd>${O3.range(e.kvar)} h</dd><dt>Slutdatum</dt><dd>${e.slutdatum.datum ? O3.fmtDate(e.slutdatum.datum) : 'Saknas'}<br><span class="muted small">${esc(e.slutdatum.grund)}</span></dd></dl></div>`;
@@ -236,6 +243,10 @@ function searchResults(q) {
   const out = [];
   const isQ = O3.isStatusQuestion(q) || /orti\s*3|roadmap|status/i.test(q);
   if (isQ) out.push({o3: true, html: `<span class="o3dot" style="background:#4ED6A0"></span><span>ORTI 3.0 · projektstatus</span><small>${O3.isStatusQuestion(q) ? 'Svar och vy' : 'Ny roadmap'}</small>`, act: () => open({fraga: O3.isStatusQuestion(q) ? q : null})});
+  if (/karta|process|roadmap/i.test(q)) {
+    out.push({o3: true, html: `<span class="o3dot" style="background:#4ED6A0"></span><span>ORTI 3.0 · visuell roadmap</span><small>Karta</small>`, act: () => O3.karta('roadmap')});
+    out.push({o3: true, html: `<span class="o3dot" style="background:#B58CFF"></span><span>ORTI 3.0 · processkarta</span><small>Så går en uppgift till</small>`, act: () => O3.karta('process')});
+  }
   if (R && q.length > 1) {
     const n = O3.norm(q);
     R.data.uppgifter.filter(u => O3.norm(u.id).includes(n) || O3.norm(u.namn).includes(n)).slice(0, 5)
