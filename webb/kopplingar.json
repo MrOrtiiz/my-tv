@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "uppdaterad": "2026-12-10",
+  "uppdaterad": "2026-12-17",
   "om": "Alla kopplingar i O.R.T.I. (Free My TV, My TV på webben, O.R.T.I. Connect och servrarna). Repot är publikt: här står bara vad kopplingen gör och vilka valvnycklar den använder, aldrig nycklar, lösenord eller e-post. Konto, e-post och anteckningar skrivs in på sidan Valvet och kopplingar och sparas krypterat i valvet. Regel: varje ny koppling läggs till här samma dag (CLAUDE.md).",
   "kategorier": [
     {"id": "server", "namn": "Egna servrar (Cloudflare)"},
@@ -445,6 +445,7 @@
       "id": "server", "namn": "O.R.T.I.-servern (Mac mini + PC)", "kategori": "planerat", "status": "planerad",
       "vad": "Egen server för O.R.T.I. med Tailscale, AI-bryggan (LiteLLM, Ollama som reserv) och minnet. Home Assistant bor på PC:n (beslut 2026-12-10, ingen EliteDesk); Mac minin blir Core.",
       "var": ["Hemma"], "konto": "", "nycklar": [], "utanforValvet": "", "registrerad": "2026-12-03"
-    }
+    },
+    {"id": "mediapipe-hander", "namn": "Handstyrning (Google MediaPipe)", "kategori": "ai", "status": "planerad", "vad": "Testversion i Neural Universe: kameran ser händerna och styr 3D-hjärnan (peka, nyp, vrid, zooma). Handigenkänningen körs i webbläsaren; ingen bild sparas eller skickas. Biblioteket hämtas från jsDelivr och modellen från Google (storage.googleapis.com). Bara Mac, iPad och iPhone, inte TV:arna.", "var": ["Webb", "Mobil"], "konto": "", "nycklar": [], "utanforValvet": "", "filer": ["webb/neural/handstyrning.js"], "registrerad": "2026-12-17"}
   ]
 }

@@ -395,6 +395,15 @@ solsystem, morph i fem faser, ca 4,6 s, Hoppa över, omvänd vid stängning) →
 - Adressval: `?niva=1`, `?niva=2`, `?tv` (presentation), `?utanregister` (test av saknad källa), `?lod` (fast detaljnivå).
 - Kvar till produktion: koppla in i `hjarna.html`/menyerna och ugglans knapp, jämföra med designbilden.
 
+### Handstyrning (`neural/handstyrning.js`, test 2026-12-17)
+
+Knappen med handen i toppraden (inte på TV:arna, `body.tv` döljer den; bara Mac, iPad, iPhone) frågar först (en gång,
+`localStorage` `orti.neural.hand.ok`) och startar sedan framkameran. Google MediaPipe Hand Landmarker 1.4.0 (jsDelivr,
+modell från storage.googleapis.com) hittar händerna i webbläsaren. Gester: peka (ljusprick mellan tumme och pekfinger),
+nyp = tryck (`NU.tapAt` i granssnitt.js, eller `.click()` på knappar), nyp och dra = vrid, nyp med två händer = zooma.
+Stängs av med krysset, när fliken döljs eller med knappen igen. Test utan kamera: `NU.hand._buildUi()` och
+`NU.hand._process([{lm: [21 punkter], side: 'Left'}], tid)`. `?mp=<mapp>&mpmodel=<fil>` byter källa (lokalt test).
+
 ## Assistenten mitt i ringen (Mer → Utseende → Assistenten, 2026-12-10)
 
 Kärnan (atomen, standard), Ugglan (`shared/uggla.js`) eller Hjärnan (`hjarna.html?mini`, en liten roterande sfär utan
