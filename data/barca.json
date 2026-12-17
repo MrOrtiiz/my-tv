@@ -1,5 +1,5 @@
 {
- "updated": 1797513214204,
+ "updated": 1797536735682,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -28,36 +28,36 @@
  ],
  "guide": {
   "channels": 5741,
-  "programmes": 301222,
-  "barca_listings": 47,
-  "until": "2026-12-18T14:30:00+01:00"
+  "programmes": 297957,
+  "barca_listings": 36,
+  "until": "2026-12-18T21:30:00+01:00"
  },
  "barca_titles_seen": [
   "12-18 06:00 | Fudbal – Španska liga: Malaga – Barcelona  | 120 min",
   "12-18 00:15 | Piłka nożna: Puchar Króla: 1/16 finału: Real Saragossa - FC Barcelona  | 105 min",
   "12-18 10:00 | Piłka nożna: Puchar Króla: 1/16 finału: Real Saragossa - FC Barcelona  | 120 min",
-  "12-17 14:50 | Piłka nożna kobiet: Liga Mistrzyń UEFA - mecz: FC Bayern Monachium - FC Barcelona  | 125 min",
   "12-18 11:50 | Piłka nożna kobiet: Liga Mistrzyń UEFA - mecz: FC Bayern Monachium - FC Barcelona  | 125 min",
-  "12-17 15:00 | Koszykówka mężczyzn: Euroliga - mecz: Kosner Baskonia Vitoria-Gasteiz - Barca  | 120 min",
   "12-18 08:50 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 170 min",
   "12-18 13:30 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 135 min",
-  "12-17 15:30 | Euroleague: Baskonia - Barcelona  | 90 min",
+  "12-18 15:45 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Valencia Basket  | 115 min",
+  "12-18 17:40 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Joventut Badalona - Barca  | 130 min",
   "12-18 00:15 | Piłka nożna: Puchar Króla: 1/16 finału: Real Saragossa - FC Barcelona  | 105 min",
   "12-18 10:00 | Piłka nożna: Puchar Króla: 1/16 finału: Real Saragossa - FC Barcelona  | 120 min",
-  "12-17 13:00 | UEFA Champions League 26/27 - Barcelona x Man. City  | 120 min",
-  "12-17 13:00 | UEFA Champions League 26/27 - Barcelona x Man. City  | 120 min",
-  "12-17 13:00 | UEFA Champions League 26/27 - Barcelona x Man. City  | 120 min",
-  "12-17 14:30 | Košarka – Euroleague: Baskonia – Barcelona  | 120 min",
-  "12-17 13:00 | Fudbal – Španska liga: Malaga – Barcelona  | 120 min",
+  "12-18 18:15 | ELMS - Barcelona - Resumo (Magazine)  | 55 min",
+  "12-18 19:10 | Michelin Le Mans Cup Series - Barcelona - Resumo (Magazine)  | 30 min",
+  "12-18 18:15 | ELMS - Barcelona - Resumo (Magazine)  | 55 min",
+  "12-18 19:10 | Michelin Le Mans Cup Series - Barcelona - Resumo (Magazine)  | 30 min",
   "12-18 03:00 | Liga ACB Endesa: Tenerife vs. Barcelona  | 30 min",
-  "12-17 16:00 | Španski kup: Zaragoza - Barcelona, snimak 15.12., fudbal  | 120 min",
   "12-18 01:30 | LaLiga 26/27: Malaga v Barcelona  | 120 min",
   "12-18 03:30 | LaLiga HL 26/27: Malaga v Barcelona  | 30 min",
   "12-18 07:20 | LaLiga HL 26/27 Malaga v Barcelona  | 5 min",
-  "12-17 14:50 | Piłka nożna kobiet: Liga Mistrzyń UEFA - mecz: FC Bayern Monachium - FC Barcelona  | 125 min",
+  "12-18 18:35 | LaLiga EA Sports Blitz Highlights - Matchday 16: Malaga vs Barcelona  | 5 min",
+  "12-18 19:30 | LaLiga EA Sports - Matchday 16: Malaga vs Barcelona  | 120 min",
   "12-18 11:50 | Piłka nożna kobiet: Liga Mistrzyń UEFA - mecz: FC Bayern Monachium - FC Barcelona  | 125 min",
-  "12-17 17:10 | Málaga CF - FC Barcelona (156)  | 110 min",
-  "12-17 15:00 | San Pablo Burgos vs. Barcelona  | 120 min"
+  "12-18 18:15 | ELMS - Barcelona - Resumo (Magazine)  | 55 min",
+  "12-18 19:10 | Michelin Le Mans Cup Series - Barcelona - Resumo (Magazine)  | 30 min",
+  "12-17 20:14 | Vicky Cristina Barcelona  | 121 min",
+  "12-17 23:15 | Bayern Munich vs Barcelona - UEFA Women’s Champions League 2026/2027 - MD6  | 120 min"
  ],
  "table": {
   "league": "LaLiga",

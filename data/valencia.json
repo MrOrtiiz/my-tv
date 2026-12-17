@@ -1,5 +1,5 @@
 {
- "updated": 1797513229903,
+ "updated": 1797536754212,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -28,9 +28,9 @@
  ],
  "guide": {
   "channels": 5741,
-  "programmes": 301222,
-  "barca_listings": 8,
-  "until": "2026-12-18T15:00:00+01:00"
+  "programmes": 297957,
+  "barca_listings": 9,
+  "until": "2026-12-18T16:59:59+01:00"
  },
  "barca_titles_seen": [
   "12-18 00:00 | Fudbal – Španska liga: Atletico Madrid – Valencia  | 120 min",
@@ -45,19 +45,19 @@
   "12-17 20:40 | EuroLeague - Real Madrid x Valencia (Direto)  | 125 min",
   "12-17 20:40 | EuroLeague - Real Madrid x Valencia (Direto)  | 125 min",
   "12-18 08:00 | LaLiga EA Sports: Atlético - Valencia  | 120 min",
+  "12-18 15:00 | Sevilla vs Valencia  | 119 min",
   "12-18 08:00 | Košarka – Euroleague: Real Madrid – Valencia  | 120 min",
   "12-17 20:45 | Košarka – Euroleague: Real Madrid – Valencia  | 135 min",
-  "12-17 16:00 | LaLiga 26/27: A Madrid v Valencia  | 120 min",
   "12-18 04:00 | LaLiga HL 26/27: A Madrid v Valencia  | 30 min",
   "12-18 07:30 | LaLiga HL 26/27 A Madrid v Valencia  | 5 min",
+  "12-18 18:45 | LaLiga EA Sports Blitz Highlights - Matchday 16: Atletico Madrid vs Valencia  | 5 min",
   "12-17 23:00 | Atlético Madrid - Valencia CF (158)  | 120 min",
   "12-18 08:00 | LaLiga EA Sports: Atlético - Valencia  | 120 min",
   "12-17 23:29 | EuroLeague - Real Madrid x Valencia  | 116 min",
   "12-17 20:40 | EuroLeague - Real Madrid x Valencia (Direto)  | 125 min",
+  "12-18 15:00 | Sevilla vs Valencia  | 119 min",
   "12-18 13:00 | Fotbal Spania: Getafe - Valencia  | 120 min",
-  "12-18 13:00 | Fotbal Spania: Getafe - Valencia  | 120 min",
-  "12-17 16:00 | LaLiga 26/27: A Madrid v Valencia  | 120 min",
-  "12-18 04:00 | LaLiga HL 26/27: A Madrid v Valencia  | 30 min"
+  "12-18 13:00 | Fotbal Spania: Getafe - Valencia  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
