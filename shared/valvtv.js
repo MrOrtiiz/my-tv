@@ -7,7 +7,8 @@
  *   synk     När appen startar, var 15:e minut och när den kommer tillbaka: GET /v/<id> (proxy/valv/worker.js),
  *            dekrypteras här (AES-GCM, samma nyckel som webben). Bara gruppens nycklar (MAP) rörs:
  *              alla    IPTV-länken, TMDB, Claude, Plex, Stremio
- *              Hemma   kalendern (hemma.kal.*) och Home Assistant (hemma.hass.url, hemma.hass.token)
+ *              Hemma   kalendern (hemma.kal.*), Home Assistant (hemma.hass.url, hemma.hass.token) och O.R.T.I. Hems
+ *                      Anpassa (hemma.hemstyr.anpassa, Paddan)
  *                      och O.R.T.I.:s Fish-röst från jobbets fält (jobb.orti.fish*), bara från valvet till TV:n
  *              Jobbet  kalendern, TomTom, årshjulet och O.R.T.I.:s röst (jobb.*)
  *            Åt båda hållen, som webben: det som ändrats på TV:n sedan förra synken går till valvet (bara ifyllda
@@ -45,7 +46,9 @@ var ValvTV = (function () {
     var m = [{v: 'iptv', p: 'iptv'}, {v: 'tmdb', p: 'tmdbKey'}, {v: 'claude', c: 'claude'}, {v: 'plex', c: 'plex'}, {v: 'stremio', c: 'stremio'}];
     if (group === 'hemma') {
       m.push({v: 'hemma.kal.url', p: 'kal.url'}, {v: 'hemma.kal.on', p: 'kal.on'},
-        {v: 'hemma.hass.url', p: 'hass.url'}, {v: 'hemma.hass.token', p: 'hass.token'});
+        {v: 'hemma.hass.url', p: 'hass.url'}, {v: 'hemma.hass.token', p: 'hass.token'},
+        // O.R.T.I. Hem på Paddan (tv/hemstyr.js, Anpassa, 2026-12-18): ordning, dolda, namn och utseende, åt båda hållen.
+        {v: 'hemma.hemstyr.anpassa', p: 'hemstyr.anpassa'});
       // O.R.T.I.:s röst på The Frame (tv/orti.js, 2026-12-09): samma Fish-server, enhetsnyckel och röst som jobbet.
       // Bara från valvet till TV:n (ro), så att en ändring hemma aldrig skriver över jobbets röst.
       for (var f = 0; f < FISH.length; f++) m.push({v: 'jobb.' + FISH[f], p: FISH[f], ro: true});
