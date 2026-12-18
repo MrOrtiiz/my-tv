@@ -1867,7 +1867,7 @@
         el('h2', 'sec', v, 'Utseende');
         var ul = el('div', 'list', v);
         var us = OrtiUtseende.state();
-        var ur = row(ul, '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" stroke="none"/>', 'Tema och färgläge', us.tema.namn + ', ' + ({auto: 'följer enheten', light: 'ljust', dark: 'mörkt'})[us.cfg.lage], function () {
+        var ur = row(ul, '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" stroke="none"/>', 'Tema och färgläge', 'O.R.T.I. ' + OrtiTeman.hamta(us.cfg.tema).namn + ', S.E.L.M.A ' + OrtiTeman.hamta(us.cfg.temaJobb || 'selma').namn, function () {
           OrtiUtseendeVy.open({sheet: Sheet, toast: toast, el: el, svg: svg, ICON: ICON, after: function () { drawn.mer = false; },
             prata: function () { Sheet.close(); prataMed(window.OrtiAgent ? OrtiAgent.valt() : 'orti'); }});
         });

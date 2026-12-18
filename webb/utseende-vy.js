@@ -105,7 +105,16 @@ window.OrtiUtseendeVy = (function () {
     var st = U.state(), cfg = st.cfg;
     var root = el('div', 'ut', body);
     el('h3', '', root, 'Tema');
-    el('p', 'ut-sub', root, 'Gäller hela appen. Rutorna visar temat i ' + (st.lage === 'light' ? 'ljust' : 'mörkt') + ' läge.');
+    // Eget tema för O.R.T.I. (Hem, Garage, Nöje, TV-vyns Hemma) och S.E.L.M.A (Jobbet) (Yuri 2026-12-18).
+    // Väljaren börjar på agenten där du är; temat för den andra syns när du går dit.
+    var vem = U.jobb && U.jobb() ? 'temaJobb' : 'tema';
+    seg(root, 'Tema för', [['tema', 'O.R.T.I. · Hemma'], ['temaJobb', 'S.E.L.M.A · Jobbet']], function () { return vem; }, function (v) { vem = v; mark(); sub(); });
+    var tsub = el('p', 'ut-sub', root);
+    function sub() {
+      tsub.textContent = (vem === 'temaJobb' ? 'Gäller Jobbet: S.E.L.M.A. ' : 'Gäller Hem, Garage, Nöje och TV-vyns Hemma: O.R.T.I. ')
+        + 'Rutorna visar temat i ' + (st.lage === 'light' ? 'ljust' : 'mörkt') + ' läge.';
+    }
+    sub();
 
     var cards = [];
     [[3, 'Agenter'], [1, 'Första serien'], [2, 'Referensinspirerade'], [0, 'Tidigare']].forEach(function (s) {
@@ -122,17 +131,12 @@ window.OrtiUtseendeVy = (function () {
         el('b', '', b, t.namn);
         el('small', '', b, t.endastMorkt ? 'Rymd, smaragd och guld. Bara mörkt' : t.serie === 0 ? 'O.R.T.I.:s kontrollrum' : t.stil === 'mono' ? 'Instrument, monospace' : t.stil === 'serif' ? 'Serif-rubriker' : 'Hörn ' + t.radie + ' px');
         svg(BOCK, el('span', 'bock', b));
-        b.onclick = function () {
-          var fore = U.cfg().tema;
-          U.set({tema: t.id}); mark();
-          // SELMA-temat: hennes reveal en gång när temat väljs (agent.js; stilla emblem med minskad rörelse)
-          if (t.id === 'selma' && fore !== 'selma' && window.OrtiAgent) OrtiAgent.reveal('selma');
-        };
+        b.onclick = function () { var p = {}; p[vem] = t.id; U.set(p); mark(); };
         cards.push(b);
       });
     });
     function mark() {
-      var id = U.cfg().tema;
+      var id = U.cfg()[vem] || U.cfg().tema;
       cards.forEach(function (b) { b.setAttribute('aria-checked', b.dataset.id === id ? 'true' : 'false'); });
     }
     mark();

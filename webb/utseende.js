@@ -22,6 +22,7 @@ window.OrtiUtseende = (function () {
   var KEY = 'webb.utseende', SEEN = 'webb.intro.sett';
   var DEF = {
     tema: T.standard, lage: 'auto', rorelse: 'auto',        // rorelse: auto (följer enheten) | full | minskad | pausad
+    temaJobb: 'selma',                                       // S.E.L.M.A:s tema (Jobbet); tema = O.R.T.I.:s (Hem m.m.)
     intro: {val: 'original', nar: 'kall'},                   // val: original | karnan | glas | fart; nar: kall | forsta | aldrig
     saver: {val: 'tv-karna', min: 5, av: null},           // av: null = enhetens standard (av på telefoner)
     synk: true,                                              // false = lokalt undantag på den här enheten
@@ -42,10 +43,24 @@ window.OrtiUtseende = (function () {
       o[k] = d && typeof d === 'object' ? Object.assign({}, d, s[k] || {}) : (s[k] === undefined ? d : s[k]);
     });
     if (!T.finns(o.tema)) o.tema = T.standard;
+    if (!T.finns(o.temaJobb)) o.temaJobb = 'selma';
     if (['karna', 'uggla', 'hjarna'].indexOf(o.assistent) < 0) o.assistent = 'karna';   // SELMA står i Jobbet, inte här (2026-12-15)
     return o;
   }
   var cfg = read();
+
+  /**
+   * Eget tema för O.R.T.I. och för S.E.L.M.A (Yuri 2026-12-18: "Olika teman för orti o Selma ska gå att välja").
+   * Platsen avgör (data/orti-agenter.js, satt av vyn): Jobbet → temaJobb, allt annat → tema. Innan agentfilen har
+   * laddats: adressens #jobb eller senast sparade agent.
+   */
+  function jobb() {
+    if (window.OrtiAgenter) return window.OrtiAgenter.valt() === 'selma';
+    if (/^#jobb/.test(location.hash || '')) return true;
+    if ((location.hash || '').length > 1) return false;
+    try { return localStorage.getItem('orti.agent') === 'selma'; } catch (e) { return false; }
+  }
+  function aktivId() { return jobb() ? cfg.temaJobb : cfg.tema; }
   function write() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} }
 
   // MARK: - Färger
@@ -62,7 +77,7 @@ window.OrtiUtseende = (function () {
   var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
   var rq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   function lage() {
-    if (T.hamta(cfg.tema).endastMorkt) return 'dark';   // SELMA: bara mörkt läge (rymden), valet Ljust står kvar till nästa tema
+    if (T.hamta(aktivId()).endastMorkt) return 'dark';   // SELMA: bara mörkt läge (rymden), valet Ljust står kvar till nästa tema
     return cfg.lage === 'light' || cfg.lage === 'dark' ? cfg.lage : (mq && mq.matches ? 'light' : 'dark');
   }
   // full: Yuri har själv valt rörelse i O.R.T.I. trots enhetens "Minska rörelse" (introt, skärmsläckaren, urtavlan).
@@ -105,7 +120,7 @@ window.OrtiUtseende = (function () {
 
   var metaColor, metaScheme;
   function apply(anim) {
-    var t = T.hamta(cfg.tema), m = lage(), h = document.documentElement;
+    var t = T.hamta(aktivId()), m = lage(), h = document.documentElement;
     if (anim && !lugn()) {
       h.classList.add('tema-byte');
       clearTimeout(apply.t);
@@ -135,7 +150,7 @@ window.OrtiUtseende = (function () {
     if (window.MobilHud && MobilHud.setAssist) MobilHud.setAssist(cfg.assistent);
     listeners.forEach(function (f) { try { f(state()); } catch (e) {} });
   }
-  function state() { var t = T.hamta(cfg.tema); return {tema: t, lage: lage(), lugn: lugn(), cfg: cfg, matchdag: barcaNu(t)}; }
+  function state() { var t = T.hamta(aktivId()); return {tema: t, lage: lage(), lugn: lugn(), cfg: cfg, matchdag: barcaNu(t)}; }
   /** mobil.js: i dag är det Barça-match (samma regel som förut). */
   function matchdag(on) {
     on = !!on;
@@ -157,7 +172,7 @@ window.OrtiUtseende = (function () {
 
   // MARK: - Synk via valvet (samma tema på alla enheter)
 
-  function shared() { return {tema: cfg.tema, lage: cfg.lage, rorelse: cfg.rorelse, intro: cfg.intro, barcaDag: cfg.barcaDag, at: Date.now()}; }
+  function shared() { return {tema: cfg.tema, temaJobb: cfg.temaJobb, lage: cfg.lage, rorelse: cfg.rorelse, intro: cfg.intro, barcaDag: cfg.barcaDag, at: Date.now()}; }
   function canSync() { return cfg.synk && window.Valv && Valv.on && Valv.on() && Valv.post; }
   function pull() {
     if (!canSync()) return Promise.resolve(false);
@@ -165,10 +180,11 @@ window.OrtiUtseende = (function () {
       syncRev = r.rev;
       var d = r.data;
       if (!d || !cfg.synk) return false;
-      var ch = d.tema !== cfg.tema || d.lage !== cfg.lage || d.rorelse !== cfg.rorelse || JSON.stringify(d.intro) !== JSON.stringify(cfg.intro) ||
+      var ch = d.tema !== cfg.tema || (d.temaJobb && d.temaJobb !== cfg.temaJobb) || d.lage !== cfg.lage || d.rorelse !== cfg.rorelse || JSON.stringify(d.intro) !== JSON.stringify(cfg.intro) ||
         (typeof d.barcaDag === 'boolean' && d.barcaDag !== cfg.barcaDag);
       if (!ch) return false;
       if (T.finns(d.tema)) cfg.tema = d.tema;
+      if (T.finns(d.temaJobb)) cfg.temaJobb = d.temaJobb;
       if (d.lage) cfg.lage = d.lage;
       if (d.rorelse) cfg.rorelse = d.rorelse;
       if (d.intro) cfg.intro = Object.assign({}, cfg.intro, d.intro);
@@ -197,7 +213,7 @@ window.OrtiUtseende = (function () {
   function ram(doc) {
     if (!doc || !doc.documentElement) return;
     if (ramar.indexOf(doc) < 0) ramar.push(doc);
-    var t = T.hamta(cfg.tema), st = doc.getElementById('webb-tema'), bar = barcaNu(t);
+    var t = T.hamta(aktivId()), st = doc.getElementById('webb-tema'), bar = barcaNu(t);
     if (t.id === 'kontrollrum') { if (st) st.remove(); return; }
     if (!st) { st = doc.createElement('style'); st.id = 'webb-tema'; (doc.head || doc.documentElement).appendChild(st); }
     var d = bar ? T.matchdag.dark : t.dark, a2 = (!bar && t.accent2) || d.accent;
@@ -210,6 +226,13 @@ window.OrtiUtseende = (function () {
   // MARK: - Start
 
   apply(false);
+  // Platsen byts (Hem ↔ Jobbet): rätt agents tema glider in. Agentfilen laddas efter den här.
+  var senast = aktivId();
+  function platsByte() { var id = aktivId(); if (id !== senast) { senast = id; apply(true); } }
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.OrtiAgenter) window.OrtiAgenter.on(platsByte);
+    platsByte();
+  });
   if (mq && mq.addEventListener) mq.addEventListener('change', function () { if (cfg.lage === 'auto') apply(true); });
   if (rq && rq.addEventListener) rq.addEventListener('change', function () { apply(false); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) pull(); });
@@ -218,6 +241,8 @@ window.OrtiUtseende = (function () {
   return {
     state: state, set: set, apply: apply, matchdag: matchdag, lage: lage, lugn: lugn, enhetLugn: enhetLugn, hudPal: hudPal, pull: pull, push: push,
     cfg: function () { return cfg; },
+    /** Temat som gäller där du är nu, och om det är S.E.L.M.A:s (Jobbet). */
+    aktiv: function () { return aktivId(); }, jobb: jobb,
     on: function (f) { listeners.push(f); },
     sett: function () { try { return !!localStorage.getItem(SEEN); } catch (e) { return false; } },
     markSett: function () { try { localStorage.setItem(SEEN, '1'); } catch (e) {} },
