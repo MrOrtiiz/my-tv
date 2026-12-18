@@ -58,6 +58,9 @@
  *   kameror   camera.* (stillbild via Home Assistant, uppdateras var 5:e sekund i kortet) och Säkerhet: brand- och
  *             gasvarnare (binary_sensor med device_class smoke, carbon_monoxide, gas, heat), bara läsning. Syns när
  *             de finns i Home Assistant (Google Nest-integrationen, Nest Protect).
+ *   kalender  (2026-12-19, Yuri: "klickar på kalendern så vill jag att den ska öppnas upp") Ett tryck på kalendern i
+ *             Idag, eller på nästa händelse i vilan, öppnar fönstret Kalender: alla kalendrar de kommande 30 dagarna,
+ *             dag för dag, med tid, plats och kalenderns namn och färg (calendar.get_events, hämtas var 5:e minut).
  *
  * HemStyr.open({vila}), close(), isOpen(), vila(on). ES5.
  */
@@ -454,6 +457,11 @@ var HemStyr = (function () {
     v.appendChild(txt);
     v.appendChild(els.vHint);
     v.onclick = function (e) { if (e) e.stopPropagation(); setVila(false); };
+    els.vNext.onclick = function (e) {
+      if (e) e.stopPropagation();
+      setVila(false);
+      if (calendars().length) openGroup('kalender');
+    };
     vila.layer = v;
     root.appendChild(v);
   }
@@ -650,6 +658,7 @@ var HemStyr = (function () {
   function drawGroup() {
     if (!grp.key) return;
     if (grp.key === 'orti') { drawChatGroup(); return; }
+    if (grp.key === 'kalender') { drawCalGroup(); return; }
     chatHome();
     var c = els.card, old = c.querySelector('.hs-grp-body'), top = old ? old.scrollTop : 0;
     while (c.firstChild) c.removeChild(c.firstChild);
@@ -669,6 +678,106 @@ var HemStyr = (function () {
     var h = body.querySelector('.hs-sec');
     if (h) body.removeChild(h);   // rubriken står redan överst
     if (!body.childNodes.length) body.appendChild(el('div', 'hs-hint', 'Inget här just nu.'));
+    body.scrollTop = top;
+  }
+
+  // MARK: - Kalendern (2026-12-19): ett tryck på kalendern öppnar de kommande 30 dagarna, dag för dag
+
+  var kal = {evs: null, at: 0, busy: false, dagar: 30};
+  var KAL_FARG = ['#FF453A', '#0A84FF', '#30D158', '#FF9F0A', '#BF5AF2', '#64D2FF', '#FFD60A', '#FF375F'];
+  function dayKey(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  /** Händelserna från i dag 00:00 och kal.dagar framåt, från alla kalendrar (med kalenderns namn och färg). */
+  function fetchKal(force) {
+    if (!window.Hass || Hass.status() !== 'ok' || kal.busy) return;
+    if (!force && kal.evs && Date.now() - kal.at < 300000) return;
+    var cals = calendars();
+    if (!cals.length) { kal.evs = []; kal.at = Date.now(); return; }
+    kal.busy = true;
+    var from = new Date(); from.setHours(0, 0, 0, 0);
+    var to = new Date(from.getTime() + kal.dagar * 86400000);
+    var iso = function (d) { return dayKey(d) + 'T00:00:00'; };
+    Hass.request({type: 'call_service', domain: 'calendar', service: 'get_events', target: {entity_id: cals},
+      service_data: {start_date_time: iso(from), end_date_time: iso(to)}, return_response: true}, function (err, res) {
+      var all = [], r = !err && res && res.response;
+      if (r) for (var k in r) if (r.hasOwnProperty(k) && r[k] && r[k].events) {
+        var st = state(k), cn = st ? name(st) : k, ci = cals.indexOf(k);
+        for (var i = 0; i < r[k].events.length; i++) {
+          var ev = r[k].events[i];
+          ev._cal = cn;
+          ev._farg = KAL_FARG[(ci < 0 ? 0 : ci) % KAL_FARG.length];
+          all.push(ev);
+        }
+      }
+      all.sort(function (a, b) {
+        var x = String(a.start), y = String(b.start);
+        // Heldag först samma dag
+        if (x.slice(0, 10) === y.slice(0, 10) && (x.length <= 10) !== (y.length <= 10)) return x.length <= 10 ? -1 : 1;
+        return x.localeCompare(y);
+      });
+      kal.evs = err ? (kal.evs || []) : all;
+      kal.err = !!err;
+      kal.at = Date.now();
+      kal.busy = false;
+      if (grp.key === 'kalender' && !sheetId) drawCalGroup();
+    });
+  }
+  function dagRubrik(key) {
+    var t = new Date(); t.setHours(0, 0, 0, 0);
+    if (key === dayKey(t)) return 'I dag';
+    if (key === dayKey(new Date(t.getTime() + 86400000))) return 'I morgon';
+    var p = key.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return DAGAR[d.getDay()] + ' ' + d.getDate() + ' ' + MAN[d.getMonth()];
+  }
+  function drawCalGroup() {
+    chatHome();
+    fetchKal(false);
+    var c = els.card, old = c.querySelector('.hs-grp-body'), top = old ? old.scrollTop : 0;
+    while (c.firstChild) c.removeChild(c.firstChild);
+    c.className = 'hs-card hs-grp hs-kal';
+    var head = el('div', 'hs-chead');
+    var tt = el('div', 'hs-ctitle hs-anp-title');
+    tt.appendChild(el('div', 'hs-cname', 'Kalender'));
+    tt.appendChild(el('div', 'hs-csub', 'De kommande ' + kal.dagar + ' dagarna'));
+    head.appendChild(tt);
+    head.appendChild(button('hs-x', '✕', function () { closeSheet(true); }));
+    c.appendChild(head);
+    var body = el('div', 'hs-grp-body');
+    c.appendChild(body);
+    if (!kal.evs) { body.appendChild(el('div', 'hs-hint', 'Hämtar kalendern …')); return; }
+    if (kal.err && !kal.evs.length) { body.appendChild(el('div', 'hs-hint', 'Kunde inte hämta kalendern. Försöker igen om en stund.')); return; }
+    var now = Date.now(), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    var idag = dayKey(t0), last = '', n = 0;
+    for (var i = 0; i < kal.evs.length; i++) {
+      var ev = kal.evs[i], s = String(ev.start || ''), e = String(ev.end || ''), hel = s.length <= 10;
+      var endT = new Date(hel ? e + 'T00:00:00' : e).getTime();
+      if (!isNaN(endT) && endT <= now) continue;   // redan slut
+      var key = s.slice(0, 10);
+      if (key < idag) key = idag;                  // pågår sedan tidigare: står under I dag
+      if (key !== last) {
+        body.appendChild(el('div', 'hs-kal-dag' + (key === idag ? ' idag' : ''), dagRubrik(key)));
+        last = key;
+      }
+      var row = el('div', 'hs-kal-ev');
+      var dot = el('span', 'hs-kal-dot');
+      dot.style.background = ev._farg;
+      row.appendChild(dot);
+      var tid = 'Heldag';
+      if (!hel) {
+        var ds = new Date(s), de = new Date(e);
+        tid = isNaN(ds.getTime()) ? '' : (s.slice(0, 10) < idag ? 'Pågår' : hhmm(ds)) + (isNaN(de.getTime()) ? '' : '–' + hhmm(de));
+      }
+      row.appendChild(el('span', 'hs-kal-tid', tid));
+      var txt = el('span', 'hs-kal-txt');
+      txt.appendChild(el('span', 'hs-kal-s', ev.summary || 'Händelse'));
+      var mer = [];
+      if (ev.location) mer.push(ev.location);
+      if (ev._cal) mer.push(ev._cal);
+      if (mer.length) txt.appendChild(el('span', 'hs-kal-m', mer.join(' · ')));
+      row.appendChild(txt);
+      body.appendChild(row);
+      n++;
+    }
+    if (!n) body.appendChild(el('div', 'hs-hint', 'Inget i kalendrarna de kommande ' + kal.dagar + ' dagarna.'));
     body.scrollTop = top;
   }
 
@@ -1025,6 +1134,10 @@ var HemStyr = (function () {
         shown++;
       }
       if (!shown) cc.appendChild(el('div', 'hs-ev none', info.at ? 'Inget i kalendrarna i dag eller i morgon.' : 'Hämtar kalendern …'));
+      cc.appendChild(el('div', 'hs-gchev', '›'));
+      cc.setAttribute('role', 'button');
+      cc.setAttribute('aria-label', 'Öppna kalendern');
+      cc.onclick = function (e) { if (e) e.stopPropagation(); flash(cc); openGroup('kalender'); };
       row.appendChild(cc);
     }
     if (row.childNodes.length) els.grid.appendChild(row);
