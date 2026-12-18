@@ -1901,6 +1901,13 @@
       row(l, ICON.tv, 'Hemma', 'Hela TV-hemskärmen (liggande)', function () { tvView('hemma'); });
       row(l, ICON.work, 'Jobbet', 'O.R.T.I. Office v5', function () { tvView('jobbet'); });
       row(l, ICON.tv, 'Paddan', 'O.R.T.I. Hem som på plattan: styr huset (liggande)', function () { tvView('paddan'); });
+      // Bilder till Paddans skärmsläckare (tools/paddan-bilder, 2026-12-18): webbappens sida för att välja bilder i telefonen.
+      row(l, ICON.tv, 'Bilder till Paddan', 'Välj bilder i telefonen till skärmsläckaren', function () {
+        var u = '';
+        try { u = String((JSON.parse(localStorage.getItem('webb.hemma:fmtv.prefs')) || {})['bilder.url'] || ''); } catch (e) { u = ''; }
+        if (!/^https:\/\/script\.google\.com\//.test(u)) { toast('Paddan-bilder finns inte i valvet än. Synka valvet först.'); return; }
+        window.open(u + (u.indexOf('?') >= 0 ? '&' : '?') + 'a=ladda', '_blank');
+      });
       row(l, ICON.live, 'IPTV-appen', 'Som på TV:n, med fjärrkontrollens knappar (liggande)', function () { tvView('iptv'); });
 
       el('h2', 'sec', v, 'Rutorna');
