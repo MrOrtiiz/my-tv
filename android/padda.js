@@ -102,6 +102,10 @@
         // Jarvis-rösten (Fish Audio, samma som The Frame och jobbet; servern och nyckeln kommer från valvet) en gång:
         // O.R.T.I. pratar här i stället för på The Frame. Går att stänga av under Hemskärm → O.R.T.I. röst.
         if (!ls('padda.fish')) { Prefs.set('orti.provider', 'fish'); lsSet('padda.fish', '1'); }
+        // Jarvis-rösten (Yuris Fish-röst, samma som tv/orti.js JARVIS_ID): valvet har ingen jobb.orti.fishVoice, så utan
+        // den talade Paddan med Fish standardröst (2026-12-18, Yuri: "låter som JARVIS även på Paddan"). Bara om ingen
+        // annan röst valts på plattan.
+        if (Prefs.orti && !String(Prefs.orti('fishVoice', '') || '').trim()) Prefs.set('orti.fishVoice', '14129c3e320149449d6bada6862f7338');
       }
     } catch (e) {}
     try { if (window.FMTVAndroid && FMTVAndroid.keepScreenOn) FMTVAndroid.keepScreenOn(true); } catch (e) {}
