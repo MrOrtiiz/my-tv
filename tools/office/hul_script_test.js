@@ -75,5 +75,35 @@ rec('Områden: allt eller inget', !!r.error && d.rings.length === 2 && d.rev ===
 d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'arende', item: {id: 'HUL-001', code: 'HUL-001', title: 'Kryckor', status: 'Avbruten'}}], now);
 rec('Statusarna Väntar, Blockerad och Avbruten finns', r.ok && d.arenden[0].status === 'Avbruten', d.arenden[0].status);
 
+// Återkommande aktiviteter (kind 'serie')
+function serie(rep, from, to, until) { return {op: 'set', kind: 'serie', item: {ring: 'lager', from: from, to: to, title: 'Kontroll', status: 'fast', rep: rep, until: until}}; }
+d = doc(); r = ctx.hulApply(d, [serie('manad', '2027-01-31', '2027-01-31', '2027-05-31')], now);
+var sa = d.acts.filter(function (a) { return a.serie === r.done[0]; });
+rec('Varje månad: sista dagen när månaden är kortare (31 jan → 28 feb → 31 mar)', r.ok && sa.map(function (a) { return a.from; }).join(',') === '2027-01-31,2027-02-28,2027-03-31,2027-04-30,2027-05-31', sa.map(function (a) { return a.from; }));
+rec('Varje tillfälle har serie, intervall och egna id', sa.every(function (a) { return a.rep === 'manad' && a.status === 'fast' && a.ring === 'lager'; }) && sa[0].id !== sa[1].id && d.rev === 5, sa[0]);
+d = doc(); r = ctx.hulApply(d, [serie('vecka', '2027-03-01', '2027-03-03', '2027-03-31')], now);
+sa = d.acts.filter(function (a) { return a.serie === r.done[0]; });
+rec('Varje vecka: längden följer med (3 dagar), 5 tillfällen i mars', sa.length === 5 && sa[1].from === '2027-03-08' && sa[1].to === '2027-03-10', sa.map(function (a) { return a.from + '–' + a.to; }));
+d = doc(); r = ctx.hulApply(d, [serie('2veckor', '2027-12-20', '2027-12-30', '2028-01-31')], now);
+sa = d.acts.filter(function (a) { return a.serie === r.done[0]; });
+rec('Ett tillfälle som skulle gå över årsskiftet slutar 31 december', sa[0].to === '2027-12-30' && sa[1].from === '2028-01-03' && sa.every(function (a) { return a.from.slice(0, 4) === a.to.slice(0, 4); }), sa.map(function (a) { return a.from + '–' + a.to; }));
+d = doc(); r = ctx.hulApply(d, [serie('vecka', '2027-01-01', '', '2029-12-31')], now);
+rec('Högst 60 tillfällen: inget sparas', !!r.error && d.acts.length === 1 && d.rev === 4, r);
+d = doc(); r = ctx.hulApply(d, [serie('dagligen', '2027-01-01', '', '2027-02-01')], now);
+rec('Okänt intervall godtas inte', !!r.error, r);
+d = doc(); r = ctx.hulApply(d, [serie('manad', '2027-03-01', '', '2027-02-01')], now);
+rec('Till och med före start godtas inte', !!r.error, r);
+d = doc(); r = ctx.hulApply(d, [serie('kvartal', '2027-01-15', '', '2027-12-31')], now);
+var sid = r.done[0]; sa = d.acts.filter(function (a) { return a.serie === sid; });
+r = ctx.hulApply(d, [{op: 'set', kind: 'act', item: {id: sa[1].id, ring: 'lager', from: '2027-04-20', to: '2027-04-20', title: 'Kontroll (flyttad)', status: 'fast'}}], now);
+var moved = d.acts.filter(function (a) { return a.id === sa[1].id; })[0];
+rec('Ändra ett tillfälle: bara det ändras och det stannar i serien', r.ok && moved.from === '2027-04-20' && moved.serie === sid && moved.rep === 'kvartal' && d.acts.filter(function (a) { return a.serie === sid && a.title === 'Kontroll'; }).length === 3, moved);
+r = ctx.hulApply(d, [{op: 'del', kind: 'serie', id: sid, from: '2027-07-15'}], now);
+rec('Ta bort från ett datum och framåt: tidigare tillfällen blir kvar', r.ok && d.acts.filter(function (a) { return a.serie === sid; }).map(function (a) { return a.from; }).join(',') === '2027-01-15,2027-04-20', d.acts.filter(function (a) { return a.serie === sid; }).map(function (a) { return a.from; }));
+r = ctx.hulApply(d, [{op: 'del', kind: 'serie', id: sid}], now);
+rec('Ta bort hela serien', r.ok && !d.acts.some(function (a) { return a.serie === sid; }) && d.acts.length === 1, d.acts.length);
+r = ctx.hulApply(d, [{op: 'del', kind: 'serie', id: sid}], now);
+rec('Ta bort en serie som inte finns: fel', !!r.error, r);
+
 console.log(ok + '/' + (ok + bad) + ' godkända');
 process.exit(bad ? 1 : 0);
