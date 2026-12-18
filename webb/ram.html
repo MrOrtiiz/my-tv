@@ -14,13 +14,18 @@
  *   ?flik=hemma  → tv/      (som TV:arna hemma)
  *   ?flik=jobbet → kontor/  (som jobbets TV, med android/kontor.js: O.R.T.I. Office v5)
  *   ?flik=iptv   → iptv/    (IPTV-appen)
+ *   ?flik=paddan → tv/      från main, med android/padda.js: O.R.T.I. Hem som på Paddan (Yuri 2026-12-18). Paddans
+ *                kod (tv/hemstyr.js, padda.js) finns bara på main, så den fliken läser tv/ därifrån; webbdelarna
+ *                (shim.js, tv-web.js, appar.js) kommer som vanligt från den här grenen.
  */
 (function () {
-  var FLIKAR = {hemma: 'tv/', jobbet: 'kontor/', iptv: 'iptv/'};
+  var FLIKAR = {hemma: 'tv/', jobbet: 'kontor/', iptv: 'iptv/', paddan: 'tv/'};
   var m = /[?&]flik=([a-z]+)/.exec(location.search);
   var flik = m && FLIKAR[m[1]] ? m[1] : 'hemma';
   var dir = FLIKAR[flik];
   var root = new URL('../', location.href).href;
+  // Paddan: samma repo på grenen main (…/MrOrtiiz/my-tv/<gren eller commit>/ → …/main/); lokalt samma rot.
+  var src = flik === 'paddan' ? root.replace(/(\/MrOrtiiz\/my-tv\/)[^\/]+\/$/i, '$1main/') : root;
   var strom = null;
   try { strom = JSON.parse(localStorage.getItem('webb.strom') || 'null'); } catch (e) { strom = null; }
 
@@ -29,17 +34,20 @@
       + msg + '<br><br><a href="" style="color:#D9A441">Försök igen</a></div>';
   }
 
-  fetch(root + dir + 'index.html', {cache: 'no-cache'}).then(function (r) {
+  fetch(src + dir + 'index.html', {cache: 'no-cache'}).then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.text();
   }).then(function (html) {
-    var before = '<base href="' + root + dir + '">'
+    var before = '<base href="' + src + dir + '">'
       + '<script>window.WEBB = ' + JSON.stringify({flik: flik, strom: strom, rot: root}).replace(/</g, '\\u003c') + ';<\/script>'
       + '<script src="' + root + 'webb/lokal.js"><\/script>'   // Connect i samma webbläsare: direkt, utöver reläet
       + '<script src="' + root + 'webb/shim.js"><\/script>';
     html = html.replace(/<head>/i, '<head>' + before);
     if (flik === 'jobbet') {
       html = html.replace('<script src="config.js"><\/script>', '<script src="config.js"><\/script><script src="' + root + 'android/kontor.js"><\/script>');
+    }
+    if (flik === 'paddan') {
+      html = html.replace('<script src="config.js"><\/script>', '<script src="config.js"><\/script><script src="' + src + 'android/padda.js"><\/script>');
     }
     if (flik !== 'iptv') {
       html = html.replace('<script src="tv.js"><\/script>', '<script src="tv.js"><\/script><script src="' + root + 'webb/appar.js"><\/script><script src="' + root + 'webb/tv-web.js"><\/script>');
