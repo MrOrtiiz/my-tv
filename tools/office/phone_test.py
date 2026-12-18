@@ -235,6 +235,22 @@ async def main():
         rec('Nytt område från mobilen: sparas i filen och blir en ring till på TV:n', len(rg) == nr0 + 1 and rg[-1][1] == 'Ledighet och bemanning' and rg[-1][2] == '#d98cc8', [rg[-1], tracks])
         phr = await ph.evaluate("Array.prototype.filter.call(document.querySelectorAll('#officeCtl .hitem .ht'), function(x){return x.textContent==='Ledighet och bemanning';}).length")
         rec('Området syns i listan Områden i mobilen', phr == 1, phr)
+        # Återkommande aktivitet från mobilen: varje månad feb–maj 2027 blir fyra tillfällen i samma serie
+        await ph.evaluate("Array.prototype.filter.call(document.querySelectorAll('#officeCtl .btn'), function(b){return b.textContent==='+ Ny aktivitet 2027';})[0].click()")
+        await ph.wait_for_timeout(300)
+        await ph.evaluate("""(function(){ var f=document.querySelector('#officeCtl .hform');
+          function set(lab, v){ var i=Array.prototype.filter.call(f.querySelectorAll('.hfld'), function(x){return x.querySelector('.hlab').textContent===lab;})[0].querySelector('input,select,textarea'); i.value=v; if(i.onchange) i.onchange(); }
+          set('Aktivitet', 'Lagerkontroll'); set('Område', 'lager'); set('Status', 'fast'); set('Från', '2027-02-01'); set('Till', '2027-02-01');
+          set('Upprepa', 'manad'); set('Till och med', '2027-05-31'); f.querySelector('.btn.pri').click(); })()""")
+        await ph.wait_for_timeout(4000)
+        sr = await kt.evaluate("Arshjul.doc().acts.filter(function(a){return a.title==='Lagerkontroll';}).map(function(a){return [a.from,a.serie||'',a.rep||''];})")
+        rec('Återkommande aktivitet från mobilen: fyra tillfällen i samma serie', [x[0] for x in sr] == ['2027-02-01', '2027-03-01', '2027-04-01', '2027-05-01'] and len(set(x[1] for x in sr)) == 1 and sr[0][1] and sr[0][2] == 'manad', sr)
+        await ph.evaluate("Array.prototype.filter.call(document.querySelectorAll('#officeCtl .hitem .hhead'), function(h){return h.textContent.indexOf('Lagerkontroll')>=0 && h.textContent.indexOf('1 apr')>=0;})[0].click()")
+        await ph.wait_for_timeout(300)
+        await ph.evaluate("Array.prototype.filter.call(document.querySelectorAll('#officeCtl .hform .btn'), function(b){return b.textContent==='Ta bort detta och kommande';})[0].click()")
+        await ph.wait_for_timeout(4000)
+        sr2 = await kt.evaluate("Arshjul.doc().acts.filter(function(a){return a.title==='Lagerkontroll';}).map(function(a){return a.from;})")
+        rec('Ta bort detta och kommande från mobilen: februari och mars blir kvar', sr2 == ['2027-02-01', '2027-03-01'], sr2)
         await ph.evaluate("""(function(){ var s=Array.prototype.filter.call(document.querySelectorAll('#officeCtl .row'), function(r){return r.querySelector('.lab') && r.querySelector('.lab').textContent==='Ansvarig';})[0].querySelector('select');
           s.value='Yuri'; s.onchange(); })()""")
         await ph.wait_for_timeout(2500)

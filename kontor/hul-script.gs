@@ -104,6 +104,41 @@ function hulApply(doc, ops, now) {
   function newId() { return 'x' + now.getTime().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
   for (i = 0; i < ops.length; i++) {
     var o = ops[i] || {}, kind = o.kind, l = kind === 'act' ? acts : kind === 'arende' ? ars : null;
+    if (kind === 'serie') {   // återkommande aktiviteter: regeln blir en aktivitet per tillfälle, med samma serie-id
+      if (o.op === 'del') {   // ta bort serien, eller från ett datum och framåt
+        var sid = str(o.id, 20), sfrom = day(o.from), n0 = acts.length;
+        if (!sid) return {error: 'serien saknas'};
+        acts = acts.filter(function (a) { return !(a.serie === sid && (!sfrom || a.from >= sfrom)); });
+        if (acts.length === n0) return {error: 'serien finns inte längre'};
+        done.push('del'); continue;
+      }
+      if (o.op !== 'set' || !o.item) return {error: 'okänd ändring'};
+      var sx = o.item, REP = {vecka: [0, 7], '2veckor': [0, 14], manad: [1, 0], kvartal: [3, 0], halvar: [6, 0], ar: [12, 0]}, step = REP[sx.rep];
+      if (!step) return {error: 'okänt intervall'};
+      var f0 = day(sx.from), t0 = day(sx.to) || f0, until = day(sx.until), sring = str(sx.ring, 20), stitle = str(sx.title, 80);
+      if (!rings[sring]) return {error: 'okänt område'};
+      if (!stitle) return {error: 'aktiviteten saknar namn'};
+      if (!f0) return {error: 'startdatum saknas'};
+      if (t0 < f0) return {error: 'slutdatum före startdatum'};
+      if (t0.slice(0, 4) !== f0.slice(0, 4)) return {error: 'en aktivitet kan inte gå över årsskiftet'};
+      if (!until || until < f0) return {error: 'till och med-datumet måste vara efter startdatumet'};
+      var len = Math.round((Date.parse(t0 + 'T00:00:00Z') - Date.parse(f0 + 'T00:00:00Z')) / 864e5), sid2 = 's' + newId().slice(1), k2;
+      var sbase = {ring: sring, title: stitle, label: str(sx.label, 22) || stitle.slice(0, 22), note: str(sx.note, 600), status: sx.status === 'fast' ? 'fast' : 'forslag'};
+      for (k2 = 0; k2 < 60; k2++) {
+        var s0 = new Date(f0 + 'T00:00:00Z');
+        if (step[0]) {   // månader: samma dag i månaden, eller sista dagen om månaden är kortare
+          var dd = s0.getUTCDate(); s0.setUTCDate(1); s0.setUTCMonth(s0.getUTCMonth() + step[0] * k2);
+          s0.setUTCDate(Math.min(dd, new Date(Date.UTC(s0.getUTCFullYear(), s0.getUTCMonth() + 1, 0)).getUTCDate()));
+        } else s0.setUTCDate(s0.getUTCDate() + step[1] * k2);
+        var fs = s0.toISOString().slice(0, 10);
+        if (fs > until) break;
+        var es = new Date(s0.getTime() + len * 864e5).toISOString().slice(0, 10);
+        if (es.slice(0, 4) !== fs.slice(0, 4)) es = fs.slice(0, 4) + '-12-31';   // ett tillfälle slutar senast vid årsskiftet
+        acts.push({id: sid2 + '-' + k2, ring: sbase.ring, from: fs, to: es, title: sbase.title, label: sbase.label, note: sbase.note, status: sbase.status, serie: sid2, rep: String(sx.rep)});
+      }
+      if (k2 >= 60) return {error: 'högst 60 tillfällen i en serie – välj ett tidigare till och med-datum'};
+      done.push(sid2); continue;
+    }
     if (kind === 'ring') {   // områden (ringarna i hjulet)
       var k = -1, rid = str(o.op === 'del' ? o.id : (o.item || {}).id, 20);
       for (j = 0; j < rlist.length; j++) if (rlist[j].id === rid) k = j;
@@ -147,6 +182,7 @@ function hulApply(doc, ops, now) {
       if (it.to < it.from) return {error: 'slutdatum före startdatum'};
       if (it.to.slice(0, 4) !== it.from.slice(0, 4)) return {error: 'en aktivitet kan inte gå över årsskiftet'};
       if (!it.label) it.label = it.title.slice(0, 22);
+      if (at >= 0 && l[at].serie) { it.serie = str(l[at].serie, 20); it.rep = str(l[at].rep, 10); }   // ett tillfälle i en serie behåller serien
     } else {
       var p = Math.floor(+x.prio || 0), steps = [], nd = 0;
       if (Array.isArray(x.steps)) for (var q = 0; q < x.steps.length && steps.length < 20; q++) {

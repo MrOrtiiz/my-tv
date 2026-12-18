@@ -362,6 +362,7 @@ var OfficeControl = (function () {
   var hul = null, hulParts = null, hulNote = '', hulBusy = false, hedit = null, hyear = 0, hreq = 0;
   var HSTATUS = [['', 'Ingen status'], ['Ej påbörjad', 'Ej påbörjad'], ['Pågår', 'Pågår'], ['Väntar', 'Väntar'], ['Blockerad', 'Blockerad'], ['Klar', 'Klar'], ['Avbruten', 'Avbruten']];
   var HPAL = ['#D98CC8', '#C9B458', '#8FB8C9', '#B5A08A', '#9CC46E', '#E39A6B'];   // färger för nya områden (som årshjulet i Claude)
+  var HREPS = [['', 'Upprepas inte'], ['vecka', 'Varje vecka'], ['2veckor', 'Varannan vecka'], ['manad', 'Varje månad'], ['kvartal', 'Varje kvartal'], ['halvar', 'Varje halvår'], ['ar', 'Varje år']];
   var HMON = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
   var HMONTHS = ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'];
 
@@ -486,7 +487,7 @@ var OfficeControl = (function () {
       var dot = el('span', 'hdot' + (x.status === 'fast' ? ' fixed' : ''), hd); dot.style.borderColor = r.c; if (x.status === 'fast') dot.style.background = r.c;
       var nm = el('span', 'hname', hd);
       el('span', 'ht', nm, x.title);
-      el('span', 'hm', nm, (x.from === x.to ? hday(x.from) : hday(x.from) + ' – ' + hday(x.to)) + ' · ' + r.name + ' · ' + (x.status === 'fast' ? 'Fastställt' : 'Förslag'));
+      el('span', 'hm', nm, (x.from === x.to ? hday(x.from) : hday(x.from) + ' – ' + hday(x.to)) + ' · ' + r.name + ' · ' + (x.status === 'fast' ? 'Fastställt' : 'Förslag') + (x.serie ? ' · återkommer' : ''));
       hd.onclick = function () { hedit = hedit && hedit.kind === 'act' && hedit.id === x.id ? null : {kind: 'act', id: x.id}; draw(); };
       if (hedit && hedit.kind === 'act' && hedit.id === x.id) actForm(it, x, rings);
     });
@@ -638,6 +639,14 @@ var OfficeControl = (function () {
     var from = input(g2, 'Från', x.from, 'date');
     var to = input(g2, 'Till', x.to || x.from, 'date');
     from.onchange = function () { if (from.value && (!to.value || to.value < from.value)) to.value = from.value; };
+    var rep = null, until = null;
+    if (isNew) {   // återkommande: varje tillfälle blir en egen aktivitet i samma serie
+      var g3 = el('div', 'hgrid', f);
+      rep = choose(g3, 'Upprepa', HREPS, '');
+      until = input(g3, 'Till och med', hyear + '-12-31', 'date');
+      until.disabled = true;
+      rep.onchange = function () { until.disabled = !rep.value; };
+    } else if (x.serie) el('p', 'hint', f, 'Ett tillfälle i en återkommande serie. Spara ändrar bara det här tillfället.');
     var label = input(f, 'Kort namn i hjulet', x.label, 'text', {maxlength: 22, placeholder: 'Valfritt'});
     var note2 = input(f, 'Kommentar', x.note, 'textarea', {maxlength: 600, rows: 2});
     var br = el('div', 'btnrow', f);
@@ -647,12 +656,25 @@ var OfficeControl = (function () {
     if (!isNew) {
       var del = el('button', 'btn danger', br, 'Ta bort'); del.type = 'button';
       del.onclick = function () { if (confirm('Ta bort "' + x.title + '" ur årshjulet?')) hops([{op: 'del', kind: 'act', id: x.id}], function () { hedit = null; }); };
+      if (x.serie) {
+        var dels = el('button', 'btn danger', br, 'Ta bort detta och kommande'); dels.type = 'button';
+        dels.onclick = function () {
+          var n = (hul.acts || []).filter(function (y) { return y.serie === x.serie && y.from >= x.from; }).length;
+          if (confirm('Ta bort ' + n + (n === 1 ? ' tillfälle' : ' tillfällen') + ' av "' + x.title + '" från ' + hday(x.from) + ' och framåt?')) hops([{op: 'del', kind: 'serie', id: x.serie, from: x.from}], function () { hedit = null; });
+        };
+      }
     }
     f.onsubmit = function (e) {
       e.preventDefault();
       if (!title.value.trim() || !from.value) { C.UI.toast('Namn och startdatum behövs.', true); return; }
       if (to.value && to.value < from.value) { C.UI.toast('Slutdatum före startdatum.', true); return; }
       if (to.value && to.value.slice(0, 4) !== from.value.slice(0, 4)) { C.UI.toast('En aktivitet kan inte gå över årsskiftet. Dela upp den.', true); return; }
+      if (rep && rep.value) {
+        if (!until.value || until.value < from.value) { C.UI.toast('Välj ett till och med-datum efter startdatumet.', true); return; }
+        hops([{op: 'set', kind: 'serie', item: {ring: ring.value, from: from.value, to: to.value || from.value, title: title.value.trim(),
+          label: label.value.trim(), note: note2.value.trim(), status: stat.value, rep: rep.value, until: until.value}}], function () { hedit = null; });
+        return;
+      }
       hops([{op: 'set', kind: 'act', item: {id: isNew ? '' : x.id, ring: ring.value, from: from.value, to: to.value || from.value, title: title.value.trim(),
         label: label.value.trim(), note: note2.value.trim(), status: stat.value}}], function () { hedit = null; });
     };
