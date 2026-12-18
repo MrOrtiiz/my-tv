@@ -141,6 +141,35 @@
     } catch (e) {}
   }
 
+  // Paddan-fliken: O.R.T.I. Hems Anpassa (tv/hemstyr.js, Prefs 'hemstyr.anpassa') är samma som Hemmas, som valvet
+  // läser (webb/valv.js HEMMA, hemma.hemstyr.anpassa). Läses därifrån, skrivs dit, och valvet synkas när den sparas.
+  if (FLIK === 'paddan' && LS) {
+    var HEMP = 'webb.hemma:fmtv.prefs', ANP = 'hemstyr.anpassa';
+    var getP = S.getItem, setP = S.setItem;
+    S.getItem = function (k) {
+      var v = getP.call(this, k);
+      if (this !== LS || String(k) !== 'fmtv.prefs') return v;
+      try {
+        var hp = parse(rawGet.call(LS, HEMP)) || {}, o = parse(v) || {};
+        if (hp[ANP] !== undefined) o[ANP] = hp[ANP]; else delete o[ANP];
+        return JSON.stringify(o);
+      } catch (e) { return v; }
+    };
+    S.setItem = function (k, v) {
+      setP.call(this, k, v);
+      if (this !== LS || String(k) !== 'fmtv.prefs') return;
+      try {
+        var o = parse(String(v)) || {}, hp = parse(rawGet.call(LS, HEMP)) || {};
+        if (JSON.stringify(o[ANP]) === JSON.stringify(hp[ANP])) return;
+        if (o[ANP] === undefined || o[ANP] === null) delete hp[ANP]; else hp[ANP] = o[ANP];
+        rawSet.call(LS, HEMP, JSON.stringify(hp));
+      } catch (e) {}
+    };
+    window.WEBB_hemstyrSparad = function () {
+      try { if (P && P.Valv && P.Valv.on()) { clearTimeout(window.WEBB_hemstyrT); window.WEBB_hemstyrT = setTimeout(function () { P.Valv.sync(); }, 1500); } } catch (e) {}
+    };
+  }
+
   // MARK: - Nätet: strömproxyn
 
   var STROM = W.strom || null;   // {url: 'https://….workers.dev/', secret: '…'}

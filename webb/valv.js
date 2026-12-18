@@ -37,7 +37,8 @@ var Valv = (function () {
   var REMK = 'webb.jobbet:fmtv.office.rem';
   var JP = 'webb.jobbet:fmtv.prefs';
   // Hemmas egen kalender (fliken Hemma, tv/kalender.js): den privata, skild från jobbets.
-  var HEMMA = ['kal.url', 'kal.on', 'kal.extra'], HP = 'webb.hemma:fmtv.prefs';
+  // + O.R.T.I. Hems Anpassa (Paddan, tv/hemstyr.js, 2026-12-18): webbens Paddan-flik delar den med Hemma (shim.js).
+  var HEMMA = ['kal.url', 'kal.on', 'kal.extra', 'hemstyr.anpassa'], HP = 'webb.hemma:fmtv.prefs';
   // Home Assistant: adressen och token, bara som valvets kopia (inte i webbens Hemma, som inte når hemnätet).
   var HASS = ['hass.url', 'hass.token', 'hass.fjarr'], HASSK = 'webb.valv.hass';
   var ITER = 310000;
