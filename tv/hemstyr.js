@@ -62,6 +62,9 @@
  *             sensor.o_r_t_i_gast_klienter) och ett tryck visar QR-koden (WIFI:…) med namn och lösenord, så att gäster
  *             ansluter med kameran. Namn och lösenord skrivs in i fönstret och ligger i valvet (hemma.gast.namn,
  *             hemma.gast.losen → Prefs 'gast.namn', 'gast.losen'), aldrig i repot.
+ *   påminn    (2026-12-19, Yuri: "när en kalenderbokning har påminnelser ska Orti ropa ut i paddan") Händelsen
+ *             orti_paminnelse från automationen i Home Assistant (tools/ha/orti-paminnelse.yaml) sägs med O.R.T.I.:s röst
+ *             och väcker skärmen; samma text går till Google-högtalarna från Home Assistant.
  *   kalender  (2026-12-19, Yuri: "klickar på kalendern så vill jag att den ska öppnas upp") Ett tryck på kalendern i
  *             Idag, eller på nästa händelse i vilan, öppnar fönstret Kalender: alla kalendrar de kommande 30 dagarna,
  *             dag för dag, med tid, plats och kalenderns namn och färg (calendar.get_events, hämtas var 5:e minut).
@@ -290,6 +293,7 @@ var HemStyr = (function () {
     root.addEventListener('keyup', function (e) { e.stopPropagation(); }, false);
     document.body.appendChild(root);
     look();
+    if (window.Hass) Hass.onChange(paminnLyssna);   // kalenderns påminnelser (orti_paminnelse)
     if (window.Hass) Hass.onChange(function () { if (opened) { render(); if (sheetId && !dragging) drawSheet(); else if (grp.key && !sheetId && !(grp.key === 'gast' && gastAndra)) drawGroup(); } });
   }
 
@@ -805,6 +809,32 @@ var HemStyr = (function () {
         q.innerHTML = qr.createSvgTag({cellSize: 10, margin: 2});
       } catch (e) { q.textContent = 'QR-koden gick inte att göra.'; }
     });
+  }
+
+  // MARK: - Påminnelser (2026-12-19): O.R.T.I. ropar ut kalenderns händelser
+
+  // Automationen "O.R.T.I. påminnelse" i Home Assistant (tools/ha/orti-paminnelse.yaml) skickar händelsen
+  // orti_paminnelse {text, summary, start, location} före varje bokning, och samma text till Google-högtalarna.
+  // Paddan säger den med O.R.T.I.:s röst (Jarvis) och väcker skärmen. Webbens Paddan-flik skriver den bara i samtalet.
+  var pam = {id: 0, senast: ''};
+  function paminnLyssna() {
+    if (pam.id || !window.Hass || Hass.status() !== 'ok' || !Hass.stream) return;
+    pam.id = Hass.stream({type: 'subscribe_events', event_type: 'orti_paminnelse'}, function (err, ev) {
+      if (err) { pam.id = 0; return; }   // kontakten bröts: prenumereras igen när den är tillbaka
+      if (ev && ev.data) paminn(ev.data);
+    }) || 0;
+  }
+  function paminn(d) {
+    var text = String(d.text || ('Påminnelse: ' + (d.summary || 'en händelse'))).trim();
+    var nyckel = text + '|' + (d.start || '');
+    if (nyckel === pam.senast) return;   // samma påminnelse två gånger (två kopplingar)
+    pam.senast = nyckel;
+    build();
+    say('orti', text);
+    if (!window.FMTVAndroid) return;      // webben: bara i samtalet
+    try { if (FMTVAndroid.rorelseVaken) FMTVAndroid.rorelseVaken(); } catch (e) {}
+    if (vila.on) setVila(false);
+    if (!(window.Orti && Orti.say && Orti.say(text)) && window.FreeMyTV && FreeMyTV.toast) FreeMyTV.toast(text);
   }
 
   // MARK: - Kalendern (2026-12-19): ett tryck på kalendern öppnar de kommande 30 dagarna, dag för dag
@@ -1892,6 +1922,7 @@ var HemStyr = (function () {
     convId = null;
     setVila(!!(opts && opts.vila));
     if (window.Hass) Hass.start();
+    paminnLyssna();
     tick();
     clearInterval(clockTimer);
     clockTimer = setInterval(tick, 10000);

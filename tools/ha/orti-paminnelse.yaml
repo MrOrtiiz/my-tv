@@ -1,0 +1,49 @@
+# O.R.T.I. påminnelse (2026-12-19, Yuri: "När en kalenderbokning har påminnelser ska Orti ropa ut i paddan.
+# Kolla om den kan skicka en påminnelse på alla Google högtalare också").
+#
+# Ligger i Home Assistant som automationen automation.o_r_t_i_paminnelse (id orti_paminnelse). Den här filen är
+# en kopia att läsa och ändra från; ändra i Home Assistant och uppdatera filen.
+#
+# 15 minuter före varje bokning med tid i familjens kalender (inte heldag):
+#  1. Händelsen orti_paminnelse → Paddan (tv/hemstyr.js) säger texten med O.R.T.I.:s röst och väcker skärmen.
+#  2. Samma text på svenska (Home Assistant Cloud, sv-SE) i alla Google-högtalare som är nåbara.
+# Home Assistant ser inte Google Kalenders egna påminnelser, så tiden före bestäms här (offset).
+alias: O.R.T.I. påminnelse
+description: Ropar ut familjekalenderns bokningar på Paddan och i Google-högtalarna 15 minuter före.
+mode: parallel
+triggers:
+  - trigger: calendar
+    event: start
+    entity_id: calendar.familjenortizgarcia
+    offset: "-0:15:0"
+conditions:
+  - condition: template
+    value_template: "{{ not trigger.calendar_event.all_day }}"
+actions:
+  - variables:
+      tid: "{{ as_timestamp(trigger.calendar_event.start) | timestamp_custom('%H:%M') }}"
+      plats: "{{ (trigger.calendar_event.location or '') | string }}"
+      text: >-
+        Påminnelse: {{ trigger.calendar_event.summary }} klockan {{ tid }}{% if plats %}, {{ plats.split(',')[0] }}{% endif %}.
+      hogtalare: >-
+        {{ ['media_player.kok', 'media_player.vardagsrum', 'media_player.matsal', 'media_player.og4a',
+            'media_player.nesthubad88', 'media_player.nesthubad88_2', 'media_player.nesthubad88_3']
+           | reject('is_state', 'unavailable') | list }}
+  - event: orti_paminnelse
+    event_data:
+      text: "{{ text }}"
+      summary: "{{ trigger.calendar_event.summary }}"
+      start: "{{ trigger.calendar_event.start }}"
+      location: "{{ plats }}"
+  - if:
+      - condition: template
+        value_template: "{{ hogtalare | count > 0 }}"
+    then:
+      - action: tts.speak
+        continue_on_error: true
+        target:
+          entity_id: tts.home_assistant_link
+        data:
+          media_player_entity_id: "{{ hogtalare }}"
+          message: "{{ text }}"
+          language: sv-SE

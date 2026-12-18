@@ -126,6 +126,17 @@ Rutan **Gäst-wifi** visar hur många som är anslutna till O.R.T.I Gäst (UniFi
 `sensor.o_r_t_i_gast_klienter`). Ett tryck öppnar QR-koden med nätverkets namn och lösenord: gäster riktar kameran mot
 den och ansluter. Första gången skrivs namn och lösenord in i fönstret (Ändra byter dem). De sparas i valvet
 (`hemma.gast.namn`, `hemma.gast.losen`), aldrig i repot. Rutan flyttas eller döljs under Anpassa → Delar.
+### Påminnelser från kalendern (2026-12-19)
+
+Automationen **O.R.T.I. påminnelse** i Home Assistant (`automation.o_r_t_i_paminnelse`, kopia i
+`tools/ha/orti-paminnelse.yaml`) går 15 minuter före varje bokning med tid i familjens kalender
+(`calendar.familjenortizgarcia`, inte heldag):
+
+- Paddan får händelsen `orti_paminnelse` och säger till exempel "Påminnelse: Fotbollsträning klockan 18:15, Bälinge IP
+  Kyrkstigen 15." med O.R.T.I.:s röst (Jarvis). Skärmen vaknar och texten står i samtalet.
+- Samma text sägs på svenska (Home Assistant Cloud, sv-SE) i de Google-högtalare som är nåbara (Kök, Nest Hub …).
+
+Home Assistant ser inte Google Kalenders egna påminnelser, så tiden före (15 minuter) står i automationen (`offset`).
 
 ### Kalendern (2026-12-19)
 
