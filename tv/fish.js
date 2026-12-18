@@ -45,6 +45,22 @@ var FishVoice = (function () {
     return out.length ? out : [String(text)];
   }
 
+  /**
+   * Paddan (Yuri 2026-12-18: rösten "låter som en robot"): Fish läser varje bit för sig och tonfallet börjar om för
+   * varje bit. Som S.E.L.M.A på jobbet (kontor/fish.js): den första meningen för sig (snabb start), resten ihop i
+   * bitar på upp till 280 tecken, så att meningarna hänger ihop med naturlig betoning och pauser.
+   */
+  function flyt(list) {
+    if (list.length < 2) return list;
+    var out = [list[0]], cur = '';
+    for (var i = 1; i < list.length; i++) {
+      if (cur && cur.length + list[i].length + 1 > 280) { out.push(cur); cur = ''; }
+      cur = cur ? cur + ' ' + list[i] : list[i];
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+
   /** Ljudkurvan ur ett AudioBuffer: RMS var 20:e ms, 0–1 mot meningens starkaste del. */
   function envelope(buf) {
     var d = buf.getChannelData(0), step = Math.max(1, Math.round(buf.sampleRate * 0.02)), env = [], max = 0.0001, i, j;
@@ -90,7 +106,7 @@ var FishVoice = (function () {
     stop();
     o = o || {};
     var j = job = {id: ++seq, parts: [], at: 0, playing: -1, started: false, dead: false, ev: ev, o: o};
-    var list = sentences(text);
+    var list = flyt(sentences(text));
     for (var i = 0; i < list.length; i++) j.parts.push({text: list[i], buf: null, err: '', done: false});
     if (ev.generating) ev.generating();
     pump(j);
@@ -122,7 +138,9 @@ var FishVoice = (function () {
       x.onerror = function () { if (!j.dead) { p.err = 'Fish-servern svarar inte (nätet).'; p.done = true; settle(j); } };
       x.ontimeout = function () { if (!j.dead) { p.err = 'Fish-servern svarade inte i tid.'; p.done = true; settle(j); } };
       x.send(JSON.stringify({text: p.text, reference_id: String(pref('fishVoice', '') || ''),
-        model: pref('fishModel', 'free') === 'pro' && pref('fishProOk', false) === true ? 'pro' : 'free',
+        // Fish nyare gratismodell (s3-pro-free) och bästa kvalitet (latency 'normal'), som S.E.L.M.A; servern faller
+        // tillbaka på s2.1-pro-free om den nyare nekar, och en äldre server läser 'free3' som 'free'.
+        model: pref('fishModel', 'free') === 'pro' && pref('fishProOk', false) === true ? 'pro' : 'free3', quality: 'hog',
         speed: Math.max(0.5, Math.min(2, +j.o.rate || 1)), language: j.o.lang === 'en' ? 'en' : 'sv'}));
     } catch (e) { p.err = 'Kunde inte anropa Fish-servern.'; p.done = true; settle(j); }
   }
@@ -203,7 +221,7 @@ var FishVoice = (function () {
       j.playing = j.parts.length - 1;
     };
     x.onerror = function () { if (job === j) fail(j, 'Fish-servern svarar inte (nätet).'); };
-    x.send(JSON.stringify({text: text.join(' '), reference_id: String(pref('fishVoice', '') || ''), model: 'free',
+    x.send(JSON.stringify({text: text.join(' '), reference_id: String(pref('fishVoice', '') || ''), model: 'free3', quality: 'hog',
       speed: Math.max(0.5, Math.min(2, +j.o.rate || 1)), language: j.o.lang === 'en' ? 'en' : 'sv'}));
   }
 
