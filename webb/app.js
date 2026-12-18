@@ -17,8 +17,8 @@
     });
   }, 1500);
 
-  var FLIKAR = ['hemma', 'jobbet', 'iptv'];
-  var NAMN = {hemma: 'Hemma', jobbet: 'Jobbet', iptv: 'IPTV'};
+  var FLIKAR = ['hemma', 'jobbet', 'paddan', 'iptv'];
+  var NAMN = {hemma: 'Hemma', jobbet: 'Jobbet', paddan: 'Paddan', iptv: 'IPTV'};
   var touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
   var $ = function (id) { return document.getElementById(id); };
   var root = document.documentElement;

@@ -1900,6 +1900,7 @@
       var l = el('div', 'list', v);
       row(l, ICON.tv, 'Hemma', 'Hela TV-hemskärmen (liggande)', function () { tvView('hemma'); });
       row(l, ICON.work, 'Jobbet', 'O.R.T.I. Office v5', function () { tvView('jobbet'); });
+      row(l, ICON.tv, 'Paddan', 'O.R.T.I. Hem som på plattan: styr huset (liggande)', function () { tvView('paddan'); });
       row(l, ICON.live, 'IPTV-appen', 'Som på TV:n, med fjärrkontrollens knappar (liggande)', function () { tvView('iptv'); });
 
       el('h2', 'sec', v, 'Rutorna');

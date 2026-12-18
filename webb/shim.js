@@ -127,6 +127,20 @@
     if (this === LS && shared(k)) remember(k, before, null);
   };
 
+  // Paddan på webben (ram.html ?flik=paddan, Yuri 2026-12-18): O.R.T.I. Hem som på plattan. Home Assistant nås utifrån
+  // (Nabu Casa, hemma.hass.fjarr) med samma token som TV:arna (webb.valv.hass, från valvet): en sida på https når inte
+  // ws://192.168.1.8 i hemnätet. Skrivs in i flikens egna inställningar varje gång fliken startar.
+  if (FLIK === 'paddan' && LS) {
+    try {
+      var hv = parse(rawGet.call(LS, 'webb.valv.hass')) || {}, pk = PRE + 'fmtv.prefs', pp = parse(rawGet.call(LS, pk)) || {};
+      var hu = String(hv['hass.fjarr'] || '').trim().replace(/\/+$/, ''), ht = String(hv['hass.token'] || '').trim();
+      if (hu && ht && (pp['hass.url'] !== hu || pp['hass.token'] !== ht)) {
+        pp['hass.url'] = hu; pp['hass.token'] = ht;
+        rawSet.call(LS, pk, JSON.stringify(pp));
+      }
+    } catch (e) {}
+  }
+
   // MARK: - Nätet: strömproxyn
 
   var STROM = W.strom || null;   // {url: 'https://….workers.dev/', secret: '…'}
