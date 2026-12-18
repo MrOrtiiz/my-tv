@@ -1,5 +1,5 @@
 {
- "updated": 1797615872563,
+ "updated": 1797631402797,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -67,13 +67,12 @@
  ],
  "guide": {
   "channels": 5741,
-  "programmes": 298146,
-  "barca_listings": 54,
+  "programmes": 292492,
+  "barca_listings": 53,
   "until": "2026-12-19T20:15:00+01:00"
  },
  "barca_titles_seen": [
   "12-19 08:00 | Košarka – Euroleague: Real Madrid – Valencia  | 120 min",
-  "12-18 17:30 | Fudbal – Španska liga: Atletico Madrid – Valencia  | 120 min",
   "12-19 04:15 | Valencia Marathon  | 105 min",
   "12-19 16:15 | Valencia-Espanyol  | 120 min",
   "12-19 16:10 | Piłka nożna: Liga hiszpańska - mecz: Valencia CF - RCD Espanyol  | 135 min",
@@ -96,7 +95,8 @@
   "12-19 16:15 | Valencia-Espanyol  | 120 min",
   "12-19 04:15 | Valencia Marathon  | 105 min",
   "12-19 04:00 | Atletik: Valencia Marathon  | 120 min",
-  "12-19 08:00 | Košarka – Euroleague: Real Madrid – Valencia  | 120 min"
+  "12-19 08:00 | Košarka – Euroleague: Real Madrid – Valencia  | 120 min",
+  "12-19 16:15 | Valencia - Espanyol  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
