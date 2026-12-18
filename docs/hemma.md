@@ -120,6 +120,13 @@ fjärrkontrollen, volymen, ljusstyrkan, sugstyrkan och O.R.T.I.-fältet. Prova i
 /tmp/padda padda`, servera `/tmp/padda` och öppna `app/index.html` med `fmtv.prefs` = `{"hass.url":
 "http://localhost:8124", "hass.token": "test"}`.
 
+### Gäst-wifi (2026-12-19)
+
+Rutan **Gäst-wifi** visar hur många som är anslutna till O.R.T.I Gäst (UniFi i Home Assistant,
+`sensor.o_r_t_i_gast_klienter`). Ett tryck öppnar QR-koden med nätverkets namn och lösenord: gäster riktar kameran mot
+den och ansluter. Första gången skrivs namn och lösenord in i fönstret (Ändra byter dem). De sparas i valvet
+(`hemma.gast.namn`, `hemma.gast.losen`), aldrig i repot. Rutan flyttas eller döljs under Anpassa → Delar.
+
 ### Kalendern (2026-12-19)
 
 Ett tryck på kalendern i Idag, eller på nästa händelse i vilan, öppnar fönstret **Kalender**: alla kalendrar i Home
