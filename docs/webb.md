@@ -416,6 +416,10 @@ när gesten syns. Allt i `localStorage` `orti.neural.hand.gester`.
 Alla fingrar (Yuri 2026-12-17): varje rörelse väljer gest i en lista (`GOPT`): tumme + pek-, lång-, ring- eller
 lillfinger (`p8`/`p12`/`p16`/`p20`, närmaste fingret till tummen vinner), knytnäve, båda händerna isär (bara Zooma) eller
 egen inspelad. Samma gest får bara användas av en rörelse (Välj och Snurra får dela). Pricken följer knogarna (`anchor`).
+Fingeravtryck (2026-12-18, Yuri: bara pekfingret kändes igen): avståndet tumme → pek/lång/ring/lillfinger (topp eller
+leden närmast, 3D) delat med handens storlek ger fyra tal. Kalibreringen (5 steg: öppen hand + ett nyp per finger, bara
+bilder där rätt finger är närmast räknas, 1 s paus mellan stegen) sparar ett mönster per nyp i `cal.sig`; nypet avgörs av
+närmaste mönster (log-avstånd) mot den öppna handen. Rutan Gester visar fyra streck live; kamerabilden visar alla toppar.
 
 ## Assistenten mitt i ringen (Mer → Utseende → Assistenten, 2026-12-10)
 

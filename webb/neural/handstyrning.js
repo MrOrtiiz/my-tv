@@ -82,6 +82,13 @@ body.tv #b-hand{display:none!important}
 #hand-panel .grp.hit .live{background:#6FD39A;box-shadow:0 0 10px #6FD39A}
 #hand-panel .gsel{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:var(--dim)}
 #hand-panel .gsel select{flex:1;height:32px;border-radius:10px;border:1px solid var(--line);background:rgba(7,21,36,.6);color:var(--ink);padding:0 8px;font-size:13px}
+#hand-panel .meter{display:grid;gap:6px;margin-top:12px}
+#hand-panel .meter .f{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim)}
+#hand-panel .meter .f span{width:78px}
+#hand-panel .meter .f b{flex:1;height:6px;border-radius:3px;background:rgba(139,200,232,.12);overflow:hidden}
+#hand-panel .meter .f i{display:block;height:100%;width:0;background:rgba(255,241,207,.7);border-radius:3px;transition:width .08s}
+#hand-panel .meter .f.on{color:#6FD39A}
+#hand-panel .meter .f.on i{background:#6FD39A}
 #hand-panel .rowb{display:flex;gap:8px;margin-top:10px}
 #hand-panel .rowb button{height:32px;padding:0 12px;border-radius:10px;font-size:13px;background:rgba(139,200,232,.1)}
 #hand-panel .rowb .recb{background:rgba(255,241,207,.12);color:var(--cream)}
@@ -143,10 +150,15 @@ const SENS_KEY = 'orti.neural.hand.sens', CAL_KEY = 'orti.neural.hand.cal';
 let sens = 'lugn'; try { sens = SENS[localStorage.getItem(SENS_KEY)] ? localStorage.getItem(SENS_KEY) : 'lugn'; } catch (e) {}
 // Kalibrering: din öppna hand och ditt nyp (avstånd tumme–pekfinger delat med handens storlek)
 let cal = null; try { cal = JSON.parse(localStorage.getItem(CAL_KEY) || 'null'); } catch (e) {}
-function thresholds() {
-  if (!cal || !(cal.open > cal.closed)) return {on: .3, off: .48};
-  const span = cal.open - cal.closed; return {on: cal.closed + span * .3, off: cal.closed + span * .55};
-}
+// Varje nyp har ett "fingeravtryck": hur långt tummen är från pek-, lång-, ring- och lillfingret (fyra tal).
+// När man nyper med långfingret kommer ofta pekfingret också nära tummen, så vi jämför hela mönstret,
+// inte bara ett finger. Kalibreringen mäter din hand: öppen hand + ett nyp per finger.
+const FKEYS = ['p8', 'p12', 'p16', 'p20'];
+const SIG_DEF = {open: [.95, 1.05, 1.1, 1.15], p8: [.1, .45, .7, .9], p12: [.4, .1, .45, .7], p16: [.6, .4, .12, .45], p20: [.75, .6, .4, .14]};
+function sigs() { const o = Object.assign({}, SIG_DEF); if (cal && cal.sig) for (const k in cal.sig) if (cal.sig[k]) o[k] = cal.sig[k]; return o; }
+function fingerRatios(l) { return FKEYS.map(k => pinchRatio(l, FING[k])); }
+function sdist(a, b) { let t = 0; for (let i = 0; i < 4; i++) { const d = Math.log(a[i] + .06) - Math.log(b[i] + .06); t += d * d * (i === 0 ? 1 : 1); } return Math.sqrt(t); }
+function thresholds() { return sigs(); }
 let calib = null; // pågående kalibrering
 // One Euro-filter (Casiez m.fl.): lugn när handen står still, följer med när den rör sig snabbt
 function lowA(cut, dt) { const tau = 1 / (2 * Math.PI * cut); return 1 / (1 + tau / dt); }
@@ -234,7 +246,7 @@ async function start() {
   video = ui.video; on = true; starting = false; hands = {}; zoomD = 0;
   setStatus('Visa handen', false);
   loop();
-  if (!cal) calibrate(); else hint('Handstyrningen är på. Nyp för att trycka.');
+  if (!cal || !cal.sig || !cal.sig.p12) calibrate(); else hint('Handstyrningen är på. Nyp för att trycka.');
 }
 function stopTracks() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
 function stop() {
@@ -254,13 +266,17 @@ function loop() {
 function drawPreview(list) {
   if (!ui) return; const c = ui.cv, x = c.getContext('2d'), w = c.width = c.clientWidth * 2, h = c.height = c.clientHeight * 2;
   x.clearRect(0, 0, w, h); x.lineWidth = 2.5; x.strokeStyle = 'rgba(255,241,207,.85)'; x.fillStyle = '#FFF1CF';
-  for (const l of list) { x.beginPath(); for (const [a, b] of BONES) { x.moveTo(l[a].x * w, l[a].y * h); x.lineTo(l[b].x * w, l[b].y * h); } x.stroke(); for (const p of [l[4], l[8]]) { x.beginPath(); x.arc(p.x * w, p.y * h, 4, 0, 6.3); x.fill(); } }
+  for (const l of list) { x.beginPath(); for (const [a, b] of BONES) { x.moveTo(l[a].x * w, l[a].y * h); x.lineTo(l[b].x * w, l[b].y * h); } x.stroke(); const st = Object.values(hands).find(s => s.lmRef === l), on = st && FING[st.pose];
+    for (const i of [4, 8, 12, 16, 20]) { const p = l[i], hot = on && (i === 4 || i === on); x.fillStyle = hot ? '#6FD39A' : '#FFF1CF'; x.beginPath(); x.arc(p.x * w, p.y * h, hot ? 7 : 4, 0, 6.3); x.fill(); } }
 }
 
 // ---------------------------------------------------------------------------------------------- gesterna
 // Kamerans mittersta del täcker hela skärmen, spegelvänt (som en spegel).
 function toScreen(p) { return [clamp((1 - (p.x - .12) / .76) * innerWidth, 0, innerWidth - 1), clamp((p.y - .12) / .7 * innerHeight, 0, innerHeight - 1)]; }
-function pinchRatio(l, f) { const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y); return d(l[4], l[f || 8]) / Math.max(1e-4, d(l[0], l[9])); }
+function pinchRatio(l, f) {
+  f = f || 8; const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, ((a.z || 0) - (b.z || 0)) * .6);
+  return Math.min(d(l[4], l[f]), d(l[4], l[f - 1]) * 1.15) / Math.max(1e-4, d(l[0], l[9])); // fingertoppen eller leden närmast den
+}
 // Pricken följer knogarna (pek-, lång-, ring- och lillfingrets knogar). De står still när du nyper med vilket finger som helst.
 function anchor(l) { return {x: (l[5].x + l[9].x + l[13].x + l[17].x) / 4, y: (l[5].y + l[9].y + l[13].y + l[17].y) / 4}; }
 
@@ -309,48 +325,76 @@ function classify(l, side, prev, TH) {
   if (best && G.neutral && nearest(f, G.neutral) < bd) best = null; // liknar mer din vanliga öppna hand
   if (best) return best;
   if (isFist(l)) return 'fist';
-  // nyp: det finger som är närmast tummen, under gränsen (ringfinger och lillfinger får lite mer marginal)
-  let bf = null, br = 1e9;
-  for (const k in FING) { const r = pinchRatio(l, FING[k]) / (FING[k] >= 16 ? 1.12 : 1); if (r < br) { br = r; bf = k; } }
-  return (prev === bf ? br < TH.off : br < TH.on) ? bf : null;
+  // nyp: vilket fingeravtryck liknar handen mest? Öppen hand vinner om inget nyp är tydligt närmare.
+  const r = fingerRatios(l), dOpen = sdist(r, TH.open); let bf = null, bd2 = 1e9;
+  for (const k of FKEYS) { const d = sdist(r, TH[k]); if (d < bd2) { bd2 = d; bf = k; } }
+  lastRatios = {r, best: bf, dOpen, d: bd2};
+  const ownOk = r[FKEYS.indexOf(bf)] < TH.open[FKEYS.indexOf(bf)] * (prev === bf ? .7 : .55); // fingret måste faktiskt vara nära tummen
+  return ownOk && (prev === bf ? bd2 < dOpen * 1.05 : bd2 < dOpen * .7) ? bf : null;
 }
+let lastRatios = null;
 const poseOf = {}; for (const k in ACT) poseOf[k] = () => { const g = G[k].g; return g === 'egen' ? (G[k].egen ? 'c:' + k : null) : g === 'two' ? null : g; };
 function holdFor(pose) { if (pose === poseOf.valj()) return param('valj'); if (FING[pose]) return SENS[sens].hold; return 120; }
 
 // ---------------------------------------------------------------------------------------------- kalibrering
 // Två steg à 2 sekunder med handen synlig: öppen hand, sedan nyp. Medianen av varje steg sparas.
 const CAL_STEPS = [
-  {t: 'Håll upp en öppen hand', p: 'Sträck ut fingrarna mot kameran och håll handen stilla.', icon: 'hand'},
-  {t: 'Nyp och håll kvar', p: 'Tryck ihop tummen och pekfingret och håll dem ihop.', icon: 'pinch'}
+  {k: 'open', t: 'Håll upp en öppen hand', p: 'Sträck ut fingrarna mot kameran och håll handen stilla.', icon: 'hand'},
+  {k: 'p8',  t: 'Nyp med pekfingret', p: 'Tryck ihop tummen och pekfingret och håll kvar.', icon: 'pinch'},
+  {k: 'p12', t: 'Nyp med långfingret', p: 'Tryck ihop tummen och långfingret och håll kvar.', icon: 'pinch'},
+  {k: 'p16', t: 'Nyp med ringfingret', p: 'Tryck ihop tummen och ringfingret och håll kvar.', icon: 'pinch'},
+  {k: 'p20', t: 'Nyp med lillfingret', p: 'Tryck ihop tummen och lillfingret och håll kvar.', icon: 'pinch'}
 ];
 function calibrate() {
   if (!ui) return; endCalib();
   const d = document.createElement('div'); d.id = 'hand-cal'; d.className = 'glass'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Lär känna din hand');
   document.body.appendChild(d); requestAnimationFrame(() => d.classList.add('on'));
-  calib = {el: d, step: 0, got: [], ms: 0, last: 0, open: 0};
+  calib = {el: d, step: 0, got: [], ms: 0, last: 0, sig: {}};
   drawCalib();
 }
 function drawCalib(done, fail) {
   const c = calib; if (!c) return; const d = c.el;
   if (done) { d.innerHTML = '<div class="ringp"><div class="ic2" style="color:#6FD39A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div></div><h2>Klart</h2><p>Nu känner O.R.T.I. din hand.</p>'; setTimeout(endCalib, 1600); return; }
-  if (fail) { d.innerHTML = '<h2>Försök igen</h2><p>Öppen hand och nyp såg för lika ut. Håll handen närmare kameran och nyp ordentligt.</p><div class="row"><button type="button" class="no">Hoppa över</button><button type="button" class="yes">Försök igen</button></div>'; d.querySelector('.no').onclick = endCalib; d.querySelector('.yes').onclick = calibrate; return; }
+  if (fail) { d.innerHTML = '<h2>Försök igen</h2><p>' + fail + '</p><div class="row"><button type="button" class="no">Hoppa över fingret</button><button type="button" class="yes">Försök igen</button></div>'; d.querySelector('.no').onclick = () => nextStep(); d.querySelector('.yes').onclick = () => { c.got = []; c.ms = 0; c.tried = 0; c.wait = c.last + 800; drawCalib(); }; return; }
   const st = CAL_STEPS[c.step], pr = Math.min(1, c.ms / 2000), C = 2 * Math.PI * 28;
-  d.innerHTML = `<div class="step">Lär känna din hand · ${c.step + 1} av 2</div><div class="ringp"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="rgba(139,200,232,.15)" stroke-width="4"/><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pr)}"/></svg><div class="ic2">${ICON[st.icon]}</div></div><h2>${st.t}</h2><p>${st.p}</p><div class="row"><button type="button" class="no">Hoppa över</button></div>`;
-  d.querySelector('.no').onclick = endCalib;
+  d.innerHTML = `<div class="step">Lär känna din hand · ${c.step + 1} av ${CAL_STEPS.length}</div><div class="ringp"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="rgba(139,200,232,.15)" stroke-width="4"/><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pr)}"/></svg><div class="ic2">${ICON[st.icon]}</div></div><h2>${st.t}</h2><p>${st.p}</p><div class="row"><button type="button" class="no">${c.step >= 2 ? 'Hoppa över fingret' : 'Hoppa över'}</button></div>`;
+  d.querySelector('.no').onclick = () => c.step >= 2 ? nextStep() : endCalib();
 }
 function endCalib() { if (!calib) return; const d = calib.el; calib = null; d.classList.remove('on'); setTimeout(() => d.remove(), 300); }
 function calibFeed(list, now) {
-  const c = calib, dt = c.last ? Math.min(100, now - c.last) : 0; c.last = now;
+  const c = calib, dt = c.last ? clamp(now - c.last, 0, 100) : 0; c.last = now;
   if (!list.length) { drawCalib(); return; }
-  const r = pinchRatio(list[0].lm); c.got.push(r); c.ms += dt;
+  if (c.wait && now < c.wait) return; // kort paus mellan stegen så att förra gesten inte räknas med
+  const fr = fingerRatios(list[0].lm), st0 = CAL_STEPS[c.step];
+  if (st0.k !== 'open') { // räkna bara bilder där just det fingret är närmast tummen och tydligt nära
+    const i = FKEYS.indexOf(st0.k), o = (c.sig.open || SIG_DEF.open)[i];
+    c.tried = (c.tried || 0) + dt;
+    if (!(fr[i] === Math.min.apply(null, fr) && fr[i] < o * .55)) {
+      if (c.tried > 7000) { c.ms = -1e9; drawCalib(false, 'Jag ser inte att tummen nuddar ' + st0.t.replace('Nyp med ', '') + '. Håll handen lite närmare kameran, med handflatan mot skärmen, och nyp ordentligt.'); }
+      return;
+    }
+  }
+  c.got.push(fr); c.ms += dt;
   if (c.step === 0 && c.got.length % 3 === 0) (c.neu = c.neu || []).push(features(list[0].lm, list[0].side));
   if (c.ms < 2000) { if ((c.ms / 100 | 0) !== (c.drawn | 0)) { c.drawn = c.ms / 100 | 0; drawCalib(); } return; }
-  const med = c.got.slice().sort((a, b) => a - b)[c.got.length >> 1];
-  if (c.step === 0) { c.open = med; c.step = 1; c.got = []; c.ms = 0; drawCalib(); return; }
-  if (!(c.open > med * 1.8)) { drawCalib(false, true); c.ms = -1e9; return; }
-  cal = {open: c.open, closed: med}; try { localStorage.setItem(CAL_KEY, JSON.stringify(cal)); } catch (e) {}
+  const med = [0, 1, 2, 3].map(i => c.got.map(v => v[i]).sort((x, y) => x - y)[c.got.length >> 1]);
+  const st = CAL_STEPS[c.step];
+  if (st.k !== 'open') { // fingret måste vara tydligt närmare tummen än i den öppna handen
+    const i = FKEYS.indexOf(st.k), o = c.sig.open || SIG_DEF.open;
+    if (!(med[i] < o[i] * .55)) { c.ms = -1e9; drawCalib(false, 'Tummen och ' + st.t.replace('Nyp med ', '') + ' kom inte tillräckligt nära. Håll handen lite närmare kameran, med handflatan mot skärmen, och nyp ordentligt.'); c.ms = -1e9; return; }
+  }
+  c.sig[st.k] = med; saveCal();
+  nextStep();
+}
+function saveCal() {
+  const c = calib; cal = Object.assign({}, cal || {}, {sig: Object.assign({}, (cal && cal.sig) || {}, c.sig), v: 2});
+  try { localStorage.setItem(CAL_KEY, JSON.stringify(cal)); } catch (e) {}
   if (c.neu && c.neu.length) { G.neutral = c.neu.slice(0, 24); saveG(); }
-  c.ms = -1e9; drawCalib(true);
+}
+function nextStep() {
+  const c = calib; if (!c) return; c.step++; c.got = []; c.ms = 0; c.tried = 0; c.wait = c.last + 1000;
+  if (c.step >= CAL_STEPS.length) { c.ms = -1e9; drawCalib(true); return; }
+  drawCalib();
 }
 
 function process(list, now) {
@@ -362,7 +406,7 @@ function process(list, now) {
     const l = h.lm, k = h.side; seen[k] = 1;
     const st = hands[k] || (hands[k] = {x: 0, y: 0, fx: {}, fy: {}, pose: null, raw: null, cand: null, ct: 0, miss: 0, t0: 0, x0: 0, y0: 0, moved: 0, used: false, seen: now});
     const dt = Math.max(.008, Math.min(.1, (now - st.seen) / 1000 || .033));
-    const raw = classify(l, k, st.pose, TH); st.raw = raw;
+    const raw = classify(l, k, st.pose, TH); st.raw = raw; st.lmRef = l; st.rat = lastRatios;
     const [tx, ty] = toScreen(anchor(l)); // knogarna: står still när du nyper
     st.px = st.x; st.py = st.y; st.x = euro(st.fx, tx, dt, P); st.y = euro(st.fy, ty, dt, P); st.seen = now;
     const was = st.pose;
@@ -405,7 +449,8 @@ function process(list, now) {
   const p = ks.length ? hands[ks[0]] : null;
   if (p && !p.pose) { const el = target(p.x, p.y); setHover(el && el.id !== 'cv' ? el : null); if (el && el.id === 'cv') { const h = S.pick(p.x, p.y); S.hover = h; } }
   else if (!p) { setHover(null); }
-  if (ui) setStatus(!ks.length ? 'Visa handen' : mode || 'Ser din hand', !!ks.length);
+  const fp = p && FING[p.pose] ? 'Nyp: ' + GOPT[p.pose].n.replace('Tumme + ', '') : '';
+  if (ui) setStatus(!ks.length ? 'Visa handen' : mode || fp || 'Ser din hand', !!ks.length);
 }
 function cursors(ks) {
   if (ui) ui.curs.forEach((c, i) => { const k = ks[i], s = k && hands[k]; c.classList.toggle('on', !!s); if (!s) return; c.style.transform = `translate(${s.x}px,${s.y}px)`; c.classList.toggle('pinch', !!s.pose); });
@@ -431,8 +476,9 @@ function renderPanel() {
       ${g.g === 'egen' ? `<div class="rowb"><button type="button" class="recb">${g.egen ? 'Spela in igen' : 'Spela in egen gest'}</button></div>` : ''}
       <label class="sl"><span>${a.pn}</span><input type="range" min="${a.min}" max="${a.max}" step="${a.unit === 'ms' ? 10 : .1}" value="${val}" aria-label="${a.pn} för ${a.n}"><output>${fmt(k)}</output></label></section>`;
   }
-  h += `<section class="grp"><div class="rowh"><span class="g">${ICON.point}</span><div class="tt"><b>Pricken</b><small>Hur lugnt pricken följer handen</small></div></div>
+  h += `<section class="grp"><div class="rowh"><span class="g">${ICON.point}</span><div class="tt"><b>Pricken och fingrarna</b><small>Strecken visar hur nära varje finger är tummen. Grönt = nyp.</small></div></div>
     <div class="hc-seg" role="group" aria-label="Känslighet">${Object.keys(SENS).map(k => `<button type="button" data-s="${k}" aria-pressed="${k === sens}">${SENS[k].n}</button>`).join('')}</div>
+    <div class="meter" aria-label="Hur nära varje finger är tummen">${FKEYS.map(k => `<div class="f"><span>${GOPT[k].n.replace('Tumme + ', '')}</span><b><i></i></b></div>`).join('')}</div>
     <div class="rowb"><button type="button" class="calb">Lär känna din hand igen</button></div></section>
     <button type="button" class="reset">Återställ alla gester</button>`;
   d.innerHTML = h;
@@ -455,6 +501,10 @@ function renderPanel() {
 }
 function livePanel(hs) {
   if (!panel || rec) return;
+  const m = panel.querySelector('.meter');
+  if (m) { const s0 = hs[0], TH = thresholds(); m.querySelectorAll('.f').forEach((el, i) => { let v = 0; const k = FKEYS[i];
+    if (s0 && s0.rat) { const o = TH.open[i], c = TH[k][i]; v = clamp((o - s0.rat.r[i]) / Math.max(.05, o - c), 0, 1); }
+    el.querySelector('i').style.width = Math.round(v * 100) + '%'; el.classList.toggle('on', !!s0 && s0.pose === k); }); }
   const poses = hs.map(s => s.pose || s.cand).filter(Boolean), two = G.zooma.g === 'two' && hs.length >= 2 && hs.every(s => (s.pose || s.cand) === 'p8');
   panel.querySelectorAll('section[data-k]').forEach(sec => {
     const k = sec.dataset.k, p = poseOf[k]();
@@ -470,7 +520,7 @@ function startRec(k) {
   box.querySelector('.stop').onclick = () => { rec = null; renderPanel(); };
 }
 function recFeed(list, now) {
-  const r = rec, dt = r.last ? Math.min(100, now - r.last) : 0; r.last = now;
+  const r = rec, dt = r.last ? clamp(now - r.last, 0, 100) : 0; r.last = now;
   if (ui) { ui.curs.forEach(c => c.classList.remove('on')); setStatus(list.length ? 'Spelar in' : 'Visa handen', !!list.length); }
   if (!list.length || !r.box) return;
   r.got.push(features(list[0].lm, list[0].side)); r.ms += dt;
@@ -510,6 +560,6 @@ function init() {
   document.addEventListener('visibilitychange', () => { if (document.hidden && on) stop(); });
   addEventListener('pagehide', stop);
 }
-NU.hand = {start, stop, get on() { return on; }, _process: process, calibrate, setSens, openPanel, closePanel, startRec, get calib() { return cal; }, get gester() { return G; }, _buildUi: () => { if (!ui) buildUi(); on = true; }};
+NU.hand = {start, stop, get on() { return on; }, _process: process, _ratios: fingerRatios, get _cal() { return calib; }, calibrate, setSens, openPanel, closePanel, startRec, get calib() { return cal; }, get gester() { return G; }, _buildUi: () => { if (!ui) buildUi(); on = true; }};
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
