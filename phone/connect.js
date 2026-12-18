@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.6.8', BUILD = '2026-12-05';
+  var VERSION = '1.7.0', BUILD = '2026-12-15';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
   var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
@@ -342,7 +342,7 @@
     done: function (d) {
       S.current = d.id;
       save(); Conn.open(true); Link.write();
-      Search.switched(); Saved.switched(); Orti.switched();
+      Search.switched(); Saved.switched(); Orti.switched(); Agent.follow();
       Theme.current = ''; Theme.apply();
       Conn.hello(d);
       Motion.haptic(20);
@@ -869,7 +869,7 @@
       save();
       Link.write();
       Theme.apply();
-      Search.switched(); Saved.switched(); Orti.switched();
+      Search.switched(); Saved.switched(); Orti.switched(); Agent.follow();
       Conn.open();
       Conn.hello(d);
       Sheet.close();
@@ -1232,9 +1232,58 @@
     ask: function (d, q, opt) {
       var o = {t: 'orti', q: q};
       if (opt.quiet) o.quiet = true;
+      if (opt.agent && opt.agent !== 'orti') o.agent = opt.agent;   // SELMA (kontor/orti.js); äldre TV-kod svarar som O.R.T.I.
       return Conn.send(d, 'r', o, {nocache: true});
     }
   });
+
+  // MARK: - Agenten (vem som svarar: O.R.T.I. eller S.E.L.M.A, data/orti-agenter.js)
+  //
+  // Regeln (Yuri 2026-12-15): O.R.T.I. hemma, S.E.L.M.A på jobbet. Agenten följer TV:n du väljer (gruppen KONTOR →
+  // S.E.L.M.A, annars O.R.T.I.). I webbappen (Connect i en ram) säger webben var du är, och Connect följer den.
+  //
+  // Samma väg för båda: frågan går till TV:n med agent, och TV:n svarar med agent. Valet sparas per enhet
+  // (localStorage 'orti.agent', samma som webben i samma webbläsare). Utan filen (gammal cache): bara O.R.T.I.
+
+  var Agent = {
+    A: window.OrtiAgenter || null,
+    cur: function () { return Agent.A ? Agent.A.valt() : 'orti'; },
+    def: function (id) { return Agent.A ? Agent.A.hamta(id || Agent.cur()) : {id: 'orti', namn: 'O.R.T.I.', ikon: ''}; },
+    /** Bild från repot: Connect laddas från phone/ (base), bilderna ligger från repots rot. */
+    src: function (p) { return p ? new URL('../' + p, document.baseURI).href : ''; },
+    bind: function () {
+      var box = $('agentPick');
+      if (!Agent.A || !box) return;
+      box.hidden = false; box.innerHTML = '';
+      Agent.A.lista.forEach(function (a) {
+        var b = el('button', 'agent', box);
+        b.type = 'button'; b.setAttribute('role', 'listitem'); b.setAttribute('data-agent', a.id);
+        var im = el('img', '', b); im.src = Agent.src(a.ikon); im.alt = ''; im.width = im.height = 28;
+        var t = el('span', 'an', b); el('b', '', t, a.namn); el('small', '', t, a.plats || (a.id === 'selma' ? 'Jobbet' : 'Hemma'));
+        b.disabled = true;   // inget val: agenten följer TV:n (gruppen KONTOR → S.E.L.M.A)
+      });
+      Agent.A.on(function () { Agent.apply(); });
+      if (window.parent === window) Agent.follow(); else Agent.apply();
+    },
+    /** Agenten efter den valda TV:ns grupp (kontor → S.E.L.M.A, annars O.R.T.I.). */
+    follow: function () {
+      var d = Devices.cur();
+      if (Agent.A && Agent.A.plats && d) Agent.A.plats(d.grp || Devices.guessGrp(d) || '');
+      Agent.apply();
+    },
+    apply: function () {
+      var a = Agent.def(), n = a.namn;
+      document.documentElement.setAttribute('data-agent', a.id);
+      Array.prototype.forEach.call(($('agentPick') || {children: []}).children, function (b) {
+        var on = b.getAttribute('data-agent') === a.id; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      if ($('ortiMicLbl') && !Orti.rec) $('ortiMicLbl').textContent = 'Prata med ' + n;
+      var lb = document.querySelector('#nav [data-tab="orti"] .lbl'); if (lb) lb.textContent = n;
+      var sec = $('tab-orti'); if (sec) sec.setAttribute('aria-label', n);
+      Orti.render(); Orti.kick();
+      if (Orti.state === 'standby') Orti.sub(Orti.log.length ? $('coreSub').textContent : (a.id === 'orti' ? '' : 'Du pratar med ' + n + '.'));
+    }
+  };
 
   // MARK: - Orti (fliken O.R.T.I.)
 
@@ -1265,14 +1314,15 @@
       var d = Devices.cur(), p = Orti.provider();
       if (!q || !p) return;
       Orti.lastQ = q;
+      Orti.asked = Agent.cur();
       Orti.addLog('q', q);
       Orti.setState('processing', 'Skickar till ' + d.name + '…');
       var quiet = P.tts === 'phone' && !!d.caps.oq;
-      p.ask(d, q, {quiet: quiet}).then(function () {
-        Orti.sub('Väntar på svar från O.R.T.I.…');
+      p.ask(d, q, {quiet: quiet, agent: Orti.asked}).then(function () {
+        Orti.sub('Väntar på svar från ' + Agent.def(Orti.asked).namn + '…');
       }, function () { Orti.fail('Kunde inte nå ' + d.name + '.'); });
       clearTimeout(Orti.waitTimer);
-      Orti.waitTimer = setTimeout(function () { if (Orti.state === 'processing') Orti.fail('Inget svar från O.R.T.I. Är Free My TV öppen på ' + d.name + '?'); }, 35000);
+      Orti.waitTimer = setTimeout(function () { if (Orti.state === 'processing') Orti.fail('Inget svar från ' + Agent.def(Orti.asked).namn + '. Är Free My TV öppen på ' + d.name + '?'); }, 35000);
     },
     fail: function (text) {
       clearTimeout(Orti.waitTimer);
@@ -1286,7 +1336,10 @@
       var a = clip(o.a, 1200);
       if (Orti.stopping && /^Okej\.?$/i.test(a)) { Orti.stopping = false; return; }
       clearTimeout(Orti.waitTimer);
-      Orti.addLog('a', a, !!o.bad);
+      // Vem svarade: TV:n säger det (agent). Frågade vi SELMA och TV:n inte känner henne (äldre TV-kod) svarar O.R.T.I.
+      var who = o.agent === 'selma' ? 'selma' : 'orti';
+      Orti.addLog('a', a, !!o.bad, who);
+      if (Orti.asked === 'selma' && who !== 'selma' && !o.bad) UI.toast(d.name + ' har inte SELMA än: O.R.T.I. svarade. TV:n behöver uppdateringen.');
       if (o.bad) { Orti.fail(a); return; }
       if (P.tts === 'phone') Orti.speak(a);
       else {
@@ -1302,8 +1355,8 @@
       if (!s) return;
       var map = {redo: 'standby', lyssnar: 'listening', tanker: 'processing', genererar: 'processing', talar: 'speaking', fel: 'alert'};
       if (s === 'redo' && Orti.state === 'processing') return;   // TV:n är redo innan svaret har kommit hit
-      Orti.setState(map[s] || 'standby', s === 'talar' ? 'O.R.T.I. talar på ' + d.name + '.' : s === 'redo' ? ''
-        : s === 'fel' ? 'O.R.T.I. på ' + d.name + ' rapporterar ett fel (oftast rösten). Svaret står i texten nedan.' : undefined);
+      Orti.setState(map[s] || 'standby', s === 'talar' ? Agent.def(Orti.asked || Agent.cur()).namn + ' talar på ' + d.name + '.' : s === 'redo' ? ''
+        : s === 'fel' ? Agent.def().namn + ' på ' + d.name + ' rapporterar ett fel (oftast rösten). Svaret står i texten nedan.' : undefined);
     },
     speak: function (text) {
       if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { Orti.setState('standby', 'Mobilen kan inte läsa upp text.'); return; }
@@ -1354,7 +1407,7 @@
     micEnd: function (next) {
       Orti.tvMicStop(next);
       Orti.rec = null;
-      var btn = $('ortiMic'); btn.classList.remove('on'); btn.lastChild.textContent = 'Prata med O.R.T.I.';
+      var btn = $('ortiMic'); btn.classList.remove('on'); btn.lastChild.textContent = 'Prata med ' + Agent.def().namn;
       Orti.unmeter();
     },
     /** TV:ns kärna (jobbets TV, kontor/orti.js): att mikrofonen är på, och dess nivå 0–99 var 40:e ms i paket var 0,6 s
@@ -1401,14 +1454,14 @@
       if (Orti.media) { Orti.media.stream.getTracks().forEach(function (t) { t.stop(); }); try { Orti.media.ctx.close(); } catch (e) {} }
       Orti.media = null; Orti.analyser = null;
     },
-    addLog: function (who, text, bad) {
-      Orti.log.unshift({w: who, t: text, b: !!bad});
+    addLog: function (who, text, bad, agent) {
+      Orti.log.unshift({w: who, t: text, b: !!bad, g: agent || Agent.cur()});
       if (Orti.log.length > 12) Orti.log.length = 12;
       Orti.drawLog();
     },
     drawLog: function () {
       var box = $('ortiLog'); box.innerHTML = '';
-      Orti.log.forEach(function (x) { var d = el('div', x.w + (x.b ? ' bad' : ''), box); el('span', 'who', d, x.w === 'q' ? 'DU' : 'O.R.T.I.'); d.appendChild(document.createTextNode(x.t)); });
+      Orti.log.forEach(function (x) { var d = el('div', x.w + (x.b ? ' bad' : '') + ' ag-' + x.g, box); el('span', 'who', d, x.w === 'q' ? 'DU' : Agent.def(x.g).namn); d.appendChild(document.createTextNode(x.t)); });
     },
     switched: function () { Orti.log = []; Orti.drawLog(); clearTimeout(Orti.waitTimer); if (Orti.rec) Orti.rec.stop(); Orti.setState('standby', ''); },
     render: function () {
@@ -1424,7 +1477,7 @@
       }
       Array.prototype.forEach.call($('ttsTarget').children, function (b) { b.classList.toggle('on', b.getAttribute('data-t') === P.tts); });
       $('ttsHint').textContent = P.tts === 'phone' ? (d && d.caps.oq ? 'TV:n är tyst medan mobilen läser.' : 'TV:n läser också upp tills den har fått TV-uppdateringen.')
-        : 'O.R.T.I.:s röst på TV:n.';
+        : Agent.def().namn + ':s röst på TV:n.';
       Array.prototype.forEach.call($('ortiLangs').children, function (b) { b.classList.toggle('on', b.getAttribute('data-l') === P.ortiLang); });
     },
     enter: function () { Orti.visible = true; Orti.size(); Orti.kick(); },
@@ -1508,7 +1561,7 @@
       g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, rr * 1.6, 0, Math.PI * 2); g.fill();
       g.strokeStyle = rgba(col, 0.9); g.lineWidth = 1.5 * dpr; g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2); g.stroke();
       g.fillStyle = 'rgba(7,18,30,0.9)'; g.font = '600 ' + Math.round(R * 0.095) + 'px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('O.R.T.I.', cx, cy);
+      g.fillText(Agent.def().namn, cx, cy);
     }
   };
 
@@ -2239,6 +2292,8 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.7.0 (2026-12-15): O.R.T.I. hemma, S.E.L.M.A på jobbet. Agenten väljs av sig själv efter TV:n: jobbets TV (gruppen KONTOR) svarar som S.E.L.M.A, annars O.R.T.I. Inget eget val längre.',
+    '1.6.9 (2026-12-15): Fliken O.R.T.I. har en agentväljare: prata med O.R.T.I. eller SELMA (Samordning, Effektivisering, Logistik, Materialflöden och Analys), som svarar på svenska om verksamhetsstöd, logistik och analys. Svaret visar vem som svarade. SELMA finns på jobbets TV när den har fått uppdateringen.',
     '1.6.8 (2026-12-05): System → TV-inställningar för TV:arna hemma: välj tema (samma 22 teman som My TV på webben) och färgläge, introt (originalet, Kärnan vaknar, Glas och ljus, Full fart) och när det visas, och de nya skärmsläckarna Levande kärna, Lugn horisont, Matchkväll och Instrument.',
     '1.6.7 (2026-12-03): Fungerar med många TV:ar och på flera enheter samtidigt (dator, iPad, mobil): lyssnaren delas upp i grupper om 8 ämnen, som reläet kräver. Svarar inte: frågar igen var 20:e sekund. Jobbets skärmsläckare stängs inte längre av att appen öppnas.',
     '1.6.6 (2026-12-03): Office → Kodlås: välj en knappföljd som jobbets TV frågar efter i Off Duty, lås och lås upp härifrån, och få en notis när någon slår fel kod.',
@@ -2315,7 +2370,7 @@
   $('scanBtn').onclick = function () { Scan.open(); };
   $('tvpick').onclick = Sheet.open;
   $('scrim').onclick = Sheet.close;
-  Remote.bind(); Search.bind(); Orti.bind(); Saved.bind();
+  Remote.bind(); Search.bind(); Orti.bind(); Agent.bind(); Saved.bind();
   Motion.apply();
   Theme.current = ''; Theme.apply();
   layout();

@@ -349,6 +349,85 @@ html[data-tema=iosconcept], html[data-tema=holo] { --t-bar: var(--t-bg); }
 [data-tema=prism] .hcore { background: linear-gradient(120deg, #4e6a80, #574761 52%, #355a69); border-color: #8398aa; }
 [data-tema=prism][data-lage=dark] #tabbar { background: #304155e6; }
 
+/* SELMA – svart rymd, smaragd och mjukt guld (Yuris emblem, 2026-12-15). Paletten och --t-accent2 (guldet) och --t-head
+   (rubrikerna) kommer från data/orti-teman.js via utseende.js. Här bara temats uttryck: en stilla stjärnhimmel med ett
+   svagt smaragdgrönt nebulosaljus, HUD-hörn i guld på panelerna (J.A.R.V.I.S.-känsla, sparsamt) och guld i rubrikerna.
+   Inget rör sig: himlen är en bild i CSS, så den kostar inget på telefonen. */
+html[data-tema=selma] { background: #020605; }
+html[data-tema=selma] body { background: transparent; }
+html[data-tema=selma] body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(1px 1px at 12% 18%, #ffffffb3 50%, transparent 51%), radial-gradient(1px 1px at 78% 9%, #ffffff99 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 64% 34%, #f3ddaeb3 50%, transparent 51%), radial-gradient(1px 1px at 33% 62%, #ffffff80 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 71%, #ffffff8c 50%, transparent 51%), radial-gradient(1.2px 1.2px at 21% 87%, #d9f5e6a6 50%, transparent 51%),
+    radial-gradient(1px 1px at 52% 94%, #ffffff66 50%, transparent 51%), radial-gradient(1px 1px at 5% 44%, #ffffff73 50%, transparent 51%),
+    radial-gradient(60% 40% at 92% 4%, #0f4a3238 0%, transparent 70%), radial-gradient(55% 35% at 0% 100%, #0b3a2830 0%, transparent 70%),
+    radial-gradient(120% 60% at 50% -10%, #3fc48a14 0%, transparent 60%), #020605;
+  background-size: 340px 340px, 340px 340px, 340px 340px, 340px 340px, 340px 340px, 340px 340px, 340px 340px, 340px 340px, auto, auto, auto, auto; }
+/* Panelerna: mörkt glas med HUD-hörn i guld (fyra korta vinklar), kanten i djup smaragd */
+html[data-tema=selma] :is(.hpi, .card, .list, .hbar) { background-color: color-mix(in srgb, var(--t-panel) 92%, transparent); border-color: var(--t-line); }
+html[data-tema=selma] :is(.hpi, .card) {
+  background-image:
+    linear-gradient(var(--t-accent2), var(--t-accent2)), linear-gradient(var(--t-accent2), var(--t-accent2)),
+    linear-gradient(var(--t-accent2), var(--t-accent2)), linear-gradient(var(--t-accent2), var(--t-accent2));
+  background-size: 14px 1.5px, 1.5px 14px, 14px 1.5px, 1.5px 14px;
+  background-position: 0 0, 0 0, 100% 100%, 100% 100%;
+  background-repeat: no-repeat; }
+html[data-tema=selma] :is(h2.sec, .hn, .ut h3, .brand span) { color: var(--t-head); }
+html[data-tema=selma] .hplate { border-left-color: var(--t-accent2); }
+html[data-tema=selma] .hcore { background: radial-gradient(ellipse at 50% 46%, #0f2a1f 0%, #020605 70%); border-color: color-mix(in srgb, var(--t-accent2) 28%, var(--t-line)); }
+html[data-tema=selma] .hbtn svg { color: var(--t-accent2); }
+html[data-tema=selma] #tabbar { background: color-mix(in srgb, #020605 82%, transparent); border-top-color: color-mix(in srgb, var(--t-accent2) 22%, var(--t-line)); }
+html[data-tema=selma] .btn.primary, html[data-tema=selma] .btn.gold { box-shadow: 0 0 0 1px color-mix(in srgb, var(--t-accent) 60%, transparent), 0 0 18px -6px var(--t-accent); }
+html[data-tema=selma] .field:focus-within { border-color: var(--t-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-accent) 22%, transparent); }
+html[data-tema=selma] .row .ri { background: color-mix(in srgb, var(--t-accent2) 13%, transparent); color: var(--t-accent2); }
+/* TV-vyn (index.html): listen och arken */
+html[data-tema=selma] #bar { border-bottom: 1px solid color-mix(in srgb, var(--t-accent2) 22%, transparent); }
+
+/* MARK: - Agenten (agent.js): vem du pratar med. Accenten följer agenten, inte temat: SELMA = smaragd med guld. */
+:root { --ag-acc: var(--t-accent); --ag-acc2: var(--t-accent2, var(--t-accent)); }
+html[data-agent=selma] { --ag-acc: #3FC48A; --ag-acc2: #E2B866; }
+#top .round.agent-ikon, #b-agent.agent-ikon { position: relative; padding: 0; overflow: visible; }
+#top .round.agent-ikon img.ag, #b-agent.agent-ikon img.ag { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+#top .round.agent-ikon .agn, #b-agent.agent-ikon .agn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+/* Statusraden med SELMA: hennes emblem runt, namnet i guld, en smaragdkant (i alla teman) */
+.hbar.ag-selma img.em { border-radius: 50%; }
+.hbar.ag-selma { border-color: color-mix(in srgb, #3FC48A 55%, transparent) !important; }
+[data-design=ny] .hbar.ag-selma .tag { color: #F3DDAE; }
+html[data-agent=selma] #top .round.agent-ikon, html[data-agent=selma] #b-agent.agent-ikon {
+  box-shadow: 0 0 0 1.5px var(--ag-acc), 0 0 14px -4px var(--ag-acc); border-color: transparent; }
+.hbtn img.em.ag { border-radius: 50%; }
+#b-agent.agent-ikon img.ag { width: 26px; height: 26px; }
+
+/* Väljaren (Mer → Agent, Utseende → Agent) */
+.ag-pick { display: grid; gap: 10px; margin: 8px 0 12px; }
+.ag-val { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; text-align: left; font: inherit; color: var(--t-text);
+  background: var(--t-panel); border: 1px solid var(--t-line); border-radius: var(--t-radius, 14px); cursor: pointer; }
+.ag-val img { width: 48px; height: 48px; border-radius: 50%; flex: none; object-fit: cover; }
+.ag-t { display: grid; gap: 2px; min-width: 0; }
+.ag-t b { font-size: 17px; font-weight: 650; }
+.ag-t .ag-ord { height: 22px; width: auto; justify-self: start; margin: 2px 0 3px; }
+.ag-t small { font-size: 12.5px; color: var(--t-muted); }
+.ag-roll { font-size: 13px; color: var(--t-text); opacity: .86; }
+.ag-info .ag-val { cursor: default; }
+.ag-val[aria-checked=true], .ag-val[aria-current=true] { border-color: var(--ag-sel, var(--t-accent)); box-shadow: inset 0 0 0 1px var(--ag-sel, var(--t-accent)); }
+.ag-val[data-agent=selma] { --ag-sel: #3FC48A; }
+.ag-val[data-agent=selma] b { color: #F3DDAE; letter-spacing: .04em; }
+.ag-go { width: 100%; margin: 2px 0 6px; }
+.ag-not { font-size: 13px; color: var(--t-muted); line-height: 1.45; margin: 6px 0 0; }
+
+/* SELMA:s reveal: animationen (lokal mp4 utan ljud) en gång, eller emblemet stilla med minskad rörelse */
+.ag-reveal { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 24px;
+  background: #020605; opacity: 0; transition: opacity .32s ease; }
+.ag-reveal.in { opacity: 1; }
+.ag-reveal.still { transition: none; }
+.ag-box { display: grid; justify-items: center; gap: 14px; width: min(78vw, 60vh, 440px); }
+.ag-box video, .ag-box .ag-emblem { width: 100%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; background: #020605; }
+.ag-ut { margin: 0; text-align: center; font-size: 14px; line-height: 1.45; color: #A3BCB0; max-width: 34ch; }
+.ag-hoppa { position: absolute; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); left: 50%; translate: -50% 0; min-height: 44px; padding: 0 22px;
+  border-radius: 22px; border: 1px solid #21403A; background: #0B1714; color: #ECF4EF; font: 600 15px -apple-system, system-ui, sans-serif; }
+.ag-hoppa:focus-visible { outline: 2px solid #8ee3bd; outline-offset: 3px; }
+
 /* MARK: - Barça-läget på matchdag (som The Frame): Barças färger i alla teman (utseende.js byter paletten), tröjans
    ränder i listen och scenen, granatröd kant under snabbvalen. Av under Mer → Utseende → Barça-läge på matchdag. */
 [data-matchdag][data-lage=dark] #top { background: linear-gradient(100deg, #132c5c 0 42%, #761a3e 42% 60%, #132c5c 60%); }

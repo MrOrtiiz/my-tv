@@ -108,7 +108,7 @@ window.OrtiUtseendeVy = (function () {
     el('p', 'ut-sub', root, 'Gäller hela appen. Rutorna visar temat i ' + (st.lage === 'light' ? 'ljust' : 'mörkt') + ' läge.');
 
     var cards = [];
-    [[1, 'Första serien'], [2, 'Referensinspirerade'], [0, 'Tidigare']].forEach(function (s) {
+    [[3, 'Agenter'], [1, 'Första serien'], [2, 'Referensinspirerade'], [0, 'Tidigare']].forEach(function (s) {
       el('div', 'ut-serie', root, s[1]);
       var grid = el('div', 'ut-grid', root);
       grid.setAttribute('role', 'radiogroup');
@@ -120,9 +120,14 @@ window.OrtiUtseendeVy = (function () {
         b.dataset.id = t.id;
         b.appendChild(preview(t, st.lage));
         el('b', '', b, t.namn);
-        el('small', '', b, t.serie === 0 ? 'O.R.T.I.:s kontrollrum' : t.stil === 'mono' ? 'Instrument, monospace' : t.stil === 'serif' ? 'Serif-rubriker' : 'Hörn ' + t.radie + ' px');
+        el('small', '', b, t.endastMorkt ? 'Rymd, smaragd och guld. Bara mörkt' : t.serie === 0 ? 'O.R.T.I.:s kontrollrum' : t.stil === 'mono' ? 'Instrument, monospace' : t.stil === 'serif' ? 'Serif-rubriker' : 'Hörn ' + t.radie + ' px');
         svg(BOCK, el('span', 'bock', b));
-        b.onclick = function () { U.set({tema: t.id}); mark(); };
+        b.onclick = function () {
+          var fore = U.cfg().tema;
+          U.set({tema: t.id}); mark();
+          // SELMA-temat: hennes reveal en gång när temat väljs (agent.js; stilla emblem med minskad rörelse)
+          if (t.id === 'selma' && fore !== 'selma' && window.OrtiAgent) OrtiAgent.reveal('selma');
+        };
         cards.push(b);
       });
     });
@@ -156,7 +161,14 @@ window.OrtiUtseendeVy = (function () {
     aText();
     seg(root, 'Assistenten', [['karna', 'Kärnan'], ['uggla', 'Ugglan'], ['hjarna', 'Hjärnan']],
       function () { return U.cfg().assistent || 'karna'; }, function (v) { U.set({assistent: v}, {noSync: true}); aText(); });
-    el('p', 'ut-sub', root, 'Gäller mobilvyn och fliken Hemma i TV-vyn på den här enheten. TV:arna har sitt eget val (Hemskärm → Utseende).').style.marginTop = '8px';
+    el('p', 'ut-sub', root, 'Gäller Hem i mobilvyn och fliken Hemma i TV-vyn på den här enheten. I Jobbet står S.E.L.M.A alltid i mitten. TV:arna har sitt eget val (Hemskärm → Utseende).').style.marginTop = '8px';
+
+    // Agenten: vem du pratar med (agent.js, samma val som Connects flik O.R.T.I.)
+    if (window.OrtiAgent) {
+      el('h3', '', root, 'Agenterna');
+      el('p', 'ut-sub', root, 'O.R.T.I. hemma, S.E.L.M.A på jobbet. Temat väljs för sig.');
+      OrtiAgent.picker(root, ctx && ctx.prata ? {prata: ctx.prata} : {});
+    }
 
     el('h3', '', root, 'Rörelse');
     var rsub = el('p', 'ut-sub', root);

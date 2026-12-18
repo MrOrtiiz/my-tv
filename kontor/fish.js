@@ -45,6 +45,22 @@ var FishVoice = (function () {
     return out.length ? out : [String(text)];
   }
 
+  /**
+   * S.E.L.M.A (Yuri 2026-12-15: "att den flyter på bättre"): varje bit läses av Fish för sig, och tonfallet börjar om
+   * för varje bit. Hennes text skickas därför i större bitar: den första meningen för sig (snabb start), resten
+   * ihop i bitar på upp till 280 tecken, så att meningarna hänger ihop med naturlig betoning och pauser.
+   */
+  function flyt(list) {
+    if (list.length < 2) return list;
+    var out = [list[0]], cur = '';
+    for (var i = 1; i < list.length; i++) {
+      if (cur && cur.length + list[i].length + 1 > 280) { out.push(cur); cur = ''; }
+      cur = cur ? cur + ' ' + list[i] : list[i];
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+
   /** Ljudkurvan ur ett AudioBuffer: RMS var 20:e ms, 0–1 mot meningens starkaste del. */
   function envelope(buf) {
     var d = buf.getChannelData(0), step = Math.max(1, Math.round(buf.sampleRate * 0.02)), env = [], max = 0.0001, i, j;
@@ -83,14 +99,14 @@ var FishVoice = (function () {
   }
 
   /**
-   * Läser upp text. o: {lang: 'sv'|'en', volume 0–1, rate 0.5–2}. ev: {generating(), start(env, ms) (första meningen),
+   * Läser upp text. o: {lang: 'sv'|'en', volume 0–1, rate 0.5–2, ref: Fish-röst (annars fishVoice, Jarvis)}. ev: {generating(), start(env, ms) (första meningen),
    * next(env, ms) (följande meningar), end(), error(meddelande, spelatNågot)}.
    */
   function speak(text, o, ev) {
     stop();
     o = o || {};
     var j = job = {id: ++seq, parts: [], at: 0, playing: -1, started: false, dead: false, ev: ev, o: o};
-    var list = sentences(text);
+    var list = o.ref ? flyt(sentences(text)) : sentences(text);
     for (var i = 0; i < list.length; i++) j.parts.push({text: list[i], buf: null, err: '', done: false});
     if (ev.generating) ev.generating();
     pump(j);
@@ -121,9 +137,12 @@ var FishVoice = (function () {
       };
       x.onerror = function () { if (!j.dead) { p.err = 'Fish-servern svarar inte (nätet).'; p.done = true; settle(j); } };
       x.ontimeout = function () { if (!j.dead) { p.err = 'Fish-servern svarade inte i tid.'; p.done = true; settle(j); } };
-      x.send(JSON.stringify({text: p.text, reference_id: String(pref('fishVoice', '') || ''),
-        model: pref('fishModel', 'free') === 'pro' && pref('fishProOk', false) === true ? 'pro' : 'free',
-        speed: Math.max(0.5, Math.min(2, +j.o.rate || 1)), language: j.o.lang === 'en' ? 'en' : 'sv'}));
+      // S.E.L.M.A (o.ref) pratar aldrig långsammare än normalt: långsamt tal låter mer uppläst.
+      x.send(JSON.stringify({text: p.text, reference_id: String(j.o.ref || pref('fishVoice', '') || ''),   // o.ref: S.E.L.M.A:s röst
+        // S.E.L.M.A: Fish nyare gratismodell och bästa kvalitet (servern faller tillbaka på den gamla om den nekar;
+        // en äldre server läser 'free3' som 'free').
+        model: pref('fishModel', 'free') === 'pro' && pref('fishProOk', false) === true ? 'pro' : j.o.ref ? 'free3' : 'free', quality: j.o.ref ? 'hog' : '',
+        speed: Math.max(j.o.ref ? 1 : 0.5, Math.min(2, +j.o.rate || 1)), language: j.o.lang === 'en' ? 'en' : 'sv'}));
     } catch (e) { p.err = 'Kunde inte anropa Fish-servern.'; p.done = true; settle(j); }
   }
 

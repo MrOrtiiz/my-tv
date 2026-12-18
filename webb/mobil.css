@@ -1135,4 +1135,6 @@ img.em { display: block; object-fit: contain; filter: drop-shadow(0 0 6px color-
 .hc-uggla .uggla-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .hc-hjarna { position: absolute; z-index: 2; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hc-hjarna iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; background: transparent; color-scheme: dark; }
+.hc-selma { position: absolute; z-index: 2; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hc-selma:focus-visible { outline: 2px solid var(--t-accent, #3FC48A); outline-offset: 3px; }
 .hc-hjarna:focus-visible { outline: 2px solid var(--t-accent, #D9A441); outline-offset: 3px; }

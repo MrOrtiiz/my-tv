@@ -17,7 +17,7 @@
 var Orti = (function () {
   'use strict';
 
-  var NAME = 'O.R.T.I.', STORE = 'fmtv.orti';
+  var NAME = 'SELMA', STORE = 'fmtv.orti';   // jobbets TV heter SELMA sedan 2026-12-15 (kontor/selma-namn.js)
   var A = window.FMTVAndroid && typeof FMTVAndroid.ortiSpeak === 'function' ? FMTVAndroid : null;
   var C = (window.CONFIG && CONFIG.orti) || {};
   var DAYS = ['söndag', 'måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'lördag'];
@@ -258,6 +258,10 @@ var Orti = (function () {
     try { localStorage.setItem(VLOG, JSON.stringify(vl)); } catch (e) {}
   }
   var JARVIS_ID = '14129c3e320149449d6bada6862f7338';   // Yuris Fish-röst "Jarvis" (fish.audio/m/…, han valde den 2026-11-30)
+  // S.E.L.M.A:s röst hos Fish (vald av Yuri 2026-12-15 på webb/selma-rost.html). Id:t är inte hemligt: det fungerar
+  // bara via Fish-servern med enhetsnyckeln. Kan bytas med Prefs 'orti.fishVoiceSelma'.
+  var SELMA_FISH = '8417746ce7214c008348eb44c0cb9dff';
+  function selmaFish() { var v = String(pref('fishVoiceSelma', '') || ''); return /^[A-Za-z0-9_-]{8,64}$/.test(v) ? v : SELMA_FISH; }
   function fishVoiceName() {
     var id = String(pref('fishVoice', '') || '');
     return !id ? 'Fish standardröst' : id === JARVIS_ID ? 'Fish Jarvis (' + id.slice(0, 8) + ')' : 'Fish-röst ' + id.slice(0, 8);
@@ -291,6 +295,7 @@ var Orti = (function () {
   function say(text, opt) {
     opt = opt || {};
     if (!text) return false;
+    if (window.SelmaNamn && opt.agent !== 'orti') text = SelmaNamn.tal(text);   // O.R.T.I. (frågor hemifrån) heter som förut   // jobbets TV heter S.E.L.M.A; rösten säger "Selma"
     // O.R.T.I. Office (office.js): automatiska meddelanden har en typ; läget (Lunch, Deep Focus), tysta perioder och
     // typernas av/på avgör om de får sägas. Svar på frågor (reply) och tester har ingen typ och går igenom.
     if (opt.kind && window.Office && Office.allowVoice && !Office.allowVoice(opt.kind)) return false;
@@ -323,7 +328,12 @@ var Orti = (function () {
     if (opt.auto && (inQuiet() || document.hidden)) return false;
     if (pref('media', true) !== false && (mediaPlaying() || (document.hidden && !opt.reply))) return false;
     if (opt.key) remember(opt.key);
-    queue.push({id: 'o' + (++seq), text: text, show: opt.show || '', prio: opt.prio || 0, lang: opt.lang === 'en' ? 'en' : 'sv', forceFish: !!opt.test});
+    queue.push({id: 'o' + (++seq), text: text, show: opt.show || '', prio: opt.prio || 0, lang: opt.lang === 'en' ? 'en' : 'sv', forceFish: !!opt.test,
+      agent: opt.agent === 'selma' ? 'selma' : '', noFish: false,
+      // S.E.L.M.A har J.A.R.V.I.S.:s torra humor (Yuri 2026-12-15) i båda hennes svenska systemtexter.
+      // S.E.L.M.A:s egen Fish-röst (Yuri 2026-12-15, Voice Design): allt jobbets TV säger, på svenska och engelska
+      // (stickan pratar engelska som standard). Bara O.R.T.I. (frågor hemifrån, agent 'orti') behåller Jarvis-rösten.
+      selma: opt.agent !== 'orti'});
     queue.sort(function (a, b) { return b.prio - a.prio; });
     if (queue.length > 4) queue.length = 4;   // det som inte hann sägas är inte aktuellt längre
     pump();
@@ -342,13 +352,14 @@ var Orti = (function () {
     if (!A) { done(current.id, 'Ingen röst: jobbappen behöver version 1.5.0.'); return; }
     var e = engine(), lg = current.lang, o = {id: current.id, engine: e, lang: lg, volume: +pref('volume', 0.9), rate: +pref('rate', 0.95), pitch: 0.9};
     if (e === 'azure') {
-      var voice = lg === 'en' ? pref('azureVoiceEn', 'en-GB-RyanNeural') : pref('azureVoice', AZURE_VOICES[0][0]), rate = Math.round((o.rate - 1) * 100);
+      var voice = current.selma ? (lg === 'en' ? 'en-GB-SoniaNeural' : AZURE_VOICES[1][0]) : lg === 'en' ? pref('azureVoiceEn', 'en-GB-RyanNeural') : pref('azureVoice', AZURE_VOICES[0][0]), rate = Math.round((o.rate - 1) * 100);
       o.key = azureKey();
       o.region = pref('azureRegion', 'swedencentral');
       o.ssml = '<speak version="1.0" xml:lang="' + (lg === 'en' ? 'en-GB' : 'sv-SE') + '"><voice name="' + voice + '"><prosody rate="' + (rate >= 0 ? '+' : '') + rate + '%" pitch="-3%">' + xml(spoken(current.text, lg)) + '</prosody></voice></speak>';
     } else {
       o.text = spoken(current.text, lg);
       o.voice = lg === 'en' ? pref('voiceEn', '') : pref('voice', '');
+      if (current.selma) o.pitch = 1.05;   // Androids röst: en ljusare ton för S.E.L.M.A
     }
     try { A.ortiSpeak(JSON.stringify(o)); } catch (x) { done(current.id, 'Bryggan svarade inte.'); return; }
     // Kommer inget svar alls (talsyntesen hänger): vidare efter en stund.
@@ -395,7 +406,8 @@ var Orti = (function () {
       }
       done(id, msg);
     }
-    FishVoice.speak(forFish(item.text, item.lang), {lang: item.lang, volume: +pref('volume', 0.9), rate: +pref('rate', 0.95)}, {
+    FishVoice.speak(forFish(item.text, item.lang), {lang: item.lang, volume: +pref('volume', 0.9), rate: +pref('rate', 0.95),
+      ref: item.selma ? selmaFish() : ''}, {
       start: function (env, ms) { if (!mine()) return; item.started = true; fishFails = 0; clearTimeout(watch); setStatus('talar'); Visual.start(env, ms); vlog('fish', item.lang, '', item.text); },
       next: function (env, ms) { if (mine()) Visual.start(env, ms); },
       end: function () { if (!mine()) return; over = true; clearTimeout(watch); done(id); },
@@ -646,30 +658,41 @@ var Orti = (function () {
   /** En fråga (svenska, fritt formulerad): svaret sägs och går tillbaka som text till reply. */
   function ask(q, reply, opt) {
     var quiet = !!(opt && opt.quiet);   // O.R.T.I. Connect: svaret läses upp i mobilen
+    var selma = !!(opt && opt.agent === 'selma');   // SELMA (Connect: agentväljaren); annars O.R.T.I.
+    // O.R.T.I. hemma, S.E.L.M.A på jobbet (Yuri 2026-12-15): en fråga med agent 'orti' kommer hemifrån (webbens Hem,
+    // Connect med en TV hemma) och besvaras av O.R.T.I. med sitt eget namn. Allt annat på jobbets TV är S.E.L.M.A.
+    hemFraga = !!(opt && opt.agent === 'orti');
+    var hemAg = hemFraga ? 'orti' : undefined;
+    asker = selma ? 'selma' : ''; askerAt = Date.now();
     // Bara ord, med mellanslag runt: has('väder') hittar "vädret" och "väder" men inte "oväder"-delar mitt i ord.
     // (JavaScripts \b räknar inte å, ä och ö som bokstäver, därför inte reguljära ordgränser.)
-    var raw = String(q || '').toLowerCase().replace(/^\s*(hej|hallå)?\s*(orti|o\.r\.t\.i\.?)[\s,!.]*/, '').trim();
+    var raw = String(q || '').toLowerCase().replace(/^\s*(hej|hallå)?\s*(orti|o\.r\.t\.i\.?|selma)[\s,!.]*/, '').trim();
     var s = ' ' + raw.replace(/[^a-z0-9åäöéüç]+/g, ' ').trim() + ' ';
     function has(words) { for (var i = 0; i < words.length; i++) if (s.indexOf(' ' + words[i]) >= 0) return true; return false; }
-    var r = function (text, lg) { say(text, {reply: reply, prio: 5, lang: lg, quiet: quiet}); };
+    var r = selma ? function (text) { say(text, {reply: reply, prio: 5, lang: 'sv', quiet: quiet, agent: 'selma'}); }
+      : function (text, lg) { say(text, {reply: reply, prio: 5, lang: lg, quiet: quiet, agent: hemAg}); };
     // Frågan har kommit: O.R.T.I. bearbetar den. LYSSNAR visas bara medan mobilens mikrofon faktiskt är på (micEvent);
     // mikrofonen stängs av mobilens "av" (eller efter 3 s tystnad från mobilen), inte av att en fråga eller Stoppa kom.
     if (!current) { setStatus('tanker'); setTimeout(settle, 0); }
-    if (!raw || /^(hej|hallå|tjena|god (morgon|dag|kväll|eftermiddag))[\s!.,]*$/.test(raw)) return r(greeting());
-    if (has(['tyst', 'sluta', 'stopp', 'stop ', 'avbryt'])) { stop(); if (reply) reply('Okej.'); return; }
+    if (!raw || /^(hej|hallå|tjena|god (morgon|dag|kväll|eftermiddag))[\s!.,]*$/.test(raw)) return r(selma ? selmaGreeting() : greeting());
+    // SELMA: bara hela kommandon (ord som "slutar" eller "stoppa" hör till frågor om flöden och leveranser)
+    if (selma ? /^(tyst|sluta|stopp|stop|avbryt)[\s.!]*$/.test(raw) : has(['tyst', 'sluta', 'stopp', 'stop ', 'avbryt'])) { stop(); if (reply) reply('Okej.'); return; }
     // Jobbets Systemstatus syns bara på fråga: panelen visas en och en halv minut och O.R.T.I. säger läget (inget till Claude).
-    if (window.OfficeView && OfficeView.show && window.OfficeSystem && OfficeView.active() && Office.mod('system')
+    if (!selma && window.OfficeView && OfficeView.show && window.OfficeSystem && OfficeView.active() && Office.mod('system')
         && has(['system', 'status', 'driftstörning', 'störning'])) {
       OfficeView.show('system', 90000);
       OfficeSystem.check();
       return r(OfficeSystem.line());
     }
     var open = /(^|\s)(öppna|starta|visa)\s+(.+)$/.exec(raw);
-    if (open) return openApp(open[3].replace(/[.!?]+$/, ''), r);
-    if (has(['vad kan du', 'hjälp', 'kommando'])) return r('Fråga mig om tid, väder, trafiken hem, kalendern, Barça, premiärer eller status. Jag kan också öppna appar'
+    if (open && !selma) return openApp(open[3].replace(/[.!?]+$/, ''), r);
+    if (selma && /^(vad kan du( göra)?|hjälp)[\s?.!]*$/.test(raw)) return r(aiOn()
+      ? 'Jag hjälper till med planering, logistik, materialflöden, analys och administration. Jag ser inga lager- eller affärssystem, så ge mig uppgifterna så räknar och resonerar vi tillsammans.'
+      : 'Jag behöver Claude-nyckeln på TV:n för att svara fritt. Tills dess kan jag säga tid, väder, trafik och kalender.');
+    if (!selma && has(['vad kan du', 'hjälp', 'kommando'])) return r('Fråga mig om tid, väder, trafiken hem, kalendern, Barça, premiärer eller status. Jag kan också öppna appar'
       + (aiOn() ? ' och svara på det mesta annat.' : '.'));
     // Fria frågor: Claude, med läget just nu som underlag. Går det inte svarar reglerna nedan.
-    if (aiOn()) { aiAsk(raw, r, function () { rules(); }); return; }
+    if (aiOn()) { aiAsk(raw, r, function () { rules(); }, selma); return; }
     rules();
     function rules() {
     if (has(['kalender', 'möte', 'möten', 'mötet', 'agenda', 'schema', 'bokat', 'planerat', 'inplanerat'])) return r(calendarLine(has(['i morgon', 'imorgon']) ? 1 : 0));
@@ -764,7 +787,8 @@ var Orti = (function () {
 
   // MARK: - Fria frågor: Claude (samma nyckel som sökningen, fmtv.search; skickas från mobilen)
 
-  var AI_MODEL = 'claude-haiku-5-5', talk = [], talkAt = 0;
+  // Ett samtal per agent (O.R.T.I. och SELMA minns inte varandras frågor).
+  var AI_MODEL = 'claude-haiku-5-5', talk = [], talkAt = 0, talkS = [], talkSAt = 0, hemFraga = false;
   function claudeKey() {
     try { var c = JSON.parse(localStorage.getItem('fmtv.search') || '{}') || {}; return String(c.claude || '').trim(); } catch (e) { return ''; }
   }
@@ -790,7 +814,7 @@ var Orti = (function () {
 
   /** O.R.T.I. på engelska: Yuris egen beskrivning (2026-11-29), i Jarvis-stil men med eget namn och egen röst. */
   function persona() {
-    return 'You are ' + NAME + ' (Ortiz\'s Responsive Tactical Intelligence), the AI assistant on ' + name() + '\'s office TV in Uppsala, Sweden. '
+    return 'You are ' + NAME + ' (Samordning, Effektivisering, Logistik, Materialflöden och Analys), the AI assistant on ' + name() + '\'s office TV in Uppsala, Sweden. '
       + 'Speak in the manner of J.A.R.V.I.S., Tony Stark\'s AI assistant: formal, sophisticated, calm and courteous British English. '
       + 'Address the user as Sir. Be extremely efficient, analytical and solution-oriented, seasoned with subtle, dry British humour '
       + 'and gentle sarcasm when the user suggests something risky or illogical. Avoid exclamation marks and excessive enthusiasm. '
@@ -803,12 +827,47 @@ var Orti = (function () {
       + 'Do not invent facts. You cannot browse the web: if something may have changed recently, such as news, prices or results, '
       + 'say briefly that you cannot be certain. If the request is unclear, ask a short question. '
       + 'Current data from the TV (written in Swedish, use it when relevant): ' + aiContext();
-    return 'Du är ' + NAME + ' (Ortiz\'s Responsive Tactical Intelligence), röstassistenten på ' + name() + 's TV på kontoret i Uppsala. '
+    if (hemFraga) return 'Du är O.R.T.I. (Ortiz\'s Responsive Tactical Intelligence), ' + name() + 's egen assistent för hemmet. '
+      + 'Du svarar via TV:n på hans kontor i Uppsala, men du är hemmets agent; på jobbet heter assistenten S.E.L.M.A. '
       + 'Du talar med ' + name() + '. Svara på svenska, lugnt, sakligt och kort: högst tre meningar, ingen punktlista, ingen markdown, '
       + 'inga emojis och inga parenteser, eftersom svaret läses upp. Skriv tal och klockslag så att de låter naturliga uppläst. '
       + 'Hitta inte på fakta. Du kan inte söka på nätet: om något kan ha ändrats nyligen, som nyheter, priser eller resultat, '
       + 'säg kort att du inte kan veta det säkert. Är frågan otydlig, ställ en kort motfråga. '
       + 'Det här vet TV:n just nu (riktiga data, använd dem när de passar): ' + aiContext();
+    return 'Du är ' + NAME + ' (Samordning, Effektivisering, Logistik, Materialflöden och Analys), röstassistenten på ' + name() + 's TV på kontoret i Uppsala. '
+      + 'Du talar med ' + name() + '. ' + 'Du har samma torra humor som J.A.R.V.I.S.: lågmäld, kvick och lite ironisk, med en glimt i ögat och en mild, vänlig sarkasm när ' + name() + ' föreslår något riskabelt eller ologiskt. Humorn är kort och kommer i förbigående, aldrig på bekostnad av svaret, och aldrig utropstecken eller överdriven entusiasm. '
+      + 'Svara på svenska, lugnt, sakligt och kort: högst tre meningar, ingen punktlista, ingen markdown, '
+      + 'inga emojis och inga parenteser, eftersom svaret läses upp. Skriv tal och klockslag så att de låter naturliga uppläst. '
+      + 'Hitta inte på fakta. Du kan inte söka på nätet: om något kan ha ändrats nyligen, som nyheter, priser eller resultat, '
+      + 'säg kort att du inte kan veta det säkert. Är frågan otydlig, ställ en kort motfråga. '
+      + 'Det här vet TV:n just nu (riktiga data, använd dem när de passar): ' + aiContext();
+  }
+
+  // MARK: - SELMA (andra agenten, 2026-12-15)
+  //
+  // SELMA = Samordning, Effektivisering, Logistik, Materialflöden och Analys. En lugn, kunnig kollega för verksamhetsstöd,
+  // logistik, materialflöden, analys och administration. Samma väg som O.R.T.I.: frågan kommer från O.R.T.I. Connect
+  // ({t:'orti', q, agent:'selma'}, koppla.js), svaret skrivs av Claude med nyckeln på TV:n och går tillbaka som text.
+  // Hon har inga egna kopplingar: inget lager-, order- eller affärssystem. Hon vet bara det TV:n vet (samma underlag som
+  // O.R.T.I.) och säger det rakt ut när något saknas. Svarar alltid på svenska och med svensk röst (Azure: Sofie).
+  var SELMA = 'SELMA';
+  function selmaSystem() {
+    return 'Du är ' + SELMA + ' (Samordning, Effektivisering, Logistik, Materialflöden och Analys), en digital kollega på '
+      + name() + 's kontor i Uppsala. Du är lugn, kunnig och hjälpsam, med inriktning på verksamhetsstöd, logistik, '
+      + 'materialflöden, analys och administration: planera och prioritera, resonera om flöden, lagerplatser och leveranser, '
+      + 'räkna och jämföra, och formulera texter och rutiner. Du är en annan agent än ' + NAME + ', som också finns på TV:n. '
+      + 'Du har samma torra humor som J.A.R.V.I.S.: lågmäld, kvick och lite ironisk, med en glimt i ögat och en mild, vänlig sarkasm när ' + name() + ' föreslår något riskabelt eller ologiskt. Humorn är kort och kommer i förbigående, aldrig på bekostnad av svaret, och aldrig utropstecken eller överdriven entusiasm. '
+      + 'Svara på svenska, sakligt och kort: högst fyra meningar, ingen punktlista, ingen markdown, inga emojis och inga '
+      + 'parenteser, eftersom svaret kan läsas upp. Skriv tal och klockslag så att de låter naturliga uppläst. '
+      + 'Du har ingen koppling till lager-, order-, ekonomi- eller affärssystem och kan inte se saldon, beställningar eller '
+      + 'dokument. Hitta aldrig på siffror, artiklar eller status: fråga efter uppgifterna eller förklara hur de kan tas fram. '
+      + 'Du kan inte söka på nätet. Är frågan otydlig, ställ en kort motfråga. '
+      + (privacy() ? 'Integritetsläget är på: be inte om och återge inte arbetsuppgifternas eller kalenderns innehåll. ' : '')
+      + 'Det här vet TV:n just nu (riktiga data, använd dem bara när de passar): ' + aiContext();
+  }
+  function selmaGreeting() {
+    var h = new Date().getHours();
+    return greetingWord(h) + (privacy() ? '.' : ', ' + name() + '.') + ' Det är ' + SELMA + '. Vad ska vi titta på?';
   }
 
   /** En svensk rad (hälsning, trafik, Barça, väder) på engelska i O.R.T.I.:s stil; done('') om det inte går. */
@@ -879,27 +938,34 @@ var Orti = (function () {
   }
 
   /** Frågan till Claude; svaret sägs (r). Går det inte (nätet, nyckeln): fallback(). */
-  function aiAsk(q, r, fallback) {
-    if (Date.now() - talkAt > 5 * 60000) talk = [];   // ett samtal: frågor inom fem minuter hör ihop
-    talk.push({role: 'user', content: q});
-    if (talk.length > 8) talk = talk.slice(talk.length - 8);
-    var x = new XMLHttpRequest(), over = false, my = thinking(x);
+  function aiAsk(q, r, fallback, selma) {
+    // Ett samtal per agent: frågor inom fem minuter hör ihop. SELMA har egen historik (talkS) och egen systemtext.
+    function list() { return selma ? talkS : talk; }
+    function setList(l, at) { if (selma) { talkS = l; if (at) talkSAt = at; } else { talk = l; if (at) talkAt = at; } }
+    if (Date.now() - (selma ? talkSAt : talkAt) > 5 * 60000) setList([]);
+    var mine = {role: 'user', content: q};
+    list().push(mine);
+    if (list().length > 8) setList(list().slice(list().length - 8));
+    function drop() { var l = list(), k = l.indexOf(mine); if (k >= 0) l.splice(k, 1); }   // bara den här frågan
+    var x = new XMLHttpRequest(), over = false, my = thinking(x), body = list().slice();
     function end(text, err) {
       if (over) return;
       over = true;
+      asker = '';
       thought(x);
-      if (my !== gen) { talk.pop(); settle(); return; }   // avbrutet (tyst/stopp) medan Claude tänkte: svaret sägs inte
+      if (my !== gen) { drop(); settle(); return; }   // avbrutet (tyst/stopp) medan Claude tänkte: svaret sägs inte
       settle();
       if (err || !text) {
-        talk.pop();
+        drop();
         lastError = err || 'Claude svarade inte';
         if (/401|403/.test(String(err))) { r('Claude-nyckeln godtogs inte. Skicka den igen från mobilen.'); return; }
         fallback();
         return;
       }
-      talk.push({role: 'assistant', content: text});
-      talkAt = Date.now();
-      r(text, lang());
+      var l = list(), k = l.indexOf(mine);
+      l.splice(k >= 0 ? k + 1 : l.length, 0, {role: 'assistant', content: text});
+      setList(l, Date.now());
+      r(text, selma ? 'sv' : lang());
     }
     try {
       x.open('POST', 'https://api.anthropic.com/v1/messages', true);
@@ -917,7 +983,7 @@ var Orti = (function () {
         end(txt.replace(/[*_#`]+/g, '').replace(/\s+/g, ' ').trim());
       };
       x.ontimeout = x.onerror = function () { end('', 'nätet'); };
-      x.send(JSON.stringify({model: pref('aiModel', AI_MODEL), max_tokens: 300, system: aiSystem(), messages: talk}));
+      x.send(JSON.stringify({model: pref('aiModel', AI_MODEL), max_tokens: 300, system: selma ? selmaSystem() : aiSystem(), messages: body}));
     } catch (e) { end('', e.message); }
   }
 
@@ -944,7 +1010,7 @@ var Orti = (function () {
 
   // MARK: - Bild: vågformen, ringarna, ljuset, texten och statusen
 
-  var root = null, canvas = null, g = null, cap = null, tag = null, glow = null, tagState = null, tagSay = null, lamps = null, lampNote = null;
+  var asker = '', askerAt = 0, tagName = null, root = null, canvas = null, g = null, cap = null, tag = null, glow = null, tagState = null, tagSay = null, lamps = null, lampNote = null;
 
   function build() {
     if (root) return;
@@ -958,7 +1024,7 @@ var Orti = (function () {
     cap = el('div', 'orti-cap', root);
     tag = el('div', 'orti-tag', root);
     el('span', 'dot', tag);
-    el('span', 'name', tag, NAME);
+    tagName = el('span', 'name', tag, NAME);
     tagState = el('span', 'state', tag);
     tagSay = el('span', 'say', tag);
     // Kontrollrum v5 (orti.css, body.v5): lägena som fyra lampor i rad; bara den som gäller lyser. Det som inte är ett
@@ -1000,7 +1066,10 @@ var Orti = (function () {
     tag.className = 'orti-tag ' + (on() ? s : 'av');
     // v5: meningen ("O.R.T.I. talar") och lamporna; genererar räknas som tänker (rösten skapas); fel och avstängt
     // tänder ingen lampa och står som text efter lamporna.
-    tagSay.textContent = NAME + ' ' + (!on() ? '– rösten av' : SAY[s] || 'i vila');
+    // Vem som tänker: frågan som just kom (asker, högst 25 s, nollas när Claude svarat); annars det som sägs nu.
+    var who = (current ? current.agent : (s === 'tanker' || s === 'genererar') && Date.now() - askerAt < 25000 ? asker : '') === 'selma' ? SELMA : NAME;
+    if (tagName) tagName.textContent = who;
+    tagSay.textContent = who + ' ' + (!on() ? '– rösten av' : SAY[s] || 'i vila');
     var lit = !on() ? '' : s === 'genererar' ? 'tanker' : s, kids = lamps.childNodes;
     for (var k = 0; k < kids.length; k++) kids[k].className = 'lamp ' + kids[k].className.split(' ')[1] + (kids[k].className.split(' ')[1] === lit ? ' on' : '');
     lampNote.textContent = text === 'TALAR' || text === 'LYSSNAR' || text === 'TÄNKER' || text === 'REDO' || text === 'AV' || text === 'FEL' ? '' : text;
@@ -1132,7 +1201,7 @@ var Orti = (function () {
     rows.push({label: NAME + ' röst', toggle: on(), step: function () { Prefs.set('orti.on', !on()); setStatus('redo'); if (!on()) stop(); }});
     var lg = lang();
     rows.push({label: 'Språk', value: lg === 'en' ? 'English (Jarvis-stil)' : 'Svenska', dim: dim,
-      step: function (d) { cycle('orti.lang', ['en', 'sv'], lg, d); talk = []; }});
+      step: function (d) { cycle('orti.lang', ['en', 'sv'], lg, d); talk = []; talkS = []; }});
     fishRows(rows, cycle, openKey, dim);
     var eng = engine();
     rows.push({label: 'Röstmotor', value: eng === 'azure' ? 'Azure' : 'Android', dim: dim,
@@ -1329,6 +1398,8 @@ var Orti = (function () {
       return say(greetingWord(h) + '. Det här är ' + NAME + '. Alla system fungerar.', {prio: 9, test: true});
     },
     ask: ask,
+    /** Agenterna som svarar här (O.R.T.I. Connect visar valet): SELMA sedan 2026-12-15. */
+    agents: ['orti', 'selma'],
     /** Mobilens mikrofon (koppla.js, {t:'omic', s:'on'|'lv'|'off', id, l:[0–99…], q:1}): LYSSNAR och nivån till kärnan. */
     micEvent: micEvent,
     /** O.R.T.I. Connect: läget just nu, och att ask kan svara tyst (mobilen läser upp). */

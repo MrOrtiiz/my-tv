@@ -96,6 +96,8 @@
     if (FLIKAR.indexOf(f) < 0) f = 'hemma';
     var el = frame(f);
     cur = f;
+    // Agenten följer fliken (Yuri 2026-12-15): Jobbet → S.E.L.M.A, Hemma och IPTV → O.R.T.I.
+    if (window.OrtiAgent && OrtiAgent.plats) OrtiAgent.plats(f === 'jobbet' ? 'jobb' : 'hem');
     rumColor();
     // iPhone/iPad: bara fliken som syns ligger kvar i minnet (telefonen orkar inte tre hemskärmar samtidigt).
     if (ios) for (var o in frames) if (o !== f) { frames[o].remove(); delete frames[o]; }
@@ -466,6 +468,16 @@
   }
   $('c-close').addEventListener('click', closeConnect);
   $('s-connect').addEventListener('click', function () { openConnect(''); });
+  // Agenten (agent.js): knappen visar vem du pratar med och öppnar samtalet, Connects flik O.R.T.I. Agenterna svarar
+  // från jobbets TV, så Connect väljer fliken Jobbet (My TV Jobbet (webb)) när den här webbläsaren är den TV:n.
+  $('b-agent').addEventListener('click', function () {
+    var changed = window.ConnectWebb && ConnectWebb.forAgent && ConnectWebb.forAgent(), f = $('c-frame');
+    if (changed || !f.getAttribute('src')) f.src = CONNECT + '#tab=orti';
+    else try { f.contentWindow.location.hash = '#tab=orti'; } catch (e) { f.src = CONNECT + '#tab=orti'; }
+    if (!connectIntro && window.OrtiIntro && OrtiIntro.again) connectIntro = OrtiIntro.again() || connectIntro;
+    $('connect').hidden = false;
+    closeSheet();
+  });
 
   /**
    * Fliken som en enhet i Connect: dess sökämne och fjärrämne (tv/search.js, koppla.js), som i TV:ns QR-kod.

@@ -322,6 +322,21 @@ async def main():
         q = [json.loads(m['message']) for m in msgs if m['topic'] == k_rt + '-tv' and json.loads(m['message']).get('t') == 'orti']
         rec('O.R.T.I.: Stoppa skickar "tyst" (TV:ns befintliga stopp)', q[-1]['q'] == 'tyst', q[-1]['q'])
         await ph.click('#ttsTarget [data-t="tv"]')
+        # SELMA (2026-12-15): agentväljaren i fliken, frågan går med agent: 'selma' och svaret visas som SELMA
+        await ph.click('#agentPick [data-agent="selma"]'); await ph.wait_for_timeout(300)
+        lbl = await ph.text_content('#ortiMicLbl')
+        rec('SELMA: agentväljaren byter namnet på mikrofonknappen', lbl == 'Prata med SELMA', lbl)
+        await shot(ph, '11b-selma-vald')
+        await ph.fill('#ortiQ', 'vad är klockan'); await ph.click('#ortiForm .btn'); await ph.wait_for_timeout(4000)
+        msgs = [json.loads(l) for l in open('/tmp/ntfy.log')]
+        q = [json.loads(m['message']) for m in msgs if m['topic'] == k_rt + '-tv' and json.loads(m['message']).get('t') == 'orti']
+        a = [json.loads(m['message']) for m in msgs if m['topic'] == k_rt + '-ph' and json.loads(m['message']).get('t') == 'orti']
+        rec('SELMA: frågan går till TV:n med agent selma', q and q[-1].get('agent') == 'selma', json.dumps(q[-1], ensure_ascii=False) if q else '')
+        rec('SELMA: TV:n svarar som SELMA', a and a[-1].get('agent') == 'selma', json.dumps(a[-1], ensure_ascii=False) if a else '')
+        who = await ph.evaluate("(document.querySelector('#ortiLog .a .who') || {}).textContent")
+        rec('SELMA: svaret står som SELMA i loggen', who == 'SELMA', who)
+        await shot(ph, '11c-selma-svar')
+        await ph.click('#agentPick [data-agent="orti"]'); await ph.wait_for_timeout(300)
         # Fish Audio (bara jobbets TV): raden och röst-ID:t från mobilen, TV:n provar servern (låtsad, https://fish.test).
         fish_reqs = []
         async def fish_route(route):

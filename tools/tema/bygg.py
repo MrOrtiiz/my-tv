@@ -16,7 +16,7 @@ COLOR = re.compile(r'#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b|rgba?\(\s*\d+\s*,\s*\d+
 
 def teman():
     js = ("global.window = {}; require(%s); var T = window.OrtiTeman;"
-          "process.stdout.write(JSON.stringify({lista: T.lista.map(function (t) { return {id: t.id, namn: t.namn, serie: t.serie,"
+          "process.stdout.write(JSON.stringify({lista: T.lista.filter(function (t) { return !t.baraWebb; }).map(function (t) { return {id: t.id, namn: t.namn, serie: t.serie,"
           " radie: t.radie, stil: t.stil, dark: t.dark, light: t.light, standardLage: t.standardLage}; }), standard: 'kontrollrum',"
           " matchdag: T.matchdag.dark, status: T.status}));") % json.dumps(os.path.join(ROOT, 'data', 'orti-teman.js'))
     return json.loads(subprocess.check_output(['node', '-e', js]))

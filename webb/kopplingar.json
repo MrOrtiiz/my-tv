@@ -51,10 +51,10 @@
     },
     {
       "id": "fishproxy", "namn": "Fish Audio-mellanservern", "kategori": "server", "status": "aktiv",
-      "vad": "Gör O.R.T.I.:s svar till tal hos Fish Audio. TV:n skickar texten hit med sin enhetsnyckel; servern lägger till Fish-nyckeln och tar bort personnummer, telefonnummer och e-post ur texten först.",
+      "vad": "Gör O.R.T.I.:s svar till tal hos Fish Audio. TV:n skickar texten hit med sin enhetsnyckel; servern lägger till Fish-nyckeln och tar bort personnummer, telefonnummer och e-post ur texten först. Sedan 2026-12-15 också röstdesign (/design, /voice): röstprov ur en beskrivning och en egen sparad röst för S.E.L.M.A (webb/selma-rost.html).",
       "var": ["Jobb-TV", "Hemma-TV", "Webb"], "konto": "Cloudflare (Worker orti-fish)",
       "nycklar": ["jobb.orti.fishServer", "jobb.orti.fishKey"], "utanforValvet": "Fish Audio-nyckeln ligger bara som hemlig variabel i Cloudflare.",
-      "filer": ["proxy/fish/", "kontor/fish.js", "tv/fish.js", "tv/orti.js", "shared/valvtv.js"], "registrerad": "2026-12-03"
+      "filer": ["proxy/fish/", "kontor/fish.js", "tv/fish.js", "tv/orti.js", "shared/valvtv.js", "webb/selma-rost.html"], "registrerad": "2026-12-03"
     },
     {
       "id": "claude-api", "namn": "Claude (Anthropic API)", "kategori": "ai", "status": "aktiv",
@@ -109,7 +109,7 @@
     {
       "id": "arshjul", "namn": "Årshjulet (HUL)", "kategori": "jobb", "status": "aktiv",
       "vad": "Läser och sparar årshjulet för HUL genom ett eget Apps Script, så att det syns på jobb-TV:n och kan ändras från O.R.T.I. Connect. Knappen Årshjul på webben (TV-vyns flik Jobbet och mobilvyns Jobbet) öppnar årshjulet i Claude.",
-      "var": ["Jobb-TV", "Connect", "Webb"], "konto": "Google-kontot som äger årshjulsfilen",
+      "var": ["Jobb-TV", "Connect", "Webb"], "konto": "Apps Script under Yuris privata Google-konto. Årshjulsfilen ligger sedan 2026-12-18 i SELMA:s Drive-mapp (jobbet), och skriptet letar bara där (mappens id står bara i skriptet hos Google).",
       "nycklar": ["jobb.hul.url"], "utanforValvet": "",
       "filer": ["kontor/hul-script.gs", "kontor/arshjul.js"], "registrerad": "2026-12-03"
     },

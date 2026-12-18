@@ -10,7 +10,7 @@
 var ORTI_APPLE = true;
 var OrtiApple = (function () {
   'use strict';
-  var EGNA = ['O.R.T.I.', 'FC', 'IPTV', 'TV', 'ES', 'EN', 'SV', 'ÖVR', 'HD', 'UHD', '4K', 'SVT', 'TV4', 'HBO', 'ESPN', 'DAZN', 'NBA',
+  var EGNA = ['O.R.T.I.', 'SELMA', 'FC', 'IPTV', 'TV', 'ES', 'EN', 'SV', 'ÖVR', 'HD', 'UHD', '4K', 'SVT', 'TV4', 'HBO', 'ESPN', 'DAZN', 'NBA',
     'NHL', 'NFL', 'BBC', 'CNN', 'F1', 'UEFA', 'VAR', 'PS5', 'HDMI', 'AI', 'USB', 'GB', 'MB', 'EPG', 'M3U', 'ICA', 'SL', 'SJ'];
   var NAMN = {'BARÇA': 'Barça', 'BARCELONA': 'Barcelona', 'UPPSALA': 'Uppsala', 'LALIGA': 'LaLiga', 'SPOTIFY': 'Spotify'};
 
