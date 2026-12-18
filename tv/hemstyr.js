@@ -1029,7 +1029,7 @@ var HemStyr = (function () {
   function anpassaMedKod() {
     var k = cfg().kod;
     if (!k || !window.FMTVAndroid) { openAnpassa(); return; }
-    openKod('Skriv koden för Anpassa', function (v) { return v === k ? (openAnpassa(), true) : false; }, true);
+    openKod('Skriv koden', function (v) { return v === k ? (openAnpassa(), true) : false; }, true);
   }
   /** Laddar om My TV (nyaste koden från jsDelivr), som en omstart av appen. */
   function omstart() {
@@ -1144,7 +1144,7 @@ var HemStyr = (function () {
     var gk = el('div', 'hs-group');
     gk.appendChild(el('div', 'hs-gt', 'Kod för Anpassa' + (cf.kod ? ' · på' : ' · av')));
     gk.appendChild(button('hs-pill', cf.kod ? 'Byt kod' : 'Sätt en kod', function () {
-      openKod('Ny kod för Anpassa', function (k) { var c2 = cfg(); c2.kod = k; saveCfg(c2); anp.open = true; drawAnpassa(); });
+      openKod('Välj en kod', function (k) { var c2 = cfg(); c2.kod = k; saveCfg(c2); anp.open = true; drawAnpassa(); });
     }));
     if (cf.kod) gk.appendChild(button('hs-pill', 'Ta bort koden', function () { var c2 = cfg(); c2.kod = ''; saveCfg(c2); drawAnpassa(); }));
     body.appendChild(gk);
