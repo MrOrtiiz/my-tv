@@ -43,13 +43,13 @@
         '<rect x="35" y="72.5" width="10" height="2.5" rx="1.25" fill="#2C8CFF"/>' +
         '<path d="M64 40 A13 13 0 0 1 64 60" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>' +
         '<path d="M71.5 32 A24 24 0 0 1 71.5 68" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></svg>'},
-    // O.R.T.I. på webben (My TV-webbappen, mobilvyn) i plattans webbläsare (Yuri 2026-12-18: "i Appar ska även ORTI
-    // webbapp finnas"). Kräver appen från 2026-12-18 (FMTVAndroid.openUrl); en äldre app säger till.
+    // O.R.T.I. på webben (My TV-webbappen, mobilvyn) (Yuri 2026-12-18: "i Appar ska även ORTI webbapp finnas").
+    // 2026-12-19 ("Orti webb funkar inte"): öppnas i ett eget fönster inne i My TV (webbRuta), inte i plattans
+    // webbläsare: Abilia-plattan har ingen webbläsare att lämna över till, och det kräver ingen ny app.
     {id: 'orti.webb', title: 'O.R.T.I. webb', egen: true, open: function () {
-      var u = 'https://raw.githack.com/MrOrtiiz/my-tv/webb/webb/mobil.html', ok = false;
+      var u = 'https://raw.githack.com/MrOrtiiz/my-tv/webb/webb/mobil.html';
       if (!window.FMTVAndroid) { window.open(u, '_blank'); return; }   // Paddan-fliken på webben: en ny flik
-      try { ok = !!(window.FMTVAndroid && FMTVAndroid.openUrl && FMTVAndroid.openUrl(u)); } catch (e) {}
-      if (!ok && window.FreeMyTV && FreeMyTV.toast) FreeMyTV.toast('Installera nya appen på Paddan för att öppna O.R.T.I. på webben.');
+      webbRuta(u);
     },
       svg: SVG + '<defs><linearGradient id="ow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B3550"/>' +
         '<stop offset="1" stop-color="#02060D"/></linearGradient></defs><rect width="100" height="100" fill="url(#ow)"/>' +
@@ -58,6 +58,42 @@
         '<ellipse cx="50" cy="50" rx="27" ry="10" fill="none" stroke="#C4E4F2" stroke-width="3" transform="rotate(30 50 50)"/>' +
         '<circle cx="50" cy="50" r="6" fill="#D9A441"/></svg>'}];
   var HASS_URL = 'http://192.168.1.8';
+
+  // Ett webbfönster över hela skärmen (O.R.T.I. webb): ✕ uppe till höger eller Tillbaka stänger det.
+  var webb = null;
+  function webbRuta(u) {
+    if (webb) return;
+    var d = document.createElement('div');
+    d.id = 'padda-webb';
+    d.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#02060D;';
+    var f = document.createElement('iframe');
+    f.src = u;
+    f.setAttribute('allow', 'microphone; autoplay; fullscreen');
+    f.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:#02060D;';
+    d.appendChild(f);
+    var x = document.createElement('div');
+    x.setAttribute('role', 'button');
+    x.setAttribute('aria-label', 'Stäng');
+    x.textContent = '\u2715';
+    x.style.cssText = 'position:absolute;right:28px;top:28px;width:84px;height:84px;border-radius:42px;background:rgba(28,28,30,0.85);' +
+      'color:#fff;font:400 40px/84px -apple-system,Roboto,sans-serif;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,0.5);';
+    x.onclick = function (e) { if (e) e.stopPropagation(); webbStang(); };
+    d.appendChild(x);
+    document.body.appendChild(d);
+    webb = d;
+  }
+  function webbStang() {
+    if (!webb) return;
+    try { webb.parentNode.removeChild(webb); } catch (e) {}
+    webb = null;
+    if (window.HemStyr && !HemStyr.isOpen()) HemStyr.open();
+  }
+  // Tillbaka (461 från appen) och Escape stänger webbfönstret innan något annat får knappen.
+  document.addEventListener('keydown', function (e) {
+    if (!webb) return;
+    var k = e.keyCode || e.which;
+    if (k === 461 || k === 27 || k === 8 || k === 10009) { e.preventDefault(); e.stopPropagation(); webbStang(); }
+  }, true);
 
   // Nyaste koden även utan omstart: när appen kommer tillbaka och sidan är äldre än en timme laddas den om.
   var loadedAt = Date.now();
@@ -139,7 +175,7 @@
         var F = window.FreeMyTV;
         if (F && F.sheetOpen && F.sheetOpen()) return;
         if ((window.Search && Search.isOpen()) || (window.Koppla && Koppla.isOpen()) || (window.Kanaler && Kanaler.isOpen()) ||
-            (window.IPTV && IPTV.playing && IPTV.playing()) || document.querySelector('#trailer.on')) return;
+            (window.IPTV && IPTV.playing && IPTV.playing()) || document.querySelector('#trailer.on') || webb) return;
         HemStyr.open();
       }, 700);
     }, 5000);
