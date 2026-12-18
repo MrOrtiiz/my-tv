@@ -239,3 +239,52 @@
 #hemstyr .hs-app-ic .word { position: absolute; left: 6%; right: 6%; top: 50%; margin-top: -13px; line-height: 26px; text-align: center; font-size: 18px; font-weight: 700;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #FFFFFF; }
 #hemstyr .hs-app-n { margin-top: 10px; font-size: 18px; line-height: 24px; color: rgba(235, 240, 245, 0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Anpassa (2026-12-18): utseendet som klasser på #hemstyr (hemstyr.js look()) och fönstret Anpassa */
+/* Bakgrund: b-bla är standarden ovan */
+#hemstyr.b-svart { background: #000000; }
+#hemstyr.b-grafit { background: #1C1C1E; background: linear-gradient(160deg, #2C2C2E 0%, #1C1C1E 50%, #111113 100%); }
+#hemstyr.b-natt { background: #120B26; background: linear-gradient(160deg, #2B1B55 0%, #170F33 45%, #08060F 100%); }
+/* Färg på rutor som är på: f-vit är standarden ovan */
+#hemstyr.f-guld .hs-tile.on, #hemstyr.f-guld .hs-chip.on { background: #F2C46D; }
+#hemstyr.f-bla .hs-tile.on, #hemstyr.f-bla .hs-chip.on { background: #8EC5FF; }
+#hemstyr.f-gron .hs-tile.on, #hemstyr.f-gron .hs-chip.on { background: #8FE3A6; }
+#hemstyr.f-lila .hs-tile.on, #hemstyr.f-lila .hs-chip.on { background: #C9B3FF; }
+#hemstyr.f-rosa .hs-tile.on, #hemstyr.f-rosa .hs-chip.on { background: #FFB3CE; }
+/* Rutornas storlek: z-m (4 per rad) är standarden ovan. Panelens bredd är 1176 px. */
+#hemstyr.z-s .hs-tile { width: 222px; height: 128px; }
+#hemstyr.z-s .hs-row .hs-tile:nth-child(4n) { margin-right: 16px; }
+#hemstyr.z-s .hs-row .hs-tile:nth-child(5n) { margin-right: 0; }
+#hemstyr.z-s .hs-name { font-size: 19px; }
+#hemstyr.z-s .hs-sub { font-size: 16px; }
+#hemstyr.z-l .hs-tile { width: 381px; height: 176px; }
+#hemstyr.z-l .hs-row .hs-tile:nth-child(4n) { margin-right: 16px; }
+#hemstyr.z-l .hs-row .hs-tile:nth-child(3n) { margin-right: 0; }
+#hemstyr.z-l .hs-ic { width: 64px; height: 64px; border-radius: 32px; padding: 15px; }
+#hemstyr.z-l .hs-name { font-size: 25px; line-height: 30px; }
+#hemstyr.z-l .hs-sub { font-size: 20px; line-height: 26px; }
+/* Prickarna i valen */
+#hemstyr .dot-f-vit { background: #F5F7FA; } #hemstyr .dot-f-guld { background: #F2C46D; } #hemstyr .dot-f-bla { background: #8EC5FF; }
+#hemstyr .dot-f-gron { background: #8FE3A6; } #hemstyr .dot-f-lila { background: #C9B3FF; } #hemstyr .dot-f-rosa { background: #FFB3CE; }
+#hemstyr .dot-b-bla { background: #13263A; } #hemstyr .dot-b-svart { background: #000000; } #hemstyr .dot-b-grafit { background: #2C2C2E; }
+#hemstyr .dot-b-natt { background: #2B1B55; }
+/* Fönstret */
+#hemstyr .hs-anp .hs-anp-title { left: 0; }
+#hemstyr .hs-anp-tabs { margin-top: 18px; }
+#hemstyr .hs-anp-body { position: absolute; left: 48px; right: 48px; top: 200px; bottom: 36px; overflow-y: auto; -webkit-overflow-scrolling: touch; font-size: 20px; }
+#hemstyr .hs-anp-body .hs-hint { margin: 0 0 16px; }
+#hemstyr .hs-anp-h { margin: 22px 0 10px; font-size: 24px; font-weight: 700; color: #FFFFFF; }
+#hemstyr .hs-anp-row { position: relative; height: 80px; margin-bottom: 10px; border-radius: 20px; background: rgba(255, 255, 255, 0.07); }
+#hemstyr .hs-anp-row.off .hs-anp-t { opacity: 0.45; }
+#hemstyr .hs-anp-t { position: absolute; left: 24px; right: 470px; top: 0; bottom: 0; padding-top: 14px; box-sizing: border-box; white-space: nowrap; overflow: hidden; }
+#hemstyr .hs-anp-n { font-size: 22px; font-weight: 600; line-height: 28px; overflow: hidden; text-overflow: ellipsis; }
+#hemstyr .hs-anp-row .hs-anp-t:only-child, #hemstyr .hs-anp-t .hs-anp-n:only-child { line-height: 52px; }
+#hemstyr .hs-anp-s { font-size: 17px; line-height: 22px; color: rgba(235, 240, 245, 0.55); overflow: hidden; text-overflow: ellipsis; }
+#hemstyr .hs-anp-a { position: absolute; right: 12px; top: 12px; white-space: nowrap; font-size: 0; }
+#hemstyr .hs-anp-b { display: inline-block; vertical-align: top; height: 56px; line-height: 56px; min-width: 56px; margin-left: 10px; padding: 0 20px; box-sizing: border-box;
+  border-radius: 28px; text-align: center; font-size: 19px; font-weight: 600; color: #FFFFFF; background: rgba(255, 255, 255, 0.12); }
+#hemstyr .hs-anp-b.sym { padding: 14px; }
+#hemstyr .hs-anp-b.sym svg { display: block; width: 28px; height: 28px; }
+#hemstyr .hs-anp-b.vis { width: 110px; }
+#hemstyr .hs-anp-b.vis.on { background: #F5F7FA; color: #1C1C1E; }
+#hemstyr .hs-anp-b:active { opacity: 0.55; }

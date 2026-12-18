@@ -75,6 +75,11 @@ med ikoner i Apples stil (`CONFIG.egnaFavoriter` i padda.js). Androids bakåtkna
     **fläkt:** av/på och hastighet
   Scener och skript körs med en tryckning. **Släck allt** släcker alla lampor. Tillbaka stänger kortet.
 - **Aldrig:** lås, larm, garage, portar och dörrar visas inte och styrs inte (Yuris regel).
+- **Anpassa** (2026-12-18, knappen överst): flikarna Utseende (färg på rutor som är på, bakgrund, rutornas storlek),
+  Delar (ordningen på Idag, Appar, Hemma, Media, Belysning, Städning, Fläktar, Gardiner, Scener och vilka som syns) och
+  Rutor (varje rutas plats inom sin del, dölj, eget namn). Sparas i Prefs `hemstyr.anpassa` och i valvet
+  (`hemma.hemstyr.anpassa`, shared/valvtv.js), så att Paddan och webbens Paddan-flik visar samma. En ändring som bara
+  gäller Anpassa ritar om panelen utan omstart (tv/search.js).
 - **Rörelsevakten** (2026-12-18, `Rorelse.java` i appen, startas av `android/padda.js`): frontkameran jämför ~3 bilder/s
   i låg upplösning (16 × 12 rutor, inget sparas eller skickas). Efter 5 minuter utan rörelse eller tryck blir skärmen
   svart och nästan släckt; fönstret håller den på, så plattan låser sig inte. Rörelse, ett tryck (som bara väcker) eller

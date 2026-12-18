@@ -1438,6 +1438,11 @@ var Search = (function () {
       for (k in ch.c) if (ch.c.hasOwnProperty(k)) cfg[k] = ch.c[k];
       save();
       if (ch.p['hass.url'] !== undefined || ch.p['hass.token'] !== undefined) { if (window.Hass) Hass.reconnect(); }
+      // Bara O.R.T.I. Hems Anpassa (Paddan, 2026-12-18): panelen ritas om, ingen omstart.
+      var only = true;
+      for (k in ch.p) if (ch.p.hasOwnProperty(k) && k !== 'hemstyr.anpassa') only = false;
+      for (k in ch.c) if (ch.c.hasOwnProperty(k)) only = false;
+      if (only) { if (window.HemStyr && HemStyr.refresh) HemStyr.refresh(); return; }
       toast('Nycklar från O.R.T.I.-valvet. Startar om…');
       setTimeout(valvReload, 2500);
     }

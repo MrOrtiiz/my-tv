@@ -41,6 +41,11 @@
  *             i Home Assistant (person = personens id utan "person.", t.ex. yuri), samma skript som "Hej ORTI, var är
  *             … telefon". Finns inte skriptet säger rutan det.
  *
+ *   anpassa   (2026-12-18, Yuri: "ändra utseende och plats") Knappen Anpassa överst: delarnas ordning (Idag, Appar,
+ *             Hemma, Media, Belysning …) och vilka som syns, varje rutas plats, om den syns och ett eget namn, och
+ *             utseendet (färg på rutor som är på, bakgrund, rutornas storlek). Sparas i Prefs 'hemstyr.anpassa' och
+ *             följer med valvet (hemma.hemstyr.anpassa): samma på Paddan och i webbens Paddan-flik.
+ *
  * HemStyr.open({vila}), close(), isOpen(), vila(on). ES5.
  */
 var HemStyr = (function () {
@@ -106,7 +111,9 @@ var HemStyr = (function () {
     return n;
   }
   function attr(s) { return (s && s.attributes) || {}; }
-  function name(s) { return attr(s).friendly_name || s.entity_id; }
+  function realName(s) { return attr(s).friendly_name || s.entity_id; }
+  /** Namnet i panelen: ett eget namn från Anpassa, annars Home Assistants. */
+  function name(s) { var n = cfg().namn[s.entity_id]; return n || realName(s); }
   function domain(id) { return id.split('.')[0]; }
   function allowed(s) {
     if (!s || !SHOW.test(s.entity_id) || NEVER.test(s.entity_id)) return false;
@@ -131,7 +138,7 @@ var HemStyr = (function () {
   /** Vilken sorts enhet (symbol och färg): light, tv, speaker, vacuum, fan, cover, scene. */
   function kind(s) {
     var d = domain(s.entity_id);
-    if (d === 'media_player') return attr(s).device_class === 'tv' || remoteFor(s) || /\b(tv|frame)\b/i.test(name(s)) ? 'tv' : 'speaker';
+    if (d === 'media_player') return attr(s).device_class === 'tv' || remoteFor(s) || /\b(tv|frame)\b/i.test(realName(s)) ? 'tv' : 'speaker';
     if (d === 'script') return 'scene';
     return d;
   }
@@ -189,6 +196,7 @@ var HemStyr = (function () {
       var list = window.Hass ? Hass.all() : [];
       for (var i = 0; i < list.length; i++) if (domain(list[i].entity_id) === 'light' && list[i].state === 'on' && allowed(list[i])) call('light', 'turn_off', {entity_id: list[i].entity_id});
     }));
+    acts.appendChild(button('hs-btn', 'Anpassa', openAnpassa));
     if (!enda()) acts.appendChild(button('hs-btn hs-tv', 'My TV', close));
     top.appendChild(acts);
     root.appendChild(top);
@@ -246,6 +254,7 @@ var HemStyr = (function () {
     root.addEventListener('keydown', function (e) { e.stopPropagation(); }, false);
     root.addEventListener('keyup', function (e) { e.stopPropagation(); }, false);
     document.body.appendChild(root);
+    look();
     if (window.Hass) Hass.onChange(function () { if (opened) { render(); if (sheetId && !dragging) drawSheet(); } });
   }
 
@@ -389,6 +398,7 @@ var HemStyr = (function () {
     if (!on) vila.touched = Date.now();
     else { closeSheet(); try { els.input.blur(); } catch (e) {} drawVila(); }
     root.className = 'hemstyr on' + (on ? ' vilar' : '') + (lite() ? ' lite' : '');
+    look();
     if (owl.host) {
       owl.host.className = 'hs-owl ' + (on ? 'stor' : 'horn');
       // Ritytan följer storleken: när flytten är klar (0,6 s), direkt i Superlätt.
@@ -417,6 +427,7 @@ var HemStyr = (function () {
 
   function render() {
     if (!root) return;
+    look();   // utseendet kan ha kommit från valvet
     var st = window.Hass ? Hass.status() : 'off';
     els.status.textContent = st === 'ok' ? 'Kopplad' : st === 'connecting' ? 'Ansluter …' : st === 'auth' ? 'Fel token'
       : st === 'error' ? 'Ingen kontakt' : 'Inte kopplad';
@@ -434,23 +445,204 @@ var HemStyr = (function () {
       g.appendChild(info);
       return;
     }
-    var all = Hass.all(), groups = {light: [], media_player: [], vacuum: [], fan: [], cover: [], scene: []};
+    var all = Hass.all(), groups = entityGroups(all, true), c = cfg();
+    chips(groups);
+    var order = delOrder();
+    for (var o = 0; o < order.length; o++) {
+      var key = order[o];
+      if (c.dolda[key]) continue;
+      if (key === 'idag') today();
+      else if (key === 'appar') apps();
+      else if (key === 'hemma') people(all);
+      else section(DEL_NAMN[key], ordered(key, groups[DEL_DOMAN[key]]));
+    }
+  }
+
+  // MARK: - Anpassa (2026-12-18): delarnas och rutornas ordning, vilka som syns, egna namn och utseendet
+
+  var DELAR = ['idag', 'appar', 'hemma', 'media', 'belysning', 'stadning', 'flaktar', 'gardiner', 'scener'];
+  var DEL_NAMN = {idag: 'Idag', appar: 'Appar', hemma: 'Hemma', media: 'Media', belysning: 'Belysning', stadning: 'Städning',
+    flaktar: 'Fläktar', gardiner: 'Gardiner', scener: 'Scener'};
+  var DEL_DOMAN = {media: 'media_player', belysning: 'light', stadning: 'vacuum', flaktar: 'fan', gardiner: 'cover', scener: 'scene'};
+  var FARGER = [['vit', 'Vit'], ['guld', 'Guld'], ['bla', 'Blå'], ['gron', 'Grön'], ['lila', 'Lila'], ['rosa', 'Rosa']];
+  var BAKGRUNDER = [['bla', 'Djupblå'], ['svart', 'Svart'], ['grafit', 'Grafit'], ['natt', 'Midnatt']];
+  var STORLEKAR = [['s', 'Små'], ['m', 'Normala'], ['l', 'Stora']];
+  var anp = {open: false, flik: 'utseende'};
+
+  /** Inställningarna (läses varje gång, så att det valvet för med sig syns direkt). */
+  function cfg() {
+    var x = null;
+    try { x = (JSON.parse(localStorage.getItem('fmtv.prefs')) || {})['hemstyr.anpassa']; } catch (e) { x = null; }
+    x = x && typeof x === 'object' ? x : {};
+    return {delar: x.delar instanceof Array ? x.delar : [], dolda: x.dolda || {}, ordning: x.ordning || {}, gomda: x.gomda || {},
+      namn: x.namn || {}, farg: x.farg || 'vit', bakgrund: x.bakgrund || 'bla', storlek: x.storlek || 'm'};
+  }
+  function saveCfg(c) {
+    var o = {};
+    if (c.delar.length) o.delar = c.delar;
+    if (Object.keys(c.dolda).length) o.dolda = c.dolda;
+    if (Object.keys(c.ordning).length) o.ordning = c.ordning;
+    if (Object.keys(c.gomda).length) o.gomda = c.gomda;
+    if (Object.keys(c.namn).length) o.namn = c.namn;
+    if (c.farg !== 'vit') o.farg = c.farg;
+    if (c.bakgrund !== 'bla') o.bakgrund = c.bakgrund;
+    if (c.storlek !== 'm') o.storlek = c.storlek;
+    if (typeof Prefs !== 'undefined') Prefs.set('hemstyr.anpassa', Object.keys(o).length ? o : {});
+    look();
+    render();
+    // Till valvet direkt: Paddan (shared/valvtv.js) och webbens Paddan-flik (webb/shim.js, WEBB_hemstyrSparad).
+    try { if (window.ValvTV && ValvTV.on && ValvTV.on()) setTimeout(function () { ValvTV.sync(true); }, 1500); } catch (e) {}
+    try { if (window.WEBB_hemstyrSparad) window.WEBB_hemstyrSparad(); } catch (e2) {}
+  }
+  /** Delarnas ordning: den sparade, och delar som inte fanns när den sparades på sin vanliga plats. */
+  function delOrder() {
+    var saved = cfg().delar, out = [], i;
+    for (i = 0; i < saved.length; i++) if (DEL_NAMN[saved[i]] && out.indexOf(saved[i]) < 0) out.push(saved[i]);
+    for (i = 0; i < DELAR.length; i++) if (out.indexOf(DELAR[i]) < 0) out.splice(Math.min(i, out.length), 0, DELAR[i]);
+    return out;
+  }
+  /** Enheterna per domän (lampor, media …); utan de gömda om hide. */
+  function entityGroups(all, hide) {
+    var g = {light: [], media_player: [], vacuum: [], fan: [], cover: [], scene: []}, gomda = cfg().gomda;
     for (var i = 0; i < all.length; i++) {
-      if (!allowed(all[i])) continue;
+      if (!allowed(all[i]) || (hide && gomda[all[i].entity_id])) continue;
       var d = domain(all[i].entity_id);
       if (d === 'script') d = 'scene';
-      if (groups[d]) groups[d].push(all[i]);
+      if (g[d]) g[d].push(all[i]);
     }
-    chips(groups);
-    today();
-    apps();
-    people(all);
-    section('Media', groups.media_player.sort(byName));
-    section('Belysning', groups.light.sort(byName));
-    section('Städning', groups.vacuum.sort(byName));
-    section('Fläktar', groups.fan.sort(byName));
-    section('Gardiner', groups.cover.sort(byName));
-    section('Scener', groups.scene.sort(byName));
+    return g;
+  }
+  /** Rutorna i en del: den sparade ordningen först, nya efter i bokstavsordning. */
+  function ordered(key, list) {
+    var ord = cfg().ordning[key] || [];
+    return (list || []).slice().sort(function (a, b) {
+      var ia = ord.indexOf(a.entity_id), ib = ord.indexOf(b.entity_id);
+      if (ia >= 0 && ib >= 0) return ia - ib;
+      if (ia >= 0) return -1;
+      if (ib >= 0) return 1;
+      return byName(a, b);
+    });
+  }
+  /** Utseendet som klasser på panelen (hemstyr.css): f- färg, b- bakgrund, z- storlek. */
+  function look() {
+    if (!root) return;
+    var c = cfg();
+    root.className = root.className.replace(/ (f|b|z)-[a-z]+/g, '') + ' f-' + c.farg + ' b-' + c.bakgrund + ' z-' + c.storlek;
+  }
+  function movable(arr, i, d) {
+    var j = i + d;
+    if (j < 0 || j >= arr.length) return arr;
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    return arr;
+  }
+
+  function openAnpassa() {
+    sheetId = '';
+    anp.open = true;
+    drawAnpassa();
+    els.sheet.className = 'hs-sheet on';
+  }
+  function drawAnpassa() {
+    var c = els.card, cf = cfg();
+    while (c.firstChild) c.removeChild(c.firstChild);
+    c.className = 'hs-card hs-anp';
+    var head = el('div', 'hs-chead');
+    var tt = el('div', 'hs-ctitle hs-anp-title');
+    tt.appendChild(el('div', 'hs-cname', 'Anpassa O.R.T.I. Hem'));
+    tt.appendChild(el('div', 'hs-csub', 'Sparas i valvet: samma på Paddan och i Paddan-fliken på mobilen'));
+    head.appendChild(tt);
+    head.appendChild(button('hs-x', '✕', closeSheet));
+    c.appendChild(head);
+    var tabs = el('div', 'hs-pills hs-anp-tabs');
+    var flikar = [['utseende', 'Utseende'], ['delar', 'Delar'], ['rutor', 'Rutor']];
+    for (var i = 0; i < flikar.length; i++) (function (t) {
+      tabs.appendChild(button('hs-pill' + (anp.flik === t[0] ? ' on' : ''), t[1], function () { anp.flik = t[0]; drawAnpassa(); }));
+    })(flikar[i]);
+    c.appendChild(tabs);
+    var body = el('div', 'hs-anp-body');
+    c.appendChild(body);
+    if (anp.flik === 'utseende') anpUtseende(body, cf);
+    else if (anp.flik === 'delar') anpDelar(body, cf);
+    else anpRutor(body, cf);
+  }
+  function pills(parent, title, kind, list, cur, onPick) {
+    var g = el('div', 'hs-group');
+    g.appendChild(el('div', 'hs-gt', title));
+    var ps = el('div', 'hs-pills');
+    for (var i = 0; i < list.length; i++) (function (it) {
+      var b = button('hs-pill sw' + (cur === it[0] ? ' on' : ''), '', function () { onPick(it[0]); });
+      if (kind) b.appendChild(el('span', 'hs-dot ' + kind + '-' + it[0]));
+      b.appendChild(document.createTextNode(it[1]));
+      ps.appendChild(b);
+    })(list[i]);
+    g.appendChild(ps);
+    parent.appendChild(g);
+  }
+  function anpUtseende(body, cf) {
+    pills(body, 'Färg på rutor som är på', 'dot-f', FARGER, cf.farg, function (v) { cf.farg = v; saveCfg(cf); drawAnpassa(); });
+    pills(body, 'Bakgrund', 'dot-b', BAKGRUNDER, cf.bakgrund, function (v) { cf.bakgrund = v; saveCfg(cf); drawAnpassa(); });
+    pills(body, 'Rutornas storlek', '', STORLEKAR, cf.storlek, function (v) { cf.storlek = v; saveCfg(cf); drawAnpassa(); });
+    var g = el('div', 'hs-group');
+    g.appendChild(button('hs-pill', 'Återställ allt', function () {
+      if (window.confirm && !window.confirm('Återställa ordning, namn och utseende i O.R.T.I. Hem?')) return;
+      saveCfg({delar: [], dolda: {}, ordning: {}, gomda: {}, namn: {}, farg: 'vit', bakgrund: 'bla', storlek: 'm'});
+      drawAnpassa();
+    }));
+    body.appendChild(g);
+  }
+  /** En rad i listan: namnet, (byt namn), upp, ner och visas/dold. */
+  function anpRow(parent, title, sub, hidden, onUp, onDown, onToggle, onRename) {
+    var r = el('div', 'hs-anp-row' + (hidden ? ' off' : ''));
+    var t = el('div', 'hs-anp-t');
+    t.appendChild(el('div', 'hs-anp-n', title));
+    if (sub) t.appendChild(el('div', 'hs-anp-s', sub));
+    r.appendChild(t);
+    var a = el('div', 'hs-anp-a');
+    if (onRename) a.appendChild(button('hs-anp-b', 'Namn', onRename));
+    var up = button('hs-anp-b sym', '', onUp); up.innerHTML = svg('up'); a.appendChild(up);
+    var dn = button('hs-anp-b sym', '', onDown); dn.innerHTML = svg('down'); a.appendChild(dn);
+    a.appendChild(button('hs-anp-b vis' + (hidden ? '' : ' on'), hidden ? 'Dold' : 'Visas', onToggle));
+    r.appendChild(a);
+    parent.appendChild(r);
+  }
+  function anpDelar(body, cf) {
+    var order = delOrder();
+    body.appendChild(el('div', 'hs-hint', 'Ordningen uppifrån och ner i panelen. Dolda delar syns inte alls.'));
+    for (var i = 0; i < order.length; i++) (function (key, idx) {
+      anpRow(body, DEL_NAMN[key], '', !!cf.dolda[key],
+        function () { cf.delar = movable(delOrder(), idx, -1); saveCfg(cf); drawAnpassa(); },
+        function () { cf.delar = movable(delOrder(), idx, 1); saveCfg(cf); drawAnpassa(); },
+        function () { if (cf.dolda[key]) delete cf.dolda[key]; else cf.dolda[key] = 1; saveCfg(cf); drawAnpassa(); });
+    })(order[i], i);
+  }
+  function anpRutor(body, cf) {
+    var all = window.Hass && Hass.status() === 'ok' ? Hass.all() : [];
+    if (!all.length) { body.appendChild(el('div', 'hs-hint', 'Home Assistant är inte kopplad, så rutorna går inte att visa just nu.')); return; }
+    var groups = entityGroups(all, false), any = false, order = delOrder();
+    for (var o = 0; o < order.length; o++) {
+      var key = order[o], dom = DEL_DOMAN[key];
+      if (!dom || !groups[dom].length) continue;
+      any = true;
+      body.appendChild(el('div', 'hs-anp-h', DEL_NAMN[key]));
+      var list = ordered(key, groups[dom]), ids = [];
+      for (var k = 0; k < list.length; k++) ids.push(list[k].entity_id);
+      for (var i = 0; i < list.length; i++) (function (s, idx, key2, ids2) {
+        var id = s.entity_id;
+        anpRow(body, name(s), cf.namn[id] ? realName(s) : '', !!cf.gomda[id],
+          function () { cf.ordning[key2] = movable(ids2.slice(), idx, -1); saveCfg(cf); drawAnpassa(); },
+          function () { cf.ordning[key2] = movable(ids2.slice(), idx, 1); saveCfg(cf); drawAnpassa(); },
+          function () { if (cf.gomda[id]) delete cf.gomda[id]; else cf.gomda[id] = 1; saveCfg(cf); drawAnpassa(); },
+          function () {
+            var n = window.prompt ? window.prompt('Namn i O.R.T.I. Hem (tomt = Home Assistants namn)', cf.namn[id] || realName(s)) : null;
+            if (n === null || n === undefined) return;
+            n = String(n).replace(/\s+/g, ' ').trim();
+            if (!n || n === realName(s)) delete cf.namn[id]; else cf.namn[id] = n.slice(0, 40);
+            saveCfg(cf);
+            drawAnpassa();
+          });
+      })(list[i], i, key, ids);
+    }
+    if (!any) body.appendChild(el('div', 'hs-hint', 'Inga rutor från Home Assistant än.'));
   }
 
   /** Raden överst: det viktigaste just nu, som i Hem-appen. En tryckning går till delen (eller enheten). */
@@ -747,6 +939,7 @@ var HemStyr = (function () {
   }
   function closeSheet() {
     sheetId = '';
+    anp.open = false;
     dragging = false;
     if (els.sheet) els.sheet.className = 'hs-sheet';
   }
@@ -1223,6 +1416,7 @@ var HemStyr = (function () {
     opened = false;
     vila.on = false;
     root.className = 'hemstyr';
+    look();
     clearInterval(clockTimer);
     clearInterval(owl.timer);
     if (owl.view) owl.view.show(false);
@@ -1245,6 +1439,8 @@ var HemStyr = (function () {
   }, true);
 
   return {open: open, close: close, isOpen: function () { return opened; },
+    /** Ritar om panelen (Anpassa från valvet, tv/search.js). */
+    refresh: function () { if (opened) { render(); if (anp.open) drawAnpassa(); } },
     /** Vilan på/av, och om den syns (android/padda.js, tester). */
     vila: function (on) { if (on !== undefined) setVila(on); return vila.on; },
     _owl: function () { return {mode: owl.mode, color: owl.color, cls: owl.host ? owl.host.className : '', running: owl.view ? owl.view.running() : false}; },
