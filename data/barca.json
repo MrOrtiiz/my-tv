@@ -1,5 +1,5 @@
 {
- "updated": 1797536735682,
+ "updated": 1797554358555,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -28,9 +28,9 @@
  ],
  "guide": {
   "channels": 5741,
-  "programmes": 297957,
-  "barca_listings": 36,
-  "until": "2026-12-18T21:30:00+01:00"
+  "programmes": 294443,
+  "barca_listings": 33,
+  "until": "2026-12-19T03:00:00+01:00"
  },
  "barca_titles_seen": [
   "12-18 06:00 | Fudbal – Španska liga: Malaga – Barcelona  | 120 min",
@@ -47,6 +47,9 @@
   "12-18 19:10 | Michelin Le Mans Cup Series - Barcelona - Resumo (Magazine)  | 30 min",
   "12-18 18:15 | ELMS - Barcelona - Resumo (Magazine)  | 55 min",
   "12-18 19:10 | Michelin Le Mans Cup Series - Barcelona - Resumo (Magazine)  | 30 min",
+  "12-19 01:00 | Barcelona - Virtus Bologna  | 120 min",
+  "12-19 01:00 | Barcelona - Virtus Bologna  | 120 min",
+  "12-19 01:00 | Barcelona - Virtus Bologna  | 120 min",
   "12-18 03:00 | Liga ACB Endesa: Tenerife vs. Barcelona  | 30 min",
   "12-18 01:30 | LaLiga 26/27: Malaga v Barcelona  | 120 min",
   "12-18 03:30 | LaLiga HL 26/27: Malaga v Barcelona  | 30 min",
@@ -54,10 +57,7 @@
   "12-18 18:35 | LaLiga EA Sports Blitz Highlights - Matchday 16: Malaga vs Barcelona  | 5 min",
   "12-18 19:30 | LaLiga EA Sports - Matchday 16: Malaga vs Barcelona  | 120 min",
   "12-18 11:50 | Piłka nożna kobiet: Liga Mistrzyń UEFA - mecz: FC Bayern Monachium - FC Barcelona  | 125 min",
-  "12-18 18:15 | ELMS - Barcelona - Resumo (Magazine)  | 55 min",
-  "12-18 19:10 | Michelin Le Mans Cup Series - Barcelona - Resumo (Magazine)  | 30 min",
-  "12-17 20:14 | Vicky Cristina Barcelona  | 121 min",
-  "12-17 23:15 | Bayern Munich vs Barcelona - UEFA Women’s Champions League 2026/2027 - MD6  | 120 min"
+  "12-18 18:15 | ELMS - Barcelona - Resumo (Magazine)  | 55 min"
  ],
  "table": {
   "league": "LaLiga",
