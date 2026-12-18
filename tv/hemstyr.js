@@ -51,6 +51,10 @@
  *             en enhets kort öppnas därifrån och Tillbaka/✕ går tillbaka till delen. Anpassa → Utseende → Visning:
  *             Samlade rutor (standard) eller Allt utfällt (som förut). O.R.T.I.-samtalet blir då också en ruta (O.R.T.I.)
  *             som öppnar samtalet i ett fönster, och rutorna får hela bredden; "Hej ORTI" öppnar fönstret själv.
+ *   bilder    (2026-12-18) Skärmsläckaren (vilan) visar ett bildspel från Drive-mappen Paddan-bilder i helbild, en ny
+ *             bild var 30:e sekund, med klockan, dagen och nästa händelse nere till vänster. Bilderna hämtas från
+ *             webbappen i tools/paddan-bilder (Apps Script) vars adress ligger i valvet (hemma.bilder.url → Prefs
+ *             'bilder.url'). Utan adress eller bilder: vilan som förut med den stora ugglan.
  *   kameror   camera.* (stillbild via Home Assistant, uppdateras var 5:e sekund i kortet) och Säkerhet: brand- och
  *             gasvarnare (binary_sensor med device_class smoke, carbon_monoxide, gas, heat), bara läsning. Syns när
  *             de finns i Home Assistant (Google Nest-integrationen, Nest Protect).
@@ -366,8 +370,75 @@ var HemStyr = (function () {
     return Math.max(1, m) * 60000;
   }
 
+  // MARK: - Bildspelet i vilan (Drive-mappen Paddan-bilder via tools/paddan-bilder)
+
+  var bild = {a: null, b: null, list: [], at: 0, i: 0, timer: 0, busy: false, shown: false, front: 'a'};
+  var BILD_MS = 30000, LISTA_MS = 30 * 60000;
+  function bildUrl() {
+    var u = '';
+    try { u = String((JSON.parse(localStorage.getItem('fmtv.prefs')) || {})['bilder.url'] || '').trim(); } catch (e) { u = ''; }
+    return /^https:\/\/script\.google(usercontent)?\.com\//.test(u) ? u : '';
+  }
+  function bildGet(params, done) {
+    var u = bildUrl();
+    if (!u) { done(null); return; }
+    var x = new XMLHttpRequest();
+    x.open('GET', u + (u.indexOf('?') >= 0 ? '&' : '?') + params, true);
+    x.timeout = 30000;
+    x.onload = function () { var j = null; try { j = JSON.parse(x.responseText); } catch (e) { j = null; } done(j && !j.fel ? j : null); };
+    x.onerror = x.ontimeout = function () { done(null); };
+    x.send();
+  }
+  function bildStart() {
+    clearInterval(bild.timer);
+    if (!bildUrl()) { bildShown(false); return; }
+    bildNext();
+    bild.timer = setInterval(bildNext, BILD_MS);
+  }
+  function bildStop() {
+    clearInterval(bild.timer);
+    bild.timer = 0;
+  }
+  function bildShown(on) {
+    bild.shown = on;
+    if (root) root.className = root.className.replace(/ bild\b/g, '') + (on && vila.on ? ' bild' : '');
+  }
+  /** Nästa bild: listan hämtas när den är äldre än en halvtimme; bilden laddas dold och tonas sedan fram. */
+  function bildNext() {
+    if (bild.busy || !vila.on) return;
+    if (!bild.list.length || Date.now() - bild.at > LISTA_MS) {
+      bild.busy = true;
+      bildGet('a=lista', function (j) {
+        bild.busy = false;
+        bild.at = Date.now();
+        bild.list = j && j.bilder ? j.bilder : bild.list;
+        if (bild.list.length) bildNext(); else bildShown(false);
+      });
+      return;
+    }
+    var it = bild.list[bild.i++ % bild.list.length];
+    bild.busy = true;
+    bildGet('a=bild&id=' + encodeURIComponent(it.id), function (j) {
+      bild.busy = false;
+      if (!j || !j.data || !vila.on) return;
+      var back = bild.front === 'a' ? bild.b : bild.a, front = bild.front === 'a' ? bild.a : bild.b;
+      back.onload = function () {
+        back.className = 'hs-v-ph on';
+        front.className = 'hs-v-ph';
+        bild.front = bild.front === 'a' ? 'b' : 'a';
+        bildShown(true);
+      };
+      back.src = 'data:' + (j.typ || 'image/jpeg') + ';base64,' + j.data;
+    });
+  }
+
   function buildVila() {
     var v = el('div', 'hs-vila');
+    bild.a = el('img', 'hs-v-ph');
+    bild.b = el('img', 'hs-v-ph');
+    v.appendChild(bild.a);
+    v.appendChild(bild.b);
+    v.appendChild(el('div', 'hs-v-shade'));
     v.setAttribute('role', 'button');
     v.setAttribute('aria-label', 'Väck O.R.T.I. Hem');
     els.vClock = el('div', 'hs-v-clock', '');
@@ -423,8 +494,9 @@ var HemStyr = (function () {
     vila.on = on;
     if (!on) vila.touched = Date.now();
     else { closeSheet(true); try { els.input.blur(); } catch (e) {} drawVila(); }
-    root.className = 'hemstyr on' + (on ? ' vilar' : '') + (lite() ? ' lite' : '');
+    root.className = 'hemstyr on' + (on ? ' vilar' : '') + (lite() ? ' lite' : '') + (on && bild.shown ? ' bild' : '');
     look();
+    if (on) bildStart(); else bildStop();
     if (owl.host) {
       owl.host.className = 'hs-owl ' + (on ? 'stor' : 'horn');
       // Ritytan följer storleken: när flytten är klar (0,6 s), direkt i Superlätt.
@@ -1598,6 +1670,7 @@ var HemStyr = (function () {
     vila.on = false;
     root.className = 'hemstyr';
     look();
+    bildStop();
     clearInterval(clockTimer);
     clearInterval(owl.timer);
     if (owl.view) owl.view.show(false);

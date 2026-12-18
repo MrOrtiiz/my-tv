@@ -318,3 +318,17 @@
 #hemstyr .hs-chatcard .hs-chat { display: block; position: absolute; left: 0; right: 0; top: 0; bottom: 0; width: auto; border-radius: 44px; background: transparent; }
 #hemstyr .hs-chatcard .hs-x { right: 36px; top: 22px; z-index: 2; }
 #hemstyr .hs-chatcard .hs-msg { max-width: 860px; }
+
+/* Bildspelet i vilan (2026-12-18): bilder från Drive i helbild, klockan nere till vänster */
+#hemstyr .hs-v-ph { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; display: none;
+  -webkit-transition: opacity 1.4s; transition: opacity 1.4s; }
+#hemstyr.lite .hs-v-ph { -webkit-transition: none; transition: none; }
+#hemstyr .hs-v-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 520px; display: none;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0) 100%); }
+#hemstyr.bild .hs-vila { background: #000; }
+#hemstyr.bild .hs-v-ph, #hemstyr.bild .hs-v-shade { display: block; }
+#hemstyr.bild .hs-v-ph.on { opacity: 1; }
+#hemstyr.vilar.bild .hs-owl.stor { display: none; }
+#hemstyr.bild .hs-v-txt { left: 72px; right: auto; top: auto; bottom: 64px; text-align: left; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45); }
+#hemstyr.bild .hs-v-clock { font-size: 120px; line-height: 126px; }
+#hemstyr.bild .hs-v-hint { display: none; }

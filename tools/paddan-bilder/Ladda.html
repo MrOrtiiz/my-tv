@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<base target="_top">
+<style>
+  body { margin: 0; padding: 28px 22px; font: 17px/1.45 -apple-system, system-ui, sans-serif; background: #0A1622; color: #F5F7FA; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  p { color: rgba(235, 240, 245, 0.7); margin: 0 0 22px; }
+  label { display: block; padding: 18px; border-radius: 18px; background: #0A84FF; color: #fff; text-align: center; font-weight: 600; }
+  input { display: none; }
+  #st { margin-top: 20px; }
+  .bar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; margin-top: 10px; }
+  .bar i { display: block; height: 100%; width: 0; background: #30D158; }
+</style>
+</head>
+<body>
+<h1>Bilder till Paddan</h1>
+<p>Välj bilder i telefonen. De läggs i mappen Paddan-bilder och visas i Paddans skärmsläckare.</p>
+<label>Välj bilder<input id="f" type="file" accept="image/*" multiple></label>
+<div id="st"></div>
+<div class="bar"><i id="b"></i></div>
+<script>
+  var K = <?= k ?>;
+  var st = document.getElementById('st'), bar = document.getElementById('b');
+  /** Mindre före uppladdningen (högst 2400 px, JPEG): snabbare från mobilen och inom Apps Scripts gräns. */
+  function shrink(file, done) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var m = 2400, w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, m / Math.max(w, h));
+      var c = document.createElement('canvas');
+      c.width = Math.round(w * s); c.height = Math.round(h * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      done(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); done(null); };
+    img.src = url;
+  }
+  document.getElementById('f').onchange = function () {
+    var files = [].slice.call(this.files), i = 0, ok = 0;
+    function next() {
+      bar.style.width = (files.length ? Math.round(i / files.length * 100) : 0) + '%';
+      if (i >= files.length) { st.textContent = ok + ' av ' + files.length + ' bilder lades till.'; return; }
+      var f = files[i++];
+      st.textContent = 'Lägger till ' + i + ' av ' + files.length + ' …';
+      shrink(f, function (data) {
+        if (!data) { next(); return; }
+        google.script.run.withSuccessHandler(function () { ok++; next(); }).withFailureHandler(function () { next(); })
+          .spara(K, (f.name || 'bild').replace(/\.[^.]+$/, '') + '.jpg', 'image/jpeg', data);
+      });
+    }
+    next();
+  };
+</script>
+</body>
+</html>
