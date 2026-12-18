@@ -22,7 +22,8 @@ window.OrtiUtseende = (function () {
   var KEY = 'webb.utseende', SEEN = 'webb.intro.sett';
   var DEF = {
     tema: T.standard, lage: 'auto', rorelse: 'auto',        // rorelse: auto (följer enheten) | full | minskad | pausad
-    temaJobb: 'selma',                                       // S.E.L.M.A:s tema (Jobbet); tema = O.R.T.I.:s (Hem m.m.)
+    temaJobb: 'selma',                                       // S.E.L.M.A:s tema (Jobbet); tema = O.R.T.I.:s (Hem, Nöje m.m.)
+    temaGarage: '',                                          // Garagets tema; '' = samma som O.R.T.I.:s
     intro: {val: 'original', nar: 'kall'},                   // val: original | karnan | glas | fart; nar: kall | forsta | aldrig
     saver: {val: 'tv-karna', min: 5, av: null},           // av: null = enhetens standard (av på telefoner)
     synk: true,                                              // false = lokalt undantag på den här enheten
@@ -44,23 +45,30 @@ window.OrtiUtseende = (function () {
     });
     if (!T.finns(o.tema)) o.tema = T.standard;
     if (!T.finns(o.temaJobb)) o.temaJobb = 'selma';
+    if (o.temaGarage && !T.finns(o.temaGarage)) o.temaGarage = '';
     if (['karna', 'uggla', 'hjarna'].indexOf(o.assistent) < 0) o.assistent = 'karna';   // SELMA står i Jobbet, inte här (2026-12-15)
     return o;
   }
   var cfg = read();
 
   /**
-   * Eget tema för O.R.T.I. och för S.E.L.M.A (Yuri 2026-12-18: "Olika teman för orti o Selma ska gå att välja").
-   * Platsen avgör (data/orti-agenter.js, satt av vyn): Jobbet → temaJobb, allt annat → tema. Innan agentfilen har
-   * laddats: adressens #jobb eller senast sparade agent.
+   * Eget tema för O.R.T.I., S.E.L.M.A och Garaget (Yuri 2026-12-18: "Olika teman för orti o Selma ska gå att välja",
+   * "Ha en för orti en för Selma o en för garage"). Platsen avgör: vyn säger var du är med plats('hem'|'jobb'|'garage')
+   * (Mer och Sök behåller platsen du kom från). Innan dess: agenten (data/orti-agenter.js), adressens #jobb eller
+   * senast sparade agent. Medan Utseende är öppet visas temat du väljer för (visa()), så att du ser det direkt.
    */
+  var platsNu = null, visas = null;
   function jobb() {
     if (window.OrtiAgenter) return window.OrtiAgenter.valt() === 'selma';
     if (/^#jobb/.test(location.hash || '')) return true;
     if ((location.hash || '').length > 1) return false;
     try { return localStorage.getItem('orti.agent') === 'selma'; } catch (e) { return false; }
   }
-  function aktivId() { return jobb() ? cfg.temaJobb : cfg.tema; }
+  function plats() { return platsNu || (jobb() ? 'jobb' : 'hem'); }
+  var NYCKEL = {hem: 'tema', jobb: 'temaJobb', garage: 'temaGarage'};
+  function nyckel(p) { return NYCKEL[p] || 'tema'; }
+  function temaFor(k) { return cfg[k] || cfg.tema; }
+  function aktivId() { return temaFor(visas || nyckel(plats())); }
   function write() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} }
 
   // MARK: - Färger
@@ -172,7 +180,7 @@ window.OrtiUtseende = (function () {
 
   // MARK: - Synk via valvet (samma tema på alla enheter)
 
-  function shared() { return {tema: cfg.tema, temaJobb: cfg.temaJobb, lage: cfg.lage, rorelse: cfg.rorelse, intro: cfg.intro, barcaDag: cfg.barcaDag, at: Date.now()}; }
+  function shared() { return {tema: cfg.tema, temaJobb: cfg.temaJobb, temaGarage: cfg.temaGarage, lage: cfg.lage, rorelse: cfg.rorelse, intro: cfg.intro, barcaDag: cfg.barcaDag, at: Date.now()}; }
   function canSync() { return cfg.synk && window.Valv && Valv.on && Valv.on() && Valv.post; }
   function pull() {
     if (!canSync()) return Promise.resolve(false);
@@ -180,11 +188,12 @@ window.OrtiUtseende = (function () {
       syncRev = r.rev;
       var d = r.data;
       if (!d || !cfg.synk) return false;
-      var ch = d.tema !== cfg.tema || (d.temaJobb && d.temaJobb !== cfg.temaJobb) || d.lage !== cfg.lage || d.rorelse !== cfg.rorelse || JSON.stringify(d.intro) !== JSON.stringify(cfg.intro) ||
+      var ch = d.tema !== cfg.tema || (d.temaJobb && d.temaJobb !== cfg.temaJobb) || (typeof d.temaGarage === 'string' && d.temaGarage !== cfg.temaGarage) || d.lage !== cfg.lage || d.rorelse !== cfg.rorelse || JSON.stringify(d.intro) !== JSON.stringify(cfg.intro) ||
         (typeof d.barcaDag === 'boolean' && d.barcaDag !== cfg.barcaDag);
       if (!ch) return false;
       if (T.finns(d.tema)) cfg.tema = d.tema;
       if (T.finns(d.temaJobb)) cfg.temaJobb = d.temaJobb;
+      if (typeof d.temaGarage === 'string' && (!d.temaGarage || T.finns(d.temaGarage))) cfg.temaGarage = d.temaGarage;
       if (d.lage) cfg.lage = d.lage;
       if (d.rorelse) cfg.rorelse = d.rorelse;
       if (d.intro) cfg.intro = Object.assign({}, cfg.intro, d.intro);
@@ -243,6 +252,12 @@ window.OrtiUtseende = (function () {
     cfg: function () { return cfg; },
     /** Temat som gäller där du är nu, och om det är S.E.L.M.A:s (Jobbet). */
     aktiv: function () { return aktivId(); }, jobb: jobb,
+    /** Var du är: 'hem' (Hem, Nöje), 'jobb' eller 'garage'. Utan argument: platsen nu. */
+    plats: function (p) { if (!p) return plats(); if (NYCKEL[p] && p !== platsNu) { platsNu = p; platsByte(); } return platsNu; },
+    /** Utseende: nyckeln (tema | temaJobb | temaGarage) som platsen använder. */
+    nyckel: function () { return nyckel(plats()); },
+    /** Utseende: visa temat för en nyckel medan arket är öppet; null = tillbaka till platsen. */
+    visa: function (k) { visas = NYCKEL.hem === k || NYCKEL.jobb === k || NYCKEL.garage === k ? k : null; platsByte(); },
     on: function (f) { listeners.push(f); },
     sett: function () { try { return !!localStorage.getItem(SEEN); } catch (e) { return false; } },
     markSett: function () { try { localStorage.setItem(SEEN, '1'); } catch (e) {} },
