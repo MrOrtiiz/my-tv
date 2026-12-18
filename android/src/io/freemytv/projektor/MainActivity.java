@@ -85,6 +85,21 @@ public class MainActivity extends Activity {
     private boolean hejWanted;    // sidan vill lyssna; pausas när appen inte syns
     private float hejCutoff = -1f;
     private static final int REQ_MIC = 71;
+    private static final int REQ_CAM = 72;
+
+    // Paddan: rörelsevakten (Rorelse.java). Efter dimMs utan rörelse eller tryck blir skärmen svart och nästan släckt
+    // (fönstret håller den ändå på, så den låser sig inte); rörelse framför kameran, ett tryck eller "Hej ORTI" väcker.
+    // Rörelsen blir också binary_sensor.paddan_rorelse i Home Assistant (REST, /api/states), om sidan gett adress och token.
+    private Rorelse rorelse;
+    private boolean rorelseWanted, dimmed, swallow;
+    private long dimMs = 5 * 60000L;
+    private View curtain;
+    private String haUrl = "", haToken = "";
+    private boolean haMotion;
+    private final java.util.concurrent.ExecutorService haPool = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private static final long HA_OFF_MS = 60000L;   // sensorn går till "off" en minut efter senaste rörelsen
+    private final Runnable dimTask = new Runnable() { public void run() { dim(); } };
+    private final Runnable haOffTask = new Runnable() { public void run() { haMotion = false; haPost("off"); } };
 
     /** O.R.T.I.:s röst (OrtiVoice): skapas första gången sidan ber om den; händelserna går till window.Orti._native. */
     private synchronized OrtiVoice orti() {
@@ -103,6 +118,7 @@ public class MainActivity extends Activity {
         if (hej == null) hej = new HejOrti(this, new HejOrti.Sink() {
             public void send(final String json) {
                 runOnUiThread(new Runnable() { public void run() {
+                    if (json.indexOf("\"ev\":\"wake\"") >= 0) awake();   // väckordet väcker också skärmen
                     if (web != null) web.evaluateJavascript("window.HejOrti&&HejOrti._native(" + json + ")", null);
                 } });
             }
@@ -126,9 +142,120 @@ public class MainActivity extends Activity {
         return hej().start(hejCutoff);
     }
 
+    // MARK: - Rörelsevakten (Paddan)
+
+    private boolean camAllowed() {
+        return Build.VERSION.SDK_INT < 23 || checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void rorelseEvent(String ev) {
+        if (web != null) web.evaluateJavascript("window.Rorelse&&Rorelse._native({ev:'" + ev + "'})", null);
+    }
+
+    /** Startar kameran om sidan vill: "ok", "perm" (frågar om kameran), "nocam", "error", "off". */
+    private String rorelseStart() {
+        if (!rorelseWanted) return "off";
+        if (!camAllowed()) {
+            if (Build.VERSION.SDK_INT >= 23) runOnUiThread(new Runnable() { public void run() {
+                requestPermissions(new String[] {android.Manifest.permission.CAMERA}, REQ_CAM);
+            } });
+            return "perm";
+        }
+        if (rorelse == null) rorelse = new Rorelse(new Rorelse.Sink() { public void motion() { onMotion(); } });
+        return rorelse.start();
+    }
+
+    private void rorelseStop() {
+        if (rorelse != null) rorelse.stop();
+        if (root != null) root.removeCallbacks(dimTask);
+        undim();
+    }
+
+    /** Någon rör sig framför plattan: väck, vänta om med att dimma, och tala om det för Home Assistant. */
+    private void onMotion() {
+        awake();
+        if (root != null) { root.removeCallbacks(haOffTask); root.postDelayed(haOffTask, HA_OFF_MS); }
+        if (!haMotion) { haMotion = true; haPost("on"); }
+    }
+
+    /** Vaken: bort med det svarta och räkna om tiden till nästa dimning (rörelse, tryck, väckordet). */
+    private void awake() {
+        if (!rorelseWanted || root == null) return;
+        boolean was = dimmed;
+        undim();
+        root.removeCallbacks(dimTask);
+        root.postDelayed(dimTask, dimMs);
+        if (was) rorelseEvent("vaken");
+    }
+
+    private void dim() {
+        if (!rorelseWanted || dimmed || root == null) return;
+        dimmed = true;
+        if (curtain == null) { curtain = new View(this); curtain.setBackgroundColor(0xFF000000); }
+        if (curtain.getParent() == null) root.addView(curtain, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        WindowManager.LayoutParams lp = getWindow().getAttributes();
+        lp.screenBrightness = 0.01f;
+        getWindow().setAttributes(lp);
+        rorelseEvent("vila");
+    }
+
+    private void undim() {
+        if (!dimmed) return;
+        dimmed = false;
+        if (curtain != null && curtain.getParent() != null) root.removeView(curtain);
+        WindowManager.LayoutParams lp = getWindow().getAttributes();
+        lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+        getWindow().setAttributes(lp);
+    }
+
+    /** binary_sensor.paddan_rorelse i Home Assistant (POST /api/states), i bakgrunden; fel tystas. */
+    private void haPost(final String state) {
+        final String url = haUrl, token = haToken;
+        if (url.length() == 0 || token.length() == 0) return;
+        haPool.execute(new Runnable() { public void run() {
+            java.net.HttpURLConnection c = null;
+            try {
+                c = (java.net.HttpURLConnection) new java.net.URL(url + "/api/states/binary_sensor.paddan_rorelse").openConnection();
+                c.setConnectTimeout(5000);
+                c.setReadTimeout(5000);
+                c.setRequestMethod("POST");
+                c.setDoOutput(true);
+                c.setRequestProperty("Authorization", "Bearer " + token);
+                c.setRequestProperty("Content-Type", "application/json");
+                JSONObject attr = new JSONObject().put("friendly_name", "Rörelse vid Paddan").put("device_class", "motion")
+                        .put("icon", state.equals("on") ? "mdi:motion-sensor" : "mdi:motion-sensor-off");
+                byte[] body = new JSONObject().put("state", state).put("attributes", attr).toString().getBytes("UTF-8");
+                c.getOutputStream().write(body);
+                c.getResponseCode();
+            } catch (Exception e) {
+                Log.w("FMTV", "rörelsen till Home Assistant: " + e);
+            } finally {
+                if (c != null) c.disconnect();
+            }
+        } });
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        int a = e.getActionMasked();
+        if (rorelseWanted && dimmed && a == android.view.MotionEvent.ACTION_DOWN) { swallow = true; awake(); }   // första trycket bara väcker
+        if (swallow) {
+            if (a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL) swallow = false;
+            return true;
+        }
+        if (rorelseWanted && a == android.view.MotionEvent.ACTION_DOWN) awake();
+        return super.dispatchTouchEvent(e);
+    }
+
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
         super.onRequestPermissionsResult(code, perms, results);
+        if (code == REQ_CAM) {
+            final String r = camAllowed() ? rorelseStart() : "denied";
+            if (web != null) web.evaluateJavascript("window.Rorelse&&Rorelse._native({ev:'perm',result:'" + r + "'})", null);
+            return;
+        }
         if (code != REQ_MIC) return;
         final String r = micAllowed() ? hejStart() : "denied";
         if (web != null) web.evaluateJavascript("window.HejOrti&&HejOrti._native({ev:'perm',result:'" + r + "'})", null);
@@ -272,6 +399,7 @@ public class MainActivity extends Activity {
         if (web != null) { web.onPause(); web.pauseTimers(); }
         if (hej != null) hej.stop();   // andra appar får mikrofonen   // inget som rör sig bakom Netflix (1 GB minne)
         if (media != null) media.stop();   // ljudmätaren bara när Kontor syns (spotify.js startar den igen)
+        if (rorelseWanted) rorelseStop();  // kameran bara när My TV syns
     }
 
     @Override
@@ -280,6 +408,7 @@ public class MainActivity extends Activity {
         immersive();
         if (web != null) { web.onResume(); web.resumeTimers(); web.requestFocus(); }
         if (hejWanted && micAllowed()) hejStart();
+        if (rorelseWanted && camAllowed()) { rorelseStart(); awake(); }
     }
 
     @Override
@@ -293,6 +422,8 @@ public class MainActivity extends Activity {
         if (orti != null) orti.shutdown();
         if (hej != null) hej.stop();
         if (media != null) media.stop();
+        if (rorelse != null) rorelse.stop();
+        haPool.shutdownNow();
         if (web != null) { root.removeView(web); web.destroy(); web = null; }
         super.onDestroy();
     }
@@ -661,6 +792,33 @@ public class MainActivity extends Activity {
         /** Lyssna nu utan väckordet (ett tryck på ugglan i O.R.T.I. Hem): true om lyssnandet startade. */
         @JavascriptInterface
         public boolean hejOrtiNow() { return hej != null && hej.now(); }
+
+        // MARK: Rörelsevakten (Paddan, Rorelse.java)
+
+        /** Vakten på eller av. minutes: tid utan rörelse innan skärmen blir svart. url/token: Home Assistant för
+         *  sensorn (tomma = ingen sensor). Svarar "ok", "perm", "nocam", "error" eller "off". Går att anropa igen
+         *  för att byta tid eller Home Assistant utan att kameran startas om. */
+        @JavascriptInterface
+        public String rorelse(final boolean on, double minutes, String url, String token) {
+            dimMs = (long) (Math.max(0.5, Math.min(120, minutes > 0 ? minutes : 5)) * 60000);
+            haUrl = url == null ? "" : url.trim().replaceAll("/+$", "");
+            haToken = token == null ? "" : token.trim();
+            final String[] r = {"off"};
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    rorelseWanted = on;
+                    if (!on) rorelseStop();
+                    else { r[0] = rorelseStart(); if ("ok".equals(r[0])) awake(); }
+                } finally { done.countDown(); }
+            } });
+            try { done.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { }
+            return r[0];
+        }
+
+        /** Håll vaken (sidan har något på gång, t.ex. O.R.T.I. svarar). */
+        @JavascriptInterface
+        public void rorelseVaken() { runOnUiThread(new Runnable() { public void run() { awake(); } }); }
 
         /** Finns motorn i appen (bara Paddan)? */
         @JavascriptInterface
