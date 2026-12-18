@@ -36,11 +36,26 @@
     return w.OrtiIntro.state !== 'skipped';
   }
 
+  /**
+   * O.R.T.I.-introt hemma, S.E.L.M.A-introt på jobbet (Yuri 2026-12-18: "ORTI ska ha ORTI agenten och intro och SELMA
+   * ska ha SELMA agenten och intro överallt"). Vid start avgör vyn appen öppnas i (#jobb i mobilvyn, #jobbet eller
+   * senaste fliken i TV-vyn); när Connect öppnas senare avgör agenten som gäller där (data/orti-agenter.js).
+   */
+  var startat = false;
+  function selmaHar() {
+    if (startat && w.OrtiAgenter) return w.OrtiAgenter.valt() === 'selma';
+    var h = String(location.hash || '');
+    if (/^#jobb/.test(h)) return true;
+    if (h.length > 1) return false;
+    if (/index\.html$|\/webb\/$/.test(location.pathname)) {
+      try { return (JSON.parse(localStorage.getItem('webb.skal') || '{}') || {}).flik === 'jobbet'; } catch (e) {}
+    }
+    return false;
+  }
+
   function run() {
 
-  var SRC = '../phone/intro/orti-intro.mp4';   // webben: samma video som mobilappen (ingen egen kopia i webb/)
-  // SELMA-temat (Mer → Tema och färgläge → SELMA, 2026-12-15): hennes intro i stället (13 s, utan ljud).
-  try { if ((JSON.parse(localStorage.getItem('webb.utseende') || 'null') || {}).tema === 'selma') SRC = 'selma/selma-intro.mp4'; } catch (e) {}
+  var SRC = selmaHar() ? 'selma/selma-intro.mp4' : '../phone/intro/orti-intro.mp4';   // O.R.T.I.: samma video som mobilappen
   var BG = '#02060D';
   var FADE = 200;          // ms, borttoningen efter sista bilden
   var START_MAX = 6000;    // vakt: videon har inte börjat spela
@@ -222,11 +237,12 @@
   var ch = choice();
   if (ch.nar === 'aldrig' || (ch.nar === 'forsta' && seen())) {
     w.OrtiIntro = { state: 'skipped', reason: 'setting', skip: function () {}, again: again };
-  } else if (ch.val !== 'original') {
+  } else if (ch.val !== 'original' && !selmaHar()) {   // de andra startsekvenserna är O.R.T.I.:s; jobbet får S.E.L.M.A:s video
     w.OrtiIntro = { state: 'skipped', reason: 'other-intro', skip: function () {}, again: again, val: ch.val };
     w.ORTI_INTRO_VAL = ch.val;
   } else {
     run();
   }
   try { if (w.OrtiIntro.reason !== 'setting' && !w.frameElement) localStorage.setItem('webb.intro.sett', '1'); } catch (e) {}
+  startat = true;
 })();

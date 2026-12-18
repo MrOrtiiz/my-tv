@@ -23,6 +23,9 @@
   if (w.OrtiIntro) return;   // bara en gång per sidladdning
 
   var SRC = 'intro/orti-intro.mp4';   // relativt sidan (laddarnas <base> pekar på mappen)
+  // O.R.T.I.-introt hemma, S.E.L.M.A-introt på jobbet (Yuri 2026-12-18): agenten som gällde senast i Connect (den följer
+  // TV:n: jobbets TV → S.E.L.M.A, data/orti-agenter.js). Videon ligger hos jobbets TV (kontor/selma/, utan ljud).
+  try { if (localStorage.getItem('orti.agent') === 'selma') SRC = '../kontor/selma/selma-intro.mp4'; } catch (e) {}
   var BG = '#02060D';
   var FADE = 200;          // ms, borttoningen efter sista bilden
   var START_MAX = 6000;    // vakt: videon har inte börjat spela
