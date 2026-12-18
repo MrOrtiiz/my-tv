@@ -50,7 +50,9 @@ var ValvTV = (function () {
         // O.R.T.I. Hem på Paddan (tv/hemstyr.js, Anpassa, 2026-12-18): ordning, dolda, namn och utseende, åt båda hållen.
         {v: 'hemma.hemstyr.anpassa', p: 'hemstyr.anpassa'},
         // Bildspelet i Paddans vila (tools/paddan-bilder, 2026-12-18): webbappens adress med nyckeln, bara från valvet.
-        {v: 'hemma.bilder.url', p: 'bilder.url', ro: true});
+        {v: 'hemma.bilder.url', p: 'bilder.url', ro: true},
+        // Gäst-wifi i O.R.T.I. Hem (tv/hemstyr.js, 2026-12-19): namn och lösenord för QR-koden, åt båda hållen.
+        {v: 'hemma.gast.namn', p: 'gast.namn'}, {v: 'hemma.gast.losen', p: 'gast.losen'});
       // O.R.T.I.:s röst på The Frame (tv/orti.js, 2026-12-09): samma Fish-server, enhetsnyckel och röst som jobbet.
       // Bara från valvet till TV:n (ro), så att en ändring hemma aldrig skriver över jobbets röst.
       for (var f = 0; f < FISH.length; f++) m.push({v: 'jobb.' + FISH[f], p: FISH[f], ro: true});

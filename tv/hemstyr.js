@@ -58,6 +58,10 @@
  *   kameror   camera.* (stillbild via Home Assistant, uppdateras var 5:e sekund i kortet) och Säkerhet: brand- och
  *             gasvarnare (binary_sensor med device_class smoke, carbon_monoxide, gas, heat), bara läsning. Syns när
  *             de finns i Home Assistant (Google Nest-integrationen, Nest Protect).
+ *   gäst      (2026-12-19, Yuri: "en ruta för orti gäst wifi") Rutan Gäst-wifi: hur många som är anslutna (UniFi,
+ *             sensor.o_r_t_i_gast_klienter) och ett tryck visar QR-koden (WIFI:…) med namn och lösenord, så att gäster
+ *             ansluter med kameran. Namn och lösenord skrivs in i fönstret och ligger i valvet (hemma.gast.namn,
+ *             hemma.gast.losen → Prefs 'gast.namn', 'gast.losen'), aldrig i repot.
  *   kalender  (2026-12-19, Yuri: "klickar på kalendern så vill jag att den ska öppnas upp") Ett tryck på kalendern i
  *             Idag, eller på nästa händelse i vilan, öppnar fönstret Kalender: alla kalendrar de kommande 30 dagarna,
  *             dag för dag, med tid, plats och kalenderns namn och färg (calendar.get_events, hämtas var 5:e minut).
@@ -119,6 +123,7 @@ var HemStyr = (function () {
     bell: '<path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.7A6 6 0 0 1 18 10.6V15l2 2.5V19H4v-1.5L6 15v-4.4a6 6 0 0 1 4.5-5.9V4A1.5 1.5 0 0 1 12 2.5zM9.6 20.3h4.8a2.4 2.4 0 0 1-4.8 0z"/>',
     calendar: '<path d="M7 2.5h2v2h6v-2h2v2h1.5a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2H7zm-1.5 7v10h13v-10z" fill-rule="evenodd"/>',
     camera: '<path d="M3 7.5a2 2 0 0 1 2-2h9.5a2 2 0 0 1 2 2v1.7l4.5-2.7v11l-4.5-2.7v1.7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    wifi: '<path d="M12 18.2a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8zM12 13c2 0 3.8.8 5.1 2.1l-1.6 1.6A5 5 0 0 0 12 15.2a5 5 0 0 0-3.5 1.5l-1.6-1.6A7.2 7.2 0 0 1 12 13zm0-4.6c3.3 0 6.3 1.3 8.5 3.5l-1.6 1.6A9.8 9.8 0 0 0 12 10.6a9.8 9.8 0 0 0-6.9 2.9l-1.6-1.6A12 12 0 0 1 12 8.4zm0-4.6c4.6 0 8.7 1.8 11.8 4.8l-1.6 1.6A14.2 14.2 0 0 0 12 6a14.2 14.2 0 0 0-10.2 4.2L.2 8.6A16.4 16.4 0 0 1 12 3.8z"/>',
     smoke: '<path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zm0 3a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zm0 3.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" fill-rule="evenodd"/>',
     people: '<path d="M9 4a3.8 3.8 0 1 1 0 7.6A3.8 3.8 0 0 1 9 4zm7.5 1.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM9 13c4 0 7 2 7 4.6V20H2v-2.4C2 15 5 13 9 13zm8.3.4c2.6.3 4.7 1.9 4.7 4V20h-4.4v-2.4c0-1.6-.8-3-2.1-4z"/>',
     chat: '<path d="M12 3c5.2 0 9.5 3.6 9.5 8s-4.3 8-9.5 8c-1 0-2-.1-2.9-.4L4.5 21l1.2-3.9C3.8 15.6 2.5 13.4 2.5 11c0-4.4 4.3-8 9.5-8z"/>',
@@ -285,7 +290,7 @@ var HemStyr = (function () {
     root.addEventListener('keyup', function (e) { e.stopPropagation(); }, false);
     document.body.appendChild(root);
     look();
-    if (window.Hass) Hass.onChange(function () { if (opened) { render(); if (sheetId && !dragging) drawSheet(); else if (grp.key && !sheetId) drawGroup(); } });
+    if (window.Hass) Hass.onChange(function () { if (opened) { render(); if (sheetId && !dragging) drawSheet(); else if (grp.key && !sheetId && !(grp.key === 'gast' && gastAndra)) drawGroup(); } });
   }
 
   // MARK: - En skärm: My TV:s appar i panelen (CONFIG.hemstyrEnda)
@@ -573,6 +578,14 @@ var HemStyr = (function () {
   /** En dels innehåll (rubrik och rutor) i els.grid: i panelen (Allt utfällt) eller i delens fönster (samlat). */
   function delContent(key, all, groups) {
     if (key === 'appar') apps();
+    else if (key === 'gast') {
+      var gh = el('div', 'hs-sec', DEL_NAMN.gast);
+      gh.setAttribute('data-t', DEL_NAMN.gast);
+      els.grid.appendChild(gh);
+      var gr = el('div', 'hs-row hs-groups');
+      gr.appendChild(groupTile('gast', all, groups));
+      els.grid.appendChild(gr);
+    }
     else if (key === 'hemma') people(all);
     else section(DEL_NAMN[key], ordered(key, groups[DEL_DOMAN[key]]));
   }
@@ -580,7 +593,7 @@ var HemStyr = (function () {
   // MARK: - Samlade rutor (2026-12-18): en ruta per del, ett tryck öppnar delen
 
   var grp = {key: ''};
-  var DEL_IKON = {orti: 'chat', appar: 'apps', hemma: 'people', media: 'tv', belysning: 'light', stadning: 'vacuum', flaktar: 'fan',
+  var DEL_IKON = {orti: 'chat', appar: 'apps', hemma: 'people', gast: 'wifi', media: 'tv', belysning: 'light', stadning: 'vacuum', flaktar: 'fan',
     gardiner: 'cover', scener: 'scene', kameror: 'camera', sakerhet: 'smoke'};
   /** Delens ruta med en sammanfattning, eller null om delen är tom. */
   function groupTile(key, all, groups) {
@@ -594,6 +607,10 @@ var HemStyr = (function () {
       if (!enda() || !F || !F.shelfApps) return null;
       n = F.shelfApps().filter(function (a) { return a && a.id !== 'orti.hem'; }).length;
       sub = n + ' appar · Sök, Inställningar';
+    } else if (key === 'gast') {
+      var gw = gastWifi(), gk = gastKlienter();
+      sub = !gw.losen ? 'Tryck för att lägga in lösenordet' : (gk !== null ? gk + (gk === 1 ? ' ansluten' : ' anslutna') + ' · ' : '') + 'Visa QR-koden';
+      on = gk > 0;
     } else if (key === 'hemma') {
       var ps = [], home = [];
       for (i = 0; i < all.length; i++) if (domain(all[i].entity_id) === 'person' && (attr(all[i]).device_trackers || []).length) ps.push(all[i]);
@@ -659,6 +676,7 @@ var HemStyr = (function () {
     if (!grp.key) return;
     if (grp.key === 'orti') { drawChatGroup(); return; }
     if (grp.key === 'kalender') { drawCalGroup(); return; }
+    if (grp.key === 'gast') { drawGastGroup(); return; }
     chatHome();
     var c = els.card, old = c.querySelector('.hs-grp-body'), top = old ? old.scrollTop : 0;
     while (c.firstChild) c.removeChild(c.firstChild);
@@ -679,6 +697,114 @@ var HemStyr = (function () {
     if (h) body.removeChild(h);   // rubriken står redan överst
     if (!body.childNodes.length) body.appendChild(el('div', 'hs-hint', 'Inget här just nu.'));
     body.scrollTop = top;
+  }
+
+  // MARK: - Gäst-wifi (2026-12-19): QR-koden för O.R.T.I Gäst, så att gäster kan ansluta med kameran
+
+  var GAST_NAMN = 'O.R.T.I Gäst';
+  var QRLIB = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+  var gastAndra = false;
+  function prefsObj() { try { return JSON.parse(localStorage.getItem('fmtv.prefs')) || {}; } catch (e) { return {}; } }
+  /** Nätverkets namn och lösenord (Prefs 'gast.namn', 'gast.losen', i valvet som hemma.gast.*). */
+  function gastWifi() {
+    var o = prefsObj();
+    return {namn: String(o['gast.namn'] || '').trim() || GAST_NAMN, losen: String(o['gast.losen'] || '')};
+  }
+  /** Hur många som är anslutna till gästnätet (UniFi: sensor.<nät>_klienter), eller null. */
+  function gastKlienter() {
+    var all = window.Hass && Hass.status() === 'ok' ? Hass.all() : [];
+    for (var i = 0; i < all.length; i++) {
+      var id = all[i].entity_id;
+      if (/^sensor\..*g(a|ä)st.*klienter$/i.test(id) || /^sensor\..*guest.*clients$/i.test(id)) {
+        var n = parseInt(all[i].state, 10);
+        return isNaN(n) ? null : n;
+      }
+    }
+    return null;
+  }
+  function gastSpara(namn, losen) {
+    if (typeof Prefs === 'undefined') return;
+    Prefs.set('gast.namn', namn && namn !== GAST_NAMN ? namn : '');
+    Prefs.set('gast.losen', losen || '');
+    try { if (window.ValvTV && ValvTV.on && ValvTV.on()) setTimeout(function () { ValvTV.sync(true); }, 1500); } catch (e) {}
+    try { if (window.WEBB_hemstyrSparad) window.WEBB_hemstyrSparad(); } catch (e2) {}
+    render();
+  }
+  var qrVantar = null;
+  function medQr(done) {
+    if (window.qrcode) { done(true); return; }
+    if (qrVantar) { qrVantar.push(done); return; }
+    qrVantar = [done];
+    var sc = document.createElement('script');
+    sc.src = QRLIB;
+    sc.onload = sc.onerror = function () { var w = qrVantar; qrVantar = null; for (var i = 0; i < w.length; i++) w[i](!!window.qrcode); };
+    document.head.appendChild(sc);
+  }
+  /** WIFI:-texten som telefonernas kamera förstår (\ ; , : " skyddas). */
+  function wifiText(gw) {
+    var e = function (x) { return String(x).replace(/([\\;,:"])/g, '\\$1'); };
+    return 'WIFI:T:WPA;S:' + e(gw.namn) + ';P:' + e(gw.losen) + ';;';
+  }
+  function drawGastGroup() {
+    chatHome();
+    var c = els.card, gw = gastWifi(), gk = gastKlienter();
+    while (c.firstChild) c.removeChild(c.firstChild);
+    c.className = 'hs-card hs-grp hs-gast';
+    var head = el('div', 'hs-chead');
+    var tt = el('div', 'hs-ctitle hs-anp-title');
+    tt.appendChild(el('div', 'hs-cname', 'Gäst-wifi'));
+    tt.appendChild(el('div', 'hs-csub', gk === null ? gw.namn : gw.namn + ' · ' + gk + (gk === 1 ? ' ansluten' : ' anslutna')));
+    head.appendChild(tt);
+    head.appendChild(button('hs-x', '✕', function () { gastAndra = false; closeSheet(true); }));
+    c.appendChild(head);
+    var body = el('div', 'hs-grp-body');
+    c.appendChild(body);
+    if (!gw.losen || gastAndra) {
+      body.appendChild(el('div', 'hs-hint', 'Skriv in gästnätets namn och lösenord. De sparas i valvet, inte i koden.'));
+      var f1 = el('input', 'hs-in hs-gast-in');
+      f1.type = 'text'; f1.value = gw.namn; f1.setAttribute('placeholder', 'Nätverkets namn');
+      var f2 = el('input', 'hs-in hs-gast-in');
+      f2.type = 'text'; f2.value = gw.losen; f2.setAttribute('placeholder', 'Lösenord');
+      f2.setAttribute('autocomplete', 'off'); f2.setAttribute('autocapitalize', 'off');
+      body.appendChild(el('div', 'hs-gt', 'Nätverk'));
+      body.appendChild(f1);
+      body.appendChild(el('div', 'hs-gt', 'Lösenord'));
+      body.appendChild(f2);
+      var rad = el('div', 'hs-pills');
+      rad.appendChild(button('hs-pill on', 'Spara', function () {
+        var n = String(f1.value || '').trim(), l = String(f2.value || '');
+        if (!l) { f2.focus(); return; }
+        gastAndra = false;
+        gastSpara(n, l);
+        drawGastGroup();
+      }));
+      if (gw.losen) rad.appendChild(button('hs-pill', 'Avbryt', function () { gastAndra = false; drawGastGroup(); }));
+      body.appendChild(rad);
+      return;
+    }
+    var box = el('div', 'hs-gast-box');
+    var q = el('div', 'hs-gast-qr', 'Hämtar QR-koden …');
+    box.appendChild(q);
+    var info = el('div', 'hs-gast-info');
+    info.appendChild(el('div', 'hs-gast-tips', 'Rikta kameran mot koden för att ansluta'));
+    info.appendChild(el('div', 'hs-gt', 'Nätverk'));
+    info.appendChild(el('div', 'hs-gast-v', gw.namn));
+    info.appendChild(el('div', 'hs-gt', 'Lösenord'));
+    info.appendChild(el('div', 'hs-gast-v', gw.losen));
+    var rad2 = el('div', 'hs-pills');
+    rad2.appendChild(button('hs-pill', 'Ändra', function () { gastAndra = true; drawGastGroup(); }));
+    info.appendChild(rad2);
+    box.appendChild(info);
+    body.appendChild(box);
+    medQr(function (ok) {
+      if (!ok) { q.textContent = 'QR-koden gick inte att ladda.'; return; }
+      try {
+        var qr = window.qrcode(0, 'M');
+        qr.addData(unescape(encodeURIComponent(wifiText(gw))));   // UTF-8 (Gäst)
+        qr.make();
+        q.innerHTML = qr.createSvgTag({cellSize: 10, margin: 2});
+      } catch (e) { q.textContent = 'QR-koden gick inte att göra.'; }
+    });
   }
 
   // MARK: - Kalendern (2026-12-19): ett tryck på kalendern öppnar de kommande 30 dagarna, dag för dag
@@ -783,8 +909,8 @@ var HemStyr = (function () {
 
   // MARK: - Anpassa (2026-12-18): delarnas och rutornas ordning, vilka som syns, egna namn och utseendet
 
-  var DELAR = ['idag', 'orti', 'hemma', 'appar', 'belysning', 'media', 'kameror', 'sakerhet', 'stadning', 'flaktar', 'gardiner', 'scener'];
-  var DEL_NAMN = {idag: 'Idag', orti: 'O.R.T.I.', appar: 'Appar', hemma: 'Hemma', media: 'Media', belysning: 'Belysning', stadning: 'Städning',
+  var DELAR = ['idag', 'orti', 'hemma', 'appar', 'gast', 'belysning', 'media', 'kameror', 'sakerhet', 'stadning', 'flaktar', 'gardiner', 'scener'];
+  var DEL_NAMN = {idag: 'Idag', orti: 'O.R.T.I.', appar: 'Appar', hemma: 'Hemma', gast: 'Gäst-wifi', media: 'Media', belysning: 'Belysning', stadning: 'Städning',
     flaktar: 'Fläktar', gardiner: 'Gardiner', scener: 'Scener', kameror: 'Kameror', sakerhet: 'Säkerhet'};
   var DEL_DOMAN = {media: 'media_player', belysning: 'light', stadning: 'vacuum', flaktar: 'fan', gardiner: 'cover', scener: 'scene',
     kameror: 'camera', sakerhet: 'smoke'};
