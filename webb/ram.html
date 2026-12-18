@@ -34,7 +34,18 @@
       + msg + '<br><br><a href="" style="color:#D9A441">Försök igen</a></div>';
   }
 
-  fetch(src + dir + 'index.html', {cache: 'no-cache'}).then(function (r) {
+  // Paddan: raw.githack ligger 10–15 minuter efter GitHub för en gren (…/main/), så main slås upp till sin senaste
+  // commit (som webb/pin.js gör för webb-grenen). Går det inte: grenens adress som förut.
+  function mainSha() {
+    if (flik !== 'paddan' || !/\/MrOrtiiz\/my-tv\/main\/$/i.test(src)) return Promise.resolve();
+    var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
+    return fetch('https://api.github.com/repos/MrOrtiiz/my-tv/commits/main', {headers: {Accept: 'application/vnd.github.sha'}, cache: 'no-cache', signal: ctl ? ctl.signal : undefined})
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (sha) { clearTimeout(t); sha = String(sha || '').trim(); if (/^[0-9a-f]{40}$/.test(sha)) src = src.replace(/main\/$/, sha + '/'); })
+      .catch(function () { clearTimeout(t); });
+  }
+
+  mainSha().then(function () { return fetch(src + dir + 'index.html', {cache: 'no-cache'}); }).then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.text();
   }).then(function (html) {
