@@ -824,6 +824,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean hejOrtiAvailable() { return WakeWord.available(); }
 
+        /** Öppnar en https-adress i enhetens webbläsare (Paddan: O.R.T.I. på webben under Appar, 2026-12-18). */
+        @JavascriptInterface
+        public boolean openUrl(String url) {
+            if (url == null || !url.startsWith("https://")) return false;
+            return start(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        }
+
         /** Finns appen på enheten (t.ex. IPTV-appen, io.freemytv.iptv)? */
         @JavascriptInterface
         public boolean installed(String pkg) { return MainActivity.this.installed(pkg); }

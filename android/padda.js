@@ -42,7 +42,21 @@
         '<rect x="24" y="21" width="32" height="58" rx="9" fill="#fff"/><rect x="29" y="29" width="22" height="40" rx="3" fill="#2C8CFF"/>' +
         '<rect x="35" y="72.5" width="10" height="2.5" rx="1.25" fill="#2C8CFF"/>' +
         '<path d="M64 40 A13 13 0 0 1 64 60" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>' +
-        '<path d="M71.5 32 A24 24 0 0 1 71.5 68" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></svg>'}];
+        '<path d="M71.5 32 A24 24 0 0 1 71.5 68" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></svg>'},
+    // O.R.T.I. på webben (My TV-webbappen, mobilvyn) i plattans webbläsare (Yuri 2026-12-18: "i Appar ska även ORTI
+    // webbapp finnas"). Kräver appen från 2026-12-18 (FMTVAndroid.openUrl); en äldre app säger till.
+    {id: 'orti.webb', title: 'O.R.T.I. webb', egen: true, open: function () {
+      var u = 'https://raw.githack.com/MrOrtiiz/my-tv/webb/webb/mobil.html', ok = false;
+      if (!window.FMTVAndroid) { window.open(u, '_blank'); return; }   // Paddan-fliken på webben: en ny flik
+      try { ok = !!(window.FMTVAndroid && FMTVAndroid.openUrl && FMTVAndroid.openUrl(u)); } catch (e) {}
+      if (!ok && window.FreeMyTV && FreeMyTV.toast) FreeMyTV.toast('Installera nya appen på Paddan för att öppna O.R.T.I. på webben.');
+    },
+      svg: SVG + '<defs><linearGradient id="ow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B3550"/>' +
+        '<stop offset="1" stop-color="#02060D"/></linearGradient></defs><rect width="100" height="100" fill="url(#ow)"/>' +
+        '<circle cx="50" cy="50" r="27" fill="none" stroke="#D9A441" stroke-width="5"/>' +
+        '<ellipse cx="50" cy="50" rx="27" ry="10" fill="none" stroke="#C4E4F2" stroke-width="3" transform="rotate(-30 50 50)"/>' +
+        '<ellipse cx="50" cy="50" rx="27" ry="10" fill="none" stroke="#C4E4F2" stroke-width="3" transform="rotate(30 50 50)"/>' +
+        '<circle cx="50" cy="50" r="6" fill="#D9A441"/></svg>'}];
   var HASS_URL = 'http://192.168.1.8';
 
   // Nyaste koden även utan omstart: när appen kommer tillbaka och sidan är äldre än en timme laddas den om.
