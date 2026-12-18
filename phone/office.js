@@ -360,7 +360,8 @@ var OfficeControl = (function () {
   // MARK: - HUL:s årshjul (kontor/arshjul.js; originalet i Yuris Drive, sparas genom årshjulsskriptet kontor/hul-script.gs)
 
   var hul = null, hulParts = null, hulNote = '', hulBusy = false, hedit = null, hyear = 0, hreq = 0;
-  var HSTATUS = [['', 'Ingen status'], ['Ej påbörjad', 'Ej påbörjad'], ['Pågår', 'Pågår'], ['Klar', 'Klar']];
+  var HSTATUS = [['', 'Ingen status'], ['Ej påbörjad', 'Ej påbörjad'], ['Pågår', 'Pågår'], ['Väntar', 'Väntar'], ['Blockerad', 'Blockerad'], ['Klar', 'Klar'], ['Avbruten', 'Avbruten']];
+  var HPAL = ['#D98CC8', '#C9B458', '#8FB8C9', '#B5A08A', '#9CC46E', '#E39A6B'];   // färger för nya områden (som årshjulet i Claude)
   var HMON = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
   var HMONTHS = ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'];
 
@@ -490,6 +491,55 @@ var OfficeControl = (function () {
       if (hedit && hedit.kind === 'act' && hedit.id === x.id) actForm(it, x, rings);
     });
     if (!al.length) el('p', 'hint', alist, 'Inga aktiviteter ' + hyear + '.');
+
+    // Områdena (ringarna i hjulet): lägg till, byt namn eller färg, ta bort tomma
+    el('div', 'osubh', b, 'OMRÅDEN');
+    if (rings.length < 8) {
+      var nr = el('button', 'btn wide', b, '+ Nytt område');
+      nr.onclick = function () { hedit = {kind: 'ring', id: ''}; draw(); };
+    } else el('p', 'hint', b, 'Högst 8 områden, lika många som TV:n ritar.');
+    if (hedit && hedit.kind === 'ring' && !hedit.id) ringForm(b, null, rings, 0);
+    var rl2 = el('div', 'hlist', b);
+    rings.forEach(function (r) {
+      var used = acts.filter(function (x) { return x.ring === r.id && String(x.id).indexOf('auto-') !== 0; }).length;
+      var it = el('div', 'hitem', rl2), hd = el('button', 'hhead', it);
+      var dot = el('span', 'hdot fixed', hd); dot.style.borderColor = r.c; dot.style.background = r.c;
+      var nm = el('span', 'hname', hd);
+      el('span', 'ht', nm, r.name);
+      el('span', 'hm', nm, used ? used + (used === 1 ? ' aktivitet' : ' aktiviteter') : 'Tomt');
+      hd.onclick = function () { hedit = hedit && hedit.kind === 'ring' && hedit.id === r.id ? null : {kind: 'ring', id: r.id}; draw(); };
+      if (hedit && hedit.kind === 'ring' && hedit.id === r.id) ringForm(it, r, rings, used);
+    });
+  }
+
+  /** Ett område (en ring i hjulet): namn och färg. Nytt utan id; ett tomt område kan tas bort. */
+  function ringForm(parent, r, rings, used) {
+    var f = el('form', 'hform', parent), isNew = !r;
+    if (isNew) {
+      var taken = rings.map(function (x) { return String(x.c || '').toLowerCase(); }), c0 = HPAL[rings.length % HPAL.length];
+      for (var k = 0; k < HPAL.length; k++) if (taken.indexOf(HPAL[k].toLowerCase()) < 0) { c0 = HPAL[k]; break; }
+      r = {id: '', name: '', c: c0};
+    }
+    var name = input(f, 'Namn', r.name, 'text', {maxlength: 40, placeholder: 'T.ex. Ledighet och bemanning'});
+    var col = input(f, 'Färg', /^#[0-9a-fA-F]{6}$/.test(r.c || '') ? r.c : '#ACD0E1', 'color');
+    var br = el('div', 'btnrow', f);
+    el('button', 'btn pri', br, isNew ? 'Lägg till' : 'Spara');
+    var cancel = el('button', 'btn', br, 'Avbryt'); cancel.type = 'button';
+    cancel.onclick = function () { hedit = null; if (document.activeElement) document.activeElement.blur(); draw(); };
+    if (!isNew) {
+      var del = el('button', 'btn danger', br, 'Ta bort'); del.type = 'button';
+      if (used || rings.length <= 1) {
+        del.disabled = true;
+        el('p', 'hint', f, used ? 'Området har aktiviteter. Flytta eller ta bort dem först.' : 'Minst ett område måste finnas.');
+      } else del.onclick = function () { if (confirm('Ta bort området "' + r.name + '"?')) hops([{op: 'del', kind: 'ring', id: r.id}], function () { hedit = null; }); };
+    }
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var n = name.value.trim();
+      if (!n) { C.UI.toast('Området behöver ett namn.', true); return; }
+      hops([{op: 'set', kind: 'ring', item: {id: r.id, name: n, c: col.value}}], function () { hedit = null; });
+    };
+    if (isNew) setTimeout(function () { name.focus(); }, 50);
   }
 
   /** Länken till årshjulsskriptet (kontor/hul-script.gs): klistras in här, TV:n provar den och sparar den. */

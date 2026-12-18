@@ -1,12 +1,15 @@
 /**
  * HUL:s årshjul – skriptet för jobbets TV och O.R.T.I. Connect (kontor/arshjul.js).
  *
- * Läser och sparar filen hul-arshjul-tv.json i din Google Drive (mappen Claude), originalet till årshjulet. Skriptet
+ * Läser och sparar filen hul-arshjul-tv.json i Drive, originalet till årshjulet. Ligger filen i en mapp som någon
+ * annan delat med kontot: skriv mappens id i HUL_MAPP (bara i Google, inte i repot). Skriptet
  * körs som du, så filen kan vara privat: bara den som har webbappens adress kommer åt den. Håll adressen för dig själv
  * (den sparas bara på TV:n, aldrig i repot).
  *   GET  (?d=hul)          → {ok, hul: filen}
  *   POST {d: 'hul', ops}   → ändringarna sparas i filen (allt eller inget) → {ok, hul: den nya filen}
  * Ett ärende kan ha delmoment: steps = [{t: namn, d: klar}] (högst 20); då räknas totalt och klara ut ur dem.
+ * Områdena (ringarna) ändras med kind 'ring': {op: 'set', kind: 'ring', item: {id, name, c}} (utan id = nytt område)
+ * och {op: 'del', kind: 'ring', id} (bara tomma områden). Reglerna är desamma som i årshjulet i Claude.
  * Skriptet tar den nyaste filen med namnet och lägger äldre kopior i papperskorgen när det sparar. Årshjulet i Claude
  * sparar i samma fil.
  *
@@ -35,11 +38,13 @@ function doGet(e) {
 // MARK: - HUL:s årshjul (kontor/arshjul.js och O.R.T.I. Connect)
 
 var HUL_FIL = 'hul-arshjul-tv.json';
-var HUL_STATUS = ['', 'Ej påbörjad', 'Pågår', 'Klar'];
+var HUL_STATUS = ['', 'Ej påbörjad', 'Pågår', 'Väntar', 'Blockerad', 'Klar', 'Avbruten'];
+// Mappens id (ur adressen i Drive) skrivs bara in i skriptet i Google, aldrig i repot. Tomt: filen söks på namnet i hela Drive.
+var HUL_MAPP = '';
 
-/** Den nyaste filen med namnet (originalet) och de äldre (kopior som kan tas bort). */
+/** Den nyaste filen med namnet i mappen (originalet) och de äldre (kopior som kan tas bort). */
 function hulFiles() {
-  var it = DriveApp.getFilesByName(HUL_FIL), all = [];
+  var it = HUL_MAPP ? DriveApp.getFolderById(HUL_MAPP).getFilesByName(HUL_FIL) : DriveApp.getFilesByName(HUL_FIL), all = [];
   while (it.hasNext()) { var x = it.next(); if (!x.isTrashed()) all.push(x); }
   all.sort(function (a, b) { return b.getLastUpdated() - a.getLastUpdated(); });
   return {file: all[0] || null, older: all.slice(1)};
@@ -83,13 +88,15 @@ function hulWrite(ops) {
  * Ändringarna, kontrollerade fält för fält (samma regler som årshjulet i Claude):
  *   {op: 'set', kind: 'arende' | 'act', item: {...}}  ny (utan id) eller ändrad
  *   {op: 'del', kind: 'arende' | 'act', id: '...'}
+ *   {op: 'set' | 'del', kind: 'ring', ...}  områden
  * Allt eller inget: ett fel och filen lämnas som den var. Räknar upp rev.
  */
 function hulApply(doc, ops, now) {
   if (!doc || doc.v !== 2) return {error: 'filen har fel format'};
   if (!Array.isArray(ops) || !ops.length || ops.length > 20) return {error: 'inga ändringar'};
-  var acts = (doc.acts || []).slice(), ars = (doc.arenden || []).slice(), rings = {}, done = [], i, j;
-  for (i = 0; i < (doc.rings || []).length; i++) rings[doc.rings[i].id] = 1;
+  var acts = (doc.acts || []).slice(), ars = (doc.arenden || []).slice(), rings = {}, done = [], i, j, akm = Object.assign({}, doc.aktiviteter || {}), omr = Object.assign({}, doc.arendeOmrade || {});
+  var rlist = (doc.rings || []).slice(), PAL = ['#D98CC8', '#C9B458', '#8FB8C9', '#B5A08A', '#9CC46E', '#E39A6B'];
+  for (i = 0; i < rlist.length; i++) rings[rlist[i].id] = 1;
   function str(v, n) { return String(v === undefined || v === null ? '' : v).replace(/\r\n?/g, '\n').trim().slice(0, n); }
   function day(v) { v = str(v, 10); return /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(Date.parse(v + 'T00:00:00Z')) ? v : ''; }
   function num(v) { v = Math.floor(+v || 0); return v < 0 ? 0 : v > 99 ? 99 : v; }
@@ -97,10 +104,32 @@ function hulApply(doc, ops, now) {
   function newId() { return 'x' + now.getTime().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
   for (i = 0; i < ops.length; i++) {
     var o = ops[i] || {}, kind = o.kind, l = kind === 'act' ? acts : kind === 'arende' ? ars : null;
+    if (kind === 'ring') {   // områden (ringarna i hjulet)
+      var k = -1, rid = str(o.op === 'del' ? o.id : (o.item || {}).id, 20);
+      for (j = 0; j < rlist.length; j++) if (rlist[j].id === rid) k = j;
+      if (rid && k < 0) return {error: 'området finns inte längre'};
+      if (o.op === 'del') {
+        if (k < 0) return {error: 'området finns inte längre'};
+        if (rlist.length <= 1) return {error: 'minst ett område måste finnas'};
+        for (j = 0; j < acts.length; j++) if (acts[j].ring === rid && String(acts[j].id).indexOf('auto-') !== 0) return {error: 'området har aktiviteter – flytta eller ta bort dem först'};
+        for (var oa in omr) if (omr[oa] === rid) return {error: 'ett ärende har området – byt område på ärendet först'};
+        rlist.splice(k, 1); delete rings[rid]; done.push('del'); continue;
+      }
+      if (o.op !== 'set' || !o.item) return {error: 'okänd ändring'};
+      var rn = str(o.item.name, 40), rc = /^#[0-9A-Fa-f]{6}$/.test(String(o.item.c || '')) ? String(o.item.c) : '';
+      if (!rn) return {error: 'området saknar namn'};
+      for (j = 0; j < rlist.length; j++) if (j !== k && String(rlist[j].name).toLowerCase() === rn.toLowerCase()) return {error: rn + ' finns redan'};
+      if (k >= 0) { rlist[k] = {id: rid, name: rn, c: rc || rlist[k].c}; done.push(rid); continue; }
+      if (rlist.length >= 8) return {error: 'högst 8 områden'};
+      var base = rn.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '').slice(0, 12) || 'omrade', nid = base, q4 = 2;
+      while (rings[nid]) nid = base + (q4++);
+      rlist.push({id: nid, name: rn, c: rc || PAL[rlist.length % PAL.length]}); rings[nid] = 1; done.push(nid); continue;
+    }
     if (!l) return {error: 'okänd sorts ändring'};
     if (o.op === 'del') {
       j = find(l, str(o.id, 60));
       if (j < 0) return {error: 'finns inte längre'};
+      if (kind === 'arende') { delete akm[l[j].id]; delete omr[l[j].id]; }
       l.splice(j, 1);
       done.push('del');
       continue;
@@ -120,10 +149,20 @@ function hulApply(doc, ops, now) {
       if (!it.label) it.label = it.title.slice(0, 22);
     } else {
       var p = Math.floor(+x.prio || 0), steps = [], nd = 0;
-      // Delmomenten: högst 20, namn och klar. Finns de räknas totalt och klara ut ur dem.
       if (Array.isArray(x.steps)) for (var q = 0; q < x.steps.length && steps.length < 20; q++) {
         var sq = x.steps[q] || {}, tq = str(sq.t, 80);
         if (tq) { steps.push({t: tq, d: sq.d === true}); if (sq.d === true) nd++; }
+      }
+      var ak = null;
+      if (Array.isArray(x.akts)) {   // aktiviteter med ansvarig, datum, status och beskrivning; delmomenten följer dem
+        ak = []; steps = []; nd = 0;
+        for (var q2 = 0; q2 < x.akts.length && ak.length < 20; q2++) {
+          var a2 = x.akts[q2] || {}, t2 = str(a2.t, 80), s2 = HUL_STATUS.indexOf(a2.status) >= 0 ? a2.status : '';
+          if (!t2) continue;
+          var d2 = day(a2.date), u2 = day(a2.to); if (!d2 || u2 <= d2 || u2.slice(0, 4) !== d2.slice(0, 4)) u2 = '';
+          ak.push({t: t2, owner: str(a2.owner, 40), date: d2, to: u2, status: s2, desc: str(a2.desc, 600)});
+          steps.push({t: t2, d: s2 === 'Klar'}); if (s2 === 'Klar') nd++;
+        }
       }
       it = {id: id, code: str(x.code, 20), title: str(x.title, 140), desc: str(x.desc, 2000), owner: str(x.owner, 40),
         status: HUL_STATUS.indexOf(x.status) >= 0 ? x.status : '', total: steps.length ? steps.length : num(x.total),
@@ -134,12 +173,28 @@ function hulApply(doc, ops, now) {
       for (j = 0; j < ars.length; j++) if (ars[j].code === it.code && ars[j].id !== id) return {error: it.code + ' finns redan'};
       if (!it.id) it.id = it.code;
       if (!id && find(ars, it.id) >= 0) it.id = newId();
+      if (ak) { if (ak.length) akm[it.id] = ak; else delete akm[it.id]; }
+      if (x.ring !== undefined) { var rg2 = str(x.ring, 20); if (rg2 && rings[rg2]) omr[it.id] = rg2; else delete omr[it.id]; }
     }
     if (at >= 0) l[at] = it; else l.push(it);
     done.push(it.id);
   }
+  // Ärendenas aktiviteter med datum och ett område ritas i hjulet (id auto-…); de räknas om vid varje sparning
+  acts = acts.filter(function (a) { return String(a.id).indexOf('auto-') !== 0; });
+  for (i = 0; i < ars.length; i++) {
+    var A = ars[i], rg3 = omr[A.id], L3 = akm[A.id] || [];
+    if (!rg3 || !rings[rg3]) continue;
+    for (j = 0; j < L3.length; j++) {
+      var B = L3[j]; if (!B.date) continue;
+      acts.push({id: 'auto-' + A.id + '-' + j, ring: rg3, from: B.date, to: B.to || B.date, title: (A.code + ' ' + B.t).slice(0, 80),
+        label: B.t.slice(0, 22), note: B.desc || '', status: 'fast', auto: A.id});
+    }
+  }
   doc.acts = acts;
   doc.arenden = ars;
+  doc.aktiviteter = akm;
+  doc.rings = rlist;
+  doc.arendeOmrade = omr;
   doc.rev = (+doc.rev || 0) + 1;
   doc.at = now.toISOString();
   doc.by = 'tv';

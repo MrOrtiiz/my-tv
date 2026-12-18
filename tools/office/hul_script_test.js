@@ -52,5 +52,28 @@ rec('Delmoment: högst 20, högst 80 tecken var', r.ok && d.arenden[0].steps.len
 d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'arende', item: {id: 'HUL-001', code: 'HUL-001', title: 'Kryckor', total: 4, done: 2}}], now);
 rec('Utan delmoment gäller antalen som förut', r.ok && d.arenden[0].total === 4 && d.arenden[0].done === 2 && d.arenden[0].steps.length === 0, d.arenden[0]);
 
+// Områden (ringarna i hjulet)
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'ring', item: {id: '', name: 'Ledighet och bemanning', c: '#D98CC8'}}], now);
+rec('Nytt område: id ur namnet, sist i listan', r.ok && d.rings.length === 3 && d.rings[2].id === 'ledighetochb' && d.rings[2].c === '#D98CC8' && d.rev === 5, d.rings);
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'ring', item: {name: 'Ny ring'}}, {op: 'set', kind: 'act', item: {ring: 'nyring', from: '2027-03-01', title: 'I nya ringen'}}], now);
+rec('En aktivitet kan läggas i ett nytt område i samma ändring', r.ok && d.acts.length === 2 && d.acts[1].ring === 'nyring', r);
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'ring', item: {name: 'Ny'}}], now);
+rec('Nytt område utan färg får en färg ur paletten', r.ok && /^#[0-9A-F]{6}$/.test(d.rings[2].c), d.rings[2]);
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'ring', item: {id: 'lager', name: 'Lager & inventering', c: '#123456'}}], now);
+rec('Byta namn och färg på ett område behåller id', r.ok && d.rings[1].id === 'lager' && d.rings[1].name === 'Lager & inventering' && d.rings[1].c === '#123456', d.rings[1]);
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'ring', item: {name: 'drift'}}], now);
+rec('Samma namn två gånger godtas inte', !!r.error && d.rings.length === 2, r);
+d = doc(); r = ctx.hulApply(d, [{op: 'del', kind: 'ring', id: 'drift'}], now);
+rec('Område med aktiviteter kan inte tas bort', !!r.error && d.rings.length === 2, r);
+d = doc(); r = ctx.hulApply(d, [{op: 'del', kind: 'ring', id: 'lager'}], now);
+rec('Tomt område tas bort', r.ok && d.rings.length === 1 && d.rings[0].id === 'drift', d.rings);
+d = doc(); for (var q = 0; q < 6; q++) d.rings.push({id: 'r' + q, name: 'R' + q, c: '#000000'});
+r = ctx.hulApply(d, [{op: 'set', kind: 'ring', item: {name: 'Nionde'}}], now);
+rec('Högst 8 områden (så många som TV:n ritar)', !!r.error && d.rings.length === 8, r);
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'ring', item: {name: 'OK'}}, {op: 'set', kind: 'ring', item: {name: ''}}], now);
+rec('Områden: allt eller inget', !!r.error && d.rings.length === 2 && d.rev === 4, r);
+d = doc(); r = ctx.hulApply(d, [{op: 'set', kind: 'arende', item: {id: 'HUL-001', code: 'HUL-001', title: 'Kryckor', status: 'Avbruten'}}], now);
+rec('Statusarna Väntar, Blockerad och Avbruten finns', r.ok && d.arenden[0].status === 'Avbruten', d.arenden[0].status);
+
 console.log(ok + '/' + (ok + bad) + ' godkända');
 process.exit(bad ? 1 : 0);
