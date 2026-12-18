@@ -271,7 +271,7 @@
 /* Fönstret */
 #hemstyr .hs-anp .hs-anp-title { left: 0; }
 #hemstyr .hs-anp-tabs { margin-top: 18px; }
-#hemstyr .hs-anp-body { position: absolute; left: 48px; right: 48px; top: 200px; bottom: 36px; overflow-y: auto; -webkit-overflow-scrolling: touch; font-size: 20px; }
+#hemstyr .hs-anp-body { position: absolute; left: 48px; right: 48px; top: 226px; bottom: 36px; overflow-y: auto; -webkit-overflow-scrolling: touch; font-size: 20px; }
 #hemstyr .hs-anp-body .hs-hint { margin: 0 0 16px; }
 #hemstyr .hs-anp-h { margin: 22px 0 10px; font-size: 24px; font-weight: 700; color: #FFFFFF; }
 #hemstyr .hs-anp-row { position: relative; height: 80px; margin-bottom: 10px; border-radius: 20px; background: rgba(255, 255, 255, 0.07); }
