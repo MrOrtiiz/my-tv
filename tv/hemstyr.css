@@ -332,3 +332,17 @@
 #hemstyr.bild .hs-v-txt { left: 72px; right: auto; top: auto; bottom: 64px; text-align: left; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45); }
 #hemstyr.bild .hs-v-clock { font-size: 120px; line-height: 126px; }
 #hemstyr.bild .hs-v-hint { display: none; }
+
+/* Kalendern (2026-12-19): kortet i Idag öppnar fönstret, dag för dag */
+#hemstyr .hs-cal { cursor: pointer; }
+#hemstyr .hs-cal .hs-gchev { position: absolute; right: 22px; top: 14px; font-size: 40px; line-height: 40px; font-weight: 300; color: rgba(235, 240, 245, 0.45); }
+#hemstyr .hs-v-next { cursor: pointer; }
+#hemstyr .hs-kal-dag { margin: 26px 0 8px; font-size: 22px; font-weight: 700; line-height: 30px; color: rgba(235, 240, 245, 0.7); }
+#hemstyr .hs-kal-dag:first-child { margin-top: 0; }
+#hemstyr .hs-kal-dag.idag { color: #FF453A; }
+#hemstyr .hs-kal-ev { position: relative; padding: 14px 18px 14px 44px; margin-bottom: 8px; border-radius: 16px; background: rgba(255, 255, 255, 0.07); }
+#hemstyr .hs-kal-dot { position: absolute; left: 18px; top: 24px; width: 12px; height: 12px; border-radius: 6px; }
+#hemstyr .hs-kal-tid { display: inline-block; vertical-align: top; width: 150px; font-size: 21px; line-height: 32px; font-weight: 600; color: rgba(235, 240, 245, 0.7); }
+#hemstyr .hs-kal-txt { display: inline-block; vertical-align: top; width: 70%; }
+#hemstyr .hs-kal-s { display: block; font-size: 22px; line-height: 32px; color: #FFFFFF; }
+#hemstyr .hs-kal-m { display: block; font-size: 17px; line-height: 24px; color: rgba(235, 240, 245, 0.55); }

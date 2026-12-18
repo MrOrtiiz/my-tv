@@ -120,6 +120,12 @@ fjärrkontrollen, volymen, ljusstyrkan, sugstyrkan och O.R.T.I.-fältet. Prova i
 /tmp/padda padda`, servera `/tmp/padda` och öppna `app/index.html` med `fmtv.prefs` = `{"hass.url":
 "http://localhost:8124", "hass.token": "test"}`.
 
+### Kalendern (2026-12-19)
+
+Ett tryck på kalendern i Idag, eller på nästa händelse i vilan, öppnar fönstret **Kalender**: alla kalendrar i Home
+Assistant de kommande 30 dagarna, dag för dag (I dag, I morgon, Måndag 21 december …), med tid, plats och kalenderns
+namn och färg. Händelser som pågår sedan tidigare står under I dag. ✕ eller ett tryck utanför stänger.
+
 ## O.R.T.I.:s röst på The Frame (`tv/orti.js`, `tv/fish.js`, `tv/orti.css`)
 
 Samma röst, kö, regler och bild som på jobbet (kopia av `kontor/orti.js` 2026-12-09), men bara det som hör hemma:
