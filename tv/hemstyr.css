@@ -307,3 +307,14 @@
 /* Kameran i kortet */
 #hemstyr .hs-cam { white-space: normal; font-size: 20px; text-align: center; }
 #hemstyr .hs-cam-img { display: block; max-width: 100%; max-height: 560px; margin: 0 auto; border-radius: 24px; background: #000; }
+
+/* Samlade rutor: O.R.T.I.-samtalet blir en ruta, rutorna får hela bredden; samtalet öppnas i ett fönster */
+#hemstyr.v-samlad .hs-body .hs-chat { display: none; }
+#hemstyr.v-samlad .hs-grid { width: auto; right: 0; }
+#hemstyr.v-samlad .hs-chips { right: 300px; }
+#hemstyr.v-samlad .hs-groups .hs-tile:nth-child(4n) { margin-right: 16px; }
+#hemstyr .k-chat .hs-ic { color: #FFFFFF; background: #D9A441; }
+#hemstyr .hs-chatcard { padding: 0; }
+#hemstyr .hs-chatcard .hs-chat { display: block; position: absolute; left: 0; right: 0; top: 0; bottom: 0; width: auto; border-radius: 44px; background: transparent; }
+#hemstyr .hs-chatcard .hs-x { right: 36px; top: 22px; z-index: 2; }
+#hemstyr .hs-chatcard .hs-msg { max-width: 860px; }

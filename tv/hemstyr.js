@@ -49,7 +49,8 @@
  *   samlat    (2026-12-18, Yuri: "samlade rutor som Hemma") Under Idag visas en ruta per del (Hemma, Appar, Belysning,
  *             Media, Kameror, Säkerhet …) med en sammanfattning. Ett tryck öppnar delen i ett fönster med alla rutor;
  *             en enhets kort öppnas därifrån och Tillbaka/✕ går tillbaka till delen. Anpassa → Utseende → Visning:
- *             Samlade rutor (standard) eller Allt utfällt (som förut).
+ *             Samlade rutor (standard) eller Allt utfällt (som förut). O.R.T.I.-samtalet blir då också en ruta (O.R.T.I.)
+ *             som öppnar samtalet i ett fönster, och rutorna får hela bredden; "Hej ORTI" öppnar fönstret själv.
  *   kameror   camera.* (stillbild via Home Assistant, uppdateras var 5:e sekund i kortet) och Säkerhet: brand- och
  *             gasvarnare (binary_sensor med device_class smoke, carbon_monoxide, gas, heat), bara läsning. Syns när
  *             de finns i Home Assistant (Google Nest-integrationen, Nest Protect).
@@ -113,6 +114,7 @@ var HemStyr = (function () {
     camera: '<path d="M3 7.5a2 2 0 0 1 2-2h9.5a2 2 0 0 1 2 2v1.7l4.5-2.7v11l-4.5-2.7v1.7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     smoke: '<path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zm0 3a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zm0 3.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" fill-rule="evenodd"/>',
     people: '<path d="M9 4a3.8 3.8 0 1 1 0 7.6A3.8 3.8 0 0 1 9 4zm7.5 1.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM9 13c4 0 7 2 7 4.6V20H2v-2.4C2 15 5 13 9 13zm8.3.4c2.6.3 4.7 1.9 4.7 4V20h-4.4v-2.4c0-1.6-.8-3-2.1-4z"/>',
+    chat: '<path d="M12 3c5.2 0 9.5 3.6 9.5 8s-4.3 8-9.5 8c-1 0-2-.1-2.9-.4L4.5 21l1.2-3.9C3.8 15.6 2.5 13.4 2.5 11c0-4.4 4.3-8 9.5-8z"/>',
     apps: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>'
   };
   function svg(k) { return '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor">' + (ICON[k] || ICON.scene) + '</svg>'; }
@@ -228,6 +230,8 @@ var HemStyr = (function () {
     body.appendChild(els.grid);
 
     var chat = el('div', 'hs-chat');
+    els.chat = chat;
+    els.body = body;
     var head = el('div', 'hs-head');
     head.appendChild(el('span', 'hs-orb'));
     head.appendChild(el('span', '', 'O.R.T.I.'));
@@ -338,7 +342,10 @@ var HemStyr = (function () {
   function talk() {
     var ok = false;
     try { ok = !!(window.FMTVAndroid && FMTVAndroid.hejOrtiNow && FMTVAndroid.hejOrtiNow()); } catch (e) {}
-    if (!ok && els.input) { try { els.input.focus(); } catch (e2) {} }
+    if (!ok && els.input) {
+      if (chatSamlad() && grp.key !== 'orti') openGroup('orti');
+      try { els.input.focus(); } catch (e2) {}
+    }
   }
 
   /** Ugglans läge följer kärnan (karna.js: rösten, Hej ORTI); färgen i ringen som Hemskärm → Utseende. */
@@ -471,6 +478,7 @@ var HemStyr = (function () {
       var key = order[o];
       if (c.dolda[key]) continue;
       if (key === 'idag') { today(); row = null; continue; }
+      if (key === 'orti' && !samlad) continue;   // utfällt: samtalet står till höger som förut
       if (samlad) {
         var gt = groupTile(key, all, groups);
         if (!gt) continue;
@@ -492,12 +500,16 @@ var HemStyr = (function () {
   // MARK: - Samlade rutor (2026-12-18): en ruta per del, ett tryck öppnar delen
 
   var grp = {key: ''};
-  var DEL_IKON = {appar: 'apps', hemma: 'people', media: 'tv', belysning: 'light', stadning: 'vacuum', flaktar: 'fan',
+  var DEL_IKON = {orti: 'chat', appar: 'apps', hemma: 'people', media: 'tv', belysning: 'light', stadning: 'vacuum', flaktar: 'fan',
     gardiner: 'cover', scener: 'scene', kameror: 'camera', sakerhet: 'smoke'};
   /** Delens ruta med en sammanfattning, eller null om delen är tom. */
   function groupTile(key, all, groups) {
     var sub = '', on = false, larm = false, i, n = 0;
-    if (key === 'appar') {
+    if (key === 'orti') {
+      var last = els.log && els.log.lastChild ? els.log.lastChild.textContent : '';
+      sub = voice.state === 'lyssnar' ? 'Säg "' + voice.word + '" eller tryck här' : (last || 'Fråga O.R.T.I.');
+      on = !!voice.run;
+    } else if (key === 'appar') {
       var F = window.FreeMyTV;
       if (!enda() || !F || !F.shelfApps) return null;
       n = F.shelfApps().filter(function (a) { return a && a.id !== 'orti.hem'; }).length;
@@ -542,6 +554,19 @@ var HemStyr = (function () {
     t.onclick = function () { flash(t); openGroup(key); };
     return t;
   }
+  /** O.R.T.I.-samtalet i ett fönster: samma samtal (els.chat) flyttas in i kortet och tillbaka när det stängs. */
+  function drawChatGroup() {
+    var c = els.card;
+    if (els.chat.parentNode === c) return;   // redan framme: ritas inte om (textfältet behåller fokus)
+    while (c.firstChild) c.removeChild(c.firstChild);
+    c.className = 'hs-card hs-grp hs-chatcard';
+    c.appendChild(els.chat);
+    c.appendChild(button('hs-x', '✕', function () { closeSheet(true); }));
+    els.log.scrollTop = els.log.scrollHeight;
+  }
+  function chatHome() { if (els.chat && els.body && els.chat.parentNode !== els.body) els.body.appendChild(els.chat); }
+  function chatSamlad() { return cfg().visning !== 'utfalld'; }
+
   function openGroup(key) {
     grp.key = key;
     sheetId = '';
@@ -552,6 +577,8 @@ var HemStyr = (function () {
   /** Delens fönster: samma rutor som i panelen (els.grid pekas om medan de byggs). */
   function drawGroup() {
     if (!grp.key) return;
+    if (grp.key === 'orti') { drawChatGroup(); return; }
+    chatHome();
     var c = els.card, old = c.querySelector('.hs-grp-body'), top = old ? old.scrollTop : 0;
     while (c.firstChild) c.removeChild(c.firstChild);
     c.className = 'hs-card hs-grp';
@@ -575,8 +602,8 @@ var HemStyr = (function () {
 
   // MARK: - Anpassa (2026-12-18): delarnas och rutornas ordning, vilka som syns, egna namn och utseendet
 
-  var DELAR = ['idag', 'hemma', 'appar', 'belysning', 'media', 'kameror', 'sakerhet', 'stadning', 'flaktar', 'gardiner', 'scener'];
-  var DEL_NAMN = {idag: 'Idag', appar: 'Appar', hemma: 'Hemma', media: 'Media', belysning: 'Belysning', stadning: 'Städning',
+  var DELAR = ['idag', 'orti', 'hemma', 'appar', 'belysning', 'media', 'kameror', 'sakerhet', 'stadning', 'flaktar', 'gardiner', 'scener'];
+  var DEL_NAMN = {idag: 'Idag', orti: 'O.R.T.I.', appar: 'Appar', hemma: 'Hemma', media: 'Media', belysning: 'Belysning', stadning: 'Städning',
     flaktar: 'Fläktar', gardiner: 'Gardiner', scener: 'Scener', kameror: 'Kameror', sakerhet: 'Säkerhet'};
   var DEL_DOMAN = {media: 'media_player', belysning: 'light', stadning: 'vacuum', flaktar: 'fan', gardiner: 'cover', scener: 'scene',
     kameror: 'camera', sakerhet: 'smoke'};
@@ -646,7 +673,8 @@ var HemStyr = (function () {
   function look() {
     if (!root) return;
     var c = cfg();
-    root.className = root.className.replace(/ (f|b|z)-[a-z]+/g, '') + ' f-' + c.farg + ' b-' + c.bakgrund + ' z-' + c.storlek;
+    root.className = root.className.replace(/ (f|b|z|v)-[a-z]+/g, '') + ' f-' + c.farg + ' b-' + c.bakgrund + ' z-' + c.storlek
+      + ' v-' + (c.visning === 'utfalld' ? 'utfalld' : 'samlad');
   }
   function movable(arr, i, d) {
     var j = i + d;
@@ -662,6 +690,7 @@ var HemStyr = (function () {
     els.sheet.className = 'hs-sheet on';
   }
   function drawAnpassa() {
+    chatHome();
     var c = els.card, cf = cfg();
     while (c.firstChild) c.removeChild(c.firstChild);
     c.className = 'hs-card hs-anp';
@@ -1065,6 +1094,7 @@ var HemStyr = (function () {
     clearInterval(camTimer);
     dragging = false;
     if (all !== true && sheetId && grp.key) { sheetId = ''; drawGroup(); return; }
+    chatHome();
     sheetId = '';
     anp.open = false;
     grp.key = '';
@@ -1072,6 +1102,7 @@ var HemStyr = (function () {
   }
 
   function drawSheet() {
+    chatHome();
     var s = state(sheetId);
     if (!s || !allowed(s)) { closeSheet(); return; }
     var c = els.card, k = kind(s), d = domain(s.entity_id);
@@ -1442,6 +1473,7 @@ var HemStyr = (function () {
     // En skärmsläckare (Command Center, bilderna …) går undan, så att ugglan syns.
     if (!opened && window.FreeMyTV && FreeMyTV.poke) { try { FreeMyTV.poke(); } catch (e) {} }
     if (vila.on) setVila(false);   // Hej ORTI väcker: ugglan i hörnet, samtalet syns
+    if (opened && chatSamlad() && grp.key !== 'orti') openGroup('orti');   // samlade rutor: samtalet i sitt fönster
     voice.ended = false; voice.handler = -1; voice.queue = [];
     micOn();
     if (els.head) els.head.className = 'hs-head listening';
