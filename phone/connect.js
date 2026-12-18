@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.7.0', BUILD = '2026-12-15';
+  var VERSION = '1.7.1', BUILD = '2026-12-18';
   var RELAY = (/[?&]relay=([^&#]+)/.exec(location.search) || [])[1];
   // Reläet mellan mobilen och TV:arna: Yuris egen server (proxy/relay), samma som CONFIG.relay på TV:arna.
   var DEFAULT_RELAY = 'https://orti-relay.ynafcop90.workers.dev/';
@@ -2292,6 +2292,7 @@
     {k: 'barca', n: 'Barça-rutan', o: [[true, 'På'], [false, 'Av']]}
   ];
   var CHANGELOG = [
+    '1.7.1 (2026-12-18): Introt följer agenten: med jobbets TV visas S.E.L.M.A:s intro, annars O.R.T.I.:s.',
     '1.7.0 (2026-12-15): O.R.T.I. hemma, S.E.L.M.A på jobbet. Agenten väljs av sig själv efter TV:n: jobbets TV (gruppen KONTOR) svarar som S.E.L.M.A, annars O.R.T.I. Inget eget val längre.',
     '1.6.9 (2026-12-15): Fliken O.R.T.I. har en agentväljare: prata med O.R.T.I. eller SELMA (Samordning, Effektivisering, Logistik, Materialflöden och Analys), som svarar på svenska om verksamhetsstöd, logistik och analys. Svaret visar vem som svarade. SELMA finns på jobbets TV när den har fått uppdateringen.',
     '1.6.8 (2026-12-05): System → TV-inställningar för TV:arna hemma: välj tema (samma 22 teman som My TV på webben) och färgläge, introt (originalet, Kärnan vaknar, Glas och ljus, Full fart) och när det visas, och de nya skärmsläckarna Levande kärna, Lugn horisont, Matchkväll och Instrument.',
