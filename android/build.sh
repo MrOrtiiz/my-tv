@@ -50,6 +50,8 @@ if [ "$PROFILE" = iptv ]; then sed -i '/<!-- HOME-BÖRJAR -->/,/<!-- HOME-SLUTAR
 if [ "$PROFILE" != kontor ]; then sed -i '/<!-- MEDIA-BEHORIGHET-BÖRJAR -->/,/<!-- MEDIA-BEHORIGHET-SLUTAR -->/d; /<!-- MEDIA-TJANST-BÖRJAR -->/,/<!-- MEDIA-TJANST-SLUTAR -->/d' "$OUT/AndroidManifest.xml"; fi
 # Paddan: mikrofonen för "Hej ORTI" (HejOrti.java).
 if [ "$PROFILE" = padda ]; then sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|&\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />|' "$OUT/AndroidManifest.xml"; grep -q RECORD_AUDIO "$OUT/AndroidManifest.xml"; fi
+# Paddan: frontkameran för rörelsevakten (Rorelse.java; inga bilder sparas). Inget krav på kamera för att installera.
+if [ "$PROFILE" = padda ]; then sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|&\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.camera.front" android:required="false" />|' "$OUT/AndroidManifest.xml"; grep -q 'permission.CAMERA' "$OUT/AndroidManifest.xml"; fi
 
 # Ikonerna: alla appar har O.R.T.I.:s emblem (android/res, docs/identitet.md; Yuri 2026-12-09).
 cp -R android/res "$OUT/res"

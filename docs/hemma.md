@@ -75,6 +75,13 @@ med ikoner i Apples stil (`CONFIG.egnaFavoriter` i padda.js). Androids bakåtkna
     **fläkt:** av/på och hastighet
   Scener och skript körs med en tryckning. **Släck allt** släcker alla lampor. Tillbaka stänger kortet.
 - **Aldrig:** lås, larm, garage, portar och dörrar visas inte och styrs inte (Yuris regel).
+- **Rörelsevakten** (2026-12-18, `Rorelse.java` i appen, startas av `android/padda.js`): frontkameran jämför ~3 bilder/s
+  i låg upplösning (16 × 12 rutor, inget sparas eller skickas). Efter 5 minuter utan rörelse eller tryck blir skärmen
+  svart och nästan släckt; fönstret håller den på, så plattan låser sig inte. Rörelse, ett tryck (som bara väcker) eller
+  "Hej ORTI" väcker den med O.R.T.I. Hem framme. Rörelsen blir `binary_sensor.paddan_rorelse` ("Rörelse vid Paddan")
+  i Home Assistant via REST (`/api/states`, samma adress och token som panelen); "off" en minut efter senaste rörelsen.
+  Sensorn finns tills Home Assistant startas om och kommer tillbaka vid nästa rörelse. Prefs `rorelse.min` (minuter)
+  och `rorelse.av` (true = avstängd). Kameran är av när en annan app syns. Kräver appen från 2026-12-18 eller senare.
 - **O.R.T.I.-fältet** skickar texten till Assist (`conversation/process` via `Hass.request`), som går till Claude, och
   visar svaret. Samma samtal fortsätter tills panelen stängs.
 - **Koppling:** adressen `http://192.168.1.8` är förifylld; token skickas från O.R.T.I. Connect som för TV:arna

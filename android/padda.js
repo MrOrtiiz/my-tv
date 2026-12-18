@@ -69,6 +69,13 @@
     try {
       if (typeof Prefs !== 'undefined') {
         if (Prefs.hass && !String(Prefs.hass('url', '') || '').trim()) Prefs.set('hass.url', HASS_URL);
+        // Google Nest-nätet (192.168.86.x) stängdes 2026-12-18; Home Assistant har fast adress 192.168.1.8 i UniFi.
+        // En sparad gammal adress får den nya (samma port som förut), och anslutningen startas om med den.
+        var oldHass = String((Prefs.hass && Prefs.hass('url', '')) || '').trim();
+        if (/^https?:\/\/192\.168\.86\.44(?=[:\/]|$)/i.test(oldHass)) {
+          Prefs.set('hass.url', oldHass.replace('192.168.86.44', '192.168.1.8'));
+          try { if (window.Hass && Hass.reconnect) Hass.reconnect(); } catch (e) {}
+        }
         if (!ls('padda.init')) { Prefs.set('saver', 'hem'); lsSet('padda.init', '1'); }
         // intro.js läser valet innan den här filen laddas: gäller från nästa start.
         var raw = {};
@@ -97,6 +104,13 @@
     // Känsligheten kan ändras med Prefs 'hejorti.cutoff' (0–1, lägre = lättare att väcka; 0 = modellens egen).
     try { if (window.HejOrti) HejOrti.start(+(JSON.parse(ls('fmtv.prefs') || '{}')['hejorti.cutoff']) || 0); } catch (e) {}
 
+    // Rörelsevakten (Rorelse.java i appen, 2026-12-18): efter 5 minuter utan rörelse blir skärmen svart; den som går
+    // förbi kameran, ett tryck eller "Hej ORTI" väcker den, med O.R.T.I. Hem framme. Rörelsen blir också
+    // binary_sensor.paddan_rorelse i Home Assistant. Prefs 'rorelse.min' (minuter) och 'rorelse.av' (true = avstängd).
+    // Startas om var tionde minut, så att en ny Home Assistant-adress eller token (från valvet) följer med.
+    rorelse();
+    setInterval(rorelse, 600000);
+
     // Introt (intro.js) spelas först; panelen öppnas när det är klart.
     setTimeout(function () {
       if (window.HemStyr) HemStyr.open({vila: true});   // börjar i vila: ugglan, klockan, vädret
@@ -112,6 +126,27 @@
       }, 700);
     }, 5000);
   }
+
+  var RORELSE_MIN = 5;
+  function rorelse() {
+    if (!window.FMTVAndroid || !FMTVAndroid.rorelse) return;   // äldre app utan vakten: inget händer
+    var raw = {}, url = '', token = '';
+    try { raw = JSON.parse(ls('fmtv.prefs') || '{}') || {}; } catch (e) {}
+    try {
+      if (typeof Prefs !== 'undefined' && Prefs.hass) {
+        url = String(Prefs.hass('url', '') || '').trim().replace(/\/+$/, '');
+        token = String(Prefs.hass('token', '') || '').trim();
+      }
+    } catch (e) {}
+    try { FMTVAndroid.rorelse(raw['rorelse.av'] !== true, +raw['rorelse.min'] || RORELSE_MIN, url, token); } catch (e) {}
+  }
+  // Appens händelser: 'vila' (skärmen svart), 'vaken' (väckt), 'perm' (svar på frågan om kameran).
+  window.Rorelse = {
+    _native: function (m) {
+      if (!m) return;
+      if (m.ev === 'vaken' && window.HemStyr && !HemStyr.isOpen()) HemStyr.open();
+    }
+  };
 
   // Svep: riktningen flyttar markeringen på hemskärmen (inte i panelen, där rullar man).
   var KEYS = {left: 37, up: 38, right: 39, down: 40};
