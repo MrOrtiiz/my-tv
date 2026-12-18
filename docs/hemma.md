@@ -75,6 +75,11 @@ med ikoner i Apples stil (`CONFIG.egnaFavoriter` i padda.js). Androids bakåtkna
     **fläkt:** av/på och hastighet
   Scener och skript körs med en tryckning. **Släck allt** släcker alla lampor. Tillbaka stänger kortet.
 - **Aldrig:** lås, larm, garage, portar och dörrar visas inte och styrs inte (Yuris regel).
+- **Bilder i vilan** (2026-12-18): skärmsläckaren visar ett bildspel i helbild från Drive-mappen Paddan-bilder (O.R.T.I.-
+  kontot, Claude/Paddan-bilder), en ny bild var 30:e sekund, med klockan, dagen och nästa händelse nere till vänster.
+  Webbappen `tools/paddan-bilder` (Apps Script) ger listan och bilderna (Drives förhandsbild, 1920 px, så att HEIC
+  fungerar) och en sida för mobilen att lägga till bilder (`?a=ladda`). Adressen med nyckeln ligger i valvet
+  (`hemma.bilder.url` → Prefs `bilder.url`). Mappen delas aldrig.
 - **Anpassa** (2026-12-18, knappen överst): flikarna Utseende (färg på rutor som är på, bakgrund, rutornas storlek),
   Delar (ordningen på Idag, Appar, Hemma, Media, Belysning, Städning, Fläktar, Gardiner, Scener och vilka som syns) och
   Rutor (varje rutas plats inom sin del, dölj, eget namn). Sparas i Prefs `hemstyr.anpassa` och i valvet
