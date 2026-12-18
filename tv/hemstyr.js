@@ -46,6 +46,15 @@
  *             utseendet (färg på rutor som är på, bakgrund, rutornas storlek). Sparas i Prefs 'hemstyr.anpassa' och
  *             följer med valvet (hemma.hemstyr.anpassa): samma på Paddan och i webbens Paddan-flik.
  *
+ *   samlat    (2026-12-18, Yuri: "samlade rutor som Hemma") Under Idag visas en ruta per del (Hemma, Appar, Belysning,
+ *             Media, Kameror, Säkerhet …) med en sammanfattning. Ett tryck öppnar delen i ett fönster med alla rutor;
+ *             en enhets kort öppnas därifrån och Tillbaka/✕ går tillbaka till delen. Anpassa → Utseende → Visning:
+ *             Samlade rutor (standard) eller Allt utfällt (som förut). O.R.T.I.-samtalet blir då också en ruta (O.R.T.I.)
+ *             som öppnar samtalet i ett fönster, och rutorna får hela bredden; "Hej ORTI" öppnar fönstret själv.
+ *   kameror   camera.* (stillbild via Home Assistant, uppdateras var 5:e sekund i kortet) och Säkerhet: brand- och
+ *             gasvarnare (binary_sensor med device_class smoke, carbon_monoxide, gas, heat), bara läsning. Syns när
+ *             de finns i Home Assistant (Google Nest-integrationen, Nest Protect).
+ *
  * HemStyr.open({vila}), close(), isOpen(), vila(on). ES5.
  */
 var HemStyr = (function () {
@@ -59,7 +68,8 @@ var HemStyr = (function () {
   var ringing = {};   // person → tid då telefonen började ringa (rutans text)
   var NEVER = /^(lock|alarm_control_panel)\./;
   var NEVER_CLASS = /^(garage|garage_door|door|gate)$/;
-  var SHOW = /^(light|media_player|vacuum|fan|scene|script|cover)\./;
+  var SHOW = /^(light|media_player|vacuum|fan|scene|script|cover|camera|binary_sensor)\./;
+  var SAFETY = /^(smoke|carbon_monoxide|gas|heat)$/;   // brand- och gasvarnare (Säkerhet)
 
   // Symbolerna (24 × 24, fylls med textfärgen), enkla former i samma stil som Apples.
   var ICON = {
@@ -100,7 +110,12 @@ var HemStyr = (function () {
     gear: '<path d="M10.3 2.5h3.4l.5 2.6 1.6.9 2.5-.9 1.7 2.9-2 1.7v1.9l2 1.7-1.7 2.9-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-2.9 2-1.7v-1.9l-2-1.7 1.7-2.9 2.5.9 1.6-.9zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" fill-rule="evenodd"/>',
     restart: '<path d="M12 4a8 8 0 1 1-7.7 10.1l2.1-.6A5.8 5.8 0 1 0 8.2 7.6L10.5 10H4V3.5l2.6 2.6A8 8 0 0 1 12 4z"/>',
     bell: '<path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.7A6 6 0 0 1 18 10.6V15l2 2.5V19H4v-1.5L6 15v-4.4a6 6 0 0 1 4.5-5.9V4A1.5 1.5 0 0 1 12 2.5zM9.6 20.3h4.8a2.4 2.4 0 0 1-4.8 0z"/>',
-    calendar: '<path d="M7 2.5h2v2h6v-2h2v2h1.5a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2H7zm-1.5 7v10h13v-10z" fill-rule="evenodd"/>'
+    calendar: '<path d="M7 2.5h2v2h6v-2h2v2h1.5a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2H7zm-1.5 7v10h13v-10z" fill-rule="evenodd"/>',
+    camera: '<path d="M3 7.5a2 2 0 0 1 2-2h9.5a2 2 0 0 1 2 2v1.7l4.5-2.7v11l-4.5-2.7v1.7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    smoke: '<path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zm0 3a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zm0 3.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" fill-rule="evenodd"/>',
+    people: '<path d="M9 4a3.8 3.8 0 1 1 0 7.6A3.8 3.8 0 0 1 9 4zm7.5 1.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM9 13c4 0 7 2 7 4.6V20H2v-2.4C2 15 5 13 9 13zm8.3.4c2.6.3 4.7 1.9 4.7 4V20h-4.4v-2.4c0-1.6-.8-3-2.1-4z"/>',
+    chat: '<path d="M12 3c5.2 0 9.5 3.6 9.5 8s-4.3 8-9.5 8c-1 0-2-.1-2.9-.4L4.5 21l1.2-3.9C3.8 15.6 2.5 13.4 2.5 11c0-4.4 4.3-8 9.5-8z"/>',
+    apps: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>'
   };
   function svg(k) { return '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor">' + (ICON[k] || ICON.scene) + '</svg>'; }
 
@@ -119,6 +134,8 @@ var HemStyr = (function () {
     if (!s || !SHOW.test(s.entity_id) || NEVER.test(s.entity_id)) return false;
     if (s.entity_id === 'script.hitta_telefon') return false;   // körs från Hemma (personerna) och rösten, ingen egen ruta
     if (s.state === 'unavailable') return false;
+    if (domain(s.entity_id) === 'binary_sensor' && !SAFETY.test(attr(s).device_class || '')) return false;
+    if (domain(s.entity_id) === 'camera' && /artwork/i.test(s.entity_id)) return false;   // The Frames konstbild
     if (domain(s.entity_id) === 'cover') {
       var dc = attr(s).device_class || '';
       if (!dc || NEVER_CLASS.test(dc)) return false;   // bara gardiner, persienner och markiser
@@ -140,6 +157,7 @@ var HemStyr = (function () {
     var d = domain(s.entity_id);
     if (d === 'media_player') return attr(s).device_class === 'tv' || remoteFor(s) || /\b(tv|frame)\b/i.test(realName(s)) ? 'tv' : 'speaker';
     if (d === 'script') return 'scene';
+    if (d === 'binary_sensor') return 'smoke';
     return d;
   }
   function isOn(s) {
@@ -147,6 +165,7 @@ var HemStyr = (function () {
     if (d === 'media_player') return s.state !== 'off' && s.state !== 'standby' && s.state !== 'unknown';
     if (d === 'vacuum') return s.state === 'cleaning' || s.state === 'returning';
     if (d === 'cover') return s.state === 'open' || s.state === 'opening';
+    if (d === 'camera') return false;
     return s.state === 'on';
   }
   function statusText(s) {
@@ -160,6 +179,8 @@ var HemStyr = (function () {
     if (d === 'vacuum') return sv(s.state) + (a.battery_level ? ' · ' + a.battery_level + ' %' : '');
     if (d === 'cover') return a.current_position !== undefined && s.state === 'open' ? a.current_position + ' % öppen' : sv(s.state);
     if (d === 'fan') return s.state === 'on' ? (a.percentage ? a.percentage + ' %' : 'På') : 'Av';
+    if (d === 'binary_sensor') return s.state === 'on' ? 'LARM!' : 'Allt lugnt';
+    if (d === 'camera') return s.state === 'streaming' ? 'Direkt' : s.state === 'recording' ? 'Spelar in' : 'Kamera';
     if (d === 'script') return 'Skript';
     if (d === 'scene') return 'Scen';
     return sv(s.state);
@@ -209,6 +230,8 @@ var HemStyr = (function () {
     body.appendChild(els.grid);
 
     var chat = el('div', 'hs-chat');
+    els.chat = chat;
+    els.body = body;
     var head = el('div', 'hs-head');
     head.appendChild(el('span', 'hs-orb'));
     head.appendChild(el('span', '', 'O.R.T.I.'));
@@ -255,7 +278,7 @@ var HemStyr = (function () {
     root.addEventListener('keyup', function (e) { e.stopPropagation(); }, false);
     document.body.appendChild(root);
     look();
-    if (window.Hass) Hass.onChange(function () { if (opened) { render(); if (sheetId && !dragging) drawSheet(); } });
+    if (window.Hass) Hass.onChange(function () { if (opened) { render(); if (sheetId && !dragging) drawSheet(); else if (grp.key && !sheetId) drawGroup(); } });
   }
 
   // MARK: - En skärm: My TV:s appar i panelen (CONFIG.hemstyrEnda)
@@ -319,7 +342,10 @@ var HemStyr = (function () {
   function talk() {
     var ok = false;
     try { ok = !!(window.FMTVAndroid && FMTVAndroid.hejOrtiNow && FMTVAndroid.hejOrtiNow()); } catch (e) {}
-    if (!ok && els.input) { try { els.input.focus(); } catch (e2) {} }
+    if (!ok && els.input) {
+      if (chatSamlad() && grp.key !== 'orti') openGroup('orti');
+      try { els.input.focus(); } catch (e2) {}
+    }
   }
 
   /** Ugglans läge följer kärnan (karna.js: rösten, Hej ORTI); färgen i ringen som Hemskärm → Utseende. */
@@ -396,7 +422,7 @@ var HemStyr = (function () {
     on = !!on && opened;
     vila.on = on;
     if (!on) vila.touched = Date.now();
-    else { closeSheet(); try { els.input.blur(); } catch (e) {} drawVila(); }
+    else { closeSheet(true); try { els.input.blur(); } catch (e) {} drawVila(); }
     root.className = 'hemstyr on' + (on ? ' vilar' : '') + (lite() ? ' lite' : '');
     look();
     if (owl.host) {
@@ -447,26 +473,144 @@ var HemStyr = (function () {
     }
     var all = Hass.all(), groups = entityGroups(all, true), c = cfg();
     chips(groups);
-    var order = delOrder();
+    var order = delOrder(), samlad = c.visning !== 'utfalld', row = null;
     for (var o = 0; o < order.length; o++) {
       var key = order[o];
       if (c.dolda[key]) continue;
-      if (key === 'idag') today();
-      else if (key === 'appar') apps();
-      else if (key === 'hemma') people(all);
-      else section(DEL_NAMN[key], ordered(key, groups[DEL_DOMAN[key]]));
+      if (key === 'idag') { today(); row = null; continue; }
+      if (key === 'orti' && !samlad) continue;   // utfällt: samtalet står till höger som förut
+      if (samlad) {
+        var gt = groupTile(key, all, groups);
+        if (!gt) continue;
+        if (!row) { row = el('div', 'hs-row hs-groups'); els.grid.appendChild(row); }
+        row.appendChild(gt);
+        continue;
+      }
+      delContent(key, all, groups);
     }
+  }
+
+  /** En dels innehåll (rubrik och rutor) i els.grid: i panelen (Allt utfällt) eller i delens fönster (samlat). */
+  function delContent(key, all, groups) {
+    if (key === 'appar') apps();
+    else if (key === 'hemma') people(all);
+    else section(DEL_NAMN[key], ordered(key, groups[DEL_DOMAN[key]]));
+  }
+
+  // MARK: - Samlade rutor (2026-12-18): en ruta per del, ett tryck öppnar delen
+
+  var grp = {key: ''};
+  var DEL_IKON = {orti: 'chat', appar: 'apps', hemma: 'people', media: 'tv', belysning: 'light', stadning: 'vacuum', flaktar: 'fan',
+    gardiner: 'cover', scener: 'scene', kameror: 'camera', sakerhet: 'smoke'};
+  /** Delens ruta med en sammanfattning, eller null om delen är tom. */
+  function groupTile(key, all, groups) {
+    var sub = '', on = false, larm = false, i, n = 0;
+    if (key === 'orti') {
+      var last = els.log && els.log.lastChild ? els.log.lastChild.textContent : '';
+      sub = voice.state === 'lyssnar' ? 'Säg "' + voice.word + '" eller tryck här' : (last || 'Fråga O.R.T.I.');
+      on = !!voice.run;
+    } else if (key === 'appar') {
+      var F = window.FreeMyTV;
+      if (!enda() || !F || !F.shelfApps) return null;
+      n = F.shelfApps().filter(function (a) { return a && a.id !== 'orti.hem'; }).length;
+      sub = n + ' appar · Sök, Inställningar';
+    } else if (key === 'hemma') {
+      var ps = [], home = [];
+      for (i = 0; i < all.length; i++) if (domain(all[i].entity_id) === 'person' && (attr(all[i]).device_trackers || []).length) ps.push(all[i]);
+      if (!ps.length) return null;
+      for (i = 0; i < ps.length; i++) if (ps[i].state === 'home') home.push(name(ps[i]));
+      home.sort(function (x, y) { return x.localeCompare(y, 'sv'); });
+      sub = home.length ? home.length + ' hemma: ' + home.join(', ') : 'Ingen hemma';
+      on = home.length > 0;
+    } else {
+      var list = groups[DEL_DOMAN[key]] || [];
+      if (!list.length) return null;
+      var onList = list.filter(isOn);
+      if (key === 'belysning') { sub = onList.length ? onList.length + ' tända' : 'Alla släckta'; on = onList.length > 0; }
+      else if (key === 'media') {
+        var pl = list.filter(function (s) { return s.state === 'playing'; });
+        sub = pl.length ? 'Spelar: ' + name(pl[0]) + (pl.length > 1 ? ' +' + (pl.length - 1) : '') : onList.length ? onList.length + ' på' : 'Allt av';
+        on = onList.length > 0;
+      } else if (key === 'stadning') { sub = list.length === 1 ? statusText(list[0]) : list.length + ' st'; on = onList.length > 0; }
+      else if (key === 'sakerhet') {
+        larm = onList.length > 0;
+        sub = larm ? 'LARM: ' + name(onList[0]) : 'Allt lugnt · ' + list.length + (list.length === 1 ? ' varnare' : ' varnare');
+      } else if (key === 'kameror') sub = list.length + (list.length === 1 ? ' kamera' : ' kameror');
+      else if (key === 'scener') sub = list.length + (list.length === 1 ? ' scen' : ' scener');
+      else { sub = onList.length ? onList.length + ' på' : 'Allt av'; on = onList.length > 0; }
+    }
+    var k = DEL_IKON[key] || 'scene';
+    var t = el('div', 'hs-tile hs-gtile k-' + (k === 'people' ? 'person' : k === 'apps' ? 'app' : k) + (on ? ' on' : '') + (larm ? ' larm' : ''));
+    t.setAttribute('role', 'button');
+    t.setAttribute('aria-label', DEL_NAMN[key]);
+    var ic = el('div', 'hs-ic');
+    ic.innerHTML = svg(k);
+    t.appendChild(ic);
+    t.appendChild(el('div', 'hs-gchev', '›'));
+    var txt = el('div', 'hs-txt');
+    txt.appendChild(el('div', 'hs-name', DEL_NAMN[key]));
+    txt.appendChild(el('div', 'hs-sub', sub));
+    t.appendChild(txt);
+    t.onclick = function () { flash(t); openGroup(key); };
+    return t;
+  }
+  /** O.R.T.I.-samtalet i ett fönster: samma samtal (els.chat) flyttas in i kortet och tillbaka när det stängs. */
+  function drawChatGroup() {
+    var c = els.card;
+    if (els.chat.parentNode === c) return;   // redan framme: ritas inte om (textfältet behåller fokus)
+    while (c.firstChild) c.removeChild(c.firstChild);
+    c.className = 'hs-card hs-grp hs-chatcard';
+    c.appendChild(els.chat);
+    c.appendChild(button('hs-x', '✕', function () { closeSheet(true); }));
+    els.log.scrollTop = els.log.scrollHeight;
+  }
+  function chatHome() { if (els.chat && els.body && els.chat.parentNode !== els.body) els.body.appendChild(els.chat); }
+  function chatSamlad() { return cfg().visning !== 'utfalld'; }
+
+  function openGroup(key) {
+    grp.key = key;
+    sheetId = '';
+    anp.open = false;
+    drawGroup();
+    els.sheet.className = 'hs-sheet on';
+  }
+  /** Delens fönster: samma rutor som i panelen (els.grid pekas om medan de byggs). */
+  function drawGroup() {
+    if (!grp.key) return;
+    if (grp.key === 'orti') { drawChatGroup(); return; }
+    chatHome();
+    var c = els.card, old = c.querySelector('.hs-grp-body'), top = old ? old.scrollTop : 0;
+    while (c.firstChild) c.removeChild(c.firstChild);
+    c.className = 'hs-card hs-grp';
+    var head = el('div', 'hs-chead');
+    var tt = el('div', 'hs-ctitle hs-anp-title');
+    tt.appendChild(el('div', 'hs-cname', DEL_NAMN[grp.key]));
+    head.appendChild(tt);
+    head.appendChild(button('hs-x', '✕', function () { closeSheet(true); }));
+    c.appendChild(head);
+    var body = el('div', 'hs-grp-body');
+    c.appendChild(body);
+    var all = window.Hass && Hass.status() === 'ok' ? Hass.all() : [], grid = els.grid;
+    els.grid = body;
+    try { delContent(grp.key, all, entityGroups(all, true)); } catch (e) {}
+    els.grid = grid;
+    var h = body.querySelector('.hs-sec');
+    if (h) body.removeChild(h);   // rubriken står redan överst
+    if (!body.childNodes.length) body.appendChild(el('div', 'hs-hint', 'Inget här just nu.'));
+    body.scrollTop = top;
   }
 
   // MARK: - Anpassa (2026-12-18): delarnas och rutornas ordning, vilka som syns, egna namn och utseendet
 
-  var DELAR = ['idag', 'appar', 'hemma', 'media', 'belysning', 'stadning', 'flaktar', 'gardiner', 'scener'];
-  var DEL_NAMN = {idag: 'Idag', appar: 'Appar', hemma: 'Hemma', media: 'Media', belysning: 'Belysning', stadning: 'Städning',
-    flaktar: 'Fläktar', gardiner: 'Gardiner', scener: 'Scener'};
-  var DEL_DOMAN = {media: 'media_player', belysning: 'light', stadning: 'vacuum', flaktar: 'fan', gardiner: 'cover', scener: 'scene'};
+  var DELAR = ['idag', 'orti', 'hemma', 'appar', 'belysning', 'media', 'kameror', 'sakerhet', 'stadning', 'flaktar', 'gardiner', 'scener'];
+  var DEL_NAMN = {idag: 'Idag', orti: 'O.R.T.I.', appar: 'Appar', hemma: 'Hemma', media: 'Media', belysning: 'Belysning', stadning: 'Städning',
+    flaktar: 'Fläktar', gardiner: 'Gardiner', scener: 'Scener', kameror: 'Kameror', sakerhet: 'Säkerhet'};
+  var DEL_DOMAN = {media: 'media_player', belysning: 'light', stadning: 'vacuum', flaktar: 'fan', gardiner: 'cover', scener: 'scene',
+    kameror: 'camera', sakerhet: 'smoke'};
   var FARGER = [['vit', 'Vit'], ['guld', 'Guld'], ['bla', 'Blå'], ['gron', 'Grön'], ['lila', 'Lila'], ['rosa', 'Rosa']];
   var BAKGRUNDER = [['bla', 'Djupblå'], ['svart', 'Svart'], ['grafit', 'Grafit'], ['natt', 'Midnatt']];
   var STORLEKAR = [['s', 'Små'], ['m', 'Normala'], ['l', 'Stora']];
+  var VISNINGAR = [['samlad', 'Samlade rutor'], ['utfalld', 'Allt utfällt']];
   var anp = {open: false, flik: 'utseende'};
 
   /** Inställningarna (läses varje gång, så att det valvet för med sig syns direkt). */
@@ -475,7 +619,7 @@ var HemStyr = (function () {
     try { x = (JSON.parse(localStorage.getItem('fmtv.prefs')) || {})['hemstyr.anpassa']; } catch (e) { x = null; }
     x = x && typeof x === 'object' ? x : {};
     return {delar: x.delar instanceof Array ? x.delar : [], dolda: x.dolda || {}, ordning: x.ordning || {}, gomda: x.gomda || {},
-      namn: x.namn || {}, farg: x.farg || 'vit', bakgrund: x.bakgrund || 'bla', storlek: x.storlek || 'm'};
+      namn: x.namn || {}, farg: x.farg || 'vit', bakgrund: x.bakgrund || 'bla', storlek: x.storlek || 'm', visning: x.visning || 'samlad'};
   }
   function saveCfg(c) {
     var o = {};
@@ -487,6 +631,7 @@ var HemStyr = (function () {
     if (c.farg !== 'vit') o.farg = c.farg;
     if (c.bakgrund !== 'bla') o.bakgrund = c.bakgrund;
     if (c.storlek !== 'm') o.storlek = c.storlek;
+    if (c.visning !== 'samlad') o.visning = c.visning;
     if (typeof Prefs !== 'undefined') Prefs.set('hemstyr.anpassa', Object.keys(o).length ? o : {});
     look();
     render();
@@ -503,11 +648,12 @@ var HemStyr = (function () {
   }
   /** Enheterna per domän (lampor, media …); utan de gömda om hide. */
   function entityGroups(all, hide) {
-    var g = {light: [], media_player: [], vacuum: [], fan: [], cover: [], scene: []}, gomda = cfg().gomda;
+    var g = {light: [], media_player: [], vacuum: [], fan: [], cover: [], scene: [], camera: [], smoke: []}, gomda = cfg().gomda;
     for (var i = 0; i < all.length; i++) {
       if (!allowed(all[i]) || (hide && gomda[all[i].entity_id])) continue;
       var d = domain(all[i].entity_id);
       if (d === 'script') d = 'scene';
+      if (d === 'binary_sensor') d = 'smoke';
       if (g[d]) g[d].push(all[i]);
     }
     return g;
@@ -527,7 +673,8 @@ var HemStyr = (function () {
   function look() {
     if (!root) return;
     var c = cfg();
-    root.className = root.className.replace(/ (f|b|z)-[a-z]+/g, '') + ' f-' + c.farg + ' b-' + c.bakgrund + ' z-' + c.storlek;
+    root.className = root.className.replace(/ (f|b|z|v)-[a-z]+/g, '') + ' f-' + c.farg + ' b-' + c.bakgrund + ' z-' + c.storlek
+      + ' v-' + (c.visning === 'utfalld' ? 'utfalld' : 'samlad');
   }
   function movable(arr, i, d) {
     var j = i + d;
@@ -543,6 +690,7 @@ var HemStyr = (function () {
     els.sheet.className = 'hs-sheet on';
   }
   function drawAnpassa() {
+    chatHome();
     var c = els.card, cf = cfg();
     while (c.firstChild) c.removeChild(c.firstChild);
     c.className = 'hs-card hs-anp';
@@ -579,13 +727,14 @@ var HemStyr = (function () {
     parent.appendChild(g);
   }
   function anpUtseende(body, cf) {
+    pills(body, 'Visning', '', VISNINGAR, cf.visning, function (v) { cf.visning = v; saveCfg(cf); drawAnpassa(); });
     pills(body, 'Färg på rutor som är på', 'dot-f', FARGER, cf.farg, function (v) { cf.farg = v; saveCfg(cf); drawAnpassa(); });
     pills(body, 'Bakgrund', 'dot-b', BAKGRUNDER, cf.bakgrund, function (v) { cf.bakgrund = v; saveCfg(cf); drawAnpassa(); });
     pills(body, 'Rutornas storlek', '', STORLEKAR, cf.storlek, function (v) { cf.storlek = v; saveCfg(cf); drawAnpassa(); });
     var g = el('div', 'hs-group');
     g.appendChild(button('hs-pill', 'Återställ allt', function () {
       if (window.confirm && !window.confirm('Återställa ordning, namn och utseende i O.R.T.I. Hem?')) return;
-      saveCfg({delar: [], dolda: {}, ordning: {}, gomda: {}, namn: {}, farg: 'vit', bakgrund: 'bla', storlek: 'm'});
+      saveCfg({delar: [], dolda: {}, ordning: {}, gomda: {}, namn: {}, farg: 'vit', bakgrund: 'bla', storlek: 'm', visning: 'samlad'});
       drawAnpassa();
     }));
     body.appendChild(g);
@@ -671,6 +820,7 @@ var HemStyr = (function () {
     els.chips.appendChild(c);
   }
   function jump(title) {
+    if (cfg().visning !== 'utfalld') { for (var k in DEL_NAMN) if (DEL_NAMN[k] === title) { openGroup(k); return; } }
     var secs = els.grid.querySelectorAll('.hs-sec');
     for (var i = 0; i < secs.length; i++) if (secs[i].getAttribute('data-t') === title) { els.grid.scrollTop = secs[i].offsetTop - 6; return; }
   }
@@ -916,6 +1066,8 @@ var HemStyr = (function () {
       t.onclick = function () { flash(t); call(d, 'turn_on', {entity_id: s.entity_id}); };
       return t;
     }
+    if (d === 'binary_sensor') { if (isOn(s)) t.className += ' larm'; t.onclick = function () { flash(t); }; return t; }   // bara läsning
+    if (d === 'camera') { t.onclick = function () { openSheet(s.entity_id); }; return t; }
     ic.onclick = function (e) { e.stopPropagation(); flash(t); toggle(s); };
     t.onclick = function () { openSheet(s.entity_id); };
     return t;
@@ -937,14 +1089,20 @@ var HemStyr = (function () {
     drawSheet();
     els.sheet.className = 'hs-sheet on';
   }
-  function closeSheet() {
+  /** Stänger kortet. Öppnades det från en samlad del går det tillbaka dit, om inte all (allt stängs). */
+  function closeSheet(all) {
+    clearInterval(camTimer);
+    dragging = false;
+    if (all !== true && sheetId && grp.key) { sheetId = ''; drawGroup(); return; }
+    chatHome();
     sheetId = '';
     anp.open = false;
-    dragging = false;
+    grp.key = '';
     if (els.sheet) els.sheet.className = 'hs-sheet';
   }
 
   function drawSheet() {
+    chatHome();
     var s = state(sheetId);
     if (!s || !allowed(s)) { closeSheet(); return; }
     var c = els.card, k = kind(s), d = domain(s.entity_id);
@@ -975,6 +1133,28 @@ var HemStyr = (function () {
     else if (d === 'vacuum') vacuumCard(s, body);
     else if (d === 'cover') coverCard(s, body);
     else if (d === 'fan') fanCard(s, body);
+    else if (d === 'camera') cameraCard(s, body);
+  }
+
+  /** Kameran: stillbilden via Home Assistant (entity_picture med kamerans token), ny bild var 5:e sekund. */
+  var camTimer = 0;
+  function cameraCard(s, body) {
+    var box = el('div', 'hs-cam');
+    var img = el('img', 'hs-cam-img');
+    box.appendChild(img);
+    var note = el('div', 'hs-hint', '');
+    box.appendChild(note);
+    body.appendChild(box);
+    function load() {
+      var cur = state(s.entity_id), p = cur ? attr(cur).entity_picture : '';
+      if (!p || !window.Hass) { note.textContent = 'Kameran ger ingen bild just nu.'; return; }
+      img.src = (/^https?:/.test(p) ? p : Hass.url() + p) + (p.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+    }
+    img.onerror = function () { note.textContent = 'Bilden gick inte att hämta.'; };
+    img.onload = function () { note.textContent = ''; };
+    load();
+    clearInterval(camTimer);
+    camTimer = setInterval(function () { if (sheetId === s.entity_id) load(); else clearInterval(camTimer); }, 5000);
   }
 
   /** En stapel att dra i (lodrät som Hem-appens, eller vågrät). Värdet 0–100 skickas när fingret släpper. */
@@ -1293,6 +1473,7 @@ var HemStyr = (function () {
     // En skärmsläckare (Command Center, bilderna …) går undan, så att ugglan syns.
     if (!opened && window.FreeMyTV && FreeMyTV.poke) { try { FreeMyTV.poke(); } catch (e) {} }
     if (vila.on) setVila(false);   // Hej ORTI väcker: ugglan i hörnet, samtalet syns
+    if (opened && chatSamlad() && grp.key !== 'orti') openGroup('orti');   // samlade rutor: samtalet i sitt fönster
     voice.ended = false; voice.handler = -1; voice.queue = [];
     micOn();
     if (els.head) els.head.className = 'hs-head listening';
@@ -1412,7 +1593,7 @@ var HemStyr = (function () {
 
   function close() {
     if (!root) return;
-    closeSheet();
+    closeSheet(true);
     opened = false;
     vila.on = false;
     root.className = 'hemstyr';
@@ -1431,7 +1612,7 @@ var HemStyr = (function () {
       e.preventDefault();
       e.stopPropagation();
       if (vila.on) setVila(false);
-      else if (sheetId) closeSheet();
+      else if (sheetId || grp.key || anp.open) closeSheet();
       else if (document.activeElement === els.input) els.input.blur();
       else if (enda()) setVila(true);   // en skärm: Tillbaka ger vilan, panelen stängs inte
       else close();
@@ -1440,7 +1621,7 @@ var HemStyr = (function () {
 
   return {open: open, close: close, isOpen: function () { return opened; },
     /** Ritar om panelen (Anpassa från valvet, tv/search.js). */
-    refresh: function () { if (opened) { render(); if (anp.open) drawAnpassa(); } },
+    refresh: function () { if (opened) { render(); if (anp.open) drawAnpassa(); else if (grp.key && !sheetId) drawGroup(); } },
     /** Vilan på/av, och om den syns (android/padda.js, tester). */
     vila: function (on) { if (on !== undefined) setVila(on); return vila.on; },
     _owl: function () { return {mode: owl.mode, color: owl.color, cls: owl.host ? owl.host.className : '', running: owl.view ? owl.view.running() : false}; },

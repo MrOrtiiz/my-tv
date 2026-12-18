@@ -288,3 +288,33 @@
 #hemstyr .hs-anp-b.vis { width: 110px; }
 #hemstyr .hs-anp-b.vis.on { background: #F5F7FA; color: #1C1C1E; }
 #hemstyr .hs-anp-b:active { opacity: 0.55; }
+
+/* Samlade rutor (2026-12-18): en ruta per del och delens fönster */
+#hemstyr .hs-gtile .hs-gchev { position: absolute; right: 22px; top: 18px; font-size: 40px; line-height: 40px; font-weight: 300; color: rgba(235, 240, 245, 0.45); }
+#hemstyr .hs-gtile.on .hs-gchev { color: rgba(28, 28, 30, 0.45); }
+#hemstyr .hs-gtile .hs-name { font-size: 23px; font-weight: 700; }
+#hemstyr .on.k-person .hs-ic { background: #30D158; color: #FFFFFF; }
+#hemstyr .k-app .hs-ic { color: #FFFFFF; background: #0A84FF; }
+#hemstyr .k-camera .hs-ic { color: #FFFFFF; background: #5E5CE6; }
+#hemstyr .k-smoke .hs-ic { color: #FFFFFF; background: #30D158; }
+#hemstyr .hs-tile.larm, #hemstyr .hs-tile.larm.on { background: #FF453A; color: #FFFFFF; }
+#hemstyr .hs-tile.larm .hs-ic { background: #FFFFFF; color: #FF453A; }
+#hemstyr .hs-tile.larm .hs-sub { color: rgba(255, 255, 255, 0.85); }
+#hemstyr .hs-grp .hs-anp-title { left: 0; }
+#hemstyr .hs-grp-body { position: absolute; left: 48px; right: 48px; top: 150px; bottom: 36px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#hemstyr .hs-grp-body .hs-row .hs-tile:nth-child(4n) { margin-right: 16px; }
+#hemstyr .hs-grp-body .hs-tile { width: 280px; margin-right: 14px; }
+/* Kameran i kortet */
+#hemstyr .hs-cam { white-space: normal; font-size: 20px; text-align: center; }
+#hemstyr .hs-cam-img { display: block; max-width: 100%; max-height: 560px; margin: 0 auto; border-radius: 24px; background: #000; }
+
+/* Samlade rutor: O.R.T.I.-samtalet blir en ruta, rutorna får hela bredden; samtalet öppnas i ett fönster */
+#hemstyr.v-samlad .hs-body .hs-chat { display: none; }
+#hemstyr.v-samlad .hs-grid { width: auto; right: 0; }
+#hemstyr.v-samlad .hs-chips { right: 300px; }
+#hemstyr.v-samlad .hs-groups .hs-tile:nth-child(4n) { margin-right: 16px; }
+#hemstyr .k-chat .hs-ic { color: #FFFFFF; background: #D9A441; }
+#hemstyr .hs-chatcard { padding: 0; }
+#hemstyr .hs-chatcard .hs-chat { display: block; position: absolute; left: 0; right: 0; top: 0; bottom: 0; width: auto; border-radius: 44px; background: transparent; }
+#hemstyr .hs-chatcard .hs-x { right: 36px; top: 22px; z-index: 2; }
+#hemstyr .hs-chatcard .hs-msg { max-width: 860px; }
