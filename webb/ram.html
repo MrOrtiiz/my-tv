@@ -25,7 +25,7 @@
   var dir = FLIKAR[flik];
   var root = new URL('../', location.href).href;
   // Paddan: samma repo på grenen main (…/MrOrtiiz/my-tv/<gren eller commit>/ → …/main/); lokalt samma rot.
-  var src = flik === 'paddan' ? root.replace(/(\/MrOrtiiz\/my-tv\/)[^\/]+\/$/i, '$1main/') : root;
+  var src = flik === 'paddan' ? root.replace(/(\/MrOrtiiz\/my-tv\/).+\/$/i, '$1main/') : root;
   var strom = null;
   try { strom = JSON.parse(localStorage.getItem('webb.strom') || 'null'); } catch (e) { strom = null; }
 
