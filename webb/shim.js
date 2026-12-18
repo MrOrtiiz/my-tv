@@ -144,14 +144,14 @@
   // Paddan-fliken: O.R.T.I. Hems Anpassa (tv/hemstyr.js, Prefs 'hemstyr.anpassa') är samma som Hemmas, som valvet
   // läser (webb/valv.js HEMMA, hemma.hemstyr.anpassa). Läses därifrån, skrivs dit, och valvet synkas när den sparas.
   if (FLIK === 'paddan' && LS) {
-    var HEMP = 'webb.hemma:fmtv.prefs', ANP = 'hemstyr.anpassa';
+    var HEMP = 'webb.hemma:fmtv.prefs', DELADE = ['hemstyr.anpassa', 'bilder.url'];   // + bildspelets adress (2026-12-18)
     var getP = S.getItem, setP = S.setItem;
     S.getItem = function (k) {
       var v = getP.call(this, k);
       if (this !== LS || String(k) !== 'fmtv.prefs') return v;
       try {
         var hp = parse(rawGet.call(LS, HEMP)) || {}, o = parse(v) || {};
-        if (hp[ANP] !== undefined) o[ANP] = hp[ANP]; else delete o[ANP];
+        DELADE.forEach(function (ANP) { if (hp[ANP] !== undefined) o[ANP] = hp[ANP]; else delete o[ANP]; });
         return JSON.stringify(o);
       } catch (e) { return v; }
     };
@@ -159,10 +159,13 @@
       setP.call(this, k, v);
       if (this !== LS || String(k) !== 'fmtv.prefs') return;
       try {
-        var o = parse(String(v)) || {}, hp = parse(rawGet.call(LS, HEMP)) || {};
-        if (JSON.stringify(o[ANP]) === JSON.stringify(hp[ANP])) return;
-        if (o[ANP] === undefined || o[ANP] === null) delete hp[ANP]; else hp[ANP] = o[ANP];
-        rawSet.call(LS, HEMP, JSON.stringify(hp));
+        var o = parse(String(v)) || {}, hp = parse(rawGet.call(LS, HEMP)) || {}, andrad = false;
+        DELADE.forEach(function (ANP) {
+          if (JSON.stringify(o[ANP]) === JSON.stringify(hp[ANP])) return;
+          if (o[ANP] === undefined || o[ANP] === null) delete hp[ANP]; else hp[ANP] = o[ANP];
+          andrad = true;
+        });
+        if (andrad) rawSet.call(LS, HEMP, JSON.stringify(hp));
       } catch (e) {}
     };
     window.WEBB_hemstyrSparad = function () {

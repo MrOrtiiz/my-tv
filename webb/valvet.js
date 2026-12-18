@@ -45,6 +45,7 @@
     ['hemma.hass.token', 'Home Assistant-token', 'nyckel', 'Hemma'],
     ['hemma.hass.fjarr', 'Home Assistant utifrån (Nabu Casa)', 'länk', 'Hemma'],
     ['hemma.hemstyr.anpassa', 'O.R.T.I. Hem: ordning, namn och utseende (Paddan)', 'val', 'Hemma'],
+    ['hemma.bilder.url', 'Paddan-bilder (skärmsläckarens bilder från Drive)', 'länk', 'Hemma'],
     ['connect.tvs', 'TV:arna som kopplats i Connect', 'val', 'O.R.T.I. Connect'],
     ['webb.topics', 'Webbens kopplingskoder (samma i alla webbläsare)', 'val', 'O.R.T.I. Connect'],
     ['connect.hus', 'Kanalen där TV:arna anmäler sig', 'val', 'O.R.T.I. Connect']
@@ -61,7 +62,8 @@
     // Home Assistant (2026-12-08): TV:arna hemma och Paddan (tv/hass.js läser hass.url och hass.token i fmtv.prefs)
     {v: 'hemma.hass.url', p: 'hass.url', g: 'hemma'}, {v: 'hemma.hass.token', p: 'hass.token', g: 'hemma'},
     // O.R.T.I. Hems Anpassa på Paddan (tv/hemstyr.js, 2026-12-18)
-    {v: 'hemma.hemstyr.anpassa', p: 'hemstyr.anpassa', g: 'hemma'}
+    {v: 'hemma.hemstyr.anpassa', p: 'hemstyr.anpassa', g: 'hemma'},
+    {v: 'hemma.bilder.url', p: 'bilder.url', g: 'hemma'}
   ];
   ['kal.url', 'kal.on', 'tomtomKey', 'hul.url', 'orti.engine', 'orti.azureKey', 'orti.azureRegion', 'orti.azureVoice',
     'orti.azureVoiceEn', 'orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'].forEach(function (k) {

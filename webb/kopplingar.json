@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "uppdaterad": "2026-12-10",
+  "uppdaterad": "2026-12-18",
   "om": "Alla kopplingar i O.R.T.I. (Free My TV, My TV på webben, O.R.T.I. Connect och servrarna). Repot är publikt: här står bara vad kopplingen gör och vilka valvnycklar den använder, aldrig nycklar, lösenord eller e-post. Konto, e-post och anteckningar skrivs in på sidan Valvet och kopplingar och sparas krypterat i valvet. Regel: varje ny koppling läggs till här samma dag (CLAUDE.md).",
   "kategorier": [
     {"id": "server", "namn": "Egna servrar (Cloudflare)"},
@@ -445,6 +445,13 @@
       "id": "server", "namn": "O.R.T.I.-servern (Mac mini + PC)", "kategori": "planerat", "status": "planerad",
       "vad": "Egen server för O.R.T.I. med Tailscale, AI-bryggan (LiteLLM, Ollama som reserv) och minnet. Home Assistant bor på PC:n (beslut 2026-12-10, ingen EliteDesk); Mac minin blir Core.",
       "var": ["Hemma"], "konto": "", "nycklar": [], "utanforValvet": "", "registrerad": "2026-12-03"
+    },
+    {
+      "id": "paddan-bilder", "namn": "Paddan-bilder (bildspel i Paddans skärmsläckare)", "kategori": "hem", "status": "aktiv",
+      "vad": "Ett eget Google Apps Script (webbapp) lämnar ut bilderna i Drive-mappen Paddan-bilder till Paddans skärmsläckare, en ny bild var 30:e sekund. Mappen delas aldrig: bara adressen med nyckeln ger bilderna. Samma adress med ?a=ladda är en sida där mobilen lägger till bilder i mappen.",
+      "var": ["Paddan", "Webb"], "konto": "Google-kontot som äger skriptet (script.google.com)", "nycklar": ["hemma.bilder.url"],
+      "utanforValvet": "Mappens id och nyckeln ligger i skriptets egenskaper (MAPP, NYCKEL).",
+      "filer": ["tools/paddan-bilder/Code.gs", "tools/paddan-bilder/Ladda.html", "tv/hemstyr.js"], "registrerad": "2026-12-18"
     }
   ]
 }
