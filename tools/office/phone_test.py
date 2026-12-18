@@ -223,6 +223,18 @@ async def main():
         await ph.wait_for_timeout(4000)
         aa = await kt.evaluate("Arshjul.doc().acts.filter(function(a){return a.title==='Inventering vår';}).map(function(a){return [a.ring,a.from,a.to,a.status];})")
         rec('Ny aktivitet i årshjulet från mobilen (2027, lager, fastställd)', aa == [['lager', '2027-03-15', '2027-03-19', 'fast']] and await kt.evaluate("Arshjul.doc().acts.length") == na + 1, aa)
+        nr0 = await kt.evaluate("Arshjul.doc().rings.length")
+        await ph.evaluate("Array.prototype.filter.call(document.querySelectorAll('#officeCtl .btn'), function(b){return b.textContent==='+ Nytt område';})[0].click()")
+        await ph.wait_for_timeout(300)
+        await ph.evaluate("""(function(){ var f=document.querySelector('#officeCtl .hform');
+          function set(lab, v){ Array.prototype.filter.call(f.querySelectorAll('.hfld'), function(x){return x.querySelector('.hlab').textContent===lab;})[0].querySelector('input,select,textarea').value=v; }
+          set('Namn', 'Ledighet och bemanning'); set('Färg', '#d98cc8'); f.querySelector('.btn.pri').click(); })()""")
+        await ph.wait_for_timeout(4000)
+        rg = await kt.evaluate("Arshjul.doc().rings.map(function(r){return [r.id,r.name,r.c];})")
+        tracks = await kt.evaluate("(function(){ Arshjul.open('arshjul'); var n=document.querySelectorAll('.hj-track').length; Arshjul.close(); return n; })()")
+        rec('Nytt område från mobilen: sparas i filen och blir en ring till på TV:n', len(rg) == nr0 + 1 and rg[-1][1] == 'Ledighet och bemanning' and rg[-1][2] == '#d98cc8', [rg[-1], tracks])
+        phr = await ph.evaluate("Array.prototype.filter.call(document.querySelectorAll('#officeCtl .hitem .ht'), function(x){return x.textContent==='Ledighet och bemanning';}).length")
+        rec('Området syns i listan Områden i mobilen', phr == 1, phr)
         await ph.evaluate("""(function(){ var s=Array.prototype.filter.call(document.querySelectorAll('#officeCtl .row'), function(r){return r.querySelector('.lab') && r.querySelector('.lab').textContent==='Ansvarig';})[0].querySelector('select');
           s.value='Yuri'; s.onchange(); })()""")
         await ph.wait_for_timeout(2500)
