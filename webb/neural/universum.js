@@ -78,17 +78,23 @@ let track = null; // objekt som kameran följer
 let areas = [], planets = [], moons = [], rels = [], P = null, NP = 0, stars = [], microLinks = [];
 const MAXP = 4200;
 
+const STYLE_DRIFT = {scale: 1, tiltVar: .15, ecc: 0, rings: 4, pstyle: 'lattice'};
 const STYLE = {
   moln: {scale: 1, tiltVar: .9, ecc: 0, rings: 3, pstyle: 'shells'},
   ai: {scale: 1, tiltVar: .25, ecc: .05, rings: 3, pstyle: 'filaments'},
   hem: {scale: 1.05, tiltVar: .12, ecc: 0, rings: 4, pstyle: 'disk'},
   skarmar: {scale: 1, tiltVar: 0, ecc: 0, rings: 3, pstyle: 'rings'},
   framtid: {scale: .72, tiltVar: .3, ecc: 0, rings: 2, pstyle: 'dense'},
-  drift: {scale: 1, tiltVar: .15, ecc: 0, rings: 4, pstyle: 'lattice'},
   jobb: {scale: .95, tiltVar: .05, ecc: 0, rings: 3, pstyle: 'quiet'},
   familj: {scale: 1.05, tiltVar: .18, ecc: .03, rings: 2, pstyle: 'soft'},
   data: {scale: 1.05, tiltVar: .55, ecc: .28, rings: 3, pstyle: 'dynamic'},
-  media: {scale: 1, tiltVar: .2, ecc: 0, rings: 3, pstyle: 'waves'}
+  media: {scale: 1, tiltVar: .2, ecc: 0, rings: 3, pstyle: 'waves'},
+  // SELMA-hjärnans fem system
+  stickan: {scale: 1.05, tiltVar: .1, ecc: 0, rings: 3, pstyle: 'rings'},
+  planering: {scale: 1, tiltVar: .2, ecc: .05, rings: 3, pstyle: 'disk'},
+  lager: {scale: .95, tiltVar: .1, ecc: 0, rings: 2, pstyle: 'lattice'},
+  agent: {scale: 1, tiltVar: .25, ecc: .05, rings: 3, pstyle: 'filaments'},
+  drift: STYLE_DRIFT
 };
 
 function rotMat(ax, az) { const ca = Math.cos(ax), sa = Math.sin(ax), cz = Math.cos(az), sz = Math.sin(az);
@@ -335,8 +341,8 @@ function refreshColors() {
   const st = NU.settings;
   for (const k in sprites) delete sprites[k];
   for (const A of areas) A.rgb = sat(hexRgb(st.colors[A.id] || A.a.color), st.saturation);
-  S.coreRgb = sat(hexRgb('#E3AE4A'), st.saturation); S.cream = hexRgb('#FFF1CF');
-  S.shellRgb = sat(hexRgb('#8FB8D0'), st.saturation * .8);
+  S.coreRgb = sat(hexRgb(NU.SELMA ? '#3FC48A' : '#E3AE4A'), st.saturation); S.cream = hexRgb(NU.SELMA ? '#F3DDAE' : '#FFF1CF');
+  S.shellRgb = sat(hexRgb(NU.SELMA ? '#7FC9A8' : '#8FB8D0'), st.saturation * .8);
   S.statusRgb = {}; for (const k in NU.STATUS) S.statusRgb[k] = sat(hexRgb(NU.STATUS[k].c), Math.max(.7, st.saturation));
   S.dirtyColors = false;
 }
@@ -494,7 +500,7 @@ function draw(dt, STT) {
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   // bakgrund
   const bgA = st.bg * (night ? .5 : 1);
-  ctx.fillStyle = '#02060D'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = NU.SELMA ? '#020605' : '#02060D'; ctx.fillRect(0, 0, w, h);
   const gr = ctx.createRadialGradient(CX, CY, 0, CX, CY, Math.max(w, h) * .7);
   gr.addColorStop(0, rgba([7, 21, 36], .9 * clamp(bgA, 0, 1.5))); gr.addColorStop(.55, rgba([4, 12, 22], .5 * clamp(bgA, 0, 1.5))); gr.addColorStop(1, 'rgba(3,5,9,0)');
   ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);

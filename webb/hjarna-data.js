@@ -19,7 +19,7 @@ const REG={
   hem:{n:'Hemma',p:[-0.15,0.85,0.5],t:'Home Assistant, PC:n och allt i huset.'},
   media:{n:'Film, TV och musik',p:[0.15,-0.05,-1.02],t:'IPTV, Plex, Spotify, TMDB och resten.'},
   data:{n:'Sport, väder och bilen',p:[0.15,-0.05,1.02],t:'Barça, vädret, trafiken och bilarna.'},
-  jobb:{n:'Jobbet',p:[-1.12,0.22,-0.6],t:'Jobbets O.R.T.I.: kalendern, årshjulet, Mission Control och genvägarna.'},
+  jobb:{n:'SELMA',p:[-1.12,0.22,-0.6],t:'Allt som rör jobbet hör till S.E.L.M.A sedan 18 dec 2026: jobbstickan, årshjulet, kalendern, lagerkartan och SELMA-agenten. Här syns bara en sammanfattning; detaljerna finns i SELMA-hjärnan.'},
   drift:{n:'Kod och drift',p:[-1.12,0.22,0.6],t:'GitHub, konton, backup och allt som håller igång resten.'},
   framtid:{n:'Mac mini och Core',p:[-1.0,-0.58,0],t:'Det som kommer med Mac minin: Core, minnet och den lokala AI:n.'},
   familj:{n:'Familjen',p:[1.12,-0.45,0],t:'iPhone-appen, familjens moln, resläget och det som kommer för hela familjen.'}

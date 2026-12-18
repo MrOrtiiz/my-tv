@@ -10,16 +10,44 @@
 'use strict';
 const NU = window.NU = window.NU || {};
 
+// Två hjärnor (uppdelningen 18 dec 2026): O.R.T.I. = allt privat, S.E.L.M.A = allt som rör jobbet.
+// window.NU_VARIANT = 'selma' (selma-hjarna.html) eller ?selma ger SELMA-hjärnan; annars O.R.T.I.:s.
+NU.VARIANT = window.NU_VARIANT || (new URLSearchParams(location.search).has('selma') ? 'selma' : 'orti');
+NU.SELMA = NU.VARIANT === 'selma';
+
 // Tio solsystem: hjärnans områden (REG i hjarna-data.js) med var sin färg. Ordningen styr bara placeringen.
+// Systemet jobb heter SELMA i O.R.T.I.:s hjärna: där syns bara en sammanfattning, detaljerna finns i SELMA-hjärnan.
 NU.AREA_ORDER = ['ai', 'hem', 'skarmar', 'moln', 'framtid', 'drift', 'jobb', 'familj', 'data', 'media'];
 NU.AREA_COLOR = {
   moln: '#509EFF', ai: '#A58AFF', hem: '#42D9AA', skarmar: '#48DFF5', framtid: '#E3AE4A',
-  drift: '#6475E8', jobb: '#CBD5E1', familj: '#E88EBD', data: '#F28B42', media: '#D05EE8'
+  drift: '#6475E8', jobb: '#3FC48A', familj: '#E88EBD', data: '#F28B42', media: '#D05EE8'
 };
 NU.AREA_FALLBACK = {
   moln: 'Molnet', ai: 'AI och röst', hem: 'Hemma', skarmar: 'Skärmar och appar', framtid: 'Mac mini och Core',
-  drift: 'Kod och drift', jobb: 'Jobbet', familj: 'Familjen', data: 'Sport, väder och bilen', media: 'Film, TV och musik'
+  drift: 'Kod och drift', jobb: 'SELMA', familj: 'Familjen', data: 'Sport, väder och bilen', media: 'Film, TV och musik'
 };
+
+// SELMA-hjärnan: fem system för jobbet. Bara delar ur de publika källorna (kopplingar.json, roadmap-data.js,
+// hjarna-data.js) som rör jobbet tas med; inga jobbdata hämtas. Allt annat hör till O.R.T.I. och visas inte.
+NU.SELMA_AREAS = {
+  stickan: {n: 'Jobbstickan', c: '#3FC48A', t: 'TV:n på jobbet med S.E.L.M.A: kodlåset, påminnelserna, ankomsthälsningen och genvägarna.'},
+  planering: {n: 'Årshjul och kalender', c: '#E2B866', t: 'HUL:s årshjul, jobbkalendern och Jira-fönstret som kommer.'},
+  lager: {n: 'Lager och Myloc', c: '#7FD8C3', t: 'Lagerkartan för HUL Årsta och databasen bakom den (eget privat repo, inte my-tv).'},
+  agent: {n: 'SELMA-agenten', c: '#F3DDAE', t: 'S.E.L.M.A:s röst och svar: Claude, Fish Audio och Azure-reserven.'},
+  drift: {n: 'SELMA:s drift', c: '#5FA88A', t: 'Det som håller jobbets delar igång: reläet, jsDelivr, Connect och GitHub.'}
+};
+NU.SELMA_OF = {
+  'stick': 'stickan', 'k:kodlaset': 'stickan', 'k:ankomst': 'stickan', 'k:genvagar-iphone': 'stickan', 'k:mission': 'stickan', 'k:kasta': 'stickan',
+  'k:arshjul': 'planering', 'k:kalender': 'planering',
+  'k:lagerkarta': 'lager', 'k:supabase': 'lager',
+  'k:claude-api': 'agent', 'k:fish': 'agent', 'k:fishproxy': 'agent', 'k:azure': 'agent',
+  'k:relay': 'drift', 'k:jsdelivr': 'drift', 'connect': 'drift', 'k:github': 'drift'
+};
+if (NU.SELMA) {
+  NU.AREA_ORDER = Object.keys(NU.SELMA_AREAS);
+  NU.AREA_COLOR = {}; NU.AREA_FALLBACK = {};
+  for (const [k, a] of Object.entries(NU.SELMA_AREAS)) { NU.AREA_COLOR[k] = a.c; NU.AREA_FALLBACK[k] = a.n; }
+}
 NU.STATUS = {
   installerat: {n: 'Installerat', c: '#8FD3F0', sym: '●'},
   kommer: {n: 'Kommer', c: '#E3AE4A', sym: '◌'},
@@ -94,13 +122,20 @@ function build(reg) {
     sources: {register: false, roadmap: HAVE_RM, hjarnaData: HAVE_HD, demo: false}, stages: HAVE_RM ? G('STAGES') : []};
 
   NU.AREA_ORDER.forEach((k, i) => {
-    const a = {id: k, idx: i, name: (REG && REG[k] && REG[k].n) || NU.AREA_FALLBACK[k], text: (REG && REG[k] && REG[k].t) || '',
+    const sa = NU.SELMA ? NU.SELMA_AREAS[k] : null;
+    const a = {id: k, idx: i, name: sa ? sa.n : (REG && REG[k] && REG[k].n) || NU.AREA_FALLBACK[k], text: sa ? sa.t : (REG && REG[k] && REG[k].t) || '',
       color: NU.AREA_COLOR[k], comps: []};
     m.areas.push(a); m.areaById[k] = a;
   });
 
   const add = c => {
     if (m.byId[c.id]) return m.byId[c.id];
+    // SELMA-hjärnan: bara jobbets delar, i SELMA:s fem system. Övriga byggs men räknas inte (inga planeter, inga kopplingar).
+    if (NU.SELMA) {
+      const to = NU.SELMA_OF[c.id] || (c.area === 'jobb' ? (/Jira|kalender|årshjul/i.test(c.name) ? 'planering' : 'stickan') : null);
+      if (!to) return Object.assign({functions: [], nb: new Set()}, c);
+      c.area = to;
+    }
     c = Object.assign({description: '', registeredAt: null, installedAt: null, installedSrc: null, plannedAt: null, lastVerifiedAt: null,
       where: [], files: [], functions: [], conflicts: [], solutions: [], links: [], note: ''}, c);
     if (!m.areaById[c.area]) c.area = 'drift';
@@ -169,7 +204,8 @@ function build(reg) {
   for (const k of krockList) {
     const mm = KROCK_REL.find(([re]) => re.test(k.title));
     k.rel = (mm ? mm[1] : []).map(ref).filter(Boolean);
-    k.area = k.area || (k.rel.length ? m.byId[k.rel[0]].area : null);
+    if (NU.SELMA && !k.rel.length) continue;
+    k.area = NU.SELMA ? m.byId[k.rel[0]].area : k.area || (k.rel.length ? m.byId[k.rel[0]].area : null);
     k.solved = /^Beslutat|Klart/.test(k.fix || '') || /^Klart/.test(k.when || '');
     for (const r of k.rel) { m.byId[r].conflicts.push(k); if (k.fix) m.byId[r].solutions.push(k); }
     for (let i = 0; i < k.rel.length; i++) for (let j = i + 1; j < k.rel.length; j++) rel(k.rel[i], k.rel[j], 'konflikt', k.source);

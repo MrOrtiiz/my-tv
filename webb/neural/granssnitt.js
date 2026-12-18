@@ -45,7 +45,10 @@ NU.loadModel(m => {
 // ======================================================================================================
 function mountGuardian() {
   nav.level = 0;
-  try { if (window.OrtiUggla) { owl = OrtiUggla.mount($('owl'), {detail: MOBILE() ? 'mobil' : 'dator'}); owl.set('redo'); } } catch (e) { owl = null; }
+  try {
+    if (NU.SELMA && window.OrtiSelma) { owl = OrtiSelma.mount($('owl'), {}); owl.set('redo'); }
+    else if (!NU.SELMA && window.OrtiUggla) { owl = OrtiUggla.mount($('owl'), {detail: MOBILE() ? 'mobil' : 'dator'}); owl.set('redo'); }
+  } catch (e) { owl = null; }
   S.Mgoal = 0; S.M = 0; S.goal.dist = 14; S.cam.dist = 14;
   $('b-open-brain').onclick = openFromGuardian;
   setTimeout(() => $('b-open-brain').focus(), 300);
@@ -109,7 +112,7 @@ function refreshChrome() {
   // nivåraden: alla fem nivåer syns alltid och går att trycka på (brödsmulor med nästa steg i grått)
   const A = nav.area && model.areaById[nav.area], C = nav.comp && model.byId[nav.comp];
   const lv = nav.level;
-  const steps = [[0, 'Ugglan'], [1, 'Hjärnan'], [2, S.altMode ? MODES.find(m => m[0] === S.altMode)[1] : 'Universum'], [3, A ? A.name : 'Solsystem'], [4, C ? C.name : 'Komponent']];
+  const steps = [[0, NU.SELMA ? 'S.E.L.M.A' : 'Ugglan'], [1, 'Hjärnan'], [2, S.altMode ? MODES.find(m => m[0] === S.altMode)[1] : 'Universum'], [3, A ? A.name : 'Solsystem'], [4, C ? C.name : 'Komponent']];
   $('crumbs').innerHTML = steps.map(([k, n], i) => (i ? '<span class="sep">›</span>' : '') + `<button type="button" data-c="${k}" class="${k === lv ? 'cur' : k > lv ? 'next' : ''}"${k === 3 && A ? ` style="color:${A.color}"` : ''}${k === lv ? ' aria-current="step"' : ''}>${esc(n)}</button>`).join('');
   $('crumbs').querySelectorAll('button').forEach(b => b.onclick = () => {
     const c = +b.dataset.c;
@@ -251,7 +254,8 @@ function renderArea(A) {
   if (tab === 'oversikt') {
     h += `<p>${esc(A.text)}</p><dl><dt>Komponenter</dt><dd>${A.comps.length}</dd><dt>Installerat</dt><dd>${cnt('installerat')}</dd><dt>Kommer</dt><dd>${cnt('kommer')}</dd><dt>Förslag</dt><dd>${cnt('forslag')}</dd><dt>Underfunktioner</dt><dd>${A.comps.reduce((a, c) => a + c.functions.length, 0)}</dd><dt>Kopplingar ut</dt><dd>${Object.values(cross).reduce((a, b) => a + b, 0)} till ${Object.keys(cross).length} områden</dd><dt>Krockar</dt><dd>${conf.length}</dd></dl>`;
     h += `<div class="note">Omloppsbanorna visar vilket område en del hör till, inte tekniska beroenden. Beroenden är de tunna filamenten.</div>`;
-    if (A.id === 'jobb') h += `<div class="note">Jobbet visas bara som en allmän systembild ur det publika registret. Inga jobbdata hämtas eller kopieras hit.</div>`;
+    if (A.id === 'jobb' || NU.SELMA) h += `<div class="note">Jobbet visas bara som en allmän systembild ur det publika registret. Inga jobbdata hämtas eller kopieras hit.</div>`;
+    if (A.id === 'jobb' && !NU.SELMA) h += `<p><a class="ib" href="selma-hjarna.html">Öppna SELMA-hjärnan</a></p>`;
   } else if (tab === 'komponenter') {
     h += `<div class="list">${A.comps.map(c => compBtn(c)).join('')}</div>`;
   } else if (tab === 'kopplingar') {
