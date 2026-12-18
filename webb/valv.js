@@ -39,7 +39,8 @@ var Valv = (function () {
   // Hemmas egen kalender (fliken Hemma, tv/kalender.js): den privata, skild från jobbets.
   // + O.R.T.I. Hems Anpassa (Paddan, tv/hemstyr.js, 2026-12-18): webbens Paddan-flik delar den med Hemma (shim.js).
   // + bildspelet i Paddans vila (tools/paddan-bilder, 2026-12-18): webbappens adress med nyckeln.
-  var HEMMA = ['kal.url', 'kal.on', 'kal.extra', 'hemstyr.anpassa', 'bilder.url'], HP = 'webb.hemma:fmtv.prefs';
+  // + Gäst-wifi i O.R.T.I. Hem (Paddan, 2026-12-19): gästnätets namn och lösenord för QR-koden.
+  var HEMMA = ['kal.url', 'kal.on', 'kal.extra', 'hemstyr.anpassa', 'bilder.url', 'gast.namn', 'gast.losen'], HP = 'webb.hemma:fmtv.prefs';
   // Home Assistant: adressen och token, bara som valvets kopia (inte i webbens Hemma, som inte når hemnätet).
   var HASS = ['hass.url', 'hass.token', 'hass.fjarr'], HASSK = 'webb.valv.hass';
   var ITER = 310000;
