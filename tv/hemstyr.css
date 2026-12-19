@@ -369,3 +369,10 @@
   color: #FFFFFF; font-size: 40px; line-height: 96px; text-align: center; cursor: pointer; }
 #hemstyr .hs-kod-k:active { background: rgba(255, 255, 255, 0.28); }
 #hemstyr .hs-kod-k.tom { background: transparent; cursor: default; }
+
+/* Paddans batteri (2026-12-19) */
+#hemstyr .hs-pbatt { display: inline-block; margin-right: 22px; vertical-align: middle; color: rgba(255, 255, 255, 0.85); white-space: nowrap; }
+#hemstyr .hs-pbatt svg { vertical-align: middle; margin-right: 8px; }
+#hemstyr .hs-pbatt-t { font-size: 26px; font-weight: 500; vertical-align: middle; }
+#hemstyr .hs-pbatt.laddar { color: #30D158; }
+#hemstyr .hs-pbatt.lag { color: #FF453A; }

@@ -95,6 +95,29 @@
     if (k === 461 || k === 27 || k === 8 || k === 10009) { e.preventDefault(); e.stopPropagation(); webbStang(); }
   }, true);
 
+  // Ny version (2026-12-19, Yuri: "starta om knappen syns fortfarande inte"): var tionde minut frågar plattan GitHub
+  // efter senaste commit på main. Är den nyare än den som körs laddas sidan om när panelen vilar (utan intro), så att
+  // det som förs in kommer fram utan att någon startar om appen.
+  var KOR = window.FMTV_LOADER && FMTV_LOADER.commit ? String(FMTV_LOADER.commit) : '';
+  function nyVersion() {
+    if (!KOR || document.hidden) return;
+    var x = new XMLHttpRequest();
+    try {
+      x.open('GET', 'https://api.github.com/repos/MrOrtiiz/my-tv/commits/main', true);
+      x.setRequestHeader('Accept', 'application/vnd.github.sha');
+      x.timeout = 8000;
+      x.onload = function () {
+        var s = String(x.responseText || '').trim();
+        if (!/^[0-9a-f]{40}$/.test(s) || s.slice(0, KOR.length) === KOR) return;
+        if (!(window.HemStyr && HemStyr.vila && HemStyr.vila()) || webb) return;   // väntar tills plattan vilar
+        try { sessionStorage.setItem('fmtv.introHoppa', '1'); } catch (e) {}
+        location.reload();
+      };
+      x.send();
+    } catch (e) {}
+  }
+  setInterval(nyVersion, 600000);
+
   // Nyaste koden även utan omstart: när appen kommer tillbaka och sidan är äldre än en timme laddas den om.
   var loadedAt = Date.now();
   document.addEventListener('visibilitychange', function () {

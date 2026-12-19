@@ -67,6 +67,8 @@
  *             och väcker skärmen; samma text går till Google-högtalarna från Home Assistant.
  *   kod       (2026-12-19) Anpassa → Utseende: en kod (fyra siffror, i hemstyr.anpassa och valvet) som Paddan frågar
  *             efter innan Anpassa öppnas. Starta om (laddar om My TV med den nyaste koden) står överst på startsidan.
+ *   batteri   (2026-12-19) Paddans batteri i procent överst bredvid klockan (navigator.getBattery på Paddan, annars
+ *             sensor.paddan_battery_level), grönt när den laddar och rött under 20 %.
  *   kalender  (2026-12-19, Yuri: "klickar på kalendern så vill jag att den ska öppnas upp") Ett tryck på kalendern i
  *             Idag, eller på nästa händelse i vilan, öppnar fönstret Kalender: alla kalendrar de kommande 30 dagarna,
  *             dag för dag, med tid, plats och kalenderns namn och färg (calendar.get_events, hämtas var 5:e minut).
@@ -228,6 +230,8 @@ var HemStyr = (function () {
     brand.appendChild(line);
     top.appendChild(brand);
     var acts = el('div', 'hs-acts');
+    els.batt = el('span', 'hs-pbatt', '');   // Paddans batteri (2026-12-19)
+    acts.appendChild(els.batt);
     els.clock = el('span', 'hs-clock', '');
     acts.appendChild(els.clock);
     acts.appendChild(button('hs-btn', 'Släck allt', function () {
@@ -296,7 +300,8 @@ var HemStyr = (function () {
     root.addEventListener('keyup', function (e) { e.stopPropagation(); }, false);
     document.body.appendChild(root);
     look();
-    if (window.Hass) Hass.onChange(paminnLyssna);   // kalenderns påminnelser (orti_paminnelse)
+    if (window.Hass) Hass.onChange(paminnLyssna);
+    if (window.Hass) Hass.onChange(function () { if (!batt.live) drawBatt(); });   // kalenderns påminnelser (orti_paminnelse)
     if (window.Hass) Hass.onChange(function () { if (opened) { render(); if (sheetId && !dragging) drawSheet(); else if (grp.key && !sheetId && !(grp.key === 'gast' && gastAndra)) drawGroup(); } });
   }
 
@@ -1982,9 +1987,45 @@ var HemStyr = (function () {
 
   // MARK: - Öppna och stänga
 
+  // MARK: - Paddans batteri (2026-12-19, Yuri: "jag vill även att paddans batteri procent syns")
+
+  // På Paddan: plattans eget batteri (navigator.getBattery, direkt). Annars (webbens Paddan-flik): Home Assistant-appens
+  // sensorer på plattan, sensor.paddan_battery_level och sensor.paddan_battery_state.
+  var batt = {niva: -1, laddar: false, live: false};
+  (function () {
+    if (!window.FMTVAndroid || !navigator.getBattery) return;
+    try {
+      navigator.getBattery().then(function (b) {
+        function upd() { batt.live = true; batt.niva = Math.round(b.level * 100); batt.laddar = !!b.charging; drawBatt(); }
+        upd();
+        b.addEventListener('levelchange', upd);
+        b.addEventListener('chargingchange', upd);
+      }, function () {});
+    } catch (e) {}
+  })();
+  function drawBatt() {
+    if (!els.batt) return;
+    var niva = batt.niva, laddar = batt.laddar;
+    if (!batt.live && window.Hass && Hass.status() === 'ok') {
+      var s = state('sensor.paddan_battery_level'), ls = state('sensor.paddan_battery_state');
+      var n = s ? parseInt(s.state, 10) : NaN;
+      niva = isNaN(n) ? -1 : n;
+      laddar = !!(ls && /charging|full/i.test(ls.state) && !/discharging|not_charging/i.test(ls.state));
+    }
+    if (niva < 0) { els.batt.style.display = 'none'; return; }
+    els.batt.style.display = '';
+    els.batt.className = 'hs-pbatt' + (laddar ? ' laddar' : niva <= 20 ? ' lag' : '');
+    var w = Math.max(2, Math.round(niva / 100 * 22));
+    els.batt.innerHTML = '<svg viewBox="0 0 32 16" width="40" height="20"><rect x="1" y="1" width="26" height="14" rx="3.5" fill="none" ' +
+      'stroke="currentColor" stroke-width="2"/><rect x="28.5" y="5" width="2.5" height="6" rx="1" fill="currentColor"/>' +
+      '<rect x="3" y="3" width="' + w + '" height="10" rx="2" fill="currentColor"/></svg>' +
+      '<span class="hs-pbatt-t">' + (laddar ? '⚡' : '') + niva + ' %</span>';
+  }
+
   function tick() {
     var d = new Date(), h = d.getHours(), m = d.getMinutes();
     if (els.clock) els.clock.textContent = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+    drawBatt();
     // Command Center (hemcc.js) stänger anslutningen två minuter efter att den döljs: panelen håller den öppen.
     if (opened && window.Hass) { Hass.start(); fetchInfo(false); }
   }
