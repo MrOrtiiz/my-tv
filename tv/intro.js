@@ -97,7 +97,8 @@
     '#orti-intro.orti-intro-out{opacity:0}' +
     '#orti-intro video{display:block;position:static;width:100%;height:100%;margin:0;padding:0;border:0;outline:0;' +
     'background:' + BG + ';-o-object-fit:contain;object-fit:contain;object-position:50% 50%;' +
-    'transform:none;filter:none;opacity:1;pointer-events:none}' +
+    'transform:none;filter:none;opacity:0;pointer-events:none}' +
+    '#orti-intro.orti-intro-spelar video{opacity:1}' +
     '#orti-intro video::-webkit-media-controls{display:none !important}' +
     '#orti-intro video::-webkit-media-controls-start-playback-button{display:none !important;-webkit-appearance:none}' +
     '#orti-intro video::-webkit-media-controls-overlay-play-button{display:none !important}';
@@ -118,6 +119,9 @@
   v.setAttribute('x-webkit-airplay', 'deny');
   v.setAttribute('aria-hidden', 'true');
   v.setAttribute('tabindex', '-1');
+  // Android WebView (Paddan) ritar en grå play-ikon som affisch innan första bilden (Yuri 2026-12-19: "play ikonen
+  // först sen intron"): en tom genomskinlig affisch, och videon syns först när den spelar.
+  v.setAttribute('poster', 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');
   v.autoplay = true;
   v.controls = false;
   v.loop = false;
@@ -163,7 +167,7 @@
     offAll();
     if (swallowUp) holdKeyUp();
     if (reason === 'hidden' || reason === 'pagehide') { removeLayer(); return; }
-    box.className = 'orti-intro-out';   // sista bilden står kvar under toningen
+    box.className += ' orti-intro-out';   // sista bilden står kvar under toningen
     setTimeout(removeLayer, FADE + 40);
   }
   api.skip = function () { finish('skip'); };
@@ -182,7 +186,7 @@
   }
 
   on(v, 'playing', function () {
-    if (!started) { started = true; api.state = 'playing'; }
+    if (!started) { started = true; api.state = 'playing'; box.className += ' orti-intro-spelar'; }
     lastMove = Date.now();
   });
   on(v, 'timeupdate', function () {
