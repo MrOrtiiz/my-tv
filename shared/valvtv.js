@@ -47,6 +47,8 @@ var ValvTV = (function () {
     if (group === 'hemma') {
       m.push({v: 'hemma.kal.url', p: 'kal.url'}, {v: 'hemma.kal.on', p: 'kal.on'},
         {v: 'hemma.hass.url', p: 'hass.url'}, {v: 'hemma.hass.token', p: 'hass.token'},
+        // Home Assistant utifrån (Nabu Casa, https) för bilder på Paddan (kameran, 2026-12-19), bara från valvet.
+        {v: 'hemma.hass.fjarr', p: 'hass.fjarr', ro: true},
         // O.R.T.I. Hem på Paddan (tv/hemstyr.js, Anpassa, 2026-12-18): ordning, dolda, namn och utseende, åt båda hållen.
         {v: 'hemma.hemstyr.anpassa', p: 'hemstyr.anpassa'},
         // Bildspelet i Paddans vila (tools/paddan-bilder, 2026-12-18): webbappens adress med nyckeln, bara från valvet.

@@ -737,25 +737,40 @@ var HemStyr = (function () {
    *  gav 403 med en gammal. Ett vanligt bildanrop, så inget hinder mellan adresser (Paddans sida och webbens flik).
    *  done(ok, status): status -1 = inget svar. */
   function camImg(id, img, done) {
-    var klar = false, vakt = 0;
-    function slut(ok, kod, varfor) { if (klar) return; klar = true; clearTimeout(vakt); done(ok, kod, varfor || ''); }
+    var klar = false, vakt = 0, steg = [];
+    function slut(ok, kod) { if (klar) return; klar = true; clearTimeout(vakt); done(ok, kod, steg.join(', ')); }
     // Reserven: entity_picture (nyckeln från tillståndet), om signeringen inte går.
-    function reserv(varfor) {
+    function reserv() {
       var cur = state(id), p = cur ? attr(cur).entity_picture : '';
-      if (!p) { slut(false, 0, varfor + ', ingen bildadress'); return; }
+      if (!p) { steg.push('ingen bildadress'); slut(false, 0); return; }
       img.onload = function () { slut(true, 200); };
-      img.onerror = function () { slut(false, 403, varfor + ', reserven nekad'); };
+      img.onerror = function () { steg.push('reserven nekad'); slut(false, 403); };
       img.src = (/^https?:/.test(p) ? p : Hass.url() + p) + (p.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
     }
-    if (!window.Hass || Hass.status() !== 'ok') { done(false, 0, 'ingen kontakt'); return; }
-    vakt = setTimeout(function () { slut(false, -1, 'inget svar'); }, 15000);
-    if (!Hass.request) { reserv('ingen signering'); return; }
+    if (!window.Hass || Hass.status() !== 'ok') { steg.push('ingen kontakt'); slut(false, 0); return; }
+    vakt = setTimeout(function () { steg.push('inget svar'); slut(false, -1); }, 20000);
+    if (!Hass.request) { steg.push('ingen signering'); reserv(); return; }
+    // På Paddan (sidan är https) laddas inte bilder från Home Assistants lokala http-adress (2026-12-19: "signerad bild
+    // nekad" på plattan, fast samma adress fungerar från Macen). Då Nabu Casa (https, Prefs 'hass.fjarr' från valvet)
+    // först, och den lokala adressen som andra försök.
+    var fjarr = '';
+    try { fjarr = typeof Prefs !== 'undefined' && Prefs.hass ? String(Prefs.hass('fjarr', '') || '').trim().replace(/\/+$/, '') : ''; } catch (e) {}
+    var baser = [Hass.url()];
+    if (fjarr && fjarr !== Hass.url()) {
+      if (location.protocol === 'https:' && /^http:/i.test(Hass.url())) baser.unshift(fjarr); else baser.push(fjarr);
+    }
     Hass.request({type: 'auth/sign_path', path: '/api/camera_proxy/' + id, expires: 120}, function (err, res) {
       if (klar) return;
-      if (err || !res || !res.path) { reserv('signering: ' + (err || 'tom')); return; }
-      img.onload = function () { slut(true, 200); };
-      img.onerror = function () { reserv('signerad bild nekad'); };
-      img.src = Hass.url() + res.path;   // ingen extra parameter: signaturen gäller hela adressen
+      if (err || !res || !res.path) { steg.push('signering: ' + (err || 'tom')); reserv(); return; }
+      var n = 0;
+      function prova() {
+        if (n >= baser.length) { reserv(); return; }
+        var bas = baser[n++];
+        img.onload = function () { slut(true, 200); };
+        img.onerror = function () { steg.push((/nabu\.casa|^https:/i.test(bas) ? 'utifrån' : 'lokalt') + ' nekad'); prova(); };
+        img.src = bas + res.path;   // ingen extra parameter: signaturen gäller hela adressen
+      }
+      prova();
     });
   }
   function camLoad(id) {
