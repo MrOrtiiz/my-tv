@@ -1,457 +1,1471 @@
 {
   "v": 1,
-  "uppdaterad": "2026-12-18",
+  "uppdaterad": "2026-12-19",
   "om": "Alla kopplingar i O.R.T.I. (Free My TV, My TV på webben, O.R.T.I. Connect och servrarna). Repot är publikt: här står bara vad kopplingen gör och vilka valvnycklar den använder, aldrig nycklar, lösenord eller e-post. Konto, e-post och anteckningar skrivs in på sidan Valvet och kopplingar och sparas krypterat i valvet. Regel: varje ny koppling läggs till här samma dag (CLAUDE.md).",
   "kategorier": [
-    {"id": "server", "namn": "Egna servrar (Cloudflare)"},
-    {"id": "ai", "namn": "AI och O.R.T.I.:s röst"},
-    {"id": "jobb", "namn": "Kalender och jobbet"},
-    {"id": "media", "namn": "Film, TV och musik"},
-    {"id": "data", "namn": "Sport, väder och trafik"},
-    {"id": "bil", "namn": "Bilarna"},
-    {"id": "drift", "namn": "Kod, byggen och drift"},
-    {"id": "hem", "namn": "Smarta hemmet (Home Assistant)"},
-    {"id": "claude", "namn": "Kopplingar i Claude"},
-    {"id": "planerat", "namn": "Planerat"}
+    {
+      "id": "server",
+      "namn": "Egna servrar (Cloudflare)"
+    },
+    {
+      "id": "ai",
+      "namn": "AI och O.R.T.I.:s röst"
+    },
+    {
+      "id": "jobb",
+      "namn": "Kalender och jobbet"
+    },
+    {
+      "id": "media",
+      "namn": "Film, TV och musik"
+    },
+    {
+      "id": "data",
+      "namn": "Sport, väder och trafik"
+    },
+    {
+      "id": "bil",
+      "namn": "Bilarna"
+    },
+    {
+      "id": "drift",
+      "namn": "Kod, byggen och drift"
+    },
+    {
+      "id": "hem",
+      "namn": "Smarta hemmet (Home Assistant)"
+    },
+    {
+      "id": "claude",
+      "namn": "Kopplingar i Claude"
+    },
+    {
+      "id": "planerat",
+      "namn": "Planerat"
+    }
   ],
   "kopplingar": [
     {
-      "id": "valvet", "namn": "O.R.T.I.-valvet", "kategori": "server", "status": "aktiv",
+      "id": "valvet",
+      "namn": "O.R.T.I.-valvet",
+      "kategori": "server",
+      "status": "aktiv",
       "vad": "Sparar alla nycklar och länkar krypterade med din huvudfras, så att en ny webbläsare bara behöver frasen. Kopplingsboken på den här sidan (konton, e-post, anteckningar) ligger också där, krypterad på samma sätt. Sedan 2026-12-03 också O.R.T.I. Connect: TV:arna som kopplats (Hemma och Jobbet, inte kompisens projektor) och webbens egna kopplingskoder, så att Connect i My TV kommer ihåg samma TV:ar överallt och webben alltid är kopplad (webb/connect-webb.js), och hushållets hemliga kanal där TV:arna (Hemma och Jobbet) anmäler sig så att Connect hittar dem själv. Sedan 2026-12-09 hämtar och skriver TV:arna valvet själva (shared/valvtv.js): The Frame, projektorn, barnens LG, Paddan och jobbstickan kopplas en gång (Valvet och kopplingar → TV:arna → Koppla valvet) och har sedan sin grupps nycklar; en nyckel som läggs in på en TV går till valvet och når de andra. Kompisens projektor får aldrig valvet.",
-      "var": ["Webb", "Mobil", "Hemma-TV", "Jobb-TV", "Paddan"], "konto": "Cloudflare (Worker orti-valv + KV-lagring)",
-      "nycklar": [], "utanforValvet": "Huvudfrasen: bara i din lösenordshanterare (kontonamn O.R.T.I.-valvet).",
-      "filer": ["proxy/valv/", "webb/valv.js", "webb/connect-webb.js", "shared/valvtv.js"], "registrerad": "2026-12-03"
+      "var": [
+        "Webb",
+        "Mobil",
+        "Hemma-TV",
+        "Jobb-TV",
+        "Paddan"
+      ],
+      "konto": "Cloudflare (Worker orti-valv + KV-lagring)",
+      "nycklar": [],
+      "utanforValvet": "Huvudfrasen: bara i din lösenordshanterare (kontonamn O.R.T.I.-valvet).",
+      "filer": [
+        "proxy/valv/",
+        "webb/valv.js",
+        "webb/connect-webb.js",
+        "shared/valvtv.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "relay", "namn": "O.R.T.I.-reläet", "kategori": "server", "status": "aktiv",
+      "id": "relay",
+      "namn": "O.R.T.I.-reläet",
+      "kategori": "server",
+      "status": "aktiv",
       "vad": "Bär meddelandena mellan mobilen (O.R.T.I. Connect) och TV:arna: fjärrkontrollen, sökningar, kopplingskoden, Mission Control och inställningar som skickas mellan TV:arna. Sedan 2026-12-03 också TV:arnas anmälningar på hushållets kanal (tv/ och kontor/ search.js), så att Connect i My TV hittar dem utan QR-kod. Ersatte ntfy.sh som huvudväg 2026-12-01.",
-      "var": ["Hemma-TV", "Jobb-TV", "Kompisens projektor", "Connect", "Webb"], "konto": "Cloudflare (Worker orti-relay)",
-      "nycklar": [], "utanforValvet": "",
-      "filer": ["proxy/relay/"], "registrerad": "2026-12-03"
+      "var": [
+        "Hemma-TV",
+        "Jobb-TV",
+        "Kompisens projektor",
+        "Connect",
+        "Webb"
+      ],
+      "konto": "Cloudflare (Worker orti-relay)",
+      "nycklar": [],
+      "utanforValvet": "",
+      "filer": [
+        "proxy/relay/"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "ntfy", "namn": "ntfy.sh (reserv)", "kategori": "server", "status": "aktiv",
+      "id": "ntfy",
+      "namn": "ntfy.sh (reserv)",
+      "kategori": "server",
+      "status": "aktiv",
       "vad": "Reservväg för meddelandena när en TV inte når det egna reläet. Gratis, 250 meddelanden per dag och nät.",
-      "var": ["Hemma-TV", "Jobb-TV", "Kompisens projektor", "Connect"], "konto": "Inget konto",
-      "nycklar": [], "utanforValvet": "", "filer": ["phone/connect.js"], "registrerad": "2026-12-03"
+      "var": [
+        "Hemma-TV",
+        "Jobb-TV",
+        "Kompisens projektor",
+        "Connect"
+      ],
+      "konto": "Inget konto",
+      "nycklar": [],
+      "utanforValvet": "",
+      "filer": [
+        "phone/connect.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "strom", "namn": "Strömproxyn", "kategori": "server", "status": "aktiv",
+      "id": "strom",
+      "namn": "Strömproxyn",
+      "kategori": "server",
+      "status": "aktiv",
       "vad": "Låter My TV på webben spela IPTV: hämtar http-strömmar och listor åt webbläsaren och lägger till CORS. Strömmarna går via hemreläet när det är igång (v5).",
-      "var": ["Webb", "Mobil"], "konto": "Cloudflare (Worker orti-strom)",
-      "nycklar": ["strom"], "utanforValvet": "Hemligheten finns också som variabel i Cloudflare.",
-      "filer": ["proxy/strom/", "proxy/hem/"], "registrerad": "2026-12-03"
+      "var": [
+        "Webb",
+        "Mobil"
+      ],
+      "konto": "Cloudflare (Worker orti-strom)",
+      "nycklar": [
+        "strom"
+      ],
+      "utanforValvet": "Hemligheten finns också som variabel i Cloudflare.",
+      "filer": [
+        "proxy/strom/",
+        "proxy/hem/"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "hemrela", "namn": "Hemreläet (Mac mini)", "kategori": "server", "status": "planerad",
+      "id": "hemrela",
+      "namn": "Hemreläet (Mac mini)",
+      "kategori": "server",
+      "status": "planerad",
       "vad": "IPTV-leverantören nekar strömmar från Cloudflare (407). Reläet på Macen hämtar kanaler och filmer från hemadressen åt strömproxyn, genom en Cloudflare Tunnel (cloudflared, tillfällig trycloudflare.com-adress som anmäls till strömproxyn var 5:e minut). Byggt och testat, inte uppsatt: väntar på Mac minin (Yuris beslut 2026-12-03; MacBook Air somnar med locket stängt). Tills dess spelar inte strömmar på webben, listor och tablå fungerar.",
-      "var": ["Webb", "Mobil", "Mac minin"], "konto": "Cloudflare (Tunnel utan konto + KV orti-strom-hem i Worker orti-strom)",
-      "nycklar": [], "utanforValvet": "Reläets hemlighet ligger i ~/Library/Application Support/ORTI-hemrela/config.json på Macen och som HEM_SECRET i Cloudflare.",
-      "filer": ["proxy/hem/"], "registrerad": "2026-12-03"
+      "var": [
+        "Webb",
+        "Mobil",
+        "Mac minin"
+      ],
+      "konto": "Cloudflare (Tunnel utan konto + KV orti-strom-hem i Worker orti-strom)",
+      "nycklar": [],
+      "utanforValvet": "Reläets hemlighet ligger i ~/Library/Application Support/ORTI-hemrela/config.json på Macen och som HEM_SECRET i Cloudflare.",
+      "filer": [
+        "proxy/hem/"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "fishproxy", "namn": "Fish Audio-mellanservern", "kategori": "server", "status": "aktiv",
+      "id": "fishproxy",
+      "namn": "Fish Audio-mellanservern",
+      "kategori": "server",
+      "status": "aktiv",
       "vad": "Gör O.R.T.I.:s svar till tal hos Fish Audio. TV:n skickar texten hit med sin enhetsnyckel; servern lägger till Fish-nyckeln och tar bort personnummer, telefonnummer och e-post ur texten först. Sedan 2026-12-15 också röstdesign (/design, /voice): röstprov ur en beskrivning och en egen sparad röst för S.E.L.M.A (webb/selma-rost.html).",
-      "var": ["Jobb-TV", "Hemma-TV", "Webb"], "konto": "Cloudflare (Worker orti-fish)",
-      "nycklar": ["jobb.orti.fishServer", "jobb.orti.fishKey"], "utanforValvet": "Fish Audio-nyckeln ligger bara som hemlig variabel i Cloudflare.",
-      "filer": ["proxy/fish/", "kontor/fish.js", "tv/fish.js", "tv/orti.js", "shared/valvtv.js", "webb/selma-rost.html"], "registrerad": "2026-12-03"
+      "var": [
+        "Jobb-TV",
+        "Hemma-TV",
+        "Webb"
+      ],
+      "konto": "Cloudflare (Worker orti-fish)",
+      "nycklar": [
+        "jobb.orti.fishServer",
+        "jobb.orti.fishKey"
+      ],
+      "utanforValvet": "Fish Audio-nyckeln ligger bara som hemlig variabel i Cloudflare.",
+      "filer": [
+        "proxy/fish/",
+        "kontor/fish.js",
+        "tv/fish.js",
+        "tv/orti.js",
+        "shared/valvtv.js",
+        "webb/selma-rost.html"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "claude-api", "namn": "Claude (Anthropic API)", "kategori": "ai", "status": "aktiv",
+      "id": "claude-api",
+      "namn": "Claude (Anthropic API)",
+      "kategori": "ai",
+      "status": "aktiv",
       "vad": "O.R.T.I.:s hjärna: svarar på fria frågor på jobb-TV:n (med kalendern, vädret och trafiken som underlag) och tolkar sökningar i TV:ns sök.",
-      "var": ["Hemma-TV", "Jobb-TV", "Webb"], "konto": "Anthropic Console",
-      "nycklar": ["claude"], "utanforValvet": "",
-      "filer": ["kontor/orti.js", "tv/search.js", "kontor/search.js"], "registrerad": "2026-12-03"
+      "var": [
+        "Hemma-TV",
+        "Jobb-TV",
+        "Webb"
+      ],
+      "konto": "Anthropic Console",
+      "nycklar": [
+        "claude"
+      ],
+      "utanforValvet": "",
+      "filer": [
+        "kontor/orti.js",
+        "tv/search.js",
+        "kontor/search.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "azure", "namn": "Azure Speech (O.R.T.I.:s röst)", "kategori": "ai", "status": "aktiv",
+      "id": "azure",
+      "namn": "Azure Speech (O.R.T.I.:s röst)",
+      "kategori": "ai",
+      "status": "aktiv",
       "vad": "Läser upp O.R.T.I. med Azures svenska röst (Mattias) och den brittiska rösten Ryan. Med Fish (Jarvis) som röst är Azure reserven när Fish är upptaget. Utan nyckel används TV:ns eller webbläsarens egen talsyntes (Google GBD). Gratisnivån F0 räcker: 0,5 miljoner tecken i månaden. Nyckeln skickas från Connect (Jobbet → System → Azure-nyckel) och sparas bara på TV:n.",
-      "var": ["Jobb-TV", "Webb"], "konto": "Microsoft Azure (Speech-resurs, nivå F0)",
-      "nycklar": ["jobb.orti.azureKey", "jobb.orti.azureRegion", "jobb.orti.azureVoice", "jobb.orti.azureVoiceEn", "jobb.orti.engine"], "utanforValvet": "",
-      "uppgifter": [{"id": "epost", "label": "E-post för Microsoft-kontot (Azure)", "viktig": true}],
-      "filer": ["kontor/orti.js", "webb/tv-web.js"], "registrerad": "2026-12-03"
+      "var": [
+        "Jobb-TV",
+        "Webb"
+      ],
+      "konto": "Microsoft Azure (Speech-resurs, nivå F0)",
+      "nycklar": [
+        "jobb.orti.azureKey",
+        "jobb.orti.azureRegion",
+        "jobb.orti.azureVoice",
+        "jobb.orti.azureVoiceEn",
+        "jobb.orti.engine"
+      ],
+      "utanforValvet": "",
+      "uppgifter": [
+        {
+          "id": "epost",
+          "label": "E-post för Microsoft-kontot (Azure)",
+          "viktig": true
+        }
+      ],
+      "filer": [
+        "kontor/orti.js",
+        "webb/tv-web.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "fish", "namn": "Fish Audio", "kategori": "ai", "status": "aktiv",
+      "id": "fish",
+      "namn": "Fish Audio",
+      "kategori": "ai",
+      "status": "aktiv",
       "vad": "Alternativ röst för O.R.T.I. (gratismodellen s2.1-pro-free som standard), via Fish Audio-mellanservern.",
-      "var": ["Jobb-TV", "Hemma-TV", "Webb"], "konto": "Fish Audio",
-      "nycklar": ["jobb.orti.fishVoice", "jobb.orti.fishModel"], "utanforValvet": "Själva Fish-nyckeln ligger i Cloudflare, inte i valvet.",
-      "filer": ["kontor/fish.js", "proxy/fish/"], "registrerad": "2026-12-03"
+      "var": [
+        "Jobb-TV",
+        "Hemma-TV",
+        "Webb"
+      ],
+      "konto": "Fish Audio",
+      "nycklar": [
+        "jobb.orti.fishVoice",
+        "jobb.orti.fishModel"
+      ],
+      "utanforValvet": "Själva Fish-nyckeln ligger i Cloudflare, inte i valvet.",
+      "filer": [
+        "kontor/fish.js",
+        "proxy/fish/"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "kalender", "namn": "Kalenderskriptet (Outlook + Google)", "kategori": "jobb", "status": "aktiv",
+      "id": "kalender",
+      "namn": "Kalenderskriptet (Outlook + Google)",
+      "kategori": "jobb",
+      "status": "aktiv",
       "vad": "Ditt Google Apps Script lämnar ut jobbets Outlook-kalender och dina Google-kalendrar till agendan, påminnelserna och O.R.T.I.:s hälsning. Hemma har en egen, privat kalenderlänk. Den privata kalendern (hemma.kal.*) syns också som rutan Kalender i mobilvyns Hem, med knappen Öppna kalendern; länken läggs in under Mer → Kalenderlänk (Hemma, privat).",
-      "var": ["Jobb-TV", "Hemma-TV", "Webb", "Mobil"], "konto": "Google-kontot som äger skriptet (script.google.com)",
-      "nycklar": ["jobb.kal.url", "jobb.kal.on", "hemma.kal.url", "hemma.kal.on"], "utanforValvet": "Outlooks publicerade ICS-länk ligger bara i skriptets egenskaper.",
-      "filer": ["kontor/kalender-script.gs", "kontor/kalender.js", "tv/kalender.js", "webb/mobil.js"], "registrerad": "2026-12-03"
+      "var": [
+        "Jobb-TV",
+        "Hemma-TV",
+        "Webb",
+        "Mobil"
+      ],
+      "konto": "Google-kontot som äger skriptet (script.google.com)",
+      "nycklar": [
+        "jobb.kal.url",
+        "jobb.kal.on",
+        "hemma.kal.url",
+        "hemma.kal.on"
+      ],
+      "utanforValvet": "Outlooks publicerade ICS-länk ligger bara i skriptets egenskaper.",
+      "filer": [
+        "kontor/kalender-script.gs",
+        "kontor/kalender.js",
+        "tv/kalender.js",
+        "webb/mobil.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "budget", "namn": "Hushållsbudgeten", "kategori": "server", "status": "aktiv",
+      "id": "budget",
+      "namn": "Hushållsbudgeten",
+      "kategori": "server",
+      "status": "aktiv",
       "vad": "Hushållets budget (budget mot utfall per månad, kreditkortets abonnemang, året) i O.R.T.I. Hem: knappen Budget i mobilvyns Hem och i TV-vyn. Beloppen ligger bara i valvet, krypterade med huvudfrasen, en egen post per år; repot har bara koden och webbläsaren sparar inga belopp. Flyttad från Claude-artifacten Hushållsbudget med Importera fil.",
-      "var": ["Webb", "Mobil"], "konto": "Inget eget (O.R.T.I.-valvet)",
-      "nycklar": [], "utanforValvet": "",
-      "filer": ["webb/budget.html", "webb/budget.js", "webb/budget.css", "webb/valv.js"], "registrerad": "2026-12-03"
+      "var": [
+        "Webb",
+        "Mobil"
+      ],
+      "konto": "Inget eget (O.R.T.I.-valvet)",
+      "nycklar": [],
+      "utanforValvet": "",
+      "filer": [
+        "webb/budget.html",
+        "webb/budget.js",
+        "webb/budget.css",
+        "webb/valv.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "hemmalistan", "namn": "Hemmalistan (Lovable)", "kategori": "server", "status": "aktiv",
+      "id": "hemmalistan",
+      "namn": "Hemmalistan (Lovable)",
+      "kategori": "server",
+      "status": "aktiv",
       "vad": "Familjens inköpslista i O.R.T.I. Hem: listan, basvaror, sortimentet från Skafferiet, Hemma (skafferi, kyl och frys med datum), skanning, butikernas priser och erbjudanden och etiketter. En egen webbapp byggd i Lovable med egen inloggning och databas (Lovable Cloud), på https://hemmalistan.lovable.app. My TV länkar dit: snabbvalet Lista i mobilvyns Hem och raden Hemmalistan under Mer (mobilvyn och TV-vyn).",
-      "var": ["Webb", "Mobil"], "konto": "Lovable",
-      "nycklar": [], "utanforValvet": "Inloggning och data ligger i Lovable Cloud, inte i valvet.",
-      "filer": ["webb/mobil.js", "webb/mer-tv.js"], "registrerad": "2026-12-10"
+      "var": [
+        "Webb",
+        "Mobil"
+      ],
+      "konto": "Lovable",
+      "nycklar": [],
+      "utanforValvet": "Inloggning och data ligger i Lovable Cloud, inte i valvet.",
+      "filer": [
+        "webb/mobil.js",
+        "webb/mer-tv.js"
+      ],
+      "registrerad": "2026-12-10"
     },
     {
-      "id": "egna-kalendrar", "namn": "Egna kalenderlänkar (lag, Formel 1 …)", "kategori": "jobb", "status": "aktiv",
+      "id": "egna-kalendrar",
+      "namn": "Egna kalenderlänkar (lag, Formel 1 …)",
+      "kategori": "jobb",
+      "status": "aktiv",
       "vad": "Den privata kalendern i mobilvyns Hem läser också egna länkar: .ics/webcal (laget.se, SportAdmin, ecal för Formel 1 …) och ett lags matcher från Forza. Länkarna ligger bara i webbläsaren och krypterade i valvet, grupperade (t.ex. Yuri), och hämtas via strömproxyn. Läggs till och tas bort under Hem → Kalender → Välj kalendrar.",
-      "var": ["Webb", "Mobil"], "konto": "Inget eget (lagens och tjänsternas publika kalenderlänkar)",
-      "nycklar": ["hemma.kal.extra"], "utanforValvet": "",
-      "filer": ["webb/mobil.js", "webb/ics.js"], "registrerad": "2026-12-03"
+      "var": [
+        "Webb",
+        "Mobil"
+      ],
+      "konto": "Inget eget (lagens och tjänsternas publika kalenderlänkar)",
+      "nycklar": [
+        "hemma.kal.extra"
+      ],
+      "utanforValvet": "",
+      "filer": [
+        "webb/mobil.js",
+        "webb/ics.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "arshjul", "namn": "Årshjulet (HUL)", "kategori": "jobb", "status": "aktiv",
+      "id": "arshjul",
+      "namn": "Årshjulet (HUL)",
+      "kategori": "jobb",
+      "status": "aktiv",
       "vad": "Läser och sparar årshjulet för HUL genom ett eget Apps Script, så att det syns på jobb-TV:n och kan ändras från O.R.T.I. Connect. Knappen Årshjul på webben (TV-vyns flik Jobbet och mobilvyns Jobbet) öppnar årshjulet i Claude.",
-      "var": ["Jobb-TV", "Connect", "Webb"], "konto": "Apps Script under Yuris privata Google-konto. Årshjulsfilen ligger sedan 2026-12-18 i SELMA:s Drive-mapp (jobbet), och skriptet letar bara där (mappens id står bara i skriptet hos Google).",
-      "nycklar": ["jobb.hul.url"], "utanforValvet": "",
-      "filer": ["kontor/hul-script.gs", "kontor/arshjul.js"], "registrerad": "2026-12-03"
+      "var": [
+        "Jobb-TV",
+        "Connect",
+        "Webb"
+      ],
+      "konto": "Apps Script under Yuris privata Google-konto. Årshjulsfilen ligger sedan 2026-12-18 i SELMA:s Drive-mapp (jobbet), och skriptet letar bara där (mappens id står bara i skriptet hos Google).",
+      "nycklar": [
+        "jobb.hul.url"
+      ],
+      "utanforValvet": "",
+      "filer": [
+        "kontor/hul-script.gs",
+        "kontor/arshjul.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "mission", "namn": "Mission Control (påminnelser)", "kategori": "jobb", "status": "aktiv",
+      "id": "mission",
+      "namn": "Mission Control (påminnelser)",
+      "kategori": "jobb",
+      "status": "aktiv",
       "vad": "Påminnelserna och uppdragen på jobb-TV:n, synkade med mobilen och webben genom stickans eget ämne i reläet. Ämnet kommer till webben och valvet när nycklarna hämtas från stickan (Mer → Hämta från … → Använd i webben och valvet).",
-      "var": ["Jobb-TV", "Webb", "Mobil"], "konto": "Inget eget (går via reläet)",
-      "nycklar": ["jobb.remTopic"], "utanforValvet": "",
-      "filer": ["kontor/uppdrag.js", "kontor/search.js", "webb/tvnycklar.js"], "registrerad": "2026-12-03"
+      "var": [
+        "Jobb-TV",
+        "Webb",
+        "Mobil"
+      ],
+      "konto": "Inget eget (går via reläet)",
+      "nycklar": [
+        "jobb.remTopic"
+      ],
+      "utanforValvet": "",
+      "filer": [
+        "kontor/uppdrag.js",
+        "kontor/search.js",
+        "webb/tvnycklar.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "spotify", "namn": "Spotify", "kategori": "media", "status": "aktiv",
+      "id": "spotify",
+      "namn": "Spotify",
+      "kategori": "media",
+      "status": "aktiv",
       "vad": "Spotify-rutan: visar vad som spelas och kan pausa, spela och byta låt. På stickan läses Android-mediasessionen; på webben och mobilen frågar My TV Spotifys Web API med din egen Spotify-app (kräver Premium). Ringen och staplarna rör sig med musiken: på stickan från ljudet som går ut, på webben i takt via mikrofonen när du slagit på den, annars lugnt.",
-      "var": ["Jobb-TV", "Webb", "Mobil"], "konto": "Spotify-kontot + din app på developer.spotify.com",
-      "nycklar": ["spotifyId"], "utanforValvet": "Inloggningen (Spotify-token) stannar i varje webbläsare, eftersom Spotify byter den hela tiden.",
-      "filer": ["kontor/spotify.js", "webb/spotify-web.js", "webb/spotify.html", "webb/musik.js"], "registrerad": "2026-12-03"
+      "var": [
+        "Jobb-TV",
+        "Webb",
+        "Mobil"
+      ],
+      "konto": "Spotify-kontot + din app på developer.spotify.com",
+      "nycklar": [
+        "spotifyId"
+      ],
+      "utanforValvet": "Inloggningen (Spotify-token) stannar i varje webbläsare, eftersom Spotify byter den hela tiden.",
+      "filer": [
+        "kontor/spotify.js",
+        "webb/spotify-web.js",
+        "webb/spotify.html",
+        "webb/musik.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "iptv", "namn": "IPTV", "kategori": "media", "status": "aktiv",
+      "id": "iptv",
+      "namn": "IPTV",
+      "kategori": "media",
+      "status": "aktiv",
       "vad": "Live-TV, TV-guide, sport, filmer och serier från din IPTV-tjänst, och Titta på Barça-matchen.",
-      "var": ["Hemma-TV", "Jobb-TV", "Webb", "Mobil"], "konto": "Din IPTV-leverantör",
-      "nycklar": ["iptv"], "utanforValvet": "",
-      "filer": ["iptv/", "tv/iptv.js", "kontor/iptv.js"], "registrerad": "2026-12-03"
+      "var": [
+        "Hemma-TV",
+        "Jobb-TV",
+        "Webb",
+        "Mobil"
+      ],
+      "konto": "Din IPTV-leverantör",
+      "nycklar": [
+        "iptv"
+      ],
+      "utanforValvet": "",
+      "filer": [
+        "iptv/",
+        "tv/iptv.js",
+        "kontor/iptv.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "tmdb", "namn": "TMDB", "kategori": "media", "status": "aktiv",
+      "id": "tmdb",
+      "namn": "TMDB",
+      "kategori": "media",
+      "status": "aktiv",
       "vad": "Filmer och serier i sök, rekommendationer, affischer och var något går att streama.",
-      "var": ["Hemma-TV", "Jobb-TV", "Kompisens projektor", "Webb"], "konto": "themoviedb.org",
-      "nycklar": ["tmdb"], "utanforValvet": "Kompisens projektor har sin egen nyckel.",
-      "filer": ["tv/search.js", "kontor/search.js"], "registrerad": "2026-12-03"
+      "var": [
+        "Hemma-TV",
+        "Jobb-TV",
+        "Kompisens projektor",
+        "Webb"
+      ],
+      "konto": "themoviedb.org",
+      "nycklar": [
+        "tmdb"
+      ],
+      "utanforValvet": "Kompisens projektor har sin egen nyckel.",
+      "filer": [
+        "tv/search.js",
+        "kontor/search.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "justwatch", "namn": "JustWatch (Spela direkt på Samsung)", "kategori": "media", "status": "planerad",
+      "id": "justwatch",
+      "namn": "JustWatch (Spela direkt på Samsung)",
+      "kategori": "media",
+      "status": "planerad",
       "vad": "Ger för varje film och serie en länk per app för Samsung-TV:ar, så att \"Sätt på X\" startar titeln direkt i Netflix m.fl. i stället för appens startsida. Ingen nyckel och inget konto; bara titelns namn och landet skickas. Förberett 2026-12-06 på branchen ha-forberedd, inte installerat (docs/ha-forberedd.md).",
-      "var": ["Hemma-TV"], "konto": "Inget konto",
-      "nycklar": [], "utanforValvet": "",
-      "filer": ["tv/search.js"], "registrerad": "2026-12-06"
+      "var": [
+        "Hemma-TV"
+      ],
+      "konto": "Inget konto",
+      "nycklar": [],
+      "utanforValvet": "",
+      "filer": [
+        "tv/search.js"
+      ],
+      "registrerad": "2026-12-06"
     },
     {
-      "id": "plex", "namn": "Plex", "kategori": "media", "status": "aktiv",
+      "id": "plex",
+      "namn": "Plex",
+      "kategori": "media",
+      "status": "aktiv",
       "vad": "Visar om en film eller serie finns i ditt Plex-bibliotek när du söker, och öppnar den där.",
-      "var": ["Hemma-TV", "Jobb-TV", "Webb"], "konto": "plex.tv",
-      "nycklar": ["plex"], "utanforValvet": "",
-      "filer": ["tv/search.js", "webb/appar.js"], "registrerad": "2026-12-03"
+      "var": [
+        "Hemma-TV",
+        "Jobb-TV",
+        "Webb"
+      ],
+      "konto": "plex.tv",
+      "nycklar": [
+        "plex"
+      ],
+      "utanforValvet": "",
+      "filer": [
+        "tv/search.js",
+        "webb/appar.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "stremio", "namn": "Stremio", "kategori": "media", "status": "aktiv",
+      "id": "stremio",
+      "namn": "Stremio",
+      "kategori": "media",
+      "status": "aktiv",
       "vad": "Visar träffar från dina Stremio-tillägg i sök och öppnar dem i Stremio.",
-      "var": ["Hemma-TV", "Jobb-TV", "Webb"], "konto": "stremio.com",
-      "nycklar": ["stremio"], "utanforValvet": "",
-      "filer": ["tv/search.js", "kontor/search.js"], "registrerad": "2026-12-03"
+      "var": [
+        "Hemma-TV",
+        "Jobb-TV",
+        "Webb"
+      ],
+      "konto": "stremio.com",
+      "nycklar": [
+        "stremio"
+      ],
+      "utanforValvet": "",
+      "filer": [
+        "tv/search.js",
+        "kontor/search.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "fria", "namn": "Fria kanaler (iptv-org)", "kategori": "media", "status": "aktiv",
+      "id": "fria",
+      "namn": "Fria kanaler (iptv-org)",
+      "kategori": "media",
+      "status": "aktiv",
       "vad": "Gratis, öppet sända kanaler. Ett GitHub-jobb provar listan varje morgon och sparar de som fungerar.",
-      "var": ["Hemma-TV", "Jobb-TV", "Kompisens projektor"], "konto": "Inget konto",
-      "nycklar": [], "utanforValvet": "", "filer": [".github/workflows/fria.yml", "data/"], "registrerad": "2026-12-03"
+      "var": [
+        "Hemma-TV",
+        "Jobb-TV",
+        "Kompisens projektor"
+      ],
+      "konto": "Inget konto",
+      "nycklar": [],
+      "utanforValvet": "",
+      "filer": [
+        ".github/workflows/fria.yml",
+        "data/"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "epg", "namn": "TV-guiden (EPG)", "kategori": "media", "status": "aktiv",
-      "vad": "Tablåerna i IPTV-appens TV-guide.", "var": ["Hemma-TV", "Webb", "Mobil"], "konto": "Inget konto",
-      "nycklar": [], "utanforValvet": "", "filer": [".github/scripts/guide.py", "iptv/"], "registrerad": "2026-12-03"
+      "id": "epg",
+      "namn": "TV-guiden (EPG)",
+      "kategori": "media",
+      "status": "aktiv",
+      "vad": "Tablåerna i IPTV-appens TV-guide.",
+      "var": [
+        "Hemma-TV",
+        "Webb",
+        "Mobil"
+      ],
+      "konto": "Inget konto",
+      "nycklar": [],
+      "utanforValvet": "",
+      "filer": [
+        ".github/scripts/guide.py",
+        "iptv/"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "youtube", "namn": "YouTube (trailers)", "kategori": "media", "status": "aktiv",
-      "vad": "Spelar trailers i sök och i Marvel-listan.", "var": ["Hemma-TV", "Jobb-TV", "Kompisens projektor"], "konto": "Inget konto",
-      "nycklar": [], "utanforValvet": "", "filer": ["tv/search.js"], "registrerad": "2026-12-03"
+      "id": "youtube",
+      "namn": "YouTube (trailers)",
+      "kategori": "media",
+      "status": "aktiv",
+      "vad": "Spelar trailers i sök och i Marvel-listan.",
+      "var": [
+        "Hemma-TV",
+        "Jobb-TV",
+        "Kompisens projektor"
+      ],
+      "konto": "Inget konto",
+      "nycklar": [],
+      "utanforValvet": "",
+      "filer": [
+        "tv/search.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "espn", "namn": "ESPN (Barça)", "kategori": "data", "status": "aktiv",
+      "id": "espn",
+      "namn": "ESPN (Barça)",
+      "kategori": "data",
+      "status": "aktiv",
       "vad": "Matcherna, resultaten och tabellen i Barça-rutan och Barça-läget. Ett GitHub-jobb hämtar var tredje timme; TV:n frågar live under matchen.",
-      "var": ["Hemma-TV", "Jobb-TV", "Kompisens projektor (Valencia)", "Webb", "Mobil"], "konto": "Inget konto",
-      "nycklar": [], "utanforValvet": "", "filer": [".github/workflows/barca.yml", "tv/barca.js", "kontor/barca.js"], "registrerad": "2026-12-03"
+      "var": [
+        "Hemma-TV",
+        "Jobb-TV",
+        "Kompisens projektor (Valencia)",
+        "Webb",
+        "Mobil"
+      ],
+      "konto": "Inget konto",
+      "nycklar": [],
+      "utanforValvet": "",
+      "filer": [
+        ".github/workflows/barca.yml",
+        "tv/barca.js",
+        "kontor/barca.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "vader", "namn": "Open-Meteo (vädret)", "kategori": "data", "status": "aktiv",
-      "vad": "Väder, soluppgång och solnedgång i Atmosfär och väderbakgrunden.", "var": ["Hemma-TV", "Jobb-TV", "Kompisens projektor", "Webb", "Mobil"], "konto": "Inget konto",
-      "nycklar": [], "utanforValvet": "", "filer": ["tv/data.js", "kontor/data.js"], "registrerad": "2026-12-03"
+      "id": "vader",
+      "namn": "Open-Meteo (vädret)",
+      "kategori": "data",
+      "status": "aktiv",
+      "vad": "Väder, soluppgång och solnedgång i Atmosfär och väderbakgrunden.",
+      "var": [
+        "Hemma-TV",
+        "Jobb-TV",
+        "Kompisens projektor",
+        "Webb",
+        "Mobil"
+      ],
+      "konto": "Inget konto",
+      "nycklar": [],
+      "utanforValvet": "",
+      "filer": [
+        "tv/data.js",
+        "kontor/data.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "tomtom", "namn": "TomTom (trafiken)", "kategori": "data", "status": "aktiv",
+      "id": "tomtom",
+      "namn": "TomTom (trafiken)",
+      "kategori": "data",
+      "status": "aktiv",
       "vad": "Restiden med bil åt båda hållen mellan Palmbladsgatan 8 och Ritargatan 4, med köer. Används också av fliken Garage (pendlingens kostnad, Räkna en resa och GPS-linjen på kartan: vägen till en station och från dig till bilen).",
-      "var": ["Jobb-TV", "Webb", "Mobil"], "konto": "TomTom developer-kontot",
-      "nycklar": ["jobb.tomtomKey"], "utanforValvet": "",
-      "filer": ["kontor/trafik.js"], "registrerad": "2026-12-03"
+      "var": [
+        "Jobb-TV",
+        "Webb",
+        "Mobil"
+      ],
+      "konto": "TomTom developer-kontot",
+      "nycklar": [
+        "jobb.tomtomKey"
+      ],
+      "utanforValvet": "",
+      "filer": [
+        "kontor/trafik.js"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "github", "namn": "GitHub (MrOrtiiz/my-tv)", "kategori": "drift", "status": "aktiv",
+      "id": "github",
+      "namn": "GitHub (MrOrtiiz/my-tv)",
+      "kategori": "drift",
+      "status": "aktiv",
       "vad": "All kod för TV:arna, webben och Connect. TV:arna laddar koden härifrån vid start, och GitHub Actions bygger Android-apparna (APK) och hämtar Barça-data och fria kanaler.",
-      "var": ["Alla"], "konto": "GitHub-användaren MrOrtiiz",
-      "nycklar": [], "utanforValvet": "Signeringsnyckeln för APK:erna ligger i ett utkast till release på GitHub.",
-      "uppgifter": [{"id": "epost", "label": "E-post för GitHub-kontot", "viktig": true}],
-      "filer": [".github/workflows/"], "registrerad": "2026-12-03"
+      "var": [
+        "Alla"
+      ],
+      "konto": "GitHub-användaren MrOrtiiz",
+      "nycklar": [],
+      "utanforValvet": "Signeringsnyckeln för APK:erna ligger i ett utkast till release på GitHub.",
+      "uppgifter": [
+        {
+          "id": "epost",
+          "label": "E-post för GitHub-kontot",
+          "viktig": true
+        }
+      ],
+      "filer": [
+        ".github/workflows/"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "jsdelivr", "namn": "jsDelivr och raw.githack", "kategori": "drift", "status": "aktiv",
+      "id": "jsdelivr",
+      "namn": "jsDelivr och raw.githack",
+      "kategori": "drift",
+      "status": "aktiv",
       "vad": "Levererar koden från GitHub: jsDelivr till TV:arna (förvärms efter varje push), raw.githack till My TV på webben och Connect.",
-      "var": ["Hemma-TV", "Jobb-TV", "Kompisens projektor", "Webb", "Connect"], "konto": "Inget konto",
-      "nycklar": [], "utanforValvet": "", "filer": [".github/workflows/jsdelivr.yml"], "registrerad": "2026-12-03"
+      "var": [
+        "Hemma-TV",
+        "Jobb-TV",
+        "Kompisens projektor",
+        "Webb",
+        "Connect"
+      ],
+      "konto": "Inget konto",
+      "nycklar": [],
+      "utanforValvet": "",
+      "filer": [
+        ".github/workflows/jsdelivr.yml"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "cloudflare", "namn": "Cloudflare-kontot", "kategori": "drift", "status": "aktiv",
+      "id": "cloudflare",
+      "namn": "Cloudflare-kontot",
+      "kategori": "drift",
+      "status": "aktiv",
       "vad": "Kör de fyra egna servrarna: valvet, reläet, strömproxyn och Fish-mellanservern (ynafcop90.workers.dev).",
-      "var": ["Alla"], "konto": "Cloudflare (workers.dev-namnet ynafcop90)",
-      "nycklar": [], "utanforValvet": "",
-      "uppgifter": [{"id": "epost", "label": "E-post för Cloudflare-kontot", "viktig": true}],
-      "filer": ["proxy/"], "registrerad": "2026-12-03"
+      "var": [
+        "Alla"
+      ],
+      "konto": "Cloudflare (workers.dev-namnet ynafcop90)",
+      "nycklar": [],
+      "utanforValvet": "",
+      "uppgifter": [
+        {
+          "id": "epost",
+          "label": "E-post för Cloudflare-kontot",
+          "viktig": true
+        }
+      ],
+      "filer": [
+        "proxy/"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "dansgolvet", "namn": "Dansgolvet (gubbar från Drive)", "kategori": "drift", "status": "aktiv",
+      "id": "dansgolvet",
+      "namn": "Dansgolvet (gubbar från Drive)",
+      "kategori": "drift",
+      "status": "aktiv",
       "vad": "Ett Apps Script lämnar ut bilderna i Drive-mappen Dansgolvet → Gubbar till mobilsidan för Dansgolvet.",
-      "var": ["Connect", "Hemma-TV"], "konto": "Google-kontot som äger mappen",
-      "nycklar": [], "utanforValvet": "Skriptets adress ligger i mobilsidan.", "filer": ["phone/gubbar-script.gs"], "registrerad": "2026-12-03"
+      "var": [
+        "Connect",
+        "Hemma-TV"
+      ],
+      "konto": "Google-kontot som äger mappen",
+      "nycklar": [],
+      "utanforValvet": "Skriptets adress ligger i mobilsidan.",
+      "filer": [
+        "phone/gubbar-script.gs"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "claude-github", "namn": "GitHub i Claude", "kategori": "claude", "status": "aktiv",
+      "id": "claude-github",
+      "namn": "GitHub i Claude",
+      "kategori": "claude",
+      "status": "aktiv",
       "vad": "Låter Claude läsa och ändra repot my-tv och pusha nya versioner till TV:arna och webben.",
-      "var": ["Claude"], "konto": "GitHub-användaren MrOrtiiz", "nycklar": [], "utanforValvet": "Styrs under Inställningar → Kopplingar i Claude.", "registrerad": "2026-12-03"
+      "var": [
+        "Claude"
+      ],
+      "konto": "GitHub-användaren MrOrtiiz",
+      "nycklar": [],
+      "utanforValvet": "Styrs under Inställningar → Kopplingar i Claude.",
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "claude-drive", "namn": "Google Drive i Claude", "kategori": "claude", "status": "aktiv",
+      "id": "claude-drive",
+      "namn": "Google Drive i Claude",
+      "kategori": "claude",
+      "status": "aktiv",
       "vad": "Claude sparar dokument och filer i mappen Claude på din Drive.",
-      "var": ["Claude"], "konto": "Google-kontot med din Drive", "nycklar": [], "utanforValvet": "Styrs under Inställningar → Kopplingar i Claude.", "registrerad": "2026-12-03"
+      "var": [
+        "Claude"
+      ],
+      "konto": "Google-kontot med din Drive",
+      "nycklar": [],
+      "utanforValvet": "Styrs under Inställningar → Kopplingar i Claude.",
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "claude-kalender", "namn": "Google Kalender i Claude", "kategori": "claude", "status": "aktiv",
+      "id": "claude-kalender",
+      "namn": "Google Kalender i Claude",
+      "kategori": "claude",
+      "status": "aktiv",
       "vad": "Claude kan läsa och lägga in händelser i dina Google-kalendrar.",
-      "var": ["Claude"], "konto": "Google-kontot med kalendrarna", "nycklar": [], "utanforValvet": "Styrs under Inställningar → Kopplingar i Claude.", "registrerad": "2026-12-03"
+      "var": [
+        "Claude"
+      ],
+      "konto": "Google-kontot med kalendrarna",
+      "nycklar": [],
+      "utanforValvet": "Styrs under Inställningar → Kopplingar i Claude.",
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "claude-spotify", "namn": "Spotify i Claude", "kategori": "claude", "status": "aktiv",
+      "id": "claude-spotify",
+      "namn": "Spotify i Claude",
+      "kategori": "claude",
+      "status": "aktiv",
       "vad": "Claude kan se vad som spelas, söka och göra spellistor på ditt Spotify-konto. Skild från Spotify-rutan i My TV.",
-      "var": ["Claude"], "konto": "Spotify-kontot", "nycklar": [], "utanforValvet": "Styrs under Inställningar → Kopplingar i Claude.", "registrerad": "2026-12-03"
+      "var": [
+        "Claude"
+      ],
+      "konto": "Spotify-kontot",
+      "nycklar": [],
+      "utanforValvet": "Styrs under Inställningar → Kopplingar i Claude.",
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "gpt-github", "namn": "GitHub i ChatGPT", "kategori": "ai", "status": "aktiv",
+      "id": "gpt-github",
+      "namn": "GitHub i ChatGPT",
+      "kategori": "ai",
+      "status": "aktiv",
       "vad": "Låter ChatGPT läsa repot my-tv och, om behörigheten tillåter det, ändra det. GPT följer samma regler som Claude: AGENTS.md i repot pekar på CLAUDE.md. Båda AI:erna jobbar i samma repo, så GPT gör sina ändringar i en egen gren (gpt/…) och Claude eller Yuri för in dem i webb eller main.",
-      "var": ["ChatGPT"], "konto": "GitHub-användaren MrOrtiiz", "nycklar": [],
+      "var": [
+        "ChatGPT"
+      ],
+      "konto": "GitHub-användaren MrOrtiiz",
+      "nycklar": [],
       "utanforValvet": "Styrs i ChatGPT:s inställningar för GitHub-kopplingen och på GitHub under Settings → Applications.",
-      "filer": ["AGENTS.md"], "registrerad": "2026-12-10"
+      "filer": [
+        "AGENTS.md"
+      ],
+      "registrerad": "2026-12-10"
     },
     {
-      "id": "bilservern", "namn": "O.R.T.I.-bilen (bilservern)", "kategori": "server", "status": "aktiv",
+      "id": "bilservern",
+      "namn": "O.R.T.I.-bilen (bilservern)",
+      "kategori": "server",
+      "status": "aktiv",
       "vad": "Hämtar bilarna från MyPeugeot och MyToyota var 15:e minut, även när O.R.T.I. är stängt, och lämnar dem till fliken Garage i webbversionen (bara webben, inte TV-apparna). Upptäcker tankningar (bränslet stiger) och skickar Toyota-kommandon (lås, varningsblinkers, lampor, tuta) med PIN. Undantag från valvets regel (Yuris beslut 2026-12-03): servern har en egen krypterad kopia av bilinloggningarna (sin egen nyckel BIL_KEY) så att den kan hämta när appen är stängd; allt den sparar är krypterat. Kontot hos servern räknas fram ur huvudfrasen. Sätts upp med proxy/bil/satt-upp.command, som också hämtar appernas id:n från de öppna Home Assistant-projekten (de ligger aldrig i repot).",
-      "var": ["Webb", "Mobil"], "konto": "Cloudflare (Worker orti-bil + KV-lagring + schema var 15:e minut)",
-      "nycklar": [], "utanforValvet": "Serverns hemligheter BIL_KEY, PEUGEOT_APP och TOYOTA_APP ligger bara hos Cloudflare (Worker orti-bil).",
-      "filer": ["proxy/bil/", "webb/bil.js"], "registrerad": "2026-12-04"
+      "var": [
+        "Webb",
+        "Mobil"
+      ],
+      "konto": "Cloudflare (Worker orti-bil + KV-lagring + schema var 15:e minut)",
+      "nycklar": [],
+      "utanforValvet": "Serverns hemligheter BIL_KEY, PEUGEOT_APP och TOYOTA_APP ligger bara hos Cloudflare (Worker orti-bil).",
+      "filer": [
+        "proxy/bil/",
+        "webb/bil.js"
+      ],
+      "registrerad": "2026-12-04"
     },
     {
-      "id": "mypeugeot", "namn": "MyPeugeot (Stellantis)", "kategori": "bil", "status": "aktiv",
+      "id": "mypeugeot",
+      "namn": "MyPeugeot (Stellantis)",
+      "kategori": "bil",
+      "status": "aktiv",
       "vad": "Peugeot 408 GT: bränsle, räckvidd, mätare, position, lås, dörrar, larm, service, olje- och kylvätsketemperatur, 12V-batteriet, snittförbrukning och varningslampor. Inofficiellt (Stellantis har ingen öppen API för privatpersoner): samma inloggning som MyPeugeot-appen, som Home Assistant-integrationen Stellantis Vehicles. Kopplas en gång med en kod från Peugeots inloggning på Macen i Chrome. Lås och tuta kräver Mac minin (MQTT + SMS-kod). Inloggningen (refresh-token) ligger i valvet, i posten bil.",
-      "var": ["Webb", "Mobil"], "konto": "MyPeugeot-kontot",
-      "nycklar": [], "utanforValvet": "",
-      "uppgifter": [{"id": "epost", "label": "E-post för MyPeugeot-kontot", "viktig": true}],
-      "filer": ["proxy/bil/worker.js", "webb/bil.js"], "registrerad": "2026-12-04"
+      "var": [
+        "Webb",
+        "Mobil"
+      ],
+      "konto": "MyPeugeot-kontot",
+      "nycklar": [],
+      "utanforValvet": "",
+      "uppgifter": [
+        {
+          "id": "epost",
+          "label": "E-post för MyPeugeot-kontot",
+          "viktig": true
+        }
+      ],
+      "filer": [
+        "proxy/bil/worker.js",
+        "webb/bil.js"
+      ],
+      "registrerad": "2026-12-04"
     },
     {
-      "id": "mytoyota", "namn": "MyToyota (Toyota Connected Europe)", "kategori": "bil", "status": "aktiv",
+      "id": "mytoyota",
+      "namn": "MyToyota (Toyota Connected Europe)",
+      "kategori": "bil",
+      "status": "aktiv",
       "vad": "Toyota bZ4X och Yaris: bränsle eller batteri, räckvidd, laddning, mätare, position, lås, dörrar, fönster, varningslampor och månadens körning. Kommandon: lås, lås upp, varningsblinkers, lampor och tuta (kräver Toyotas fjärrtjänster, PIN i O.R.T.I.). Inofficiellt: samma inloggning som MyToyota-appen, som pytoyoda/ha_toyota. E-post och lösenord ligger i valvet, i posten bil.",
-      "var": ["Webb", "Mobil"], "konto": "MyToyota-kontot",
-      "nycklar": [], "utanforValvet": "",
-      "uppgifter": [{"id": "epost", "label": "E-post för MyToyota-kontot", "viktig": true}],
-      "filer": ["proxy/bil/worker.js", "webb/bil.js"], "registrerad": "2026-12-04"
+      "var": [
+        "Webb",
+        "Mobil"
+      ],
+      "konto": "MyToyota-kontot",
+      "nycklar": [],
+      "utanforValvet": "",
+      "uppgifter": [
+        {
+          "id": "epost",
+          "label": "E-post för MyToyota-kontot",
+          "viktig": true
+        }
+      ],
+      "filer": [
+        "proxy/bil/worker.js",
+        "webb/bil.js"
+      ],
+      "registrerad": "2026-12-04"
     },
     {
-      "id": "openstreetmap", "namn": "Kartor: OpenStreetMap och Esri (karta, stationer, laddare och platsnamn)", "kategori": "bil", "status": "aktiv",
+      "id": "openstreetmap",
+      "namn": "Kartor: OpenStreetMap och Esri (karta, stationer, laddare och platsnamn)",
+      "kategori": "bil",
+      "status": "aktiv",
       "vad": "Kartan i fliken Garage (Leaflet) med fem teman direkt på kartan: O.R.T.I. (OpenStreetMap tonad mot paletten, standard), Neon (eget tema i stil med en spel-GPS: mörk lila stad och rosa GPS-linje, inga spelkartor eller symboler), Mörk och Ljus (OpenStreetMap) och Satellit (Esri World Imagery). Inga nycklar (CARTO valdes bort 2026-12-04: kräver nyckel). Närmaste bensinstationer och laddare från OpenStreetMap (Overpass), gatunamnet där bilen står från OpenStreetMap (Nominatim; Hemma/Jobbet inom 200 m). Temavalet sparas i webbläsaren. Vägen ritas som en GPS-linje på kartan (TomTom; utan nyckel fågelvägen, streckad). Vägbeskrivningen öppnas i Apple Kartor. Bensinpriset fyller Yuri i själv när han tankar (inga automatiska priser, beslut 2026-12-03). Bilen visas som en bil-ikon.",
-      "var": ["Webb", "Mobil"], "konto": "Inget konto",
-      "nycklar": [], "utanforValvet": "",
-      "filer": ["webb/bil.js"], "registrerad": "2026-12-04"
+      "var": [
+        "Webb",
+        "Mobil"
+      ],
+      "konto": "Inget konto",
+      "nycklar": [],
+      "utanforValvet": "",
+      "filer": [
+        "webb/bil.js"
+      ],
+      "registrerad": "2026-12-04"
     },
     {
-      "id": "kodlaset", "namn": "Kodlåset (Off Duty) på jobbstickan", "kategori": "jobb", "status": "aktiv",
+      "id": "kodlaset",
+      "namn": "Kodlåset (Off Duty) på jobbstickan",
+      "kategori": "jobb",
+      "status": "aktiv",
       "vad": "I Off Duty låser jobbets TV Hem-, app- och Google TV-knapparna tills en knappföljd (4–8 pilar/OK) trycks. Följden väljs i O.R.T.I. Connect (Office → Kodlås) och sparas på TV:n.",
-      "var": ["Jobb-TV", "Connect"], "konto": "", "nycklar": [], "utanforValvet": "Knappföljden sparas bara på TV:n.", "filer": ["android/kontor.js", "docs/orti-office.md", "docs/plan-kodlas.md"], "registrerad": "2026-12-05"
+      "var": [
+        "Jobb-TV",
+        "Connect"
+      ],
+      "konto": "",
+      "nycklar": [],
+      "utanforValvet": "Knappföljden sparas bara på TV:n.",
+      "filer": [
+        "android/kontor.js",
+        "docs/orti-office.md",
+        "docs/plan-kodlas.md"
+      ],
+      "registrerad": "2026-12-05"
     },
     {
-      "id": "homekeyservice", "namn": "HomeKeyService (Android-tillgänglighetstjänst)", "kategori": "drift", "status": "aktiv",
+      "id": "homekeyservice",
+      "namn": "HomeKeyService (Android-tillgänglighetstjänst)",
+      "kategori": "drift",
+      "status": "aktiv",
       "vad": "Tillgänglighetstjänsten i jobbappen och projektorappen som fångar Hem-knappen så att Free My TV blir hemskärm, och som kodlåset använder (setLock). Måste slås på i Androids inställningar efter varje ny installation.",
-      "var": ["Jobb-TV", "Kompisens projektor"], "konto": "", "nycklar": [], "utanforValvet": "Påslagen i Android-inställningarna på varje enhet.", "filer": ["android/src/io/freemytv/projektor/HomeKeyService.java", "android/AndroidManifest.xml"], "registrerad": "2026-12-05"
+      "var": [
+        "Jobb-TV",
+        "Kompisens projektor"
+      ],
+      "konto": "",
+      "nycklar": [],
+      "utanforValvet": "Påslagen i Android-inställningarna på varje enhet.",
+      "filer": [
+        "android/src/io/freemytv/projektor/HomeKeyService.java",
+        "android/AndroidManifest.xml"
+      ],
+      "registrerad": "2026-12-05"
     },
     {
-      "id": "ankomst", "namn": "Ankomsthälsningen (iPhone-genvägen O.R.T.I. ankomst)", "kategori": "jobb", "status": "aktiv",
+      "id": "ankomst",
+      "namn": "Ankomsthälsningen (iPhone-genvägen O.R.T.I. ankomst)",
+      "kategori": "jobb",
+      "status": "aktiv",
       "vad": "En automation i iPhonens Genvägar känner av kontorets wifi och skickar ett meddelande på ett eget ntfy-ämne; jobbets TV hälsar när skärmen vaknar, upp till tre timmar efter.",
-      "var": ["Jobb-TV", "Mobil"], "konto": "", "nycklar": [], "utanforValvet": "Ämnet skapas på TV:n och skrivs in i genvägen; det står aldrig i repot.", "filer": ["kontor/orti.js"], "registrerad": "2026-12-05"
+      "var": [
+        "Jobb-TV",
+        "Mobil"
+      ],
+      "konto": "",
+      "nycklar": [],
+      "utanforValvet": "Ämnet skapas på TV:n och skrivs in i genvägen; det står aldrig i repot.",
+      "filer": [
+        "kontor/orti.js"
+      ],
+      "registrerad": "2026-12-05"
     },
     {
-      "id": "genvagar-iphone", "namn": "iPhone-genvägen O.R.T.I. uppdrag", "kategori": "jobb", "status": "aktiv",
+      "id": "genvagar-iphone",
+      "namn": "iPhone-genvägen O.R.T.I. uppdrag",
+      "kategori": "jobb",
+      "status": "aktiv",
       "vad": "Genväg på iPhonen (automation på kontorets wifi och vissa tider) som skickar arbetsuppgifter till jobbets TV (Mission Control) via TV:ns eget ämne. Stegen står i mobilappen.",
-      "var": ["Jobb-TV", "Mobil"], "konto": "", "nycklar": [], "utanforValvet": "Genvägen finns bara i iPhonens Genvägar.", "filer": ["docs/orti-office.md"], "registrerad": "2026-12-05"
+      "var": [
+        "Jobb-TV",
+        "Mobil"
+      ],
+      "konto": "",
+      "nycklar": [],
+      "utanforValvet": "Genvägen finns bara i iPhonens Genvägar.",
+      "filer": [
+        "docs/orti-office.md"
+      ],
+      "registrerad": "2026-12-05"
     },
     {
-      "id": "supabase", "namn": "Supabase (databasen för lagerkartan på jobbet)", "kategori": "jobb", "status": "aktiv",
+      "id": "supabase",
+      "namn": "Supabase (databasen för lagerkartan på jobbet)",
+      "kategori": "jobb",
+      "status": "aktiv",
       "vad": "Konto hos Supabase för databasen till lagerkartan på jobbet (eget privat repo, inte my-tv). Projektet hul-lagerkarta ligger i region Stockholm (skapat 2026-12-10) och ska skicka mejl om nya ärenden via ett flöde i Power Automate. Inget i My TV använder det.",
-      "var": ["Lagerkartan (jobbet)"], "konto": "Supabase, inloggning med GitHub (O.R.T.I.-kontot)", "nycklar": [], "utanforValvet": "Databaslösenordet och tvåfaktorn för Supabase: lösenordshanteraren. Projektets adress och nycklar står bara i lagerkartans egna inställningar.", "uppgifter": [{"id": "projekt", "label": "Supabase-projektets namn", "viktig": false}], "filer": [], "registrerad": "2026-12-06"
+      "var": [
+        "Lagerkartan (jobbet)"
+      ],
+      "konto": "Supabase, inloggning med GitHub (O.R.T.I.-kontot)",
+      "nycklar": [],
+      "utanforValvet": "Databaslösenordet och tvåfaktorn för Supabase: lösenordshanteraren. Projektets adress och nycklar står bara i lagerkartans egna inställningar.",
+      "uppgifter": [
+        {
+          "id": "projekt",
+          "label": "Supabase-projektets namn",
+          "viktig": false
+        }
+      ],
+      "filer": [],
+      "registrerad": "2026-12-06"
     },
     {
-      "id": "lagerkarta", "namn": "HUL Lagerkarta (appen)", "kategori": "jobb", "status": "aktiv",
+      "id": "lagerkarta",
+      "namn": "HUL Lagerkarta (appen)",
+      "kategori": "jobb",
+      "status": "aktiv",
       "vad": "Jobbets webbapp med planritningen och var artiklarna ligger (eget privat repo, inte my-tv). Knappen Lager i webbens flik Jobbet och i mobilvyns Jobbet öppnar den i en ny flik; adressen ligger krypterad i valvet och frågas efter en gång om den saknas. Inloggningen sker i appen själv: användarna med egen kod eller QR-kod, admin med e-post, lösenord och tvåfaktor. Databasen är kopplingen Supabase.",
-      "var": ["Webb", "Mobil"], "konto": "Cloudflare Pages (samma konto som valvet) och Supabase", "nycklar": ["jobb.lagerkarta.url"], "utanforValvet": "Adminlösenordet och tvåfaktorn: lösenordshanteraren och autentiseringsappen. Användarnas koder delas ut i appen och sparas aldrig här.", "filer": ["webb/valv.js", "webb/app.js", "webb/mobil.js"], "registrerad": "2026-12-10"
+      "var": [
+        "Webb",
+        "Mobil"
+      ],
+      "konto": "Cloudflare Pages (samma konto som valvet) och Supabase",
+      "nycklar": [
+        "jobb.lagerkarta.url"
+      ],
+      "utanforValvet": "Adminlösenordet och tvåfaktorn: lösenordshanteraren och autentiseringsappen. Användarnas koder delas ut i appen och sparas aldrig här.",
+      "filer": [
+        "webb/valv.js",
+        "webb/app.js",
+        "webb/mobil.js"
+      ],
+      "registrerad": "2026-12-10"
     },
     {
-      "id": "samsung-cert", "namn": "Samsung-certifikaten (The Frame och projektorn)", "kategori": "drift", "status": "aktiv",
+      "id": "samsung-cert",
+      "namn": "Samsung-certifikaten (The Frame och projektorn)",
+      "kategori": "drift",
+      "status": "aktiv",
       "vad": "Egna Samsung-certifikat låsta till varje TV:s DUID, som Free My TV och IPTV-appen signeras med vid installation från Macen (TizenBrew Installer). De egna certifikaten gäller ett år; det gamla Tizen-certifikatet går ut 2027-01-01.",
-      "var": ["Hemma-TV"], "konto": "Samsung-kontot", "nycklar": [], "utanforValvet": "Kopior på Macen och i iCloud Drive/FreeMyTV-backup, inte i repot.", "filer": [], "registrerad": "2026-12-05"
+      "var": [
+        "Hemma-TV"
+      ],
+      "konto": "Samsung-kontot",
+      "nycklar": [],
+      "utanforValvet": "Kopior på Macen och i iCloud Drive/FreeMyTV-backup, inte i repot.",
+      "filer": [],
+      "registrerad": "2026-12-05"
     },
     {
-      "id": "lg-devmode", "namn": "LG Developer Mode (barnens TV)", "kategori": "drift", "status": "aktiv",
+      "id": "lg-devmode",
+      "namn": "LG Developer Mode (barnens TV)",
+      "kategori": "drift",
+      "status": "aktiv",
       "vad": "Free My TV på barnens LG är installerad via Developer Mode, som gäller 1000 timmar. lg/devmode.js förlänger tiden en gång i veckan när skärmsläckaren går; går tiden ut tar TV:n bort appen.",
-      "var": ["Barnens LG"], "konto": "LG-kontot (Developer Mode-appen)", "nycklar": [], "utanforValvet": "", "filer": ["lg/devmode.js", "lg/build.py"], "registrerad": "2026-12-05"
+      "var": [
+        "Barnens LG"
+      ],
+      "konto": "LG-kontot (Developer Mode-appen)",
+      "nycklar": [],
+      "utanforValvet": "",
+      "filer": [
+        "lg/devmode.js",
+        "lg/build.py"
+      ],
+      "registrerad": "2026-12-05"
     },
     {
-      "id": "levande-mappen", "namn": "Levande-mappen (Google Drive)", "kategori": "media", "status": "aktiv",
+      "id": "levande-mappen",
+      "namn": "Levande-mappen (Google Drive)",
+      "kategori": "media",
+      "status": "aktiv",
       "vad": "Videorna till live-bakgrunden Levande ligger i Google Drive → Min enhet → Levande, delad via länk, och är tänkta som skärmsläckare på The Frame.",
-      "var": ["Mac", "Hemma-TV"], "konto": "Yuris privata Google-konto", "nycklar": [], "utanforValvet": "Länken till mappen skrivs in där den används.", "filer": [], "registrerad": "2026-12-05"
+      "var": [
+        "Mac",
+        "Hemma-TV"
+      ],
+      "konto": "Yuris privata Google-konto",
+      "nycklar": [],
+      "utanforValvet": "Länken till mappen skrivs in där den används.",
+      "filer": [],
+      "registrerad": "2026-12-05"
     },
     {
-      "id": "nattlig-backup", "namn": "Nattliga säkerhetskopian (00:00)", "kategori": "drift", "status": "aktiv",
+      "id": "nattlig-backup",
+      "namn": "Nattliga säkerhetskopian (00:00)",
+      "kategori": "drift",
+      "status": "aktiv",
       "vad": "Varje natt kl. 00:00 sparas en kopia av my-tv/O.R.T.I.-uppsättningen (kod och dokument) i Google Drive, så att allt kan återställas. Flyttas till O.R.T.I.-kontots 02 Säkerhetskopior/Kod (nattlig) när kontot finns.",
-      "var": ["Google Drive"], "konto": "Yuris privata Google-konto (tills O.R.T.I.-kontot finns)", "nycklar": [], "utanforValvet": "Körs utanför repot.", "filer": ["docs/aterstallning.md"], "registrerad": "2026-12-05"
+      "var": [
+        "Google Drive"
+      ],
+      "konto": "Yuris privata Google-konto (tills O.R.T.I.-kontot finns)",
+      "nycklar": [],
+      "utanforValvet": "Körs utanför repot.",
+      "filer": [
+        "docs/aterstallning.md"
+      ],
+      "registrerad": "2026-12-05"
     },
     {
-      "id": "orti-konto", "namn": "O.R.T.I.-kontot (Google)", "kategori": "drift", "status": "aktiv",
+      "id": "orti-konto",
+      "namn": "O.R.T.I.-kontot (Google)",
+      "kategori": "drift",
+      "status": "aktiv",
       "vad": "Ett eget Google-konto för O.R.T.I. (beslut 2026-12-04). Tjänstekontona (GitHub, Cloudflare, Anthropic, Fish, Azure, TomTom, TMDB, Spotifys utvecklarapp, Google Cloud för dörrklockan) byter inte e-post utan stannar kopplade till MrOrtiiz (beslut 2026-12-10). Dess Drive har mappen O.R.T.I. med en fast struktur. Kalendrarna, Levande, MyPeugeot, MyToyota och Spotify-kontot stannar på Yuris privata konto. Skapas i etapp 0a (4–13 dec 2026).",
-      "var": ["Alla"], "konto": "O.R.T.I.-kontot (e-posten skrivs bara i kopplingsboken)",
-      "nycklar": [], "utanforValvet": "Lösenord, tvåstegsverifiering och återställningskoder: Apples Lösenord på Yuris iCloud-konto och nödpärmen.",
-      "uppgifter": [{"id": "epost", "label": "E-post för O.R.T.I.-kontot", "viktig": true}],
-      "filer": ["tools/orti-konto/"], "registrerad": "2026-12-04"
+      "var": [
+        "Alla"
+      ],
+      "konto": "O.R.T.I.-kontot (e-posten skrivs bara i kopplingsboken)",
+      "nycklar": [],
+      "utanforValvet": "Lösenord, tvåstegsverifiering och återställningskoder: Apples Lösenord på Yuris iCloud-konto och nödpärmen.",
+      "uppgifter": [
+        {
+          "id": "epost",
+          "label": "E-post för O.R.T.I.-kontot",
+          "viktig": true
+        }
+      ],
+      "filer": [
+        "tools/orti-konto/"
+      ],
+      "registrerad": "2026-12-04"
     },
     {
-      "id": "mappkartan", "namn": "Mappkartan (Apps Script i O.R.T.I.-kontot)", "kategori": "drift", "status": "aktiv",
+      "id": "mappkartan",
+      "namn": "Mappkartan (Apps Script i O.R.T.I.-kontot)",
+      "kategori": "drift",
+      "status": "aktiv",
       "vad": "Skapar mappstrukturen O.R.T.I. i O.R.T.I.-kontots Drive och skriver Google-dokumentet Mappkartan: alla mappar, filerna i dem, vad de är till för och vad de är kopplade till (mappens beskrivning och raden \"Kopplad till:\"). Uppdateras av sig självt var 15:e minut när något ändrats, och mejlar O.R.T.I.-kontot när en ny mapp skapas.",
-      "var": ["O.R.T.I.-kontots Drive"], "konto": "O.R.T.I.-kontot (Google Apps Script)",
-      "nycklar": [], "utanforValvet": "",
-      "filer": ["tools/orti-konto/mappkarta.gs", "tools/orti-konto/test.mjs"], "registrerad": "2026-12-04"
+      "var": [
+        "O.R.T.I.-kontots Drive"
+      ],
+      "konto": "O.R.T.I.-kontot (Google Apps Script)",
+      "nycklar": [],
+      "utanforValvet": "",
+      "filer": [
+        "tools/orti-konto/mappkarta.gs",
+        "tools/orti-konto/test.mjs"
+      ],
+      "registrerad": "2026-12-04"
     },
     {
-      "id": "homeassistant", "namn": "Home Assistant", "kategori": "hem", "status": "aktiv",
+      "id": "homeassistant",
+      "namn": "Home Assistant",
+      "kategori": "hem",
+      "status": "aktiv",
       "vad": "Smarta hemmet med Claude som hjärna (Home Assistant OS i hemnätet, sedan 2026-12-08): The Frame, IKEA-lamporna via Dirigera, Nest-högtalarna och Roborock, med Assist på svenska. Paddan styr huset med O.R.T.I. Hem (tv/hemstyr.js): lampor, media, dammsugaren och O.R.T.I.-fältet till Assist. Hemma-TV:arna visar husets läge i Command Center Hemma (tv/hemcc.js). Lås, larm, garage och dörrar styrs aldrig (shared/hass-skydd.js). Adressen och token ligger i valvet och skickas till TV:arna och Paddan från Valvet och kopplingar → TV:arna. Planerat: ström och Art Mode från O.R.T.I. Connect (branchen ha-forberedd), rösten med eget väckord (Hej ORTI) och Peugeots lås och tuta (Stellantis Vehicles, MQTT). Sedan 2026-12-10 också Fjärrkontrollen i mobilvyn (Hem → Fjärr, webb/fjarr-ha.js): TV:arna hemma (Samsung via remote.send_command, LG via webostv.button) med pilar, OK, volym, kanal och källor, via Nabu Casa.",
-      "var": ["Hemma-TV", "Paddan", "Connect", "Mobil"], "konto": "Home Assistant (eget konto på servern hemma)",
-      "nycklar": ["hemma.hass.url", "hemma.hass.token"],
+      "var": [
+        "Hemma-TV",
+        "Paddan",
+        "Connect",
+        "Mobil"
+      ],
+      "konto": "Home Assistant (eget konto på servern hemma)",
+      "nycklar": [
+        "hemma.hass.url",
+        "hemma.hass.token"
+      ],
       "utanforValvet": "Lösenordet till Home Assistant: lösenordshanteraren. Webhook-adressen för strömmen (ha-forberedd) sparas bara i mobilen.",
-      "uppgifter": [{"id": "konto", "label": "Användarnamn i Home Assistant", "viktig": true}],
-      "filer": ["tv/hass.js", "tv/hemcc.js", "tv/hemstyr.js", "android/padda.js", "shared/hass-skydd.js", "webb/valv.js", "webb/hejorti.js", "webb/fjarr-ha.js", "docs/hemma.md"], "registrerad": "2026-12-03"
+      "uppgifter": [
+        {
+          "id": "konto",
+          "label": "Användarnamn i Home Assistant",
+          "viktig": true
+        }
+      ],
+      "filer": [
+        "tv/hass.js",
+        "tv/hemcc.js",
+        "tv/hemstyr.js",
+        "android/padda.js",
+        "shared/hass-skydd.js",
+        "webb/valv.js",
+        "webb/hejorti.js",
+        "webb/fjarr-ha.js",
+        "docs/hemma.md"
+      ],
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "ha-claude", "namn": "Claude i Home Assistant (Assist)", "kategori": "hem", "status": "aktiv",
+      "id": "ha-claude",
+      "namn": "Claude i Home Assistant (Assist)",
+      "kategori": "hem",
+      "status": "aktiv",
       "vad": "Anthropic-integrationen i Home Assistant: Claude (Haiku) är samtalsagent i Assist, på svenska. O.R.T.I.-fältet i O.R.T.I. Hem på Paddan frågar den (conversation/process). Får styra lampor, media och dammsugaren, aldrig lås, larm, garage eller dörrar.",
-      "var": ["Home Assistant", "Paddan"], "konto": "Anthropic Console",
-      "nycklar": [], "utanforValvet": "En egen API-nyckel för Home Assistant, sparad bara i Home Assistant (Anthropic-integrationen).",
-      "filer": ["tv/hemstyr.js"], "registrerad": "2026-12-08"
+      "var": [
+        "Home Assistant",
+        "Paddan"
+      ],
+      "konto": "Anthropic Console",
+      "nycklar": [],
+      "utanforValvet": "En egen API-nyckel för Home Assistant, sparad bara i Home Assistant (Anthropic-integrationen).",
+      "filer": [
+        "tv/hemstyr.js"
+      ],
+      "registrerad": "2026-12-08"
     },
     {
-      "id": "ha-google", "namn": "Google i Home Assistant (Kalender, Gmail, Drive, Assistant SDK)", "kategori": "hem", "status": "aktiv",
+      "id": "ha-google",
+      "namn": "Google i Home Assistant (Kalender, Gmail, Drive, Assistant SDK)",
+      "kategori": "hem",
+      "status": "aktiv",
       "vad": "Google Kalender, Gmail, Google Drive och Google Assistant SDK i Home Assistant, inloggade med OAuth via ett eget Google Cloud-projekt (samtyckesskärmen Intern). Assistant SDK kan skicka utrop till Nest-högtalarna.",
-      "var": ["Home Assistant"], "konto": "Google-kontot och Google Cloud-projektet",
-      "nycklar": [], "utanforValvet": "OAuth-klienten (klient-id och hemlighet) ligger i Home Assistant (Programuppgifter) och i Google Cloud-projektet.",
-      "uppgifter": [{"id": "epost", "label": "Google-kontot som är inloggat", "viktig": true}, {"id": "projekt", "label": "Google Cloud-projektets id", "viktig": true}],
-      "filer": [], "registrerad": "2026-12-08"
+      "var": [
+        "Home Assistant"
+      ],
+      "konto": "Google-kontot och Google Cloud-projektet",
+      "nycklar": [],
+      "utanforValvet": "OAuth-klienten (klient-id och hemlighet) ligger i Home Assistant (Programuppgifter) och i Google Cloud-projektet.",
+      "uppgifter": [
+        {
+          "id": "epost",
+          "label": "Google-kontot som är inloggat",
+          "viktig": true
+        },
+        {
+          "id": "projekt",
+          "label": "Google Cloud-projektets id",
+          "viktig": true
+        }
+      ],
+      "filer": [],
+      "registrerad": "2026-12-08"
     },
     {
-      "id": "ha-dirigera", "namn": "IKEA Dirigera (Matter)", "kategori": "hem", "status": "aktiv",
+      "id": "ha-dirigera",
+      "namn": "IKEA Dirigera (Matter)",
+      "kategori": "hem",
+      "status": "aktiv",
       "vad": "IKEA-hubben Dirigera är kopplad till Home Assistant via Matter, så lamporna och kontrollerna som är parkopplade i IKEA Home smart syns i Home Assistant. Lampor från den gamla TRÅDFRI-hubben behöver parkopplas om till Dirigera först.",
-      "var": ["Home Assistant", "Paddan"], "konto": "IKEA Home smart",
-      "nycklar": [], "utanforValvet": "Matter-koden från IKEA-appen används bara när hubben läggs till.",
-      "filer": [], "registrerad": "2026-12-08"
+      "var": [
+        "Home Assistant",
+        "Paddan"
+      ],
+      "konto": "IKEA Home smart",
+      "nycklar": [],
+      "utanforValvet": "Matter-koden från IKEA-appen används bara när hubben läggs till.",
+      "filer": [],
+      "registrerad": "2026-12-08"
     },
     {
-      "id": "ha-samsungtv", "namn": "The Frame i Home Assistant (Samsung TV)", "kategori": "hem", "status": "aktiv",
+      "id": "ha-samsungtv",
+      "namn": "The Frame i Home Assistant (Samsung TV)",
+      "kategori": "hem",
+      "status": "aktiv",
       "vad": "Samsung TV-integrationen styr The Frame i hemnätet: ström, volym, källa och appar, som mediaspelare i O.R.T.I. Hem. Planerat: Art Mode via SamsungTV Smart (HACS).",
-      "var": ["Home Assistant", "Paddan"], "konto": "", "nycklar": [], "utanforValvet": "TV:n godkände Home Assistant på skärmen en gång.",
-      "filer": [], "registrerad": "2026-12-08"
+      "var": [
+        "Home Assistant",
+        "Paddan"
+      ],
+      "konto": "",
+      "nycklar": [],
+      "utanforValvet": "TV:n godkände Home Assistant på skärmen en gång.",
+      "filer": [],
+      "registrerad": "2026-12-08"
     },
     {
-      "id": "ha-roborock", "namn": "Roborock i Home Assistant", "kategori": "hem", "status": "aktiv",
+      "id": "ha-roborock",
+      "namn": "Roborock i Home Assistant",
+      "kategori": "hem",
+      "status": "aktiv",
       "vad": "Dammsugaren i Home Assistant (den officiella Roborock-integrationen, via Roborock-kontot): starta, pausa och docka från O.R.T.I. Hem.",
-      "var": ["Home Assistant", "Paddan"], "konto": "Roborock-appen", "nycklar": [],
+      "var": [
+        "Home Assistant",
+        "Paddan"
+      ],
+      "konto": "Roborock-appen",
+      "nycklar": [],
       "utanforValvet": "Inloggningen sker med en kod som mejlas till Roborock-kontot.",
-      "uppgifter": [{"id": "epost", "label": "E-post för Roborock-kontot", "viktig": true}],
-      "filer": [], "registrerad": "2026-12-08"
+      "uppgifter": [
+        {
+          "id": "epost",
+          "label": "E-post för Roborock-kontot",
+          "viktig": true
+        }
+      ],
+      "filer": [],
+      "registrerad": "2026-12-08"
     },
     {
-      "id": "ha-cast", "namn": "Nest-högtalarna (Google Cast)", "kategori": "hem", "status": "aktiv",
+      "id": "ha-cast",
+      "namn": "Nest-högtalarna (Google Cast)",
+      "kategori": "hem",
+      "status": "aktiv",
       "vad": "Google Cast i Home Assistant: Nest-högtalarna blir mediaspelare (volym, paus) i O.R.T.I. Hem och kan spela upp och läsa upp.",
-      "var": ["Home Assistant", "Paddan"], "konto": "", "nycklar": [], "utanforValvet": "",
-      "filer": [], "registrerad": "2026-12-08"
+      "var": [
+        "Home Assistant",
+        "Paddan"
+      ],
+      "konto": "",
+      "nycklar": [],
+      "utanforValvet": "",
+      "filer": [],
+      "registrerad": "2026-12-08"
     },
     {
-      "id": "ha-smhi", "namn": "SMHI-vädret i Home Assistant", "kategori": "hem", "status": "aktiv",
+      "id": "ha-smhi",
+      "namn": "SMHI-vädret i Home Assistant",
+      "kategori": "hem",
+      "status": "aktiv",
       "vad": "SMHI:s väder och prognos för hemmet i Home Assistant (lagt till 2026-12-09). O.R.T.I. Hem på Paddan visar det överst, med prognosen för de närmaste timmarna (weather.get_forecasts).",
-      "var": ["Home Assistant", "Paddan"], "konto": "", "nycklar": [], "utanforValvet": "",
-      "filer": ["tv/hemstyr.js"], "registrerad": "2026-12-09"
+      "var": [
+        "Home Assistant",
+        "Paddan"
+      ],
+      "konto": "",
+      "nycklar": [],
+      "utanforValvet": "",
+      "filer": [
+        "tv/hemstyr.js"
+      ],
+      "registrerad": "2026-12-09"
     },
     {
-      "id": "ha-mobilappen", "namn": "Home Assistant-appen i mobilerna", "kategori": "hem", "status": "aktiv",
+      "id": "ha-mobilappen",
+      "namn": "Home Assistant-appen i mobilerna",
+      "kategori": "hem",
+      "status": "aktiv",
       "vad": "Home Assistant-appen (Companion) i Yuris iPhone och på Paddan: talar om var mobilen är (hemma/borta) och batteriet. O.R.T.I. Hem visar under Hemma vem som är hemma. Fler mobiler (familjen) kopplas med var sin användare i Home Assistant.",
-      "var": ["Home Assistant", "Paddan", "Mobil"], "konto": "Home Assistant (användarna på servern hemma)", "nycklar": [],
+      "var": [
+        "Home Assistant",
+        "Paddan",
+        "Mobil"
+      ],
+      "konto": "Home Assistant (användarna på servern hemma)",
+      "nycklar": [],
       "utanforValvet": "Varje mobil loggar in i appen själv.",
-      "filer": ["tv/hemstyr.js"], "registrerad": "2026-12-09"
+      "filer": [
+        "tv/hemstyr.js"
+      ],
+      "registrerad": "2026-12-09"
     },
     {
-      "id": "ha-nabucasa", "namn": "Home Assistant Cloud (Nabu Casa)", "kategori": "hem", "status": "aktiv",
+      "id": "ha-nabucasa",
+      "namn": "Home Assistant Cloud (Nabu Casa)",
+      "kategori": "hem",
+      "status": "aktiv",
       "vad": "Fjärråtkomst till Home Assistant utifrån med https (….ui.nabu.casa), så att My TV i mobilen når Assist också utanför hemnätet. Hej ORTI i mobilvyn (webb/hejorti.js) strömmar talet dit med samma token som TV:arna. Ger också Home Assistants molntal (tal till text och text till tal).",
-      "var": ["Home Assistant", "Mobil"], "konto": "Nabu Casa (Home Assistant Cloud)",
-      "nycklar": ["hemma.hass.fjarr", "hemma.hass.token"],
+      "var": [
+        "Home Assistant",
+        "Mobil"
+      ],
+      "konto": "Nabu Casa (Home Assistant Cloud)",
+      "nycklar": [
+        "hemma.hass.fjarr",
+        "hemma.hass.token"
+      ],
       "utanforValvet": "Prenumerationen och inloggningen till Nabu Casa sköts i Home Assistant (Inställningar → Home Assistant Cloud).",
-      "uppgifter": [{"id": "epost", "label": "E-post för Nabu Casa-kontot", "viktig": true}],
-      "filer": ["webb/hejorti.js", "webb/valv.js", "docs/hejorti.md"], "registrerad": "2026-12-10"
+      "uppgifter": [
+        {
+          "id": "epost",
+          "label": "E-post för Nabu Casa-kontot",
+          "viktig": true
+        }
+      ],
+      "filer": [
+        "webb/hejorti.js",
+        "webb/valv.js",
+        "docs/hejorti.md"
+      ],
+      "registrerad": "2026-12-10"
     },
     {
-      "id": "hejorti-webb", "namn": "Hej ORTI i mobilen (webben)", "kategori": "hem", "status": "aktiv",
+      "id": "hejorti-webb",
+      "namn": "Hej ORTI i mobilen (webben)",
+      "kategori": "hem",
+      "status": "aktiv",
       "vad": "Mobilen hör väckordet Hej ORTI medan My TV är öppen, med Paddans egen väckordsmotor och modell byggd till WebAssembly (webb/hejorti/). Talet går till Home Assistants Assist (tal till text, Claude, text till tal) via Nabu Casa; kärnan eller ugglan visar läget med färg. Lyssnar aldrig i bakgrunden eller med låst skärm (iOS).",
-      "var": ["Mobil"], "konto": "",
-      "nycklar": ["hemma.hass.fjarr", "hemma.hass.token"],
+      "var": [
+        "Mobil"
+      ],
+      "konto": "",
+      "nycklar": [
+        "hemma.hass.fjarr",
+        "hemma.hass.token"
+      ],
       "utanforValvet": "På/av sparas bara i webbläsaren (webb.hejorti).",
-      "filer": ["webb/hejorti.js", "webb/hejorti/", "tools/hejorti-wasm/", "docs/hejorti.md"], "registrerad": "2026-12-10"
+      "filer": [
+        "webb/hejorti.js",
+        "webb/hejorti/",
+        "tools/hejorti-wasm/",
+        "docs/hejorti.md"
+      ],
+      "registrerad": "2026-12-10"
     },
     {
-      "id": "hejsiri-orti", "namn": "Hej Siri, ORTI (genväg)", "kategori": "hem", "status": "planerad",
+      "id": "hejsiri-orti",
+      "namn": "Hej Siri, ORTI (genväg)",
+      "kategori": "hem",
+      "status": "planerad",
       "vad": "En genväg i iPhone som heter ORTI: Siri dikterar, Home Assistant-appens Assist svarar (Claude) och Siri läser upp. Fungerar med låst skärm, i AirPods och i bilen. Byggs i Genvägar i mobilen enligt docs/hejorti.md.",
-      "var": ["Mobil", "Home Assistant"], "konto": "", "nycklar": [],
+      "var": [
+        "Mobil",
+        "Home Assistant"
+      ],
+      "konto": "",
+      "nycklar": [],
       "utanforValvet": "Genvägen och Home Assistant-appens inloggning finns bara i mobilen.",
-      "filer": ["docs/hejorti.md"], "registrerad": "2026-12-10"
+      "filer": [
+        "docs/hejorti.md"
+      ],
+      "registrerad": "2026-12-10"
     },
     {
-      "id": "paddan", "namn": "Paddan (Abilia-plattan med Free My TV)", "kategori": "drift", "status": "aktiv",
+      "id": "paddan",
+      "namn": "Paddan (Abilia-plattan med Free My TV)",
+      "kategori": "drift",
+      "status": "aktiv",
       "vad": "Den gamla Abilia-plattan (Android 10) är husets kontrollpanel: appen Free My TV Paddan (io.freemytv.padda, FreeMyTV-padda.apk från GitHub Actions, releasen padda) är hemskärm och läser tv/ som The Frame, med Kontrollrum v5 Superlätt, ugglan med lägesfärgen och favoriterna O.R.T.I. Hem och Connect. Installeras och felsöks med adb från Macen (USB-felsökning). Får valvets nycklar för Hemma från Valvet och kopplingar → TV:arna.",
-      "var": ["Paddan", "Connect"], "konto": "", "nycklar": ["hemma.hass.url", "hemma.hass.token", "claude", "tmdb", "iptv", "plex", "hemma.kal.url"],
+      "var": [
+        "Paddan",
+        "Connect"
+      ],
+      "konto": "",
+      "nycklar": [
+        "hemma.hass.url",
+        "hemma.hass.token",
+        "claude",
+        "tmdb",
+        "iptv",
+        "plex",
+        "hemma.kal.url"
+      ],
       "utanforValvet": "Upplåsningskoden för plattan: lösenordshanteraren.",
-      "filer": ["android/padda.js", "android/build.sh", ".github/workflows/android.yml", "docs/hemma.md"], "registrerad": "2026-12-08"
+      "filer": [
+        "android/padda.js",
+        "android/build.sh",
+        ".github/workflows/android.yml",
+        "docs/hemma.md"
+      ],
+      "registrerad": "2026-12-08"
     },
     {
-      "id": "server", "namn": "O.R.T.I.-servern (Mac mini + PC)", "kategori": "planerat", "status": "planerad",
+      "id": "server",
+      "namn": "O.R.T.I.-servern (Mac mini + PC)",
+      "kategori": "planerat",
+      "status": "planerad",
       "vad": "Egen server för O.R.T.I. med Tailscale, AI-bryggan (LiteLLM, Ollama som reserv) och minnet. Home Assistant bor på PC:n (beslut 2026-12-10, ingen EliteDesk); Mac minin blir Core.",
-      "var": ["Hemma"], "konto": "", "nycklar": [], "utanforValvet": "", "registrerad": "2026-12-03"
+      "var": [
+        "Hemma"
+      ],
+      "konto": "",
+      "nycklar": [],
+      "utanforValvet": "",
+      "registrerad": "2026-12-03"
     },
     {
-      "id": "paddan-bilder", "namn": "Paddan-bilder (bildspel i Paddans skärmsläckare)", "kategori": "hem", "status": "aktiv",
+      "id": "paddan-bilder",
+      "namn": "Paddan-bilder (bildspel i Paddans skärmsläckare)",
+      "kategori": "hem",
+      "status": "aktiv",
       "vad": "Ett eget Google Apps Script (webbapp) lämnar ut bilderna i Drive-mappen Paddan-bilder till Paddans skärmsläckare, en ny bild var 30:e sekund. Mappen delas aldrig: bara adressen med nyckeln ger bilderna. Samma adress med ?a=ladda är en sida där mobilen lägger till bilder i mappen.",
-      "var": ["Paddan", "Webb"], "konto": "Google-kontot som äger skriptet (script.google.com)", "nycklar": ["hemma.bilder.url"],
+      "var": [
+        "Paddan",
+        "Webb"
+      ],
+      "konto": "Google-kontot som äger skriptet (script.google.com)",
+      "nycklar": [
+        "hemma.bilder.url"
+      ],
       "utanforValvet": "Mappens id och nyckeln ligger i skriptets egenskaper (MAPP, NYCKEL).",
-      "filer": ["tools/paddan-bilder/Code.gs", "tools/paddan-bilder/Ladda.html", "tv/hemstyr.js"], "registrerad": "2026-12-18"
+      "filer": [
+        "tools/paddan-bilder/Code.gs",
+        "tools/paddan-bilder/Ladda.html",
+        "tv/hemstyr.js"
+      ],
+      "registrerad": "2026-12-18"
+    },
+    {
+      "id": "google-nest",
+      "namn": "Google Nest i Home Assistant (dörrklockans kamera)",
+      "kategori": "hem",
+      "status": "aktiv",
+      "vad": "Home Assistants integration Google Nest via Googles Device Access (SDM API): dörrklockan vid entrén blir camera.entre_entre med händelserna ringklocka och rörelse, och syns på Paddan under Kameror. Händelserna kommer via Google Cloud Pub/Sub (ämne och prenumeration som Home Assistant skapade). Device Access kostade 5 USD en gång (2026-12-19).",
+      "var": [
+        "Home Assistant",
+        "Paddan"
+      ],
+      "konto": "Det privata familjekontot hos Google (Device Access-projektet O.R.T.I. Hem, Google Cloud-projektet orti-nest)",
+      "nycklar": [],
+      "utanforValvet": "OAuth-klienten (Client ID och Client secret) ligger i Home Assistants Application Credentials, inte i valvet.",
+      "filer": [
+        "tv/hemstyr.js"
+      ],
+      "registrerad": "2026-12-19"
     }
   ]
 }
