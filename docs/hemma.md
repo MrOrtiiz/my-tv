@@ -124,7 +124,7 @@ fjärrkontrollen, volymen, ljusstyrkan, sugstyrkan och O.R.T.I.-fältet. Prova i
 
 Under Anpassa → Utseende: **Sätt en kod** (fyra siffror). Med en kod frågar Paddan efter den innan Anpassa öppnas;
 fel kod skakar och töms. Koden ligger i `hemstyr.anpassa` (valvet), så den är samma på Paddan och i Paddan-fliken på
-mobilen, men fliken på mobilen frågar inte efter den. **Starta om** laddar om My TV med den nyaste koden.
+mobilen, men fliken på mobilen frågar inte efter den. **Starta om** överst på startsidan (bredvid Släck allt och Anpassa) laddar om My TV med den nyaste koden.
 
 ### Gäst-wifi (2026-12-19)
 
