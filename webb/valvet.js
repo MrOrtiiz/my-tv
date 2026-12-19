@@ -48,6 +48,7 @@
     ['hemma.bilder.url', 'Paddan-bilder (skärmsläckarens bilder från Drive)', 'länk', 'Hemma'],
     ['hemma.gast.namn', 'Gäst-wifi: nätverkets namn (QR-koden på Paddan)', 'val', 'Hemma'],
     ['hemma.gast.losen', 'Gäst-wifi: lösenord (QR-koden på Paddan)', 'nyckel', 'Hemma'],
+    ['hemma.hus.mobler', 'Huset: möblerna på husritningen (Paddan och Macen)', 'val', 'Hemma'],
     ['connect.tvs', 'TV:arna som kopplats i Connect', 'val', 'O.R.T.I. Connect'],
     ['webb.topics', 'Webbens kopplingskoder (samma i alla webbläsare)', 'val', 'O.R.T.I. Connect'],
     ['connect.hus', 'Kanalen där TV:arna anmäler sig', 'val', 'O.R.T.I. Connect']
@@ -67,7 +68,8 @@
     {v: 'hemma.hemstyr.anpassa', p: 'hemstyr.anpassa', g: 'hemma'},
     {v: 'hemma.bilder.url', p: 'bilder.url', g: 'hemma'},
     // Gäst-wifi i O.R.T.I. Hem (Paddan, 2026-12-19)
-    {v: 'hemma.gast.namn', p: 'gast.namn', g: 'hemma'}, {v: 'hemma.gast.losen', p: 'gast.losen', g: 'hemma'}
+    {v: 'hemma.gast.namn', p: 'gast.namn', g: 'hemma'}, {v: 'hemma.gast.losen', p: 'gast.losen', g: 'hemma'},
+    {v: 'hemma.hus.mobler', p: 'hus.mobler', g: 'hemma'}
   ];
   ['kal.url', 'kal.on', 'tomtomKey', 'hul.url', 'orti.engine', 'orti.azureKey', 'orti.azureRegion', 'orti.azureVoice',
     'orti.azureVoiceEn', 'orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'].forEach(function (k) {
