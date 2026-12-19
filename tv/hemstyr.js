@@ -576,7 +576,8 @@ var HemStyr = (function () {
       return;
     }
     var all = Hass.all(), groups = entityGroups(all, true), c = cfg();
-    chips(groups);
+    // Lampor och Media under Hem är borttagna (Yuri 2026-12-19: "behöver inte vara där"): rutorna Belysning och Media
+    // visar samma sak.
     var order = delOrder(), samlad = c.visning !== 'utfalld', row = null;
     for (var o = 0; o < order.length; o++) {
       var key = order[o];
