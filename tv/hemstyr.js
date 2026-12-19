@@ -1745,7 +1745,7 @@ var HemStyr = (function () {
     round(row, svg('locate'), 'Hitta', false, function () { call('vacuum', 'locate', {entity_id: id}); });
     if (a.battery_level !== undefined) {
       var bg = group(left, 'Batteri');
-      var bar = el('div', 'hs-pbatt'), f = el('div', 'hs-bfill');
+      var bar = el('div', 'hs-batt'), f = el('div', 'hs-bfill');
       f.style.width = Math.max(0, Math.min(100, a.battery_level)) + '%';
       bar.appendChild(f);
       bar.appendChild(el('div', 'hs-sval', a.battery_level + ' %'));
