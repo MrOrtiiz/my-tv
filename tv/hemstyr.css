@@ -376,3 +376,7 @@
 #hemstyr .hs-pbatt-t { font-size: 26px; font-weight: 500; vertical-align: middle; }
 #hemstyr .hs-pbatt.laddar { color: #30D158; }
 #hemstyr .hs-pbatt.lag { color: #FF453A; }
+
+/* Utan snabbknapparna Lampor och Media under Hem (2026-12-19): rutorna börjar direkt under rubriken */
+#hemstyr .hs-chips { display: none; }
+#hemstyr .hs-body { top: 178px; }
