@@ -131,7 +131,8 @@ mobilen, men fliken på mobilen frågar inte efter den. **Starta om** överst p�
 Paddan visar Kontrollrummet (`tv/holo4.js`, med Barça-läget på matchdag) som startsida, som TV:n hemma
 (`CONFIG.hemstyrStart = 'kontrollrum'` i `android/padda.js`). O.R.T.I. Hem öppnas med favoriten O.R.T.I. Hem och
 knappen **Kontrollrum** överst går tillbaka. Efter "Skärmsläckare efter" minuter utan beröring kommer vilan (bilderna,
-klockan, nästa händelse); ett tryck där går tillbaka till Kontrollrummet. Grafiken är Superlätt på Paddan (kan bytas
+klockan, nästa händelse); ett tryck där går tillbaka till Kontrollrummet. Mitten (Kärnan, med Barça-märket på matchdag, eller Ugglan) väljs under
+Anpassa → Utseende → Mitten i Kontrollrummet (samma som Hemskärm → Utseende → Assistenten). Grafiken är Superlätt på Paddan (kan bytas
 under Inställningar → Grafik).
 
 ### Batteriet och nya versioner (2026-12-19)

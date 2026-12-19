@@ -1146,6 +1146,14 @@ var HemStyr = (function () {
     pills(body, 'Färg på rutor som är på', 'dot-f', FARGER, cf.farg, function (v) { cf.farg = v; saveCfg(cf); drawAnpassa(); });
     pills(body, 'Bakgrund', 'dot-b', BAKGRUNDER, cf.bakgrund, function (v) { cf.bakgrund = v; saveCfg(cf); drawAnpassa(); });
     pills(body, 'Rutornas storlek', '', STORLEKAR, cf.storlek, function (v) { cf.storlek = v; saveCfg(cf); drawAnpassa(); });
+    // Mitten i Kontrollrummet (2026-12-19, Yuri: "jag ska kunna välja mellan de alternativen som finns"): samma val som
+    // Hemskärm → Utseende → Assistenten (tv/uggla.js, Prefs 'orti.visas'). Kärnan visar Barça-märket på matchdag.
+    if (kontrollrum() && window.OrtiUgglaLage && typeof Prefs !== 'undefined') {
+      pills(body, 'Mitten i Kontrollrummet', '', [['karna', 'Kärnan'], ['uggla', 'Ugglan']], OrtiUgglaLage.visas(), function (v) {
+        Prefs.set('orti.visas', v);
+        drawAnpassa();
+      });
+    }
     var g = el('div', 'hs-group');
     g.appendChild(button('hs-pill', 'Återställ allt', function () {
       if (window.confirm && !window.confirm('Återställa ordning, namn och utseende i O.R.T.I. Hem?')) return;
