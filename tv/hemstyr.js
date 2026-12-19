@@ -1034,7 +1034,7 @@ var HemStyr = (function () {
 
     // Ritningen
     var plan = el('div', 'hs-hus-plan'), svgTxt = '', i, j;
-    svgTxt += '<svg viewBox="25 0 1070 1465" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">';
+    svgTxt += '<svg viewBox="25 0 1070 1465" width="100%" height="100%" preserveAspectRatio="xMinYMid meet">';
     for (i = 0; i < RUM_TOMT.length; i++) {
       var t = RUM_TOMT[i];
       svgTxt += '<rect class="hs-hus-tomt" x="' + t[0] + '" y="' + t[1] + '" width="' + (t[2] - t[0]) + '" height="' + (t[3] - t[1]) + '"/>';
@@ -1055,7 +1055,7 @@ var HemStyr = (function () {
       svgTxt += '<polygon points="' + pts.join(' ') + '" fill="' + fill + '"/>';
       if (r.liten) svgTxt += '<path transform="translate(' + (cx - 18) + ',' + (cy - 18) + ') scale(1.5)" d="' + ICON.camera.replace(/^<path d="|"\/>$/g, '') + '" class="hs-hus-ic"/>';
       else {
-        svgTxt += '<text x="' + cx + '" y="' + (sub ? cy - 6 : cy + 12) + '" class="hs-hus-n">' + esc(husNamn(r)) + '</text>';
+        svgTxt += '<text x="' + cx + '" y="' + (sub ? cy - 6 : cy + 12) + '" class="hs-hus-n' + (maxx - minx < 200 ? ' sm' : '') + '">' + esc(husNamn(r)) + '</text>';
         if (sub) svgTxt += '<text x="' + cx + '" y="' + (cy + 34) + '" class="hs-hus-s">' + esc(sub) + '</text>';
       }
       svgTxt += '</g>';

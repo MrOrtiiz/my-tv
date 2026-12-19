@@ -440,18 +440,19 @@ body.h4-barca #hemstyr.st-hud .hs-brand::after { content: 'Bar\00E7 a intelligen
 
 /* Huset (2026-12-19): planritningen till vänster, det valda rummet till höger */
 #hemstyr .hs-card.hs-hus { width: 1760px; height: 1000px; margin: -500px 0 0 -880px; }
-#hemstyr .hs-hus-plan { position: absolute; left: 40px; top: 118px; bottom: 30px; width: 760px; }
+#hemstyr .hs-hus-plan { position: absolute; left: 48px; top: 118px; bottom: 30px; width: 640px; }
 #hemstyr .hs-hus-plan svg { display: block; }
 #hemstyr .hs-hus-tomt { fill: rgba(255, 255, 255, 0.025); stroke: rgba(235, 240, 245, 0.18); stroke-width: 3; }
 #hemstyr .hs-hus-rum polygon { stroke: rgba(235, 240, 245, 0.55); stroke-width: 5; stroke-linejoin: round; -webkit-transition: fill .3s; transition: fill .3s; }
 #hemstyr .hs-hus-rum { cursor: pointer; }
 #hemstyr .hs-hus-rum.val polygon { stroke: #FFFFFF; stroke-width: 10; }
 #hemstyr .hs-hus-n { fill: #FFFFFF; font-size: 40px; font-weight: 600; text-anchor: middle; }
+#hemstyr .hs-hus-n.sm { font-size: 32px; }
 #hemstyr .hs-hus-s { fill: rgba(235, 240, 245, 0.78); font-size: 28px; text-anchor: middle; }
 #hemstyr .hs-hus-rum.on .hs-hus-n { fill: #1A1204; }
 #hemstyr .hs-hus-rum.on .hs-hus-s { fill: rgba(26, 18, 4, 0.8); }
 #hemstyr .hs-hus-ic { fill: rgba(235, 240, 245, 0.85); }
-#hemstyr .hs-hus-info { position: absolute; left: 840px; right: 40px; top: 118px; bottom: 30px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#hemstyr .hs-hus-info { position: absolute; left: 760px; right: 40px; top: 118px; bottom: 30px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 #hemstyr .hs-hus-rubrik { font-size: 40px; line-height: 50px; font-weight: 700; color: #FFFFFF; }
 #hemstyr .hs-hus-under { font-size: 24px; line-height: 34px; color: rgba(235, 240, 245, 0.7); margin: 4px 0 20px; min-height: 34px; }
 #hemstyr .hs-hus-knappar { margin-bottom: 18px; }
