@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02060D">
+<link rel="icon" href="ikoner/mytv-192.png">
+<title>ORTI 3.0 — Det som är kvar, steg för steg</title>
+<!--
+  ORTI 3.0-genomgången (webb/orti3-genomgang.html): en film som spelar upp allt som är kvar, ett steg i taget.
+  Allt kommer från samma källa som hjärnans statuspanel: orti3-status.json via neural/orti3.js. Ändras källan, ändras filmen.
+  Adressval: ?steg=O3-203 (börja vid ett steg) ?paus (starta pausad) ?inspelning (inga knappar, för att spela in en videofil)
+  Berättarrösten är av tills man slår på den (regeln: inget ljud utan att man valt det).
+-->
+<style>
+:root{color-scheme:dark;--bg:#02060D;--ink:#E2F1F8;--dim:#7C93A6;--line:rgba(139,200,232,.13);--glass:rgba(9,24,40,.55);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter",system-ui,sans-serif;
+  --yuri:#E3AE4A;--claude:#A58AFF;--gpt:#4ED6A0;--alla:#8FD3F0;--ok:#4ED6A0;--warn:#F2C77A;--risk:#FF8A7A}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:1.5px solid #FFF1CF;outline-offset:3px;border-radius:8px}
+body::before{content:"";position:fixed;inset:-20%;background:radial-gradient(ellipse at 30% 20%,rgba(40,93,128,.28),transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(165,138,255,.12),transparent 50%);pointer-events:none;animation:drift 40s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4%,-3%) scale(1.05)}}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:clamp(20px,5vw,80px) clamp(20px,6vw,120px) calc(clamp(20px,5vw,80px) + 64px)}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:inherit;opacity:0;transform:translateY(24px) scale(.985);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.scene.on{opacity:1;transform:none;pointer-events:auto}
+.scene.off{opacity:0;transform:translateY(-18px) scale(.99)}
+.in{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.scene.on .in{opacity:1;transform:none}
+.scene.on .d1{transition-delay:.15s}.scene.on .d2{transition-delay:.35s}.scene.on .d3{transition-delay:.6s}.scene.on .d4{transition-delay:.9s}.scene.on .d5{transition-delay:1.2s}.scene.on .d6{transition-delay:1.5s}
+@media (prefers-reduced-motion:reduce){*,.scene,.in{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}}
+.wrap{width:min(1180px,100%);margin:0 auto}
+.eyebrow{font-size:clamp(13px,1.3vw,17px);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+h1{font-size:clamp(44px,7vw,104px);font-weight:700;letter-spacing:-.035em;line-height:1;margin:.15em 0 .2em}
+h2{font-size:clamp(30px,4.4vw,64px);font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:.2em 0 .35em}
+.lead{font-size:clamp(18px,2vw,28px);color:#B9D3E2;line-height:1.35;max-width:36ch;margin:0}
+.muted{color:var(--dim)}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:26px;backdrop-filter:blur(24px) saturate(130%);-webkit-backdrop-filter:blur(24px) saturate(130%)}
+.kpis{display:flex;gap:clamp(12px,2vw,24px);flex-wrap:wrap;margin-top:clamp(20px,3vw,40px)}
+.kpi{padding:clamp(14px,1.8vw,24px) clamp(18px,2.2vw,30px);min-width:200px}
+.kpi b{display:block;font-size:clamp(28px,3.4vw,48px);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--dim);font-size:clamp(13px,1.2vw,16px)}
+/* kartan över etapperna */
+.track{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.6vw,22px);margin-top:clamp(18px,3vw,40px);position:relative}
+.stg{padding:clamp(16px,2vw,26px);position:relative}
+.stg .n{font-size:13px;font-weight:600;letter-spacing:.1em;color:var(--dim)}
+.stg h3{font-size:clamp(17px,1.9vw,26px);margin:.3em 0 .5em;letter-spacing:-.01em;line-height:1.2}
+.stg.cur{border-color:rgba(78,214,160,.55);background:rgba(78,214,160,.07)}
+.pin{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ok);margin-top:10px}
+.pin i{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(78,214,160,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(78,214,160,0)}100%{box-shadow:0 0 0 0 rgba(78,214,160,0)}}
+.who{display:flex;gap:18px;flex-wrap:wrap;margin-top:clamp(18px,2.4vw,30px);font-size:15px;color:#B9D3E2}
+.who span{display:inline-flex;align-items:center;gap:8px}
+.av{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+/* ett steg */
+.stepgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(14px,2.4vw,36px);align-items:start}
+.stepno{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:clamp(13px,1.15vw,15px);padding:5px 12px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.chip.din{border-color:rgba(227,174,74,.6);color:#FFE2A8;background:rgba(227,174,74,.1);font-weight:600}
+.facts{display:flex;flex-direction:column;gap:clamp(10px,1.3vw,16px)}
+.fact{padding:clamp(14px,1.6vw,22px) clamp(16px,1.8vw,24px)}
+.fact .k{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.fact .v{font-size:clamp(16px,1.6vw,21px);line-height:1.38;color:#D6E8F2}
+.fact.time .v{font-size:clamp(24px,2.8vw,38px);font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.fact.cons .k{color:var(--warn)} .fact.risk .k{color:var(--risk)}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.what{font-size:clamp(19px,2.1vw,30px);line-height:1.35;color:#CFE3EE;margin:0 0 .7em;max-width:34ch}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.dep{font-size:clamp(14px,1.25vw,17px);color:var(--dim);margin-top:14px}
+.mark{font-size:13px;color:#F2C77A;border:1px dashed rgba(227,174,74,.45);border-radius:999px;padding:3px 10px}
+.bar{height:6px;border-radius:3px;background:rgba(139,200,232,.12);overflow:hidden;margin-top:12px;position:relative}
+.bar i{position:absolute;top:0;bottom:0;left:0;border-radius:3px;background:linear-gradient(90deg,#4ED6A0,#FFF1CF)}
+.list{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.row{display:flex;gap:16px;align-items:flex-start;padding:clamp(12px,1.4vw,18px) clamp(16px,1.8vw,22px)}
+.row .num{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:rgba(227,174,74,.14);color:#FFE2A8}
+.row .t{font-size:clamp(16px,1.6vw,21px);line-height:1.35}
+.row small{display:block;color:var(--dim);font-size:clamp(13px,1.15vw,15px);margin-top:4px}
+.go{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:15px;color:#8FD3F0;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px}
+.go:hover{background:rgba(139,200,232,.08)}
+/* kontroller */
+#ctl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);width:min(980px,calc(100vw - 24px));display:flex;flex-direction:column;gap:10px;z-index:5;padding:10px 14px 12px}
+#segs{display:flex;gap:3px;height:4px}
+#segs button{flex:1;height:4px;border-radius:2px;background:rgba(139,200,232,.18);position:relative;overflow:hidden;min-width:2px}
+#segs button i{position:absolute;inset:0;width:0;background:#E2F1F8;border-radius:2px}
+#segs button.done i{width:100%}
+#segs button.din{background:rgba(227,174,74,.35)}
+.crow{display:flex;align-items:center;gap:10px}
+.cb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;min-width:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(7,21,36,.45);font-size:14px;white-space:nowrap}
+.cb:hover{background:rgba(20,43,64,.6)}
+.cb[aria-pressed=true]{border-color:rgba(255,241,207,.42);color:#FFF1CF}
+.cb.icon{padding:0;width:38px}
+#pos{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;margin-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp{flex:1}
+#alert{position:fixed;top:calc(env(safe-area-inset-top) + 16px);left:50%;transform:translateX(-50%);z-index:6;padding:10px 16px;border-radius:14px;font-size:14px;max-width:min(620px,92vw);text-align:center}
+#alert.gammal{border-color:rgba(227,174,74,.45);color:#F8DDA8} #alert.fel{border-color:rgba(255,122,107,.5);color:#FFD2CB}
+body.rec #ctl,body.rec #alert.ok{display:none}
+body.rec #stage{padding-bottom:clamp(20px,5vw,80px)}
+body.rec #recbar{display:block}
+#recbar{display:none;position:fixed;left:0;right:0;bottom:0;height:5px;background:rgba(139,200,232,.12)} #recbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ED6A0,#FFF1CF)}
+@media (max-width:760px){
+  .stepgrid{grid-template-columns:1fr} .track{grid-template-columns:1fr} .kpi{min-width:0;flex:1}
+  #stage{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 24px);padding-bottom:150px}
+  .scene{justify-content:flex-start;overflow-y:auto;padding-top:calc(env(safe-area-inset-top) + 28px);padding-bottom:150px}
+  .what{font-size:19px} .stg h3{font-size:17px} .hide-m{display:none}
+}
+</style>
+</head>
+<body>
+<main id="stage" aria-live="polite"></main>
+<div id="recbar"><i></i></div>
+<div id="alert" class="glass" hidden></div>
+<nav id="ctl" class="glass" aria-label="Uppspelning">
+  <div id="segs" role="tablist" aria-label="Scener"></div>
+  <div class="crow">
+    <button class="cb icon" id="b-prev" type="button" aria-label="Föregående"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="cb icon" id="b-play" type="button" aria-label="Pausa"><svg class="ic" viewBox="0 0 24 24" id="i-play"><path d="M9 6v12M15 6v12"/></svg></button>
+    <button class="cb icon" id="b-next" type="button" aria-label="Nästa"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <span id="pos"></span>
+    <span class="sp"></span>
+    <button class="cb" id="b-voice" type="button" aria-pressed="false" title="Läser upp varje steg på svenska"><svg class="ic" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span class="hide-m">Berättarröst</span></button>
+    <a class="cb hide-m" id="b-brain" href="neural-universe-test.html?orti3">Öppna i hjärnan</a>
+  </div>
+</nav>
+<script src="neural/orti3.js"></script>
+<script>
+(function () {
+'use strict';
+const O3 = window.NU.orti3, $ = id => document.getElementById(id);
+const QS = new URLSearchParams(location.search), REC = QS.has('inspelning');
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+if (REC) document.body.classList.add('rec');
+const WHO = {Yuri: ['Du', 'var(--yuri)'], Claude: ['Claude', 'var(--claude)'], GPT: ['ChatGPT', 'var(--gpt)'], Codex: ['Codex', 'var(--gpt)']};
+const who = n => { const p = String(n || '').split(/\s+och\s+|,\s*/); return p.map(x => WHO[x] || [x, 'var(--alla)']); };
+const whoHtml = n => who(n).map(([t, c]) => `<span class="chip"><span class="av" style="background:${c}"></span>${esc(t)}</span>`).join(' ');
+const hrs = r => { const f = x => x < 1 ? 'en halvtimme' : x === 1 ? '1 timme' : O3.range({min: x, max: x}) + ' timmar'; return r.min === r.max ? f(r.min) : O3.range(r) + ' timmar'; };
+const I = {
+  what: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>',
+  time: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  cons: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  risk: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17v.5"/></svg>'
+};
+let scenes = [], cur = 0, playing = !QS.has('paus'), t0 = 0, raf = 0, voice = false, speaking = false, R = null, D = null;
+
+function alertMsg(kind, text) { const a = $('alert'); a.className = 'glass ' + kind; a.textContent = text; a.hidden = false; if (kind === 'ok') setTimeout(() => { a.hidden = true; }, 5000); }
+
+O3.load('orti3-status.json', res => {
+  if (!res.calc) { $('stage').innerHTML = `<section class="scene on"><div class="wrap"><div class="eyebrow">ORTI 3.0</div><h2>Statusen gick inte att läsa</h2><p class="lead">${esc(res.error || '')}</p><p class="muted">Filmen visar hellre ingenting än en gissning.</p></div></section>`; $('ctl').hidden = true; return; }
+  R = res.calc; D = res.data;
+  if (res.state === 'gammal') alertMsg('gammal', `Statusen är för gammal: senast kontrollerad ${O3.fmtTime(R.verifiedAt)}. Den kan ha ändrats sedan dess.`);
+  build(); render();
+  const s = QS.get('steg'); if (s) { const i = scenes.findIndex(x => x.id === s.toUpperCase()); if (i >= 0) go(i); }
+  window.__film = {scenes: () => scenes.map(s => ({id: s.id, dur: s.dur, say: s.say || ''})), setDur: (i, d) => { if (REC && scenes[i] && d > 0) scenes[i].dur = d; }, go, cur: () => cur, total: () => scenes.reduce((a, s) => a + s.dur, 0)};
+});
+
+// MARK: - Scenerna, i den ordning som är kvar
+
+function build() {
+  const steps = R.aterstar, num = {}; steps.forEach((u, i) => { num[u.id] = i + 1; });
+  const N = steps.length, yuriN = steps.filter(u => u.ansvarig === 'Yuri').length;
+  const add = (id, dur, html, say, kind) => scenes.push({id, dur, html, say, kind: kind || ''});
+  // 1. Titel
+  add('start', 7, `<div class="wrap"><div class="eyebrow in">ORTI 3.0 · ny roadmap</div><h1 class="in d1">Det som är kvar,<br>steg för steg.</h1>
+    <p class="lead in d2">${N} steg återstår. ${yuriN} av dem är dina. Läget kontrollerades ${esc(O3.fmtTime(R.verifiedAt))}.</p>
+    <div class="kpis in d3"><div class="kpi glass"><b>${N}</b><span>steg kvar</span></div><div class="kpi glass"><b>${O3.range(R.kvar)} h</b><span>arbetstid kvar, ungefär</span></div><div class="kpi glass"><b>${O3.pctRange(R.progress)}</b><span>verifierat klart</span></div></div></div>`,
+    `ORTI 3.0. Det som är kvar, steg för steg. ${N} steg återstår, och ${yuriN} av dem är dina. Det är ungefär ${O3.range(R.kvar)} timmars arbete kvar.`);
+  // 2. Kartan
+  const e0 = R.current;
+  add('karta', 9, `<div class="wrap"><div class="eyebrow in">Kartan</div><h2 class="in d1">Tre etapper. Vi är i den första.</h2>
+    <div class="track">${R.etapper.map((e, i) => `<div class="stg glass in d${i + 2} ${e === e0 ? 'cur' : ''}"><div class="n">ETAPP ${e.nr}</div><h3>${esc(e.namn)}</h3><div class="muted">${steps.filter(u => u.etapp === e.id).length} steg · ${O3.range(e.kvar)} h</div>${e === e0 ? '<div class="pin"><i></i>Vi är här</div>' : ''}</div>`).join('')}</div>
+    <div class="who in d5"><span><i class="av" style="background:var(--yuri)"></i>Du</span><span><i class="av" style="background:var(--claude)"></i>Claude</span><span><i class="av" style="background:var(--gpt)"></i>ChatGPT och Codex</span><span class="muted">Timmar är arbetstid, inte dagar i kalendern.</span></div></div>`,
+    `Planen har tre etapper. Etapp ett: ${e0.namn}. Etapp två: ${R.etapper[1].namn}. Etapp tre: ${R.etapper[2].namn}. Vi är i etapp ${e0.nr}.`);
+  // 3. Varje etapp och dess steg
+  for (const e of R.etapper) {
+    const list = steps.filter(u => u.etapp === e.id); if (!list.length) continue;
+    const sd = e.slutdatum;
+    add(e.id, 8, `<div class="wrap"><div class="eyebrow in">Etapp ${e.nr} av ${R.etapper.length}</div><h2 class="in d1">${esc(e.namn)}</h2><p class="lead in d2">${esc(e.mal)}</p>
+      <div class="kpis in d3"><div class="kpi glass"><b>${list.length}</b><span>steg kvar</span></div><div class="kpi glass"><b>${O3.range(e.kvar)} h</b><span>arbetstid, osäkerhet ${O3.OSAK[e.osakerhet]}</span></div><div class="kpi glass"><b>${sd.datum ? O3.fmtDate(sd.datum) : 'Inget datum'}</b><span>${sd.datum ? 'planerat slut' : sd.aldreDatum ? 'äldre plan: ' + O3.fmtDate(sd.aldreDatum) + ', gäller inte' : 'inget är beslutat än'}</span></div></div>
+      ${e.markning !== 'verifierat' ? `<p class="in d4" style="margin-top:22px"><span class="mark">${esc(O3.MARK[e.markning])}</span></p>` : ''}</div>`,
+      `Etapp ${e.nr}: ${e.namn}. ${list.length} steg, ungefär ${O3.range(e.kvar)} timmars arbete. ${sd.datum ? '' : 'Inget slutdatum är bestämt.'}`);
+    for (const u of list) add(u.id, u.ansvarig === 'Yuri' ? 10 : 9, stepHtml(u, num[u.id], N, num), stepSay(u, num[u.id], N), u.ansvarig === 'Yuri' ? 'din' : '');
+  }
+  // 4. Bara om du vill
+  if (R.villkorade.length) { const u = R.villkorade[0];
+    add(u.id, 8, `<div class="wrap"><div class="eyebrow in">Bara om du vill</div><h2 class="in d1">${esc(u.namn)}</h2><p class="what in d2">${esc(u.enkelt)}</p>
+      <div class="stepgrid"><div class="facts"><div class="fact glass time in d3"><div class="k">${I.time}Ungefär</div><div class="v">${hrs(u.kvar)}</div></div></div><div class="facts"><div class="fact glass cons in d4"><div class="k">${I.cons}Utan det</div><div class="v">${esc(u.konsekvens)}</div></div><div class="fact glass risk in d5"><div class="k">${I.risk}Risk</div><div class="v">${esc(u.risk)}</div></div></div></div></div>`,
+      `Ett steg till görs bara om du vill: ${u.namn}. ${u.enkelt}`); }
+  // 5. Dina beslut
+  add('beslut', 11, `<div class="wrap"><div class="eyebrow in">Det jag behöver från dig</div><h2 class="in d1">${R.beslut.length} beslut</h2><div class="list">${R.beslut.map((b, i) => `<div class="row glass in d${Math.min(6, i + 2)}"><span class="num">${i + 1}</span><div class="t">${esc(b.fraga)}<small>${esc(b.forslag || '')}</small></div></div>`).join('')}</div></div>`,
+    `Det här behöver jag från dig. ${R.beslut.map((b, i) => (i + 1) + '. ' + b.fraga).join(' ')}`);
+  // 6. Slut
+  add('slut', 9, `<div class="wrap"><div class="eyebrow in">Sammanfattning</div><h2 class="in d1">Börja här.</h2><div class="list">${R.nasta.slice(0, 3).map((s, i) => `<div class="row glass in d${i + 2}"><span class="num">${i + 1}</span><div class="t">${esc(s.text)}</div></div>`).join('')}</div>
+    <p class="lead in d5" style="margin-top:26px">Kvar totalt: ${O3.range(R.kvar)} timmars arbete. Senast kontrollerad ${esc(O3.fmtTime(R.verifiedAt))}.</p>
+    <a class="go in d6" href="neural-universe-test.html?orti3">Öppna statusen i hjärnan</a></div>`,
+    `Börja här. ${R.nasta.slice(0, 3).map(s => s.text).join(' ')}`);
+}
+
+function stepHtml(u, n, N, num) {
+  const deps = (u.beroenden || []).map(b => R.byId[b]).filter(b => b.status !== 'klar');
+  const depTxt = deps.length ? 'Kan börja efter ' + deps.map(b => num[b.id] ? 'steg ' + num[b.id] : b.id).join(', ') : 'Kan börja nu';
+  return `<div class="wrap"><div class="stepno in"><span class="eyebrow">Steg ${n} av ${N}</span>${u.ansvarig === 'Yuri' ? '<span class="chip din">Din tur</span>' : ''}<span class="chip" style="color:${O3.STATUS[u.status].c}"><span class="av" style="background:${O3.STATUS[u.status].c}"></span>${O3.STATUS[u.status].n}</span>${u.markning !== 'verifierat' ? `<span class="mark">${esc(O3.MARK[u.markning])}</span>` : ''}</div>
+    <h2 class="in d1">${esc(u.namn)}</h2>
+    <div class="stepgrid"><div><p class="what in d2">${esc(u.enkelt)}</p><div class="meta in d3">${whoHtml(u.ansvarig)}${u.granskare ? `<span class="chip muted">granskas av ${esc((WHO[u.granskare] || [u.granskare])[0])}</span>` : ''}</div>
+      <div class="dep in d3">${esc(depTxt)}${u.blockerare ? ' · ' + esc(u.blockerare) : ''}</div>
+      <div class="bar in d3" aria-label="Var i planen"><i style="width:${Math.round(n / N * 100)}%"></i></div>
+      ${REC ? '' : `<a class="go in d4" href="neural-universe-test.html?orti3=${encodeURIComponent(u.id)}">Visa i hjärnan · ${esc(u.id)}</a>`}</div>
+    <div class="facts"><div class="fact glass time in d3"><div class="k">${I.time}Ungefär</div><div class="v">${hrs(u.kvar)}</div></div>
+      <div class="fact glass cons in d4"><div class="k">${I.cons}Om det inte blir gjort</div><div class="v">${esc(u.konsekvens)}</div></div>
+      <div class="fact glass risk in d5"><div class="k">${I.risk}Risk</div><div class="v">${esc(u.risk)}</div></div></div></div></div>`;
+}
+const stepSay = (u, n, N) => `Steg ${n} av ${N}. ${u.ansvarig === 'Yuri' ? 'Din tur. ' : u.ansvarig + '. '}${u.namn}. ${u.enkelt} Det tar ungefär ${hrs(u.kvar)}. Om det inte blir gjort: ${u.konsekvens} Risk: ${u.risk}`;
+
+// MARK: - Uppspelning
+
+function render() {
+  $('stage').innerHTML = scenes.map((s, i) => `<section class="scene" data-i="${i}" aria-hidden="true">${s.html}</section>`).join('');
+  $('segs').innerHTML = scenes.map((s, i) => `<button type="button" class="${s.kind}" data-i="${i}" aria-label="Scen ${i + 1}${s.kind === 'din' ? ', din tur' : ''}"><i></i></button>`).join('');
+  $('segs').querySelectorAll('button').forEach(b => b.onclick = () => go(+b.dataset.i));
+  $('b-prev').onclick = () => go(Math.max(0, cur - 1));
+  $('b-next').onclick = () => go(Math.min(scenes.length - 1, cur + 1));
+  $('b-play').onclick = () => setPlay(!playing);
+  $('b-voice').onclick = () => { voice = !voice; $('b-voice').setAttribute('aria-pressed', voice); if (!voice) { try { speechSynthesis.cancel(); } catch (e) {} speaking = false; } else say(); };
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight') $('b-next').click(); else if (e.key === 'ArrowLeft') $('b-prev').click(); else if (e.key === ' ') { e.preventDefault(); $('b-play').click(); } });
+  let sx = null; addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive: true});
+  addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) (dx < 0 ? $('b-next') : $('b-prev')).click(); }, {passive: true});
+  go(0); setPlay(playing);
+}
+function go(i) {
+  const el = $('stage').querySelectorAll('.scene');
+  el.forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('off', k < i); s.setAttribute('aria-hidden', k !== i); });
+  cur = i; t0 = performance.now();
+  $('segs').querySelectorAll('button').forEach((b, k) => { b.classList.toggle('done', k < i); b.querySelector('i').style.width = k < i ? '100%' : '0'; });
+  const s = scenes[i];
+  $('pos').textContent = `${i + 1} / ${scenes.length}` + (/^O3-\d/.test(s.id) ? ' · ' + s.id : '');
+  $('b-brain').href = 'neural-universe-test.html?orti3' + (/^O3-/.test(s.id) ? '=' + encodeURIComponent(s.id) : '');
+  const sc = el[i]; if (sc) sc.scrollTop = 0;
+  if (voice) say();
+}
+function setPlay(on) {
+  playing = on; t0 = performance.now() - (scenes[cur] ? (parseFloat($('segs').children[cur] && $('segs').children[cur].querySelector('i').style.width) || 0) / 100 * scenes[cur].dur * 1000 : 0);
+  $('b-play').setAttribute('aria-label', on ? 'Pausa' : 'Spela');
+  $('i-play').innerHTML = on ? '<path d="M9 6v12M15 6v12"/>' : '<path d="M7 5l12 7-12 7z"/>';
+  cancelAnimationFrame(raf); if (on) tick();
+}
+function tick() {
+  raf = requestAnimationFrame(tick);
+  const s = scenes[cur]; if (!s) return;
+  const k = Math.min(1, (performance.now() - t0) / (s.dur * 1000));
+  const seg = $('segs').children[cur]; if (seg) seg.querySelector('i').style.width = (k * 100) + '%';
+  if (REC) { const before = scenes.slice(0, cur).reduce((a, x) => a + x.dur, 0), tot = scenes.reduce((a, x) => a + x.dur, 0); $('recbar').firstChild.style.width = ((before + k * s.dur) / tot * 100) + '%'; }
+  if (k >= 1 && !speaking) { if (cur < scenes.length - 1) go(cur + 1); else { setPlay(false); window.__filmDone = true; } }
+}
+function say() {
+  try {
+    speechSynthesis.cancel(); const s = scenes[cur]; if (!s || !s.say) return;
+    const u = new SpeechSynthesisUtterance(s.say); u.lang = 'sv-SE'; u.rate = 1;
+    const v = speechSynthesis.getVoices().find(v => /^sv/i.test(v.lang)); if (v) u.voice = v;
+    speaking = true; u.onend = u.onerror = () => { speaking = false; };
+    speechSynthesis.speak(u);
+  } catch (e) { speaking = false; }
+}
+})();
+</script>
+</body>
+</html>
