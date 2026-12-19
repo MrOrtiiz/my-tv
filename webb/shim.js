@@ -144,7 +144,7 @@
   // Paddan-fliken: O.R.T.I. Hems Anpassa (tv/hemstyr.js, Prefs 'hemstyr.anpassa') är samma som Hemmas, som valvet
   // läser (webb/valv.js HEMMA, hemma.hemstyr.anpassa). Läses därifrån, skrivs dit, och valvet synkas när den sparas.
   if (FLIK === 'paddan' && LS) {
-    var HEMP = 'webb.hemma:fmtv.prefs', DELADE = ['hemstyr.anpassa', 'bilder.url', 'gast.namn', 'gast.losen'];   // + bildspelets adress (2026-12-18), gäst-wifi (2026-12-19)
+    var HEMP = 'webb.hemma:fmtv.prefs', DELADE = ['hemstyr.anpassa', 'bilder.url', 'gast.namn', 'gast.losen', 'hus.mobler'];   // + bildspelets adress (2026-12-18), gäst-wifi, möblerna på husritningen (2026-12-19)
     var getP = S.getItem, setP = S.setItem;
     S.getItem = function (k) {
       var v = getP.call(this, k);
