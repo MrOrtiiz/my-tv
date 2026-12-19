@@ -745,7 +745,7 @@ var HemStyr = (function () {
       if (err || !res || !res.path) { klar = true; clearTimeout(vakt); done(false, 0); return; }
       img.onload = function () { if (klar) return; klar = true; clearTimeout(vakt); done(true, 200); };
       img.onerror = function () { if (klar) return; klar = true; clearTimeout(vakt); done(false, 403); };
-      img.src = Hass.url() + res.path + '&t=' + Date.now();
+      img.src = Hass.url() + res.path;   // ingen extra parameter: signaturen gäller hela adressen
     });
   }
   function camLoad(id) {
