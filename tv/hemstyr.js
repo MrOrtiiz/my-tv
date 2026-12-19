@@ -992,7 +992,16 @@ var HemStyr = (function () {
     for (i = 0; i < m.length; i++) if (m[i] && MOBEL[m[i].t]) out.push({t: m[i].t, x: +m[i].x || 0, y: +m[i].y || 0, r: +m[i].r || 0});
     return out;
   }
-  function husSparaMobler(list) { if (typeof Prefs !== 'undefined') Prefs.set('hus.mobler', list); }
+  /** Sparar möblerna och för dem till valvet (hemma.hus.mobler), så att Macen (webbens Paddan-flik) och Paddan har samma. */
+  var husValvT = 0;
+  function husSparaMobler(list) {
+    if (typeof Prefs !== 'undefined') Prefs.set('hus.mobler', list);
+    clearTimeout(husValvT);
+    husValvT = setTimeout(function () {
+      try { if (window.ValvTV && ValvTV.on && ValvTV.on()) ValvTV.sync(true); } catch (e) {}
+      try { if (window.WEBB_hemstyrSparad) window.WEBB_hemstyrSparad(); } catch (e2) {}
+    }, 1500);
+  }
   function husMobelSvg(list) {
     var x = '';
     for (var i = 0; i < list.length; i++) {

@@ -181,8 +181,9 @@ från Home Assistant (entitetens område, annars enhetens) när panelen öppnas 
 rätt rum när den läggs i området i Home Assistant (Inställningar → Områden).
 
 **Flytta möbler** (knappen överst i fönstret): dra en möbel dit den ska stå, tryck på den för *Vrid* (90°) eller
-*Ta bort*, och lägg till nya under *Lägg till*. *Återställ möblerna* tar tillbaka standardplanen. Placeringen sparas på
-enheten (Prefs `hus.mobler`); kök, badrum och toaletter är fasta.
+*Ta bort*, och lägg till nya under *Lägg till*. *Återställ möblerna* tar tillbaka standardplanen. Placeringen sparas i
+valvet (`hemma.hus.mobler` ↔ Prefs `hus.mobler`), så att det går lika bra att möblera om på Macen (webbens
+Paddan-flik, med musen) och Paddan får samma. Kök, badrum och toaletter är fasta.
 
 ### Kalendern (2026-12-19)
 
