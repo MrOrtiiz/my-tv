@@ -357,3 +357,15 @@
 #hemstyr .hs-gast-v { font-size: 38px; line-height: 50px; font-weight: 600; color: #FFFFFF; margin-bottom: 14px; word-break: break-all; }
 #hemstyr .hs-gast-in { display: block; width: 620px; box-sizing: border-box; height: 64px; padding: 0 20px; margin: 6px 0 16px; border: 0;
   border-radius: 14px; background: rgba(255, 255, 255, 0.1); color: #FFFFFF; font-size: 26px; outline: none; }
+
+/* Kod för Anpassa (2026-12-19): knappsatsen */
+#hemstyr .hs-card.hs-kod { width: 560px; height: 760px; margin: -380px 0 0 -280px; }
+#hemstyr .hs-kod-dots { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-size: 44px; letter-spacing: 22px; color: #FFFFFF; }
+#hemstyr .hs-kod-dots.fel { color: #FF453A; -webkit-animation: hs-skak 0.35s; animation: hs-skak 0.35s; }
+@-webkit-keyframes hs-skak { 0%, 100% { -webkit-transform: translateX(0); } 25% { -webkit-transform: translateX(-16px); } 75% { -webkit-transform: translateX(16px); } }
+@keyframes hs-skak { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-16px); } 75% { transform: translateX(16px); } }
+#hemstyr .hs-kod-pad { position: absolute; left: 70px; right: 70px; top: 250px; }
+#hemstyr .hs-kod-k { display: inline-block; width: 120px; height: 96px; margin: 0 10px 14px; border-radius: 48px; background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF; font-size: 40px; line-height: 96px; text-align: center; cursor: pointer; }
+#hemstyr .hs-kod-k:active { background: rgba(255, 255, 255, 0.28); }
+#hemstyr .hs-kod-k.tom { background: transparent; cursor: default; }

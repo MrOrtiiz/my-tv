@@ -65,6 +65,8 @@
  *   påminn    (2026-12-19, Yuri: "när en kalenderbokning har påminnelser ska Orti ropa ut i paddan") Händelsen
  *             orti_paminnelse från automationen i Home Assistant (tools/ha/orti-paminnelse.yaml) sägs med O.R.T.I.:s röst
  *             och väcker skärmen; samma text går till Google-högtalarna från Home Assistant.
+ *   kod       (2026-12-19) Anpassa → Utseende: en kod (fyra siffror, i hemstyr.anpassa och valvet) som Paddan frågar
+ *             efter innan Anpassa öppnas, och Starta om (laddar om My TV med den nyaste koden).
  *   kalender  (2026-12-19, Yuri: "klickar på kalendern så vill jag att den ska öppnas upp") Ett tryck på kalendern i
  *             Idag, eller på nästa händelse i vilan, öppnar fönstret Kalender: alla kalendrar de kommande 30 dagarna,
  *             dag för dag, med tid, plats och kalenderns namn och färg (calendar.get_events, hämtas var 5:e minut).
@@ -232,7 +234,7 @@ var HemStyr = (function () {
       var list = window.Hass ? Hass.all() : [];
       for (var i = 0; i < list.length; i++) if (domain(list[i].entity_id) === 'light' && list[i].state === 'on' && allowed(list[i])) call('light', 'turn_off', {entity_id: list[i].entity_id});
     }));
-    acts.appendChild(button('hs-btn', 'Anpassa', openAnpassa));
+    acts.appendChild(button('hs-btn', 'Anpassa', anpassaMedKod));
     if (!enda()) acts.appendChild(button('hs-btn hs-tv', 'My TV', close));
     top.appendChild(acts);
     root.appendChild(top);
@@ -956,7 +958,7 @@ var HemStyr = (function () {
     try { x = (JSON.parse(localStorage.getItem('fmtv.prefs')) || {})['hemstyr.anpassa']; } catch (e) { x = null; }
     x = x && typeof x === 'object' ? x : {};
     return {delar: x.delar instanceof Array ? x.delar : [], dolda: x.dolda || {}, ordning: x.ordning || {}, gomda: x.gomda || {},
-      namn: x.namn || {}, farg: x.farg || 'vit', bakgrund: x.bakgrund || 'bla', storlek: x.storlek || 'm', visning: x.visning || 'samlad'};
+      namn: x.namn || {}, kod: /^\d{4}$/.test(x.kod || '') ? x.kod : '', farg: x.farg || 'vit', bakgrund: x.bakgrund || 'bla', storlek: x.storlek || 'm', visning: x.visning || 'samlad'};
   }
   function saveCfg(c) {
     var o = {};
@@ -965,6 +967,7 @@ var HemStyr = (function () {
     if (Object.keys(c.ordning).length) o.ordning = c.ordning;
     if (Object.keys(c.gomda).length) o.gomda = c.gomda;
     if (Object.keys(c.namn).length) o.namn = c.namn;
+    if (c.kod) o.kod = c.kod;
     if (c.farg !== 'vit') o.farg = c.farg;
     if (c.bakgrund !== 'bla') o.bakgrund = c.bakgrund;
     if (c.storlek !== 'm') o.storlek = c.storlek;
@@ -1020,6 +1023,68 @@ var HemStyr = (function () {
     return arr;
   }
 
+  // MARK: - Kod för Anpassa och Starta om (2026-12-19, Yuri: "en kod för att öppna anpassa och lägg till starta om")
+
+  /** Anpassa via koden: Paddan frågar efter den om en är satt (webbens Paddan-flik på mobilen öppnar direkt). */
+  function anpassaMedKod() {
+    var k = cfg().kod;
+    if (!k || !window.FMTVAndroid) { openAnpassa(); return; }
+    openKod('Skriv koden', function (v) { return v === k ? (openAnpassa(), true) : false; }, true);
+  }
+  /** Laddar om My TV (nyaste koden från jsDelivr), som en omstart av appen. */
+  function omstart() {
+    closeSheet(true);
+    if (window.FreeMyTV && FreeMyTV.toast) FreeMyTV.toast('Startar om …');
+    setTimeout(function () { try { location.reload(); } catch (e) {} }, 400);
+  }
+  /** Knappsatsen: fyra siffror. kolla: done(kod) svarar true om koden stämmer, annars skakar den och töms. */
+  function openKod(title, done, kolla) {
+    sheetId = '';
+    anp.open = false;
+    grp.key = '';
+    var kod = '';
+    var c = els.card;
+    while (c.firstChild) c.removeChild(c.firstChild);
+    c.className = 'hs-card hs-kod';
+    var head = el('div', 'hs-chead');
+    var tt = el('div', 'hs-ctitle hs-anp-title');
+    tt.appendChild(el('div', 'hs-cname', title));
+    head.appendChild(tt);
+    head.appendChild(button('hs-x', '✕', function () { closeSheet(true); }));
+    c.appendChild(head);
+    var dots = el('div', 'hs-kod-dots');
+    var pad = el('div', 'hs-kod-pad');
+    function rita(fel) {
+      dots.className = 'hs-kod-dots' + (fel ? ' fel' : '');
+      var t = '';
+      for (var i = 0; i < 4; i++) t += i < kod.length ? '●' : '○';
+      dots.textContent = t;
+    }
+    function tryck(x) {
+      if (x === '⌫') { kod = kod.slice(0, -1); rita(false); return; }
+      if (kod.length >= 4) return;
+      kod += x;
+      rita(false);
+      if (kod.length < 4) return;
+      var v = kod;
+      setTimeout(function () {
+        if (!kolla) { closeSheet(true); done(v); els.sheet.className = 'hs-sheet on'; return; }
+        if (done(v)) return;
+        kod = '';
+        rita(true);
+      }, 150);
+    }
+    var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
+    for (var i = 0; i < keys.length; i++) (function (x) {
+      if (!x) { pad.appendChild(el('div', 'hs-kod-k tom')); return; }
+      pad.appendChild(button('hs-kod-k', x, function () { tryck(x); }));
+    })(keys[i]);
+    c.appendChild(dots);
+    c.appendChild(pad);
+    rita(false);
+    els.sheet.className = 'hs-sheet on';
+  }
+
   function openAnpassa() {
     sheetId = '';
     anp.open = true;
@@ -1071,10 +1136,22 @@ var HemStyr = (function () {
     var g = el('div', 'hs-group');
     g.appendChild(button('hs-pill', 'Återställ allt', function () {
       if (window.confirm && !window.confirm('Återställa ordning, namn och utseende i O.R.T.I. Hem?')) return;
-      saveCfg({delar: [], dolda: {}, ordning: {}, gomda: {}, namn: {}, farg: 'vit', bakgrund: 'bla', storlek: 'm', visning: 'samlad'});
+      saveCfg({delar: [], dolda: {}, ordning: {}, gomda: {}, namn: {}, kod: cf.kod, farg: 'vit', bakgrund: 'bla', storlek: 'm', visning: 'samlad'});
       drawAnpassa();
     }));
     body.appendChild(g);
+    // Kod för Anpassa (2026-12-19): fyra siffror som Paddan frågar efter innan Anpassa öppnas.
+    var gk = el('div', 'hs-group');
+    gk.appendChild(el('div', 'hs-gt', 'Kod för Anpassa' + (cf.kod ? ' · på' : ' · av')));
+    gk.appendChild(button('hs-pill', cf.kod ? 'Byt kod' : 'Sätt en kod', function () {
+      openKod('Välj en kod', function (k) { var c2 = cfg(); c2.kod = k; saveCfg(c2); anp.open = true; drawAnpassa(); });
+    }));
+    if (cf.kod) gk.appendChild(button('hs-pill', 'Ta bort koden', function () { var c2 = cfg(); c2.kod = ''; saveCfg(c2); drawAnpassa(); }));
+    body.appendChild(gk);
+    var gs = el('div', 'hs-group');
+    gs.appendChild(el('div', 'hs-gt', 'My TV'));
+    gs.appendChild(button('hs-pill', 'Starta om', omstart));
+    body.appendChild(gs);
   }
   /** En rad i listan: namnet, (byt namn), upp, ner och visas/dold. */
   function anpRow(parent, title, sub, hidden, onUp, onDown, onToggle, onRename) {

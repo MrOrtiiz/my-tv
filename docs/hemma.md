@@ -120,6 +120,12 @@ fjärrkontrollen, volymen, ljusstyrkan, sugstyrkan och O.R.T.I.-fältet. Prova i
 /tmp/padda padda`, servera `/tmp/padda` och öppna `app/index.html` med `fmtv.prefs` = `{"hass.url":
 "http://localhost:8124", "hass.token": "test"}`.
 
+### Kod för Anpassa och Starta om (2026-12-19)
+
+Under Anpassa → Utseende: **Sätt en kod** (fyra siffror). Med en kod frågar Paddan efter den innan Anpassa öppnas;
+fel kod skakar och töms. Koden ligger i `hemstyr.anpassa` (valvet), så den är samma på Paddan och i Paddan-fliken på
+mobilen, men fliken på mobilen frågar inte efter den. **Starta om** laddar om My TV med den nyaste koden.
+
 ### Gäst-wifi (2026-12-19)
 
 Rutan **Gäst-wifi** visar hur många som är anslutna till O.R.T.I Gäst (UniFi i Home Assistant,
