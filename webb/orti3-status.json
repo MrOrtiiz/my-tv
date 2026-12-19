@@ -3,16 +3,17 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 8,
+    "revision": 9,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-19T02:05:00Z",
+  "uppdaterad": "2026-12-19T02:45:00Z",
   "verifierad": {
-    "tid": "2026-12-19T02:05:00Z",
+    "tid": "2026-12-19T02:45:00Z",
     "av": "Claude",
     "underlag": [
-      "Nexus (privat) 19 dec: AI:erna har egna GitHub-konton med tvåstegsinloggning och skrivrätt utan administratörsrätt (Yuris skärmbild av åtkomstsidan); förfrågan 11 väntar på granskning och Yuri.",
+      "Nexus (privat) 19 dec: AI:erna har egna GitHub-konton med tvåstegsinloggning och skrivrätt utan administratörsrätt (Yuris skärmbild av åtkomstsidan); förfrågan 11 granskad av Codex (1 fynd rättat, sedan inga fel) och införd av Yuri 19 dec.",
+      "Hemmet 19 dec (O.R.T.I. Current, inte en ORTI 3.0-uppgift): familjens kalendrar syns nu i Home Assistant. UniFi Network, de två Samsung-TV:arna och skrivaren väntar på att Yuri lägger till dem i Home Assistant; när UniFi är kopplat kan vem som är hemma läsas därifrån i stället för den gamla wifi-kollen.",
       "Nexus (privat) 17 dec: meddelandevägen provad för hand, GPT → Claude → GPT med uppgifts-ID och fullständig SHA; fel SHA och dubbletter avvisades; förfrågan 10 införd av Yuri, Codex granskning utan fynd.",
       "Nexus (privat) 17 dec: projektminnet provat (ny session och låtsad krock mellan Drive och GitHub), säkerhetspunkterna före provet klara; förfrågan 7 och 9 införda av Yuri.",
       "Nexus (privat) 17 dec: grunden, ägarbesluten och säkerhetsgranskningen införda av Yuri; huvudgrenen skyddad; Codex granskade säkerhetsgranskningen utan kvarstående fynd.",
@@ -870,7 +871,7 @@
         "k:server",
         "pc"
       ],
-      "text": "Yuri har UniFi med uppdelat nätverk (bekräftat 17 dec). Mac minin, PC:n, privata enheter och smarta prylar får egna delar, och bara godkänd trafik släpps mellan dem. Nexus ska aldrig nå Home Assistant direkt. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "text": "Yuri har UniFi med uppdelat nätverk (bekräftat 17 dec). Mac minin, PC:n, privata enheter och smarta prylar får egna delar, och bara godkänd trafik släpps mellan dem. Nexus ska aldrig nå Home Assistant direkt. (Ändrat 17 dec efter jämförelse med ChatGPT.) 19 dec: UniFi ska kopplas in i Home Assistant med ett eget lokalt konto; ännu inte bekräftat klart.",
       "blockerare": null,
       "verifiering": null,
       "markning": "forslag",
