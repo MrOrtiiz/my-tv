@@ -424,3 +424,16 @@ body.h4-barca #hemstyr.st-hud .hs-chip, body.h4-barca #hemstyr.st-hud .hs-btn { 
 #hemstyr.st-hud .hs-brand::after { content: 'Ortiz\2019s Responsive Tactical Intelligence'; display: block; margin-top: 4px; font-size: 14px;
   letter-spacing: 3px; text-transform: uppercase; color: rgba(143, 176, 192, 0.75); }
 body.h4-barca #hemstyr.st-hud .hs-brand::after { content: 'Bar\00E7 a intelligence \00B7  matchdag \00B7  m\00E9 s que un club'; color: rgba(96, 150, 255, 0.85); }
+
+/* Kameror alltid utfällda (2026-12-19): en stor bild per kamera */
+#hemstyr .hs-camrow { white-space: nowrap; }
+#hemstyr .hs-camlive { position: relative; display: inline-block; vertical-align: top; width: 600px; height: 338px; margin: 0 16px 16px 0;
+  border-radius: 22px; overflow: hidden; background: #000; cursor: pointer; }
+#hemstyr .hs-camlive-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+#hemstyr .hs-camlive.tom .hs-camlive-img { display: none; }
+#hemstyr .hs-camcap { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 20px 14px; font-size: 20px; font-weight: 600; color: #FFFFFF;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0)); }
+#hemstyr.st-hud .hs-camlive { border-radius: 0; box-shadow: inset 0 0 0 1.5px rgba(83, 97, 106, 0.9);
+  -webkit-clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px); }
+#hemstyr.st-hud .hs-camcap { text-transform: uppercase; letter-spacing: 2px; font-weight: 500; color: #CDB38C; font-size: 17px; }
