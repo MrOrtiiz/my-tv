@@ -180,6 +180,10 @@ WC, Badrum, Vardagsrum, Jewel (sovrummet till vänster), Sovrum (mitten) och Kim
 från Home Assistant (entitetens område, annars enhetens) när panelen öppnas och var 10:e minut. En ny lampa syns i
 rätt rum när den läggs i området i Home Assistant (Inställningar → Områden).
 
+**Flytta möbler** (knappen överst i fönstret): dra en möbel dit den ska stå, tryck på den för *Vrid* (90°) eller
+*Ta bort*, och lägg till nya under *Lägg till*. *Återställ möblerna* tar tillbaka standardplanen. Placeringen sparas på
+enheten (Prefs `hus.mobler`); kök, badrum och toaletter är fasta.
+
 ### Kalendern (2026-12-19)
 
 Ett tryck på kalendern i Idag, eller på nästa händelse i vilan, öppnar fönstret **Kalender**: alla kalendrar i Home

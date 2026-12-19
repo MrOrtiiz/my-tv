@@ -469,3 +469,12 @@ body.h4-barca #hemstyr.st-hud .hs-brand::after { content: 'Bar\00E7 a intelligen
 #hemstyr .hs-hus-info .hs-tile { width: 270px; margin-right: 14px; }
 #hemstyr .hs-hus-info .hs-row .hs-tile:nth-child(4n) { margin-right: 14px; }
 #hemstyr.st-hud .hs-hus-valkant { stroke: #E9C46A; }
+/* Flytta möbler (2026-12-19) */
+#hemstyr .hs-hus-redknapp { position: absolute; right: 96px; top: 8px; margin: 0; }
+#hemstyr .hs-hus-flytt { stroke: rgba(190, 210, 228, 0.3); }
+#hemstyr .hs-hus.redigera .hs-hus-flytt { pointer-events: auto; }
+#hemstyr .hs-hus.redigera .hs-hus-m { cursor: move; fill: rgba(90, 200, 250, 0.10); stroke: rgba(160, 220, 250, 0.85); stroke-width: 4; }
+#hemstyr .hs-hus.redigera .hs-hus-m.val { fill: rgba(90, 200, 250, 0.28); stroke: #FFFFFF; stroke-width: 5; }
+#hemstyr .hs-hus.redigera .hs-hus-rum, #hemstyr .hs-hus.redigera .hs-hus-valkant { pointer-events: none; }
+#hemstyr .hs-hus.redigera .hs-hus-n, #hemstyr .hs-hus.redigera .hs-hus-s { opacity: .35; }
+#hemstyr .hs-hus.redigera .hs-hus-knappar .hs-pill { margin-bottom: 12px; }
