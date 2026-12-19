@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "uppdaterad": "2026-12-18",
+  "uppdaterad": "2026-12-19",
   "om": "Alla kopplingar i O.R.T.I. (Free My TV, My TV på webben, O.R.T.I. Connect och servrarna). Repot är publikt: här står bara vad kopplingen gör och vilka valvnycklar den använder, aldrig nycklar, lösenord eller e-post. Konto, e-post och anteckningar skrivs in på sidan Valvet och kopplingar och sparas krypterat i valvet. Regel: varje ny koppling läggs till här samma dag (CLAUDE.md).",
   "kategorier": [
     {"id": "server", "namn": "Egna servrar (Cloudflare)"},
@@ -452,6 +452,13 @@
       "var": ["Paddan", "Webb"], "konto": "Google-kontot som äger skriptet (script.google.com)", "nycklar": ["hemma.bilder.url"],
       "utanforValvet": "Mappens id och nyckeln ligger i skriptets egenskaper (MAPP, NYCKEL).",
       "filer": ["tools/paddan-bilder/Code.gs", "tools/paddan-bilder/Ladda.html", "tv/hemstyr.js"], "registrerad": "2026-12-18"
+    },
+    {
+      "id": "google-nest", "namn": "Google Nest i Home Assistant (dörrklockans kamera)", "kategori": "hem", "status": "aktiv",
+      "vad": "Home Assistants integration Google Nest via Googles Device Access (SDM API): dörrklockan vid entrén blir camera.entre_entre med händelserna ringklocka och rörelse, och syns på Paddan under Kameror. Händelserna kommer via Google Cloud Pub/Sub (ämne och prenumeration som Home Assistant skapade). Device Access kostade 5 USD en gång (2026-12-19).",
+      "var": ["Home Assistant", "Paddan"], "konto": "Det privata familjekontot hos Google (Device Access-projektet O.R.T.I. Hem, Google Cloud-projektet orti-nest)", "nycklar": [],
+      "utanforValvet": "OAuth-klienten (Client ID och Client secret) ligger i Home Assistants Application Credentials, inte i valvet.",
+      "filer": ["tv/hemstyr.js"], "registrerad": "2026-12-19"
     }
   ]
 }
