@@ -1,5 +1,5 @@
 {
- "updated": 1797657539495,
+ "updated": 1797682703294,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -67,12 +67,11 @@
  ],
  "guide": {
   "channels": 5741,
-  "programmes": 291776,
-  "barca_listings": 65,
-  "until": "2026-12-20T07:55:00+01:00"
+  "programmes": 286547,
+  "barca_listings": 68,
+  "until": "2026-12-20T12:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-19 08:00 | Košarka – Euroleague: Real Madrid – Valencia  | 120 min",
   "12-19 16:15 | UŽIVO: Španjolska liga: Valencia - Espanyol  | 120 min",
   "12-20 06:00 | Valencia Marathon  | 115 min",
   "12-19 16:15 | Valencia-Espanyol  | 120 min",
@@ -80,6 +79,7 @@
   "12-20 06:00 | Valencia Marathon  | 115 min",
   "12-19 16:15 | Valencia-Espanyol  | 120 min",
   "12-20 02:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
+  "12-20 10:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
   "12-20 06:00 | Valencia Marathon  | 115 min",
   "12-20 06:00 | Valencia Marathon  | 115 min",
   "12-19 23:15 | Euroleague: Real Madrid - Valencia  | 100 min",
@@ -93,10 +93,10 @@
   "12-19 16:05 | LaLiga: Valencia – Espanyol | 140 min",
   "12-19 16:10 | LaLiga: Valencia – Espanyol | 130 min",
   "12-20 02:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
+  "12-20 10:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
   "12-20 06:00 | Atletik: Valencia Marathon  | 115 min",
-  "12-19 07:00 | Sevilla vs Valencia  | 119 min",
   "12-19 15:00 | Alaves vs Valencia  | 104 min",
-  "12-19 16:26 | LaLiga: Valencia – Espanyol | 125 min"
+  "12-20 07:00 | Alaves vs Valencia  | 104 min"
  ],
  "table": {
   "league": "LaLiga",
