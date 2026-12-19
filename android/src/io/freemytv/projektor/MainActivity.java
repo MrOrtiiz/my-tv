@@ -92,6 +92,10 @@ public class MainActivity extends Activity {
     // Rörelsen blir också binary_sensor.paddan_rorelse i Home Assistant (REST, /api/states), om sidan gett adress och token.
     private Rorelse rorelse;
     private boolean rorelseWanted, dimmed, swallow;
+    // Nattläget (2026-12-19, Yuri: batteriet tog slut över natten): kameran och "Hej ORTI" av, skärmen svart med lägsta
+    // ljuset och sidan osynlig (ritas inte). Ett tryck väcker en minut i taget. Sidan (android/padda.js) slår på och av.
+    private boolean natt;
+    private static final long NATT_VAKEN_MS = 60000L;
     private long dimMs = 5 * 60000L;
     private View curtain;
     private String haUrl = "", haToken = "";
@@ -133,6 +137,7 @@ public class MainActivity extends Activity {
     /** Startar lyssnandet om sidan vill och appen syns: "ok", "perm" (frågar om mikrofonen), "nolib", "nomodel". */
     private String hejStart() {
         if (!hejWanted) return "off";
+        if (natt) return "natt";
         if (!micAllowed()) {
             if (Build.VERSION.SDK_INT >= 23) runOnUiThread(new Runnable() { public void run() {
                 requestPermissions(new String[] {android.Manifest.permission.RECORD_AUDIO}, REQ_MIC);
@@ -180,23 +185,24 @@ public class MainActivity extends Activity {
 
     /** Vaken: bort med det svarta och räkna om tiden till nästa dimning (rörelse, tryck, väckordet). */
     private void awake() {
-        if (!rorelseWanted || root == null) return;
+        if ((!rorelseWanted && !natt) || root == null) return;
         boolean was = dimmed;
         undim();
         root.removeCallbacks(dimTask);
-        root.postDelayed(dimTask, dimMs);
+        root.postDelayed(dimTask, natt ? NATT_VAKEN_MS : dimMs);
         if (was) rorelseEvent("vaken");
     }
 
     private void dim() {
-        if (!rorelseWanted || dimmed || root == null) return;
+        if ((!rorelseWanted && !natt) || dimmed || root == null) return;
         dimmed = true;
         if (curtain == null) { curtain = new View(this); curtain.setBackgroundColor(0xFF000000); }
         if (curtain.getParent() == null) root.addView(curtain, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         WindowManager.LayoutParams lp = getWindow().getAttributes();
-        lp.screenBrightness = 0.01f;
+        lp.screenBrightness = natt ? 0f : 0.01f;   // 0 = så mörkt plattan kan
         getWindow().setAttributes(lp);
+        if (web != null) web.setVisibility(View.INVISIBLE);   // bakom det svarta ritas ingenting (ugglan, bilderna)
         rorelseEvent("vila");
     }
 
@@ -204,6 +210,7 @@ public class MainActivity extends Activity {
         if (!dimmed) return;
         dimmed = false;
         if (curtain != null && curtain.getParent() != null) root.removeView(curtain);
+        if (web != null) web.setVisibility(View.VISIBLE);
         WindowManager.LayoutParams lp = getWindow().getAttributes();
         lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
         getWindow().setAttributes(lp);
@@ -239,12 +246,12 @@ public class MainActivity extends Activity {
     @Override
     public boolean dispatchTouchEvent(android.view.MotionEvent e) {
         int a = e.getActionMasked();
-        if (rorelseWanted && dimmed && a == android.view.MotionEvent.ACTION_DOWN) { swallow = true; awake(); }   // första trycket bara väcker
+        if ((rorelseWanted || natt) && dimmed && a == android.view.MotionEvent.ACTION_DOWN) { swallow = true; awake(); }   // första trycket bara väcker
         if (swallow) {
             if (a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL) swallow = false;
             return true;
         }
-        if (rorelseWanted && a == android.view.MotionEvent.ACTION_DOWN) awake();
+        if ((rorelseWanted || natt) && a == android.view.MotionEvent.ACTION_DOWN) awake();
         return super.dispatchTouchEvent(e);
     }
 
@@ -408,7 +415,8 @@ public class MainActivity extends Activity {
         immersive();
         if (web != null) { web.onResume(); web.resumeTimers(); web.requestFocus(); }
         if (hejWanted && micAllowed()) hejStart();
-        if (rorelseWanted && camAllowed()) { rorelseStart(); awake(); }
+        if (rorelseWanted && !natt && camAllowed()) { rorelseStart(); awake(); }
+        else if (natt) awake();
     }
 
     @Override
@@ -808,12 +816,36 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() { public void run() {
                 try {
                     rorelseWanted = on;
+                    if (natt) { if (rorelse != null) rorelse.stop(); r[0] = "natt"; return; }   // kameran väntar till morgonen
                     if (!on) rorelseStop();
                     else { r[0] = rorelseStart(); if ("ok".equals(r[0])) awake(); }
                 } finally { done.countDown(); }
             } });
             try { done.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { }
             return r[0];
+        }
+
+        /** Nattläget på eller av (android/padda.js efter schemat). På: kameran och "Hej ORTI" av, skärmen svart direkt.
+         *  Av: allt tillbaka som sidan bett om, och skärmen vaken. Svarar "ok". */
+        @JavascriptInterface
+        public String natt(final boolean on) {
+            runOnUiThread(new Runnable() { public void run() {
+                if (natt == on) return;
+                natt = on;
+                if (on) {
+                    if (rorelse != null) rorelse.stop();
+                    if (hej != null) hej.stop();
+                    if (root != null) root.removeCallbacks(dimTask);
+                    dimmed = false;
+                    dim();
+                } else {
+                    undim();
+                    if (hejWanted && micAllowed()) hejStart();
+                    if (rorelseWanted && camAllowed()) rorelseStart();
+                    if (rorelseWanted) awake(); else if (root != null) root.removeCallbacks(dimTask);
+                }
+            } });
+            return "ok";
         }
 
         /** Håll vaken (sidan har något på gång, t.ex. O.R.T.I. svarar). */

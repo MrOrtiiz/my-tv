@@ -387,7 +387,7 @@ var HemStyr = (function () {
 
   /** Ugglans läge följer kärnan (karna.js: rösten, Hej ORTI); färgen i ringen som Hemskärm → Utseende. */
   function owlStep() {
-    if (!owl.view) return;
+    if (!owl.view || window.PaddanSvart) return;   // Paddans skärm är svart (rörelsevakten, nattläget): inget att rita
     var k = window.OrtiKarna && OrtiKarna.state ? OrtiKarna.state() : 'idle';
     var m = LAGE[k] || 'redo';
     if (m !== owl.mode) { owl.mode = m; owl.view.set(m, ''); }
@@ -438,7 +438,7 @@ var HemStyr = (function () {
   }
   /** Nästa bild: listan hämtas när den är äldre än en halvtimme; bilden laddas dold och tonas sedan fram. */
   function bildNext() {
-    if (bild.busy || !vila.on) return;
+    if (bild.busy || !vila.on || window.PaddanSvart) return;
     if (!bild.list.length || Date.now() - bild.at > LISTA_MS) {
       bild.busy = true;
       bildGet('a=lista', function (j) {

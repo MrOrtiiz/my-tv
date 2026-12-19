@@ -169,6 +169,18 @@ Automationen **O.R.T.I. påminnelse** i Home Assistant (`automation.o_r_t_i_pami
 
 Home Assistant ser inte Google Kalenders egna påminnelser, så tiden före (15 minuter) står i automationen (`offset`).
 
+### Nattläget och batteriet (2026-12-19)
+
+Batteriet gick från 100 till 1 % på en natt: i vilan var skärmen bara svart (rörelsevaktens ridå), medan kameran,
+mikrofonen ("Hej ORTI") och panelen bakom fortsatte. Nu:
+
+- **Svart skärm ritar ingenting:** sidan görs osynlig bakom ridån, och ugglan och bildspelet står still
+  (`window.PaddanSvart`, från appens händelser 'vila'/'vaken').
+- **Nattläge** (`android/padda.js`, arNatt/nattKoll, appens `FMTVAndroid.natt`): vardagsmorgnar 23–07 (söndag–torsdag
+  kväll till måndag–fredag morgon) och helgmorgnar 00–10 (lördag och söndag). Kameran och "Hej ORTI" stängs av och
+  skärmen blir svart med lägsta ljuset. Ett tryck väcker en minut i taget. Prefs `natt.av` = true stänger av nattläget,
+  `natt.schema` = `{vardag: [23, 7], helg: [0, 10]}` ändrar tiderna. Kräver appen från 2026-12-19 (releasen padda).
+
 ### Huset: planritningen (2026-12-19)
 
 Rutan **Huset** öppnar lägenhetens planritning (ritad som SVG i `tv/hemstyr.js`, RUM, efter Yuris bild). Ett rum lyser
