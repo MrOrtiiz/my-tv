@@ -737,14 +737,24 @@ var HemStyr = (function () {
    *  gav 403 med en gammal. Ett vanligt bildanrop, så inget hinder mellan adresser (Paddans sida och webbens flik).
    *  done(ok, status): status -1 = inget svar. */
   function camImg(id, img, done) {
-    if (!window.Hass || Hass.status() !== 'ok' || !Hass.request) { done(false, 0); return; }
-    var klar = false;
-    var vakt = setTimeout(function () { if (!klar) { klar = true; done(false, -1); } }, 15000);
+    var klar = false, vakt = 0;
+    function slut(ok, kod, varfor) { if (klar) return; klar = true; clearTimeout(vakt); done(ok, kod, varfor || ''); }
+    // Reserven: entity_picture (nyckeln från tillståndet), om signeringen inte går.
+    function reserv(varfor) {
+      var cur = state(id), p = cur ? attr(cur).entity_picture : '';
+      if (!p) { slut(false, 0, varfor + ', ingen bildadress'); return; }
+      img.onload = function () { slut(true, 200); };
+      img.onerror = function () { slut(false, 403, varfor + ', reserven nekad'); };
+      img.src = (/^https?:/.test(p) ? p : Hass.url() + p) + (p.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+    }
+    if (!window.Hass || Hass.status() !== 'ok') { done(false, 0, 'ingen kontakt'); return; }
+    vakt = setTimeout(function () { slut(false, -1, 'inget svar'); }, 15000);
+    if (!Hass.request) { reserv('ingen signering'); return; }
     Hass.request({type: 'auth/sign_path', path: '/api/camera_proxy/' + id, expires: 120}, function (err, res) {
       if (klar) return;
-      if (err || !res || !res.path) { klar = true; clearTimeout(vakt); done(false, 0); return; }
-      img.onload = function () { if (klar) return; klar = true; clearTimeout(vakt); done(true, 200); };
-      img.onerror = function () { if (klar) return; klar = true; clearTimeout(vakt); done(false, 403); };
+      if (err || !res || !res.path) { reserv('signering: ' + (err || 'tom')); return; }
+      img.onload = function () { slut(true, 200); };
+      img.onerror = function () { reserv('signerad bild nekad'); };
       img.src = Hass.url() + res.path;   // ingen extra parameter: signaturen gäller hela adressen
     });
   }
@@ -1663,9 +1673,11 @@ var HemStyr = (function () {
     function load() {
       if (busy) return;
       busy = true;
-      camImg(s.entity_id, img, function (ok, st) {
+      camImg(s.entity_id, img, function (ok, st, varfor) {
         busy = false;
-        note.textContent = ok ? '' : st === -1 ? 'Kameran svarar inte just nu.' : 'Bilden gick inte att hämta.';
+        // Med orsaken och versionen (felsökning 2026-12-19: på Paddan kom ingen bild).
+        var ver = window.FMTV_LOADER && FMTV_LOADER.commit ? ' · ' + FMTV_LOADER.commit : '';
+        note.textContent = ok ? '' : (st === -1 ? 'Kameran svarar inte just nu' : 'Bilden gick inte att hämta') + ' (' + varfor + ver + ')';
       });
     }
 
