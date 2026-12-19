@@ -126,6 +126,14 @@ Under Anpassa → Utseende: **Sätt en kod** (fyra siffror). Med en kod frågar 
 fel kod skakar och töms. Koden ligger i `hemstyr.anpassa` (valvet), så den är samma på Paddan och i Paddan-fliken på
 mobilen, men fliken på mobilen frågar inte efter den. **Starta om** överst på startsidan (bredvid Släck allt och Anpassa) laddar om My TV med den nyaste koden.
 
+### Kontrollrummet som startsida (2026-12-19)
+
+Paddan visar Kontrollrummet (`tv/holo4.js`, med Barça-läget på matchdag) som startsida, som TV:n hemma
+(`CONFIG.hemstyrStart = 'kontrollrum'` i `android/padda.js`). O.R.T.I. Hem öppnas med favoriten O.R.T.I. Hem och
+knappen **Kontrollrum** överst går tillbaka. Efter "Skärmsläckare efter" minuter utan beröring kommer vilan (bilderna,
+klockan, nästa händelse); ett tryck där går tillbaka till Kontrollrummet. Grafiken är Superlätt på Paddan (kan bytas
+under Inställningar → Grafik).
+
 ### Batteriet och nya versioner (2026-12-19)
 
 Paddans batteri står överst bredvid klockan (plattans eget batteri; i Paddan-fliken på webben Home Assistant-appens
