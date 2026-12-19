@@ -442,16 +442,24 @@ body.h4-barca #hemstyr.st-hud .hs-brand::after { content: 'Bar\00E7 a intelligen
 #hemstyr .hs-card.hs-hus { width: 1760px; height: 1000px; margin: -500px 0 0 -880px; }
 #hemstyr .hs-hus-plan { position: absolute; left: 48px; top: 118px; bottom: 30px; width: 640px; }
 #hemstyr .hs-hus-plan svg { display: block; }
-#hemstyr .hs-hus-tomt { fill: rgba(255, 255, 255, 0.025); stroke: rgba(235, 240, 245, 0.18); stroke-width: 3; }
-#hemstyr .hs-hus-rum polygon { stroke: rgba(235, 240, 245, 0.55); stroke-width: 5; stroke-linejoin: round; -webkit-transition: fill .3s; transition: fill .3s; }
+#hemstyr .hs-hus-plan svg { overflow: visible; }
+#hemstyr .hs-hus-golv { fill: #121D28; }
+#hemstyr .hs-hus-tomt { fill: #0C141C; }
+#hemstyr .hs-hus-ljus { -webkit-transition: fill-opacity .4s; transition: fill-opacity .4s; }
 #hemstyr .hs-hus-rum { cursor: pointer; }
-#hemstyr .hs-hus-rum.val polygon { stroke: #FFFFFF; stroke-width: 10; }
-#hemstyr .hs-hus-n { fill: #FFFFFF; font-size: 40px; font-weight: 600; text-anchor: middle; }
-#hemstyr .hs-hus-n.sm { font-size: 32px; }
-#hemstyr .hs-hus-s { fill: rgba(235, 240, 245, 0.78); font-size: 28px; text-anchor: middle; }
-#hemstyr .hs-hus-rum.on .hs-hus-n { fill: #1A1204; }
-#hemstyr .hs-hus-rum.on .hs-hus-s { fill: rgba(26, 18, 4, 0.8); }
-#hemstyr .hs-hus-ic { fill: rgba(235, 240, 245, 0.85); }
+#hemstyr .hs-hus-mob { fill: none; stroke: rgba(190, 210, 228, 0.22); stroke-width: 3; pointer-events: none; }
+#hemstyr .hs-hus-vagg { fill: none; stroke: #D6DEE6; stroke-width: 14; stroke-linejoin: miter; pointer-events: none; }
+#hemstyr .hs-hus-dorr { fill: none; stroke: rgba(214, 222, 230, 0.55); stroke-width: 3; pointer-events: none; }
+#hemstyr .hs-hus-fon { stroke: #D6DEE6; stroke-width: 16; pointer-events: none; }
+#hemstyr .hs-hus-fon2 { stroke: #5AC8FA; stroke-width: 5; pointer-events: none; }
+#hemstyr .hs-hus-valkant { fill: none; stroke: #FFFFFF; stroke-width: 6; stroke-dasharray: 18 10; pointer-events: none; }
+#hemstyr .hs-hus-knapp { fill: rgba(90, 200, 250, 0.16); stroke: rgba(90, 200, 250, 0.6); stroke-width: 3; }
+#hemstyr .hs-hus-n { fill: #FFFFFF; font-size: 40px; font-weight: 600; text-anchor: middle; letter-spacing: .5px; }
+#hemstyr .hs-hus-n.sm { font-size: 30px; }
+#hemstyr .hs-hus-s { fill: rgba(235, 240, 245, 0.72); font-size: 26px; text-anchor: middle; }
+#hemstyr .hs-hus-rum.on .hs-hus-n { fill: #2A1A04; }
+#hemstyr .hs-hus-rum.on .hs-hus-s { fill: rgba(42, 26, 4, 0.85); font-weight: 600; }
+#hemstyr .hs-hus-ic { fill: #5AC8FA; }
 #hemstyr .hs-hus-info { position: absolute; left: 760px; right: 40px; top: 118px; bottom: 30px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 #hemstyr .hs-hus-rubrik { font-size: 40px; line-height: 50px; font-weight: 700; color: #FFFFFF; }
 #hemstyr .hs-hus-under { font-size: 24px; line-height: 34px; color: rgba(235, 240, 245, 0.7); margin: 4px 0 20px; min-height: 34px; }
@@ -460,4 +468,4 @@ body.h4-barca #hemstyr.st-hud .hs-brand::after { content: 'Bar\00E7 a intelligen
 #hemstyr .hs-hus-rad { padding: 18px 22px; margin-bottom: 10px; border-radius: 16px; background: rgba(255, 179, 64, 0.16); font-size: 24px; line-height: 32px; color: #FFFFFF; }
 #hemstyr .hs-hus-info .hs-tile { width: 270px; margin-right: 14px; }
 #hemstyr .hs-hus-info .hs-row .hs-tile:nth-child(4n) { margin-right: 14px; }
-#hemstyr.st-hud .hs-hus-rum.val polygon { stroke: #E9C46A; }
+#hemstyr.st-hud .hs-hus-valkant { stroke: #E9C46A; }

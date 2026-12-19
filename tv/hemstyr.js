@@ -932,22 +932,74 @@ var HemStyr = (function () {
   // kameror och dammsugare till höger, med Tänd/Släck för hela rummet. Vilket rum en sak står i kommer från Home
   // Assistant (enhetens eller entitetens område), hämtat när panelen öppnas och var 10:e minut.
   // Koordinaterna: ritningens bildpunkter minus (40, 540).
+  // Rummen delar väggar (samma kanter), så att ritningen blir en sammanhängande plan. l = textens plats.
   var RUM = [
-    {a: 'balkong', n: 'Balkong', p: [80, 20, 420, 20, 420, 230, 80, 230]},
-    {a: 'matsal', n: 'Matsal', p: [80, 240, 435, 240, 435, 545, 80, 545]},
-    {a: 'huvudsovrum', n: 'Huvudsovrum', p: [80, 565, 435, 565, 435, 800, 80, 800]},
-    {a: 'kok', n: 'Kök', p: [450, 150, 680, 150, 680, 400, 700, 400, 700, 730, 450, 730]},
-    {a: 'bad', n: 'Bad', p: [695, 150, 890, 150, 890, 400, 695, 400]},
-    {a: 'hallen', n: 'Hallen', p: [450, 735, 700, 735, 700, 930, 905, 930, 905, 1070, 450, 1070]},
-    {a: 'entre', n: 'Entré', p: [704, 740, 790, 740, 790, 828, 704, 828], liten: true},
-    {a: 'wc', n: 'WC', p: [705, 835, 875, 835, 875, 925, 705, 925]},
-    {a: 'badrum', n: 'Badrum', p: [915, 835, 1075, 835, 1075, 1020, 915, 1020]},
-    {a: 'vardagsrum', n: 'Vardagsrum', p: [45, 820, 435, 820, 435, 1130, 45, 1130]},
-    {a: 'jewel', n: 'Jewel', p: [45, 1150, 315, 1150, 315, 1445, 45, 1445]},
-    {a: 'sovrum', n: 'Sovrum', p: [450, 1090, 740, 1090, 740, 1445, 450, 1445]},
-    {a: 'kimmi', n: 'Kimmi', p: [760, 1090, 1075, 1090, 1075, 1445, 760, 1445]}
+    {a: 'balkong', n: 'Balkong', p: [80, 20, 430, 20, 430, 240, 80, 240], l: [255, 95]},
+    {a: 'matsal', n: 'Matsal', p: [80, 240, 445, 240, 445, 555, 80, 555], l: [262, 300]},
+    {a: 'huvudsovrum', n: 'Huvudsovrum', p: [80, 555, 445, 555, 445, 800, 80, 800], l: [186, 665]},
+    {a: 'kok', n: 'Kök', p: [445, 150, 690, 150, 690, 735, 445, 735], l: [565, 225]},
+    {a: 'bad', n: 'Bad', p: [690, 150, 900, 150, 900, 400, 690, 400], l: [752, 215]},
+    {a: 'hallen', n: 'Hallen', p: [445, 735, 690, 735, 690, 930, 865, 930, 865, 825, 905, 825, 905, 1080, 445, 1080], l: [560, 870]},
+    {a: 'entre', n: 'Entré', p: [690, 735, 775, 735, 775, 825, 690, 825], liten: true},
+    {a: 'wc', n: 'WC', p: [690, 825, 865, 825, 865, 930, 690, 930], l: [772, 905]},
+    {a: 'badrum', n: 'Badrum', p: [905, 825, 1075, 825, 1075, 1020, 905, 1020], l: [990, 975]},
+    {a: 'vardagsrum', n: 'Vardagsrum', p: [45, 800, 445, 800, 445, 1140, 45, 1140], l: [270, 865]},
+    {a: 'jewel', n: 'Jewel', p: [45, 1140, 330, 1140, 330, 1450, 45, 1450], l: [210, 1200]},
+    {a: 'sovrum', n: 'Flickornas rum', p: [445, 1080, 750, 1080, 750, 1450, 445, 1450], l: [597, 1195]},
+    {a: 'kimmi', n: 'Kimmi', p: [750, 1080, 1075, 1080, 1075, 1450, 750, 1450], l: [905, 1190]}
   ];
-  var RUM_TOMT = [[335, 1150, 430, 1290], [335, 1305, 430, 1445], [920, 1035, 1075, 1085]];   // garderober (Klk, G)
+  var RUM_TOMT = [[330, 1140, 445, 1295], [330, 1295, 445, 1450], [905, 1020, 1075, 1080]];   // garderober (Klk, G)
+  // Öppningar i väggarna [x1, y1, x2, y2] (dörrar och öppna passager), dörrbladens bågar [gångjärn x, y, radie, från°, till°]
+  // och fönster [x1, y1, x2, y2] i ytterväggarna.
+  var HUS_OPPNA = [[345, 240, 420, 240], [445, 290, 445, 370], [525, 735, 610, 735], [690, 305, 690, 385], [445, 720, 445, 790],
+    [445, 806, 445, 925], [690, 742, 690, 820], [775, 752, 775, 812], [725, 930, 785, 930], [905, 940, 905, 1005],
+    [225, 1140, 290, 1140], [445, 1180, 445, 1240], [330, 1320, 330, 1378], [560, 1080, 620, 1080], [820, 1080, 880, 1080]];
+  var HUS_DORR = [[420, 240, 75, 180, 270], [690, 385, 80, 270, 360], [445, 790, 70, 180, 270], [725, 930, 60, 0, 90],
+    [905, 1005, 65, 180, 270], [290, 1140, 65, 0, 90], [445, 1240, 60, 270, 360], [330, 1378, 58, 180, 270],
+    [620, 1080, 60, 90, 180], [880, 1080, 60, 90, 180], [775, 812, 60, 180, 270]];
+  var HUS_FONSTER = [[95, 20, 415, 20], [80, 35, 80, 225], [95, 240, 335, 240], [510, 150, 635, 150], [740, 150, 830, 150],
+    [80, 640, 80, 760], [45, 840, 45, 1040], [170, 1450, 295, 1450], [585, 1450, 710, 1450], [815, 1450, 940, 1450]];
+  // Möblerna: enkla linjer, bara för att känna igen rummen.
+  var HUS_MOBLER =
+    '<rect x="150" y="120" width="60" height="44" rx="10"/><circle cx="130" cy="142" r="16"/><circle cx="230" cy="142" r="16"/>' +
+    '<rect x="160" y="370" width="200" height="110" rx="14"/><rect x="180" y="345" width="40" height="18" rx="6"/><rect x="300" y="345" width="40" height="18" rx="6"/>' +
+    '<rect x="180" y="487" width="40" height="18" rx="6"/><rect x="300" y="487" width="40" height="18" rx="6"/>' +
+    '<rect x="292" y="595" width="140" height="185" rx="10"/><rect x="302" y="607" width="57" height="32" rx="8"/><rect x="365" y="607" width="57" height="32" rx="8"/>' +
+    '<rect x="452" y="400" width="48" height="300" rx="4"/><line x1="452" y1="500" x2="500" y2="500"/><line x1="452" y1="600" x2="500" y2="600"/>' +
+    '<rect x="636" y="410" width="48" height="300" rx="4"/><circle cx="652" cy="450" r="9"/><circle cx="670" cy="450" r="9"/><circle cx="652" cy="472" r="9"/><circle cx="670" cy="472" r="9"/>' +
+    '<rect x="645" y="600" width="32" height="44" rx="8"/>' +
+    '<rect x="830" y="235" width="56" height="155" rx="24"/><rect x="845" y="165" width="45" height="50" rx="4"/><ellipse cx="760" cy="375" rx="26" ry="16"/>' +
+    '<ellipse cx="840" cy="880" rx="15" ry="22"/><ellipse cx="720" cy="848" rx="22" ry="14"/>' +
+    '<rect x="975" y="840" width="90" height="90" rx="6"/><ellipse cx="930" cy="850" rx="20" ry="13"/><ellipse cx="1050" cy="985" rx="15" ry="22"/>' +
+    '<path d="M70 905h60v170H70z M70 905h150v50H70z"/><rect x="190" y="990" width="120" height="80" rx="40"/><rect x="433" y="960" width="8" height="120" rx="3"/>' +
+    '<rect x="62" y="1260" width="95" height="175" rx="10"/><rect x="72" y="1270" width="75" height="34" rx="8"/>' +
+    '<rect x="460" y="1250" width="95" height="180" rx="10"/><rect x="470" y="1260" width="75" height="34" rx="8"/>' +
+    '<rect x="640" y="1250" width="95" height="180" rx="10"/><rect x="650" y="1260" width="75" height="34" rx="8"/>' +
+    '<rect x="960" y="1250" width="100" height="180" rx="10"/><rect x="970" y="1260" width="80" height="34" rx="8"/>';
+  var HUS_MASK = (function () {   // väggarnas mask: svart där väggen har en öppning
+    var x = '<mask id="hsOppna" maskUnits="userSpaceOnUse" x="0" y="0" width="1120" height="1480"><rect x="0" y="0" width="1120" height="1480" fill="#fff"/>';
+    for (var i = 0; i < HUS_OPPNA.length; i++) {
+      var o = HUS_OPPNA[i];
+      x += '<line x1="' + o[0] + '" y1="' + o[1] + '" x2="' + o[2] + '" y2="' + o[3] + '" stroke="#000" stroke-width="20"/>';
+    }
+    return x + '</mask>';
+  })();
+  var HUS_DETALJ = (function () {   // fönster, öppningar och dörrar, ritade ovanpå väggarna
+    var x = '', i, o;
+    for (i = 0; i < HUS_FONSTER.length; i++) {
+      o = HUS_FONSTER[i];
+      x += '<line class="hs-hus-fon" x1="' + o[0] + '" y1="' + o[1] + '" x2="' + o[2] + '" y2="' + o[3] + '"/>';
+      x += '<line class="hs-hus-fon2" x1="' + o[0] + '" y1="' + o[1] + '" x2="' + o[2] + '" y2="' + o[3] + '"/>';
+    }
+    for (i = 0; i < HUS_DORR.length; i++) {
+      o = HUS_DORR[i];
+      var r = o[2], a1 = o[3] * Math.PI / 180, a2 = o[4] * Math.PI / 180;
+      var x1 = o[0] + r * Math.cos(a1), y1 = o[1] + r * Math.sin(a1), x2 = o[0] + r * Math.cos(a2), y2 = o[1] + r * Math.sin(a2);
+      x += '<path class="hs-hus-dorr" d="M' + o[0] + ' ' + o[1] + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) +
+        'A' + r + ' ' + r + ' 0 0 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '"/>';
+    }
+    return x;
+  })();
   var HUS_DELAR = ['belysning', 'media', 'kameror', 'stadning', 'flaktar', 'gardiner', 'sakerhet'];
   var hus = {ok: false, laddar: false, t: 0, omr: {}, namn: {}, val: ''};
 
@@ -1032,12 +1084,15 @@ var HemStyr = (function () {
     c.appendChild(head);
     var all = window.Hass && Hass.status() === 'ok' ? Hass.all() : [], groups = entityGroups(all, true);
 
-    // Ritningen
-    var plan = el('div', 'hs-hus-plan'), svgTxt = '', i, j;
-    svgTxt += '<svg viewBox="25 0 1070 1465" width="100%" height="100%" preserveAspectRatio="xMinYMid meet">';
+    // Ritningen: golven (med ljuset), möblerna, väggarna ovanpå, öppningarna, dörrarna och fönstren, sist texterna
+    var plan = el('div', 'hs-hus-plan'), svgTxt = '', golv = '', vagg = '', text = '', i, j;
+    svgTxt += '<svg viewBox="15 5 1080 1465" width="100%" height="100%" preserveAspectRatio="xMinYMid meet">';
+    svgTxt += '<defs><radialGradient id="hsGlod" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#FFD27A"/>' +
+      '<stop offset=".55" stop-color="#F2A93B"/><stop offset="1" stop-color="#B9741C"/></radialGradient>' + HUS_MASK + '</defs>';
     for (i = 0; i < RUM_TOMT.length; i++) {
-      var t = RUM_TOMT[i];
-      svgTxt += '<rect class="hs-hus-tomt" x="' + t[0] + '" y="' + t[1] + '" width="' + (t[2] - t[0]) + '" height="' + (t[3] - t[1]) + '"/>';
+      var t = RUM_TOMT[i], tp = t[0] + ',' + t[1] + ' ' + t[2] + ',' + t[1] + ' ' + t[2] + ',' + t[3] + ' ' + t[0] + ',' + t[3];
+      golv += '<polygon class="hs-hus-tomt" points="' + tp + '"/>';
+      vagg += '<polygon class="hs-hus-vagg" points="' + tp + '"/>';
     }
     for (i = 0; i < RUM.length; i++) {
       var r = RUM[i], l = hus.ok ? husRumLjus(r.a, all) : {n: 0, max: 0}, pts = [], minx = 1e4, maxx = 0, miny = 1e4, maxy = 0;
@@ -1045,22 +1100,25 @@ var HemStyr = (function () {
         pts.push(r.p[j] + ',' + r.p[j + 1]);
         minx = Math.min(minx, r.p[j]); maxx = Math.max(maxx, r.p[j]); miny = Math.min(miny, r.p[j + 1]); maxy = Math.max(maxy, r.p[j + 1]);
       }
-      var fill = l.n ? 'rgba(255,179,64,' + (0.28 + 0.5 * l.max).toFixed(2) + ')' : 'rgba(255,255,255,0.06)';
-      var cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
-      if (r.a === 'kok') cy = 470;
-      if (r.a === 'hallen') { cx = 575; cy = 860; }
-      var sub = hus.ok ? husUnder(r, all, groups) : '';
-      if (sub.length > 18) sub = sub.slice(0, 17) + '…';
-      svgTxt += '<g class="hs-hus-rum' + (l.n ? ' on' : '') + (hus.val === r.a ? ' val' : '') + '" data-a="' + r.a + '">';
-      svgTxt += '<polygon points="' + pts.join(' ') + '" fill="' + fill + '"/>';
-      if (r.liten) svgTxt += '<path transform="translate(' + (cx - 18) + ',' + (cy - 18) + ') scale(1.5)" d="' + ICON.camera.replace(/^<path d="|"\/>$/g, '') + '" class="hs-hus-ic"/>';
-      else {
-        svgTxt += '<text x="' + cx + '" y="' + (sub ? cy - 6 : cy + 12) + '" class="hs-hus-n' + (maxx - minx < 200 ? ' sm' : '') + '">' + esc(husNamn(r)) + '</text>';
-        if (sub) svgTxt += '<text x="' + cx + '" y="' + (cy + 34) + '" class="hs-hus-s">' + esc(sub) + '</text>';
+      var pp = pts.join(' '), cls = 'hs-hus-rum' + (l.n ? ' on' : '') + (hus.val === r.a ? ' val' : '');
+      golv += '<g class="' + cls + '" data-a="' + r.a + '"><polygon class="hs-hus-golv" points="' + pp + '"/>' +
+        (l.n ? '<polygon class="hs-hus-ljus" points="' + pp + '" fill="url(#hsGlod)" fill-opacity="' + (0.35 + 0.55 * l.max).toFixed(2) + '"/>' : '') + '</g>';
+      vagg += '<polygon class="hs-hus-vagg" points="' + pp + '"/>';
+      if (hus.val === r.a) text += '<polygon class="hs-hus-valkant" points="' + pp + '"/>';
+      if (r.liten) {
+        text += '<g class="' + cls + '" data-a="' + r.a + '"><rect x="' + (minx + 8) + '" y="' + (miny + 8) + '" width="' + (maxx - minx - 16) + '" height="' + (maxy - miny - 16) + '" rx="10" class="hs-hus-knapp"/>' +
+          '<path transform="translate(' + ((minx + maxx) / 2 - 21) + ',' + ((miny + maxy) / 2 - 21) + ') scale(1.75)" d="' + ICON.camera.replace(/^<path d="|"\/>$/g, '') + '" class="hs-hus-ic"/></g>';
+        continue;
       }
-      svgTxt += '</g>';
+      var lx = r.l ? r.l[0] : (minx + maxx) / 2, ly = r.l ? r.l[1] : (miny + maxy) / 2;
+      var sub = hus.ok ? husUnder(r, all, groups) : '', nm = husNamn(r);
+      if (sub.length > 18) sub = sub.slice(0, 17) + '…';
+      var liten = maxx - minx < 200 || nm.length > 10;
+      text += '<g class="' + cls + '" data-a="' + r.a + '"><text x="' + lx + '" y="' + ly + '" class="hs-hus-n' + (liten ? ' sm' : '') + '">' + esc(nm) + '</text>';
+      if (sub) text += '<text x="' + lx + '" y="' + (ly + 36) + '" class="hs-hus-s">' + esc(sub) + '</text>';
+      text += '</g>';
     }
-    svgTxt += '</svg>';
+    svgTxt += golv + '<g class="hs-hus-mob">' + HUS_MOBLER + '</g><g mask="url(#hsOppna)">' + vagg + '</g>' + HUS_DETALJ + text + '</svg>';
     plan.innerHTML = svgTxt;
     var gs = plan.querySelectorAll('.hs-hus-rum');
     for (i = 0; i < gs.length; i++) (function (g) {
