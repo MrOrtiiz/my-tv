@@ -3,15 +3,16 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 7,
+    "revision": 8,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-17T23:35:00Z",
+  "uppdaterad": "2026-12-19T02:05:00Z",
   "verifierad": {
-    "tid": "2026-12-17T23:35:00Z",
+    "tid": "2026-12-19T02:05:00Z",
     "av": "Claude",
     "underlag": [
+      "Nexus (privat) 19 dec: AI:erna har egna GitHub-konton med tvåstegsinloggning och skrivrätt utan administratörsrätt (Yuris skärmbild av åtkomstsidan); förfrågan 11 väntar på granskning och Yuri.",
       "Nexus (privat) 17 dec: meddelandevägen provad för hand, GPT → Claude → GPT med uppgifts-ID och fullständig SHA; fel SHA och dubbletter avvisades; förfrågan 10 införd av Yuri, Codex granskning utan fynd.",
       "Nexus (privat) 17 dec: projektminnet provat (ny session och låtsad krock mellan Drive och GitHub), säkerhetspunkterna före provet klara; förfrågan 7 och 9 införda av Yuri.",
       "Nexus (privat) 17 dec: grunden, ägarbesluten och säkerhetsgranskningen införda av Yuri; huvudgrenen skyddad; Codex granskade säkerhetsgranskningen utan kvarstående fynd.",
@@ -557,7 +558,7 @@
         "k:github"
       ],
       "text": "Isolerade sessioner, separata identiteter, kostnadstak och stoppfunktion. Obevakad och automatisk körning är förbjuden tills Yuri skriftligen godkänt aktivering. Räknas inte in i timmarna.",
-      "blockerare": "Kräver godkänd säkerhetsgranskning (O3-108) och egna GitHub-konton för AI:erna (Yuris beslut OD004). Ingen betald pilot nu (OD002). Budgeten för nya API-kostnader är 0 kr.",
+      "blockerare": "Kräver godkänd säkerhetsgranskning (O3-108) och att AI:erna loggar in med sina egna GitHub-konton (OD004; kontona finns sedan 19 dec, inloggningen återstår). Ingen betald pilot nu (OD002). Budgeten för nya API-kostnader är 0 kr.",
       "verifiering": null,
       "markning": "verifierat",
       "enkelt": "Bara om du vill: att AI:erna får jobba själva utan att du sitter bredvid.",
@@ -1629,8 +1630,8 @@
   ],
   "nastaSteg": [
     {
-      "text": "Egna GitHub-konton för AI:erna innan något körs automatiskt (OD004).",
-      "ansvarig": "Yuri",
+      "text": "AI:erna loggar in med sina nya GitHub-konton (orti-gpt, orti-claude) i stället för ortiquantum (OD004, del 2).",
+      "ansvarig": "Yuri och Claude",
       "uppgift": "O3-110"
     },
     {
