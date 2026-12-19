@@ -437,3 +437,44 @@ body.h4-barca #hemstyr.st-hud .hs-brand::after { content: 'Bar\00E7 a intelligen
   -webkit-clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
   clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px); }
 #hemstyr.st-hud .hs-camcap { text-transform: uppercase; letter-spacing: 2px; font-weight: 500; color: #CDB38C; font-size: 17px; }
+
+/* Huset (2026-12-19): planritningen till vänster, det valda rummet till höger */
+#hemstyr .hs-card.hs-hus { width: 1760px; height: 1000px; margin: -500px 0 0 -880px; }
+#hemstyr .hs-hus-plan { position: absolute; left: 48px; top: 118px; bottom: 30px; width: 640px; }
+#hemstyr .hs-hus-plan svg { display: block; }
+#hemstyr .hs-hus-plan svg { overflow: visible; }
+#hemstyr .hs-hus-golv { fill: #121D28; }
+#hemstyr .hs-hus-tomt { fill: #0C141C; }
+#hemstyr .hs-hus-ljus { -webkit-transition: fill-opacity .4s; transition: fill-opacity .4s; }
+#hemstyr .hs-hus-rum { cursor: pointer; }
+#hemstyr .hs-hus-mob { fill: none; stroke: rgba(190, 210, 228, 0.22); stroke-width: 3; pointer-events: none; }
+#hemstyr .hs-hus-vagg { fill: none; stroke: #D6DEE6; stroke-width: 14; stroke-linejoin: miter; pointer-events: none; }
+#hemstyr .hs-hus-dorr { fill: none; stroke: rgba(214, 222, 230, 0.55); stroke-width: 3; pointer-events: none; }
+#hemstyr .hs-hus-fon { stroke: #D6DEE6; stroke-width: 16; pointer-events: none; }
+#hemstyr .hs-hus-fon2 { stroke: #5AC8FA; stroke-width: 5; pointer-events: none; }
+#hemstyr .hs-hus-valkant { fill: none; stroke: #FFFFFF; stroke-width: 6; stroke-dasharray: 18 10; pointer-events: none; }
+#hemstyr .hs-hus-knapp { fill: rgba(90, 200, 250, 0.16); stroke: rgba(90, 200, 250, 0.6); stroke-width: 3; }
+#hemstyr .hs-hus-n { fill: #FFFFFF; font-size: 40px; font-weight: 600; text-anchor: middle; letter-spacing: .5px; }
+#hemstyr .hs-hus-n.sm { font-size: 28px; }
+#hemstyr .hs-hus-s { fill: rgba(235, 240, 245, 0.72); font-size: 26px; text-anchor: middle; }
+#hemstyr .hs-hus-rum.on .hs-hus-n { fill: #2A1A04; }
+#hemstyr .hs-hus-rum.on .hs-hus-s { fill: rgba(42, 26, 4, 0.85); font-weight: 600; }
+#hemstyr .hs-hus-ic { fill: #5AC8FA; }
+#hemstyr .hs-hus-info { position: absolute; left: 760px; right: 40px; top: 118px; bottom: 30px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#hemstyr .hs-hus-rubrik { font-size: 40px; line-height: 50px; font-weight: 700; color: #FFFFFF; }
+#hemstyr .hs-hus-under { font-size: 24px; line-height: 34px; color: rgba(235, 240, 245, 0.7); margin: 4px 0 20px; min-height: 34px; }
+#hemstyr .hs-hus-knappar { margin-bottom: 18px; }
+#hemstyr .hs-hus-knappar .hs-pill { margin-right: 12px; }
+#hemstyr .hs-hus-rad { padding: 18px 22px; margin-bottom: 10px; border-radius: 16px; background: rgba(255, 179, 64, 0.16); font-size: 24px; line-height: 32px; color: #FFFFFF; }
+#hemstyr .hs-hus-info .hs-tile { width: 270px; margin-right: 14px; }
+#hemstyr .hs-hus-info .hs-row .hs-tile:nth-child(4n) { margin-right: 14px; }
+#hemstyr.st-hud .hs-hus-valkant { stroke: #E9C46A; }
+/* Flytta möbler (2026-12-19) */
+#hemstyr .hs-hus-redknapp { position: absolute; right: 96px; top: 8px; margin: 0; }
+#hemstyr .hs-hus-flytt { stroke: rgba(190, 210, 228, 0.3); }
+#hemstyr .hs-hus.redigera .hs-hus-flytt { pointer-events: auto; }
+#hemstyr .hs-hus.redigera .hs-hus-m { cursor: move; fill: rgba(90, 200, 250, 0.10); stroke: rgba(160, 220, 250, 0.85); stroke-width: 4; }
+#hemstyr .hs-hus.redigera .hs-hus-m.val { fill: rgba(90, 200, 250, 0.28); stroke: #FFFFFF; stroke-width: 5; }
+#hemstyr .hs-hus.redigera .hs-hus-rum, #hemstyr .hs-hus.redigera .hs-hus-valkant { pointer-events: none; }
+#hemstyr .hs-hus.redigera .hs-hus-n, #hemstyr .hs-hus.redigera .hs-hus-s { opacity: .35; }
+#hemstyr .hs-hus.redigera .hs-hus-knappar .hs-pill { margin-bottom: 12px; }

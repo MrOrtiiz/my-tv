@@ -77,6 +77,9 @@
  *             rubriker i guld, det som är på med guldkant; på matchdag (body.h4-barca) blått, mörkrött och guld.
  *   kameror+  (2026-12-19) Kamerorna är alltid utfällda: en stor bild per kamera direkt i panelen (liveCams), också med
  *             samlade rutor; Nest-dörrklockan (Google Nest i Home Assistant) är camera.entre_entre.
+ *   huset     (2026-12-19, Yuri: "husritningen visas på paddan") Rutan Huset öppnar lägenhetens planritning (SVG): rum
+ *             med tänd lampa lyser gult, ett tryck på ett rum visar dess saker med Tänd/Släck rummet. Rummen är
+ *             områdena i Home Assistant (config/area_registry, device_registry, entity_registry/list_for_display).
  *   kalender  (2026-12-19, Yuri: "klickar på kalendern så vill jag att den ska öppnas upp") Ett tryck på kalendern i
  *             Idag, eller på nästa händelse i vilan, öppnar fönstret Kalender: alla kalendrar de kommande 30 dagarna,
  *             dag för dag, med tid, plats och kalenderns namn och färg (calendar.get_events, hämtas var 5:e minut).
@@ -605,12 +608,13 @@ var HemStyr = (function () {
   function delContent(key, all, groups) {
     if (key === 'appar') apps();
     else if (key === 'kameror') liveCams(groups);
-    else if (key === 'gast') {
-      var gh = el('div', 'hs-sec', DEL_NAMN.gast);
-      gh.setAttribute('data-t', DEL_NAMN.gast);
+    else if (key === 'gast' || key === 'huset') {
+      var gh = el('div', 'hs-sec', DEL_NAMN[key]);
+      gh.setAttribute('data-t', DEL_NAMN[key]);
       els.grid.appendChild(gh);
       var gr = el('div', 'hs-row hs-groups');
-      gr.appendChild(groupTile('gast', all, groups));
+      var gtl = groupTile(key, all, groups);
+      if (gtl) gr.appendChild(gtl);
       els.grid.appendChild(gr);
     }
     else if (key === 'hemma') people(all);
@@ -620,7 +624,7 @@ var HemStyr = (function () {
   // MARK: - Samlade rutor (2026-12-18): en ruta per del, ett tryck öppnar delen
 
   var grp = {key: ''};
-  var DEL_IKON = {orti: 'chat', appar: 'apps', hemma: 'people', gast: 'wifi', media: 'tv', belysning: 'light', stadning: 'vacuum', flaktar: 'fan',
+  var DEL_IKON = {orti: 'chat', appar: 'apps', hemma: 'people', huset: 'home', gast: 'wifi', media: 'tv', belysning: 'light', stadning: 'vacuum', flaktar: 'fan',
     gardiner: 'cover', scener: 'scene', kameror: 'camera', sakerhet: 'smoke'};
   /** Delens ruta med en sammanfattning, eller null om delen är tom. */
   function groupTile(key, all, groups) {
@@ -634,6 +638,11 @@ var HemStyr = (function () {
       if (!enda() || !F || !F.shelfApps) return null;
       n = F.shelfApps().filter(function (a) { return a && a.id !== 'orti.hem'; }).length;
       sub = n + ' appar · Sök, Inställningar';
+    } else if (key === 'huset') {
+      var hl = husLjus(all);
+      if (!hus.ok) husLadda();
+      sub = !hus.ok ? 'Husritningen' : hl ? hl + (hl === 1 ? ' rum med ljus' : ' rum med ljus') : 'Allt släckt · Husritningen';
+      on = hl > 0;
     } else if (key === 'gast') {
       var gw = gastWifi(), gk = gastKlienter();
       sub = !gw.losen ? 'Tryck för att lägga in lösenordet' : (gk !== null ? gk + (gk === 1 ? ' ansluten' : ' anslutna') + ' · ' : '') + 'Visa QR-koden';
@@ -704,6 +713,7 @@ var HemStyr = (function () {
     if (grp.key === 'orti') { drawChatGroup(); return; }
     if (grp.key === 'kalender') { drawCalGroup(); return; }
     if (grp.key === 'gast') { drawGastGroup(); return; }
+    if (grp.key === 'huset') { drawHusGroup(); return; }
     chatHome();
     var c = els.card, old = c.querySelector('.hs-grp-body'), top = old ? old.scrollTop : 0;
     while (c.firstChild) c.removeChild(c.firstChild);
@@ -915,6 +925,369 @@ var HemStyr = (function () {
     });
   }
 
+  // MARK: - Huset (2026-12-19, Yuri: "husritningen visas på paddan")
+
+  // Lägenhetens planritning ritad som SVG (efter bilden Yuri skickade; rummen är områdena i Home Assistant). Ett rum
+  // lyser gult när en lampa i det är tänd (starkare ju ljusare), och ett tryck på rummet visar dess lampor, media,
+  // kameror och dammsugare till höger, med Tänd/Släck för hela rummet. Vilket rum en sak står i kommer från Home
+  // Assistant (enhetens eller entitetens område), hämtat när panelen öppnas och var 10:e minut.
+  // Koordinaterna: ritningens bildpunkter minus (40, 540).
+  // Rummen delar väggar (samma kanter), så att ritningen blir en sammanhängande plan. l = textens plats.
+  var RUM = [
+    {a: 'balkong', n: 'Balkong', p: [80, 20, 430, 20, 430, 240, 80, 240], l: [255, 95]},
+    {a: 'matsal', n: 'Matsal', p: [80, 240, 445, 240, 445, 555, 80, 555], l: [262, 300]},
+    {a: 'huvudsovrum', n: 'Huvudsovrum', p: [80, 555, 445, 555, 445, 800, 80, 800], l: [192, 665]},
+    {a: 'kok', n: 'Kök', p: [445, 150, 690, 150, 690, 735, 445, 735], l: [565, 225]},
+    {a: 'bad', n: 'Bad', p: [690, 150, 900, 150, 900, 400, 690, 400], l: [752, 215]},
+    {a: 'hallen', n: 'Hallen', p: [445, 735, 690, 735, 690, 930, 865, 930, 865, 825, 905, 825, 905, 1080, 445, 1080], l: [560, 870]},
+    {a: 'entre', n: 'Entré', p: [690, 735, 775, 735, 775, 825, 690, 825], liten: true},
+    {a: 'wc', n: 'WC', p: [690, 825, 865, 825, 865, 930, 690, 930], l: [772, 905]},
+    {a: 'badrum', n: 'Badrum', p: [905, 825, 1075, 825, 1075, 1020, 905, 1020], l: [990, 975]},
+    {a: 'vardagsrum', n: 'Vardagsrum', p: [45, 800, 445, 800, 445, 1140, 45, 1140], l: [270, 865]},
+    {a: 'jewel', n: 'Jewel', p: [45, 1140, 330, 1140, 330, 1450, 45, 1450], l: [210, 1200]},
+    {a: 'sovrum', n: 'Flickornas rum', p: [445, 1080, 750, 1080, 750, 1450, 445, 1450], l: [597, 1195]},
+    {a: 'kimmi', n: 'Kimmi', p: [750, 1080, 1075, 1080, 1075, 1450, 750, 1450], l: [905, 1190]}
+  ];
+  var RUM_TOMT = [[330, 1140, 445, 1295], [330, 1295, 445, 1450], [905, 1020, 1075, 1080]];   // garderober (Klk, G)
+  // Öppningar i väggarna [x1, y1, x2, y2] (dörrar och öppna passager), dörrbladens bågar [gångjärn x, y, radie, från°, till°]
+  // och fönster [x1, y1, x2, y2] i ytterväggarna.
+  var HUS_OPPNA = [[345, 240, 420, 240], [445, 290, 445, 370], [525, 735, 610, 735], [690, 305, 690, 385], [445, 720, 445, 790],
+    [445, 806, 445, 925], [690, 742, 690, 820], [775, 752, 775, 812], [725, 930, 785, 930], [905, 940, 905, 1005],
+    [225, 1140, 290, 1140], [445, 1180, 445, 1240], [330, 1320, 330, 1378], [560, 1080, 620, 1080], [820, 1080, 880, 1080]];
+  var HUS_DORR = [[420, 240, 75, 180, 270], [690, 385, 80, 270, 360], [445, 790, 70, 180, 270], [725, 930, 60, 0, 90],
+    [905, 1005, 65, 180, 270], [290, 1140, 65, 0, 90], [445, 1240, 60, 270, 360], [330, 1378, 58, 180, 270],
+    [620, 1080, 60, 90, 180], [880, 1080, 60, 90, 180], [775, 812, 60, 180, 270]];
+  var HUS_FONSTER = [[95, 20, 415, 20], [80, 35, 80, 225], [95, 240, 335, 240], [510, 150, 635, 150], [740, 150, 830, 150],
+    [80, 640, 80, 760], [45, 840, 45, 1040], [170, 1450, 295, 1450], [585, 1450, 710, 1450], [815, 1450, 940, 1450]];
+  // Det fasta (kök, bad, toaletter): enkla linjer, bara för att känna igen rummen.
+  var HUS_FAST =
+    '<rect x="452" y="400" width="48" height="300" rx="4"/><line x1="452" y1="500" x2="500" y2="500"/><line x1="452" y1="600" x2="500" y2="600"/>' +
+    '<rect x="636" y="410" width="48" height="300" rx="4"/><circle cx="652" cy="450" r="9"/><circle cx="670" cy="450" r="9"/><circle cx="652" cy="472" r="9"/><circle cx="670" cy="472" r="9"/>' +
+    '<rect x="645" y="600" width="32" height="44" rx="8"/>' +
+    '<rect x="830" y="235" width="56" height="155" rx="24"/><rect x="845" y="165" width="45" height="50" rx="4"/><ellipse cx="760" cy="375" rx="26" ry="16"/>' +
+    '<ellipse cx="840" cy="880" rx="15" ry="22"/><ellipse cx="720" cy="848" rx="22" ry="14"/>' +
+    '<rect x="975" y="840" width="90" height="90" rx="6"/><ellipse cx="930" cy="850" rx="20" ry="13"/><ellipse cx="1050" cy="985" rx="15" ry="22"/>';
+  // Möblerna går att flytta (2026-12-19, Yuri: "jag vill kunna flytta runt på möblerna"): ritade kring (0, 0), placerade
+  // med x, y och vridning r (0, 90, 180, 270). Sparas i Prefs 'hus.mobler' ([{t, x, y, r}]), annars standardplanen.
+  var MOBEL = {
+    dubbelsang: {n: 'Dubbelsäng', s: '<rect x="-70" y="-92" width="140" height="185" rx="10"/><rect x="-60" y="-80" width="57" height="32" rx="8"/><rect x="3" y="-80" width="57" height="32" rx="8"/>'},
+    sang: {n: 'Säng', s: '<rect x="-48" y="-88" width="95" height="176" rx="10"/><rect x="-38" y="-78" width="75" height="34" rx="8"/>'},
+    soffa: {n: 'Hörnsoffa', s: '<path d="M-75 -85h60v170h-60z M-75 -85h150v50h-150z"/>'},
+    rakSoffa: {n: 'Soffa', s: '<rect x="-90" y="-35" width="180" height="70" rx="12"/><rect x="-90" y="-35" width="180" height="22" rx="8"/>'},
+    fatolj: {n: 'Fåtölj', s: '<rect x="-35" y="-35" width="70" height="70" rx="14"/><rect x="-35" y="-35" width="70" height="18" rx="8"/>'},
+    matbord: {n: 'Matbord', s: '<rect x="-100" y="-55" width="200" height="110" rx="14"/><rect x="-80" y="-80" width="40" height="18" rx="6"/><rect x="40" y="-80" width="40" height="18" rx="6"/><rect x="-80" y="62" width="40" height="18" rx="6"/><rect x="40" y="62" width="40" height="18" rx="6"/>'},
+    soffbord: {n: 'Soffbord', s: '<rect x="-60" y="-40" width="120" height="80" rx="40"/>'},
+    tv: {n: 'TV', s: '<rect x="-5" y="-60" width="10" height="120" rx="3"/>'},
+    skrivbord: {n: 'Skrivbord', s: '<rect x="-60" y="-30" width="120" height="60" rx="6"/><circle cx="0" cy="48" r="16"/>'},
+    byra: {n: 'Byrå', s: '<rect x="-45" y="-22" width="90" height="44" rx="4"/><line x1="-45" y1="0" x2="45" y2="0"/>'},
+    balkongbord: {n: 'Balkongbord', s: '<rect x="-30" y="-22" width="60" height="44" rx="10"/><circle cx="-50" cy="0" r="16"/><circle cx="50" cy="0" r="16"/>'}
+  };
+  var MOBEL_ORDNING = ['sang', 'dubbelsang', 'rakSoffa', 'soffa', 'fatolj', 'soffbord', 'matbord', 'skrivbord', 'tv', 'byra', 'balkongbord'];
+  var MOBLER_START = [{t: 'balkongbord', x: 180, y: 142, r: 0}, {t: 'matbord', x: 260, y: 425, r: 0}, {t: 'dubbelsang', x: 362, y: 688, r: 0},
+    {t: 'soffa', x: 145, y: 990, r: 0}, {t: 'soffbord', x: 250, y: 1030, r: 0}, {t: 'tv', x: 436, y: 1020, r: 0},
+    {t: 'sang', x: 110, y: 1348, r: 0}, {t: 'sang', x: 508, y: 1340, r: 0}, {t: 'sang', x: 688, y: 1340, r: 0}, {t: 'sang', x: 1012, y: 1340, r: 0}];
+  function husMobler() {
+    var m = prefsObj()['hus.mobler'], out = [], i;
+    if (!(m instanceof Array)) m = MOBLER_START;
+    for (i = 0; i < m.length; i++) if (m[i] && MOBEL[m[i].t]) out.push({t: m[i].t, x: +m[i].x || 0, y: +m[i].y || 0, r: +m[i].r || 0});
+    return out;
+  }
+  /** Sparar möblerna och för dem till valvet (hemma.hus.mobler), så att Macen (webbens Paddan-flik) och Paddan har samma. */
+  var husValvT = 0;
+  function husSparaMobler(list) {
+    if (typeof Prefs !== 'undefined') Prefs.set('hus.mobler', list);
+    clearTimeout(husValvT);
+    husValvT = setTimeout(function () {
+      try { if (window.ValvTV && ValvTV.on && ValvTV.on()) ValvTV.sync(true); } catch (e) {}
+      try { if (window.WEBB_hemstyrSparad) window.WEBB_hemstyrSparad(); } catch (e2) {}
+    }, 1500);
+  }
+  function husMobelSvg(list) {
+    var x = '';
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      x += '<g class="hs-hus-m' + (hus.red && hus.mval === i ? ' val' : '') + '" data-i="' + i + '" transform="translate(' + m.x + ',' + m.y + ') rotate(' + m.r + ')">' + MOBEL[m.t].s + '</g>';
+    }
+    return x;
+  }
+  var HUS_MASK = (function () {   // väggarnas mask: svart där väggen har en öppning
+    var x = '<mask id="hsOppna" maskUnits="userSpaceOnUse" x="0" y="0" width="1120" height="1480"><rect x="0" y="0" width="1120" height="1480" fill="#fff"/>';
+    for (var i = 0; i < HUS_OPPNA.length; i++) {
+      var o = HUS_OPPNA[i];
+      x += '<line x1="' + o[0] + '" y1="' + o[1] + '" x2="' + o[2] + '" y2="' + o[3] + '" stroke="#000" stroke-width="20"/>';
+    }
+    return x + '</mask>';
+  })();
+  var HUS_DETALJ = (function () {   // fönster, öppningar och dörrar, ritade ovanpå väggarna
+    var x = '', i, o;
+    for (i = 0; i < HUS_FONSTER.length; i++) {
+      o = HUS_FONSTER[i];
+      x += '<line class="hs-hus-fon" x1="' + o[0] + '" y1="' + o[1] + '" x2="' + o[2] + '" y2="' + o[3] + '"/>';
+      x += '<line class="hs-hus-fon2" x1="' + o[0] + '" y1="' + o[1] + '" x2="' + o[2] + '" y2="' + o[3] + '"/>';
+    }
+    for (i = 0; i < HUS_DORR.length; i++) {
+      o = HUS_DORR[i];
+      var r = o[2], a1 = o[3] * Math.PI / 180, a2 = o[4] * Math.PI / 180;
+      var x1 = o[0] + r * Math.cos(a1), y1 = o[1] + r * Math.sin(a1), x2 = o[0] + r * Math.cos(a2), y2 = o[1] + r * Math.sin(a2);
+      x += '<path class="hs-hus-dorr" d="M' + o[0] + ' ' + o[1] + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) +
+        'A' + r + ' ' + r + ' 0 0 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '"/>';
+    }
+    return x;
+  })();
+  var HUS_DELAR = ['belysning', 'media', 'kameror', 'stadning', 'flaktar', 'gardiner', 'sakerhet'];
+  var hus = {ok: false, laddar: false, t: 0, omr: {}, namn: {}, val: '', red: false, mval: -1, drar: null};
+
+  /** Områdena från Home Assistant: entitet → område (entitetens eget, annars enhetens). */
+  function husLadda() {
+    if (hus.laddar || !window.Hass || Hass.status() !== 'ok' || !Hass.request) return;
+    if (hus.ok && Date.now() - hus.t < 600000) return;
+    hus.laddar = true;
+    var klar = 0, areas = null, devs = null, ents = null;
+    function slut() {
+      if (++klar < 3) return;
+      hus.laddar = false;
+      if (!ents) return;
+      var dev = {}, omr = {}, namn = {}, i;
+      for (i = 0; devs && i < devs.length; i++) if (devs[i].area_id) dev[devs[i].id] = devs[i].area_id;
+      for (i = 0; i < ents.length; i++) {
+        var e = ents[i], id = e.ei || e.entity_id, a = e.ai || e.area_id || dev[e.di || e.device_id];
+        if (id && a) omr[id] = a;
+      }
+      for (i = 0; areas && i < areas.length; i++) namn[areas[i].area_id] = areas[i].name;
+      hus.omr = omr; hus.namn = namn; hus.ok = true; hus.t = Date.now();
+      if (opened) { render(); if (grp.key === 'huset' && !sheetId) drawHusGroup(); }
+    }
+    Hass.request({type: 'config/area_registry/list'}, function (err, res) { areas = err ? null : res; slut(); });
+    Hass.request({type: 'config/device_registry/list'}, function (err, res) { devs = err ? null : res; slut(); });
+    Hass.request({type: 'config/entity_registry/list_for_display'}, function (err, res) {
+      if (!err && res && res.entities) { ents = res.entities; slut(); return; }
+      Hass.request({type: 'config/entity_registry/list'}, function (e2, r2) { ents = e2 ? null : r2; slut(); });
+    });
+  }
+  /** Rummets saker, per del (Belysning, Media …), utan de gömda. */
+  function husSaker(a, groups) {
+    var out = {}, k, i;
+    for (k = 0; k < HUS_DELAR.length; k++) {
+      var list = groups[DEL_DOMAN[HUS_DELAR[k]]] || [], f = [];
+      for (i = 0; i < list.length; i++) if (hus.omr[list[i].entity_id] === a) f.push(list[i]);
+      if (f.length) out[HUS_DELAR[k]] = ordered(HUS_DELAR[k], f);
+    }
+    return out;
+  }
+  /** Ljuset i rummet: antal tända och den starkaste (0–1). */
+  function husRumLjus(a, all) {
+    var n = 0, max = 0;
+    for (var i = 0; i < all.length; i++) {
+      var s = all[i];
+      if (domain(s.entity_id) !== 'light' || hus.omr[s.entity_id] !== a || s.state !== 'on') continue;
+      n++;
+      var b = attr(s).brightness;
+      max = Math.max(max, b ? b / 255 : 1);
+    }
+    return {n: n, max: max};
+  }
+  function husLjus(all) {
+    if (!hus.ok) return 0;
+    var c = 0;
+    for (var r = 0; r < RUM.length; r++) if (husRumLjus(RUM[r].a, all).n) c++;
+    return c;
+  }
+  function husNamn(r) { return hus.namn[r.a] || r.n; }
+  function husUnder(r, all, groups) {
+    var l = husRumLjus(r.a, all), m = husSaker(r.a, groups), d = [];
+    if (l.n) d.push(l.n + (l.n === 1 ? ' tänd' : ' tända'));
+    var med = m.media || [];
+    for (var i = 0; i < med.length; i++) if (med[i].state === 'playing') { d.push('▶ ' + name(med[i])); break; }
+    if (!d.length && med.length && med.filter(isOn).length) d.push(med.filter(isOn).length === 1 ? name(med.filter(isOn)[0]) + ' på' : 'Media på');
+    var st = m.stadning || [];
+    for (i = 0; i < st.length; i++) if (isOn(st[i])) { d.push(statusText(st[i])); break; }
+    return d.join(' · ');
+  }
+
+  function drawHusGroup() {
+    if (hus.drar) return;   // ritas om när fingret släpper
+    chatHome();
+    husLadda();
+    var c = els.card, gammal = c.querySelector('.hs-hus-info'), top = gammal ? gammal.scrollTop : 0;
+    while (c.firstChild) c.removeChild(c.firstChild);
+    c.className = 'hs-card hs-grp hs-hus' + (hus.red ? ' redigera' : '');
+    var head = el('div', 'hs-chead');
+    var tt = el('div', 'hs-ctitle hs-anp-title');
+    tt.appendChild(el('div', 'hs-cname', 'Huset'));
+    head.appendChild(tt);
+    head.appendChild(button('hs-pill hs-hus-redknapp' + (hus.red ? ' on' : ''), hus.red ? 'Klar' : 'Flytta möbler', function () {
+      hus.red = !hus.red; hus.mval = -1; drawHusGroup();
+    }));
+    head.appendChild(button('hs-x', '✕', function () { hus.val = ''; hus.red = false; hus.mval = -1; closeSheet(true); }));
+    c.appendChild(head);
+    var all = window.Hass && Hass.status() === 'ok' ? Hass.all() : [], groups = entityGroups(all, true);
+
+    // Ritningen: golven (med ljuset), möblerna, väggarna ovanpå, öppningarna, dörrarna och fönstren, sist texterna
+    var plan = el('div', 'hs-hus-plan'), svgTxt = '', golv = '', vagg = '', text = '', i, j;
+    svgTxt += '<svg viewBox="15 5 1080 1465" width="100%" height="100%" preserveAspectRatio="xMinYMid meet">';
+    svgTxt += '<defs><radialGradient id="hsGlod" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#FFD27A"/>' +
+      '<stop offset=".55" stop-color="#F2A93B"/><stop offset="1" stop-color="#B9741C"/></radialGradient>' + HUS_MASK + '</defs>';
+    for (i = 0; i < RUM_TOMT.length; i++) {
+      var t = RUM_TOMT[i], tp = t[0] + ',' + t[1] + ' ' + t[2] + ',' + t[1] + ' ' + t[2] + ',' + t[3] + ' ' + t[0] + ',' + t[3];
+      golv += '<polygon class="hs-hus-tomt" points="' + tp + '"/>';
+      vagg += '<polygon class="hs-hus-vagg" points="' + tp + '"/>';
+    }
+    for (i = 0; i < RUM.length; i++) {
+      var r = RUM[i], l = hus.ok ? husRumLjus(r.a, all) : {n: 0, max: 0}, pts = [], minx = 1e4, maxx = 0, miny = 1e4, maxy = 0;
+      for (j = 0; j < r.p.length; j += 2) {
+        pts.push(r.p[j] + ',' + r.p[j + 1]);
+        minx = Math.min(minx, r.p[j]); maxx = Math.max(maxx, r.p[j]); miny = Math.min(miny, r.p[j + 1]); maxy = Math.max(maxy, r.p[j + 1]);
+      }
+      var pp = pts.join(' '), cls = 'hs-hus-rum' + (l.n ? ' on' : '') + (hus.val === r.a ? ' val' : '');
+      golv += '<g class="' + cls + '" data-a="' + r.a + '"><polygon class="hs-hus-golv" points="' + pp + '"/>' +
+        (l.n ? '<polygon class="hs-hus-ljus" points="' + pp + '" fill="url(#hsGlod)" fill-opacity="' + (0.35 + 0.55 * l.max).toFixed(2) + '"/>' : '') + '</g>';
+      vagg += '<polygon class="hs-hus-vagg" points="' + pp + '"/>';
+      if (hus.val === r.a) text += '<polygon class="hs-hus-valkant" points="' + pp + '"/>';
+      if (r.liten) {
+        text += '<g class="' + cls + '" data-a="' + r.a + '"><rect x="' + (minx + 8) + '" y="' + (miny + 8) + '" width="' + (maxx - minx - 16) + '" height="' + (maxy - miny - 16) + '" rx="10" class="hs-hus-knapp"/>' +
+          '<path transform="translate(' + ((minx + maxx) / 2 - 21) + ',' + ((miny + maxy) / 2 - 21) + ') scale(1.75)" d="' + ICON.camera.replace(/^<path d="|"\/>$/g, '') + '" class="hs-hus-ic"/></g>';
+        continue;
+      }
+      var lx = r.l ? r.l[0] : (minx + maxx) / 2, ly = r.l ? r.l[1] : (miny + maxy) / 2;
+      var sub = hus.ok ? husUnder(r, all, groups) : '', nm = husNamn(r);
+      if (sub.length > 18) sub = sub.slice(0, 17) + '…';
+      var liten = maxx - minx < 200 || nm.length > 10;
+      text += '<g class="' + cls + '" data-a="' + r.a + '"><text x="' + lx + '" y="' + ly + '" class="hs-hus-n' + (liten ? ' sm' : '') + '">' + esc(nm) + '</text>';
+      if (sub) text += '<text x="' + lx + '" y="' + (ly + 36) + '" class="hs-hus-s">' + esc(sub) + '</text>';
+      text += '</g>';
+    }
+    svgTxt += golv + '<g class="hs-hus-mob">' + HUS_FAST + '</g><g class="hs-hus-mob hs-hus-flytt">' + husMobelSvg(husMobler()) + '</g><g mask="url(#hsOppna)">' + vagg + '</g>' + HUS_DETALJ + text + '</svg>';
+    plan.innerHTML = svgTxt;
+    var gs = plan.querySelectorAll('.hs-hus-rum');
+    for (i = 0; i < gs.length; i++) (function (g) {
+      g.onclick = function (e) { if (e) e.stopPropagation(); var a = g.getAttribute('data-a'); hus.val = hus.val === a ? '' : a; drawHusGroup(); };
+    })(gs[i]);
+    c.appendChild(plan);
+    if (hus.red) { husFlyttbar(plan.querySelector('svg')); husRedPanel(c); return; }
+
+    // Till höger: det valda rummet, annars en översikt
+    var info = el('div', 'hs-hus-info');
+    c.appendChild(info);
+    if (!hus.ok) {
+      info.appendChild(el('div', 'hs-hint', hus.laddar ? 'Hämtar rummen från Home Assistant …' : 'Rummen kunde inte hämtas från Home Assistant.'));
+      return;
+    }
+    var vald = null;
+    for (i = 0; i < RUM.length; i++) if (RUM[i].a === hus.val) vald = RUM[i];
+    if (!vald) {
+      info.appendChild(el('div', 'hs-hus-rubrik', 'Tryck på ett rum'));
+      var tanda = [];
+      for (i = 0; i < RUM.length; i++) { var rl = husRumLjus(RUM[i].a, all); if (rl.n) tanda.push(RUM[i]); }
+      info.appendChild(el('div', 'hs-hus-under', tanda.length ? 'Ljus i ' + tanda.length + (tanda.length === 1 ? ' rum' : ' rum') : 'Allt är släckt'));
+      for (i = 0; i < tanda.length; i++) (function (r) {
+        var rad = el('div', 'hs-hus-rad', husNamn(r) + ' · ' + husUnder(r, all, groups));
+        rad.setAttribute('role', 'button');
+        rad.onclick = function () { hus.val = r.a; drawHusGroup(); };
+        info.appendChild(rad);
+      })(tanda[i]);
+      return;
+    }
+    info.appendChild(el('div', 'hs-hus-rubrik', husNamn(vald)));
+    var m = husSaker(vald.a, groups), lampor = m.belysning || [], tomt = true;
+    info.appendChild(el('div', 'hs-hus-under', husUnder(vald, all, groups) || (lampor.length ? 'Allt släckt' : ' ')));
+    if (lampor.length) {
+      var ids = lampor.map(function (s) { return s.entity_id; }), knappar = el('div', 'hs-hus-knappar');
+      knappar.appendChild(button('hs-pill', 'Tänd rummet', function () { call('light', 'turn_on', {entity_id: ids}); }));
+      knappar.appendChild(button('hs-pill', 'Släck rummet', function () { call('light', 'turn_off', {entity_id: ids}); }));
+      info.appendChild(knappar);
+    }
+    var grid = els.grid;
+    els.grid = info;
+    try {
+      for (i = 0; i < HUS_DELAR.length; i++) if (m[HUS_DELAR[i]]) { tomt = false; section(DEL_NAMN[HUS_DELAR[i]], m[HUS_DELAR[i]]); }
+    } catch (e) {}
+    els.grid = grid;
+    if (tomt) info.appendChild(el('div', 'hs-hint', 'Inget kopplat i ' + husNamn(vald) + ' än. Lägg saker i rummet i Home Assistant (Inställningar → Områden).'));
+    info.scrollTop = top;
+  }
+  /** Möblerna går att dra (finger eller mus); ett tryck utan att dra väljer möbeln. */
+  function husFlyttbar(sv) {
+    if (!sv || !sv.createSVGPoint) return;
+    var pt = sv.createSVGPoint();
+    function pos(e) {
+      var t = e.touches && e.touches.length ? e.touches[0] : (e.changedTouches && e.changedTouches.length ? e.changedTouches[0] : e);
+      pt.x = t.clientX; pt.y = t.clientY;
+      return pt.matrixTransform(sv.getScreenCTM().inverse());
+    }
+    function flytta(e) {
+      var d = hus.drar;
+      if (!d) return;
+      if (e.preventDefault) e.preventDefault();
+      var p = pos(e), nx = Math.round((p.x - d.dx) / 5) * 5, ny = Math.round((p.y - d.dy) / 5) * 5;
+      nx = Math.max(30, Math.min(1090, nx)); ny = Math.max(10, Math.min(1460, ny));
+      if (!d.flyttat && Math.abs(nx - d.m.x) < 8 && Math.abs(ny - d.m.y) < 8) return;
+      d.flyttat = true; d.nx = nx; d.ny = ny;
+      d.g.setAttribute('transform', 'translate(' + nx + ',' + ny + ') rotate(' + d.m.r + ')');
+    }
+    function slapp() {
+      var d = hus.drar;
+      document.removeEventListener('touchmove', flytta, false);
+      document.removeEventListener('mousemove', flytta, false);
+      document.removeEventListener('touchend', slapp, false);
+      document.removeEventListener('mouseup', slapp, false);
+      if (!d) return;
+      hus.drar = null;
+      if (d.flyttat) { d.list[d.i].x = d.nx; d.list[d.i].y = d.ny; husSparaMobler(d.list); }
+      hus.mval = d.i;
+      drawHusGroup();
+    }
+    var gs = sv.querySelectorAll('.hs-hus-m');
+    for (var i = 0; i < gs.length; i++) (function (g) {
+      function borja(e) {
+        if (e.preventDefault) e.preventDefault();
+        if (e.stopPropagation) e.stopPropagation();
+        vila.touched = Date.now();
+        var list = husMobler(), idx = +g.getAttribute('data-i'), m = list[idx], p = pos(e);
+        if (!m) return;
+        hus.drar = {i: idx, g: g, m: m, list: list, dx: p.x - m.x, dy: p.y - m.y, flyttat: false};
+        g.setAttribute('class', 'hs-hus-m val drar');
+        document.addEventListener('touchmove', flytta, false);
+        document.addEventListener('mousemove', flytta, false);
+        document.addEventListener('touchend', slapp, false);
+        document.addEventListener('mouseup', slapp, false);
+      }
+      g.addEventListener('touchstart', borja, false);
+      g.addEventListener('mousedown', borja, false);
+    })(gs[i]);
+    sv.onclick = function (e) { if (e && e.target === sv && hus.mval >= 0) { hus.mval = -1; drawHusGroup(); } };
+  }
+  /** Panelen till höger när möblerna flyttas: vald möbel (Vrid, Ta bort), Lägg till och Återställ. */
+  function husRedPanel(c) {
+    var info = el('div', 'hs-hus-info'), list = husMobler(), i;
+    c.appendChild(info);
+    info.appendChild(el('div', 'hs-hus-rubrik', 'Flytta möbler'));
+    info.appendChild(el('div', 'hs-hus-under', 'Dra en möbel dit du vill. Tryck på den för att vrida eller ta bort den.'));
+    var m = list[hus.mval];
+    if (m) {
+      info.appendChild(el('div', 'hs-anp-h', MOBEL[m.t].n));
+      var k = el('div', 'hs-hus-knappar');
+      k.appendChild(button('hs-pill', 'Vrid', function () { list[hus.mval].r = (m.r + 90) % 360; husSparaMobler(list); drawHusGroup(); }));
+      k.appendChild(button('hs-pill', 'Ta bort', function () { list.splice(hus.mval, 1); hus.mval = -1; husSparaMobler(list); drawHusGroup(); }));
+      info.appendChild(k);
+    }
+    info.appendChild(el('div', 'hs-anp-h', 'Lägg till'));
+    var l = el('div', 'hs-hus-knappar');
+    for (i = 0; i < MOBEL_ORDNING.length; i++) (function (t) {
+      l.appendChild(button('hs-pill', MOBEL[t].n, function () {
+        var ny = husMobler();
+        ny.push({t: t, x: 560, y: 900, r: 0});
+        hus.mval = ny.length - 1;
+        husSparaMobler(ny);
+        drawHusGroup();
+      }));
+    })(MOBEL_ORDNING[i]);
+    info.appendChild(l);
+    var a = el('div', 'hs-hus-knappar');
+    a.appendChild(button('hs-pill', 'Återställ möblerna', function () { hus.mval = -1; husSparaMobler(null); drawHusGroup(); }));
+    info.appendChild(a);
+  }
+  function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
   // MARK: - Påminnelser (2026-12-19): O.R.T.I. ropar ut kalenderns händelser
 
   // Automationen "O.R.T.I. påminnelse" i Home Assistant (tools/ha/orti-paminnelse.yaml) skickar händelsen
@@ -1043,8 +1416,8 @@ var HemStyr = (function () {
 
   // MARK: - Anpassa (2026-12-18): delarnas och rutornas ordning, vilka som syns, egna namn och utseendet
 
-  var DELAR = ['idag', 'orti', 'hemma', 'appar', 'gast', 'belysning', 'media', 'kameror', 'sakerhet', 'stadning', 'flaktar', 'gardiner', 'scener'];
-  var DEL_NAMN = {idag: 'Idag', orti: 'O.R.T.I.', appar: 'Appar', hemma: 'Hemma', gast: 'Gäst-wifi', media: 'Media', belysning: 'Belysning', stadning: 'Städning',
+  var DELAR = ['idag', 'orti', 'hemma', 'huset', 'appar', 'gast', 'belysning', 'media', 'kameror', 'sakerhet', 'stadning', 'flaktar', 'gardiner', 'scener'];
+  var DEL_NAMN = {idag: 'Idag', orti: 'O.R.T.I.', appar: 'Appar', hemma: 'Hemma', huset: 'Huset', gast: 'Gäst-wifi', media: 'Media', belysning: 'Belysning', stadning: 'Städning',
     flaktar: 'Fläktar', gardiner: 'Gardiner', scener: 'Scener', kameror: 'Kameror', sakerhet: 'Säkerhet'};
   var DEL_DOMAN = {media: 'media_player', belysning: 'light', stadning: 'vacuum', flaktar: 'fan', gardiner: 'cover', scener: 'scene',
     kameror: 'camera', sakerhet: 'smoke'};

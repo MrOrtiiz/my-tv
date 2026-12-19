@@ -169,6 +169,22 @@ Automationen **O.R.T.I. påminnelse** i Home Assistant (`automation.o_r_t_i_pami
 
 Home Assistant ser inte Google Kalenders egna påminnelser, så tiden före (15 minuter) står i automationen (`offset`).
 
+### Huset: planritningen (2026-12-19)
+
+Rutan **Huset** öppnar lägenhetens planritning (ritad som SVG i `tv/hemstyr.js`, RUM, efter Yuris bild). Ett rum lyser
+gult när en lampa i det är tänd, starkare ju ljusare. Ett tryck på ett rum visar till höger dess lampor, media,
+kameror och dammsugare, med *Tänd rummet* och *Släck rummet*. Utan valt rum visas vilka rum som har ljus.
+
+Rummen är områdena i Home Assistant: Balkong, Matsal, Huvudsovrum (”Rum” på ritningen), Kök, Bad, Hallen, Entré,
+WC, Badrum, Vardagsrum, Jewel (sovrummet till vänster), Sovrum (mitten) och Kimmi (till höger). Var en sak står hämtas
+från Home Assistant (entitetens område, annars enhetens) när panelen öppnas och var 10:e minut. En ny lampa syns i
+rätt rum när den läggs i området i Home Assistant (Inställningar → Områden).
+
+**Flytta möbler** (knappen överst i fönstret): dra en möbel dit den ska stå, tryck på den för *Vrid* (90°) eller
+*Ta bort*, och lägg till nya under *Lägg till*. *Återställ möblerna* tar tillbaka standardplanen. Placeringen sparas i
+valvet (`hemma.hus.mobler` ↔ Prefs `hus.mobler`), så att det går lika bra att möblera om på Macen (webbens
+Paddan-flik, med musen) och Paddan får samma. Kök, badrum och toaletter är fasta.
+
 ### Kalendern (2026-12-19)
 
 Ett tryck på kalendern i Idag, eller på nästa händelse i vilan, öppnar fönstret **Kalender**: alla kalendrar i Home
