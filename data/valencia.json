@@ -1,58 +1,19 @@
 {
- "updated": 1797682703294,
+ "updated": 1797707301046,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
   {
-   "title": "Valencia – Espanyol",
+   "title": "Levante – Valencia",
    "competition": "LaLiga",
-   "rival_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/88.png",
-   "start": 1797693300000,
-   "stop": 1797700500000,
-   "live": true,
-   "channels": [
-    "LaLiga HD",
-    "Movistar LaLiga 2 HD",
-    "HBO Plus HD CHL",
-    "SuperSport La Liga",
-    "ESPN Deportes US",
-    "TV2 Sport Premium 1 HD NO",
-    "Eleven Sports 2 FHD",
-    "beIN SPORTS 9 4K",
-    "Canal+ Sport FHD PL",
-    "Spiler2 HU",
-    "Nova Sport 4 FHD CZ",
-    "Ziggo Sport 2 FHD NL"
-   ],
-   "channel_ids": [
-    "46:mlaliga.es",
-    "46:mlaliga2.es",
-    "230:hboplus.co",
-    "253:supersportlaliga.za",
-    "110:espndeportes.us",
-    "157:tv2sportpremium.no",
-    "174:elevensports2.pt",
-    "150:beinsports9.qa",
-    "52:canalplussport.pl",
-    "228:spiler2.hu",
-    "258:6123",
-    "252:ziggosport2.nl"
-   ],
-   "channel_langs": [
-    "es",
-    "es",
-    "es",
-    "en",
-    "en",
-    "xx",
-    "xx",
-    "xx",
-    "xx",
-    "xx",
-    "xx",
-    "xx"
-   ],
-   "more": 8
+   "rival_logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1538.png",
+   "start": 1798902900000,
+   "stop": 1798910100000,
+   "live": false,
+   "channels": [],
+   "channel_ids": [],
+   "channel_langs": [],
+   "more": 0
   }
  ],
  "source": [
@@ -66,37 +27,37 @@
   "thesportsdb: LookupError"
  ],
  "guide": {
-  "channels": 5741,
-  "programmes": 286547,
-  "barca_listings": 68,
-  "until": "2026-12-20T12:00:00+01:00"
+  "channels": 5740,
+  "programmes": 287008,
+  "barca_listings": 30,
+  "until": "2026-12-20T15:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-19 16:15 | UŽIVO: Španjolska liga: Valencia - Espanyol  | 120 min",
+  "12-20 03:45 | Fudbal – Španska liga: Valencia – Espanyol  | 120 min",
   "12-20 06:00 | Valencia Marathon  | 115 min",
-  "12-19 16:15 | Valencia-Espanyol  | 120 min",
-  "12-19 16:10 | Piłka nożna: Liga hiszpańska - mecz: Valencia CF - RCD Espanyol  | 135 min",
   "12-20 06:00 | Valencia Marathon  | 115 min",
-  "12-19 16:15 | Valencia-Espanyol  | 120 min",
   "12-20 02:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
   "12-20 10:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
   "12-20 06:00 | Valencia Marathon  | 115 min",
   "12-20 06:00 | Valencia Marathon  | 115 min",
   "12-19 23:15 | Euroleague: Real Madrid - Valencia  | 100 min",
   "12-20 00:00 | Španjolska liga: Valencia - Espanyol  | 110 min",
-  "12-19 16:26 | LaLiga: Valencia – Espanyol | 125 min",
-  "12-19 16:00 | LaLiga: Valencia – Espanyol | 135 min",
-  "12-19 16:00 | LaLiga: Valencia – Espanyol | 135 min",
   "12-20 06:00 | Atletik: Valencia Marathon  | 115 min",
-  "12-19 16:05 | LaLiga: Valencia – Espanyol | 140 min",
-  "12-19 16:05 | LaLiga: Valencia – Espanyol | 140 min",
-  "12-19 16:05 | LaLiga: Valencia – Espanyol | 140 min",
-  "12-19 16:10 | LaLiga: Valencia – Espanyol | 130 min",
   "12-20 02:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
   "12-20 10:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
   "12-20 06:00 | Atletik: Valencia Marathon  | 115 min",
-  "12-19 15:00 | Alaves vs Valencia  | 104 min",
-  "12-20 07:00 | Alaves vs Valencia  | 104 min"
+  "12-20 07:00 | Alaves vs Valencia  | 104 min",
+  "12-20 06:00 | Valencia Marathon  | 115 min",
+  "12-20 00:00 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 165 min",
+  "12-20 00:00 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 165 min",
+  "12-20 06:00 | Atletik: Valencia Marathon  | 115 min",
+  "12-20 00:00 | ŠPANSKA LIGA: Valencia - Espanyol, snimak 19.12., fudbal  | 120 min",
+  "12-19 18:10 | LaLiga 26/27: Valencia v Espanyol  | 125 min",
+  "12-19 22:35 | LaLiga HL 26/27 A Madrid v Valencia  | 5 min",
+  "12-20 05:00 | LaLiga 26/27: Valencia v Espanyol  | 120 min",
+  "12-20 13:30 | LaLiga 26/27: Valencia v Espanyol  | 120 min",
+  "12-20 18:05 | LaLiga EA Sports Blitz Highlights - Matchday 16: Atletico Madrid vs Valencia  | 5 min",
+  "12-20 11:00 | Valencia CF - Espanyol Barcelona (165)  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -146,9 +107,9 @@
     "team": "Sevilla",
     "short": "Sevilla",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/243.png",
-    "points": 26,
-    "played": 16,
-    "gd": 5,
+    "points": 29,
+    "played": 17,
+    "gd": 9,
     "barca": false
    },
    {
@@ -183,6 +144,16 @@
    },
    {
     "rank": 9,
+    "team": "Espanyol",
+    "short": "Espanyol",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/88.png",
+    "points": 21,
+    "played": 17,
+    "gd": 2,
+    "barca": false
+   },
+   {
+    "rank": 10,
     "team": "Alavés",
     "short": "Alavés",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/96.png",
@@ -192,17 +163,17 @@
     "barca": false
    },
    {
-    "rank": 10,
+    "rank": 11,
     "team": "Racing Santander",
     "short": "Racing",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/87.png",
     "points": 21,
-    "played": 16,
-    "gd": -11,
+    "played": 17,
+    "gd": -15,
     "barca": false
    },
    {
-    "rank": 11,
+    "rank": 12,
     "team": "Deportivo",
     "short": "Deportivo",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/90.png",
@@ -212,23 +183,13 @@
     "barca": false
    },
    {
-    "rank": 12,
+    "rank": 13,
     "team": "Osasuna",
     "short": "Osasuna",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/97.png",
     "points": 19,
     "played": 16,
     "gd": -13,
-    "barca": false
-   },
-   {
-    "rank": 13,
-    "team": "Espanyol",
-    "short": "Espanyol",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/88.png",
-    "points": 18,
-    "played": 16,
-    "gd": 0,
     "barca": false
    },
    {
@@ -247,8 +208,8 @@
     "short": "Valencia",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
     "points": 17,
-    "played": 16,
-    "gd": -8,
+    "played": 17,
+    "gd": -10,
     "barca": true
    },
    {
@@ -305,14 +266,6 @@
  },
  "form": [
   {
-   "date": "2026-11-29T13:00Z",
-   "res": "O",
-   "opp": "Osasuna",
-   "home": true,
-   "comp": "LaLiga",
-   "score": "1–1"
-  },
-  {
    "date": "2026-12-03T20:00Z",
    "res": "V",
    "opp": "Real Jaen CF",
@@ -343,6 +296,14 @@
    "home": false,
    "comp": "Copa del Rey",
    "score": "2–1"
+  },
+  {
+   "date": "2026-12-19T15:15Z",
+   "res": "F",
+   "opp": "Espanyol",
+   "home": true,
+   "comp": "LaLiga",
+   "score": "0–2"
   }
  ],
  "scorers": [
