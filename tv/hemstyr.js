@@ -732,10 +732,44 @@ var HemStyr = (function () {
   // och inte vilar. Bildrutorna behålls mellan omritningarna (render() bygger om rutnätet vid varje ändring i Home
   // Assistant), så att bilden inte blinkar. Ett tryck öppnar kamerans kort.
   var camLive = {}, camLiveT = 0;
+  /** Kamerans bild till img (2026-12-19, Yuri: "bilden gick inte att hämta"): på Paddan med token i ett anrop
+   *  (/api/camera_proxy, svaret som blob), så att det inte hänger på entity_picture-nyckeln, som byts var 5:e minut och
+   *  gav 403 med en gammal. Annars (webbens Paddan-flik, där Home Assistant inte svarar på anrop från en annan adress)
+   *  entity_picture som förut. done(ok, status). */
+  function camImg(id, img, done) {
+    var tok = '';
+    try { tok = typeof Prefs !== 'undefined' && Prefs.hass ? String(Prefs.hass('token', '') || '').trim() : ''; } catch (e) {}
+    if (window.FMTVAndroid && tok && window.Hass && window.URL && URL.createObjectURL) {
+      var x = new XMLHttpRequest();
+      try {
+        x.open('GET', Hass.url() + '/api/camera_proxy/' + id + '?t=' + Date.now(), true);
+        x.responseType = 'blob';
+        x.setRequestHeader('Authorization', 'Bearer ' + tok);
+        x.timeout = 20000;
+        x.onload = function () {
+          if (x.status !== 200 || !x.response) { done(false, x.status); return; }
+          var u = URL.createObjectURL(x.response);
+          if (img._u) { try { URL.revokeObjectURL(img._u); } catch (e) {} }
+          img._u = u;
+          img.src = u;
+          done(true, 200);
+        };
+        x.onerror = function () { done(false, 0); };
+        x.ontimeout = function () { done(false, -1); };
+        x.send();
+        return;
+      } catch (e) {}
+    }
+    var cur = state(id), p = cur ? attr(cur).entity_picture : '';
+    if (!p || !window.Hass) { done(false, 0); return; }
+    img.src = (/^https?:/.test(p) ? p : Hass.url() + p) + (p.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+    done(true, 0);
+  }
   function camLoad(id) {
-    var c = camLive[id], cur = state(id), p = cur ? attr(cur).entity_picture : '';
-    if (!c || !p || !window.Hass) return;
-    c.img.src = (/^https?:/.test(p) ? p : Hass.url() + p) + (p.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+    var c = camLive[id];
+    if (!c || c.busy) return;
+    c.busy = true;
+    camImg(id, c.img, function (ok) { c.busy = false; if (!ok) c.box.className = 'hs-camlive tom'; });
   }
   function liveCams(groups) {
     var list = ordered('kameror', groups.camera || []);
@@ -1644,12 +1678,16 @@ var HemStyr = (function () {
     var note = el('div', 'hs-hint', '');
     box.appendChild(note);
     body.appendChild(box);
+    var busy = false;
     function load() {
-      var cur = state(s.entity_id), p = cur ? attr(cur).entity_picture : '';
-      if (!p || !window.Hass) { note.textContent = 'Kameran ger ingen bild just nu.'; return; }
-      img.src = (/^https?:/.test(p) ? p : Hass.url() + p) + (p.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+      if (busy) return;
+      busy = true;
+      camImg(s.entity_id, img, function (ok, st) {
+        busy = false;
+        if (!ok) note.textContent = st === -1 ? 'Kameran svarar inte just nu.' : 'Bilden gick inte att hämta' + (st > 0 ? ' (' + st + ').' : '.');
+      });
     }
-    img.onerror = function () { note.textContent = 'Bilden gick inte att hämta.'; };
+    img.onerror = function () { note.textContent = 'Bilden gick inte att visa.'; };
     img.onload = function () { note.textContent = ''; };
     load();
     clearInterval(camTimer);
