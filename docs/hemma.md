@@ -126,6 +126,14 @@ Under Anpassa → Utseende: **Sätt en kod** (fyra siffror). Med en kod frågar 
 fel kod skakar och töms. Koden ligger i `hemstyr.anpassa` (valvet), så den är samma på Paddan och i Paddan-fliken på
 mobilen, men fliken på mobilen frågar inte efter den. **Starta om** överst på startsidan (bredvid Släck allt och Anpassa) laddar om My TV med den nyaste koden.
 
+### Batteriet och nya versioner (2026-12-19)
+
+Paddans batteri står överst bredvid klockan (plattans eget batteri; i Paddan-fliken på webben Home Assistant-appens
+`sensor.paddan_battery_level`). Grönt med ⚡ när den laddar, rött under 20 %.
+
+Paddan frågar GitHub var tionde minut efter senaste commit på main. Finns en nyare version laddas My TV om när
+panelen vilar, utan intro, så att det som förs in kommer fram utan omstart.
+
 ### Gäst-wifi (2026-12-19)
 
 Rutan **Gäst-wifi** visar hur många som är anslutna till O.R.T.I Gäst (UniFi i Home Assistant,

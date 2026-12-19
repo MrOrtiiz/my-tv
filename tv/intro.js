@@ -71,6 +71,10 @@
   // Inbäddad i en annan egen sida (t.ex. flikarna och Connect i My TV på webben): ramen runt äger appstarten, annars
   // skulle introt komma tillbaka vid varje flikbyte. TV:arnas och iPhonens laddare kör sidan överst, inte i en ram.
   try { if (w.frameElement) { skipped('framed'); return; } } catch (e) {}
+  // Paddan laddar om sig själv när en ny version finns (android/padda.js): då inget intro.
+  var HOPPA = false;
+  try { HOPPA = sessionStorage.getItem('fmtv.introHoppa') === '1'; sessionStorage.removeItem('fmtv.introHoppa'); } catch (e) {}
+  if (HOPPA && !NU) { skipped('update'); return; }
   if (!NU && NAR === 'aldrig') { skipped('off'); return; }
   if (!NU && NAR === 'forsta') {
     var sett = false;
