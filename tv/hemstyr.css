@@ -455,7 +455,7 @@ body.h4-barca #hemstyr.st-hud .hs-brand::after { content: 'Bar\00E7 a intelligen
 #hemstyr .hs-hus-valkant { fill: none; stroke: #FFFFFF; stroke-width: 6; stroke-dasharray: 18 10; pointer-events: none; }
 #hemstyr .hs-hus-knapp { fill: rgba(90, 200, 250, 0.16); stroke: rgba(90, 200, 250, 0.6); stroke-width: 3; }
 #hemstyr .hs-hus-n { fill: #FFFFFF; font-size: 40px; font-weight: 600; text-anchor: middle; letter-spacing: .5px; }
-#hemstyr .hs-hus-n.sm { font-size: 30px; }
+#hemstyr .hs-hus-n.sm { font-size: 28px; }
 #hemstyr .hs-hus-s { fill: rgba(235, 240, 245, 0.72); font-size: 26px; text-anchor: middle; }
 #hemstyr .hs-hus-rum.on .hs-hus-n { fill: #2A1A04; }
 #hemstyr .hs-hus-rum.on .hs-hus-s { fill: rgba(42, 26, 4, 0.85); font-weight: 600; }
