@@ -199,6 +199,11 @@
     rorelse();
     setInterval(rorelse, 600000);
 
+    // Nattläget (2026-12-19, Yuri: "mellan 23-07 m-f 00-10 l-s"): kameran och "Hej ORTI" av och skärmen svart, så att
+    // batteriet räcker natten. Ett tryck väcker en minut i taget. Kollas varje minut; kräver appen med FMTVAndroid.natt.
+    nattKoll();
+    setInterval(nattKoll, 60000);
+
     var rort = function () { rord = Date.now(); };
     document.addEventListener('touchstart', rort, true);
     document.addEventListener('mousedown', rort, true);
@@ -228,6 +233,31 @@
     }, 5000);
   }
 
+  /** Är det natt nu? Vardagsmorgnar (mån–fre) 23–07, helgmorgnar (lör–sön) 00–10. Prefs 'natt.av' = true stänger av,
+   *  'natt.schema' = {vardag: [23, 7], helg: [0, 10]} ändrar tiderna (timmar; början kvällen före när den är efter slutet). */
+  function arNatt(d) {
+    var raw = {};
+    try { raw = JSON.parse(ls('fmtv.prefs') || '{}') || {}; } catch (e) {}
+    if (raw['natt.av'] === true) return false;
+    var sch = raw['natt.schema'] || {}, vardag = sch.vardag || [23, 7], helg = sch.helg || [0, 10];
+    var h = d.getHours() + d.getMinutes() / 60, dag = d.getDay();   // 0 = söndag
+    function helgDag(x) { return x === 0 || x === 6; }
+    var idag = helgDag(dag) ? helg : vardag, imorgon = helgDag((dag + 1) % 7) ? helg : vardag;
+    if (h < idag[1] && (idag[0] < idag[1] ? h >= idag[0] : true)) return true;          // morgonen
+    if (imorgon[0] > imorgon[1] && h >= imorgon[0]) return true;                           // kvällen före
+    return false;
+  }
+  var nattNu = null;
+  function nattKoll() {
+    if (!window.FMTVAndroid || !FMTVAndroid.natt) return;   // äldre app utan nattläget
+    var n = arNatt(new Date());
+    if (n === nattNu) return;
+    nattNu = n;
+    try { FMTVAndroid.natt(n); } catch (e) {}
+    if (!n) { rorelse(); try { if (window.HejOrti) HejOrti.start(+(JSON.parse(ls('fmtv.prefs') || '{}')['hejorti.cutoff']) || 0); } catch (e2) {} }
+  }
+  window.PaddanNatt = {nu: function () { return nattNu; }, ar: arNatt};
+
   var RORELSE_MIN = 5;
   function rorelse() {
     if (!window.FMTVAndroid || !FMTVAndroid.rorelse) return;   // äldre app utan vakten: inget händer
@@ -245,6 +275,8 @@
   window.Rorelse = {
     _native: function (m) {
       if (!m) return;
+      if (m.ev === 'vila') window.PaddanSvart = true;        // skärmen svart: ugglan och bildspelet står still
+      if (m.ev === 'vaken') window.PaddanSvart = false;
       if (m.ev === 'vaken' && !visaKR && window.HemStyr && !HemStyr.isOpen()) HemStyr.open();
     }
   };
