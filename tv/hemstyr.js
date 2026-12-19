@@ -77,6 +77,9 @@
  *             rubriker i guld, det som är på med guldkant; på matchdag (body.h4-barca) blått, mörkrött och guld.
  *   kameror+  (2026-12-19) Kamerorna är alltid utfällda: en stor bild per kamera direkt i panelen (liveCams), också med
  *             samlade rutor; Nest-dörrklockan (Google Nest i Home Assistant) är camera.entre_entre.
+ *   huset     (2026-12-19, Yuri: "husritningen visas på paddan") Rutan Huset öppnar lägenhetens planritning (SVG): rum
+ *             med tänd lampa lyser gult, ett tryck på ett rum visar dess saker med Tänd/Släck rummet. Rummen är
+ *             områdena i Home Assistant (config/area_registry, device_registry, entity_registry/list_for_display).
  *   kalender  (2026-12-19, Yuri: "klickar på kalendern så vill jag att den ska öppnas upp") Ett tryck på kalendern i
  *             Idag, eller på nästa händelse i vilan, öppnar fönstret Kalender: alla kalendrar de kommande 30 dagarna,
  *             dag för dag, med tid, plats och kalenderns namn och färg (calendar.get_events, hämtas var 5:e minut).
@@ -605,12 +608,13 @@ var HemStyr = (function () {
   function delContent(key, all, groups) {
     if (key === 'appar') apps();
     else if (key === 'kameror') liveCams(groups);
-    else if (key === 'gast') {
-      var gh = el('div', 'hs-sec', DEL_NAMN.gast);
-      gh.setAttribute('data-t', DEL_NAMN.gast);
+    else if (key === 'gast' || key === 'huset') {
+      var gh = el('div', 'hs-sec', DEL_NAMN[key]);
+      gh.setAttribute('data-t', DEL_NAMN[key]);
       els.grid.appendChild(gh);
       var gr = el('div', 'hs-row hs-groups');
-      gr.appendChild(groupTile('gast', all, groups));
+      var gtl = groupTile(key, all, groups);
+      if (gtl) gr.appendChild(gtl);
       els.grid.appendChild(gr);
     }
     else if (key === 'hemma') people(all);
@@ -620,7 +624,7 @@ var HemStyr = (function () {
   // MARK: - Samlade rutor (2026-12-18): en ruta per del, ett tryck öppnar delen
 
   var grp = {key: ''};
-  var DEL_IKON = {orti: 'chat', appar: 'apps', hemma: 'people', gast: 'wifi', media: 'tv', belysning: 'light', stadning: 'vacuum', flaktar: 'fan',
+  var DEL_IKON = {orti: 'chat', appar: 'apps', hemma: 'people', huset: 'home', gast: 'wifi', media: 'tv', belysning: 'light', stadning: 'vacuum', flaktar: 'fan',
     gardiner: 'cover', scener: 'scene', kameror: 'camera', sakerhet: 'smoke'};
   /** Delens ruta med en sammanfattning, eller null om delen är tom. */
   function groupTile(key, all, groups) {
@@ -634,6 +638,11 @@ var HemStyr = (function () {
       if (!enda() || !F || !F.shelfApps) return null;
       n = F.shelfApps().filter(function (a) { return a && a.id !== 'orti.hem'; }).length;
       sub = n + ' appar · Sök, Inställningar';
+    } else if (key === 'huset') {
+      var hl = husLjus(all);
+      if (!hus.ok) husLadda();
+      sub = !hus.ok ? 'Husritningen' : hl ? hl + (hl === 1 ? ' rum med ljus' : ' rum med ljus') : 'Allt släckt · Husritningen';
+      on = hl > 0;
     } else if (key === 'gast') {
       var gw = gastWifi(), gk = gastKlienter();
       sub = !gw.losen ? 'Tryck för att lägga in lösenordet' : (gk !== null ? gk + (gk === 1 ? ' ansluten' : ' anslutna') + ' · ' : '') + 'Visa QR-koden';
@@ -704,6 +713,7 @@ var HemStyr = (function () {
     if (grp.key === 'orti') { drawChatGroup(); return; }
     if (grp.key === 'kalender') { drawCalGroup(); return; }
     if (grp.key === 'gast') { drawGastGroup(); return; }
+    if (grp.key === 'huset') { drawHusGroup(); return; }
     chatHome();
     var c = els.card, old = c.querySelector('.hs-grp-body'), top = old ? old.scrollTop : 0;
     while (c.firstChild) c.removeChild(c.firstChild);
@@ -915,6 +925,191 @@ var HemStyr = (function () {
     });
   }
 
+  // MARK: - Huset (2026-12-19, Yuri: "husritningen visas på paddan")
+
+  // Lägenhetens planritning ritad som SVG (efter bilden Yuri skickade; rummen är områdena i Home Assistant). Ett rum
+  // lyser gult när en lampa i det är tänd (starkare ju ljusare), och ett tryck på rummet visar dess lampor, media,
+  // kameror och dammsugare till höger, med Tänd/Släck för hela rummet. Vilket rum en sak står i kommer från Home
+  // Assistant (enhetens eller entitetens område), hämtat när panelen öppnas och var 10:e minut.
+  // Koordinaterna: ritningens bildpunkter minus (40, 540).
+  var RUM = [
+    {a: 'balkong', n: 'Balkong', p: [80, 20, 420, 20, 420, 230, 80, 230]},
+    {a: 'matsal', n: 'Matsal', p: [80, 240, 435, 240, 435, 545, 80, 545]},
+    {a: 'huvudsovrum', n: 'Huvudsovrum', p: [80, 565, 435, 565, 435, 800, 80, 800]},
+    {a: 'kok', n: 'Kök', p: [450, 150, 680, 150, 680, 400, 700, 400, 700, 730, 450, 730]},
+    {a: 'bad', n: 'Bad', p: [695, 150, 890, 150, 890, 400, 695, 400]},
+    {a: 'hallen', n: 'Hallen', p: [450, 735, 700, 735, 700, 930, 905, 930, 905, 1070, 450, 1070]},
+    {a: 'entre', n: 'Entré', p: [704, 740, 790, 740, 790, 828, 704, 828], liten: true},
+    {a: 'wc', n: 'WC', p: [705, 835, 875, 835, 875, 925, 705, 925]},
+    {a: 'badrum', n: 'Badrum', p: [915, 835, 1075, 835, 1075, 1020, 915, 1020]},
+    {a: 'vardagsrum', n: 'Vardagsrum', p: [45, 820, 435, 820, 435, 1130, 45, 1130]},
+    {a: 'jewel', n: 'Jewel', p: [45, 1150, 315, 1150, 315, 1445, 45, 1445]},
+    {a: 'sovrum', n: 'Sovrum', p: [450, 1090, 740, 1090, 740, 1445, 450, 1445]},
+    {a: 'kimmi', n: 'Kimmi', p: [760, 1090, 1075, 1090, 1075, 1445, 760, 1445]}
+  ];
+  var RUM_TOMT = [[335, 1150, 430, 1290], [335, 1305, 430, 1445], [920, 1035, 1075, 1085]];   // garderober (Klk, G)
+  var HUS_DELAR = ['belysning', 'media', 'kameror', 'stadning', 'flaktar', 'gardiner', 'sakerhet'];
+  var hus = {ok: false, laddar: false, t: 0, omr: {}, namn: {}, val: ''};
+
+  /** Områdena från Home Assistant: entitet → område (entitetens eget, annars enhetens). */
+  function husLadda() {
+    if (hus.laddar || !window.Hass || Hass.status() !== 'ok' || !Hass.request) return;
+    if (hus.ok && Date.now() - hus.t < 600000) return;
+    hus.laddar = true;
+    var klar = 0, areas = null, devs = null, ents = null;
+    function slut() {
+      if (++klar < 3) return;
+      hus.laddar = false;
+      if (!ents) return;
+      var dev = {}, omr = {}, namn = {}, i;
+      for (i = 0; devs && i < devs.length; i++) if (devs[i].area_id) dev[devs[i].id] = devs[i].area_id;
+      for (i = 0; i < ents.length; i++) {
+        var e = ents[i], id = e.ei || e.entity_id, a = e.ai || e.area_id || dev[e.di || e.device_id];
+        if (id && a) omr[id] = a;
+      }
+      for (i = 0; areas && i < areas.length; i++) namn[areas[i].area_id] = areas[i].name;
+      hus.omr = omr; hus.namn = namn; hus.ok = true; hus.t = Date.now();
+      if (opened) { render(); if (grp.key === 'huset' && !sheetId) drawHusGroup(); }
+    }
+    Hass.request({type: 'config/area_registry/list'}, function (err, res) { areas = err ? null : res; slut(); });
+    Hass.request({type: 'config/device_registry/list'}, function (err, res) { devs = err ? null : res; slut(); });
+    Hass.request({type: 'config/entity_registry/list_for_display'}, function (err, res) {
+      if (!err && res && res.entities) { ents = res.entities; slut(); return; }
+      Hass.request({type: 'config/entity_registry/list'}, function (e2, r2) { ents = e2 ? null : r2; slut(); });
+    });
+  }
+  /** Rummets saker, per del (Belysning, Media …), utan de gömda. */
+  function husSaker(a, groups) {
+    var out = {}, k, i;
+    for (k = 0; k < HUS_DELAR.length; k++) {
+      var list = groups[DEL_DOMAN[HUS_DELAR[k]]] || [], f = [];
+      for (i = 0; i < list.length; i++) if (hus.omr[list[i].entity_id] === a) f.push(list[i]);
+      if (f.length) out[HUS_DELAR[k]] = ordered(HUS_DELAR[k], f);
+    }
+    return out;
+  }
+  /** Ljuset i rummet: antal tända och den starkaste (0–1). */
+  function husRumLjus(a, all) {
+    var n = 0, max = 0;
+    for (var i = 0; i < all.length; i++) {
+      var s = all[i];
+      if (domain(s.entity_id) !== 'light' || hus.omr[s.entity_id] !== a || s.state !== 'on') continue;
+      n++;
+      var b = attr(s).brightness;
+      max = Math.max(max, b ? b / 255 : 1);
+    }
+    return {n: n, max: max};
+  }
+  function husLjus(all) {
+    if (!hus.ok) return 0;
+    var c = 0;
+    for (var r = 0; r < RUM.length; r++) if (husRumLjus(RUM[r].a, all).n) c++;
+    return c;
+  }
+  function husNamn(r) { return hus.namn[r.a] || r.n; }
+  function husUnder(r, all, groups) {
+    var l = husRumLjus(r.a, all), m = husSaker(r.a, groups), d = [];
+    if (l.n) d.push(l.n + (l.n === 1 ? ' tänd' : ' tända'));
+    var med = m.media || [];
+    for (var i = 0; i < med.length; i++) if (med[i].state === 'playing') { d.push('▶ ' + name(med[i])); break; }
+    if (!d.length && med.length && med.filter(isOn).length) d.push(med.filter(isOn).length === 1 ? name(med.filter(isOn)[0]) + ' på' : 'Media på');
+    var st = m.stadning || [];
+    for (i = 0; i < st.length; i++) if (isOn(st[i])) { d.push(statusText(st[i])); break; }
+    return d.join(' · ');
+  }
+
+  function drawHusGroup() {
+    chatHome();
+    husLadda();
+    var c = els.card, gammal = c.querySelector('.hs-hus-info'), top = gammal ? gammal.scrollTop : 0;
+    while (c.firstChild) c.removeChild(c.firstChild);
+    c.className = 'hs-card hs-grp hs-hus';
+    var head = el('div', 'hs-chead');
+    var tt = el('div', 'hs-ctitle hs-anp-title');
+    tt.appendChild(el('div', 'hs-cname', 'Huset'));
+    head.appendChild(tt);
+    head.appendChild(button('hs-x', '✕', function () { hus.val = ''; closeSheet(true); }));
+    c.appendChild(head);
+    var all = window.Hass && Hass.status() === 'ok' ? Hass.all() : [], groups = entityGroups(all, true);
+
+    // Ritningen
+    var plan = el('div', 'hs-hus-plan'), svgTxt = '', i, j;
+    svgTxt += '<svg viewBox="25 0 1070 1465" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">';
+    for (i = 0; i < RUM_TOMT.length; i++) {
+      var t = RUM_TOMT[i];
+      svgTxt += '<rect class="hs-hus-tomt" x="' + t[0] + '" y="' + t[1] + '" width="' + (t[2] - t[0]) + '" height="' + (t[3] - t[1]) + '"/>';
+    }
+    for (i = 0; i < RUM.length; i++) {
+      var r = RUM[i], l = hus.ok ? husRumLjus(r.a, all) : {n: 0, max: 0}, pts = [], minx = 1e4, maxx = 0, miny = 1e4, maxy = 0;
+      for (j = 0; j < r.p.length; j += 2) {
+        pts.push(r.p[j] + ',' + r.p[j + 1]);
+        minx = Math.min(minx, r.p[j]); maxx = Math.max(maxx, r.p[j]); miny = Math.min(miny, r.p[j + 1]); maxy = Math.max(maxy, r.p[j + 1]);
+      }
+      var fill = l.n ? 'rgba(255,179,64,' + (0.28 + 0.5 * l.max).toFixed(2) + ')' : 'rgba(255,255,255,0.06)';
+      var cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
+      if (r.a === 'kok') cy = 470;
+      if (r.a === 'hallen') { cx = 575; cy = 860; }
+      var sub = hus.ok ? husUnder(r, all, groups) : '';
+      if (sub.length > 18) sub = sub.slice(0, 17) + '…';
+      svgTxt += '<g class="hs-hus-rum' + (l.n ? ' on' : '') + (hus.val === r.a ? ' val' : '') + '" data-a="' + r.a + '">';
+      svgTxt += '<polygon points="' + pts.join(' ') + '" fill="' + fill + '"/>';
+      if (r.liten) svgTxt += '<path transform="translate(' + (cx - 18) + ',' + (cy - 18) + ') scale(1.5)" d="' + ICON.camera.replace(/^<path d="|"\/>$/g, '') + '" class="hs-hus-ic"/>';
+      else {
+        svgTxt += '<text x="' + cx + '" y="' + (sub ? cy - 6 : cy + 12) + '" class="hs-hus-n">' + esc(husNamn(r)) + '</text>';
+        if (sub) svgTxt += '<text x="' + cx + '" y="' + (cy + 34) + '" class="hs-hus-s">' + esc(sub) + '</text>';
+      }
+      svgTxt += '</g>';
+    }
+    svgTxt += '</svg>';
+    plan.innerHTML = svgTxt;
+    var gs = plan.querySelectorAll('.hs-hus-rum');
+    for (i = 0; i < gs.length; i++) (function (g) {
+      g.onclick = function (e) { if (e) e.stopPropagation(); var a = g.getAttribute('data-a'); hus.val = hus.val === a ? '' : a; drawHusGroup(); };
+    })(gs[i]);
+    c.appendChild(plan);
+
+    // Till höger: det valda rummet, annars en översikt
+    var info = el('div', 'hs-hus-info');
+    c.appendChild(info);
+    if (!hus.ok) {
+      info.appendChild(el('div', 'hs-hint', hus.laddar ? 'Hämtar rummen från Home Assistant …' : 'Rummen kunde inte hämtas från Home Assistant.'));
+      return;
+    }
+    var vald = null;
+    for (i = 0; i < RUM.length; i++) if (RUM[i].a === hus.val) vald = RUM[i];
+    if (!vald) {
+      info.appendChild(el('div', 'hs-hus-rubrik', 'Tryck på ett rum'));
+      var tanda = [];
+      for (i = 0; i < RUM.length; i++) { var rl = husRumLjus(RUM[i].a, all); if (rl.n) tanda.push(RUM[i]); }
+      info.appendChild(el('div', 'hs-hus-under', tanda.length ? 'Ljus i ' + tanda.length + (tanda.length === 1 ? ' rum' : ' rum') : 'Allt är släckt'));
+      for (i = 0; i < tanda.length; i++) (function (r) {
+        var rad = el('div', 'hs-hus-rad', husNamn(r) + ' · ' + husUnder(r, all, groups));
+        rad.setAttribute('role', 'button');
+        rad.onclick = function () { hus.val = r.a; drawHusGroup(); };
+        info.appendChild(rad);
+      })(tanda[i]);
+      return;
+    }
+    info.appendChild(el('div', 'hs-hus-rubrik', husNamn(vald)));
+    var m = husSaker(vald.a, groups), lampor = m.belysning || [], tomt = true;
+    info.appendChild(el('div', 'hs-hus-under', husUnder(vald, all, groups) || (lampor.length ? 'Allt släckt' : ' ')));
+    if (lampor.length) {
+      var ids = lampor.map(function (s) { return s.entity_id; }), knappar = el('div', 'hs-hus-knappar');
+      knappar.appendChild(button('hs-pill', 'Tänd rummet', function () { call('light', 'turn_on', {entity_id: ids}); }));
+      knappar.appendChild(button('hs-pill', 'Släck rummet', function () { call('light', 'turn_off', {entity_id: ids}); }));
+      info.appendChild(knappar);
+    }
+    var grid = els.grid;
+    els.grid = info;
+    try {
+      for (i = 0; i < HUS_DELAR.length; i++) if (m[HUS_DELAR[i]]) { tomt = false; section(DEL_NAMN[HUS_DELAR[i]], m[HUS_DELAR[i]]); }
+    } catch (e) {}
+    els.grid = grid;
+    if (tomt) info.appendChild(el('div', 'hs-hint', 'Inget kopplat i ' + husNamn(vald) + ' än. Lägg saker i rummet i Home Assistant (Inställningar → Områden).'));
+    info.scrollTop = top;
+  }
+  function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
   // MARK: - Påminnelser (2026-12-19): O.R.T.I. ropar ut kalenderns händelser
 
   // Automationen "O.R.T.I. påminnelse" i Home Assistant (tools/ha/orti-paminnelse.yaml) skickar händelsen
@@ -1043,8 +1238,8 @@ var HemStyr = (function () {
 
   // MARK: - Anpassa (2026-12-18): delarnas och rutornas ordning, vilka som syns, egna namn och utseendet
 
-  var DELAR = ['idag', 'orti', 'hemma', 'appar', 'gast', 'belysning', 'media', 'kameror', 'sakerhet', 'stadning', 'flaktar', 'gardiner', 'scener'];
-  var DEL_NAMN = {idag: 'Idag', orti: 'O.R.T.I.', appar: 'Appar', hemma: 'Hemma', gast: 'Gäst-wifi', media: 'Media', belysning: 'Belysning', stadning: 'Städning',
+  var DELAR = ['idag', 'orti', 'hemma', 'huset', 'appar', 'gast', 'belysning', 'media', 'kameror', 'sakerhet', 'stadning', 'flaktar', 'gardiner', 'scener'];
+  var DEL_NAMN = {idag: 'Idag', orti: 'O.R.T.I.', appar: 'Appar', hemma: 'Hemma', huset: 'Huset', gast: 'Gäst-wifi', media: 'Media', belysning: 'Belysning', stadning: 'Städning',
     flaktar: 'Fläktar', gardiner: 'Gardiner', scener: 'Scener', kameror: 'Kameror', sakerhet: 'Säkerhet'};
   var DEL_DOMAN = {media: 'media_player', belysning: 'light', stadning: 'vacuum', flaktar: 'fan', gardiner: 'cover', scener: 'scene',
     kameror: 'camera', sakerhet: 'smoke'};
