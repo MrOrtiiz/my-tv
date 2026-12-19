@@ -732,10 +732,27 @@ var HemStyr = (function () {
   // och inte vilar. Bildrutorna behålls mellan omritningarna (render() bygger om rutnätet vid varje ändring i Home
   // Assistant), så att bilden inte blinkar. Ett tryck öppnar kamerans kort.
   var camLive = {}, camLiveT = 0;
+  /** Kamerans bild till img (2026-12-19, Yuri: "bilden gick inte att hämta"): en färsk signerad adress från Home Assistant
+   *  (auth/sign_path över websocketen, giltig två minuter) i stället för entity_picture, vars nyckel byts var 5:e minut och
+   *  gav 403 med en gammal. Ett vanligt bildanrop, så inget hinder mellan adresser (Paddans sida och webbens flik).
+   *  done(ok, status): status -1 = inget svar. */
+  function camImg(id, img, done) {
+    if (!window.Hass || Hass.status() !== 'ok' || !Hass.request) { done(false, 0); return; }
+    var klar = false;
+    var vakt = setTimeout(function () { if (!klar) { klar = true; done(false, -1); } }, 15000);
+    Hass.request({type: 'auth/sign_path', path: '/api/camera_proxy/' + id, expires: 120}, function (err, res) {
+      if (klar) return;
+      if (err || !res || !res.path) { klar = true; clearTimeout(vakt); done(false, 0); return; }
+      img.onload = function () { if (klar) return; klar = true; clearTimeout(vakt); done(true, 200); };
+      img.onerror = function () { if (klar) return; klar = true; clearTimeout(vakt); done(false, 403); };
+      img.src = Hass.url() + res.path;   // ingen extra parameter: signaturen gäller hela adressen
+    });
+  }
   function camLoad(id) {
-    var c = camLive[id], cur = state(id), p = cur ? attr(cur).entity_picture : '';
-    if (!c || !p || !window.Hass) return;
-    c.img.src = (/^https?:/.test(p) ? p : Hass.url() + p) + (p.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+    var c = camLive[id];
+    if (!c || c.busy) return;
+    c.busy = true;
+    camImg(id, c.img, function (ok) { c.busy = false; c.box.className = ok ? 'hs-camlive' : 'hs-camlive tom'; });
   }
   function liveCams(groups) {
     var list = ordered('kameror', groups.camera || []);
@@ -751,8 +768,6 @@ var HemStyr = (function () {
         c.box.setAttribute('role', 'button');
         c.box.appendChild(c.img);
         c.box.appendChild(c.cap);
-        c.img.onerror = function () { c.box.className = 'hs-camlive tom'; };
-        c.img.onload = function () { c.box.className = 'hs-camlive'; };
         c.box.onclick = function () { flash(c.box); openSheet(id); };
         camLive[id] = c;
         camLoad(id);
@@ -1644,13 +1659,16 @@ var HemStyr = (function () {
     var note = el('div', 'hs-hint', '');
     box.appendChild(note);
     body.appendChild(box);
+    var busy = false;
     function load() {
-      var cur = state(s.entity_id), p = cur ? attr(cur).entity_picture : '';
-      if (!p || !window.Hass) { note.textContent = 'Kameran ger ingen bild just nu.'; return; }
-      img.src = (/^https?:/.test(p) ? p : Hass.url() + p) + (p.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+      if (busy) return;
+      busy = true;
+      camImg(s.entity_id, img, function (ok, st) {
+        busy = false;
+        note.textContent = ok ? '' : st === -1 ? 'Kameran svarar inte just nu.' : 'Bilden gick inte att hämta.';
+      });
     }
-    img.onerror = function () { note.textContent = 'Bilden gick inte att hämta.'; };
-    img.onload = function () { note.textContent = ''; };
+
     load();
     clearInterval(camTimer);
     camTimer = setInterval(function () { if (sheetId === s.entity_id) load(); else clearInterval(camTimer); }, 5000);
