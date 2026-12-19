@@ -1,5 +1,5 @@
 {
- "updated": 1797631387241,
+ "updated": 1797657525773,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -21,8 +21,8 @@
     "Go3 Sport FHD LT",
     "TV2 Sport 1 FHD NO",
     "Spiler2 HU",
-    "VIP beIN SPORTS 1 FHD",
-    "Super Sport 2 AL"
+    "Nova Sport 4 FHD CZ",
+    "VIP beIN SPORTS 1 FHD"
    ],
    "channel_ids": [
     "46:mlaliga.es",
@@ -35,8 +35,8 @@
     "209:go3sport.lt",
     "157:tv2sport1.no",
     "228:spiler2.hu",
-    "150:beinsports1.qa",
-    "89:supersport2.al"
+    "258:6123",
+    "150:beinsports1.qa"
    ],
    "channel_langs": [
     "es",
@@ -52,7 +52,7 @@
     "xx",
     "xx"
    ],
-   "more": 6
+   "more": 10
   }
  ],
  "source": [
@@ -67,36 +67,36 @@
  ],
  "guide": {
   "channels": 5741,
-  "programmes": 292492,
-  "barca_listings": 68,
-  "until": "2026-12-20T01:00:00+01:00"
+  "programmes": 291776,
+  "barca_listings": 71,
+  "until": "2026-12-20T07:45:00+01:00"
  },
  "barca_titles_seen": [
   "12-19 07:36 | Barcelona Gipsy Balkan Orchestra2. део\n \n \n Barcelona Gipsy Balkan Orchestra2. део  | 69 min",
   "12-19 18:22 | Barcelona Gipsy Balkan Orchestra2. део (R)\n \n \n Barcelona Gipsy Balkan Orchestra2. део (R) | 68 min",
+  "12-20 00:00 | Piłka nożna: Puchar Króla: 1/16 finału: Real Saragossa - FC Barcelona  | 120 min",
   "12-19 21:00 | Barcelona-Sociedad  | 120 min",
   "12-19 21:00 | Futboll: La Liga Barcelona - Real Sociedad  | 130 min",
+  "12-19 23:10 | Futboll: La Liga Barcelona - Real Sociedad  | 135 min",
   "12-19 21:00 | Barcelona-Sociedad  | 120 min",
-  "12-19 02:00 | LaLiga EA Sports: Málaga - Barcelona  | 120 min",
   "12-19 20:55 | LaLiga: Barcelona – Real Sociedad | 130 min",
-  "12-19 08:20 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 140 min",
+  "12-19 08:35 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 175 min",
   "12-19 06:30 | Barcelona vs. Real Sociedad  | 60 min",
   "12-19 07:35 | Euroleague: Barcelona - Virtus  | 95 min",
+  "12-19 21:00 | UŽIVO: Španjolska liga: Barcelona - Sociedad  | 120 min",
+  "12-20 00:00 | Piłka nożna: Puchar Króla: 1/16 finału: Real Saragossa - FC Barcelona  | 120 min",
   "12-19 20:30 | LaLiga: Barcelona – Real Sociedad | 120 min",
   "12-19 20:30 | LaLiga: Barcelona – Real Sociedad | 120 min",
   "12-19 20:50 | La Liga EA Sports 2026-27 - Barcelona x Real Sociedad (Direto)  | 130 min",
   "12-19 20:50 | La Liga EA Sports 2026-27 - Barcelona x Real Sociedad (Direto)  | 130 min",
   "12-19 20:50 | La Liga EA Sports 2026-27 - Barcelona x Real Sociedad (Direto)  | 130 min",
   "12-19 20:55 | LaLiga: Barcelona – Real Sociedad | 145 min",
-  "12-19 02:00 | LaLiga EA Sports: Málaga - Barcelona  | 120 min",
   "12-19 20:55 | LaLiga: Barcelona – Real Sociedad | 130 min",
   "12-19 21:00 | Barcelona-Sociedad  | 120 min",
+  "12-20 04:20 | Fussball: FC Barcelona - Manchester City  | 200 min",
   "12-19 07:36 | Barcelona Gipsy Balkan Orchestra2. део\n \n \n Barcelona Gipsy Balkan Orchestra2. део  | 69 min",
   "12-19 18:22 | Barcelona Gipsy Balkan Orchestra2. део (R)\n \n \n Barcelona Gipsy Balkan Orchestra2. део (R) | 68 min",
-  "12-19 00:50 | Padel, Svjetska serija Barcelona finale M  | 180 min",
-  "12-19 09:00 | Košarka – Euroleague: Barcelona – Virtus Bologna  | 120 min",
-  "12-19 02:00 | ATP 500 - Barcelona SFs Jodar v Fils / Rublev v Medjedovic  | 180 min",
-  "12-19 05:00 | ATP 500 - Barcelona Final Rublev v Fils  | 90 min"
+  "12-19 17:00 | LIGA PRVAKA: BARCELONA - MANCHESTER CITY, nogomet  | 120 min"
  ],
  "table": {
   "league": "LaLiga",

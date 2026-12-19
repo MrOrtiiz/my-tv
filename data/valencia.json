@@ -1,5 +1,5 @@
 {
- "updated": 1797631402797,
+ "updated": 1797657539495,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -21,8 +21,8 @@
     "beIN SPORTS 9 4K",
     "Canal+ Sport FHD PL",
     "Spiler2 HU",
-    "Ziggo Sport 2 FHD NL",
-    "Super Sport 2 AL"
+    "Nova Sport 4 FHD CZ",
+    "Ziggo Sport 2 FHD NL"
    ],
    "channel_ids": [
     "46:mlaliga.es",
@@ -35,8 +35,8 @@
     "150:beinsports9.qa",
     "52:canalplussport.pl",
     "228:spiler2.hu",
-    "252:ziggosport2.nl",
-    "89:supersport2.al"
+    "258:6123",
+    "252:ziggosport2.nl"
    ],
    "channel_langs": [
     "es",
@@ -52,7 +52,7 @@
     "xx",
     "xx"
    ],
-   "more": 4
+   "more": 8
   }
  ],
  "source": [
@@ -67,36 +67,36 @@
  ],
  "guide": {
   "channels": 5741,
-  "programmes": 292492,
-  "barca_listings": 53,
-  "until": "2026-12-19T20:15:00+01:00"
+  "programmes": 291776,
+  "barca_listings": 65,
+  "until": "2026-12-20T07:55:00+01:00"
  },
  "barca_titles_seen": [
   "12-19 08:00 | Košarka – Euroleague: Real Madrid – Valencia  | 120 min",
-  "12-19 04:15 | Valencia Marathon  | 105 min",
+  "12-19 16:15 | UŽIVO: Španjolska liga: Valencia - Espanyol  | 120 min",
+  "12-20 06:00 | Valencia Marathon  | 115 min",
   "12-19 16:15 | Valencia-Espanyol  | 120 min",
   "12-19 16:10 | Piłka nożna: Liga hiszpańska - mecz: Valencia CF - RCD Espanyol  | 135 min",
-  "12-19 04:15 | Valencia Marathon  | 105 min",
+  "12-20 06:00 | Valencia Marathon  | 115 min",
   "12-19 16:15 | Valencia-Espanyol  | 120 min",
-  "12-19 04:15 | Valencia Marathon  | 105 min",
-  "12-19 04:15 | Valencia Marathon  | 105 min",
+  "12-20 02:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
+  "12-20 06:00 | Valencia Marathon  | 115 min",
+  "12-20 06:00 | Valencia Marathon  | 115 min",
+  "12-19 23:15 | Euroleague: Real Madrid - Valencia  | 100 min",
+  "12-20 00:00 | Španjolska liga: Valencia - Espanyol  | 110 min",
   "12-19 16:26 | LaLiga: Valencia – Espanyol | 125 min",
   "12-19 16:00 | LaLiga: Valencia – Espanyol | 135 min",
   "12-19 16:00 | LaLiga: Valencia – Espanyol | 135 min",
-  "12-19 04:00 | Atletik: Valencia Marathon  | 120 min",
+  "12-20 06:00 | Atletik: Valencia Marathon  | 115 min",
   "12-19 16:05 | LaLiga: Valencia – Espanyol | 140 min",
   "12-19 16:05 | LaLiga: Valencia – Espanyol | 140 min",
   "12-19 16:05 | LaLiga: Valencia – Espanyol | 140 min",
   "12-19 16:10 | LaLiga: Valencia – Espanyol | 130 min",
-  "12-19 04:00 | Atletik: Valencia Marathon  | 120 min",
+  "12-20 02:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
+  "12-20 06:00 | Atletik: Valencia Marathon  | 115 min",
   "12-19 07:00 | Sevilla vs Valencia  | 119 min",
   "12-19 15:00 | Alaves vs Valencia  | 104 min",
-  "12-19 16:26 | LaLiga: Valencia – Espanyol | 125 min",
-  "12-19 16:15 | Valencia-Espanyol  | 120 min",
-  "12-19 04:15 | Valencia Marathon  | 105 min",
-  "12-19 04:00 | Atletik: Valencia Marathon  | 120 min",
-  "12-19 08:00 | Košarka – Euroleague: Real Madrid – Valencia  | 120 min",
-  "12-19 16:15 | Valencia - Espanyol  | 120 min"
+  "12-19 16:26 | LaLiga: Valencia – Espanyol | 125 min"
  ],
  "table": {
   "league": "LaLiga",
