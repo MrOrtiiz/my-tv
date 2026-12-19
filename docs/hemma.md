@@ -126,6 +126,13 @@ Under Anpassa → Utseende: **Sätt en kod** (fyra siffror). Med en kod frågar 
 fel kod skakar och töms. Koden ligger i `hemstyr.anpassa` (valvet), så den är samma på Paddan och i Paddan-fliken på
 mobilen, men fliken på mobilen frågar inte efter den. **Starta om** överst på startsidan (bredvid Släck allt och Anpassa) laddar om My TV med den nyaste koden.
 
+### Stil: Kontrollrum (2026-12-19)
+
+Anpassa → Utseende → **Stil**: Standard (som förut) eller **Kontrollrum**: Kontrollrummets mörka marinblå botten,
+avfasade ramar med tunn kant och tre guldprickar, rubriker i guld med versaler, och det som är på får guldkant i stället
+för att fyllas. På matchdag blått, mörkrött och guld, och raden "Barça intelligence · matchdag · més que un club" under
+Hem. Sparas med resten av Anpassa (valvet).
+
 ### Kontrollrummet som startsida (2026-12-19)
 
 Paddan visar Kontrollrummet (`tv/holo4.js`, med Barça-läget på matchdag) som startsida, som TV:n hemma

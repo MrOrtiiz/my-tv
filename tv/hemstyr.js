@@ -72,6 +72,9 @@
  *   startsida (2026-12-19, Yuri: "kan vi göra så att det ser ut så här", bilden på Kontrollrummet) CONFIG.hemstyrStart
  *             'kontrollrum' (android/padda.js): Kontrollrummet är Paddans startsida, panelen har knappen Kontrollrum
  *             och ett tryck på vilan går tillbaka dit.
+ *   stil      (2026-12-19, Yuri: "hur skulle den sidan [se ut] med den nya stilen" → "för in allt") Anpassa → Utseende →
+ *             Stil: Standard eller Kontrollrum (klassen st-hud, hemstyr.css): Kontrollrummets mörka botten, avfasade ramar,
+ *             rubriker i guld, det som är på med guldkant; på matchdag (body.h4-barca) blått, mörkrött och guld.
  *   kalender  (2026-12-19, Yuri: "klickar på kalendern så vill jag att den ska öppnas upp") Ett tryck på kalendern i
  *             Idag, eller på nästa händelse i vilan, öppnar fönstret Kalender: alla kalendrar de kommande 30 dagarna,
  *             dag för dag, med tid, plats och kalenderns namn och färg (calendar.get_events, hämtas var 5:e minut).
@@ -964,6 +967,7 @@ var HemStyr = (function () {
   var BAKGRUNDER = [['bla', 'Djupblå'], ['svart', 'Svart'], ['grafit', 'Grafit'], ['natt', 'Midnatt']];
   var STORLEKAR = [['s', 'Små'], ['m', 'Normala'], ['l', 'Stora']];
   var VISNINGAR = [['samlad', 'Samlade rutor'], ['utfalld', 'Allt utfällt']];
+  var STILAR = [['standard', 'Standard'], ['hud', 'Kontrollrum']];   // stilen (2026-12-19): Kontrollrum = st-hud i hemstyr.css
   var anp = {open: false, flik: 'utseende'};
 
   /** Inställningarna (läses varje gång, så att det valvet för med sig syns direkt). */
@@ -972,7 +976,8 @@ var HemStyr = (function () {
     try { x = (JSON.parse(localStorage.getItem('fmtv.prefs')) || {})['hemstyr.anpassa']; } catch (e) { x = null; }
     x = x && typeof x === 'object' ? x : {};
     return {delar: x.delar instanceof Array ? x.delar : [], dolda: x.dolda || {}, ordning: x.ordning || {}, gomda: x.gomda || {},
-      namn: x.namn || {}, kod: /^\d{4}$/.test(x.kod || '') ? x.kod : '', farg: x.farg || 'vit', bakgrund: x.bakgrund || 'bla', storlek: x.storlek || 'm', visning: x.visning || 'samlad'};
+      namn: x.namn || {}, kod: /^\d{4}$/.test(x.kod || '') ? x.kod : '', farg: x.farg || 'vit', bakgrund: x.bakgrund || 'bla', storlek: x.storlek || 'm', visning: x.visning || 'samlad',
+      stil: x.stil === 'hud' ? 'hud' : 'standard'};
   }
   function saveCfg(c) {
     var o = {};
@@ -985,6 +990,7 @@ var HemStyr = (function () {
     if (c.farg !== 'vit') o.farg = c.farg;
     if (c.bakgrund !== 'bla') o.bakgrund = c.bakgrund;
     if (c.storlek !== 'm') o.storlek = c.storlek;
+    if (c.stil === 'hud') o.stil = 'hud';
     if (c.visning !== 'samlad') o.visning = c.visning;
     if (typeof Prefs !== 'undefined') Prefs.set('hemstyr.anpassa', Object.keys(o).length ? o : {});
     look();
@@ -1027,8 +1033,8 @@ var HemStyr = (function () {
   function look() {
     if (!root) return;
     var c = cfg();
-    root.className = root.className.replace(/ (f|b|z|v)-[a-z]+/g, '') + ' f-' + c.farg + ' b-' + c.bakgrund + ' z-' + c.storlek
-      + ' v-' + (c.visning === 'utfalld' ? 'utfalld' : 'samlad');
+    root.className = root.className.replace(/ (f|b|z|v)-[a-z]+/g, '').replace(/ st-hud/g, '') + ' f-' + c.farg + ' b-' + c.bakgrund
+      + ' z-' + c.storlek + ' v-' + (c.visning === 'utfalld' ? 'utfalld' : 'samlad') + (c.stil === 'hud' ? ' st-hud' : '');
   }
   function movable(arr, i, d) {
     var j = i + d;
@@ -1143,6 +1149,7 @@ var HemStyr = (function () {
     parent.appendChild(g);
   }
   function anpUtseende(body, cf) {
+    pills(body, 'Stil', '', STILAR, cf.stil, function (v) { cf.stil = v; saveCfg(cf); drawAnpassa(); });
     pills(body, 'Visning', '', VISNINGAR, cf.visning, function (v) { cf.visning = v; saveCfg(cf); drawAnpassa(); });
     pills(body, 'Färg på rutor som är på', 'dot-f', FARGER, cf.farg, function (v) { cf.farg = v; saveCfg(cf); drawAnpassa(); });
     pills(body, 'Bakgrund', 'dot-b', BAKGRUNDER, cf.bakgrund, function (v) { cf.bakgrund = v; saveCfg(cf); drawAnpassa(); });
@@ -1158,7 +1165,7 @@ var HemStyr = (function () {
     var g = el('div', 'hs-group');
     g.appendChild(button('hs-pill', 'Återställ allt', function () {
       if (window.confirm && !window.confirm('Återställa ordning, namn och utseende i O.R.T.I. Hem?')) return;
-      saveCfg({delar: [], dolda: {}, ordning: {}, gomda: {}, namn: {}, kod: cf.kod, farg: 'vit', bakgrund: 'bla', storlek: 'm', visning: 'samlad'});
+      saveCfg({delar: [], dolda: {}, ordning: {}, gomda: {}, namn: {}, kod: cf.kod, farg: 'vit', bakgrund: 'bla', storlek: 'm', visning: 'samlad', stil: 'standard'});
       drawAnpassa();
     }));
     body.appendChild(g);
