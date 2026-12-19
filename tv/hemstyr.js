@@ -75,6 +75,8 @@
  *   stil      (2026-12-19, Yuri: "hur skulle den sidan [se ut] med den nya stilen" → "för in allt") Anpassa → Utseende →
  *             Stil: Standard eller Kontrollrum (klassen st-hud, hemstyr.css): Kontrollrummets mörka botten, avfasade ramar,
  *             rubriker i guld, det som är på med guldkant; på matchdag (body.h4-barca) blått, mörkrött och guld.
+ *   kameror+  (2026-12-19) Kamerorna är alltid utfällda: en stor bild per kamera direkt i panelen (liveCams), också med
+ *             samlade rutor; Nest-dörrklockan (Google Nest i Home Assistant) är camera.entre_entre.
  *   kalender  (2026-12-19, Yuri: "klickar på kalendern så vill jag att den ska öppnas upp") Ett tryck på kalendern i
  *             Idag, eller på nästa händelse i vilan, öppnar fönstret Kalender: alla kalendrar de kommande 30 dagarna,
  *             dag för dag, med tid, plats och kalenderns namn och färg (calendar.get_events, hämtas var 5:e minut).
@@ -586,6 +588,7 @@ var HemStyr = (function () {
       var key = order[o];
       if (c.dolda[key]) continue;
       if (key === 'idag') { today(); row = null; continue; }
+      if (key === 'kameror') { liveCams(groups); row = null; continue; }   // alltid utfälld med bilden (2026-12-19)
       if (key === 'orti' && !samlad) continue;   // utfällt: samtalet står till höger som förut
       if (samlad) {
         var gt = groupTile(key, all, groups);
@@ -601,6 +604,7 @@ var HemStyr = (function () {
   /** En dels innehåll (rubrik och rutor) i els.grid: i panelen (Allt utfällt) eller i delens fönster (samlat). */
   function delContent(key, all, groups) {
     if (key === 'appar') apps();
+    else if (key === 'kameror') liveCams(groups);
     else if (key === 'gast') {
       var gh = el('div', 'hs-sec', DEL_NAMN.gast);
       gh.setAttribute('data-t', DEL_NAMN.gast);
@@ -720,6 +724,47 @@ var HemStyr = (function () {
     if (h) body.removeChild(h);   // rubriken står redan överst
     if (!body.childNodes.length) body.appendChild(el('div', 'hs-hint', 'Inget här just nu.'));
     body.scrollTop = top;
+  }
+
+  // MARK: - Kameror alltid utfällda (2026-12-19, Yuri: "gör så att kamera rutan är alltid utfällt")
+
+  // Varje kamera som en stor bild direkt i panelen (inte en samlad ruta), uppdaterad var 10:e sekund medan panelen syns
+  // och inte vilar. Bildrutorna behålls mellan omritningarna (render() bygger om rutnätet vid varje ändring i Home
+  // Assistant), så att bilden inte blinkar. Ett tryck öppnar kamerans kort.
+  var camLive = {}, camLiveT = 0;
+  function camLoad(id) {
+    var c = camLive[id], cur = state(id), p = cur ? attr(cur).entity_picture : '';
+    if (!c || !p || !window.Hass) return;
+    c.img.src = (/^https?:/.test(p) ? p : Hass.url() + p) + (p.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+  }
+  function liveCams(groups) {
+    var list = ordered('kameror', groups.camera || []);
+    if (!list.length) return;
+    var h = el('div', 'hs-sec', DEL_NAMN.kameror);
+    h.setAttribute('data-t', DEL_NAMN.kameror);
+    els.grid.appendChild(h);
+    var row = el('div', 'hs-row hs-camrow');
+    for (var i = 0; i < list.length; i++) (function (s) {
+      var id = s.entity_id, c = camLive[id];
+      if (!c) {
+        c = {box: el('div', 'hs-camlive'), img: el('img', 'hs-camlive-img'), cap: el('div', 'hs-camcap')};
+        c.box.setAttribute('role', 'button');
+        c.box.appendChild(c.img);
+        c.box.appendChild(c.cap);
+        c.img.onerror = function () { c.box.className = 'hs-camlive tom'; };
+        c.img.onload = function () { c.box.className = 'hs-camlive'; };
+        c.box.onclick = function () { flash(c.box); openSheet(id); };
+        camLive[id] = c;
+        camLoad(id);
+      }
+      c.cap.textContent = name(s) + ' · ' + statusText(s);
+      row.appendChild(c.box);
+    })(list[i]);
+    els.grid.appendChild(row);
+    if (!camLiveT) camLiveT = setInterval(function () {
+      if (!opened || vila.on || document.hidden) return;
+      for (var k in camLive) if (camLive.hasOwnProperty(k) && root && root.contains(camLive[k].box)) camLoad(k);
+    }, 10000);
   }
 
   // MARK: - Gäst-wifi (2026-12-19): QR-koden för O.R.T.I Gäst, så att gäster kan ansluta med kameran
@@ -1156,7 +1201,18 @@ var HemStyr = (function () {
     pills(body, 'Rutornas storlek', '', STORLEKAR, cf.storlek, function (v) { cf.storlek = v; saveCfg(cf); drawAnpassa(); });
     // Mitten i Kontrollrummet (2026-12-19, Yuri: "jag ska kunna välja mellan de alternativen som finns"): samma val som
     // Hemskärm → Utseende → Assistenten (tv/uggla.js, Prefs 'orti.visas'). Kärnan visar Barça-märket på matchdag.
-    if (kontrollrum() && window.OrtiUgglaLage && typeof Prefs !== 'undefined') {
+    // Kontrollrummet (2026-12-19, Yuri: "flytta in kontrollrum under anpassa"): på Paddan visas det härifrån
+    // (window.PaddanKontrollrum, android/padda.js) tills favoriten O.R.T.I. Hem trycks eller plattan vilar.
+    if (window.PaddanKontrollrum || kontrollrum()) {
+      var gkr = el('div', 'hs-group');
+      gkr.appendChild(el('div', 'hs-gt', 'Kontrollrum'));
+      gkr.appendChild(button('hs-pill on', 'Visa Kontrollrummet', function () {
+        closeSheet(true);
+        if (window.PaddanKontrollrum) window.PaddanKontrollrum(); else close();
+      }));
+      body.appendChild(gkr);
+    }
+    if ((kontrollrum() || window.PaddanKontrollrum) && window.OrtiUgglaLage && typeof Prefs !== 'undefined') {
       pills(body, 'Mitten i Kontrollrummet', '', [['karna', 'Kärnan'], ['uggla', 'Ugglan']], OrtiUgglaLage.visas(), function (v) {
         Prefs.set('orti.visas', v);
         drawAnpassa();

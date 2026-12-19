@@ -3,8 +3,8 @@
  * Paddan hör till Hemma och läser tv/ (android/index.html: PROFILE 'padda' → DIR 'tv/'), så allt annat är samma kod som
  * på The Frame. Paddan styr hela huset: O.R.T.I. Hem (tv/hemstyr.js, Home Assistant) laddas bara här och visas vid start.
  *
- *  - Sedan 2026-12-19: Kontrollrummet är startsidan (c.hemstyrStart), O.R.T.I. Hem är en favorit och vilan med bilderna
- *    kommer efter "Skärmsläckare efter" minuter. Före det:
+ *  - 2026-12-19 (kväll): O.R.T.I. Hem är åter den enda sidan. Kontrollrummet visas från Anpassa → Utseende → Visa
+ *    Kontrollrummet (window.PaddanKontrollrum) tills någon trycker på favoriten O.R.T.I. Hem eller plattan vilar.
  *  - O.R.T.I. Hem öppnas när appen startar, i vila (stor uggla, klockan, vädret; ett tryck visar huset med ugglan i hörnet,
  *    tv/hemstyr.js). En skärm (CONFIG.hemstyrEnda, 2026-12-09): My TV är ingen egen skärm här, favoriterna, Sök, Alla
  *    appar och Inställningar ligger under Appar i panelen, och panelen kommer tillbaka när hemskärmens fönster stängs.
@@ -25,12 +25,10 @@
 (function (c) {
   if (!c) return;
   c.hemstyr = true;
-  // Kontrollrummet som startsida (2026-12-19, Yuri visade en bild på Kontrollrummet: "kan vi göra så att det ser ut så
-  // här"): Paddan visar Kontrollrummet (holo4.js, Barça-läget på matchdag). O.R.T.I. Hem öppnas med favoriten och
-  // knappen Kontrollrum går tillbaka. Vilan med bilderna kommer som förut efter "Skärmsläckare efter" minuter.
-  // (Före: en skärm, c.hemstyrEnda = true, med O.R.T.I. Hem alltid framme.)
-  c.hemstyrEnda = false;
-  c.hemstyrStart = 'kontrollrum';
+  // En skärm igen (2026-12-19, Yuri: "orti hem ska vara enda sidan som visas, flytta in kontrollrum under anpassa"):
+  // O.R.T.I. Hem är alltid framme; Kontrollrummet nås från Anpassa (window.PaddanKontrollrum nedan).
+  // (Kontrollrummet som startsida, c.hemstyrStart = 'kontrollrum', var på några timmar samma dag.)
+  c.hemstyrEnda = true;
   c.lagesfarg = true;   // ugglans läge som färg i första ringen, ingen lägestext (tv/uggla.js; samma som grenen lagesfarg)
   c.tvName = 'Paddan';   // namnet i O.R.T.I. Connect (tv/koppla.js)
   c.ortiHjarta = true;   // Paddan är husets hjärta: O.R.T.I.:s röst (tv/orti.js) är på här, inte på The Frame
@@ -38,7 +36,7 @@
   // en färgad yta med mjuk övertoning och en vit symbol. Hem öppnar styrpanelen (hemstyr.js), Connect QR-koden (koppla.js).
   var SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">';
   c.egnaFavoriter = [
-    {id: 'orti.hem', title: 'O.R.T.I. Hem', egen: true, open: function () { if (window.HemStyr) HemStyr.open(); },
+    {id: 'orti.hem', title: 'O.R.T.I. Hem', egen: true, open: function () { visaKR = false; if (window.HemStyr) HemStyr.open(); },
       svg: SVG + '<defs><linearGradient id="oh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD25E"/>' +
         '<stop offset="1" stop-color="#FF9500"/></linearGradient></defs><rect width="100" height="100" fill="url(#oh)"/>' +
         '<path d="M50 26 L25 46.5 V73 H41 V59 Q41 56 44 56 H56 Q59 56 59 59 V73 H75 V46.5 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>' +
@@ -93,6 +91,7 @@
     if (!webb) return;
     try { webb.parentNode.removeChild(webb); } catch (e) {}
     webb = null;
+    if (!visaKR && window.HemStyr && !HemStyr.isOpen()) HemStyr.open();
   }
   // Tillbaka (461 från appen) och Escape stänger webbfönstret innan något annat får knappen.
   document.addEventListener('keydown', function (e) {
@@ -105,7 +104,11 @@
   // efter senaste commit på main. Är den nyare än den som körs laddas sidan om när panelen vilar (utan intro), så att
   // det som förs in kommer fram utan att någon startar om appen.
   var KOR = window.FMTV_LOADER && FMTV_LOADER.commit ? String(FMTV_LOADER.commit) : '';
-  var rord = Date.now();   // senaste beröringen (Kontrollrummet som startsida)
+  var rord = Date.now();   // senaste beröringen
+  var visaKR = false;      // Kontrollrummet visas (från Anpassa), O.R.T.I. Hem väntar
+  /** Anpassa → Visa Kontrollrummet (tv/hemstyr.js): panelen stängs och kommer inte tillbaka förrän favoriten O.R.T.I.
+   *  Hem trycks eller plattan vilar ("Skärmsläckare efter" minuter utan beröring). */
+  window.PaddanKontrollrum = function () { visaKR = true; rord = Date.now(); if (window.HemStyr) HemStyr.close(); };
   function nyVersion() {
     if (!KOR || document.hidden) return;
     var x = new XMLHttpRequest();
@@ -196,21 +199,32 @@
     rorelse();
     setInterval(rorelse, 600000);
 
-    // Kontrollrummet är startsidan. Vilan (O.R.T.I. Hem i vila: bilderna, klockan, nästa händelse) kommer när ingen
-    // rört plattan på "Skärmsläckare efter" minuter och inget annat är öppet; ett tryck där går tillbaka hit.
     var rort = function () { rord = Date.now(); };
     document.addEventListener('touchstart', rort, true);
     document.addEventListener('mousedown', rort, true);
     document.addEventListener('keydown', rort, true);
-    setInterval(function () {
-      if (!window.HemStyr || HemStyr.isOpen() || document.hidden || webb) return;
-      var min = typeof Prefs !== 'undefined' && Prefs.saverAfter ? Prefs.saverAfter() : 5;
-      if (Date.now() - rord < Math.max(1, min) * 60000 - 10000) return;   // före hemskärmens egen skärmsläckare
-      var F = window.FreeMyTV;
-      if (F && F.sheetOpen && F.sheetOpen()) return;
-      if ((window.Search && Search.isOpen()) || (window.Koppla && Koppla.isOpen()) || (window.Kanaler && Kanaler.isOpen()) ||
-          (window.IPTV && IPTV.playing && IPTV.playing()) || document.querySelector('#trailer.on')) return;
-      HemStyr.open({vila: true});
+
+    // Introt (intro.js) spelas först; panelen öppnas när det är klart, i vila.
+    setTimeout(function () {
+      if (window.HemStyr) HemStyr.open({vila: true});   // börjar i vila: ugglan eller bilderna, klockan, vädret
+      // En skärm: O.R.T.I. Hem är alltid framme. När hemskärmens fönster (Alla appar, Inställningar) stängs, eller panelen
+      // stängts på annat sätt, kommer den tillbaka. Sök, Connect, kanalerna och IPTV ligger ovanpå panelen och får vara.
+      // Kontrollrummet (visaKR) får stå kvar tills ingen rört plattan på "Skärmsläckare efter" minuter: då vilan.
+      setInterval(function () {
+        if (!window.HemStyr || HemStyr.isOpen() || document.hidden || webb) return;
+        var F = window.FreeMyTV;
+        if (F && F.sheetOpen && F.sheetOpen()) return;
+        if ((window.Search && Search.isOpen()) || (window.Koppla && Koppla.isOpen()) || (window.Kanaler && Kanaler.isOpen()) ||
+            (window.IPTV && IPTV.playing && IPTV.playing()) || document.querySelector('#trailer.on')) return;
+        if (visaKR) {
+          var min = typeof Prefs !== 'undefined' && Prefs.saverAfter ? Prefs.saverAfter() : 5;
+          if (Date.now() - rord < Math.max(1, min) * 60000 - 10000) return;   // före hemskärmens egen skärmsläckare
+          visaKR = false;
+          HemStyr.open({vila: true});
+          return;
+        }
+        HemStyr.open();
+      }, 700);
     }, 5000);
   }
 
@@ -231,7 +245,7 @@
   window.Rorelse = {
     _native: function (m) {
       if (!m) return;
-      // Väckt av kameran: Kontrollrummet (eller vilan) står kvar som den var, skärmen tänds bara.
+      if (m.ev === 'vaken' && !visaKR && window.HemStyr && !HemStyr.isOpen()) HemStyr.open();
     }
   };
 

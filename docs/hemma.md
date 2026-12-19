@@ -133,14 +133,15 @@ avfasade ramar med tunn kant och tre guldprickar, rubriker i guld med versaler, 
 för att fyllas. På matchdag blått, mörkrött och guld, och raden "Barça intelligence · matchdag · més que un club" under
 Hem. Sparas med resten av Anpassa (valvet).
 
-### Kontrollrummet som startsida (2026-12-19)
+### Kontrollrummet från Anpassa och kamerorna utfällda (2026-12-19)
 
-Paddan visar Kontrollrummet (`tv/holo4.js`, med Barça-läget på matchdag) som startsida, som TV:n hemma
-(`CONFIG.hemstyrStart = 'kontrollrum'` i `android/padda.js`). O.R.T.I. Hem öppnas med favoriten O.R.T.I. Hem och
-knappen **Kontrollrum** överst går tillbaka. Efter "Skärmsläckare efter" minuter utan beröring kommer vilan (bilderna,
-klockan, nästa händelse); ett tryck där går tillbaka till Kontrollrummet. Mitten (Kärnan, med Barça-märket på matchdag, eller Ugglan) väljs under
-Anpassa → Utseende → Mitten i Kontrollrummet (samma som Hemskärm → Utseende → Assistenten). Grafiken är Superlätt på Paddan (kan bytas
-under Inställningar → Grafik).
+O.R.T.I. Hem är den enda sidan på Paddan (`CONFIG.hemstyrEnda`). Kontrollrummet (`tv/holo4.js`, Barça-läget på
+matchdag) visas från **Anpassa → Utseende → Visa Kontrollrummet** och står kvar tills favoriten O.R.T.I. Hem trycks eller
+ingen rört plattan på "Skärmsläckare efter" minuter (då vilan). Mitten (Kärnan eller Ugglan) väljs på samma ställe.
+(Kontrollrummet som startsida, `CONFIG.hemstyrStart = 'kontrollrum'`, var på några timmar samma dag.)
+
+**Kameror** är alltid utfällda: en stor bild per kamera direkt i panelen, uppdaterad var 10:e sekund medan panelen syns.
+Ett tryck öppnar kamerans kort. Dörrklockan vid entrén kommer från Google Nest i Home Assistant (`camera.entre_entre`).
 
 ### Batteriet och nya versioner (2026-12-19)
 
