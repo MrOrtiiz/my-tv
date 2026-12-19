@@ -69,6 +69,9 @@
  *             efter innan Anpassa öppnas. Starta om (laddar om My TV med den nyaste koden) står överst på startsidan.
  *   batteri   (2026-12-19) Paddans batteri i procent överst bredvid klockan (navigator.getBattery på Paddan, annars
  *             sensor.paddan_battery_level), grönt när den laddar och rött under 20 %.
+ *   startsida (2026-12-19, Yuri: "kan vi göra så att det ser ut så här", bilden på Kontrollrummet) CONFIG.hemstyrStart
+ *             'kontrollrum' (android/padda.js): Kontrollrummet är Paddans startsida, panelen har knappen Kontrollrum
+ *             och ett tryck på vilan går tillbaka dit.
  *   kalender  (2026-12-19, Yuri: "klickar på kalendern så vill jag att den ska öppnas upp") Ett tryck på kalendern i
  *             Idag, eller på nästa händelse i vilan, öppnar fönstret Kalender: alla kalendrar de kommande 30 dagarna,
  *             dag för dag, med tid, plats och kalenderns namn och färg (calendar.get_events, hämtas var 5:e minut).
@@ -240,7 +243,7 @@ var HemStyr = (function () {
     }));
     acts.appendChild(button('hs-btn', 'Starta om', omstart));   // på startsidan (Yuri 2026-12-19)
     acts.appendChild(button('hs-btn', 'Anpassa', anpassaMedKod));
-    if (!enda()) acts.appendChild(button('hs-btn hs-tv', 'My TV', close));
+    if (!enda()) acts.appendChild(button('hs-btn hs-tv', kontrollrum() ? 'Kontrollrum' : 'My TV', close));
     top.appendChild(acts);
     root.appendChild(top);
 
@@ -308,6 +311,8 @@ var HemStyr = (function () {
   // MARK: - En skärm: My TV:s appar i panelen (CONFIG.hemstyrEnda)
 
   function enda() { return typeof CONFIG !== 'undefined' && !!CONFIG.hemstyrEnda; }
+  /** Kontrollrummet är startsidan (CONFIG.hemstyrStart, Paddan 2026-12-19): panelen öppnas med en knapp och stängs dit. */
+  function kontrollrum() { return typeof CONFIG !== 'undefined' && CONFIG.hemstyrStart === 'kontrollrum'; }
   /** Hemskärmens fönster (Alla appar, Inställningar) ligger under panelen: panelen går undan, padda.js tar fram den igen. */
   function leaveTo(fn) { close(); try { fn(); } catch (e) {} }
   function apps() {
@@ -473,7 +478,8 @@ var HemStyr = (function () {
     txt.appendChild(els.vHome);
     v.appendChild(txt);
     v.appendChild(els.vHint);
-    v.onclick = function (e) { if (e) e.stopPropagation(); setVila(false); };
+    // Kontrollrummet som startsida (Paddan, 2026-12-19): ett tryck på vilan går tillbaka dit, inte till panelen.
+    v.onclick = function (e) { if (e) e.stopPropagation(); if (kontrollrum()) close(); else setVila(false); };
     els.vNext.onclick = function (e) {
       if (e) e.stopPropagation();
       setVila(false);
@@ -509,7 +515,8 @@ var HemStyr = (function () {
     home.sort(function (x, y) { return x.localeCompare(y, 'sv'); });
     els.vHome.textContent = home.length ? 'Hemma: ' + home.join(', ') : '';
     var hs = voice.state;
-    els.vHint.textContent = hs === 'lyssnar' ? 'Tryck var som helst eller säg "' + voice.word + '"' : 'Tryck var som helst för att visa huset';
+    var mal = kontrollrum() ? 'för Kontrollrummet' : 'för att visa huset';
+    els.vHint.textContent = hs === 'lyssnar' ? 'Tryck var som helst eller säg "' + voice.word + '"' : 'Tryck var som helst ' + mal;
   }
 
   /** Vila på eller av. Av: ugglan glider upp i hörnet och rutorna syns (direkt med grafiken Superlätt). */
@@ -1139,6 +1146,14 @@ var HemStyr = (function () {
     pills(body, 'Färg på rutor som är på', 'dot-f', FARGER, cf.farg, function (v) { cf.farg = v; saveCfg(cf); drawAnpassa(); });
     pills(body, 'Bakgrund', 'dot-b', BAKGRUNDER, cf.bakgrund, function (v) { cf.bakgrund = v; saveCfg(cf); drawAnpassa(); });
     pills(body, 'Rutornas storlek', '', STORLEKAR, cf.storlek, function (v) { cf.storlek = v; saveCfg(cf); drawAnpassa(); });
+    // Mitten i Kontrollrummet (2026-12-19, Yuri: "jag ska kunna välja mellan de alternativen som finns"): samma val som
+    // Hemskärm → Utseende → Assistenten (tv/uggla.js, Prefs 'orti.visas'). Kärnan visar Barça-märket på matchdag.
+    if (kontrollrum() && window.OrtiUgglaLage && typeof Prefs !== 'undefined') {
+      pills(body, 'Mitten i Kontrollrummet', '', [['karna', 'Kärnan'], ['uggla', 'Ugglan']], OrtiUgglaLage.visas(), function (v) {
+        Prefs.set('orti.visas', v);
+        drawAnpassa();
+      });
+    }
     var g = el('div', 'hs-group');
     g.appendChild(button('hs-pill', 'Återställ allt', function () {
       if (window.confirm && !window.confirm('Återställa ordning, namn och utseende i O.R.T.I. Hem?')) return;
