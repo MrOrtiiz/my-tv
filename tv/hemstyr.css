@@ -371,8 +371,8 @@
 #hemstyr .hs-kod-k.tom { background: transparent; cursor: default; }
 
 /* Paddans batteri (2026-12-19) */
-#hemstyr .hs-batt { display: inline-block; margin-right: 22px; vertical-align: middle; color: rgba(255, 255, 255, 0.85); white-space: nowrap; }
-#hemstyr .hs-batt svg { vertical-align: middle; margin-right: 8px; }
-#hemstyr .hs-batt-t { font-size: 26px; font-weight: 500; vertical-align: middle; }
-#hemstyr .hs-batt.laddar { color: #30D158; }
-#hemstyr .hs-batt.lag { color: #FF453A; }
+#hemstyr .hs-pbatt { display: inline-block; margin-right: 22px; vertical-align: middle; color: rgba(255, 255, 255, 0.85); white-space: nowrap; }
+#hemstyr .hs-pbatt svg { vertical-align: middle; margin-right: 8px; }
+#hemstyr .hs-pbatt-t { font-size: 26px; font-weight: 500; vertical-align: middle; }
+#hemstyr .hs-pbatt.laddar { color: #30D158; }
+#hemstyr .hs-pbatt.lag { color: #FF453A; }

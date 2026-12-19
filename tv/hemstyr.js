@@ -230,7 +230,7 @@ var HemStyr = (function () {
     brand.appendChild(line);
     top.appendChild(brand);
     var acts = el('div', 'hs-acts');
-    els.batt = el('span', 'hs-batt', '');   // Paddans batteri (2026-12-19)
+    els.batt = el('span', 'hs-pbatt', '');   // Paddans batteri (2026-12-19)
     acts.appendChild(els.batt);
     els.clock = el('span', 'hs-clock', '');
     acts.appendChild(els.clock);
@@ -1745,7 +1745,7 @@ var HemStyr = (function () {
     round(row, svg('locate'), 'Hitta', false, function () { call('vacuum', 'locate', {entity_id: id}); });
     if (a.battery_level !== undefined) {
       var bg = group(left, 'Batteri');
-      var bar = el('div', 'hs-batt'), f = el('div', 'hs-bfill');
+      var bar = el('div', 'hs-pbatt'), f = el('div', 'hs-bfill');
       f.style.width = Math.max(0, Math.min(100, a.battery_level)) + '%';
       bar.appendChild(f);
       bar.appendChild(el('div', 'hs-sval', a.battery_level + ' %'));
@@ -2014,12 +2014,12 @@ var HemStyr = (function () {
     }
     if (niva < 0) { els.batt.style.display = 'none'; return; }
     els.batt.style.display = '';
-    els.batt.className = 'hs-batt' + (laddar ? ' laddar' : niva <= 20 ? ' lag' : '');
+    els.batt.className = 'hs-pbatt' + (laddar ? ' laddar' : niva <= 20 ? ' lag' : '');
     var w = Math.max(2, Math.round(niva / 100 * 22));
     els.batt.innerHTML = '<svg viewBox="0 0 32 16" width="40" height="20"><rect x="1" y="1" width="26" height="14" rx="3.5" fill="none" ' +
       'stroke="currentColor" stroke-width="2"/><rect x="28.5" y="5" width="2.5" height="6" rx="1" fill="currentColor"/>' +
       '<rect x="3" y="3" width="' + w + '" height="10" rx="2" fill="currentColor"/></svg>' +
-      '<span class="hs-batt-t">' + (laddar ? '⚡' : '') + niva + ' %</span>';
+      '<span class="hs-pbatt-t">' + (laddar ? '⚡' : '') + niva + ' %</span>';
   }
 
   function tick() {
