@@ -66,7 +66,7 @@
  *             orti_paminnelse från automationen i Home Assistant (tools/ha/orti-paminnelse.yaml) sägs med O.R.T.I.:s röst
  *             och väcker skärmen; samma text går till Google-högtalarna från Home Assistant.
  *   kod       (2026-12-19) Anpassa → Utseende: en kod (fyra siffror, i hemstyr.anpassa och valvet) som Paddan frågar
- *             efter innan Anpassa öppnas, och Starta om (laddar om My TV med den nyaste koden).
+ *             efter innan Anpassa öppnas. Starta om (laddar om My TV med den nyaste koden) står överst på startsidan.
  *   kalender  (2026-12-19, Yuri: "klickar på kalendern så vill jag att den ska öppnas upp") Ett tryck på kalendern i
  *             Idag, eller på nästa händelse i vilan, öppnar fönstret Kalender: alla kalendrar de kommande 30 dagarna,
  *             dag för dag, med tid, plats och kalenderns namn och färg (calendar.get_events, hämtas var 5:e minut).
@@ -234,6 +234,7 @@ var HemStyr = (function () {
       var list = window.Hass ? Hass.all() : [];
       for (var i = 0; i < list.length; i++) if (domain(list[i].entity_id) === 'light' && list[i].state === 'on' && allowed(list[i])) call('light', 'turn_off', {entity_id: list[i].entity_id});
     }));
+    acts.appendChild(button('hs-btn', 'Starta om', omstart));   // på startsidan (Yuri 2026-12-19)
     acts.appendChild(button('hs-btn', 'Anpassa', anpassaMedKod));
     if (!enda()) acts.appendChild(button('hs-btn hs-tv', 'My TV', close));
     top.appendChild(acts);
@@ -1148,10 +1149,6 @@ var HemStyr = (function () {
     }));
     if (cf.kod) gk.appendChild(button('hs-pill', 'Ta bort koden', function () { var c2 = cfg(); c2.kod = ''; saveCfg(c2); drawAnpassa(); }));
     body.appendChild(gk);
-    var gs = el('div', 'hs-group');
-    gs.appendChild(el('div', 'hs-gt', 'My TV'));
-    gs.appendChild(button('hs-pill', 'Starta om', omstart));
-    body.appendChild(gs);
   }
   /** En rad i listan: namnet, (byt namn), upp, ner och visas/dold. */
   function anpRow(parent, title, sub, hidden, onUp, onDown, onToggle, onRename) {
