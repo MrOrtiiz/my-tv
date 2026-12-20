@@ -1,5 +1,5 @@
 {
- "updated": 1797743329994,
+ "updated": 1797769581459,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -28,36 +28,26 @@
  ],
  "guide": {
   "channels": 5740,
-  "programmes": 283048,
-  "barca_listings": 23,
-  "until": "2026-12-21T02:00:00+01:00"
+  "programmes": 276508,
+  "barca_listings": 10,
+  "until": "2026-12-21T15:00:00+01:00"
  },
  "barca_titles_seen": [
   "12-21 00:00 | Košarka – Španska liga: Valencia – Tenerife  | 120 min",
   "12-20 20:00 | Fudbal – Španska liga: Valencia – Espanyol  | 120 min",
-  "12-20 06:00 | Valencia Marathon  | 115 min",
-  "12-20 06:00 | Valencia Marathon  | 115 min",
-  "12-20 10:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
-  "12-20 06:00 | Valencia Marathon  | 115 min",
-  "12-20 06:00 | Valencia Marathon  | 115 min",
+  "12-21 12:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
   "12-20 20:50 | Valencia Marathon HL '26  | 10 min",
-  "12-20 06:00 | Atletik: Valencia Marathon  | 115 min",
-  "12-20 10:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
-  "12-20 06:00 | Atletik: Valencia Marathon  | 115 min",
-  "12-20 07:00 | Alaves vs Valencia  | 104 min",
-  "12-20 06:00 | Valencia Marathon  | 115 min",
-  "12-20 06:00 | Atletik: Valencia Marathon  | 115 min",
+  "12-21 12:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
   "12-21 00:00 | Košarka – Španska liga: Valencia – Tenerife  | 120 min",
-  "12-20 08:00 | ŠPANSKA LIGA: Valencia - Espanyol, snimak 19.12., fudbal  | 120 min",
-  "12-20 05:00 | LaLiga 26/27: Valencia v Espanyol  | 120 min",
   "12-20 13:30 | LaLiga 26/27: Valencia v Espanyol  | 120 min",
   "12-20 18:05 | LaLiga EA Sports Blitz Highlights - Matchday 16: Atletico Madrid vs Valencia  | 5 min",
-  "12-20 11:00 | Valencia CF - Espanyol Barcelona (165)  | 120 min",
-  "12-20 10:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
-  "12-20 07:00 | Alaves vs Valencia  | 104 min",
-  "12-20 07:00 | Fotbal Spania: Valencia - Espanyol  | 120 min",
-  "12-20 07:00 | Fotbal Spania: Valencia - Espanyol  | 120 min",
-  "12-20 05:00 | LaLiga 26/27: Valencia v Espanyol  | 120 min"
+  "12-21 12:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
+  "12-21 13:00 | Fotbal Spania: Valencia - Bilbao  | 120 min",
+  "12-21 13:00 | Fotbal Spania: Valencia - Bilbao  | 120 min",
+  "12-20 13:30 | LaLiga 26/27: Valencia v Espanyol  | 120 min",
+  "12-20 18:05 | LaLiga EA Sports Blitz Highlights - Matchday 16: Atletico Madrid vs Valencia  | 5 min",
+  "12-20 12:30 | Košarka – Španska liga: Valencia – Tenerife  | 120 min",
+  "12-20 12:30 | UŽIVO: Španjolska košarka: Valencia - Tenerife  | 150 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -310,7 +300,7 @@
   {
    "name": "Raphinha",
    "team": "Barcelona",
-   "goals": 22,
+   "goals": 24,
    "barca": false
   },
   {

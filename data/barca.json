@@ -1,5 +1,5 @@
 {
- "updated": 1797743315464,
+ "updated": 1797769566153,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -28,36 +28,36 @@
  ],
  "guide": {
   "channels": 5740,
-  "programmes": 283048,
-  "barca_listings": 39,
-  "until": "2026-12-21T02:00:00+01:00"
+  "programmes": 276508,
+  "barca_listings": 23,
+  "until": "2026-12-21T15:00:00+01:00"
  },
  "barca_titles_seen": [
   "12-20 17:00 | Košarka – Španska liga: Bilbao – Barcelona  | 120 min",
   "12-21 00:00 | Fudbal – Španska liga: Barcelona – Real Sociedad  | 120 min",
-  "12-20 10:00 | Piłka nożna: Puchar Króla: 1/16 finału: Real Saragossa - FC Barcelona  | 120 min",
-  "12-20 09:55 | Španjolska liga: Barcelona - Sociedad  | 110 min",
-  "12-20 09:00 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Real Sociedad  | 135 min",
   "12-20 22:00 | Puchar Hiszpanii - mecz 1/16 finału: Real Saragossa - FC Barcelona  | 120 min",
   "12-20 17:00 | UŽIVO: Španjolska košarka: Bilbao - Barcelona  | 120 min",
-  "12-20 08:30 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 155 min",
-  "12-20 11:05 | Jeździectwo: League of Nations - Barcelona  | 85 min",
+  "12-21 11:00 | FIA WEC HL '26: 6 Hours of Barcelona  | 60 min",
   "12-21 02:20 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 165 min",
+  "12-21 08:20 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 140 min",
+  "12-21 06:00 | Barcelona (Esp) vs. Manchester City (Ing)  | 120 min",
   "12-20 14:00 | Barcelona vs. Real Sociedad  | 60 min",
-  "12-20 07:00 | Barcelona vs. Real Sociedad  | 120 min",
   "12-20 19:53 | Barcelona vs. Real Sociedad  | 57 min",
+  "12-21 07:00 | Barcelona vs. Real Sociedad  | 60 min",
   "12-21 02:05 | LaLiga HL 26/27 Barcelona v Sociedad  | 5 min",
-  "12-20 10:00 | Piłka nożna: Puchar Króla: 1/16 finału: Real Saragossa - FC Barcelona  | 120 min",
   "12-20 13:00 | La Liga EA Sports 2026-27 - Barcelona x Real Sociedad  | 110 min",
   "12-20 13:00 | La Liga EA Sports 2026-27 - Barcelona x Real Sociedad  | 110 min",
   "12-20 13:00 | La Liga EA Sports 2026-27 - Barcelona x Real Sociedad  | 110 min",
-  "12-20 04:20 | Fussball: FC Barcelona - Manchester City  | 200 min",
-  "12-20 10:30 | Fudbal – Španska liga: Barcelona – Real Sociedad  | 120 min",
-  "12-20 11:00 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Real Sociedad  | 135 min",
-  "12-20 06:00 | Španski kup: Zaragoza - Barcelona, snimak 15.12., fudbal  | 120 min",
+  "12-21 13:00 | Barcelona vs. Manchester City  | 120 min",
+  "12-21 06:00 | Barcelona (Esp) vs. Manchester City (Ing)  | 120 min",
   "12-20 12:00 | ŠPANSKA LIGA: Barcelona - Real Sociedad, snimak 19.12., fudbal  | 120 min",
-  "12-20 07:00 | LaLiga HL 26/27 Barcelona v Sociedad  | 5 min",
-  "12-20 07:10 | LaLiga HL 26/27 Barcelona v Sociedad  | 5 min"
+  "12-20 15:50 | LaLiga EA Sports Blitz Highlights - Matchday 17: Barcelona vs Real Sociedad  | 5 min",
+  "12-20 20:15 | LaLiga EA Sports Blitz Highlights - Matchday 17: Barcelona vs Real Sociedad  | 5 min",
+  "12-20 22:40 | LaLiga EA Sports Blitz Highlights - Matchday 17: Barcelona vs Real Sociedad  | 5 min",
+  "12-21 07:10 | LaLiga HL 26/27 Barcelona v Sociedad  | 5 min",
+  "12-21 07:30 | LaLiga HL 26/27 Barcelona v Sociedad  | 5 min",
+  "12-21 07:50 | LaLiga HL 26/27 Barcelona v Sociedad  | 5 min",
+  "12-21 11:00 | FIA WEC HL '26: 6 Hours of Barcelona  | 60 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -310,7 +310,7 @@
   {
    "name": "Raphinha",
    "team": "Barcelona",
-   "goals": 22,
+   "goals": 24,
    "barca": true
   },
   {
