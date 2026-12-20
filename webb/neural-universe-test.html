@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02060D">
+<link rel="icon" href="ikoner/mytv-192.png">
+<title>O.R.T.I. — Neural Universe (testversion)</title>
+<!--
+  O.R.T.I. Neural Universe, isolerad testversion (webb/neural-universe-test.html). Inte länkad från någon meny än.
+  Moduler: neural/modell.js (datamodellen), neural/universum.js (3D-motorn och scenen), neural/granssnitt.js (gränssnittet).
+  Data: kopplingar.json, roadmap-data.js och hjarna-data.js (samma som hjarna.html och roadmapen). Inga bibliotek, inga CDN, inga nycklar.
+  Adressval: ?niva=1 (stängd hjärna) ?niva=2 (universum) ?tv (presentationsläge) ?utanregister (testa saknad datakälla)
+  ORTI 3.0 (projektstatus, källa orti3-status.json): ?orti3 eller #orti3 öppnar statusen direkt; ?orti3=O3-E1 (etapp),
+  ?orti3=O3-203 (uppgift), &fraga=Var%20är%20vi (visar det korta svaret). Se docs/orti3.md.
+-->
+<style>
+:root{color-scheme:dark;--bg:#02060D;--mid:#071524;--bg2:#030509;--ink:#C4E4F2;--dim:#728A9D;--holo:#285D80;--cream:#FFF1CF;--gold:#E3AE4A;
+  --line:rgba(139,200,232,.11);--glass:rgba(7,21,36,.42);--glass2:rgba(7,21,36,.62);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter",system-ui,sans-serif;--r:18px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:1.5px solid var(--cream);outline-offset:2px}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+canvas#cv.drag{cursor:grabbing} canvas#cv.hot{cursor:pointer}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(20px) saturate(125%);-webkit-backdrop-filter:blur(20px) saturate(125%);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;min-width:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(7,21,36,.38);font-size:13px;color:var(--ink);white-space:nowrap;transition:background .2s,border-color .2s}
+.ib:hover{background:rgba(20,43,64,.6)}
+.ib[aria-pressed=true]{border-color:rgba(255,241,207,.42);color:var(--cream);background:rgba(227,174,74,.08)}
+.ib.icon{padding:0;width:34px}
+.ib svg,.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block;background:currentColor}
+.ring{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block;border:1.5px solid currentColor}
+.ring.kommer{border-style:dashed}.ring.forslag{border-style:dotted}
+.muted{color:var(--dim)} .small{font-size:12px}
+h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
+.hide{display:none!important}
+
+/* övre navigering */
+#top{position:fixed;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 16px;background:linear-gradient(#02060Ddd,#02060D00);pointer-events:none}
+#top>*{pointer-events:auto}
+#top .back{display:inline-flex;align-items:center;gap:4px;color:var(--dim);text-decoration:none;font-size:13px;padding:6px 8px;border-radius:999px}
+#top .back:hover{color:var(--ink)}
+#top .title{font-size:15px;font-weight:600;letter-spacing:.01em;white-space:nowrap;color:#E2F1F8}
+#top .title span{font-weight:400;color:var(--dim)}
+.badge{font-size:11px;font-weight:500;color:var(--gold);border:1px solid rgba(227,174,74,.35);border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:1px}
+#top .sp{flex:1}
+.search{position:relative;width:min(280px,28vw)}
+.search input{width:100%;height:34px;border-radius:999px;border:1px solid var(--line);background:rgba(7,21,36,.45);padding:0 12px 0 34px;outline:none;font-size:13px}
+.search input::placeholder{color:var(--dim)}
+.search svg{position:absolute;left:11px;top:9px;width:16px;height:16px;fill:none;stroke:var(--dim);stroke-width:1.6}
+#qres{position:absolute;top:40px;left:0;right:0;max-height:52vh;overflow:auto;padding:6px;z-index:9}
+#qres button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:12px}
+#qres button:hover,#qres button.on{background:rgba(139,200,232,.08)}
+#qres small{color:var(--dim);margin-left:auto;white-space:nowrap}
+.seg{display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:rgba(7,21,36,.4)}
+.seg button{height:28px;padding:0 12px;border-radius:999px;font-size:13px;color:var(--dim);white-space:nowrap}
+.seg button[aria-pressed=true]{background:rgba(196,228,242,.1);color:var(--ink)}
+
+/* brödsmulor */
+#crumbs{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 60px);z-index:5;display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--dim);padding:5px 12px;border-radius:999px;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden}
+#crumbs{overflow-x:auto;scrollbar-width:none} #crumbs::-webkit-scrollbar{display:none}
+#crumbs button{flex:none;color:var(--ink);padding:3px 6px;border-radius:999px;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis} #crumbs button:hover{background:rgba(139,200,232,.08)}
+#crumbs button.cur{font-weight:600;background:rgba(196,228,242,.1)} #crumbs button.next{color:rgba(114,138,157,.75)} #crumbs .sep{color:var(--dim);opacity:.6}
+
+/* vänsterpanel */
+#left{position:fixed;left:16px;top:calc(env(safe-area-inset-top) + 64px);bottom:88px;width:272px;z-index:4;padding:16px;overflow:auto;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s;scrollbar-width:none}
+#left::-webkit-scrollbar,#right .body::-webkit-scrollbar{display:none}
+body.noleft #left{transform:translateX(calc(-100% - 24px));opacity:0;pointer-events:none}
+#mini{width:100%;height:150px;display:block;cursor:pointer}
+.big{font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1;color:#E6F3FA}
+.sec{margin-top:18px} .sec>h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);font-weight:600;margin-bottom:8px}
+.chips{display:flex;flex-direction:column;gap:2px}
+.chip{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border-radius:10px;font-size:13px;text-align:left;transition:opacity .2s,background .2s}
+.chip:hover{background:rgba(139,200,232,.06)}
+.chip .n{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums}
+.chip[aria-pressed=false]{opacity:.38}
+.chip.only{background:rgba(255,90,95,.08)}
+.modes button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border-radius:10px;font-size:13px;color:var(--dim);text-align:left}
+.modes button[aria-pressed=true]{color:var(--ink);background:rgba(196,228,242,.07)}
+.bar{height:4px;border-radius:2px;background:rgba(139,200,232,.12);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#8FD3F0,#FFF1CF);border-radius:2px}
+#b-left{position:fixed;left:16px;bottom:96px;z-index:5}
+body:not(.noleft) #b-left{left:298px}
+
+/* högerpanel */
+#right{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 64px);bottom:88px;width:360px;z-index:4;display:flex;flex-direction:column;overflow:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#right.closed{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}
+#right .head{padding:16px 16px 10px;display:flex;gap:12px;align-items:flex-start}
+#right .head h2{font-size:18px;line-height:1.25}
+#right .head .x{margin-left:auto}
+#prev{width:100%;height:120px;display:block;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:2px;padding:8px 12px 0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;padding:8px 10px;font-size:12.5px;color:var(--dim);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--cream)}
+#right .body{flex:1;overflow:auto;padding:14px 16px 18px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0;font-size:13px}
+dt{color:var(--dim)} dd{margin:0}
+.list{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.list button,.list div.it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:7px 8px;border-radius:10px;font-size:13px}
+.list button:hover{background:rgba(139,200,232,.07)}
+.list small{margin-left:auto;color:var(--dim);white-space:nowrap;font-size:11.5px}
+.pillrow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.pillrow .ib{height:28px;font-size:12px;padding:0 10px}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:rgba(2,6,13,.25)}
+.card h4{margin:0 0 6px;font-size:13.5px;font-weight:600}
+.card p{margin:6px 0;font-size:13px;color:#B5D3E2}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
+.note{font-size:12px;color:var(--dim);margin-top:10px}
+a{color:#8FD3F0}
+
+/* nedre navigering */
+#bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:5;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;max-width:calc(100vw - 24px)}
+#bottom .grp{display:flex;align-items:center;gap:6px}
+#bottom .div{width:1px;height:22px;background:var(--line);margin:0 2px}
+#t{width:min(300px,26vw);accent-color:var(--gold)}
+#tv{font-size:12.5px;min-width:112px;color:var(--ink);font-variant-numeric:tabular-nums}
+#tv small{display:block;color:var(--dim);font-size:11px;line-height:1.1}
+
+/* öppna/stäng, hoppa över, banner, varning */
+#cta{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);z-index:5;height:40px;padding:0 18px;font-size:14px;font-weight:500;transition:opacity .4s}
+#skip{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:6}
+#banner{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 96px);z-index:6;font-size:12.5px;padding:6px 14px;border-radius:999px;color:var(--cream);border-color:rgba(227,174,74,.3)}
+#warn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 132px);z-index:6;font-size:12.5px;padding:8px 14px;border-radius:14px;color:#F6C9A0;max-width:min(560px,92vw);text-align:center}
+#hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 94px);z-index:3;font-size:12.5px;color:var(--dim);transition:opacity .6s;pointer-events:none;text-align:center}
+
+/* statusmeny och utvecklingspanel */
+.pop{position:fixed;z-index:8;padding:10px;width:260px}
+#statusmenu{top:calc(env(safe-area-inset-top) + 56px);right:66px}
+#statusmenu button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border-radius:10px;font-size:13px;text-align:left}
+#statusmenu button[aria-pressed=true]{background:rgba(227,174,74,.1);color:var(--cream)}
+#statusmenu button:hover{background:rgba(139,200,232,.07)}
+#dev{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 64px);bottom:88px;width:330px;z-index:7;padding:16px;overflow:auto}
+#dev label{display:grid;grid-template-columns:1fr 44px;gap:2px 10px;align-items:center;font-size:12.5px;margin:8px 0}
+#dev label input[type=range]{grid-column:1/3;width:100%;accent-color:var(--gold)}
+#dev label output{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+#dev .cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+#dev .cols label{display:flex;gap:8px;margin:2px 0}
+#dev input[type=color]{width:26px;height:22px;border:0;padding:0;background:none;border-radius:6px}
+#dev textarea{width:100%;height:90px;background:rgba(2,6,13,.5);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:11px ui-monospace,Menlo,monospace;padding:8px}
+
+/* Neural Guardian (nivå 0) */
+#guardian{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#guardian::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#071524 0%,#02060D 70%);transition:opacity 1s ease .95s;z-index:-1}
+#guardian.go{pointer-events:none}
+#guardian.go::before{opacity:0}
+#guardian h1,#guardian p,#guardian .open{transition:opacity .35s ease,transform .5s ease}
+#guardian.go h1,#guardian.go p,#guardian.go .open{opacity:0;transform:translateY(12px)}
+/* in i ugglans hjärna: kameran dyker in mellan ögonen, ugglan växer förbi och hjärnan tänds bakom */
+#owl{will-change:transform,opacity,filter;transform-origin:50% 33%}
+#guardian.go #owl{transition:transform 2.1s cubic-bezier(.6,0,.25,1) .15s,opacity .8s ease 1.45s,filter 1.4s ease .9s;opacity:0;filter:blur(3px) brightness(1.6)}
+@media (prefers-reduced-motion:reduce){#guardian.go{opacity:0;transition:opacity .3s} #guardian.go #owl{transform:none!important}}
+#owl{width:min(420px,78vw);height:min(420px,78vw);position:relative}
+#owl .uggla-status{display:none}
+#owl,#owl *{pointer-events:none} #owl{overflow:hidden;flex:none} #guardian .open{position:relative;z-index:2}
+@media (max-width:760px){#owl{width:min(300px,72vw);height:min(300px,72vw)}}
+#guardian h1{font-size:28px;font-weight:600;letter-spacing:.28em;margin:8px 0 4px;color:#E6F3FA;padding-left:.28em}
+#guardian p{margin:0 0 26px;color:var(--dim);font-size:14px}
+#guardian .open{height:46px;padding:0 24px;font-size:15px;font-weight:500;border-color:rgba(255,241,207,.32);color:var(--cream)}
+#guardian .skiplink{margin-top:14px;font-size:12.5px;color:var(--dim)}
+
+/* mobil: paneler som bottom sheets */
+@media (max-width:1180px){.badge{display:none} .search{width:190px}}
+@media (max-width:760px){
+  #top{padding:calc(env(safe-area-inset-top) + 8px) 10px 12px;gap:6px;flex-wrap:wrap}
+  #top .title{font-size:14px;flex:1;overflow:hidden;text-overflow:ellipsis} #top .title span,.badge{display:none}
+  .search{order:5;width:100%} #top .sp{display:none}
+  .seg{order:6;width:100%;justify-content:space-between} .seg button{flex:1;padding:0 6px}
+  #crumbs{top:calc(env(safe-area-inset-top) + 148px);font-size:12px}
+  #hint{top:calc(env(safe-area-inset-top) + 184px)}
+  #banner{top:calc(env(safe-area-inset-top) + 184px)}
+  #left,#right,#dev{left:8px;right:8px;width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 74px);max-height:44vh;border-radius:22px}
+  #right{height:44vh;z-index:7}
+  #left{bottom:calc(env(safe-area-inset-bottom) + 74px)}
+  body.noleft #left{transform:translateY(calc(100% + 90px))}
+  #right.closed{transform:translateY(calc(100% + 90px))}
+  #right .head{padding-top:18px} #right .head::before{content:"";position:absolute;left:50%;top:7px;width:36px;height:4px;border-radius:2px;background:rgba(196,228,242,.25);transform:translateX(-50%)}
+  #prev{height:90px}
+  #b-left,body:not(.noleft) #b-left{left:auto;right:12px;bottom:calc(env(safe-area-inset-bottom) + 78px)}
+  #bottom{left:8px;right:8px;transform:none;justify-content:space-between;gap:4px;padding:6px;bottom:calc(env(safe-area-inset-bottom) + 8px)}
+  #bottom .wide{display:none} #t{width:100%;flex:1} #tv{min-width:0;font-size:11.5px} #bottom .tl{flex:1}
+  .ib{height:38px;min-width:38px} .ib.icon{width:38px}
+  #cta{bottom:calc(env(safe-area-inset-bottom) + 132px)}
+  #skip{bottom:calc(env(safe-area-inset-bottom) + 132px);right:12px}
+  #statusmenu{right:8px;left:8px;width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 74px)}
+}
+/* ORTI 3.0: projektstatus (neural/orti3-vy.js) */
+.o3btn{border-color:rgba(78,214,160,.32);color:#BDF2DC}
+.o3btn[aria-pressed=true]{border-color:rgba(78,214,160,.6);background:rgba(78,214,160,.1);color:#E2FBF0}
+#o3{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 64px);bottom:88px;width:380px;z-index:5;display:flex;flex-direction:column;overflow:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#o3.closed{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}
+#o3 .head{padding:16px 16px 10px;display:flex;gap:12px;align-items:flex-start}
+#o3 .head h2{font-size:20px;line-height:1.2}
+#o3 .head .x{margin-left:auto}
+#o3 .body{flex:1;overflow:auto;padding:14px 16px 18px;scrollbar-width:none} #o3 .body::-webkit-scrollbar{display:none}
+.o3state{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.o3state.ok{color:#9BE7C8;border-color:rgba(78,214,160,.3)} .o3state.gammal{color:#F2C77A;border-color:rgba(227,174,74,.4)} .o3state.fel,.o3state.saknas{color:#FFB0A6;border-color:rgba(255,122,107,.45)}
+.o3alert{border:1px solid rgba(255,122,107,.4);background:rgba(255,122,107,.07);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:#FFD2CB}
+.o3alert.gammal{border-color:rgba(227,174,74,.4);background:rgba(227,174,74,.07);color:#F8DDA8}
+.o3steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 14px}
+.o3steps button{position:relative;text-align:left;padding:9px 10px 10px;border-radius:12px;border:1px solid var(--line);font-size:12px;line-height:1.3;color:var(--dim);background:rgba(2,6,13,.2)}
+.o3steps button b{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--dim);margin-bottom:2px}
+.o3steps button.cur{border-color:rgba(78,214,160,.5);color:var(--ink);background:rgba(78,214,160,.07)}
+.o3steps button.cur b{color:#9BE7C8}
+.o3steps button.done{color:var(--ink)}
+.o3here{display:inline-block;margin-top:6px;font-size:10.5px;font-weight:600;color:#9BE7C8}
+.o3big{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.05;color:#E6F3FA;font-variant-numeric:tabular-nums}
+.o3kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 6px}
+.o3kpi>div{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(2,6,13,.2)}
+.o3kpi small{display:block;color:var(--dim);font-size:11.5px;margin-top:4px;line-height:1.3}
+.o3band{position:relative;height:6px;border-radius:3px;background:rgba(139,200,232,.12);margin-top:8px;overflow:hidden}
+.o3band i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,rgba(78,214,160,.55),rgba(255,241,207,.7))}
+.o3band i.lo{background:#4ED6A0}
+.o3answer{border:1px solid rgba(78,214,160,.35);background:rgba(78,214,160,.06);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:13px;white-space:pre-line;color:#D6F5E8}
+.o3answer .q{display:block;font-size:11.5px;color:#9BE7C8;margin-bottom:6px;white-space:normal}
+.o3task{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:8px;border-radius:10px;font-size:13px}
+.o3task:hover{background:rgba(139,200,232,.07)}
+.o3task .id{flex:none;font:11px ui-monospace,Menlo,monospace;color:var(--dim);padding-top:2px;width:48px}
+.o3task .nm{flex:1}
+.o3task .st{flex:none;font-size:11.5px;white-space:nowrap;padding-top:1px}
+.o3dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:0}
+.o3mark{display:inline-block;font-size:11px;color:var(--dim);border:1px dashed rgba(139,200,232,.3);border-radius:999px;padding:1px 7px;margin:2px 4px 2px 0}
+.o3mark.forslag{color:#CDB8FF;border-color:rgba(181,140,255,.45)} .o3mark.aldre-plan{color:#F2C77A;border-color:rgba(227,174,74,.45)} .o3mark.osaker{color:#FFB0A6;border-color:rgba(255,122,107,.45)}
+.o3stg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.o3stg span{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.o3stg span.on{color:#9BE7C8;border-color:rgba(78,214,160,.4)}
+.o3h{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);font-weight:600;margin:14px 0 6px}
+.o3left h3 .new{font-size:10px;letter-spacing:.04em;color:#9BE7C8;border:1px solid rgba(78,214,160,.4);border-radius:999px;padding:1px 6px;margin-left:6px;text-transform:none}
+.o3left .open{margin-top:10px;width:100%;justify-content:center}
+@media (max-width:760px){
+  #o3{left:8px;right:8px;width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 74px);height:56vh;border-radius:22px;z-index:7}
+  #o3.closed{transform:translateY(calc(100% + 90px))}
+  #o3 .head{padding-top:18px} #o3 .head::before{content:"";position:absolute;left:50%;top:7px;width:36px;height:4px;border-radius:2px;background:rgba(196,228,242,.25);transform:translateX(-50%)}
+  .o3btn{order:4}
+}
+/* ORTI 3.0-kartan: visuell roadmap och processkarta (neural/orti3-karta.js) */
+.o3mapbtns{display:flex;gap:8px;margin:0 0 12px} .o3mapbtns .ib{flex:1;justify-content:center}
+.o3leftmap{display:flex;gap:6px;margin-top:6px} .o3leftmap .ib{flex:1;justify-content:center;height:30px;font-size:12px}
+.o3maptab{color:#9BE7C8!important}
+#o3map{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:rgba(2,6,13,.55);backdrop-filter:blur(18px) saturate(120%);-webkit-backdrop-filter:blur(18px) saturate(120%);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+#o3map.closed{opacity:0;transform:scale(.985);pointer-events:none}
+#o3map .mhead{margin:calc(env(safe-area-inset-top) + 12px) 16px 0;padding:12px 14px 12px 18px;display:flex;align-items:center;gap:14px}
+#o3map .mhead h2{font-size:20px}
+#o3map .mhead .seg{margin-left:auto}
+#o3map .mbody{flex:1;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 24px);max-width:1320px;width:100%;margin:0 auto}
+.mtrack{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.mtrack .seg3{flex:1}
+.mtrack .lbl{font-size:12px;color:var(--dim);margin-bottom:6px} .mtrack .lbl b{color:var(--ink);font-weight:600}
+.mtrack .cur .lbl{color:#9BE7C8} .mtrack .done .lbl{color:#9BE7C8}
+.mtrack .bar{position:relative;height:10px;border-radius:5px;background:rgba(139,200,232,.12)}
+.mtrack .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#4ED6A0}
+.mtrack .done .bar i{width:100%!important;opacity:1!important}
+.mtrack .here{position:absolute;top:-4px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#E6FFF4;box-shadow:0 0 0 4px rgba(78,214,160,.35),0 0 18px rgba(78,214,160,.8);animation:o3pulse 2.4s ease-in-out infinite}
+.mtrack .arr{color:var(--dim);font-size:20px;padding-top:16px}
+@keyframes o3pulse{50%{box-shadow:0 0 0 8px rgba(78,214,160,.12),0 0 26px rgba(78,214,160,.9)}}
+@media (prefers-reduced-motion:reduce){.mtrack .here{animation:none}}
+.msum{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:13px;color:var(--dim);margin:0 0 16px}
+.msum b{color:#E6F3FA;font-weight:600}
+.msum .legend{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px} .msum .legend i{font-style:normal}
+.mcols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+.mcol{border:1px solid var(--line);border-radius:20px;padding:14px;background:rgba(7,21,36,.5)}
+.mcol.cur{border-color:rgba(78,214,160,.45);box-shadow:0 0 0 1px rgba(78,214,160,.15),0 12px 40px rgba(78,214,160,.08)}
+.mcol.done{opacity:.92}
+.mch{display:flex;gap:12px;align-items:flex-start}
+.mch .nr{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink)}
+.mcol.cur .mch .nr{border-color:rgba(78,214,160,.6);color:#9BE7C8;background:rgba(78,214,160,.1)}
+.mcol.done .mch .nr{background:#4ED6A0;color:#02060D;border-color:#4ED6A0}
+.mch h3{font-size:15px;line-height:1.25;margin-bottom:2px}
+.mhere{display:inline-block;margin:10px 0 0;font-size:11.5px;font-weight:600;color:#9BE7C8;border:1px solid rgba(78,214,160,.4);border-radius:999px;padding:2px 10px}
+.mgoal{font-size:12.5px;color:var(--dim);margin:10px 0 12px;line-height:1.4}
+.mlist{display:flex;flex-direction:column;gap:6px}
+.mcard{display:flex;flex-direction:column;gap:3px;text-align:left;padding:9px 11px 10px;border-radius:14px;border:1px solid var(--line);border-left:3px solid var(--c);background:rgba(2,6,13,.35);transition:transform .2s,background .2s,opacity .2s,border-color .2s}
+.mcard:hover{background:rgba(20,43,64,.55)}
+.mcard .top{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim)}
+.mcard .top .o3dot{margin-right:0}
+.mcard .id{font:11px ui-monospace,Menlo,monospace}
+.mcard .who{margin-left:auto;border:1px solid var(--line);border-radius:999px;padding:0 7px;font-size:10.5px}
+.mcard .nm{font-size:13px;line-height:1.3;color:var(--ink)}
+.mcard .st{font-size:11px;color:var(--c)}
+.mcard.s-klar .nm{color:var(--dim)}
+.mcard.vill{border-style:dashed;border-left-style:solid;opacity:.85}
+.mbody.hl .mcard{opacity:.35}
+.mbody.hl .mcard.me,.mbody.hl .mcard.dep,.mbody.hl .mcard.req{opacity:1}
+.mcard.me{border-color:#FFF1CF;transform:translateX(2px)}
+.mcard.dep{border-color:#E3AE4A;box-shadow:0 0 0 1px rgba(227,174,74,.35)}
+.mcard.dep::after{content:"väntar på den här";font-size:10.5px;color:#E3AE4A}
+.mcard.req{border-color:#B58CFF;box-shadow:0 0 0 1px rgba(181,140,255,.35)}
+.mcard.req::after{content:"behöver den markerade";font-size:10.5px;color:#CDB8FF}
+.mdone{margin-top:10px} .mdone summary{font-size:12.5px;color:#9BE7C8;cursor:pointer;padding:4px 0;list-style:none} .mdone summary::-webkit-details-marker{display:none}
+.mdone .mlist{margin-top:6px}
+.mvill{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.mallklar{font-size:13px;color:#9BE7C8;padding:8px 0}
+.mintro{font-size:14px;color:var(--ink);max-width:760px;margin:2px 0 14px}
+.mprocwrap{border:1px solid var(--line);border-radius:20px;padding:12px;background:rgba(7,21,36,.5)}
+.mproc{width:100%;height:auto;display:block}
+.mproc .ln{font-size:15px;font-weight:600} .mproc .ls{font-size:12px;fill:#728A9D}
+.mproc .fl{fill:none;stroke:#C4E4F2;stroke-opacity:.55;stroke-width:1.6}
+.mproc .fl.loop{stroke:#B58CFF;stroke-opacity:.8;stroke-dasharray:4 4}
+.mproc .fll{font-size:11.5px;fill:#CDB8FF}
+.mproc .nn{font-size:12px;font-weight:700}
+.mproc .nt{font-size:13px;font-weight:600;fill:#E6F3FA}
+.mproc .done{font-size:14px;font-weight:600;fill:#4ED6A0}
+.mproc .nd:focus{outline:none} .mproc .nd:focus rect,.mproc .nd:hover rect{stroke-opacity:1;fill-opacity:1}
+.msteps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.msteps>div{border:1px solid var(--line);border-top:2px solid var(--c);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--dim);display:flex;flex-direction:column;gap:2px}
+.msteps b{color:var(--ink);font-size:13px} .msteps .nr{color:var(--c);font-weight:700;font-size:11px}
+.mvlist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0}
+.mvlist li{display:flex;gap:12px;position:relative;padding:0 0 16px}
+.mvlist li:not(:last-child)::before{content:"";position:absolute;left:15px;top:32px;bottom:2px;width:2px;background:linear-gradient(var(--c),rgba(139,200,232,.15))}
+.mvlist .nr{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--c);border:1px solid var(--c);background:rgba(7,21,36,.8)}
+.mvlist .who{display:inline-block;font-size:11px;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:0 8px;margin-bottom:3px;opacity:.9}
+.mvlist b{display:block;font-size:14px} .mvlist p{margin:2px 0 0;font-size:12.5px;color:var(--dim)}
+.mvlist .loop{display:inline-block;margin-top:6px;font-size:11.5px;color:#CDB8FF}
+.mgates{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.mgates>div{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(7,21,36,.45);display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--dim)}
+.mgates b{color:#F8DDA8;font-size:13px}
+#o3map .note{margin-top:16px}
+body.o3map-on #top,body.o3map-on #o3{visibility:hidden}
+@media (max-width:1000px){.mcols{grid-template-columns:1fr}.mgates{grid-template-columns:1fr 1fr}.msteps{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){
+  #o3map .mhead{margin:calc(env(safe-area-inset-top) + 8px) 8px 0;flex-wrap:wrap;padding:10px 12px}
+  #o3map .mhead .seg{order:3;margin-left:0;width:100%} #o3map .mhead .seg button{flex:1}
+  #o3map .mhead .x{margin-left:auto}
+  #o3map .mbody{padding:12px 10px calc(env(safe-area-inset-bottom) + 24px)}
+  .mtrack{gap:4px} .mtrack .arr{display:none} .mtrack .lbl{font-size:11px}
+  .msum .legend{margin-left:0}
+  .mgates{grid-template-columns:1fr}
+}
+body.tv #o3{display:flex!important}
+@media (min-width:2400px){#o3{width:440px}}
+/* TV och presentation: minimalt gränssnitt */
+body.tv #left,body.tv #b-left,body.tv #right,body.tv #crumbs,body.tv .search,body.tv .seg,body.tv #bottom .wide,body.tv #hint{display:none!important}
+body.tv #top .title{font-size:20px}
+@media (min-width:2400px){html,body{font-size:17px} #left{width:320px} #right{width:420px} body:not(.noleft) #b-left{left:346px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="noleft">
+<canvas id="cv" aria-label="O.R.T.I.:s hjärna i 3D. Dra för att vrida, scrolla eller nyp för att zooma, tryck på en sol eller planet."></canvas>
+
+<div id="guardian" role="dialog" aria-label="Neural Guardian">
+  <div id="owl"></div>
+  <h1>O.R.T.I.</h1>
+  <p>Ortiz’s Responsive Tactical Intelligence</p>
+  <button class="ib open" type="button" id="b-open-brain">Öppna O.R.T.I:s hjärna</button>
+</div>
+
+<header id="top">
+  <a class="back" href="index.html" id="backlink"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>O.R.T.I.</a>
+  <div class="title">O.R.T.I. — Neural Universe<span class="badge">Testversion</span></div>
+  <div class="sp"></div>
+  <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="q" type="search" placeholder="Sök eller fråga: Var är vi?" autocomplete="off" aria-label="Sök i O.R.T.I. eller fråga om ORTI 3.0"><div id="qres" class="glass hide" role="listbox"></div></div>
+  <nav class="seg" id="views" aria-label="Visa">
+    <button type="button" data-v="universe">Universum</button><button type="button" data-v="sphere">Hjärna</button><button type="button" data-v="network">Nätverk</button><button type="button" data-v="evolution">Tidslinje</button>
+  </nav>
+  <button class="ib o3btn" type="button" id="b-o3" aria-pressed="false" aria-controls="o3" title="Projektstatus för ORTI 3.0, den nya roadmapen">ORTI 3.0</button>
+  <button class="ib" type="button" id="b-status" aria-pressed="false" aria-haspopup="true" title="Visuella tillstånd (demonstration)">Demo</button>
+  <button class="ib icon" type="button" id="b-dev" aria-pressed="false" aria-label="Inställningar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+</header>
+<nav id="crumbs" class="glass" aria-label="Var du är"></nav>
+<div id="hint"></div>
+<div id="banner" class="glass hide" role="status"></div>
+<div id="warn" class="glass hide" role="status"></div>
+
+<aside id="left" class="glass" aria-label="Översikt">
+  <canvas id="mini" aria-label="Den stängda hjärnan. Tryck för att stänga hjärnan."></canvas>
+  <div class="sec o3left" id="o3sec" aria-live="polite"></div>
+  <div class="sec" style="margin-top:8px"><div class="big" id="total">–</div><div class="muted small" id="totalsub">komponenter</div></div>
+  <div class="sec"><h3>Status</h3><div class="chips" id="statuschips"></div></div>
+  <div class="sec"><h3>Visualisering</h3><div class="modes" id="modes"></div></div>
+  <div class="sec"><h3>Områden</h3><div class="chips" id="areachips"></div></div>
+  <div class="sec" id="progsec"><h3>O.R.T.I. 2.0 · historik</h3><div><span id="prog">–</span> <span class="muted small">enligt den äldre roadmapen, avstämd 10 dec</span></div><div class="bar"><i id="progbar"></i></div></div>
+  <div class="sec note" id="srcnote"></div>
+</aside>
+<button class="ib icon" type="button" id="b-left" aria-pressed="false" aria-label="Visa eller dölj översikten"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9 4.5v15"/></svg></button>
+
+<aside id="right" class="glass closed" aria-label="Detaljer">
+  <div class="head"><div><div class="muted small" id="rkind"></div><h2 id="rtitle"></h2><div id="rsub" class="small" style="margin-top:4px"></div></div><button class="ib icon x" type="button" id="b-rclose" aria-label="Stäng panelen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <canvas id="prev" aria-hidden="true"></canvas>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="body" id="rbody"></div>
+</aside>
+
+<aside id="o3" class="glass closed" aria-label="ORTI 3.0: projektstatus">
+  <div class="head"><div><div class="muted small" id="o3kind">Projektstatus · ny roadmap</div><h2 id="o3title">ORTI 3.0</h2><div id="o3sub" class="small" style="margin-top:4px"></div></div><button class="ib icon x" type="button" id="b-o3close" aria-label="Stäng projektstatus"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="tabs" id="o3tabs" role="tablist"></div>
+  <div class="body" id="o3body"></div>
+</aside>
+<div id="statusmenu" class="glass pop hide" role="menu" aria-label="Visuella tillstånd (demonstration)"></div>
+
+<aside id="dev" class="glass hide" aria-label="Utvecklingspanel"></aside>
+
+<button class="ib hide" type="button" id="cta"></button>
+<button class="ib hide" type="button" id="skip">Hoppa över</button>
+
+<footer id="bottom" class="glass">
+  <div class="grp tl">
+    <button class="ib icon" type="button" id="b-play" aria-label="Spela upp utvecklingen"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg></button>
+    <input id="t" type="range" min="0" max="1000" value="1000" aria-label="Tidslinje: visa hjärnan fram till datum">
+    <output id="tv">Allt planerat</output>
+  </div>
+  <div class="div wide"></div>
+  <div class="grp wide">
+    <button class="ib" type="button" id="b-today">Idag</button>
+    <button class="ib" type="button" id="b-all" aria-pressed="true">Allt planerat</button>
+    <a class="ib" href="roadmap.html" id="b-roadmap">Roadmap</a>
+  </div>
+  <div class="div wide"></div>
+  <div class="grp">
+    <button class="ib icon wide" type="button" id="b-zo" aria-label="Zooma ut"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button class="ib icon wide" type="button" id="b-zi" aria-label="Zooma in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="ib icon" type="button" id="b-cam" aria-label="Återställ kameran"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
+    <button class="ib icon" type="button" id="b-pause" aria-pressed="false" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+    <button class="ib icon wide" type="button" id="b-fs" aria-label="Helskärm"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</footer>
+
+<script src="roadmap-data.js"></script>
+<script src="hjarna-data.js"></script>
+<script src="../shared/uggla.js"></script>
+<script src="neural/modell.js"></script>
+<script src="neural/universum.js"></script>
+<script src="neural/granssnitt.js"></script>
+<script src="neural/orti3.js"></script>
+<script src="neural/orti3-vy.js"></script>
+<script src="neural/orti3-karta.js"></script>
+</body>
+</html>
