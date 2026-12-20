@@ -52,9 +52,10 @@ var Hus3D = (function () {
    * En möbel som delar. Lokala axlar: x längs bredden (b), y längs djupet (d), +y är framsidan (baksidan mot väggen,
    * som RoomPlan lägger dem), z uppåt från möbelns underkant. Varje del: [x, y, bredd, djup, z0, z1, färg].
    */
-  function lokalaDelar(kat, b, d, H) {
+  function lokalaDelar(kat, b, d, H, form) {
     var D = [], i, n;
-    function del(x, y, bb, dd, z0, z1, f) { if (bb > 0.01 && dd > 0.01 && z1 > z0) D.push([x, y, bb, dd, z0, z1, f]); }
+    // fs: delens form ('rund' = ellips i b × d, 'rundad' = rundade hörn), annars en låda
+    function del(x, y, bb, dd, z0, z1, f, fs) { if (bb > 0.01 && dd > 0.01 && z1 > z0) D.push([x, y, bb, dd, z0, z1, f, fs || '']); }
     function ben(bb, dd, h, t, f) {
       var ix = bb / 2 - t, iy = dd / 2 - t;
       del(-ix, -iy, t, t, 0, h, f); del(ix, -iy, t, t, 0, h, f); del(-ix, iy, t, t, 0, h, f); del(ix, iy, t, t, 0, h, f);
@@ -80,8 +81,19 @@ var Hus3D = (function () {
       del(0, -d * 0.85 / 2 + 0.03, b * 0.85, 0.05, s, Math.max(s + 0.35, Math.min(H, 0.95)), F.tra);
     } else if (kat === 'table') {
       var skiva = 0.04;
-      ben(b, d, H - skiva, 0.06, F.ben);
-      del(0, 0, b, d, H - skiva, H, F.bord);
+      if (form === 'rund') {   // runt eller ovalt bord: en pelare på en fot
+        var fot = Math.min(b, d) * 0.5;
+        del(0, 0, fot, fot * (d > b ? Math.min(1.6, d / b) : 1), 0, 0.03, F.ben, 'rund');
+        del(0, 0, 0.11, 0.11, 0.03, H - skiva, F.ben, 'rund');
+        if (Math.max(b, d) / Math.min(b, d) > 1.5) {   // långt ovalt: två pelare
+          var lx = b > d ? b * 0.27 : 0, ly = d > b ? d * 0.27 : 0;
+          del(-lx, -ly, 0.11, 0.11, 0.03, H - skiva, F.ben, 'rund'); del(lx, ly, 0.11, 0.11, 0.03, H - skiva, F.ben, 'rund');
+        }
+        del(0, 0, b, d, H - skiva, H, F.bord, 'rund');
+      } else {
+        ben(form === 'rundad' ? b - 0.06 : b, form === 'rundad' ? d - 0.06 : d, H - skiva, 0.06, F.ben);
+        del(0, 0, b, d, H - skiva, H, F.bord, form === 'rundad' ? 'rundad' : '');
+      }
     } else if (kat === 'storage') {
       del(0, 0, b, d, 0, H, F.skap);
       n = b > 0.65 ? 2 : 1;
@@ -108,13 +120,28 @@ var Hus3D = (function () {
     return D;
   }
 
-  /** En möbel i världen: lådor med fyra hörn och höjd. */
+  /** En form i planen: 'rund' (ellips), 'rundad' (rundade hörn) eller en rektangel. Hörnen i ordning runt om. */
+  function formHorn(cx, cy, b, d, yawDeg, form) {
+    if (form !== 'rund' && form !== 'rundad') return rektangel(cx, cy, b, d, yawDeg);
+    var a = yawDeg * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), vx = -uy, vy = ux, ut = [], i, k;
+    function pt(x, y) { ut.push([cx + x * ux + y * vx, cy + x * uy + y * vy]); }
+    if (form === 'rund') {
+      var N = Math.max(12, Math.min(28, Math.round((b + d) * 9)));
+      for (i = 0; i < N; i++) { var t = -Math.PI + 2 * Math.PI * i / N; pt(Math.cos(t) * b / 2, Math.sin(t) * d / 2); }
+      return ut;
+    }
+    var rr = Math.min(0.16, Math.min(b, d) * 0.3), hx = b / 2 - rr, hy = d / 2 - rr, H4 = [[-hx, -hy, Math.PI], [hx, -hy, 1.5 * Math.PI], [hx, hy, 0], [-hx, hy, 0.5 * Math.PI]];
+    for (k = 0; k < 4; k++) for (i = 0; i <= 3; i++) { var v = H4[k][2] + Math.PI / 2 * i / 3; pt(H4[k][0] + Math.cos(v) * rr, H4[k][1] + Math.sin(v) * rr); }
+    return ut;
+  }
+
+  /** En möbel i världen: delar (lådor, eller runda och rundade) med hörn och höjd. */
   function delar(m) {
     var a = m.yaw * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), vx = -uy, vy = ux;
-    var L = lokalaDelar(m.kat, m.b, m.d, Math.max(0.05, m.z1 - m.z0)), ut = [];
+    var L = lokalaDelar(m.kat, m.b, m.d, Math.max(0.05, m.z1 - m.z0), m.form), ut = [];
     for (var i = 0; i < L.length; i++) {
       var q = L[i], cx = m.c[0] + ux * q[0] + vx * q[1], cy = m.c[1] + uy * q[0] + vy * q[1];
-      ut.push({p: rektangel(cx, cy, q[2], q[3], m.yaw), z0: m.z0 + q[4], z1: Math.min(MAXH + 0.1, m.z0 + q[5]), farg: q[6], rum: m.rum});
+      ut.push({p: formHorn(cx, cy, q[2], q[3], m.yaw, q[7]), z0: m.z0 + q[4], z1: Math.min(MAXH + 0.1, m.z0 + q[5]), farg: q[6], rum: m.rum});
     }
     return ut;
   }
@@ -289,7 +316,8 @@ var Hus3D = (function () {
           if (an && an.bort) continue;
           var bb = an && an.b ? +an.b : t[3], dd = an && an.d ? +an.d : t[4], hh = an && an.h ? +an.h : z1;
           mobler.push({kat: (an && an.kat) || t[0], c: an && an.x !== undefined ? [an.x, an.y] : [mx, my], b: bb, d: dd,
-            yaw: an && an.r !== undefined ? an.r : t[7], z0: Math.min(t[5], hh - 0.05), z1: Math.min(MAXH, hh), rum: r.a, nyckel: nyc});
+            yaw: an && an.r !== undefined ? an.r : t[7], z0: Math.min(t[5], hh - 0.05), z1: Math.min(MAXH, hh), rum: r.a, nyckel: nyc,
+            form: (an && an.form) || ''});
         }
       } else if (!r.liten) {
         for (j = 0; opt.mobler && j < opt.mobler.length; j++) {
@@ -309,7 +337,7 @@ var Hus3D = (function () {
       var erum = '';
       for (j = 0; j < golv.length; j++) if (golv[j].plan.length && inuti([ex.x, ex.y], golv[j].plan)) erum = golv[j].a;
       mobler.push({kat: em[3] === 'hornsoffa' ? 'sofa' : em[3], c: [ex.x, ex.y], b: em[0], d: em[1], yaw: ex.r || 0,
-        z0: em[3] === 'television' ? 0.5 : 0, z1: em[3] === 'television' ? 1.15 : em[2], rum: erum, nyckel: en, typ: ex.t});
+        z0: em[3] === 'television' ? 0.5 : 0, z1: em[3] === 'television' ? 1.15 : em[2], rum: erum, nyckel: en, typ: ex.t, form: ex.form || ''});
     }
     var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (i = 0; i < golv.length; i++) for (j = 0; j < golv[i].p.length; j++) {
@@ -424,10 +452,10 @@ var Hus3D = (function () {
     function grupp(lador, vaggBit) {
       var gd = 0, n = 0, dl = [];
       for (var a = 0; a < lador.length; a++) {
-        var ld = lador[a], z0 = vaggBit ? ld.z0 * hk : ld.z0, z1 = vaggBit ? ld.z1 * hk : ld.z1, bot = [], top = [], dd = 0;
-        for (var b = 0; b < 4; b++) { var b0 = P(ld.p[b][0], ld.p[b][1], z0); bot.push(b0); top.push(P(ld.p[b][0], ld.p[b][1], z1)); dd += b0[2]; }
-        dl.push({l: ld, bot: bot, top: top, d: dd / 4, vagg: vaggBit});
-        gd += dd / 4; n++;
+        var ld = lador[a], z0 = vaggBit ? ld.z0 * hk : ld.z0, z1 = vaggBit ? ld.z1 * hk : ld.z1, bot = [], top = [], dd = 0, nh = ld.p.length;
+        for (var b = 0; b < nh; b++) { var b0 = P(ld.p[b][0], ld.p[b][1], z0); bot.push(b0); top.push(P(ld.p[b][0], ld.p[b][1], z1)); dd += b0[2]; }
+        dl.push({l: ld, bot: bot, top: top, d: dd / nh, vagg: vaggBit});
+        gd += dd / nh; n++;
       }
       dl.sort(function (p, q) { return (p.l.z0 - q.l.z0) || (p.d - q.d); });
       grupper.push({delar: dl, d: gd / Math.max(1, n) + (vaggBit ? 0.02 : 0)});
@@ -442,12 +470,18 @@ var Hus3D = (function () {
         if (e.vagg) f = glas ? st.glas : st.vagg;
         else if (st.mobel === 'mono' || st.mobel === 'kontur') f = st.monoFarg || '#C9D1D9';
         else f = e.l.farg;
-        for (j = 0; j < 4; j++) {
-          var k2 = (j + 1) % 4;
+        var nh2 = e.bot.length;
+        for (j = 0; j < nh2; j++) {
+          var k2 = (j + 1) % nh2;
           if ((e.bot[j][2] + e.bot[k2][2]) / 2 <= e.d + 1e-6) continue;   // sidan vetter bort
           yta(c, [e.bot[j], e.bot[k2], e.top[k2], e.top[j]]);
           if (glas) c.fillStyle = f;
           else if (e.vagg && typeof st.vaggSida === 'string') c.fillStyle = st.vaggSida;
+          else if (nh2 > 4) {   // runda: skuggan efter sidans riktning på skärmen
+            var sx = e.bot[k2][0] - e.bot[j][0], sy = e.bot[k2][1] - e.bot[j][1], sl = Math.sqrt(sx * sx + sy * sy) || 1;
+            c.fillStyle = skugga(f, 0.7 + 0.14 * Math.abs(sx / sl));
+            if (!(st.mobel === 'kontur' && !e.vagg)) { c.strokeStyle = c.fillStyle; c.lineWidth = 1; c.stroke(); }   // inga glipor mellan bitarna
+          }
           else c.fillStyle = skugga(f, e.vagg ? st.vaggSida[j % 2] : (j % 2 ? 0.7 : 0.84));
           if (st.mobel === 'kontur' && !e.vagg) { c.strokeStyle = st.monoKant || f; c.lineWidth = 1.5 * px; c.stroke(); }
           else c.fill();
@@ -513,5 +547,5 @@ var Hus3D = (function () {
     return bast;
   }
 
-  return {scen: scen, delar: delar, rita: rita, traff: traff, traffMobel: traffMobel, tillPlan: tillPlan, MOBEL_MATT: MOBEL_MATT, etiketter: etiketter, lampor: lampor, centroid: centroid, inuti: inuti, VH: VH};
+  return {scen: scen, delar: delar, formHorn: formHorn, rita: rita, traff: traff, traffMobel: traffMobel, tillPlan: tillPlan, MOBEL_MATT: MOBEL_MATT, etiketter: etiketter, lampor: lampor, centroid: centroid, inuti: inuti, VH: VH};
 })();

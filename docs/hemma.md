@@ -241,3 +241,9 @@ Office och ingen ankomsthälsning. Tysta timmar 22–07 som standard (jobbet 19�
   till i `DEVICE_KEYS` på servern (`proxy/fish/satt-upp.command`), eller så används jobbets.
 - **Test:** `python3 tools/orti-connect/mockserver.py "$PWD" 8800 &` och ett Chrome-test med en låtsad Fish-server.
 
+
+### Bordens form (2026-12-20)
+
+Ett bord kan vara rektangulärt, ha rundade hörn (`form: 'rundad'`) eller vara runt eller ovalt (`form: 'rund'`, en ellips i
+bredd × djup, på en pelarfot). Formen sätts i husportalen och ligger per möbel i `hus.mobler` (`andra[nyckel].form` eller
+`extra[i].form`). `Hus3D.formHorn` ger formens hörn; båda renderarna (canvas och WebGL) ritar delar med fler än fyra hörn.
