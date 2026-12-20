@@ -94,11 +94,13 @@ for a, r in modell['rum'].items():
 json.dump(modell, open('modell.json', 'w'), indent=0)
 
 # tv/hus3d-modell.js (kompakt): python3 bygg.py > logg; filen skrivs till ../../tv/hus3d-modell.js
+# Det skannern missade, som Yuri berättat: [kategori, x, y, bredd, djup, underkant, överkant, vridning]
+TILLAGT = {'kimmi': [['bed', 10.89, 14.4, 1.5, 2.0, 0.0, 0.5, 90]]}   # 2026-12-20: 150 × 200, mitt i rummet, mot väggen
 ut = {'px': 90, 'skannat': '2026-12-20', 'rum': {}}
 for a, r in modell['rum'].items():
     ut['rum'][a] = {'golv': r['golv'], 'v': [v['p'] for v in r['vaggar']],
                     'o': [[o['typ'][0]] + o['p'] + o['y'] for o in r['oppningar']],
-                    's': [[s['kat'], s['c'][0], s['c'][1], s['b'], s['d'], round(s['h'][0], 2), round(s['h'][1], 2), s['yaw']] for s in r['saker']]}
+                    's': [[s['kat'], s['c'][0], s['c'][1], s['b'], s['d'], round(s['h'][0], 2), round(s['h'][1], 2), s['yaw']] for s in r['saker']] + TILLAGT.get(a, [])}
 import os
 mal = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tv', 'hus3d-modell.js')
 huvud = open(mal).read().split('window.HUS3D_MODELL')[0]

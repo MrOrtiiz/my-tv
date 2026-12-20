@@ -196,7 +196,11 @@ rätt rum när den läggs i området i Home Assistant (Inställningar → Områd
 (`tv/hus3d.js`, canvas, bara ES5). Rummen är skannade med iPhone (UGScan, RoomPlan) och satta efter planritningen
 (`tv/hus3d-modell.js`, byggs av `tools/hus3d/`, se README där); Jewels rum och balkongen ritas från planritningen tills de
 är skannade. Dra för att vrida och luta, tryck på ett rum för att välja det. Rum med tänd lampa lyser gult. Skriptet och
-modellen laddas första gången 3D visas.
+modellen laddas första gången 3D visas. Möblerna byggs av delar (säng med gavel, kuddar och täcke, soffa med rygg och
+armstöd, stolar och bord med ben, skåp med dörrar, toalett, handfat, badkar). Klarar plattan WebGL och ES-moduler ritas
+huset med Three.js (`tv/hus3d-gl.js`, r170 från jsDelivr): ljus, skuggor och en lampa per rum som tänds med rummets
+lampor; annars, eller tills Three.js har laddats, canvas-vyn. Kimmis säng (150 × 200) är tillagd för hand i
+`tools/hus3d/bygg.py` (TILLAGT), skannern missade den.
 
 **Flytta möbler** (knappen överst i fönstret): dra en möbel dit den ska stå, tryck på den för *Vrid* (90°) eller
 *Ta bort*, och lägg till nya under *Lägg till*. *Återställ möblerna* tar tillbaka standardplanen. Placeringen sparas i

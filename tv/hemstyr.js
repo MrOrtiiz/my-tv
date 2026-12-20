@@ -1041,7 +1041,7 @@ var HemStyr = (function () {
   })();
   var HUS_DELAR = ['belysning', 'media', 'kameror', 'stadning', 'flaktar', 'gardiner', 'sakerhet'];
   var hus = {ok: false, laddar: false, t: 0, omr: {}, namn: {}, val: '', red: false, mval: -1, drar: null,
-    vy: '', yaw: 0.6, tilt: 0.95, vrider: null, d3: 0};   // d3: 0 = inte laddad, 1 = laddar, 2 = klar, -1 = fel
+    vy: '', yaw: 0.6, tilt: 0.95, vrider: null, d3: 0, scen: null, scenNyckel: '', glvy: null, glFel: false};   // d3: 0 = inte laddad, 1 = laddar, 2 = klar, -1 = fel
 
   /** Områdena från Home Assistant: entitet → område (entitetens eget, annars enhetens). */
   function husLadda() {
@@ -1227,7 +1227,7 @@ var HemStyr = (function () {
   function hus3dLadda() {
     if (hus.d3) return;
     hus.d3 = 1;
-    var filer = ['hus3d-modell.js', 'hus3d.js'], n = 0;
+    var filer = ['hus3d-modell.js', 'hus3d.js', 'hus3d-gl.js'], n = 0;
     function nasta() {
       if (n >= filer.length) { hus.d3 = window.Hus3D ? 2 : -1; if (opened && grp.key === 'huset' && !sheetId) drawHusGroup(); return; }
       var sc = document.createElement('script');
@@ -1238,7 +1238,8 @@ var HemStyr = (function () {
     }
     nasta();
   }
-  /** 3D-vyn i stället för ritningen: canvas, dra för att vrida och luta, tryck på ett rum för att välja det. */
+  /** 3D-vyn i stället för ritningen: Three.js (tv/hus3d-gl.js) när plattan klarar WebGL, annars canvas (tv/hus3d.js).
+   *  Dra för att vrida och luta, tryck på ett rum för att välja det. */
   function hus3dPlan(c, plan, all, groups) {
     c.appendChild(plan);
     if (hus.d3 !== 2) {
@@ -1255,23 +1256,46 @@ var HemStyr = (function () {
       var u = hus.ok ? husUnder(r, all, groups) : '';
       if (u) under[r.a] = u.length > 22 ? u.slice(0, 21) + '…' : u;
     }
-    var sc = Hus3D.scen({rum: rum, mobler: husMobler(), oppna: HUS_OPPNA, fonster: HUS_FONSTER});
-    var cv = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1);
-    var bw = plan.clientWidth || 640, bh = plan.clientHeight || 852;
-    cv.width = Math.round(bw * dpr); cv.height = Math.round(bh * dpr);
-    cv.className = 'hs-hus-3d';
-    plan.appendChild(cv);
+    var mob = husMobler(), nyckel = JSON.stringify(mob);
+    if (!hus.scen || hus.scenNyckel !== nyckel) {
+      hus.scen = Hus3D.scen({rum: rum, mobler: mob, oppna: HUS_OPPNA, fonster: HUS_FONSTER});
+      hus.scenNyckel = nyckel;
+      hus.glvy = null;   // ny scen: Three-vyn byggs om
+    }
+    var sc = hus.scen, bw = plan.clientWidth || 960, bh = plan.clientHeight || 852, dpr = Math.min(2, window.devicePixelRatio || 1);
     function vy() {
       return {yaw: hus.yaw, tilt: hus.tilt, val: hus.val, ljus: ljus, namn: namn, under: under,
         valFarg: root && /st-hud/.test(root.className) ? '#E9C46A' : '#FFFFFF'};
     }
+    var yta, ritaNu, traffNu;
+    if (window.Hus3DGL && Hus3DGL.status() === 2) {
+      if (!hus.glvy) { try { hus.glvy = Hus3DGL.skapa(sc); } catch (e) { hus.glvy = null; hus.glFel = true; } }
+    } else if (window.Hus3DGL && Hus3DGL.status() === 0 && !hus.glFel) {
+      Hus3DGL.ladda(function (ok) { if (ok && opened && grp.key === 'huset' && !sheetId) drawHusGroup(); });
+    }
+    if (hus.glvy) {
+      var gv = hus.glvy;
+      yta = gv.el;
+      plan.appendChild(yta);
+      gv.storlek(bw, bh, dpr);
+      ritaNu = function () { gv.rita(vy()); };
+      traffNu = function (x, y) { return gv.traff(x, y); };
+    } else {
+      var cv = document.createElement('canvas');
+      cv.width = Math.round(bw * dpr); cv.height = Math.round(bh * dpr);
+      cv.className = 'hs-hus-3d';
+      plan.appendChild(cv);
+      yta = cv;
+      ritaNu = function () { Hus3D.rita(cv, sc, vy()); };
+      traffNu = function (x, y) { return Hus3D.traff(cv, sc, vy(), x * cv.width / bw, y * cv.height / bh); };
+    }
     var ritaPa = false;
-    function rita() { ritaPa = false; Hus3D.rita(cv, sc, vy()); }
+    function rita() { ritaPa = false; ritaNu(); }
     rita();
     function pos(e) {
       var t = e.touches && e.touches.length ? e.touches[0] : (e.changedTouches && e.changedTouches.length ? e.changedTouches[0] : e);
-      var b = cv.getBoundingClientRect();
-      return [(t.clientX - b.left) * cv.width / b.width, (t.clientY - b.top) * cv.height / b.height, t.clientX, t.clientY];
+      var b = yta.getBoundingClientRect();
+      return [(t.clientX - b.left) * bw / (b.width || bw), (t.clientY - b.top) * bh / (b.height || bh), t.clientX, t.clientY];
     }
     function flytta(e) {
       var d = hus.vrider;
@@ -1284,7 +1308,7 @@ var HemStyr = (function () {
       hus.tilt = Math.max(0.3, Math.min(1.2, d.tilt - dy * 0.004));
       if (!ritaPa) { ritaPa = true; (window.requestAnimationFrame || function (f) { setTimeout(f, 30); })(rita); }
     }
-    function slapp(e) {
+    function slapp() {
       var d = hus.vrider;
       document.removeEventListener('touchmove', flytta, false);
       document.removeEventListener('mousemove', flytta, false);
@@ -1293,7 +1317,7 @@ var HemStyr = (function () {
       hus.vrider = null;
       if (!d) return;
       if (!d.rort) {
-        var a = Hus3D.traff(cv, sc, vy(), d.cx, d.cy);
+        var a = traffNu(d.cx, d.cy);
         if (a) hus.val = hus.val === a ? '' : a;
       }
       drawHusGroup();
@@ -1308,8 +1332,8 @@ var HemStyr = (function () {
       document.addEventListener('touchend', slapp, false);
       document.addEventListener('mouseup', slapp, false);
     }
-    cv.addEventListener('touchstart', borja, false);
-    cv.addEventListener('mousedown', borja, false);
+    yta.ontouchstart = borja;
+    yta.onmousedown = borja;
   }
 
   /** Möblerna går att dra (finger eller mus); ett tryck utan att dra väljer möbeln. */
