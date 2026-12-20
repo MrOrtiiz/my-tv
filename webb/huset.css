@@ -94,7 +94,17 @@ input.farg { width: 38px; height: 34px; padding: 2px; border-radius: 9px; border
   border: 1px solid var(--line); background: rgba(2, 6, 13, .8); }
 #handvideo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transform: scaleX(-1); opacity: .85; }
 #handtxt { margin: 0; padding: 5px 8px; font-size: 11.5px; color: var(--ice); }
-#handpek { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; pointer-events: none; z-index: 5;
-  border: 3px solid var(--gold); box-shadow: 0 0 14px rgba(217, 164, 65, .6); transition: background .1s; }
-#handpek.nyp { background: rgba(217, 164, 65, .55); transform-origin: center; }
+.handpek { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; pointer-events: none; z-index: 5;
+  border: 3px solid var(--gold); box-shadow: 0 0 14px rgba(217, 164, 65, .6); }
+.handpek.v { border-color: #5FA2DE; box-shadow: 0 0 14px rgba(95, 162, 222, .6); }
+.handpek.nyp { background: rgba(217, 164, 65, .55); }
+.handpek.v.nyp { background: rgba(95, 162, 222, .55); }
+.handpek[data-f]:not([data-f=""])::after { content: attr(data-f); position: absolute; left: 36px; top: 4px; white-space: nowrap; font-size: 12px;
+  font-weight: 650; color: var(--white); background: rgba(2, 6, 13, .8); padding: 2px 7px; border-radius: 8px; }
+.handval summary { cursor: pointer; list-style: none; }
+.handval summary::-webkit-details-marker { display: none; }
+.handval[open] summary { margin-bottom: 8px; }
+.handgrid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px 8px; align-items: center; font-size: 13px; margin-bottom: 6px; }
+.handgrid b { font-size: 12px; color: var(--dim); }
+.handgrid select { padding: 6px 8px; font-size: 13px; }
 @media (max-width: 860px) { #handyta { width: 120px; } }

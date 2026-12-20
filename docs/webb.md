@@ -408,9 +408,12 @@ Ritningen och möblerna laddas från `tv/hus3d-modell.js` och `tv/hus3d.js` på 
   till vrids möbeln (5°-steg). Macen: nyp på styrplattan zoomar, två fingrar flyttar vyn när den är inzoomad, och i Safari
   vrider två fingrar en vald möbel.
 - **Handen i luften (knappen Hand):** MediaPipe Hand Landmarker i webbläsaren (kopplingen `mediapipe-hand`, ingen bild
-  lämnar enheten). Pekfingret är markören, nyp = tryck och håll (ta tag i möbel, vägg, handtag eller dra en ruta), vrid
-  handen medan du håller = vrid möbeln (15°-steg), nyp med båda händerna = zooma, i 3D: nyp och dra = vrid huset.
-  `window.HusHand.bild(händer)` tar emot handens punkter (för tester utan kamera).
+  lämnar enheten). Varje hand har en markör (höger guld, vänster blå) som följer pekfingret. Tummen mot ett finger gör
+  det som valts för det fingret och den handen i kortet Handstyrning (sparas i webbläsaren, `webb.hus.hand`): Ta tag
+  (vrid handen för att vrida), Vrid, Välj fler, Dra en ruta, Zooma (handen upp/ner, eller båda händerna isär/ihop),
+  Flytta vyn, Ta bort, Kopiera, Ångra, Avmarkera, 3D av/på eller Inget. Från början: höger pek/lång/ring/lill = Ta tag,
+  Vrid, Välj fler, Avmarkera; vänster = Zooma, Flytta vyn, Ångra, 3D. Byt höger och vänster om kameran tar fel.
+  `window.HusHand.bild(händer, ['Left'|'Right'])` tar emot punkterna (för tester utan kamera).
 - **Rum:** namn och färg, som Paddans plan och lista visar. Kan också döpa om området i Home Assistant.
 - **Enheter:** lampor, media, kameror … per rum ur Home Assistant (Nabu Casa, `hemma.hass.fjarr` och token ur valvet).
   Att byta rum ändrar entitetens område i HA (`config/entity_registry/update`); ärver enheten redan det området tas
