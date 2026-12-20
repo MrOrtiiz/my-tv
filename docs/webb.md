@@ -401,6 +401,9 @@ Ritningen och möblerna laddas från `tv/hus3d-modell.js` och `tv/hus3d.js` på 
 
 - **Möbler:** dra för att flytta (5 cm-steg), det gula handtaget vrider (15°, Shift fritt), bredd, djup, höjd och typ,
   Kopiera, Som skannat, Ta bort, Lägg till (säng, soffor, bord, skåp, kyl …). Piltangenterna flyttar, R vrider, ⌘Z ångrar.
+  Flera på en gång: dra en ruta på golvet, Shift/⌘-klicka, knappen Välj flera (mobilen), Markera allt i rummet eller ⌘A.
+  De valda flyttas tillsammans (dra en av dem eller piltangenterna), vrids som grupp, kopieras eller tas bort.
+  Bordens form: Rektangel, Rundade hörn, Oval eller Rund (`form` per möbel, ritas av `Hus3D.formHorn` på main).
 - **Rum:** namn och färg, som Paddans plan och lista visar. Kan också döpa om området i Home Assistant.
 - **Enheter:** lampor, media, kameror … per rum ur Home Assistant (Nabu Casa, `hemma.hass.fjarr` och token ur valvet).
   Att byta rum ändrar entitetens område i HA (`config/entity_registry/update`); ärver enheten redan det området tas

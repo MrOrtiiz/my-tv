@@ -35,7 +35,8 @@
   // Nya möbler: typ → [namn, bredd, djup, höjd, kategori]
   var NYA = {sang: ['Säng 90', 1.0, 2.0, 0.5, 'bed'], sang150: ['Säng 150', 1.55, 2.05, 0.5, 'bed'], dubbelsang: ['Dubbelsäng 180', 1.85, 2.05, 0.5, 'bed'],
     rakSoffa: ['Soffa', 2.0, 0.85, 0.8, 'sofa'], hornsoffa: ['Hörnsoffa', 2.5, 1.65, 0.8, 'hornsoffa'], fatolj: ['Fåtölj', 0.8, 0.8, 0.8, 'sofa'],
-    soffbord: ['Soffbord', 1.2, 0.7, 0.45, 'table'], matbord: ['Matbord', 2.0, 1.0, 0.75, 'table'], skrivbord: ['Skrivbord', 1.3, 0.65, 0.75, 'table'],
+    soffbord: ['Soffbord', 1.2, 0.7, 0.45, 'table'], matbord: ['Matbord', 2.0, 1.0, 0.75, 'table'],
+    runtBord: ['Runt bord', 1.1, 1.1, 0.75, 'table', 'rund'], ovaltBord: ['Ovalt bord', 1.9, 1.0, 0.75, 'table', 'rund'], skrivbord: ['Skrivbord', 1.3, 0.65, 0.75, 'table'],
     stol: ['Stol', 0.45, 0.5, 0.9, 'chair'], tv: ['TV', 1.3, 0.1, 1.1, 'television'], tvbank: ['TV-bänk', 1.8, 0.4, 0.5, 'storage'],
     byra: ['Byrå', 1.0, 0.5, 0.8, 'storage'], garderob: ['Garderob', 1.0, 0.6, 2.0, 'storage'], bokhylla: ['Bokhylla', 0.8, 0.3, 1.9, 'storage'],
     kyl: ['Kyl', 0.6, 0.65, 1.8, 'refrigerator'], tvatt: ['Tvättmaskin', 0.6, 0.6, 0.85, 'washerdryer']};
@@ -43,6 +44,8 @@
   var TYPER = {light: 'Lampa', switch: 'Brytare', media_player: 'Media', camera: 'Kamera', climate: 'Klimat', fan: 'Fläkt', cover: 'Gardin/port',
     vacuum: 'Dammsugare', lock: 'Lås', humidifier: 'Luftfuktare', water_heater: 'Varmvatten', remote: 'Fjärr', siren: 'Siren'};
 
+  var FORMER = [['', 'Rektangel'], ['rundad', 'Rundade hörn'], ['oval', 'Oval'], ['rund', 'Rund']];
+  var flerLage = false;   // "Välj flera": varje tryck lägger till eller tar bort en möbel (mobilen; på datorn Shift/⌘)
   var M = null, data = null, sc = null, tab = 'mobler', sel = null, rumVal = '', hist = [], laget = '', zoom = 1, pan = [0, 0];
   var BOX = null, tre = {pa: false, yaw: 0.6, tilt: 0.95};
 
@@ -105,6 +108,14 @@
 
   function bygg() {
     sc = Hus3D.scen({rum: RUM.map(function (r) { return {a: r[0], p: []}; }), andra: data.andra, extra: data.extra, plan: data.plan, oppna: [], fonster: [], tomt: []});
+  }
+  /** De valda möblerna (nycklar). sel = {typ: 'm', n: den senast valda, fler: alla valda}. */
+  function valda() { return sel && sel.typ === 'm' ? (sel.fler || [sel.n]) : []; }
+  function valjMobler(lista) { sel = lista.length ? {typ: 'm', n: lista[lista.length - 1], fler: lista.slice()} : null; }
+  function formAv(m) { return Hus3D.formHorn && m.form ? Hus3D.formHorn(m.c[0], m.c[1], m.b, m.d, m.yaw, m.form) : hornen(m); }
+  function taBortAlla(lista) {   // de skannade först, sedan de tillagda bakifrån (så att nycklarna stämmer)
+    lista.filter(function (k) { return !/^x\d+$/.test(k); }).forEach(taBort);
+    lista.filter(function (k) { return /^x\d+$/.test(k); }).sort(function (a, b) { return +b.slice(1) - +a.slice(1); }).forEach(taBort);
   }
   function mobel(nyckel) { for (var i = 0; sc && i < sc.mobler.length; i++) if (sc.mobler[i].nyckel === nyckel) return sc.mobler[i]; return null; }
   function satt(nyckel, v) {   // ändra en möbel: de skannade i andra, de tillagda i extra
@@ -194,11 +205,12 @@
     // Möblerna
     var mg = nod('g', {opacity: tab === 'mobler' ? 1 : 0.55}, s);
     sc.mobler.forEach(function (m) {
-      var vald = sel && sel.typ === 'm' && sel.n === m.nyckel;
-      nod('polygon', {points: pts(hornen(m)), fill: vald ? '#3E5C7A' : '#2A3F55', stroke: vald ? '#D9A441' : '#7FA8C8',
+      var vald = valda().indexOf(m.nyckel) >= 0;
+      nod('polygon', {points: pts(formAv(m)), fill: vald ? '#3E5C7A' : '#2A3F55', stroke: vald ? '#D9A441' : '#7FA8C8',
         'stroke-width': (vald ? 2.4 : 1) * k}, mg);
-      // framsidan (+djup): en kort linje, så att man ser vart möbeln vänder sig
-      var h = hornen(m); nod('line', {x1: r2(h[2][0]), y1: r2(h[2][1]), x2: r2(h[3][0]), y2: r2(h[3][1]), stroke: vald ? '#D9A441' : '#C4E4F2', 'stroke-width': 2 * k, opacity: 0.7}, mg);
+      // framsidan (+djup): en kort linje, så att man ser vart möbeln vänder sig (inte på runda bord)
+      var h = hornen(m);
+      if (m.form !== 'rund') nod('line', {x1: r2(h[2][0]), y1: r2(h[2][1]), x2: r2(h[3][0]), y2: r2(h[3][1]), stroke: vald ? '#D9A441' : '#C4E4F2', 'stroke-width': 2 * k, opacity: 0.7}, mg);
     });
     // Namnen (och antal enheter under Enheter)
     var ng = nod('g', {'pointer-events': 'none'}, s);
@@ -211,7 +223,12 @@
     });
     // Markering och handtag
     var hg = nod('g', {}, s);
-    if (sel && sel.typ === 'm') {
+    if (drag && drag.typ === 'ruta' && drag.slut) {   // rutan när man drar runt flera
+      var r0 = drag.start, r1 = drag.slut;
+      nod('rect', {x: r2(Math.min(r0[0], r1[0])), y: r2(Math.min(r0[1], r1[1])), width: r2(Math.abs(r1[0] - r0[0])), height: r2(Math.abs(r1[1] - r0[1])),
+        fill: 'rgba(217,164,65,0.12)', stroke: '#D9A441', 'stroke-width': 1.5 * k, 'stroke-dasharray': 5 * k + ' ' + 3 * k}, hg);
+    }
+    if (valda().length === 1) {
       var m = mobel(sel.n);
       if (m) {
         var hr = vrid(m);
@@ -246,7 +263,7 @@
   }
   function traffMobel(pt) {
     var bast = null, yta = 1e9;
-    sc.mobler.forEach(function (m) { if (inuti(pt, hornen(m)) && m.b * m.d < yta) { bast = m; yta = m.b * m.d; } });
+    sc.mobler.forEach(function (m) { if (inuti(pt, formAv(m)) && m.b * m.d < yta) { bast = m; yta = m.b * m.d; } });
     return bast;
   }
   function traffRekt(lista, pt, tol) {
@@ -268,12 +285,24 @@
       else toast('Tryck på en vägg');
       laget = ''; hint(); drag = null; return;
     }
-    if (h === 'vrid' && sel && sel.typ === 'm') { drag.typ = 'vrid'; }
+    if (h === 'vrid' && valda().length === 1) { drag.typ = 'vrid'; }
     else if (h && /^ande/.test(h) && sel) { drag.typ = 'ande'; drag.ande = +h.slice(4); drag.v = kopia((sel.typ === 'v' ? vaggar() : fonster())[sel.i]); }
     else if (tab === 'mobler') {
-      var m = traffMobel(pt);
-      if (m) { sel = {typ: 'm', n: m.nyckel}; drag.typ = 'mobel'; drag.c0 = m.c.slice(); rumVal = m.rum || rumVid(m.c); }
-      else { sel = null; drag.typ = 'pan'; rumVal = rumVid(pt) || rumVal; }
+      var m = traffMobel(pt), lagg = flerLage || e.shiftKey || e.metaKey || e.ctrlKey, nu = valda();
+      if (m) {
+        if (lagg) {   // lägg till eller ta bort ur de valda
+          var ix = nu.indexOf(m.nyckel);
+          if (ix >= 0) nu.splice(ix, 1); else nu.push(m.nyckel);
+          valjMobler(nu);
+        } else if (nu.indexOf(m.nyckel) < 0) valjMobler([m.nyckel]);
+        else sel.n = m.nyckel;
+        rumVal = m.rum || rumVid(m.c);
+        if (valda().indexOf(m.nyckel) >= 0) {
+          drag.typ = 'mobel'; drag.c0 = {};
+          valda().forEach(function (k2) { var q = mobel(k2); if (q) drag.c0[k2] = [q.c[0], q.c[1], q.yaw]; });
+        } else drag.typ = 'inget';
+      } else if (zoom > 1 && !lagg) { drag.typ = 'pan'; drag.tom = true; drag.lagg = false; }
+      else { drag.typ = 'ruta'; drag.tom = true; drag.lagg = lagg; }
     } else if (tab === 'vaggar') {
       var fi = traffRekt(fonster(), pt, 6 * k), vi = fi >= 0 ? -1 : traffRekt(vaggar(), pt, 6 * k);
       if (fi >= 0) { sel = {typ: 'f', i: fi}; drag.typ = 'flytta'; drag.v = kopia(fonster()[fi]); }
@@ -293,13 +322,19 @@
     if (!drag) return;
     if (!drag.flyttat && Math.abs(e.clientX - drag.klient[0]) + Math.abs(e.clientY - drag.klient[1]) < 4) return;
     var pt = punkt(e), dx = pt[0] - drag.start[0], dy = pt[1] - drag.start[1];
-    if (!drag.flyttat) { drag.flyttat = true; if (drag.typ !== 'pan') hist.push(drag.fore); $('undo').disabled = !hist.length; }
+    if (!drag.flyttat) { drag.flyttat = true; if (drag.typ !== 'pan' && drag.typ !== 'ruta' && drag.typ !== 'inget') hist.push(drag.fore); $('undo').disabled = !hist.length; }
     if (drag.typ === 'pan') {
       if (zoom <= 1) return;
       var skala = mpp();
+      drag.tom = false;
       pan = [drag.pan0[0] - (e.clientX - drag.klient[0]) * skala, drag.pan0[1] - (e.clientY - drag.klient[1]) * skala];
-    } else if (drag.typ === 'mobel') {
-      satt(sel.n, {x: r2(snap(drag.c0[0] + dx)), y: r2(snap(drag.c0[1] + dy))});
+    } else if (drag.typ === 'inget') {
+      return;
+    } else if (drag.typ === 'ruta') {
+      drag.slut = pt; drag.tom = false;
+    } else if (drag.typ === 'mobel') {   // alla valda flyttas lika mycket
+      var sx2 = snap(dx), sy2 = snap(dy);
+      Object.keys(drag.c0).forEach(function (k2) { var c0 = drag.c0[k2]; satt(k2, {x: r2(c0[0] + sx2), y: r2(c0[1] + sy2), r: c0[2]}); });
     } else if (drag.typ === 'vrid') {
       var m = mobel(sel.n); if (!m) return;
       var vinkel = Math.atan2(pt[1] - m.c[1], pt[0] - m.c[0]) * 180 / Math.PI - 90;
@@ -315,12 +350,25 @@
       else { if (drag.ande === 0) y0 = Math.min(y1 - 0.05, snap(y0 + dy)); else y1 = Math.max(y0 + 0.05, snap(y1 + dy)); }
       l2[sel.i] = [r2(x0), r2(y0), r2(x1), r2(y1)];
     }
-    if (!ram) ram = requestAnimationFrame(function () { ram = 0; if (drag && drag.typ !== 'pan') bygg(); rita(); });
+    if (!ram) ram = requestAnimationFrame(function () { ram = 0; if (drag && drag.typ !== 'pan' && drag.typ !== 'ruta') bygg(); rita(); });
   }
   function upp() {
     if (!drag) return;
     var d = drag; drag = null;
-    if (d.flyttat && d.typ !== 'pan') { bygg(); rita(); panel(); spara(); }
+    if (d.typ === 'ruta' && d.slut) {   // alla möbler vars mitt ligger i rutan
+      var x0 = Math.min(d.start[0], d.slut[0]), x1 = Math.max(d.start[0], d.slut[0]), y0 = Math.min(d.start[1], d.slut[1]), y1 = Math.max(d.start[1], d.slut[1]);
+      var nu = d.lagg ? valda() : [];
+      sc.mobler.forEach(function (m) { if (m.c[0] >= x0 && m.c[0] <= x1 && m.c[1] >= y0 && m.c[1] <= y1 && nu.indexOf(m.nyckel) < 0) nu.push(m.nyckel); });
+      valjMobler(nu); rita(); panel();
+      if (nu.length > 1) toast(nu.length + ' möbler valda');
+      return;
+    }
+    if (d.tom && !d.flyttat && tab === 'mobler') {   // tryck på golvet: välj rummet, och avmarkera (inte i Välj flera)
+      rumVal = rumVid(d.start) || rumVal;
+      if (!d.lagg) sel = null;
+      rita(); panel(); return;
+    }
+    if (d.flyttat && d.typ !== 'pan' && d.typ !== 'inget') { bygg(); rita(); panel(); spara(); }
   }
 
   function gorDorr(i, pt) {
@@ -353,7 +401,8 @@
     return i;
   }
   function hint() {
-    var t = {mobler: 'Dra en möbel för att flytta den. Det gula handtaget vrider den.', rum: 'Tryck på ett rum för att byta namn eller färg.',
+    var t = {mobler: flerLage ? 'Tryck på möblerna du vill välja, eller dra en ruta runt dem. Dra en vald för att flytta alla.'
+        : 'Dra en möbel för att flytta den, det gula handtaget vrider. Dra en ruta på golvet (eller Shift-klicka) för att välja flera.', rum: 'Tryck på ett rum för att byta namn eller färg.',
       enheter: 'Tryck på ett rum för att se och flytta dess enheter.', vaggar: 'Tryck på en vägg eller ett fönster. Dra för att flytta, de gula rutorna förlänger.'}[tab];
     if (laget === 'dorr') t = 'Tryck på väggen där dörren ska vara.';
     $('hint').textContent = t;
@@ -364,8 +413,66 @@
     hint();
   }
 
+  function formKnappar(foralder, lista) {   // bordens form: rektangel, rundade hörn, oval, rund
+    var bord = lista.filter(function (m) { return m.kat === 'table'; });
+    if (!bord.length) return;
+    var f = el('div', 'rad knappar', foralder); el('span', '', f, bord.length > 1 ? 'Borden' : 'Form');
+    FORMER.forEach(function (fo) {
+      var nu = bord.every(function (m) { return fo[0] === 'oval' ? m.form === 'rund' && Math.abs(m.b - m.d) > 0.01 : fo[0] === 'rund' ? m.form === 'rund' && Math.abs(m.b - m.d) <= 0.01 : (m.form || '') === fo[0]; });
+      var b = knapp(f, fo[1], function () {
+        andra(function () {
+          bord.forEach(function (m) {
+            var v = {x: m.c[0], y: m.c[1], r: m.yaw, form: fo[0] === 'oval' ? 'rund' : fo[0]};
+            if (fo[0] === 'rund') { var dia = r2(Math.max(0.6, Math.min(m.b, m.d) > 0.3 ? (m.b + m.d) / 2 : m.b)); v.b = dia; v.d = dia; }
+            if (fo[0] === 'oval' && Math.abs(m.b - m.d) <= 0.01) { v.b = r2(m.b * 1.6); v.d = r2(m.d); }
+            satt(m.nyckel, v);
+          });
+        }, 'Formen är ändrad');
+      }, 'chip');
+      b.setAttribute('aria-pressed', nu ? 'true' : 'false');
+    });
+  }
   function panelMobler(p) {
-    var m = sel && sel.typ === 'm' ? mobel(sel.n) : null;
+    var lista = valda().map(mobel).filter(Boolean);
+    var vl = el('div', 'rad knappar', p);
+    var fb = knapp(vl, flerLage ? 'Välj flera: på' : 'Välj flera', function () { flerLage = !flerLage; panel(); hint(); });
+    fb.setAttribute('aria-pressed', flerLage ? 'true' : 'false');
+    if (rumVal) knapp(vl, 'Markera allt i ' + rumNamn(rumVal), function () {
+      valjMobler(sc.mobler.filter(function (m) { return (m.rum || rumVid(m.c)) === rumVal; }).map(function (m) { return m.nyckel; })); rita(); panel();
+    });
+    if (lista.length) knapp(vl, 'Avmarkera', function () { sel = null; rita(); panel(); });
+    if (lista.length > 1) {
+      var fk = el('section', 'card', p);
+      el('h2', '', fk, lista.length + ' möbler valda');
+      el('p', 'dim', fk, 'Dra någon av dem för att flytta alla. Piltangenterna flyttar dem också.');
+      var cx = 0, cy = 0; lista.forEach(function (m) { cx += m.c[0]; cy += m.c[1]; }); cx /= lista.length; cy /= lista.length;
+      var vr2 = el('div', 'rad knappar', fk); el('span', '', vr2, 'Vrid gruppen');
+      [-90, -15, 15, 90].forEach(function (dg) {
+        knapp(vr2, (dg > 0 ? '+' : '−') + Math.abs(dg) + '°', function () {
+          var a = dg * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+          andra(function () {
+            lista.forEach(function (m) {
+              var x = m.c[0] - cx, y = m.c[1] - cy;
+              satt(m.nyckel, {x: r2(cx + x * ca - y * sa), y: r2(cy + x * sa + y * ca), r: (((m.yaw + dg) % 360) + 360) % 360});
+            });
+          });
+        });
+      });
+      formKnappar(fk, lista);
+      var gk = el('div', 'rad knappar', fk);
+      knapp(gk, 'Kopiera alla', function () {
+        andra(function () {
+          var nya = [];
+          lista.forEach(function (m) {
+            data.extra.push({t: 'egen', kat: m.kat, form: m.form || undefined, b: r2(m.b), d: r2(m.d), h: r2(m.z1), x: r2(m.c[0] + 0.3), y: r2(m.c[1] + 0.3), r: m.yaw});
+            nya.push('x' + (data.extra.length - 1));
+          });
+          valjMobler(nya);
+        }, 'Kopierade');
+      });
+      knapp(gk, 'Ta bort alla', function () { andra(function () { taBortAlla(valda()); sel = null; }, lista.length + ' borttagna'); }, 'ghost farlig');
+    }
+    var m = lista.length === 1 ? lista[0] : null;
     if (m) {
       var kort = el('section', 'card', p), ex = /^x(\d+)$/.exec(m.nyckel);
       el('h2', '', kort, (KAT[m.kat] || 'Möbel') + (m.rum ? ' · ' + rumNamn(m.rum) : ''));
@@ -378,13 +485,14 @@
       tal(g, 'Bredd m', m.b, function (v) { andra(function () { satt(m.nyckel, {b: v, x: m.c[0], y: m.c[1], r: m.yaw}); }); });
       tal(g, 'Djup m', m.d, function (v) { andra(function () { satt(m.nyckel, {d: v, x: m.c[0], y: m.c[1], r: m.yaw}); }); });
       tal(g, 'Höjd m', m.z1, function (v) { andra(function () { satt(m.nyckel, {h: v, x: m.c[0], y: m.c[1], r: m.yaw}); }); });
+      formKnappar(kort, [m]);
       var vr = el('div', 'rad knappar', kort); el('span', '', vr, 'Vrid ' + Math.round(m.yaw) + '°');
       [-90, -15, 15, 90].forEach(function (d) {
         knapp(vr, (d > 0 ? '+' : '−') + Math.abs(d) + '°', function () { andra(function () { satt(m.nyckel, {x: m.c[0], y: m.c[1], r: (((m.yaw + d) % 360) + 360) % 360}); }); });
       });
       var bk = el('div', 'rad knappar', kort);
       knapp(bk, 'Kopiera', function () {
-        andra(function () { data.extra.push({t: 'egen', kat: m.kat, b: r2(m.b), d: r2(m.d), h: r2(m.z1), x: r2(m.c[0] + 0.3), y: r2(m.c[1] + 0.3), r: m.yaw}); sel = {typ: 'm', n: 'x' + (data.extra.length - 1)}; }, 'Kopierad');
+        andra(function () { data.extra.push({t: 'egen', kat: m.kat, form: m.form || undefined, b: r2(m.b), d: r2(m.d), h: r2(m.z1), x: r2(m.c[0] + 0.3), y: r2(m.c[1] + 0.3), r: m.yaw}); valjMobler(['x' + (data.extra.length - 1)]); }, 'Kopierad');
       });
       if (!ex && data.andra[m.nyckel]) knapp(bk, 'Som skannat', function () { andra(function () { delete data.andra[m.nyckel]; }, 'Tillbaka som skannad'); });
       knapp(bk, 'Ta bort', function () { andra(function () { taBort(m.nyckel); sel = null; }, 'Borttagen'); }, 'ghost farlig');
@@ -396,7 +504,7 @@
     Object.keys(NYA).forEach(function (t) {
       knapp(lista, NYA[t][0], function () {
         var c = rumVal && rumPoly(rumVal) ? mitt(rumPoly(rumVal)) : sc.c, n = NYA[t];
-        andra(function () { data.extra.push({t: 'egen', kat: n[4], b: n[1], d: n[2], h: n[3], x: r2(snap(c[0])), y: r2(snap(c[1])), r: 0}); sel = {typ: 'm', n: 'x' + (data.extra.length - 1)}; }, n[0] + ' tillagd');
+        andra(function () { data.extra.push({t: 'egen', kat: n[4], form: n[5], b: n[1], d: n[2], h: n[3], x: r2(snap(c[0])), y: r2(snap(c[1])), r: 0}); valjMobler(['x' + (data.extra.length - 1)]); }, n[0] + ' tillagd');
       }, 'chip');
     });
     var borta = Object.keys(data.andra).filter(function (k) { return data.andra[k].bort && !/^x/.test(k); });
@@ -660,7 +768,7 @@
       if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); angra(); return; }
       if (sel && (e.key === 'Backspace' || e.key === 'Delete')) {
         e.preventDefault();
-        if (sel.typ === 'm') andra(function () { taBort(sel.n); sel = null; }, 'Borttagen');
+        if (sel.typ === 'm') andra(function () { taBortAlla(valda()); sel = null; }, 'Borttagen');
         else andra(function () { (sel.typ === 'v' ? egenPlan().vaggar : egenPlan().fonster).splice(sel.i, 1); sel = null; }, 'Borttagen');
         return;
       }
@@ -668,11 +776,12 @@
       if (pil && sel) {
         e.preventDefault(); var st = e.shiftKey ? 0.25 : 0.05;
         andra(function () {
-          if (sel.typ === 'm') { var m = mobel(sel.n); satt(sel.n, {x: r2(m.c[0] + pil[0] * st), y: r2(m.c[1] + pil[1] * st), r: m.yaw}); }
+          if (sel.typ === 'm') valda().forEach(function (k2) { var m = mobel(k2); if (m) satt(k2, {x: r2(m.c[0] + pil[0] * st), y: r2(m.c[1] + pil[1] * st), r: m.yaw}); });
           else { var w = (sel.typ === 'v' ? egenPlan().vaggar : egenPlan().fonster), v = w[sel.i]; w[sel.i] = [r2(v[0] + pil[0] * st), r2(v[1] + pil[1] * st), r2(v[2] + pil[0] * st), r2(v[3] + pil[1] * st)]; }
         });
       }
-      if (e.key === 'r' && sel && sel.typ === 'm') { var mm = mobel(sel.n); andra(function () { satt(sel.n, {x: mm.c[0], y: mm.c[1], r: (mm.yaw + (e.shiftKey ? 270 : 90)) % 360}); }); }
+      if ((e.metaKey || e.ctrlKey) && e.key === 'a' && tab === 'mobler') { e.preventDefault(); valjMobler(sc.mobler.map(function (q) { return q.nyckel; })); rita(); panel(); return; }
+      if (e.key === 'r' && valda().length === 1) { var mm = mobel(sel.n); andra(function () { satt(sel.n, {x: mm.c[0], y: mm.c[1], r: (mm.yaw + (e.shiftKey ? 270 : 90)) % 360}); }); }
       if (e.key === 'Escape') { sel = null; laget = ''; rita(); panel(); }
     });
     window.addEventListener('resize', function () { rita(); if (tre.pa) rita3d(); });

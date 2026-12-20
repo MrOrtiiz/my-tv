@@ -74,6 +74,7 @@ h2 { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--white); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); background: rgba(196, 228, 242, .06); font-size: 13px; font-weight: 600; }
 .chip:active { background: rgba(217, 164, 65, .25); }
+.chip[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: rgba(217, 164, 65, .12); }
 .rumrad { display: flex; align-items: center; gap: 8px; padding: 5px 6px; margin: 0 -6px; border-radius: 10px; }
 .rumrad.vald { background: rgba(217, 164, 65, .12); }
 .rumrad .namn { flex: 1; }
