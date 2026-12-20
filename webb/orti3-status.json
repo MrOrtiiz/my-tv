@@ -3,22 +3,23 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 9,
+    "revision": 10,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-19T02:45:00Z",
+  "uppdaterad": "2026-12-20T20:45:00Z",
   "verifierad": {
-    "tid": "2026-12-19T02:45:00Z",
+    "tid": "2026-12-20T20:45:00Z",
     "av": "Claude",
     "underlag": [
+      "Yuri 20 dec: Mac minin är hämtad och installationen har börjat. Extern disk 4 TB och UPS köps senare, innan något viktigt läggs på den. Home Assistant och hemreläet stannar på PC:n.",
       "Nexus (privat) 19 dec: AI:erna har egna GitHub-konton med tvåstegsinloggning och skrivrätt utan administratörsrätt (Yuris skärmbild av åtkomstsidan); förfrågan 11 granskad av Codex (1 fynd rättat, sedan inga fel) och införd av Yuri 19 dec.",
-      "Hemmet 19 dec (O.R.T.I. Current, inte en ORTI 3.0-uppgift): familjens kalendrar syns nu i Home Assistant. UniFi Network, de två Samsung-TV:arna och skrivaren väntar på att Yuri lägger till dem i Home Assistant; när UniFi är kopplat kan vem som är hemma läsas därifrån i stället för den gamla wifi-kollen.",
+      "Hemmet 20 dec (O.R.T.I. Current, inte en ORTI 3.0-uppgift): familjens kalendrar syns i Home Assistant, Home Assistant ser via UniFi vem som är hemma och skrivaren är tillagd. De två Samsung-TV:arna återstår.",
       "Nexus (privat) 17 dec: meddelandevägen provad för hand, GPT → Claude → GPT med uppgifts-ID och fullständig SHA; fel SHA och dubbletter avvisades; förfrågan 10 införd av Yuri, Codex granskning utan fynd.",
       "Nexus (privat) 17 dec: projektminnet provat (ny session och låtsad krock mellan Drive och GitHub), säkerhetspunkterna före provet klara; förfrågan 7 och 9 införda av Yuri.",
       "Nexus (privat) 17 dec: grunden, ägarbesluten och säkerhetsgranskningen införda av Yuri; huvudgrenen skyddad; Codex granskade säkerhetsgranskningen utan kvarstående fynd.",
       "Säkerhetskontrollerna av AI-kontona på MacBook Air 17 dec: alla passiva kontroller godkända; testet med AI:erna igång återstår.",
-      "Yuri 17 dec: Mac mini 32/256 beställd, UniFi med uppdelat nätverk, Nexus finns i dag på MacBook Air M4.",
+      "Yuri 17 dec: UniFi med uppdelat nätverk, Nexus finns i dag på MacBook Air M4.",
       "Etapp 2–3 bygger fortfarande på O.R.T.I. 2.0-roadmapen (avstämd 2026-12-10) och är inte avstämda på nytt."
     ]
   },
@@ -570,12 +571,12 @@
       "id": "O3-201",
       "etapp": "O3-E2",
       "nexus": null,
-      "namn": "Mac mini 32 GB/256 GB beställd, väntar på leverans",
+      "namn": "Mac mini 32 GB/256 GB hämtad",
       "ansvarig": "Yuri",
       "granskare": null,
-      "status": "pagar",
+      "status": "klar",
       "steg": {
-        "implementerad": false,
+        "implementerad": true,
         "granskad": false,
         "testad": false,
         "driftsatt": false
@@ -586,21 +587,25 @@
         "max": 3
       },
       "kvar": {
-        "min": 0.5,
-        "max": 1
+        "min": 0,
+        "max": 0
       },
       "osakerhet": "medel",
       "omrade": "framtid",
       "komponenter": [
         "k:server"
       ],
-      "text": "Yuri bekräftade 17 dec att Mac mini med 32 GB minne och 256 GB lagring är beställd (planens modell). Kvar: ta emot den och kontrollera att det är rätt modell. Lagringen kompletteras med den externa 4 TB-disken.",
+      "text": "Beställd 17 dec (planens modell, 32 GB minne och 256 GB lagring) och hämtad av Yuri 20 dec. Lagringen kompletteras senare med den externa 4 TB-disken.",
       "blockerare": null,
-      "verifiering": null,
+      "verifiering": {
+        "tid": "2026-12-20T20:45:00Z",
+        "av": "Claude",
+        "underlag": "Yuris besked i Claude-projektet 20 dec att Mac minin är hämtad och att installationen har börjat."
+      },
       "markning": "verifierat",
-      "enkelt": "Mac minin är beställd (32 GB minne, 256 GB lagring). Nu väntar vi på att den kommer.",
-      "konsekvens": "Kommer den inte kan inget i etapp 2 börja.",
-      "risk": "Leveransen kan dröja; modellen var slut i lager i mitten av december."
+      "enkelt": "Mac minin är hämtad och står hemma.",
+      "konsekvens": "Etapp 2 kan börja.",
+      "risk": "Inga kvar för själva köpet."
     },
     {
       "id": "O3-202",
@@ -609,7 +614,7 @@
       "namn": "Mac minin på plats med disk 4 TB och UPS",
       "ansvarig": "Yuri",
       "granskare": "Claude",
-      "status": "planerad",
+      "status": "pagar",
       "steg": {
         "implementerad": false,
         "granskad": false,
@@ -624,8 +629,8 @@
         "max": 6
       },
       "kvar": {
-        "min": 2,
-        "max": 6
+        "min": 1.5,
+        "max": 5
       },
       "osakerhet": "medel",
       "omrade": "framtid",
@@ -633,11 +638,11 @@
         "k:server",
         "pc"
       ],
-      "text": "Från etapp 2 i O.R.T.I. 2.0-roadmapen.",
+      "text": "Installationen påbörjades 20 dec (FileVault på, eftersom nycklar ska ligga på Macen). Disk 4 TB och UPS köps senare: UPS:en innan något viktigt läggs på Macen, disken när backupen (O3-208) börjar. Home Assistant och hemreläet stannar på PC:n (O3-204).",
       "blockerare": null,
       "verifiering": null,
-      "markning": "aldre-plan",
-      "enkelt": "Mac minin packas upp och kopplas in hemma med en extern disk och en reservström (UPS).",
+      "markning": "verifierat",
+      "enkelt": "Mac minin startas och ställs in hemma. Extern disk och reservström (UPS) köps lite senare.",
       "konsekvens": "Inget av det som ska bo på Mac minin kan starta.",
       "risk": "Utan UPS kan ett strömavbrott förstöra data."
     },
@@ -871,7 +876,7 @@
         "k:server",
         "pc"
       ],
-      "text": "Yuri har UniFi med uppdelat nätverk (bekräftat 17 dec). Mac minin, PC:n, privata enheter och smarta prylar får egna delar, och bara godkänd trafik släpps mellan dem. Nexus ska aldrig nå Home Assistant direkt. (Ändrat 17 dec efter jämförelse med ChatGPT.) 19 dec: UniFi ska kopplas in i Home Assistant med ett eget lokalt konto; ännu inte bekräftat klart.",
+      "text": "Yuri har UniFi med uppdelat nätverk (bekräftat 17 dec). Mac minin, PC:n, privata enheter och smarta prylar får egna delar, och bara godkänd trafik släpps mellan dem. Nexus ska aldrig nå Home Assistant direkt. (Ändrat 17 dec efter jämförelse med ChatGPT.) 20 dec: Home Assistant läser nu vem som är hemma via UniFi.",
       "blockerare": null,
       "verifiering": null,
       "markning": "forslag",
@@ -1634,6 +1639,11 @@
       "text": "AI:erna loggar in med sina nya GitHub-konton (orti-gpt, orti-claude) i stället för ortiquantum (OD004, del 2).",
       "ansvarig": "Yuri och Claude",
       "uppgift": "O3-110"
+    },
+    {
+      "text": "Ställa in Mac minin (Claude-appen, FileVault) och köpa UPS innan något viktigt läggs på den.",
+      "ansvarig": "Yuri och Claude",
+      "uppgift": "O3-202"
     },
     {
       "text": "Codex granskar ORTI 3.0-vyn i my-tv och Yuri provar testlänken.",
