@@ -417,6 +417,12 @@ body.tv #top .title{font-size:20px}
   </div>
 </footer>
 
+<a href="index.html" id="tillbaka-mytv" hidden aria-label="Tillbaka till My TV">‹ My TV</a>
+<style>#tillbaka-mytv{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:9999;display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(7,21,36,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--gold);font-weight:600;text-decoration:none}#tillbaka-mytv[hidden]{display:none}</style>
+<script>
+// Tillbaka till My TV (2026-12-20): sidan öppnas från Mer → O.R.T.I. Roadmap; i appen på hemskärmen finns ingen bakåtknapp.
+(function(){var tb=document.getElementById('tillbaka-mytv');if(/[?&]tv\b/.test(location.search))return;if(/githack|jsdelivr|localhost|127\.0\.0\.1/.test(location.hostname)||location.protocol==='file:'){tb.hidden=false;if(window.WEBB_home)tb.href=window.WEBB_home('index.html');tb.addEventListener('click',function(e){if(history.length>1&&document.referrer){e.preventDefault();history.back()}})}})();
+</script>
 <script src="roadmap-data.js"></script>
 <script src="hjarna-data.js"></script>
 <script src="../shared/uggla.js"></script>
