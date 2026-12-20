@@ -356,6 +356,13 @@
       "filer": ["webb/huset.js", "tv/hass.js", "tv/hemcc.js", "tv/hemstyr.js", "android/padda.js", "shared/hass-skydd.js", "webb/valv.js", "webb/hejorti.js", "webb/fjarr-ha.js", "docs/hemma.md"], "registrerad": "2026-12-03"
     },
     {
+      "id": "mediapipe-hand", "namn": "Handstyrning (MediaPipe Hand Landmarker)", "kategori": "ai", "status": "aktiv",
+      "vad": "Husportalen (webb/huset.html, knappen Hand): kameran ser handen och pekfingret styr en markör över planritningen. Nyp för att ta tag i möbler och väggar, vrid handen för att vrida, nyp med båda händerna för att zooma. Googles MediaPipe körs i webbläsaren: kamerabilden lämnar aldrig Macen eller mobilen. Koden hämtas från cdn.jsdelivr.net (@mediapipe/tasks-vision 1.5.0) och modellen från storage.googleapis.com. Inget konto, inga nycklar.",
+      "var": ["Mobil"], "konto": "Inget",
+      "nycklar": [], "utanforValvet": "",
+      "filer": ["webb/huset.js", "webb/huset.html"], "registrerad": "2026-12-20"
+    },
+    {
       "id": "ha-claude", "namn": "Claude i Home Assistant (Assist)", "kategori": "hem", "status": "aktiv",
       "vad": "Anthropic-integrationen i Home Assistant: Claude (Haiku) är samtalsagent i Assist, på svenska. O.R.T.I.-fältet i O.R.T.I. Hem på Paddan frågar den (conversation/process). Får styra lampor, media och dammsugaren, aldrig lås, larm, garage eller dörrar.",
       "var": ["Home Assistant", "Paddan"], "konto": "Anthropic Console",

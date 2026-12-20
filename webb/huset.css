@@ -74,6 +74,7 @@ h2 { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--white); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); background: rgba(196, 228, 242, .06); font-size: 13px; font-weight: 600; }
 .chip:active { background: rgba(217, 164, 65, .25); }
+.chip[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: rgba(217, 164, 65, .12); }
 .rumrad { display: flex; align-items: center; gap: 8px; padding: 5px 6px; margin: 0 -6px; border-radius: 10px; }
 .rumrad.vald { background: rgba(217, 164, 65, .12); }
 .rumrad .namn { flex: 1; }
@@ -87,3 +88,13 @@ input.farg { width: 38px; height: 34px; padding: 2px; border-radius: 9px; border
   padding: 10px 16px; border-radius: 12px; background: rgba(12, 32, 51, .96); border: 1px solid var(--line); color: var(--white);
   font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #toast.on { opacity: 1; }
+
+/* Handen i luften: kamerans bild i hörnet och markören */
+#handyta { position: absolute; left: 10px; top: 10px; width: 168px; border-radius: 12px; overflow: hidden; pointer-events: none;
+  border: 1px solid var(--line); background: rgba(2, 6, 13, .8); }
+#handvideo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transform: scaleX(-1); opacity: .85; }
+#handtxt { margin: 0; padding: 5px 8px; font-size: 11.5px; color: var(--ice); }
+#handpek { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; pointer-events: none; z-index: 5;
+  border: 3px solid var(--gold); box-shadow: 0 0 14px rgba(217, 164, 65, .6); transition: background .1s; }
+#handpek.nyp { background: rgba(217, 164, 65, .55); transform-origin: center; }
+@media (max-width: 860px) { #handyta { width: 120px; } }
