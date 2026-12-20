@@ -92,6 +92,9 @@ public class MainActivity extends Activity {
     // Rörelsen blir också binary_sensor.paddan_rorelse i Home Assistant (REST, /api/states), om sidan gett adress och token.
     private Rorelse rorelse;
     private boolean rorelseWanted, dimmed, swallow;
+    // Kameran i vakten (2026-12-20, Yuri: "inaktivera rörelsevakten och låt oss ha bara aktivering vid touch"): av =
+    // skärmen blir svart efter dimMs utan tryck och väcks bara av ett tryck eller "Hej ORTI", kameran används inte.
+    private boolean kameraWanted = true;
     // Nattläget (2026-12-19, Yuri: batteriet tog slut över natten): kameran och "Hej ORTI" av, skärmen svart med lägsta
     // ljuset och sidan osynlig (ritas inte). Ett tryck väcker en minut i taget. Sidan (android/padda.js) slår på och av.
     private boolean natt;
@@ -160,6 +163,7 @@ public class MainActivity extends Activity {
     /** Startar kameran om sidan vill: "ok", "perm" (frågar om kameran), "nocam", "error", "off". */
     private String rorelseStart() {
         if (!rorelseWanted) return "off";
+        if (!kameraWanted) { if (rorelse != null) rorelse.stop(); return "ok"; }   // bara tryck väcker
         if (!camAllowed()) {
             if (Build.VERSION.SDK_INT >= 23) runOnUiThread(new Runnable() { public void run() {
                 requestPermissions(new String[] {android.Manifest.permission.CAMERA}, REQ_CAM);
@@ -846,6 +850,18 @@ public class MainActivity extends Activity {
                 }
             } });
             return "ok";
+        }
+
+        /** Kameran i vakten på eller av (android/padda.js, Prefs 'rorelse.kamera'). Av: skärmen dimmas ändå efter
+         *  tiden utan tryck, men bara ett tryck eller "Hej ORTI" väcker den. */
+        @JavascriptInterface
+        public void rorelseKamera(final boolean on) {
+            runOnUiThread(new Runnable() { public void run() {
+                if (kameraWanted == on) return;
+                kameraWanted = on;
+                if (!on) { if (rorelse != null) rorelse.stop(); }
+                else if (rorelseWanted && !natt) rorelseStart();
+            } });
         }
 
         /** Håll vaken (sidan har något på gång, t.ex. O.R.T.I. svarar). */
