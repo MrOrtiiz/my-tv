@@ -409,6 +409,7 @@
   }
   function panel() {
     var p = $('panel'); p.textContent = '';
+    if (hand.pa) panelHand(p);
     ({mobler: panelMobler, rum: panelRum, enheter: panelEnheter, vaggar: panelVaggar})[tab](p);
     hint();
   }
@@ -832,20 +833,35 @@
   // MARK: - Handen i luften (kameran)
   //
   // MediaPipe Hand Landmarker (Google, körs i webbläsaren: bilden lämnar aldrig datorn eller mobilen). Koden från
-  // cdn.jsdelivr.net, modellen från storage.googleapis.com, inga nycklar. Pekfingret styr en markör över ritningen.
-  //   Nyp (tummen mot pekfingret)   = tryck och håll: ta tag i en möbel, en vägg, handtaget, eller dra en ruta
-  //   Vrid handen medan du håller   = vrid möbeln (15°-steg)
-  //   Nyp med båda händerna         = zooma (dra isär och ihop)
-  //   I 3D: nyp och dra             = vrid huset
+  // cdn.jsdelivr.net, modellen från storage.googleapis.com, inga nycklar. Varje hand har en egen markör (höger guld,
+  // vänster blå) som följer pekfingret. Att nypa tummen mot ett finger gör det Yuri valt för det fingret och den handen
+  // (panelen Handstyrning, sparas i webbläsaren: webb.hus.hand). Utan val:
+  //   Höger:   pekfinger = ta tag och flytta (vrid handen för att vrida)   långfinger = vrid det valda
+  //            ringfinger = välj fler                                     lillfinger = avmarkera
+  //   Vänster: pekfinger = zooma (handen upp och ner)                     långfinger = flytta vyn
+  //            ringfinger = ångra                                         lillfinger = 3D av/på
+  // Båda händerna på Zooma samtidigt: zooma med avståndet mellan händerna. I 3D vrider Ta tag och Flytta vyn huset.
 
   var MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
   var MODELL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-  var hand = {pa: false, lm: null, strom: null, sist: -1, xy: null, nyp: false, borta: 0, rull0: 0, yaw0: 0, tva: null, tre0: null};
+  var FINGRAR = [[8, 'Pekfingret'], [12, 'Långfingret'], [16, 'Ringfingret'], [20, 'Lillfingret']];
+  var FUNK = {tag: 'Ta tag', vrid: 'Vrid', valj: 'Välj fler', ruta: 'Dra en ruta', zoom: 'Zooma', pan: 'Flytta vyn',
+    bort: 'Ta bort', kopiera: 'Kopiera', angra: 'Ångra', avmarkera: 'Avmarkera', tre: '3D av/på', '': 'Inget'};
+  var HALL = {tag: 1, vrid: 1, ruta: 1, zoom: 1, pan: 1};   // håller så länge man nyper; de andra gör en sak per nyp
+  var HAND_STD = {h: {8: 'tag', 12: 'vrid', 16: 'valj', 20: 'avmarkera'}, v: {8: 'zoom', 12: 'pan', 16: 'angra', 20: 'tre'}};
+  var SIDA = {h: 'Höger hand', v: 'Vänster hand'};
+  function handVal() {
+    var v = read('webb.hus.hand', null) || {}, ut = {h: {}, v: {}, byt: !!v.byt};
+    ['h', 'v'].forEach(function (sd) { FINGRAR.forEach(function (f) { var x = v[sd] && v[sd][f[0]]; ut[sd][f[0]] = FUNK.hasOwnProperty(x) ? x : HAND_STD[sd][f[0]]; }); });
+    return ut;
+  }
+  function nySida() { return {xy: null, finger: 0, kand: 0, kandN: 0, funk: '', borta: 99, agare: false, rull0: 0, yaw0: null, xy0: null, z0: 1, p0: null, pan0: null, tre0: null, grupp: null, andrat: false, pek: null}; }
+  var hand = {pa: false, lm: null, strom: null, sist: -1, tva: null, s: {h: nySida(), v: nySida()}};
   function handStatus(t) { $('handtxt').textContent = t; }
   function handStart() {
     if (hand.pa) return handStopp();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Webbläsaren kan inte använda kameran'); return; }
-    hand.pa = true; $('hand').setAttribute('aria-pressed', 'true'); $('handyta').hidden = false;
+    hand.pa = true; $('hand').setAttribute('aria-pressed', 'true'); $('handyta').hidden = false; panel();
     handStatus('Startar kameran …');
     var kamera = navigator.mediaDevices.getUserMedia({video: {facingMode: 'user', width: {ideal: 640}, height: {ideal: 480}}, audio: false});
     var modell = hand.lm ? Promise.resolve(hand.lm) : import(MP + '/vision_bundle.mjs').then(function (mp) {
@@ -861,18 +877,19 @@
       if (!hand.pa) { r[0].getTracks().forEach(function (t) { t.stop(); }); return; }
       hand.strom = r[0]; hand.lm = r[1];
       var v = $('handvideo'); v.srcObject = hand.strom; v.muted = true; v.playsInline = true;
-      return v.play().then(function () { handStatus('Peka med pekfingret · nyp för att ta tag'); requestAnimationFrame(handLoop); });
+      return v.play().then(function () { handStatus('Visa händerna · nyp med ett finger'); requestAnimationFrame(handLoop); });
     }).catch(function (e) {
       handStopp();
       toast(e && e.name === 'NotAllowedError' ? 'Kameran fick inte startas. Tillåt kameran för sidan och försök igen.' : 'Handstyrningen startade inte: ' + ((e && e.message) || e));
     });
   }
   function handStopp() {
-    if (hand.nyp) handSlapp();
-    hand.pa = false; hand.xy = null;
+    ['h', 'v'].forEach(function (sd) { var st = hand.s[sd]; if (st.finger) slutNyp(sd); st.xy = null; if (st.pek) st.pek.hidden = true; });
+    hand.pa = false; hand.tva = null;
     if (hand.strom) hand.strom.getTracks().forEach(function (t) { t.stop(); });
     hand.strom = null;
-    $('handvideo').srcObject = null; $('hand').setAttribute('aria-pressed', 'false'); $('handyta').hidden = true; $('handpek').hidden = true;
+    $('handvideo').srcObject = null; $('hand').setAttribute('aria-pressed', 'false'); $('handyta').hidden = true;
+    if ($('main') && !$('main').hidden) panel();
   }
   function handLoop() {
     if (!hand.pa || !hand.lm) return;
@@ -881,80 +898,193 @@
       hand.sist = v.currentTime;
       var res = null;
       try { res = hand.lm.detectForVideo(v, performance.now()); } catch (e) { res = null; }
-      handBild(res && res.landmarks ? res.landmarks : []);
+      handBild(res && res.landmarks ? res.landmarks : [], res && res.handedness ? res.handedness.map(function (x) { return x && x[0] ? x[0].categoryName : ''; }) : []);
     }
     requestAnimationFrame(handLoop);
   }
   function lmAvst(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
-  function nyper(h, nu) { var r = lmAvst(h[4], h[8]) / Math.max(0.02, lmAvst(h[0], h[9])); return nu ? r < 0.5 : r < 0.33; }
   function tillSkarm(pt) {   // kamerans bild (spegelvänd) → ritningens ruta, med marginal så att kanterna nås
     var r = $('planbox').getBoundingClientRect(), x = (1 - pt.x - 0.15) / 0.7, y = (pt.y - 0.15) / 0.7;
     x = Math.max(0, Math.min(1, x)); y = Math.max(0, Math.min(1, y));
     return [r.left + x * r.width, r.top + y * r.height];
   }
   function rull(h) { return Math.atan2(h[9].y - h[0].y, -(h[9].x - h[0].x)) * 180 / Math.PI; }   // handens lutning (spegelvänd)
-  function falsk(xy) {
+  function falsk(xy, lagg) {
     var mal = document.elementFromPoint(xy[0], xy[1]) || $('plan');
     if (!$('plan').contains(mal)) mal = $('plan');
-    return {clientX: xy[0], clientY: xy[1], button: 0, pointerId: -7, pointerType: 'hand', shiftKey: false, metaKey: false, ctrlKey: false,
+    return {clientX: xy[0], clientY: xy[1], button: 0, pointerId: -7, pointerType: 'hand', shiftKey: !!lagg, metaKey: false, ctrlKey: false,
       target: mal, preventDefault: function () {}};
   }
-  /** En bild från kameran: handens 21 punkter per hand (0–1). Exporteras för testerna. */
-  function handBild(hander) {
-    var pek = $('handpek');
-    if (!hander.length) {
-      if (++hand.borta > 8) { if (hand.nyp) handSlapp(); hand.tva = null; pek.hidden = true; hand.xy = null; handStatus('Visa handen för kameran'); }
+  function pekare(sd) {
+    var st = hand.s[sd];
+    if (!st.pek) { st.pek = document.createElement('div'); st.pek.className = 'handpek ' + sd; st.pek.hidden = true; $('planbox').appendChild(st.pek); }
+    return st.pek;
+  }
+  /** Vilket finger nyper tummen (8, 12, 16, 20) eller 0. Fingret som redan nyper släpper först vid 0,5. */
+  function nypFinger(h, nu) {
+    var str = Math.max(0.02, lmAvst(h[0], h[9])), bast = 0, br = 9;
+    FINGRAR.forEach(function (f) {
+      var r = lmAvst(h[4], h[f[0]]) / str, grans = f[0] === nu ? 0.5 : (f[0] >= 16 ? 0.36 : 0.33);
+      if (r < grans && r < br) { br = r; bast = f[0]; }
+    });
+    if (nu && bast !== nu) { var rn = lmAvst(h[4], h[nu]) / str; if (rn < 0.5) bast = nu; }
+    return bast;
+  }
+  function sidorna(hander, etiketter, val) {
+    // MediaPipe räknar med en spegelvänd bild; kamerans bild är inte spegelvänd, så "Left" är din högra hand
+    var sd = hander.map(function (h, i) {
+      var e = etiketter[i], x = e === 'Left' ? 'h' : e === 'Right' ? 'v' : (h[0].x < 0.5 ? 'h' : 'v');
+      return val.byt ? (x === 'h' ? 'v' : 'h') : x;
+    });
+    if (sd.length > 1 && sd[0] === sd[1]) sd[1] = sd[0] === 'h' ? 'v' : 'h';   // två händer, samma sida: den andra får andra sidan
+    return sd;
+  }
+  /** En bild från kameran: händernas 21 punkter (0–1) och vilken hand ('Left'/'Right' som MediaPipe säger). För testerna också. */
+  function handBild(hander, etiketter) {
+    var val = handVal(), sd = sidorna(hander, etiketter || [], val), sedd = {h: false, v: false};
+    hander.forEach(function (h, i) { sedd[sd[i]] = true; sidaBild(sd[i], h, val); });
+    ['h', 'v'].forEach(function (x) {
+      var st = hand.s[x];
+      if (!sedd[x] && ++st.borta > 8) { if (st.finger) slutNyp(x); st.xy = null; if (st.pek) st.pek.hidden = true; }
+    });
+    // Båda händerna på Zooma: avståndet mellan dem
+    var H = hand.s.h, V = hand.s.v;
+    if (H.funk === 'zoom' && V.funk === 'zoom' && H.xy && V.xy && !tre.pa) {
+      var m = [(H.xy[0] + V.xy[0]) / 2, (H.xy[1] + V.xy[1]) / 2];
+      if (!hand.tva) hand.tva = {d0: Math.max(20, avst(H.xy, V.xy)), z0: zoom, p0: punkt({clientX: m[0], clientY: m[1]})};
+      zoomaKring(hand.tva.z0 * avst(H.xy, V.xy) / hand.tva.d0, hand.tva.p0, m);
+    } else hand.tva = null;
+    if (!hander.length) handStatus('Visa händerna för kameran');
+  }
+  function sidaBild(sd, h, val) {
+    var st = hand.s[sd], f = nypFinger(h, st.finger);
+    st.borta = 0;
+    if (!st.finger) {   // ett nyp måste synas två bilder i rad innan det räknas
+      if (f && f === st.kand) st.kandN++; else { st.kand = f; st.kandN = f ? 1 : 0; }
+      if (st.kandN < 2) f = 0;
+    }
+    var spets = f ? {x: (h[4].x + h[f].x) / 2, y: (h[4].y + h[f].y) / 2} : h[8], mal = tillSkarm(spets);
+    st.xy = st.xy ? [st.xy[0] + (mal[0] - st.xy[0]) * 0.4, st.xy[1] + (mal[1] - st.xy[1]) * 0.4] : mal;
+    var pek = pekare(sd), box = $('planbox').getBoundingClientRect();
+    pek.hidden = false;
+    pek.style.transform = 'translate(' + (st.xy[0] - box.left) + 'px,' + (st.xy[1] - box.top) + 'px)';
+    if (f && !st.finger) startNyp(sd, f, h, val);
+    else if (f && f === st.finger) haller(sd, h);
+    else if (st.finger) { slutNyp(sd); if (f) startNyp(sd, f, h, val); }
+    pek.className = 'handpek ' + sd + (st.finger ? ' nyp' : '');
+    pek.setAttribute('data-f', st.finger ? FUNK[st.funk] || '' : '');
+  }
+  function startNyp(sd, f, h, val) {
+    var st = hand.s[sd], funk = val[sd][f];
+    st.finger = f; st.funk = funk; st.xy0 = st.xy.slice(); st.rull0 = rull(h); st.agare = false; st.andrat = false; st.yaw0 = null;
+    handStatus(SIDA[sd] + ': ' + FUNK[funk]);
+    if (!HALL[funk]) { engang(funk, st.xy); return; }
+    if (tre.pa && (funk === 'tag' || funk === 'pan')) { st.tre0 = [st.xy[0], st.xy[1], tre.yaw, tre.tilt]; return; }
+    if (tre.pa) return;
+    if (funk === 'tag' && !drag) {
+      ner(falsk(st.xy)); st.agare = !!drag;
+      var en = drag && drag.typ === 'mobel' && valda().length === 1 ? mobel(sel.n) : null;
+      st.yaw0 = en ? en.yaw : null;
+    } else if (funk === 'ruta' && !drag && tab === 'mobler') {
+      var pt = punkt(falsk(st.xy));
+      drag = {start: pt, flyttat: false, klient: st.xy.slice(), fore: JSON.stringify(data), typ: 'ruta', tom: true, lagg: false, pan0: pan.slice()};
+      st.agare = true;
+    } else if (funk === 'vrid') {
+      var lista = valda().map(mobel).filter(Boolean);
+      if (!lista.length) { toast('Välj en möbel först'); st.funk = ''; return; }
+      var cx = 0, cy = 0; lista.forEach(function (m) { cx += m.c[0]; cy += m.c[1]; });
+      st.grupp = {c: [cx / lista.length, cy / lista.length], m: lista.map(function (m) { return [m.nyckel, m.c[0], m.c[1], m.yaw]; }), fore: JSON.stringify(data)};
+    } else if (funk === 'zoom') {
+      st.z0 = zoom; st.p0 = punkt(falsk(st.xy));
+    } else if (funk === 'pan') {
+      st.pan0 = pan.slice();
+    }
+  }
+  function haller(sd, h) {
+    var st = hand.s[sd], d;
+    if (st.tre0) {
+      tre.yaw = st.tre0[2] + (st.xy[0] - st.tre0[0]) / 180; tre.tilt = Math.max(0.35, Math.min(1.45, st.tre0[3] + (st.xy[1] - st.tre0[1]) / 300));
+      if (!ram) ram = requestAnimationFrame(function () { ram = 0; rita3d(); });
       return;
     }
-    hand.borta = 0;
-    // Båda händerna nyper: zooma
-    if (hander.length > 1 && nyper(hander[0], true) && nyper(hander[1], true) && !tre.pa) {
-      var a = tillSkarm({x: (hander[0][4].x + hander[0][8].x) / 2, y: (hander[0][4].y + hander[0][8].y) / 2});
-      var b = tillSkarm({x: (hander[1][4].x + hander[1][8].x) / 2, y: (hander[1][4].y + hander[1][8].y) / 2}), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-      if (hand.nyp) handSlapp();
-      if (!hand.tva) hand.tva = {d0: Math.max(20, avst(a, b)), z0: zoom, p0: punkt({clientX: m[0], clientY: m[1]})};
-      zoomaKring(hand.tva.z0 * avst(a, b) / hand.tva.d0, hand.tva.p0, m);
-      pek.hidden = false; pek.className = 'nyp'; pek.style.transform = 'translate(' + (m[0] - $('planbox').getBoundingClientRect().left) + 'px,' + (m[1] - $('planbox').getBoundingClientRect().top) + 'px)';
-      handStatus('Zoomar · dra isär eller ihop händerna');
-      return;
+    if (st.funk === 'tag' && st.agare && drag) {
+      flytta(falsk(st.xy));
+      d = rull(h) - st.rull0; d = ((d + 540) % 360) - 180;
+      if (st.yaw0 !== null && drag && drag.typ === 'mobel' && Math.abs(d) > 12) {
+        if (!drag.flyttat) { drag.flyttat = true; hist.push(drag.fore); $('undo').disabled = false; }
+        vridTill(sel.n, st.yaw0 + d, 15);
+      }
+    } else if (st.funk === 'ruta' && st.agare && drag) {
+      flytta(falsk(st.xy));
+    } else if (st.funk === 'vrid' && st.grupp) {
+      d = rull(h) - st.rull0; d = ((d + 540) % 360) - 180;
+      var steg = Math.abs(d) < 8 ? 0 : Math.round(d / 15) * 15, g = st.grupp, a = steg * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+      if (steg && !st.andrat) { st.andrat = true; hist.push(g.fore); $('undo').disabled = false; }
+      if (!st.andrat) return;
+      g.m.forEach(function (q) {
+        var x = q[1] - g.c[0], y = q[2] - g.c[1];
+        satt(q[0], {x: r2(g.c[0] + x * ca - y * sa), y: r2(g.c[1] + x * sa + y * ca), r: (((q[3] + steg) % 360) + 360) % 360});
+      });
+      if (!ram) ram = requestAnimationFrame(function () { ram = 0; bygg(); rita(); });
+    } else if (st.funk === 'zoom' && !hand.tva) {
+      zoomaKring(st.z0 * Math.exp(-(st.xy[1] - st.xy0[1]) / 180), st.p0, st.xy0);
+    } else if (st.funk === 'pan' && zoom > 1) {
+      var k = mpp(); pan = [st.pan0[0] - (st.xy[0] - st.xy0[0]) * k, st.pan0[1] - (st.xy[1] - st.xy0[1]) * k]; rita();
     }
-    hand.tva = null;
-    var h = hander[0];
-    if (hand.nyp) hander.forEach(function (x) { if (nyper(x, true)) h = x; });
-    var n = nyper(h, hand.nyp);
-    var spets = n ? {x: (h[4].x + h[8].x) / 2, y: (h[4].y + h[8].y) / 2} : h[8], mal = tillSkarm(spets);
-    hand.xy = hand.xy ? [hand.xy[0] + (mal[0] - hand.xy[0]) * 0.4, hand.xy[1] + (mal[1] - hand.xy[1]) * 0.4] : mal;
-    var box = $('planbox').getBoundingClientRect();
-    pek.hidden = false; pek.className = n ? 'nyp' : '';
-    pek.style.transform = 'translate(' + (hand.xy[0] - box.left) + 'px,' + (hand.xy[1] - box.top) + 'px)';
-    if (n && !hand.nyp) {   // nyp börjar: som att trycka
-      hand.nyp = true; hand.rull0 = rull(h);
-      if (tre.pa) hand.tre0 = [hand.xy[0], hand.xy[1], tre.yaw, tre.tilt];
-      else {
-        ner(falsk(hand.xy));
-        var en = drag && drag.typ === 'mobel' && valda().length === 1 ? mobel(sel.n) : null;
-        hand.yaw0 = en ? en.yaw : null;
-      }
-      handStatus('Håller · flytta handen, vrid den för att vrida');
-    } else if (n && hand.nyp) {
-      if (tre.pa && hand.tre0) {
-        tre.yaw = hand.tre0[2] + (hand.xy[0] - hand.tre0[0]) / 180; tre.tilt = Math.max(0.35, Math.min(1.45, hand.tre0[3] + (hand.xy[1] - hand.tre0[1]) / 300));
-        if (!ram) ram = requestAnimationFrame(function () { ram = 0; rita3d(); });
-      } else if (drag) {
-        flytta(falsk(hand.xy));
-        var d = rull(h) - hand.rull0; d = ((d + 540) % 360) - 180;
-        if (hand.yaw0 !== null && hand.yaw0 !== undefined && drag && drag.typ === 'mobel' && Math.abs(d) > 12) {
-          if (!drag.flyttat) { drag.flyttat = true; hist.push(drag.fore); $('undo').disabled = false; }
-          vridTill(sel.n, hand.yaw0 + d, 15);
-        }
-      }
-    } else if (!n && hand.nyp) { handSlapp(); handStatus('Peka med pekfingret · nyp för att ta tag'); }
   }
-  function handSlapp() {
-    hand.nyp = false; hand.tre0 = null;
-    if (!tre.pa && drag) upp(falsk(hand.xy || [0, 0]));
+  function slutNyp(sd) {
+    var st = hand.s[sd];
+    if ((st.funk === 'tag' || st.funk === 'ruta') && st.agare && drag) upp(falsk(st.xy || [0, 0]));
+    if (st.funk === 'vrid' && st.andrat) { bygg(); rita(); panel(); spara(); }
+    st.finger = 0; st.funk = ''; st.agare = false; st.tre0 = null; st.grupp = null; st.andrat = false;
+    handStatus('Visa händerna · nyp med ett finger');
   }
-  window.HusHand = {bild: handBild};   // för testerna (tools)
+  function engang(funk, xy) {   // det som händer en gång per nyp
+    if (funk === 'valj') {
+      if (tre.pa) return;
+      if (tab !== 'mobler') valjFlik('mobler');
+      ner(falsk(xy, true)); upp(falsk(xy, true));
+    } else if (funk === 'bort') {
+      if (sel && sel.typ === 'm') andra(function () { taBortAlla(valda()); sel = null; }, 'Borttagen');
+      else if (sel && (sel.typ === 'v' || sel.typ === 'f')) andra(function () { (sel.typ === 'v' ? egenPlan().vaggar : egenPlan().fonster).splice(sel.i, 1); sel = null; }, 'Borttagen');
+      else toast('Inget valt att ta bort');
+    } else if (funk === 'kopiera') {
+      var lista = valda().map(mobel).filter(Boolean);
+      if (!lista.length) { toast('Välj en möbel först'); return; }
+      andra(function () {
+        var nya = [];
+        lista.forEach(function (m) {
+          data.extra.push({t: 'egen', kat: m.kat, form: m.form || undefined, b: r2(m.b), d: r2(m.d), h: r2(m.z1), x: r2(m.c[0] + 0.3), y: r2(m.c[1] + 0.3), r: m.yaw});
+          nya.push('x' + (data.extra.length - 1));
+        });
+        valjMobler(nya);
+      }, 'Kopierad');
+    } else if (funk === 'angra') angra();
+    else if (funk === 'avmarkera') { sel = null; rita(); panel(); }
+    else if (funk === 'tre') visa3d(!tre.pa);
+  }
+  function panelHand(p) {   // Handstyrningens val: en funktion per finger och hand
+    var val = handVal(), kort = el('details', 'card handval', p), sum = el('summary', '', kort);
+    el('b', '', sum, 'Handstyrning'); el('span', 'dim', sum, ' · välj vad varje finger gör');
+    el('p', 'dim', kort, 'Nyp tummen mot ett finger. Höger hand har guld markör, vänster blå.');
+    var tab2 = el('div', 'handgrid', kort);
+    el('span', '', tab2, ''); el('b', '', tab2, 'Höger'); el('b', '', tab2, 'Vänster');
+    FINGRAR.forEach(function (f) {
+      el('span', '', tab2, f[1]);
+      ['h', 'v'].forEach(function (sd) {
+        var s2 = el('select', '', tab2); s2.setAttribute('aria-label', f[1] + ', ' + SIDA[sd]);
+        Object.keys(FUNK).forEach(function (k) { var o = el('option', '', s2, FUNK[k]); o.value = k; if (val[sd][f[0]] === k) o.selected = true; });
+        s2.addEventListener('change', function () { var v = handVal(); v[sd][f[0]] = s2.value; write('webb.hus.hand', v); });
+      });
+    });
+    var rad = el('label', 'rad', kort), cb = el('input', '', rad); cb.type = 'checkbox'; cb.checked = val.byt;
+    el('span', '', rad, 'Byt höger och vänster (om de blir fel)');
+    cb.addEventListener('change', function () { var v = handVal(); v.byt = cb.checked; write('webb.hus.hand', v); });
+    knapp(kort, 'Som från början', function () { LS.removeItem('webb.hus.hand'); panel(); });
+    if (read('webb.hus.handOppen', false)) kort.open = true;
+    kort.addEventListener('toggle', function () { write('webb.hus.handOppen', kort.open); });
+  }
+  window.HusHand = {bild: handBild};   // för testerna: HusHand.bild(händer, ['Left'|'Right' …])
 
   // MARK: - Övrigt
 

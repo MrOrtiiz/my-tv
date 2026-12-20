@@ -357,7 +357,7 @@
     },
     {
       "id": "mediapipe-hand", "namn": "Handstyrning (MediaPipe Hand Landmarker)", "kategori": "ai", "status": "aktiv",
-      "vad": "Husportalen (webb/huset.html, knappen Hand): kameran ser handen och pekfingret styr en markör över planritningen. Nyp för att ta tag i möbler och väggar, vrid handen för att vrida, nyp med båda händerna för att zooma. Googles MediaPipe körs i webbläsaren: kamerabilden lämnar aldrig Macen eller mobilen. Koden hämtas från cdn.jsdelivr.net (@mediapipe/tasks-vision 1.5.0) och modellen från storage.googleapis.com. Inget konto, inga nycklar.",
+      "vad": "Husportalen (webb/huset.html, knappen Hand): kameran ser båda händerna, pekfingret styr en markör per hand över planritningen och tummen mot varje finger gör det som valts för den handen (ta tag, vrida, välja, zooma, ångra …). Googles MediaPipe körs i webbläsaren: kamerabilden lämnar aldrig Macen eller mobilen. Koden hämtas från cdn.jsdelivr.net (@mediapipe/tasks-vision 1.5.0) och modellen från storage.googleapis.com. Inget konto, inga nycklar.",
       "var": ["Mobil"], "konto": "Inget",
       "nycklar": [], "utanforValvet": "",
       "filer": ["webb/huset.js", "webb/huset.html"], "registrerad": "2026-12-20"
