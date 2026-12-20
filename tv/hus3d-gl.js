@@ -45,15 +45,15 @@ var Hus3DGL = (function () {
       pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
       for (var i = 0; i < 3; i++) nor.push(n[0], n[1], n[2]);
     }
-    var B = [], T = [], i;
-    for (i = 0; i < 4; i++) { B.push([p[i][0], z0, p[i][1]]); T.push([p[i][0], z1, p[i][1]]); }
+    var B = [], T = [], i, N = p.length;   // 4 hörn (lådor) eller fler (runda och rundade bord)
+    for (i = 0; i < N; i++) { B.push([p[i][0], z0, p[i][1]]); T.push([p[i][0], z1, p[i][1]]); }
     // hörnen kan gå åt båda hållen: vänd så att normalerna pekar utåt
     var s = 0;
-    for (i = 0; i < 4; i++) { var q = p[i], r = p[(i + 1) % 4]; s += q[0] * r[1] - r[0] * q[1]; }
+    for (i = 0; i < N; i++) { var q = p[i], r = p[(i + 1) % N]; s += q[0] * r[1] - r[0] * q[1]; }
     if (s < 0) { B.reverse(); T.reverse(); }
-    tri(T[0], T[2], T[1], [0, 1, 0]); tri(T[0], T[3], T[2], [0, 1, 0]);
-    for (i = 0; i < 4; i++) {
-      var a = B[i], b = B[(i + 1) % 4], c = T[(i + 1) % 4], d = T[i];
+    for (i = 1; i < N - 1; i++) tri(T[0], T[i + 1], T[i], [0, 1, 0]);   // toppen som en solfjäder (formerna är konvexa)
+    for (i = 0; i < N; i++) {
+      var a = B[i], b = B[(i + 1) % N], c = T[(i + 1) % N], d = T[i];
       var nx = (b[2] - a[2]), nz = -(b[0] - a[0]), l = Math.sqrt(nx * nx + nz * nz) || 1;
       var n = [nx / l, 0, nz / l];
       tri(a, b, c, n); tri(a, c, d, n);
