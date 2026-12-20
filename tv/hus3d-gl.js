@@ -60,8 +60,15 @@ var Hus3DGL = (function () {
     }
   }
 
-  function skapa(sc) {
+  function skapa(sc, st) {
     var THREE = window.THREE, i, j;
+    st = st || {};
+    var hk = st.vaggH ? st.vaggH / sc.VH : 1;   // stilens vägghöjd
+    function farg(x) {   // '#rrggbb' eller 'rgba(r,g,b,a)' → [Color, opacitet]
+      var m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/.exec(x || '');
+      if (m) return [new THREE.Color(+m[1] / 255, +m[2] / 255, +m[3] / 255).convertSRGBToLinear(), m[4] ? +m[4] : 1];
+      return [new THREE.Color(x || '#8A939C'), 1];
+    }
     var el = document.createElement('div');
     el.className = 'hs-hus-gl';
     var renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, powerPreference: 'low-power'});
@@ -97,13 +104,13 @@ var Hus3DGL = (function () {
       for (j = 0; j < g.p.length; j++) { if (j) form.lineTo(g.p[j][0], -g.p[j][1]); else form.moveTo(g.p[j][0], -g.p[j][1]); }
       var geo = new THREE.ShapeGeometry(form);
       geo.rotateX(-Math.PI / 2);
-      var mat = new THREE.MeshLambertMaterial({color: g.liten ? 0x23415c : 0x2a3846});
+      var mat = new THREE.MeshLambertMaterial({color: g.tomt ? farg(st.tomt || '#121A23')[0] : (g.liten ? 0x23415c : farg(st.golv || '#2a3846')[0])});
       var m = new THREE.Mesh(geo, mat);
       m.receiveShadow = true;
       m.userData.a = g.a;
       scene.add(m);
       golv[g.a] = m; golvLista.push(m);
-      if (!g.liten) {
+      if (!g.liten && !g.tomt) {
         var c0 = Hus3D.centroid(g.plan), lp = new THREE.PointLight(0xffb45c, 0, 0, 2);
         lp.position.set(c0[0], 2.1, c0[1]);
         scene.add(lp);
@@ -118,18 +125,21 @@ var Hus3DGL = (function () {
       prisma(k.pos, k.nor, p, z0, z1);
     }
     var vg = sc.vaggar || sc.lador;
-    for (i = 0; i < vg.length; i++) { var ld = vg[i]; lagg(ld.glas ? 'glas' : ld.farg, ld.p, ld.z0, ld.z1); }
+    for (i = 0; i < vg.length; i++) { var ld = vg[i]; lagg(ld.glas ? 'glas' : (st.vagg || ld.farg), ld.p, ld.z0 * hk, ld.z1 * hk); }
     for (i = 0; i < sc.mobler.length; i++) {
       var dl = Hus3D.delar(sc.mobler[i]);
-      for (j = 0; j < dl.length; j++) lagg(dl[j].farg, dl[j].p, dl[j].z0, dl[j].z1);
+      if (st.mobel === 'ingen') break;
+      for (j = 0; j < dl.length; j++) lagg(st.mobel === 'mono' || st.mobel === 'kontur' ? (st.monoFarg || '#C9D1D9') : dl[j].farg, dl[j].p, dl[j].z0, dl[j].z1);
     }
-    for (var farg in perFarg) {
-      if (!perFarg.hasOwnProperty(farg)) continue;
+    for (var fk in perFarg) {
+      if (!perFarg.hasOwnProperty(fk)) continue;
       var bg = new THREE.BufferGeometry();
-      bg.setAttribute('position', new THREE.Float32BufferAttribute(perFarg[farg].pos, 3));
-      bg.setAttribute('normal', new THREE.Float32BufferAttribute(perFarg[farg].nor, 3));
-      var glas = farg === 'glas';
-      var mt = new THREE.MeshLambertMaterial(glas ? {color: 0x8fcbef, transparent: true, opacity: 0.45, depthWrite: false} : {color: new THREE.Color(farg)});
+      bg.setAttribute('position', new THREE.Float32BufferAttribute(perFarg[fk].pos, 3));
+      bg.setAttribute('normal', new THREE.Float32BufferAttribute(perFarg[fk].nor, 3));
+      var glas = fk === 'glas';
+      var gf = farg(glas ? (st.glas || 'rgba(143,203,239,0.45)') : fk), vaggF = fk === st.vagg;
+      var mt = new THREE.MeshLambertMaterial(glas ? {color: gf[0], transparent: true, opacity: Math.min(0.7, gf[1]), depthWrite: false} :
+        {color: gf[0], emissive: vaggF ? gf[0].clone().multiplyScalar(0.18) : 0x000000});
       var nat = new THREE.Mesh(bg, mt);
       nat.castShadow = !glas; nat.receiveShadow = !glas;
       scene.add(nat);
@@ -180,11 +190,11 @@ var Hus3DGL = (function () {
     function rita(vy) {
       senast = vy;
       for (var a in golv) {
-        if (!golv.hasOwnProperty(a)) continue;
+        if (!golv.hasOwnProperty(a) || !a) continue;
         var l = (vy.ljus && vy.ljus[a]) || 0, fg = vy.farg && vy.farg[a], mt = golv[a].material;
         if (fg) {   // rummets färg: dämpad när det är släckt, full när ljuset är tänt
           mt.color.set(fg);
-          if (!l) mt.color.multiplyScalar(0.45);
+          if (!l) mt.color.multiplyScalar(0.14);
           mt.emissive.set(fg).multiplyScalar(l ? 0.25 + 0.2 * l : (vy.val === a ? 0.15 : 0));
         } else {
           mt.color.setHex(l ? 0x6b5233 : 0x2a3846);

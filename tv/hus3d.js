@@ -120,7 +120,8 @@ var Hus3D = (function () {
   }
 
   /** En vägg [x1, y1, x2, y2] med öppningarna som ligger i den: bitar (≤ 0,6 m, för ritordningen) av vägg och glas. */
-  function vagg(lador, v, oppn, rum, hela) {
+  function vagg(lador, v, oppn, rum, hela, tj) {
+    var TJV = tj || TJ;
     var dx = v[2] - v[0], dy = v[3] - v[1], L = Math.sqrt(dx * dx + dy * dy);
     if (L < 0.05) return;
     var ux = dx / L, uy = dy / L, hal = [], i;
@@ -144,7 +145,7 @@ var Hus3D = (function () {
       if (bt.typ === 'd') continue;   // dörr: öppning
       if (hela) {   // Three.js: hela bitar (inga skarvar), glaset för sig
         var hx = v[0] + ux * (bt.a + bt.b) / 2, hy = v[1] + uy * (bt.a + bt.b) / 2;
-        var hp = rektangel(hx, hy, bt.b - bt.a + 0.01, TJ, Math.atan2(uy, ux) * 180 / Math.PI);
+        var hp = rektangel(hx, hy, bt.b - bt.a + 0.01, TJV, Math.atan2(uy, ux) * 180 / Math.PI);
         var sl = bt.typ === 'w' ? Math.max(0.2, Math.min(VH - 0.15, bt.under || 0.9)) : VH;
         hela.push({p: hp, z0: 0, z1: sl, farg: F.vagg, rum: rum, vagg: true});
         if (bt.typ === 'w') hela.push({p: hp, z0: sl, z1: VH, farg: 'glas', rum: rum, vagg: true, glas: true});
@@ -152,7 +153,7 @@ var Hus3D = (function () {
       var steg = Math.max(1, Math.ceil((bt.b - bt.a) / 0.6)), len = (bt.b - bt.a) / steg;
       for (var k = 0; k < steg; k++) {
         var s0 = bt.a + k * len, s1 = s0 + len, cx = v[0] + ux * (s0 + s1) / 2, cy = v[1] + uy * (s0 + s1) / 2;
-        var p = rektangel(cx, cy, len + 0.01, TJ, Math.atan2(uy, ux) * 180 / Math.PI);
+        var p = rektangel(cx, cy, len + 0.01, TJV, Math.atan2(uy, ux) * 180 / Math.PI);
         if (bt.typ === 'w') {
           var sill = Math.max(0.2, Math.min(VH - 0.15, bt.under || 0.9));
           lador.push({p: p, z0: 0, z1: sill, farg: F.vagg, rum: rum, vagg: true});
@@ -162,35 +163,150 @@ var Hus3D = (function () {
     }
   }
 
+  /**
+   * Hela lägenhetens väggar ur planritningen (2026-12-20, Yuri: "allt ser ut som varje rum för sig"): rummens kanter
+   * (alla raka, vågräta eller lodräta) läggs på samma linjer, så att två rum delar en vägg. En kant som bara ett rum har
+   * är yttervägg (tjockare). Dörrar blir öppningar och fönster glas. Rutor om 5 px, svar i meter.
+   */
+  function enhetVaggar(rumPx, tomtPx, oppna, fonster, PX) {
+    var linjer = {}, i, j, S = 5;
+    function cell(key, a, b, falt, v) {
+      var L = linjer[key] || (linjer[key] = {});
+      for (var t = Math.round(Math.min(a, b) / S); t < Math.round(Math.max(a, b) / S); t++) {
+        var c = L[t] || (L[t] = {n: 0, typ: 'v'});
+        if (falt === 'n') c.n += v; else c.typ = v;
+      }
+    }
+    function kant(x1, y1, x2, y2, falt, v) {
+      if (Math.abs(y1 - y2) < 1) cell('h' + Math.round(y1), x1, x2, falt, v);
+      else if (Math.abs(x1 - x2) < 1) cell('v' + Math.round(x1), y1, y2, falt, v);
+    }
+    for (i = 0; i < rumPx.length; i++) {
+      var p = rumPx[i];
+      for (j = 0; j < p.length; j += 2) kant(p[j], p[j + 1], p[(j + 2) % p.length], p[(j + 3) % p.length], 'n', 1);
+    }
+    for (i = 0; i < tomtPx.length; i++) {
+      var t = tomtPx[i];
+      kant(t[0], t[1], t[2], t[1], 'n', 2); kant(t[2], t[1], t[2], t[3], 'n', 2); kant(t[0], t[3], t[2], t[3], 'n', 2); kant(t[0], t[1], t[0], t[3], 'n', 2);
+    }
+    for (i = 0; i < fonster.length; i++) kant(fonster[i][0], fonster[i][1], fonster[i][2], fonster[i][3], 'typ', 'w');
+    for (i = 0; i < oppna.length; i++) kant(oppna[i][0], oppna[i][1], oppna[i][2], oppna[i][3], 'typ', 'd');
+    var ut = [];
+    for (var key in linjer) {
+      if (!linjer.hasOwnProperty(key)) continue;
+      var L = linjer[key], h = key.charAt(0) === 'h', k = +key.slice(1), ts = [];
+      for (var tt in L) if (L.hasOwnProperty(tt)) ts.push(+tt);
+      ts.sort(function (a, b) { return a - b; });
+      var start = null, prev = null, sig = '';
+      for (var n = 0; n <= ts.length; n++) {
+        var c = n < ts.length ? L[ts[n]] : null, cs = c ? (c.n > 1 ? 'i' : 'y') + c.typ : '';
+        if (start !== null && (n === ts.length || ts[n] !== prev + 1 || cs !== sig)) {
+          var a0 = start * S / PX, a1 = (prev + 1) * S / PX, kk = k / PX;
+          ut.push({p: h ? [a0, kk, a1, kk] : [kk, a0, kk, a1], typ: sig.charAt(1), yttre: sig.charAt(0) === 'y'});
+          start = null;
+        }
+        if (c && start === null) { start = ts[n]; sig = cs; }
+        prev = c ? ts[n] : prev;
+      }
+    }
+    return ut;
+  }
+
+  function par(p) { var ut = []; for (var i = 0; i < p.length; i += 2) ut.push([p[i], p[i + 1]]); return ut; }
+  /** Planritningens väggar (rektanglar) och fönster: lådor, uppdelade i bitar om högst 0,6 m för canvas-vyns ritordning. */
+  function planVaggar(PL, lador, hela) {
+    function lada(lista, x0, y0, x1, y1, z0, z1, glas, delad) {
+      var w = x1 - x0, h = y1 - y0, n = delad ? Math.max(1, Math.ceil(Math.max(w, h) / 0.6)) : 1;
+      for (var k = 0; k < n; k++) {
+        var a0 = w >= h ? x0 + w * k / n : x0, a1 = w >= h ? x0 + w * (k + 1) / n : x1;
+        var b0 = w >= h ? y0 : y0 + h * k / n, b1 = w >= h ? y1 : y0 + h * (k + 1) / n;
+        // första kanten längs väggen: canvas-vyn drar bara långsidornas linjer, så att bitarna inte syns som skarvar
+        var pp = w >= h ? [[a0, b0], [a1, b0], [a1, b1], [a0, b1]] : [[a0, b0], [a0, b1], [a1, b1], [a1, b0]];
+        lista.push({p: pp, z0: z0, z1: z1, farg: glas ? 'glas' : F.vagg, vagg: true, glas: glas});
+      }
+    }
+    var i, v;
+    for (i = 0; i < PL.vaggar.length; i++) {
+      v = PL.vaggar[i];
+      lada(lador, v[0], v[1], v[2], v[3], 0, VH, false, true);
+      lada(hela, v[0], v[1], v[2], v[3], 0, VH, false, false);
+    }
+    for (i = 0; i < PL.fonster.length; i++) {
+      v = PL.fonster[i];
+      var x0 = Math.min(v[0], v[2]), x1 = Math.max(v[0], v[2]), y0 = Math.min(v[1], v[3]), y1 = Math.max(v[1], v[3]), sill = 0.75;
+      lada(lador, x0, y0, x1, y1, 0, sill, false, true); lada(hela, x0, y0, x1, y1, 0, sill, false, false);
+      lada(lador, x0, y0, x1, y1, sill, VH, true, true); lada(hela, x0, y0, x1, y1, sill, VH, true, false);
+    }
+  }
+
   function scen(opt) {
     var M = window.HUS3D_MODELL || {rum: {}}, PX = M.px || 90, golv = [], lador = [], hela = [], mobler = [], i, j;
     var oppnaM = [], fonsterM = [];
     for (i = 0; opt.oppna && i < opt.oppna.length; i++) { var q = opt.oppna[i]; oppnaM.push(['d', q[0] / PX, q[1] / PX, q[2] / PX, q[3] / PX, 0, 2]); }
     for (i = 0; opt.fonster && i < opt.fonster.length; i++) { var f = opt.fonster[i]; fonsterM.push(['w', f[0] / PX, f[1] / PX, f[2] / PX, f[3] / PX, 0.9, 2.2]); }
+    var andra = opt.andra || {};   // flyttade, vridna eller borttagna möbler: {nyckel: {x, y, r, bort}}
+    var PL = M.plan;   // den riktiga planritningen (tools/hus3d/plan.py): väggar, fönster och rum i meter
+    if (PL) {
+      planVaggar(PL, lador, hela);
+      for (i = 0; PL.tomt && i < PL.tomt.length; i++) golv.push({a: '', p: par(PL.tomt[i]), plan: [], tomt: true});
+    }
+    // Väggarna: hela lägenheten ur planritningen (gemensamma väggar)
+    var rumPx = [];
+    for (i = 0; i < opt.rum.length; i++) rumPx.push(opt.rum[i].p);
+    var seg = PL ? [] : enhetVaggar(rumPx, opt.tomt || [], opt.oppna || [], opt.fonster || [], PX);
+    for (i = 0; i < seg.length; i++) {
+      var sg = seg[i];
+      if (sg.typ === 'd') continue;
+      vagg(lador, sg.p, sg.typ === 'w' ? [['w', sg.p[0], sg.p[1], sg.p[2], sg.p[3], 0.85, 2.2]] : [], '', hela, sg.yttre ? 0.2 : 0.1);
+    }
+    for (i = 0; !PL && opt.tomt && i < opt.tomt.length; i++) {   // garderoberna: golv utan rum
+      var tq = opt.tomt[i];
+      golv.push({a: '', p: [[tq[0] / PX, tq[1] / PX], [tq[2] / PX, tq[1] / PX], [tq[2] / PX, tq[3] / PX], [tq[0] / PX, tq[3] / PX]], plan: [], tomt: true});
+    }
     for (i = 0; i < opt.rum.length; i++) {
-      var r = opt.rum[i], s = M.rum[r.a], plan = [];
-      for (j = 0; j < r.p.length; j += 2) plan.push([r.p[j] / PX, r.p[j + 1] / PX]);
-      golv.push({a: r.a, p: s && s.golv ? s.golv : plan, plan: plan, liten: r.liten});
+      var r = opt.rum[i], s = M.rum[r.a], plan = [], px0 = 1e9, px1 = -1e9, py0 = 1e9, py1 = -1e9;
+      var rp = PL && PL.rum && PL.rum[r.a], f0 = rp ? 1 : PX;
+      if (!rp) rp = r.p;
+      for (j = 0; j < rp.length; j += 2) {
+        plan.push([rp[j] / f0, rp[j + 1] / f0]);
+        px0 = Math.min(px0, rp[j] / f0); px1 = Math.max(px1, rp[j] / f0); py0 = Math.min(py0, rp[j + 1] / f0); py1 = Math.max(py1, rp[j + 1] / f0);
+      }
+      golv.push({a: r.a, p: plan, plan: plan, liten: r.liten});
       if (s) {
-        for (j = 0; j < s.v.length; j++) vagg(lador, s.v[j], s.o, r.a, hela);
+        // skanningens möbler flyttas in i planritningens rum (skanningens väggar → rummets kanter)
+        var sx0 = 1e9, sx1 = -1e9, sy0 = 1e9, sy1 = -1e9;
+        for (j = 0; j < s.v.length; j++) {
+          sx0 = Math.min(sx0, s.v[j][0], s.v[j][2]); sx1 = Math.max(sx1, s.v[j][0], s.v[j][2]);
+          sy0 = Math.min(sy0, s.v[j][1], s.v[j][3]); sy1 = Math.max(sy1, s.v[j][1], s.v[j][3]);
+        }
+        var kx = (px1 - px0) / Math.max(0.5, sx1 - sx0), ky = (py1 - py0) / Math.max(0.5, sy1 - sy0);
+        if (!s.v.length) { sx0 = px0; sy0 = py0; kx = ky = 1; }   // tillagt för hand: redan på ritningen
         for (j = 0; j < s.s.length; j++) {
           var t = s.s[j], z1 = t[6];
           if (t[0] === 'television') z1 = Math.max(t[6], 1.0);
-          mobler.push({kat: t[0], c: [t[1], t[2]], b: t[3], d: t[4], yaw: t[7], z0: Math.min(t[5], z1 - 0.05), z1: Math.min(MAXH, z1), rum: r.a});
+          var mx = px0 + (t[1] - sx0) * kx, my = py0 + (t[2] - sy0) * ky, nyc = r.a + ':' + j, an = andra[nyc];
+          if (an && an.bort) continue;
+          mobler.push({kat: t[0], c: an ? [an.x, an.y] : [mx, my], b: t[3], d: t[4], yaw: an ? an.r : t[7], z0: Math.min(t[5], z1 - 0.05),
+            z1: Math.min(MAXH, z1), rum: r.a, nyckel: nyc});
         }
       } else if (!r.liten) {
-        var alla = oppnaM.concat(fonsterM);
-        for (j = 0; j < plan.length; j++) {
-          var a = plan[j], b = plan[(j + 1) % plan.length];
-          vagg(lador, [a[0], a[1], b[0], b[1]], alla, r.a, hela);
-        }
         for (j = 0; opt.mobler && j < opt.mobler.length; j++) {
           var mb = opt.mobler[j], mm = MOBEL_MATT[mb.t];
-          if (!mm || !inuti([mb.x / PX, mb.y / PX], plan)) continue;
-          mobler.push({kat: mm[3] === 'hornsoffa' ? 'sofa' : mm[3], c: [mb.x / PX, mb.y / PX], b: mm[0], d: mm[1], yaw: mb.r || 0,
+          var mbx = mb.m ? mb.x : mb.x / PX, mby = mb.m ? mb.y : mb.y / PX;   // m: redan i meter (den nya ritningen)
+          if (!mm || !inuti([mbx, mby], plan)) continue;
+          mobler.push({kat: mm[3] === 'hornsoffa' ? 'sofa' : mm[3], c: [mbx, mby], b: mm[0], d: mm[1], yaw: mb.r || 0,
             z0: mm[3] === 'television' ? 0.5 : 0, z1: mm[3] === 'television' ? 1.15 : mm[2], rum: r.a});
         }
       }
+    }
+    // Tillagda möbler (Flytta möbler → Lägg till): [{t, x, y, r}] i meter, typer som MOBEL_MATT
+    for (i = 0; opt.extra && i < opt.extra.length; i++) {
+      var ex = opt.extra[i], em = MOBEL_MATT[ex.t], en = 'x' + i, ea = andra[en];
+      if (!em || (ea && ea.bort)) continue;
+      var erum = '';
+      for (j = 0; j < golv.length; j++) if (golv[j].plan.length && inuti([ex.x, ex.y], golv[j].plan)) erum = golv[j].a;
+      mobler.push({kat: em[3] === 'hornsoffa' ? 'sofa' : em[3], c: [ex.x, ex.y], b: em[0], d: em[1], yaw: ex.r || 0,
+        z0: em[3] === 'television' ? 0.5 : 0, z1: em[3] === 'television' ? 1.15 : em[2], rum: erum, nyckel: en, typ: ex.t});
     }
     var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (i = 0; i < golv.length; i++) for (j = 0; j < golv[i].p.length; j++) {
@@ -266,9 +382,22 @@ var Hus3D = (function () {
     }
   }
 
+  /**
+   * Utseendet (vy.stil, 2026-12-20: fem förslag att välja mellan). Fält: bg (bakgrund), golv (golvets grund),
+   * rumAlfa (rummens färg på golvet, vy.farg), golvKant, rumKant (kant i rummets färg), tomt (garderobernas golv),
+   * vagg (väggens ovansida), vaggSida ([två ljusheter] eller en färg), vaggKant, vaggH (väggens höjd), glas,
+   * mobel ('real', 'mono', 'kontur' eller 'ingen'), monoFarg, monoKant, lampa (färgen på lampan över tända rum).
+   */
+  var STIL0 = {golv: '#1A2633', rumAlfa: 0.38, golvKant: 'rgba(214,222,230,0.25)', tomt: '#121A23', vagg: '#D6DEE6',
+    vaggSida: [0.84, 0.7], vaggKant: 'rgba(0,0,0,0.16)', glas: 'rgba(110,190,240,0.55)', mobel: 'real'};
   function rita(cv, sc, vy) {
-    var c = cv.getContext('2d'), P = proj(cv, sc, vy), i, j;
+    var c = cv.getContext('2d'), P = proj(cv, sc, vy), i, j, st = {}, k0;
+    for (k0 in STIL0) if (STIL0.hasOwnProperty(k0)) st[k0] = STIL0[k0];
+    if (vy.stil) for (k0 in vy.stil) if (vy.stil.hasOwnProperty(k0)) st[k0] = vy.stil[k0];
+    if (vy.stil && vy.stil.tre && vy.tilt > 0.1) for (k0 in vy.stil.tre) if (vy.stil.tre.hasOwnProperty(k0)) st[k0] = vy.stil.tre[k0];   // 3D-varianten
+    var hk = st.vaggH ? st.vaggH / VH : 1;
     c.clearRect(0, 0, cv.width, cv.height);
+    if (st.bg) { c.fillStyle = st.bg; c.fillRect(0, 0, cv.width, cv.height); }
     var px = cv.width / 640;
     // Golven
     var gl = [];
@@ -279,59 +408,96 @@ var Hus3D = (function () {
     }
     gl.sort(function (a, b) { return a.d - b.d; });
     for (i = 0; i < gl.length; i++) {
-      var l = (vy.ljus && vy.ljus[gl[i].g.a]) || 0, fg = vy.farg && vy.farg[gl[i].g.a];
+      var gi = gl[i].g, l = (vy.ljus && vy.ljus[gi.a]) || 0, fg = vy.farg && vy.farg[gi.a];
       yta(c, gl[i].pp);
-      c.fillStyle = '#1A2633'; c.fill();
-      if (fg) { c.fillStyle = rgba(fg, l ? (0.6 + 0.35 * l).toFixed(2) : 0.38); c.fill(); }
+      c.fillStyle = gi.tomt ? st.tomt : st.golv; c.fill();
+      if (fg && st.rumAlfa) { c.fillStyle = rgba(fg, l ? Math.min(1, st.rumAlfa + 0.3 + 0.25 * l).toFixed(2) : st.rumAlfa); c.fill(); }
       else if (l) { c.fillStyle = 'rgba(255,186,84,' + (0.35 + 0.55 * l).toFixed(2) + ')'; c.fill(); }
-      c.strokeStyle = 'rgba(214,222,230,0.25)'; c.lineWidth = 1; c.stroke();
+      if (st.rumKant && fg) { c.strokeStyle = rgba(fg, 0.95); c.lineWidth = 3 * px; c.stroke(); }
+      else if (st.golvKant) { c.strokeStyle = st.golvKant; c.lineWidth = 1; c.stroke(); }
     }
     // Väggar och möbler, bakifrån och fram: varje möbel som en grupp (dess delar nerifrån och upp, bakifrån och fram)
     var grupper = [];
     function grupp(lador, vaggBit) {
       var gd = 0, n = 0, dl = [];
       for (var a = 0; a < lador.length; a++) {
-        var ld = lador[a], bot = [], top = [], dd = 0;
-        for (var b = 0; b < 4; b++) { var b0 = P(ld.p[b][0], ld.p[b][1], ld.z0); bot.push(b0); top.push(P(ld.p[b][0], ld.p[b][1], ld.z1)); dd += b0[2]; }
-        dl.push({l: ld, bot: bot, top: top, d: dd / 4});
+        var ld = lador[a], z0 = vaggBit ? ld.z0 * hk : ld.z0, z1 = vaggBit ? ld.z1 * hk : ld.z1, bot = [], top = [], dd = 0;
+        for (var b = 0; b < 4; b++) { var b0 = P(ld.p[b][0], ld.p[b][1], z0); bot.push(b0); top.push(P(ld.p[b][0], ld.p[b][1], z1)); dd += b0[2]; }
+        dl.push({l: ld, bot: bot, top: top, d: dd / 4, vagg: vaggBit});
         gd += dd / 4; n++;
       }
       dl.sort(function (p, q) { return (p.l.z0 - q.l.z0) || (p.d - q.d); });
       grupper.push({delar: dl, d: gd / Math.max(1, n) + (vaggBit ? 0.02 : 0)});
     }
     for (i = 0; i < sc.lador.length; i++) grupp([sc.lador[i]], true);
-    for (i = 0; i < sc.mobler.length; i++) grupp(delar(sc.mobler[i]), false);
+    if (st.mobel !== 'ingen') for (i = 0; i < sc.mobler.length; i++) grupp(delar(sc.mobler[i]), false);
     grupper.sort(function (a, b) { return a.d - b.d; });
     for (i = 0; i < grupper.length; i++) {
       var G = grupper[i].delar;
       for (var k = 0; k < G.length; k++) {
-        var e = G[k], f = e.l.farg;
+        var e = G[k], glas = e.l.glas, f;
+        if (e.vagg) f = glas ? st.glas : st.vagg;
+        else if (st.mobel === 'mono' || st.mobel === 'kontur') f = st.monoFarg || '#C9D1D9';
+        else f = e.l.farg;
         for (j = 0; j < 4; j++) {
           var k2 = (j + 1) % 4;
           if ((e.bot[j][2] + e.bot[k2][2]) / 2 <= e.d + 1e-6) continue;   // sidan vetter bort
           yta(c, [e.bot[j], e.bot[k2], e.top[k2], e.top[j]]);
-          c.fillStyle = e.l.glas ? f : skugga(f, j % 2 ? 0.7 : 0.84);
-          c.fill();
+          if (glas) c.fillStyle = f;
+          else if (e.vagg && typeof st.vaggSida === 'string') c.fillStyle = st.vaggSida;
+          else c.fillStyle = skugga(f, e.vagg ? st.vaggSida[j % 2] : (j % 2 ? 0.7 : 0.84));
+          if (st.mobel === 'kontur' && !e.vagg) { c.strokeStyle = st.monoKant || f; c.lineWidth = 1.5 * px; c.stroke(); }
+          else c.fill();
         }
         yta(c, e.top);
+        if (st.mobel === 'kontur' && !e.vagg) { c.strokeStyle = st.monoKant || f; c.lineWidth = 1.5 * px; c.stroke(); continue; }
         c.fillStyle = f; c.fill();
-        if (!e.l.glas) { c.strokeStyle = 'rgba(0,0,0,0.16)'; c.lineWidth = 1; c.stroke(); }
+        var kant = e.vagg ? st.vaggKant : 'rgba(0,0,0,0.16)';
+        if (!glas && kant && e.vagg) {   // väggen: bara långsidorna, så att bitarna inte syns som skarvar
+          c.beginPath(); c.moveTo(e.top[0][0], e.top[0][1]); c.lineTo(e.top[1][0], e.top[1][1]);
+          c.moveTo(e.top[2][0], e.top[2][1]); c.lineTo(e.top[3][0], e.top[3][1]);
+          c.strokeStyle = kant; c.lineWidth = 1.2 * px; c.stroke();
+        } else if (!glas && kant) { c.strokeStyle = kant; c.lineWidth = 1; c.stroke(); }
       }
     }
     // Valt rum och texterna
     for (i = 0; i < gl.length; i++) {
       var gg = gl[i];
-      if (vy.val === gg.g.a) {
+      if (vy.val && vy.val === gg.g.a) {
         var tp = [];
-        for (j = 0; j < gg.g.p.length; j++) tp.push(P(gg.g.p[j][0], gg.g.p[j][1], VH));
+        for (j = 0; j < gg.g.p.length; j++) tp.push(P(gg.g.p[j][0], gg.g.p[j][1], VH * hk));
         yta(c, tp);
         c.strokeStyle = vy.valFarg || '#FFFFFF'; c.lineWidth = 3 * px; if (c.setLineDash) c.setLineDash([10 * px, 6 * px]);
         c.stroke();
         if (c.setLineDash) c.setLineDash([]);
       }
     }
+    if (vy.markera) for (i = 0; i < sc.mobler.length; i++) {   // vald möbel (Flytta möbler)
+      var mm = sc.mobler[i];
+      if (mm.nyckel !== vy.markera) continue;
+      var rk = rektangel(mm.c[0], mm.c[1], mm.b + 0.1, mm.d + 0.1, mm.yaw), rp = [];
+      for (j = 0; j < 4; j++) rp.push(P(rk[j][0], rk[j][1], 0.02));
+      yta(c, rp); c.strokeStyle = '#FFFFFF'; c.lineWidth = 3 * px; c.stroke();
+    }
     if (vy.namn) etiketter(c, sc, vy, P, px);
     lampor(c, sc, vy, P, px);
+  }
+  /** Möbeln under punkten (överst först), eller -1. */
+  function traffMobel(cv, sc, vy, x, y) {
+    var P = proj(cv, sc, vy);
+    for (var i = sc.mobler.length - 1; i >= 0; i--) {
+      var m = sc.mobler[i], rk = rektangel(m.c[0], m.c[1], Math.max(m.b, 0.35), Math.max(m.d, 0.35), m.yaw), pp = [];
+      for (var j = 0; j < 4; j++) { var q = P(rk[j][0], rk[j][1], 0); pp.push([q[0], q[1]]); }
+      if (inuti([x, y], pp)) return i;
+    }
+    return -1;
+  }
+  /** Bildpunkt → planens meter, för vyn ovanifrån (tilt nära 0). */
+  function tillPlan(cv, sc, vy, x, y) {
+    var P = proj(cv, sc, vy), o = P(0, 0, 0), ex = P(1, 0, 0), ey = P(0, 1, 0);
+    var a = ex[0] - o[0], b = ey[0] - o[0], cc = ex[1] - o[1], d = ey[1] - o[1], det = a * d - b * cc || 1e-9;
+    var dx = x - o[0], dy = y - o[1];
+    return [(d * dx - b * dy) / det, (-cc * dx + a * dy) / det];
   }
 
   function traff(cv, sc, vy, x, y) {
@@ -344,5 +510,5 @@ var Hus3D = (function () {
     return bast;
   }
 
-  return {scen: scen, delar: delar, rita: rita, traff: traff, etiketter: etiketter, lampor: lampor, centroid: centroid, inuti: inuti, VH: VH};
+  return {scen: scen, delar: delar, rita: rita, traff: traff, traffMobel: traffMobel, tillPlan: tillPlan, MOBEL_MATT: MOBEL_MATT, etiketter: etiketter, lampor: lampor, centroid: centroid, inuti: inuti, VH: VH};
 })();

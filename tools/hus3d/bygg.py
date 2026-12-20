@@ -1,20 +1,20 @@
 # Sätter ihop RoomPlan-skanningarna efter planritningen (tv/hemstyr.js RUM, px; 90 px per meter) till en modell i meter.
 import json, math, sys
 d = json.load(open('data.json'))   # från las.py: python3 las.py <mapp med uppackade skanningar> data.json
-PX = 90.0
-RUM = {  # område: (skanning, plan-rektangel x1,y1,x2,y2 i px, markör: (typ, sida))
- 'matsal': ('2026_12_20_12_32_45', (80, 240, 445, 555), ('Window', 'left')),
- 'kok': ('2026_12_20_13_10_18', (445, 150, 690, 735), ('Window', 'top')),
- 'bad': ('2026_12_19_03_51_37', (690, 150, 900, 400), ('Window', 'top')),
- 'vardagsrum': ('2026_12_20_12_57_59', (45, 800, 445, 1140), ('Window', 'left')),
- 'hallen': ('2026_12_20_13_13_06', (445, 735, 905, 1080), None),
- 'wc': ('2026_12_20_12_56_26', (690, 825, 865, 930), ('Door', 'bottom')),
- 'badrum': ('2026_12_20_12_55_00', (905, 825, 1075, 1020), ('Door', 'left')),
- 'sovrum': ('2026_12_20_12_51_26', (445, 1080, 750, 1450), ('Window', 'bottom')),
- 'kimmi': ('2026_12_20_12_53_29', (750, 1080, 1075, 1450), ('Window', 'bottom')),
- 'huvudsovrum': ('2026_12_20_13_15_34', (80, 555, 445, 800), ('Window', 'left')),
-}
-VRID = json.loads(sys.argv[1]) if len(sys.argv) > 1 else {}   # handpåläggning: område -> extra 180
+# Rummens rektanglar på den riktiga planritningen (plan.py, meter). Markör: (typ, sida) där den ska hamna.
+PLAN = json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'plan.json'))
+PX = 1.0
+def bbox(a):
+    p = PLAN['rum'][a]; xs = p[0::2]; ys = p[1::2]
+    return (min(xs), min(ys), max(xs), max(ys))
+SK = {'matsal': ('2026_12_20_12_32_45', ('Window', 'top')), 'kok': ('2026_12_20_13_10_18', ('Window', 'top')),
+      'bad': ('2026_12_19_03_51_37', ('Window', 'top')), 'vardagsrum': ('2026_12_20_12_57_59', ('Window', 'left')),
+      'hallen': ('2026_12_20_13_13_06', None), 'wc': ('2026_12_20_12_56_26', ('Door', 'bottom')),
+      'badrum': ('2026_12_20_12_55_00', ('Door', 'left')), 'sovrum': ('2026_12_20_12_51_26', ('Window', 'bottom')),
+      'kimmi': ('2026_12_20_12_53_29', ('Window', 'bottom')), 'huvudsovrum': ('2026_12_20_13_15_34', ('Window', 'left'))}
+RUM = dict((a, (k, bbox(a), mk)) for a, (k, mk) in SK.items())
+VRID = {}   # handpåläggning: område -> extra 180
+TVING = {'vardagsrum': 0}   # vridning som kontrollerats mot ritningen (fönstret till vänster, soffan längs det)
 def hörn2(c, w, dd, yaw):
     a = math.radians(yaw); ux, uz = math.cos(a), math.sin(a); vx, vz = -uz, ux
     return [(c[0] + sx*w*ux + sz*dd*vx, c[1] + sx*w*uz + sz*dd*vz) for sx, sz in ((-1,-1),(1,-1),(1,1),(-1,1))]
@@ -30,7 +30,7 @@ for a, (k, rect, mark) in RUM.items():
         t = math.radians(-yaw0 + rot)
         return (x*math.cos(t) - z*math.sin(t), x*math.sin(t) + z*math.cos(t))
     bäst = None
-    for rot in (0, 90, 180, 270):
+    for rot in ((TVING[a],) if a in TVING else (0, 90, 180, 270)):
         pts = [tf(p, rot) for p in hörn2((cx0, cz0), golv['storlek'][0]/2, golv['storlek'][1]/2, yaw0)]
         # golvets lokala axlar: x och y (golvet ligger i sitt xy-plan); ta alla väggars hörn i stället för säkerhet
         vp = []
@@ -95,8 +95,17 @@ json.dump(modell, open('modell.json', 'w'), indent=0)
 
 # tv/hus3d-modell.js (kompakt): python3 bygg.py > logg; filen skrivs till ../../tv/hus3d-modell.js
 # Det skannern missade, som Yuri berättat: [kategori, x, y, bredd, djup, underkant, överkant, vridning]
-TILLAGT = {'kimmi': [['bed', 10.89, 14.4, 1.5, 2.0, 0.0, 0.5, 90]]}   # 2026-12-20: 150 × 200, mitt i rummet, mot väggen
-ut = {'px': 90, 'skannat': '2026-12-20', 'rum': {}}
+KB = bbox('kimmi')
+TILLAGT = {'kimmi': [['bed', round(KB[2] - 1.02, 2), round((KB[1] + KB[3]) / 2 + 0.1, 2), 1.5, 2.0, 0.0, 0.5, 90]]}   # 2026-12-20: 150 × 200, mitt i rummet, mot väggen
+JB, BB = bbox('jewel'), bbox('balkong')   # inte skannade än: en säng hos Jewel, bord och stolar på balkongen
+TILLAGT['jewel'] = [['bed', round(JB[0] + 1.06, 2), round((JB[1] + JB[3]) / 2 + 0.6, 2), 0.9, 2.0, 0.0, 0.5, 270],
+                    ['table', round(JB[2] - 0.45, 2), round(JB[1] + 0.9, 2), 1.2, 0.6, 0.0, 0.75, 90]]
+bx, by = round((BB[0] + BB[2]) / 2, 2), round((BB[1] + BB[3]) / 2, 2)
+TILLAGT['balkong'] = [['table', bx, by, 0.7, 0.7, 0.0, 0.72, 0], ['chair', round(bx - 0.6, 2), by, 0.45, 0.45, 0.0, 0.85, 90],
+                      ['chair', round(bx + 0.6, 2), by, 0.45, 0.45, 0.0, 0.85, 270]]
+ut = {'px': 90, 'skannat': '2026-12-20', 'rum': {}, 'plan': PLAN}
+for a in TILLAGT:
+    if a not in modell['rum']: modell['rum'][a] = {'golv': None, 'vaggar': [], 'oppningar': [], 'saker': []}
 for a, r in modell['rum'].items():
     ut['rum'][a] = {'golv': r['golv'], 'v': [v['p'] for v in r['vaggar']],
                     'o': [[o['typ'][0]] + o['p'] + o['y'] for o in r['oppningar']],

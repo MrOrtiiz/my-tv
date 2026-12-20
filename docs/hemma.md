@@ -192,6 +192,13 @@ WC, Badrum, Vardagsrum, Jewel (sovrummet till vänster), Sovrum (mitten) och Kim
 från Home Assistant (entitetens område, annars enhetens) när panelen öppnas och var 10:e minut. En ny lampa syns i
 rätt rum när den läggs i området i Home Assistant (Inställningar → Områden).
 
+**Den riktiga planritningen och Kontrollrum-stilen** (2026-12-20): väggarna, fönstren och rummen tas ur Yuris planritning
+(`tools/hus3d/plan.py` läser de grå väggarna ur bilden, 100 bildpunkter per meter; bilden ligger inte i repot) och ligger i
+`tv/hus3d-modell.js` (`plan`). Skanningarnas möbler flyttas in i ritningens rum. Både 2D (rakt ovanifrån) och 3D ritas
+av `tv/hus3d.js` i stilen `HUS_STIL` i `tv/hemstyr.js` (guldväggar mot svart, rummens färger, mörka möbler); Three.js-vyn
+får samma stil. *Flytta möbler* drar möblerna på ritningen ovanifrån (alla, även de skannade), Vrid/Ta bort/Lägg till;
+ändringarna sparas som `{v: 2, andra, extra}` i Prefs `hus.mobler` (valvet).
+
 **Färger och listan** (2026-12-20): varje rum har sin färg (`RUM_FARG` i `tv/hemstyr.js`) på golvet i 2D och 3D, och
 namnen står inte på ritningen utan i en lista till höger (två spalter, färgrutan först; en gul ring och en lampa över rummet
 när ljuset är tänt). Ett tryck på ett namn (eller på rummet) visar det som är på där just nu, med Tänd/Släck rummet och
