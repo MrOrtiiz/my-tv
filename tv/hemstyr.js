@@ -623,6 +623,7 @@ var HemStyr = (function () {
       els.grid.appendChild(gr);
     }
     else if (key === 'hemma') people(all);
+    else if (key === 'media') { spotifyRuta(all); section(DEL_NAMN[key], ordered(key, (groups.media_player || []).filter(function (x) { return !arSpotify(x); }))); }
     else section(DEL_NAMN[key], ordered(key, groups[DEL_DOMAN[key]]));
   }
 
@@ -666,8 +667,8 @@ var HemStyr = (function () {
       var onList = list.filter(isOn);
       if (key === 'belysning') { sub = onList.length ? onList.length + ' tända' : 'Alla släckta'; on = onList.length > 0; }
       else if (key === 'media') {
-        var pl = list.filter(function (s) { return s.state === 'playing'; });
-        sub = pl.length ? 'Spelar: ' + name(pl[0]) + (pl.length > 1 ? ' +' + (pl.length - 1) : '') : onList.length ? onList.length + ' på' : 'Allt av';
+        var pl = list.filter(function (s) { return s.state === 'playing'; }), spl = spotifyEntitet(list);
+        sub = spl && spl.state === 'playing' ? 'Spotify: ' + (attr(spl).media_title || 'spelar') + (attr(spl).media_artist ? ' · ' + attr(spl).media_artist : '') : pl.length ? 'Spelar: ' + name(pl[0]) + (pl.length > 1 ? ' +' + (pl.length - 1) : '') : onList.length ? onList.length + ' på' : 'Allt av';
         on = onList.length > 0;
       } else if (key === 'stadning') { sub = list.length === 1 ? statusText(list[0]) : list.length + ' st'; on = onList.length > 0; }
       else if (key === 'sakerhet') {
@@ -719,6 +720,7 @@ var HemStyr = (function () {
     if (grp.key === 'kalender') { drawCalGroup(); return; }
     if (grp.key === 'gast') { drawGastGroup(); return; }
     if (grp.key === 'huset') { drawHusGroup(); return; }
+    if (grp.key === 'spotify') { drawSpotifyGroup(); return; }
     chatHome();
     var c = els.card, old = c.querySelector('.hs-grp-body'), top = old ? old.scrollTop : 0;
     while (c.firstChild) c.removeChild(c.firstChild);
@@ -2158,6 +2160,194 @@ var HemStyr = (function () {
       row.appendChild(t);
     }
     els.grid.appendChild(row);
+  }
+
+
+  // MARK: - Spotify (2026-12-20, Yuri: "när man klickar på media ska man kunna välja spotify och styra musiken därifrån")
+  //
+  // Home Assistants Spotify-integration (media_player.spotify_…, kräver Spotify Premium och en egen Spotify-app i
+  // Spotify for Developers, inloggad i Home Assistant). Överst i Media: en Spotify-ruta med det som spelas; ett tryck
+  // öppnar Spotify: omslaget, spela/pausa, föregående/nästa, blanda, upprepa, volym, "Spela på" (Spotify Connect-
+  // enheterna: mediaspelarens source_list) och biblioteket (media_player/browse_media: spellistor, gillade låtar,
+  // senast spelat …), där ett tryck spelar. Saknas integrationen visar rutan hur den kopplas.
+
+  var spot = {bibl: null, laddar: false, fel: '', vy: '', lista: null, listaId: '', listaLaddar: false, t: 0};
+  function arSpotify(x) { return domain(x.entity_id) === 'media_player' && /(^|\.)spotify/i.test(x.entity_id); }
+  function spotifyEntitet(all) {
+    var l = (all || []).filter(arSpotify);
+    for (var i = 0; i < l.length; i++) if (l[i].state === 'playing') return l[i];
+    return l[0] || null;
+  }
+  function spotifyText(s) {
+    if (!s) return 'Inte kopplad till Home Assistant än';
+    var a = attr(s);
+    if (s.state === 'playing' || s.state === 'paused') return (s.state === 'paused' ? 'Pausad: ' : '') + (a.media_title || 'Spelar') + (a.media_artist ? ' · ' + a.media_artist : '') + (a.source ? ' på ' + a.source : '');
+    return 'Välj musik och högtalare';
+  }
+  function spotifyRuta(all) {
+    var s = spotifyEntitet(all);
+    var h = el('div', 'hs-sec', 'Spotify');
+    h.setAttribute('data-t', 'Spotify');
+    els.grid.appendChild(h);
+    var row = el('div', 'hs-row hs-groups');
+    var t = el('div', 'hs-tile hs-gtile k-spotify' + (s && s.state === 'playing' ? ' on' : ''));
+    t.setAttribute('role', 'button');
+    t.setAttribute('aria-label', 'Spotify');
+    var ic = el('div', 'hs-ic'), art = s && s.state !== 'idle' && s.state !== 'off' ? artUrl(s) : '';
+    if (art) {
+      ic.className = 'hs-ic art';
+      var im = el('img', 'hs-art');
+      im.src = art;
+      im.onerror = function () { ic.className = 'hs-ic'; ic.innerHTML = SPOTIFY_SVG; };
+      ic.appendChild(im);
+    } else ic.innerHTML = SPOTIFY_SVG;
+    t.appendChild(ic);
+    t.appendChild(el('div', 'hs-gchev', '›'));
+    var txt = el('div', 'hs-txt');
+    txt.appendChild(el('div', 'hs-name', 'Spotify'));
+    txt.appendChild(el('div', 'hs-sub', spotifyText(s)));
+    t.appendChild(txt);
+    t.onclick = function () { flash(t); grp.key = 'spotify'; sheetId = ''; drawGroup(); els.sheet.className = 'hs-sheet on'; };
+    row.appendChild(t);
+    els.grid.appendChild(row);
+  }
+  var SPOTIFY_SVG = '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.62.62 0 0 1-.86.2c-2.35-1.43-5.3-1.76-8.79-.96a.62.62 0 1 1-.28-1.22c3.81-.87 7.08-.5 9.72 1.12.3.18.39.57.2.86zm1.22-2.73a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.17a.78.78 0 1 1-.45-1.5c3.64-1.1 8.16-.57 11.24 1.33.37.23.48.71.25 1.08zm.1-2.84C14.7 8.92 9.38 8.74 6.3 9.68a.94.94 0 1 1-.54-1.8c3.53-1.07 9.4-.86 13.1 1.33a.94.94 0 0 1-.94 1.62z"/></svg>';
+
+  function spotifyBladdra(id, innehall, typ, klar) {
+    if (!window.Hass || Hass.status() !== 'ok' || !Hass.request) { klar('Ingen kontakt med Home Assistant'); return; }
+    var msg = {type: 'media_player/browse_media', entity_id: id};
+    if (innehall) { msg.media_content_id = innehall; msg.media_content_type = typ || ''; }
+    Hass.request(msg, function (err, res) { klar(err ? String(err.message || err) : '', res); });
+  }
+  function spotifyBibliotek(s) {
+    if (spot.bibl || spot.laddar) return;
+    spot.laddar = true; spot.fel = '';
+    spotifyBladdra(s.entity_id, '', '', function (fel, res) {
+      spot.laddar = false;
+      if (fel || !res) { spot.fel = fel || 'Biblioteket svarade inte'; } else {
+        spot.bibl = (res.children || []).filter(function (c) { return c.can_expand || c.can_play; });
+        // Spellistorna först
+        var i, f = 0;
+        for (i = 0; i < spot.bibl.length; i++) if (/playlist|spellist/i.test((spot.bibl[i].media_content_id || '') + ' ' + spot.bibl[i].title)) { f = i; break; }
+        if (spot.bibl.length && !spot.vy) spotifyOppna(s, spot.bibl[f]);
+      }
+      if (grp.key === 'spotify') drawGroup();
+    });
+  }
+  function spotifyOppna(s, nod) {
+    spot.vy = nod.media_content_id; spot.listaId = nod.media_content_id; spot.lista = null; spot.listaLaddar = true; spot.titel = nod.title;
+    spotifyBladdra(s.entity_id, nod.media_content_id, nod.media_content_type, function (fel, res) {
+      if (spot.listaId !== nod.media_content_id) return;
+      spot.listaLaddar = false;
+      spot.lista = fel || !res ? {fel: fel || 'Tomt'} : {barn: res.children || [], kan: res.can_play ? res : null};
+      if (grp.key === 'spotify') drawGroup();
+    });
+    if (grp.key === 'spotify') drawGroup();
+  }
+  function spotifySpela(s, nod) {
+    var a = attr(s);
+    if (!a.source && s.state !== 'playing' && s.state !== 'paused') {
+      // Spotify behöver en aktiv högtalare: välj den förra (eller den första) först
+      var l = a.source_list || [];
+      if (l.length) call('media_player', 'select_source', {entity_id: s.entity_id, source: l[0]});
+    }
+    call('media_player', 'play_media', {entity_id: s.entity_id, media_content_id: nod.media_content_id, media_content_type: nod.media_content_type});
+  }
+  function drawSpotifyGroup() {
+    chatHome();
+    var c = els.card, old = c.querySelector('.hs-grp-body'), top = old ? old.scrollTop : 0;
+    while (c.firstChild) c.removeChild(c.firstChild);
+    c.className = 'hs-card hs-grp hs-spotify';
+    var all = window.Hass && Hass.status() === 'ok' ? Hass.all() : [], s = spotifyEntitet(all);
+    var head = el('div', 'hs-chead');
+    var tt = el('div', 'hs-ctitle hs-anp-title');
+    tt.appendChild(el('div', 'hs-cname', 'Spotify'));
+    head.appendChild(tt);
+    head.appendChild(button('hs-x', '✕', function () { closeSheet(true); }));
+    c.appendChild(head);
+    var body = el('div', 'hs-grp-body');
+    c.appendChild(body);
+    var tb = el('div', 'hs-pills hs-sp-tillbaka');
+    pill(tb, '‹ Media', false, function () { grp.key = 'media'; drawGroup(); });
+    body.appendChild(tb);
+    if (!s) {
+      body.appendChild(el('div', 'hs-hint', 'Spotify är inte kopplat till Home Assistant än. I Home Assistant: Inställningar → Enheter och tjänster → Lägg till integration → Spotify (kräver Spotify Premium och en egen app i Spotify for Developers). Sedan visas musiken här.'));
+      return;
+    }
+    var a = attr(s), id = s.entity_id, spelar = s.state === 'playing', aktiv = spelar || s.state === 'paused';
+    // Det som spelas
+    var nu = el('div', 'hs-sp-nu');
+    var omslag = el('div', 'hs-sp-omslag'), art = aktiv ? artUrl(s) : '';
+    if (art) { var im = el('img', ''); im.src = art; omslag.appendChild(im); } else omslag.innerHTML = SPOTIFY_SVG;
+    nu.appendChild(omslag);
+    var info = el('div', 'hs-sp-info');
+    info.appendChild(el('div', 'hs-sp-titel', aktiv ? (a.media_title || 'Spelar') : 'Inget spelas'));
+    info.appendChild(el('div', 'hs-sp-artist', aktiv ? [a.media_artist, a.media_album_name].filter(Boolean).join(' · ') : 'Välj en högtalare och något att spela'));
+    if (a.source) info.appendChild(el('div', 'hs-sp-pa', 'Spelar på ' + a.source));
+    var kn = el('div', 'hs-rowbtn');
+    round(kn, '⤮', 'Blanda', !!a.shuffle, function () { call('media_player', 'shuffle_set', {entity_id: id, shuffle: !a.shuffle}); });
+    round(kn, svg('prev'), 'Föregående', false, function () { call('media_player', 'media_previous_track', {entity_id: id}); });
+    round(kn, svg(spelar ? 'pause' : 'play'), spelar ? 'Pausa' : 'Spela', spelar, function () { call('media_player', spelar ? 'media_pause' : 'media_play', {entity_id: id}); });
+    round(kn, svg('next'), 'Nästa', false, function () { call('media_player', 'media_next_track', {entity_id: id}); });
+    var rep = a.repeat || 'off';
+    round(kn, rep === 'one' ? '↻1' : '↻', rep === 'off' ? 'Upprepa' : rep === 'one' ? 'Låten' : 'Allt', rep !== 'off', function () {
+      call('media_player', 'repeat_set', {entity_id: id, repeat: rep === 'off' ? 'all' : rep === 'all' ? 'one' : 'off'});
+    });
+    info.appendChild(kn);
+    if (a.volume_level !== undefined && aktiv) {
+      var vrow = el('div', 'hs-vrow');
+      info.appendChild(vrow);
+      slider(vrow, Math.round((a.volume_level || 0) * 100), false, function (v) { return 'Volym ' + v + ' %'; }, function (v) {
+        call('media_player', 'volume_set', {entity_id: id, volume_level: Math.round(v) / 100});
+      });
+    }
+    nu.appendChild(info);
+    body.appendChild(nu);
+    // Spela på
+    var hl = a.source_list || [];
+    var pg = group(body, 'Spela på');
+    var box = el('div', 'hs-pills');
+    pg.appendChild(box);
+    if (!hl.length) pg.appendChild(el('div', 'hs-hint inline', 'Inga Spotify-högtalare syns. Starta Spotify en gång på högtalaren eller mobilen, så dyker de upp.'));
+    for (var i = 0; i < hl.length && i < 20; i++) (function (src) {
+      pill(box, src, src === a.source, function () { call('media_player', 'select_source', {entity_id: id, source: src}); });
+    })(hl[i]);
+    // Biblioteket
+    spotifyBibliotek(s);
+    var bg = group(body, 'Ditt bibliotek');
+    if (spot.fel) bg.appendChild(el('div', 'hs-hint inline', 'Biblioteket: ' + spot.fel));
+    else if (!spot.bibl) bg.appendChild(el('div', 'hs-hint inline', 'Hämtar …'));
+    else {
+      var flikar = el('div', 'hs-pills');
+      bg.appendChild(flikar);
+      for (var j = 0; j < spot.bibl.length; j++) (function (n) {
+        pill(flikar, n.title, n.media_content_id === spot.vy, function () { spotifyOppna(s, n); });
+      })(spot.bibl[j]);
+      if (spot.listaLaddar) bg.appendChild(el('div', 'hs-hint inline', 'Hämtar …'));
+      else if (spot.lista && spot.lista.fel) bg.appendChild(el('div', 'hs-hint inline', spot.lista.fel));
+      else if (spot.lista) {
+        var rut = el('div', 'hs-sp-rutnat');
+        bg.appendChild(rut);
+        var barn = spot.lista.barn;
+        if (!barn.length) bg.appendChild(el('div', 'hs-hint inline', 'Tomt här.'));
+        for (var k = 0; k < barn.length && k < 60; k++) (function (n) {
+          var r = el('div', 'hs-sp-kort');
+          r.setAttribute('role', 'button');
+          var bild = el('div', 'hs-sp-bild');
+          if (n.thumbnail) { var ib = el('img', ''); ib.src = /^https?:/.test(n.thumbnail) ? n.thumbnail : Hass.url() + n.thumbnail; bild.appendChild(ib); }
+          else bild.innerHTML = SPOTIFY_SVG;
+          r.appendChild(bild);
+          r.appendChild(el('div', 'hs-sp-namn', n.title || ''));
+          r.onclick = function () {
+            flash(r);
+            if (n.can_play) spotifySpela(s, n);
+            else if (n.can_expand) spotifyOppna(s, n);
+          };
+          rut.appendChild(r);
+        })(barn[k]);
+      }
+    }
+    body.scrollTop = top;
   }
 
   /** Omslaget till det som spelas (Spotify, Plex, Cast): mediaspelarens entity_picture via Home Assistant. */
