@@ -507,3 +507,26 @@ body.h4-barca #hemstyr.st-hud .hs-brand::after { content: 'Bar\00E7 a intelligen
 #hemstyr .hs-hus-lista { overflow: hidden; }
 #hemstyr .hs-hus-lista .hs-hus-legend { float: left; width: 49%; width: calc(50% - 6px); margin-right: 12px; box-sizing: border-box; }
 #hemstyr .hs-hus-lista .hs-hus-legend:nth-child(2n) { margin-right: 0; }
+
+/* Spotify (2026-12-20) */
+#hemstyr .k-spotify .hs-ic { color: #1DB954; }
+#hemstyr .k-spotify.on .hs-ic { background: rgba(29, 185, 84, .18); }
+#hemstyr .hs-sp-tillbaka { margin-bottom: 8px; }
+#hemstyr .hs-sp-nu { overflow: hidden; margin-bottom: 26px; }
+#hemstyr .hs-sp-omslag { float: left; width: 260px; height: 260px; border-radius: 22px; overflow: hidden; background: #0B1A12; color: #1DB954;
+  margin-right: 34px; padding: 0; }
+#hemstyr .hs-sp-omslag img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#hemstyr .hs-sp-omslag svg { display: block; width: 50%; height: 50%; margin: 25%; }
+#hemstyr .hs-sp-info { overflow: hidden; }
+#hemstyr .hs-sp-titel { font-size: 46px; font-weight: 700; line-height: 1.15; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hemstyr .hs-sp-artist { font-size: 30px; opacity: .75; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hemstyr .hs-sp-pa { font-size: 24px; color: #1DB954; margin-top: 10px; }
+#hemstyr .hs-sp-info .hs-rowbtn { margin-top: 22px; }
+#hemstyr .hs-sp-info .hs-vrow { margin-top: 14px; }
+#hemstyr .hs-sp-rutnat { font-size: 0; margin-top: 10px; }
+#hemstyr .hs-sp-kort { display: inline-block; vertical-align: top; width: 196px; margin: 0 18px 22px 0; cursor: pointer; }
+#hemstyr .hs-sp-bild { width: 196px; height: 196px; border-radius: 16px; overflow: hidden; background: #0B1A12; color: #1DB954; }
+#hemstyr .hs-sp-bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#hemstyr .hs-sp-bild svg { display: block; width: 50%; height: 50%; margin: 25%; }
+#hemstyr .hs-sp-namn { font-size: 22px; line-height: 1.25; margin-top: 8px; max-height: 2.5em; overflow: hidden; color: #fff; }
+#hemstyr .hs-sp-kort.tap .hs-sp-bild { outline: 4px solid #1DB954; }
