@@ -192,6 +192,11 @@ WC, Badrum, Vardagsrum, Jewel (sovrummet till vänster), Sovrum (mitten) och Kim
 från Home Assistant (entitetens område, annars enhetens) när panelen öppnas och var 10:e minut. En ny lampa syns i
 rätt rum när den läggs i området i Home Assistant (Inställningar → Områden).
 
+**Färger och listan** (2026-12-20): varje rum har sin färg (`RUM_FARG` i `tv/hemstyr.js`) på golvet i 2D och 3D, och
+namnen står inte på ritningen utan i en lista till höger (två spalter, färgrutan först; en gul ring och en lampa över rummet
+när ljuset är tänt). Ett tryck på ett namn (eller på rummet) visar det som är på där just nu, med Tänd/Släck rummet och
+*Visa allt i rummet*.
+
 **3D** (2026-12-20, knappen 2D/3D överst; 3D är förvalt, Prefs `hus.vy`): lägenheten snett ovanifrån som ett dockskåp
 (`tv/hus3d.js`, canvas, bara ES5). Rummen är skannade med iPhone (UGScan, RoomPlan) och satta efter planritningen
 (`tv/hus3d-modell.js`, byggs av `tools/hus3d/`, se README där); Jewels rum och balkongen ritas från planritningen tills de

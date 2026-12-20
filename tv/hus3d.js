@@ -227,6 +227,23 @@ var Hus3D = (function () {
     for (var i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
     c.closePath();
   }
+  function rgba(hex, a) {
+    var n = parseInt((hex || '#8C99A6').slice(1), 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  /** Rummens färger på golvet (vy.farg) och en lampa svävande över rum med tänt ljus. Delas med tv/hus3d-gl.js. */
+  function lampor(c, sc, vy, P, px) {
+    for (var i = 0; i < sc.golv.length; i++) {
+      var g = sc.golv[i], l = vy.ljus && vy.ljus[g.a];
+      if (!l || g.liten) continue;
+      var mc = centroid(g.plan), m = P(mc[0], mc[1], VH + 0.35), r = 9 * px;
+      var gr = c.createRadialGradient(m[0], m[1], 0, m[0], m[1], r * 3);
+      gr.addColorStop(0, 'rgba(255,214,120,0.9)'); gr.addColorStop(1, 'rgba(255,190,90,0)');
+      c.fillStyle = gr; c.beginPath(); c.arc(m[0], m[1], r * 3, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#FFE3A1'; c.beginPath(); c.arc(m[0], m[1], r, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(5,9,15,0.6)'; c.lineWidth = 2 * px; c.stroke();
+    }
+  }
   function centroid(pl) { var x = 0, y = 0; for (var j = 0; j < pl.length; j++) { x += pl[j][0]; y += pl[j][1]; } return [x / pl.length, y / pl.length]; }
   function area(pl) { var a = 0; for (var j = 0; j < pl.length; j++) { var p = pl[j], q = pl[(j + 1) % pl.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a) / 2; }
 
@@ -262,10 +279,11 @@ var Hus3D = (function () {
     }
     gl.sort(function (a, b) { return a.d - b.d; });
     for (i = 0; i < gl.length; i++) {
-      var l = (vy.ljus && vy.ljus[gl[i].g.a]) || 0;
+      var l = (vy.ljus && vy.ljus[gl[i].g.a]) || 0, fg = vy.farg && vy.farg[gl[i].g.a];
       yta(c, gl[i].pp);
-      c.fillStyle = l ? 'rgba(255,186,84,' + (0.35 + 0.55 * l).toFixed(2) + ')' : (gl[i].g.liten ? '#16324A' : '#1A2633');
-      c.fill();
+      c.fillStyle = '#1A2633'; c.fill();
+      if (fg) { c.fillStyle = rgba(fg, l ? (0.6 + 0.35 * l).toFixed(2) : 0.38); c.fill(); }
+      else if (l) { c.fillStyle = 'rgba(255,186,84,' + (0.35 + 0.55 * l).toFixed(2) + ')'; c.fill(); }
       c.strokeStyle = 'rgba(214,222,230,0.25)'; c.lineWidth = 1; c.stroke();
     }
     // Väggar och möbler, bakifrån och fram: varje möbel som en grupp (dess delar nerifrån och upp, bakifrån och fram)
@@ -312,7 +330,8 @@ var Hus3D = (function () {
         if (c.setLineDash) c.setLineDash([]);
       }
     }
-    etiketter(c, sc, vy, P, px);
+    if (vy.namn) etiketter(c, sc, vy, P, px);
+    lampor(c, sc, vy, P, px);
   }
 
   function traff(cv, sc, vy, x, y) {
@@ -325,5 +344,5 @@ var Hus3D = (function () {
     return bast;
   }
 
-  return {scen: scen, delar: delar, rita: rita, traff: traff, etiketter: etiketter, centroid: centroid, inuti: inuti, VH: VH};
+  return {scen: scen, delar: delar, rita: rita, traff: traff, etiketter: etiketter, lampor: lampor, centroid: centroid, inuti: inuti, VH: VH};
 })();

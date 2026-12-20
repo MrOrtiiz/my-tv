@@ -181,9 +181,15 @@ var Hus3DGL = (function () {
       senast = vy;
       for (var a in golv) {
         if (!golv.hasOwnProperty(a)) continue;
-        var l = (vy.ljus && vy.ljus[a]) || 0;
-        golv[a].material.color.setHex(l ? 0x6b5233 : (a === 'entre' ? 0x23415c : 0x2a3846));
-        golv[a].material.emissive.setHex(l ? 0x3a2208 : (vy.val === a ? 0x14324a : 0x000000));
+        var l = (vy.ljus && vy.ljus[a]) || 0, fg = vy.farg && vy.farg[a], mt = golv[a].material;
+        if (fg) {   // rummets färg: dämpad när det är släckt, full när ljuset är tänt
+          mt.color.set(fg);
+          if (!l) mt.color.multiplyScalar(0.45);
+          mt.emissive.set(fg).multiplyScalar(l ? 0.25 + 0.2 * l : (vy.val === a ? 0.15 : 0));
+        } else {
+          mt.color.setHex(l ? 0x6b5233 : 0x2a3846);
+          mt.emissive.setHex(l ? 0x3a2208 : (vy.val === a ? 0x14324a : 0x000000));
+        }
         if (lampor[a]) lampor[a].intensity = l ? 6 + 10 * l : 0;
       }
       stall(vy);
@@ -191,10 +197,12 @@ var Hus3DGL = (function () {
       renderer.render(scene, kamera);
       var c = text.getContext('2d'), px = text.width / 640, v = new THREE.Vector3();
       c.clearRect(0, 0, text.width, text.height);
-      Hus3D.etiketter(c, sc, vy, function (x, y, z) {
+      var P = function (x, y, z) {
         v.set(x, z, y).project(kamera);
         return [(v.x + 1) / 2 * text.width, (1 - v.y) / 2 * text.height, 0];
-      }, px);
+      };
+      if (vy.namn) Hus3D.etiketter(c, sc, vy, P, px);
+      Hus3D.lampor(c, sc, vy, P, px);
     }
     function traff(x, y) {   // x, y: CSS-bildpunkter i vyn
       var ndc = new THREE.Vector2(x / W * 2 - 1, -(y / H) * 2 + 1);

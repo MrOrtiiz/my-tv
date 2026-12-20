@@ -487,3 +487,23 @@ body.h4-barca #hemstyr.st-hud .hs-brand::after { content: 'Bar\00E7 a intelligen
 #hemstyr .hs-hus-gl { position: absolute; left: 0; top: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 #hemstyr .hs-hus-gl canvas { position: absolute; left: 0; top: 0; display: block; }
 #hemstyr .hs-hus-gltext { pointer-events: none; }
+/* Rummens färger och listan (2026-12-20) */
+#hemstyr .hs-hus-golv { fill: #1A2633; }
+#hemstyr .hs-hus-lamp { fill: #FFE3A1; stroke: rgba(5, 9, 15, 0.6); stroke-width: 4; }
+#hemstyr .hs-hus-lampglod { fill: rgba(255, 200, 100, 0.35); }
+#hemstyr .hs-hus-lista { margin-top: 6px; }
+#hemstyr .hs-hus-legend { display: flex; align-items: center; padding: 12px 16px; margin-bottom: 8px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04); cursor: pointer; }
+#hemstyr .hs-hus-legend.pa { background: rgba(255, 255, 255, 0.09); }
+#hemstyr .hs-hus-swatch { display: inline-block; flex: none; width: 34px; height: 34px; border-radius: 9px; margin-right: 18px;
+  vertical-align: middle; opacity: 0.85; }
+#hemstyr .hs-hus-swatch.tand { opacity: 1; box-shadow: 0 0 0 3px rgba(255, 214, 120, 0.9); }
+#hemstyr .hs-hus-swatch.stor { width: 40px; height: 40px; margin-right: 16px; position: relative; top: -4px; }
+#hemstyr .hs-hus-legtext { display: flex; flex-direction: column; min-width: 0; }
+#hemstyr .hs-hus-legnamn { font-size: 26px; line-height: 32px; font-weight: 600; color: #FFFFFF; }
+#hemstyr .hs-hus-legsub { font-size: 20px; line-height: 26px; color: rgba(235, 240, 245, 0.65); }
+#hemstyr .hs-hus-legend.pa .hs-hus-legsub { color: #FFD27A; }
+#hemstyr .hs-hus-tillbaka { margin: 0 0 14px; }
+#hemstyr .hs-hus-lista { overflow: hidden; }
+#hemstyr .hs-hus-lista .hs-hus-legend { float: left; width: 49%; width: calc(50% - 6px); margin-right: 12px; box-sizing: border-box; }
+#hemstyr .hs-hus-lista .hs-hus-legend:nth-child(2n) { margin-right: 0; }
