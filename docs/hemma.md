@@ -257,8 +257,10 @@ Spotify-integration (`media_player.spotify_fam_og`, kontot Fam OG, Premium; appe
 developer.spotify.com, kopplad 2026-12-20). Spotify låter bara styra och bläddra när något spelas på kontot
 (`supported_features` 2048 = bara välja högtalare); då visar panelen hur man kommer igång.
 
-### Bara tryck väcker Paddan (2026-12-20)
+### Rörelse väcker Paddan igen (2026-12-20 kväll)
 
-Rörelsevaktens kamera är av från början (batteriet): skärmen blir svart efter `rorelse.min` minuter (5) utan tryck och
-väcks bara av ett tryck eller "Hej ORTI". `binary_sensor.paddan_rorelse` uppdateras inte längre. Prefs
-`rorelse.kamera` = true slår på kameran igen. Kräver appen med `FMTVAndroid.rorelseKamera` (äldre app: kameran som förut).
+Yuri: "sleep mode när man inte har använt den på 5 min och att den aktiveras vid rörelse eller hej ORTI". Kameran i
+rörelsevakten är på igen från början: skärmen blir svart efter `rorelse.min` minuter (5) utan rörelse eller tryck och
+väcks av rörelse framför plattan, ett tryck eller "Hej ORTI". `binary_sensor.paddan_rorelse` uppdateras igen. Nattläget
+stänger fortfarande av kameran och Hej ORTI på natten (batteriet). Prefs `rorelse.kamera` = false: bara tryck och
+"Hej ORTI" väcker (som under eftermiddagen 20 dec).
