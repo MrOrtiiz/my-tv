@@ -195,6 +195,8 @@
     // Rörelsevakten (Rorelse.java i appen, 2026-12-18): efter 5 minuter utan rörelse blir skärmen svart; den som går
     // förbi kameran, ett tryck eller "Hej ORTI" väcker den, med O.R.T.I. Hem framme. Rörelsen blir också
     // binary_sensor.paddan_rorelse i Home Assistant. Prefs 'rorelse.min' (minuter) och 'rorelse.av' (true = avstängd).
+    // Sedan 2026-12-20 är kameran av (Prefs 'rorelse.kamera' = true slår på den igen): skärmen blir svart efter tiden
+    // utan tryck, och bara ett tryck eller "Hej ORTI" väcker den. Sparar batteri.
     // Startas om var tionde minut, så att en ny Home Assistant-adress eller token (från valvet) följer med.
     rorelse();
     setInterval(rorelse, 600000);
@@ -269,6 +271,7 @@
         token = String(Prefs.hass('token', '') || '').trim();
       }
     } catch (e) {}
+    try { if (FMTVAndroid.rorelseKamera) FMTVAndroid.rorelseKamera(raw['rorelse.kamera'] === true); } catch (e) {}   // före vakten
     try { FMTVAndroid.rorelse(raw['rorelse.av'] !== true, +raw['rorelse.min'] || RORELSE_MIN, url, token); } catch (e) {}
   }
   // Appens händelser: 'vila' (skärmen svart), 'vaken' (väckt), 'perm' (svar på frågan om kameran).

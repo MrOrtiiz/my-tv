@@ -256,3 +256,9 @@ föregående/nästa, blanda, upprepa, volym, **Spela på** (Spotify Connect-hög
 Spotify-integration (`media_player.spotify_fam_og`, kontot Fam OG, Premium; appen O.R.T.I. Home Assistant på
 developer.spotify.com, kopplad 2026-12-20). Spotify låter bara styra och bläddra när något spelas på kontot
 (`supported_features` 2048 = bara välja högtalare); då visar panelen hur man kommer igång.
+
+### Bara tryck väcker Paddan (2026-12-20)
+
+Rörelsevaktens kamera är av från början (batteriet): skärmen blir svart efter `rorelse.min` minuter (5) utan tryck och
+väcks bara av ett tryck eller "Hej ORTI". `binary_sensor.paddan_rorelse` uppdateras inte längre. Prefs
+`rorelse.kamera` = true slår på kameran igen. Kräver appen med `FMTVAndroid.rorelseKamera` (äldre app: kameran som förut).
