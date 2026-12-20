@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "uppdaterad": "2026-12-19",
+  "uppdaterad": "2026-12-20",
   "om": "Alla kopplingar i O.R.T.I. (Free My TV, My TV på webben, O.R.T.I. Connect och servrarna). Repot är publikt: här står bara vad kopplingen gör och vilka valvnycklar den använder, aldrig nycklar, lösenord eller e-post. Konto, e-post och anteckningar skrivs in på sidan Valvet och kopplingar och sparas krypterat i valvet. Regel: varje ny koppling läggs till här samma dag (CLAUDE.md).",
   "kategorier": [
     {"id": "server", "namn": "Egna servrar (Cloudflare)"},
@@ -348,12 +348,12 @@
     },
     {
       "id": "homeassistant", "namn": "Home Assistant", "kategori": "hem", "status": "aktiv",
-      "vad": "Smarta hemmet med Claude som hjärna (Home Assistant OS i hemnätet, sedan 2026-12-08): The Frame, IKEA-lamporna via Dirigera, Nest-högtalarna och Roborock, med Assist på svenska. Paddan styr huset med O.R.T.I. Hem (tv/hemstyr.js): lampor, media, dammsugaren och O.R.T.I.-fältet till Assist. Hemma-TV:arna visar husets läge i Command Center Hemma (tv/hemcc.js). Lås, larm, garage och dörrar styrs aldrig (shared/hass-skydd.js). Adressen och token ligger i valvet och skickas till TV:arna och Paddan från Valvet och kopplingar → TV:arna. Planerat: ström och Art Mode från O.R.T.I. Connect (branchen ha-forberedd), rösten med eget väckord (Hej ORTI) och Peugeots lås och tuta (Stellantis Vehicles, MQTT). Sedan 2026-12-10 också Fjärrkontrollen i mobilvyn (Hem → Fjärr, webb/fjarr-ha.js): TV:arna hemma (Samsung via remote.send_command, LG via webostv.button) med pilar, OK, volym, kanal och källor, via Nabu Casa.",
+      "vad": "Smarta hemmet med Claude som hjärna (Home Assistant OS i hemnätet, sedan 2026-12-08): The Frame, IKEA-lamporna via Dirigera, Nest-högtalarna och Roborock, med Assist på svenska. Paddan styr huset med O.R.T.I. Hem (tv/hemstyr.js): lampor, media, dammsugaren och O.R.T.I.-fältet till Assist. Hemma-TV:arna visar husets läge i Command Center Hemma (tv/hemcc.js). Lås, larm, garage och dörrar styrs aldrig (shared/hass-skydd.js). Adressen och token ligger i valvet och skickas till TV:arna och Paddan från Valvet och kopplingar → TV:arna. Planerat: ström och Art Mode från O.R.T.I. Connect (branchen ha-forberedd), rösten med eget väckord (Hej ORTI) och Peugeots lås och tuta (Stellantis Vehicles, MQTT). Sedan 2026-12-10 också Fjärrkontrollen i mobilvyn (Hem → Fjärr, webb/fjarr-ha.js): TV:arna hemma (Samsung via remote.send_command, LG via webostv.button) med pilar, OK, volym, kanal och källor, via Nabu Casa. Sedan 2026-12-20 också Husportalen (webb/huset.html, Mer → Huset): flyttar enheter mellan rummen (entitetsregistret, area_id) och kan döpa om ett område, via Nabu Casa.",
       "var": ["Hemma-TV", "Paddan", "Connect", "Mobil"], "konto": "Home Assistant (eget konto på servern hemma)",
       "nycklar": ["hemma.hass.url", "hemma.hass.token"],
       "utanforValvet": "Lösenordet till Home Assistant: lösenordshanteraren. Webhook-adressen för strömmen (ha-forberedd) sparas bara i mobilen.",
       "uppgifter": [{"id": "konto", "label": "Användarnamn i Home Assistant", "viktig": true}],
-      "filer": ["tv/hass.js", "tv/hemcc.js", "tv/hemstyr.js", "android/padda.js", "shared/hass-skydd.js", "webb/valv.js", "webb/hejorti.js", "webb/fjarr-ha.js", "docs/hemma.md"], "registrerad": "2026-12-03"
+      "filer": ["webb/huset.js", "tv/hass.js", "tv/hemcc.js", "tv/hemstyr.js", "android/padda.js", "shared/hass-skydd.js", "webb/valv.js", "webb/hejorti.js", "webb/fjarr-ha.js", "docs/hemma.md"], "registrerad": "2026-12-03"
     },
     {
       "id": "ha-claude", "namn": "Claude i Home Assistant (Assist)", "kategori": "hem", "status": "aktiv",

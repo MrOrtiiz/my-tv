@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<script src="pin.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02060D">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>O.R.T.I. – Huset</title>
+<link rel="icon" type="image/png" sizes="192x192" href="ikoner/mytv-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="O.R.T.I.">
+<link rel="apple-touch-icon" sizes="180x180" href="ikoner/mytv-180.png">
+<link rel="stylesheet" href="huset.css">
+</head>
+<body>
+<!--
+  Husportalen (2026-12-20): planritningen i O.R.T.I. Hem på Paddan, att justera från Macen eller mobilen.
+  Möblerna, rummens namn och färger, väggarna, dörrarna och fönstren sparas i valvet (hemma.hus.mobler) och Paddan
+  hämtar dem själv. Enheterna flyttas mellan rummen direkt i Home Assistant (områdena). Inga uppgifter i repot.
+-->
+<div id="app">
+  <header id="top">
+    <a id="back" href="mobil.html#mer" aria-label="Tillbaka">‹</a>
+    <img src="ikoner/emblem.png" alt="">
+    <div class="ttl">
+      <h1>Huset</h1>
+      <p id="state" aria-live="polite">Laddar ritningen …</p>
+    </div>
+    <button id="undo" class="ghost" disabled title="Ångra (⌘Z)">Ångra</button>
+    <button id="d3" class="ghost" aria-pressed="false" title="Visa huset i 3D">3D</button>
+  </header>
+
+  <section id="login" class="card" hidden>
+    <h2>Lås upp valvet</h2>
+    <p class="dim">Ändringarna sparas krypterade i O.R.T.I.-valvet, och Paddan hämtar dem därifrån. Skriv samma huvudfras som i My TV.</p>
+    <form id="lf" autocomplete="on">
+      <input id="lu" name="username" type="text" autocomplete="username" value="O.R.T.I.-valvet" readonly aria-label="Konto">
+      <input id="lp" name="password" type="password" placeholder="Huvudfras" autocomplete="current-password" aria-label="Huvudfras">
+      <button id="lgo" type="submit" class="pri">Lås upp</button>
+    </form>
+    <p id="lmsg" class="msg"></p>
+  </section>
+
+  <main id="main" hidden>
+    <nav id="tabs" role="tablist">
+      <button data-tab="mobler" role="tab">Möbler</button>
+      <button data-tab="rum" role="tab">Rum</button>
+      <button data-tab="enheter" role="tab">Enheter</button>
+      <button data-tab="vaggar" role="tab">Väggar och dörrar</button>
+    </nav>
+    <div id="work">
+      <div id="planbox">
+        <svg id="plan" xmlns="http://www.w3.org/2000/svg" aria-label="Planritningen"></svg>
+        <canvas id="tre" hidden></canvas>
+        <div id="zoom">
+          <button id="zin" aria-label="Zooma in">+</button>
+          <button id="zut" aria-label="Zooma ut">−</button>
+        </div>
+        <p id="hint" class="hint"></p>
+      </div>
+      <aside id="panel"></aside>
+    </div>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="connect-webb.js"></script>
+<script src="valv.js"></script>
+<script src="huset.js"></script>
+</body>
+</html>

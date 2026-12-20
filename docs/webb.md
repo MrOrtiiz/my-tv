@@ -393,3 +393,21 @@ knappar; tryck öppnar `hjarna.html`). Sparas per enhet i `webb.utseende` (`assi
   som **lägesfärgen** i segmentringen (Redo cyan, Lyssnar blå, Tänker isvit, Pratar bärnsten, Musik violett, Fel
   röd-orange, Klart grön; egna färger ur TV-vyns `Prefs orti.farg.<läge>` om de finns). `MobilHud.setLage(läge)` byter läge.
 
+
+## Husportalen (`huset.html`, `huset.js`, `huset.css`, 2026-12-20)
+
+Planritningen som Paddan visar i O.R.T.I. Hem (gruppen Huset), att justera från Macen eller mobilen: Mer → Huset.
+Ritningen och möblerna laddas från `tv/hus3d-modell.js` och `tv/hus3d.js` på main (samma kod som Paddan).
+
+- **Möbler:** dra för att flytta (5 cm-steg), det gula handtaget vrider (15°, Shift fritt), bredd, djup, höjd och typ,
+  Kopiera, Som skannat, Ta bort, Lägg till (säng, soffor, bord, skåp, kyl …). Piltangenterna flyttar, R vrider, ⌘Z ångrar.
+- **Rum:** namn och färg, som Paddans plan och lista visar. Kan också döpa om området i Home Assistant.
+- **Enheter:** lampor, media, kameror … per rum ur Home Assistant (Nabu Casa, `hemma.hass.fjarr` och token ur valvet).
+  Att byta rum ändrar entitetens område i HA (`config/entity_registry/update`); ärver enheten redan det området tas
+  entitetens eget bort.
+- **Väggar och dörrar:** flytta, förläng (de gula rutorna), tjocklek, vrid, ta bort och lägg till väggar och fönster.
+  En dörr är en öppning: Gör en dörr klipper ut dörrens bredd där man trycker.
+
+Allt utom enheterna sparas i Prefs `hus.mobler` (`webb.hemma:fmtv.prefs`, i valvet `hemma.hus.mobler`):
+`{v: 2, andra: {nyckel: {x, y, r, b, d, h, kat, bort}}, extra: [{t, kat, x, y, r, b, d, h}], rum: {område: {namn, farg}},
+plan: {vaggar, fonster} | null}`. Paddan (`tv/hemstyr.js`) hämtar valvet själv och visar ändringarna.
