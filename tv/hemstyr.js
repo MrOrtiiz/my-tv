@@ -2219,8 +2219,13 @@ var HemStyr = (function () {
     if (innehall) { msg.media_content_id = innehall; msg.media_content_type = typ || ''; }
     Hass.request(msg, function (err, res) { klar(err ? String(err.message || err) : '', res); });
   }
+  // Spotify i Home Assistant kan bara bläddra när något spelas på kontot (annars bara välja högtalare: 2048)
+  function spotifyKanBladdra(s) { return ((attr(s).supported_features || 0) & 131072) !== 0; }
   function spotifyBibliotek(s) {
-    if (spot.bibl || spot.laddar) return;
+    if (!spotifyKanBladdra(s)) { spot.bibl = null; spot.fel = ''; spot.vy = ''; return; }
+    if (spot.fel && Date.now() - spot.t > 20000) spot.fel = '';   // försök igen
+    if (spot.bibl || spot.laddar || spot.fel) return;
+    spot.t = Date.now();
     spot.laddar = true; spot.fel = '';
     spotifyBladdra(s.entity_id, '', '', function (fel, res) {
       spot.laddar = false;
@@ -2293,7 +2298,7 @@ var HemStyr = (function () {
     round(kn, rep === 'one' ? '↻1' : '↻', rep === 'off' ? 'Upprepa' : rep === 'one' ? 'Låten' : 'Allt', rep !== 'off', function () {
       call('media_player', 'repeat_set', {entity_id: id, repeat: rep === 'off' ? 'all' : rep === 'all' ? 'one' : 'off'});
     });
-    info.appendChild(kn);
+    if (aktiv) info.appendChild(kn);   // utan något som spelas kan Spotify inte styras
     if (a.volume_level !== undefined && aktiv) {
       var vrow = el('div', 'hs-vrow');
       info.appendChild(vrow);
@@ -2308,14 +2313,15 @@ var HemStyr = (function () {
     var pg = group(body, 'Spela på');
     var box = el('div', 'hs-pills');
     pg.appendChild(box);
-    if (!hl.length) pg.appendChild(el('div', 'hs-hint inline', 'Inga Spotify-högtalare syns. Starta Spotify en gång på högtalaren eller mobilen, så dyker de upp.'));
+    if (!hl.length) pg.appendChild(el('div', 'hs-hint inline', 'Inga högtalare syns just nu. Spotify listar bara enheter där Spotify nyligen varit öppet.'));
     for (var i = 0; i < hl.length && i < 20; i++) (function (src) {
       pill(box, src, src === a.source, function () { call('media_player', 'select_source', {entity_id: id, source: src}); });
     })(hl[i]);
     // Biblioteket
     spotifyBibliotek(s);
     var bg = group(body, 'Ditt bibliotek');
-    if (spot.fel) bg.appendChild(el('div', 'hs-hint inline', 'Biblioteket: ' + spot.fel));
+    if (!spotifyKanBladdra(s)) bg.appendChild(el('div', 'hs-hint inline', 'Spotify visar biblioteket och högtalarna först när något spelas på kontot. Starta Spotify en gång på en högtalare, mobilen eller datorn, så går resten att styra härifrån.'));
+    else if (spot.fel) bg.appendChild(el('div', 'hs-hint inline', 'Biblioteket: ' + spot.fel));
     else if (!spot.bibl) bg.appendChild(el('div', 'hs-hint inline', 'Hämtar …'));
     else {
       var flikar = el('div', 'hs-pills');

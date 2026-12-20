@@ -253,4 +253,6 @@ bredd × djup, på en pelarfot). Formen sätts i husportalen och ligger per möb
 Överst i Media på O.R.T.I. Hem: rutan Spotify (det som spelas, omslaget). Ett tryck öppnar Spotify: spela/pausa,
 föregående/nästa, blanda, upprepa, volym, **Spela på** (Spotify Connect-högtalarna, `source_list`) och **Ditt bibliotek**
 (`media_player/browse_media`: spellistor, gillade låtar, senast spelat …), där ett tryck spelar. Kräver Home Assistants
-Spotify-integration (`media_player.spotify_…`, Spotify Premium), med samma Spotify-app som Spotify-rutan på webben.
+Spotify-integration (`media_player.spotify_fam_og`, kontot Fam OG, Premium; appen O.R.T.I. Home Assistant på
+developer.spotify.com, kopplad 2026-12-20). Spotify låter bara styra och bläddra när något spelas på kontot
+(`supported_features` 2048 = bara välja högtalare); då visar panelen hur man kommer igång.
