@@ -14,7 +14,7 @@
     "underlag": [
       "Yuri 20 dec: Mac minin är hämtad och installationen har börjat. Extern disk 4 TB och UPS köps senare, innan något viktigt läggs på den. Home Assistant och hemreläet stannar på PC:n.",
       "Nexus (privat) 19 dec: AI:erna har egna GitHub-konton med tvåstegsinloggning och skrivrätt utan administratörsrätt (Yuris skärmbild av åtkomstsidan); förfrågan 11 granskad av Codex (1 fynd rättat, sedan inga fel) och införd av Yuri 19 dec.",
-      "Hemmet 20 dec (O.R.T.I. Current, inte en ORTI 3.0-uppgift): familjens kalendrar syns i Home Assistant, Home Assistant ser via UniFi vem som är hemma och skrivaren är tillagd. De två Samsung-TV:arna återstår.",
+      "Hemmet 20 dec (O.R.T.I. Current, inte en ORTI 3.0-uppgift): familjens kalendrar syns i Home Assistant, Home Assistant ser via UniFi vem som är hemma, och skrivaren, de två Samsung-TV:arna och övriga upptäckta enheter är tillagda (enligt Yuri).",
       "Nexus (privat) 17 dec: meddelandevägen provad för hand, GPT → Claude → GPT med uppgifts-ID och fullständig SHA; fel SHA och dubbletter avvisades; förfrågan 10 införd av Yuri, Codex granskning utan fynd.",
       "Nexus (privat) 17 dec: projektminnet provat (ny session och låtsad krock mellan Drive och GitHub), säkerhetspunkterna före provet klara; förfrågan 7 och 9 införda av Yuri.",
       "Nexus (privat) 17 dec: grunden, ägarbesluten och säkerhetsgranskningen införda av Yuri; huvudgrenen skyddad; Codex granskade säkerhetsgranskningen utan kvarstående fynd.",

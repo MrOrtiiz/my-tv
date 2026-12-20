@@ -60,7 +60,7 @@ with sync_playwright() as pw:
     t('komponentpanelen öppnas', not is_open(p) and p.evaluate('!document.getElementById("right").classList.contains("closed")'))
     t('komponenten visar ORTI 3.0-uppgifter', 'ORTI 3.0: uppgifter' in p.inner_text('#right'))
     p.click('#right [data-o3="O3-201"]'); p.wait_for_timeout(800)
-    t('tillbaka till statusen från komponenten', is_open(p) and 'Mac mini 32 GB/256 GB beställd' in p.inner_text('#o3'))
+    t('tillbaka till statusen från komponenten', is_open(p) and 'Mac mini 32 GB/256 GB hämtad' in p.inner_text('#o3'))
     # 4. Hashändring utan omladdning (för framtida chatt-/röstkoppling)
     p.evaluate('location.hash = "#orti3=O3-109"'); p.wait_for_timeout(1200)
     t('#orti3=ID utan omladdning', 'Två AI i my-tv' in p.inner_text('#o3') and 'Verifierat klar' in p.inner_text('#o3'))
