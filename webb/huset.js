@@ -402,7 +402,7 @@
   }
   function hint() {
     var t = {mobler: flerLage ? 'Tryck på möblerna du vill välja, eller dra en ruta runt dem. Dra en vald för att flytta alla.'
-        : 'Dra en möbel för att flytta den, det gula handtaget vrider. Dra en ruta på golvet (eller Shift-klicka) för att välja flera.', rum: 'Tryck på ett rum för att byta namn eller färg.',
+        : 'Dra en möbel för att flytta den, det gula handtaget (eller två fingrar) vrider. Dra en ruta på golvet för att välja flera. Nyp för att zooma.', rum: 'Tryck på ett rum för att byta namn eller färg.',
       enheter: 'Tryck på ett rum för att se och flytta dess enheter.', vaggar: 'Tryck på en vägg eller ett fönster. Dra för att flytta, de gula rutorna förlänger.'}[tab];
     if (laget === 'dorr') t = 'Tryck på väggen där dörren ska vara.';
     $('hint').textContent = t;
@@ -738,6 +738,224 @@
     cv.addEventListener('pointerup', function () { d = null; });
   })();
 
+  // MARK: - Fingrar på skärmen (mobilen, plattan, styrplattan)
+  //
+  // Två fingrar på golvet: nyp för att zooma, flytta dem för att flytta vyn. Håller ett finger en möbel (en vald) och
+  // ett andra finger läggs till: vrid fingrarna för att vrida möbeln. Macens styrplatta: nyp zoomar (Chrome: ctrl + hjul,
+  // Safari: gesture-händelser), två fingrar flyttar vyn när den är inzoomad, vrid med två fingrar vrider en vald möbel (Safari).
+
+  var fingrar = {}, gest = null;
+  function fingerLista() { return Object.keys(fingrar).map(function (k) { return fingrar[k]; }); }
+  function avst(a, b) { return Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])); }
+  function vinkelMellan(a, b) { return Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; }
+  /** Zooma till z med världspunkten p (meter) under skärmpunkten m (klient-px). */
+  function zoomaKring(z, p, m) {
+    zoom = Math.max(1, Math.min(6, z));
+    if (zoom === 1) { pan = [0, 0]; rita(); return; }
+    var r = $('plan').getBoundingClientRect(), k = mpp();
+    pan = [p[0] - (m[0] - (r.left + r.width / 2)) * k - (BOX[0] + BOX[2] / 2), p[1] - (m[1] - (r.top + r.height / 2)) * k - (BOX[1] + BOX[3] / 2)];
+    rita();
+  }
+  function vridTill(nyckel, yaw, steg) {
+    var m = mobel(nyckel); if (!m) return;
+    var r = Math.round(yaw / (steg || 5)) * (steg || 5);
+    satt(nyckel, {x: r2(m.c[0]), y: r2(m.c[1]), r: ((r % 360) + 360) % 360});
+    if (!ram) ram = requestAnimationFrame(function () { ram = 0; bygg(); rita(); });
+  }
+  function startGest() {
+    var f = fingerLista(), a = f[0], b = f[1], m0 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    var en = drag && drag.typ === 'mobel' && valda().length === 1 ? mobel(sel.n) : null;
+    if (en) {   // vrid möbeln som fingret håller
+      if (!drag.flyttat) { hist.push(drag.fore); drag.flyttat = true; $('undo').disabled = false; }
+      drag.typ = 'gest';
+      gest = {typ: 'vrid', v0: vinkelMellan(a, b), yaw0: en.yaw, nyckel: en.nyckel};
+    } else {
+      if (drag && drag.flyttat && drag.typ !== 'pan' && drag.typ !== 'ruta' && drag.typ !== 'inget') { bygg(); panel(); spara(); }
+      drag = null;
+      gest = {typ: 'zoom', d0: Math.max(10, avst(a, b)), z0: zoom, p0: punkt({clientX: m0[0], clientY: m0[1]})};
+    }
+    rita();
+  }
+  function flyttaGest() {
+    var f = fingerLista(); if (f.length < 2 || !gest) return;
+    var a = f[0], b = f[1];
+    if (gest.typ === 'vrid') vridTill(gest.nyckel, gest.yaw0 + (vinkelMellan(a, b) - gest.v0), 5);
+    else zoomaKring(gest.z0 * avst(a, b) / gest.d0, gest.p0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+  }
+  function slutGest() {
+    var g = gest; gest = null;
+    if (g && g.typ === 'vrid') { bygg(); rita(); panel(); spara(); }
+  }
+  function ned(e) {
+    if (e.pointerType === 'touch') {
+      fingrar[e.pointerId] = [e.clientX, e.clientY];
+      var n = fingerLista().length;
+      if (n === 2) { e.preventDefault(); startGest(); return; }
+      if (n > 2) return;
+    }
+    ner(e);
+  }
+  function drar(e) {
+    if (e.pointerType === 'touch' && fingrar[e.pointerId]) {
+      fingrar[e.pointerId] = [e.clientX, e.clientY];
+      if (gest) { flyttaGest(); return; }
+    }
+    if (gest) return;
+    flytta(e);
+  }
+  function slapper(e) {
+    if (e.pointerType === 'touch') delete fingrar[e.pointerId];
+    if (gest) { if (fingerLista().length < 2) { slutGest(); drag = null; } return; }
+    upp(e);
+  }
+  function hjul(e) {   // styrplattan och mushjulet
+    if (e.ctrlKey) { e.preventDefault(); zoomaKring(zoom * Math.exp(-e.deltaY * 0.012), punkt(e), [e.clientX, e.clientY]); return; }
+    if (zoom > 1) { e.preventDefault(); var k = mpp(); pan = [pan[0] + e.deltaX * k, pan[1] + e.deltaY * k]; rita(); }
+  }
+  var sg = null;   // Safari: nyp och vrid på styrplattan
+  function gestStart(e) {
+    if (fingerLista().length) return;   // pekskärmen sköts av fingrarna ovan
+    e.preventDefault();
+    var en = valda().length === 1 ? mobel(sel.n) : null;
+    sg = {z0: zoom, p0: punkt(e), yaw0: en ? en.yaw : 0, nyckel: en ? en.nyckel : '', fore: JSON.stringify(data), vred: false};
+  }
+  function gestAndra(e) {
+    if (!sg) return;
+    e.preventDefault();
+    if (sg.nyckel && Math.abs(e.rotation) > 4) {
+      if (!sg.vred) { hist.push(sg.fore); sg.vred = true; $('undo').disabled = false; }
+      vridTill(sg.nyckel, sg.yaw0 + e.rotation, 5);
+    } else if (!sg.vred) zoomaKring(sg.z0 * e.scale, sg.p0, [e.clientX, e.clientY]);
+  }
+  function gestSlut(e) { if (!sg) return; e.preventDefault(); if (sg.vred) { bygg(); rita(); panel(); spara(); } sg = null; }
+
+  // MARK: - Handen i luften (kameran)
+  //
+  // MediaPipe Hand Landmarker (Google, körs i webbläsaren: bilden lämnar aldrig datorn eller mobilen). Koden från
+  // cdn.jsdelivr.net, modellen från storage.googleapis.com, inga nycklar. Pekfingret styr en markör över ritningen.
+  //   Nyp (tummen mot pekfingret)   = tryck och håll: ta tag i en möbel, en vägg, handtaget, eller dra en ruta
+  //   Vrid handen medan du håller   = vrid möbeln (15°-steg)
+  //   Nyp med båda händerna         = zooma (dra isär och ihop)
+  //   I 3D: nyp och dra             = vrid huset
+
+  var MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
+  var MODELL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+  var hand = {pa: false, lm: null, strom: null, sist: -1, xy: null, nyp: false, borta: 0, rull0: 0, yaw0: 0, tva: null, tre0: null};
+  function handStatus(t) { $('handtxt').textContent = t; }
+  function handStart() {
+    if (hand.pa) return handStopp();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Webbläsaren kan inte använda kameran'); return; }
+    hand.pa = true; $('hand').setAttribute('aria-pressed', 'true'); $('handyta').hidden = false;
+    handStatus('Startar kameran …');
+    var kamera = navigator.mediaDevices.getUserMedia({video: {facingMode: 'user', width: {ideal: 640}, height: {ideal: 480}}, audio: false});
+    var modell = hand.lm ? Promise.resolve(hand.lm) : import(MP + '/vision_bundle.mjs').then(function (mp) {
+      return mp.FilesetResolver.forVisionTasks(MP + '/wasm').then(function (vision) {
+        function skapa(delegate) {
+          return mp.HandLandmarker.createFromOptions(vision, {baseOptions: {modelAssetPath: MODELL, delegate: delegate}, runningMode: 'VIDEO',
+            numHands: 2, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.5});
+        }
+        return skapa('GPU').catch(function () { return skapa('CPU'); });
+      });
+    });
+    Promise.all([kamera, modell]).then(function (r) {
+      if (!hand.pa) { r[0].getTracks().forEach(function (t) { t.stop(); }); return; }
+      hand.strom = r[0]; hand.lm = r[1];
+      var v = $('handvideo'); v.srcObject = hand.strom; v.muted = true; v.playsInline = true;
+      return v.play().then(function () { handStatus('Peka med pekfingret · nyp för att ta tag'); requestAnimationFrame(handLoop); });
+    }).catch(function (e) {
+      handStopp();
+      toast(e && e.name === 'NotAllowedError' ? 'Kameran fick inte startas. Tillåt kameran för sidan och försök igen.' : 'Handstyrningen startade inte: ' + ((e && e.message) || e));
+    });
+  }
+  function handStopp() {
+    if (hand.nyp) handSlapp();
+    hand.pa = false; hand.xy = null;
+    if (hand.strom) hand.strom.getTracks().forEach(function (t) { t.stop(); });
+    hand.strom = null;
+    $('handvideo').srcObject = null; $('hand').setAttribute('aria-pressed', 'false'); $('handyta').hidden = true; $('handpek').hidden = true;
+  }
+  function handLoop() {
+    if (!hand.pa || !hand.lm) return;
+    var v = $('handvideo');
+    if (v.readyState >= 2 && v.currentTime !== hand.sist) {
+      hand.sist = v.currentTime;
+      var res = null;
+      try { res = hand.lm.detectForVideo(v, performance.now()); } catch (e) { res = null; }
+      handBild(res && res.landmarks ? res.landmarks : []);
+    }
+    requestAnimationFrame(handLoop);
+  }
+  function lmAvst(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
+  function nyper(h, nu) { var r = lmAvst(h[4], h[8]) / Math.max(0.02, lmAvst(h[0], h[9])); return nu ? r < 0.5 : r < 0.33; }
+  function tillSkarm(pt) {   // kamerans bild (spegelvänd) → ritningens ruta, med marginal så att kanterna nås
+    var r = $('planbox').getBoundingClientRect(), x = (1 - pt.x - 0.15) / 0.7, y = (pt.y - 0.15) / 0.7;
+    x = Math.max(0, Math.min(1, x)); y = Math.max(0, Math.min(1, y));
+    return [r.left + x * r.width, r.top + y * r.height];
+  }
+  function rull(h) { return Math.atan2(h[9].y - h[0].y, -(h[9].x - h[0].x)) * 180 / Math.PI; }   // handens lutning (spegelvänd)
+  function falsk(xy) {
+    var mal = document.elementFromPoint(xy[0], xy[1]) || $('plan');
+    if (!$('plan').contains(mal)) mal = $('plan');
+    return {clientX: xy[0], clientY: xy[1], button: 0, pointerId: -7, pointerType: 'hand', shiftKey: false, metaKey: false, ctrlKey: false,
+      target: mal, preventDefault: function () {}};
+  }
+  /** En bild från kameran: handens 21 punkter per hand (0–1). Exporteras för testerna. */
+  function handBild(hander) {
+    var pek = $('handpek');
+    if (!hander.length) {
+      if (++hand.borta > 8) { if (hand.nyp) handSlapp(); hand.tva = null; pek.hidden = true; hand.xy = null; handStatus('Visa handen för kameran'); }
+      return;
+    }
+    hand.borta = 0;
+    // Båda händerna nyper: zooma
+    if (hander.length > 1 && nyper(hander[0], true) && nyper(hander[1], true) && !tre.pa) {
+      var a = tillSkarm({x: (hander[0][4].x + hander[0][8].x) / 2, y: (hander[0][4].y + hander[0][8].y) / 2});
+      var b = tillSkarm({x: (hander[1][4].x + hander[1][8].x) / 2, y: (hander[1][4].y + hander[1][8].y) / 2}), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      if (hand.nyp) handSlapp();
+      if (!hand.tva) hand.tva = {d0: Math.max(20, avst(a, b)), z0: zoom, p0: punkt({clientX: m[0], clientY: m[1]})};
+      zoomaKring(hand.tva.z0 * avst(a, b) / hand.tva.d0, hand.tva.p0, m);
+      pek.hidden = false; pek.className = 'nyp'; pek.style.transform = 'translate(' + (m[0] - $('planbox').getBoundingClientRect().left) + 'px,' + (m[1] - $('planbox').getBoundingClientRect().top) + 'px)';
+      handStatus('Zoomar · dra isär eller ihop händerna');
+      return;
+    }
+    hand.tva = null;
+    var h = hander[0];
+    if (hand.nyp) hander.forEach(function (x) { if (nyper(x, true)) h = x; });
+    var n = nyper(h, hand.nyp);
+    var spets = n ? {x: (h[4].x + h[8].x) / 2, y: (h[4].y + h[8].y) / 2} : h[8], mal = tillSkarm(spets);
+    hand.xy = hand.xy ? [hand.xy[0] + (mal[0] - hand.xy[0]) * 0.4, hand.xy[1] + (mal[1] - hand.xy[1]) * 0.4] : mal;
+    var box = $('planbox').getBoundingClientRect();
+    pek.hidden = false; pek.className = n ? 'nyp' : '';
+    pek.style.transform = 'translate(' + (hand.xy[0] - box.left) + 'px,' + (hand.xy[1] - box.top) + 'px)';
+    if (n && !hand.nyp) {   // nyp börjar: som att trycka
+      hand.nyp = true; hand.rull0 = rull(h);
+      if (tre.pa) hand.tre0 = [hand.xy[0], hand.xy[1], tre.yaw, tre.tilt];
+      else {
+        ner(falsk(hand.xy));
+        var en = drag && drag.typ === 'mobel' && valda().length === 1 ? mobel(sel.n) : null;
+        hand.yaw0 = en ? en.yaw : null;
+      }
+      handStatus('Håller · flytta handen, vrid den för att vrida');
+    } else if (n && hand.nyp) {
+      if (tre.pa && hand.tre0) {
+        tre.yaw = hand.tre0[2] + (hand.xy[0] - hand.tre0[0]) / 180; tre.tilt = Math.max(0.35, Math.min(1.45, hand.tre0[3] + (hand.xy[1] - hand.tre0[1]) / 300));
+        if (!ram) ram = requestAnimationFrame(function () { ram = 0; rita3d(); });
+      } else if (drag) {
+        flytta(falsk(hand.xy));
+        var d = rull(h) - hand.rull0; d = ((d + 540) % 360) - 180;
+        if (hand.yaw0 !== null && hand.yaw0 !== undefined && drag && drag.typ === 'mobel' && Math.abs(d) > 12) {
+          if (!drag.flyttat) { drag.flyttat = true; hist.push(drag.fore); $('undo').disabled = false; }
+          vridTill(sel.n, hand.yaw0 + d, 15);
+        }
+      }
+    } else if (!n && hand.nyp) { handSlapp(); handStatus('Peka med pekfingret · nyp för att ta tag'); }
+  }
+  function handSlapp() {
+    hand.nyp = false; hand.tre0 = null;
+    if (!tre.pa && drag) upp(falsk(hand.xy || [0, 0]));
+  }
+  window.HusHand = {bild: handBild};   // för testerna (tools)
+
   // MARK: - Övrigt
 
   var toastT = 0;
@@ -754,14 +972,20 @@
     data = las(); BOX = grans(); bygg();
     $('main').hidden = false;
     var s = $('plan');
-    s.addEventListener('pointerdown', ner);
-    s.addEventListener('pointermove', flytta);
-    s.addEventListener('pointerup', upp);
-    s.addEventListener('pointercancel', upp);
+    s.addEventListener('pointerdown', ned);
+    s.addEventListener('pointermove', drar);
+    s.addEventListener('pointerup', slapper);
+    s.addEventListener('pointercancel', slapper);
+    s.addEventListener('wheel', hjul, {passive: false});
+    s.addEventListener('gesturestart', gestStart);
+    s.addEventListener('gesturechange', gestAndra);
+    s.addEventListener('gestureend', gestSlut);
+    $('hand').addEventListener('click', handStart);
+    document.addEventListener('visibilitychange', function () { if (document.hidden && hand.pa) handStopp(); });
     $('tabs').addEventListener('click', function (e) { var t = e.target.getAttribute('data-tab'); if (t) valjFlik(t); });
     $('undo').addEventListener('click', angra);
     $('d3').addEventListener('click', function () { visa3d(!tre.pa); });
-    $('zin').addEventListener('click', function () { zoom = Math.min(4, zoom * 1.5); rita(); });
+    $('zin').addEventListener('click', function () { zoom = Math.min(6, zoom * 1.5); rita(); });
     $('zut').addEventListener('click', function () { zoom = Math.max(1, zoom / 1.5); if (zoom === 1) pan = [0, 0]; rita(); });
     document.addEventListener('keydown', function (e) {
       if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName)) return;

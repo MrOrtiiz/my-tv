@@ -32,6 +32,7 @@
       <p id="state" aria-live="polite">Laddar ritningen …</p>
     </div>
     <button id="undo" class="ghost" disabled title="Ångra (⌘Z)">Ångra</button>
+    <button id="hand" class="ghost" aria-pressed="false" title="Styr med handen framför kameran">Hand</button>
     <button id="d3" class="ghost" aria-pressed="false" title="Visa huset i 3D">3D</button>
   </header>
 
@@ -62,6 +63,11 @@
           <button id="zut" aria-label="Zooma ut">−</button>
         </div>
         <p id="hint" class="hint"></p>
+        <div id="handyta" hidden>
+          <video id="handvideo" playsinline muted aria-label="Kameran (stannar i webbläsaren)"></video>
+          <p id="handtxt"></p>
+        </div>
+        <div id="handpek" hidden></div>
       </div>
       <aside id="panel"></aside>
     </div>
