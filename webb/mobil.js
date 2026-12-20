@@ -1920,6 +1920,7 @@
       var o = el('div', 'list', v);
       row(o, 'emblem', 'O.R.T.I. Connect', 'Styr TV:arna, sök och prata med O.R.T.I.', openConnect);
       row(o, ICON.budget, 'Hushållsbudget', 'Privat, krypterad i valvet', function () { show('budget'); });
+      row(o, ICON.home, 'Huset', 'Möbler, rum, enheter, väggar och dörrar i Paddans planritning', function () { location.href = 'huset.html'; });
       if (window.FjarrHA) row(o, ICON.fjarr, 'Fjärrkontroll', 'TV:arna hemma via Home Assistant: pilar, OK, volym, källor', function () { FjarrHA.open(); });
       row(o, ICON.lista, 'Hemmalistan', 'Inköpslistan, det vi har hemma och butikernas priser', openHemmalistan);
       row(o, '<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 7.5l3 3"/><path d="M18 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>', 'O.R.T.I. Studio', 'Prova ändringar och skapa en prompt till Claude', function () {
