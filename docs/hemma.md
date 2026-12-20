@@ -192,6 +192,12 @@ WC, Badrum, Vardagsrum, Jewel (sovrummet till vänster), Sovrum (mitten) och Kim
 från Home Assistant (entitetens område, annars enhetens) när panelen öppnas och var 10:e minut. En ny lampa syns i
 rätt rum när den läggs i området i Home Assistant (Inställningar → Områden).
 
+**3D** (2026-12-20, knappen 2D/3D överst; 3D är förvalt, Prefs `hus.vy`): lägenheten snett ovanifrån som ett dockskåp
+(`tv/hus3d.js`, canvas, bara ES5). Rummen är skannade med iPhone (UGScan, RoomPlan) och satta efter planritningen
+(`tv/hus3d-modell.js`, byggs av `tools/hus3d/`, se README där); Jewels rum och balkongen ritas från planritningen tills de
+är skannade. Dra för att vrida och luta, tryck på ett rum för att välja det. Rum med tänd lampa lyser gult. Skriptet och
+modellen laddas första gången 3D visas.
+
 **Flytta möbler** (knappen överst i fönstret): dra en möbel dit den ska stå, tryck på den för *Vrid* (90°) eller
 *Ta bort*, och lägg till nya under *Lägg till*. *Återställ möblerna* tar tillbaka standardplanen. Placeringen sparas i
 valvet (`hemma.hus.mobler` ↔ Prefs `hus.mobler`), så att det går lika bra att möblera om på Macen (webbens

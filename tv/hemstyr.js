@@ -89,6 +89,11 @@
 var HemStyr = (function () {
   'use strict';
 
+  // Mappen som hemstyr.js laddades från (Paddan: tv/ via appens laddare; webben: samma): där ligger hus3d.js.
+  var HS_BAS = (function () {
+    try { var sc = document.currentScript && document.currentScript.src; return sc ? sc.replace(/[^\/]*$/, '') : ''; } catch (e) { return ''; }
+  })();
+
   var root = null, opened = false, built = false, convId = null, busy = false, clockTimer = 0;
   var els = {}, sheetId = '', dragging = false;
   var info = {fc: null, fcId: '', cal: [], at: 0, busy: false};   // prognosen och kalendern (fetchInfo)
@@ -1035,7 +1040,8 @@ var HemStyr = (function () {
     return x;
   })();
   var HUS_DELAR = ['belysning', 'media', 'kameror', 'stadning', 'flaktar', 'gardiner', 'sakerhet'];
-  var hus = {ok: false, laddar: false, t: 0, omr: {}, namn: {}, val: '', red: false, mval: -1, drar: null};
+  var hus = {ok: false, laddar: false, t: 0, omr: {}, namn: {}, val: '', red: false, mval: -1, drar: null,
+    vy: '', yaw: 0.6, tilt: 0.95, vrider: null, d3: 0};   // d3: 0 = inte laddad, 1 = laddar, 2 = klar, -1 = fel
 
   /** Områdena från Home Assistant: entitet → område (entitetens eget, annars enhetens). */
   function husLadda() {
@@ -1105,25 +1111,35 @@ var HemStyr = (function () {
   }
 
   function drawHusGroup() {
-    if (hus.drar) return;   // ritas om när fingret släpper
+    if (hus.drar || hus.vrider) return;   // ritas om när fingret släpper
     chatHome();
     husLadda();
     var c = els.card, gammal = c.querySelector('.hs-hus-info'), top = gammal ? gammal.scrollTop : 0;
     while (c.firstChild) c.removeChild(c.firstChild);
-    c.className = 'hs-card hs-grp hs-hus' + (hus.red ? ' redigera' : '');
+    if (!hus.vy) hus.vy = prefsObj()['hus.vy'] === '2d' ? '2d' : '3d';
+    c.className = 'hs-card hs-grp hs-hus' + (hus.red ? ' redigera' : '') + (hus.vy === '3d' && !hus.red ? ' tre' : '');
     var head = el('div', 'hs-chead');
     var tt = el('div', 'hs-ctitle hs-anp-title');
     tt.appendChild(el('div', 'hs-cname', 'Huset'));
     head.appendChild(tt);
+    if (!hus.vy) hus.vy = prefsObj()['hus.vy'] === '2d' ? '2d' : '3d';
+    var tre = hus.vy === '3d' && !hus.red;
+    head.appendChild(button('hs-pill hs-hus-vyknapp', tre ? '2D' : '3D', function () {
+      hus.vy = tre ? '2d' : '3d'; hus.red = false; hus.mval = -1;
+      try { if (typeof Prefs !== 'undefined') Prefs.set('hus.vy', hus.vy); } catch (e) {}
+      drawHusGroup();
+    }));
     head.appendChild(button('hs-pill hs-hus-redknapp' + (hus.red ? ' on' : ''), hus.red ? 'Klar' : 'Flytta möbler', function () {
-      hus.red = !hus.red; hus.mval = -1; drawHusGroup();
+      hus.red = !hus.red; hus.mval = -1; if (hus.red) hus.vy = '2d'; drawHusGroup();
     }));
     head.appendChild(button('hs-x', '✕', function () { hus.val = ''; hus.red = false; hus.mval = -1; closeSheet(true); }));
     c.appendChild(head);
     var all = window.Hass && Hass.status() === 'ok' ? Hass.all() : [], groups = entityGroups(all, true);
 
-    // Ritningen: golven (med ljuset), möblerna, väggarna ovanpå, öppningarna, dörrarna och fönstren, sist texterna
     var plan = el('div', 'hs-hus-plan'), svgTxt = '', golv = '', vagg = '', text = '', i, j;
+    if (tre) { hus3dPlan(c, plan, all, groups); }
+    else {
+    // Ritningen: golven (med ljuset), möblerna, väggarna ovanpå, öppningarna, dörrarna och fönstren, sist texterna
     svgTxt += '<svg viewBox="15 5 1080 1465" width="100%" height="100%" preserveAspectRatio="xMinYMid meet">';
     svgTxt += '<defs><radialGradient id="hsGlod" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#FFD27A"/>' +
       '<stop offset=".55" stop-color="#F2A93B"/><stop offset="1" stop-color="#B9741C"/></radialGradient>' + HUS_MASK + '</defs>';
@@ -1163,6 +1179,7 @@ var HemStyr = (function () {
       g.onclick = function (e) { if (e) e.stopPropagation(); var a = g.getAttribute('data-a'); hus.val = hus.val === a ? '' : a; drawHusGroup(); };
     })(gs[i]);
     c.appendChild(plan);
+    }
     if (hus.red) { husFlyttbar(plan.querySelector('svg')); husRedPanel(c); return; }
 
     // Till höger: det valda rummet, annars en översikt
@@ -1205,6 +1222,96 @@ var HemStyr = (function () {
     if (tomt) info.appendChild(el('div', 'hs-hint', 'Inget kopplat i ' + husNamn(vald) + ' än. Lägg saker i rummet i Home Assistant (Inställningar → Områden).'));
     info.scrollTop = top;
   }
+  // MARK: - Huset i 3D (2026-12-20): tv/hus3d.js och tv/hus3d-modell.js (skanningarna) laddas första gången.
+
+  function hus3dLadda() {
+    if (hus.d3) return;
+    hus.d3 = 1;
+    var filer = ['hus3d-modell.js', 'hus3d.js'], n = 0;
+    function nasta() {
+      if (n >= filer.length) { hus.d3 = window.Hus3D ? 2 : -1; if (opened && grp.key === 'huset' && !sheetId) drawHusGroup(); return; }
+      var sc = document.createElement('script');
+      sc.src = HS_BAS + filer[n++] + (HS_BAS ? '' : '');
+      sc.onload = nasta;
+      sc.onerror = function () { hus.d3 = -1; if (opened && grp.key === 'huset') drawHusGroup(); };
+      document.body.appendChild(sc);
+    }
+    nasta();
+  }
+  /** 3D-vyn i stället för ritningen: canvas, dra för att vrida och luta, tryck på ett rum för att välja det. */
+  function hus3dPlan(c, plan, all, groups) {
+    c.appendChild(plan);
+    if (hus.d3 !== 2) {
+      hus3dLadda();
+      plan.appendChild(el('div', 'hs-hint hs-hus-laddar', hus.d3 === -1 ? '3D-vyn gick inte att ladda.' : 'Bygger huset i 3D …'));
+      return;
+    }
+    var rum = [], ljus = {}, namn = {}, under = {}, i;
+    for (i = 0; i < RUM.length; i++) {
+      var r = RUM[i], l = hus.ok ? husRumLjus(r.a, all) : {n: 0, max: 0};
+      rum.push({a: r.a, p: r.p, liten: r.liten});
+      if (l.n) ljus[r.a] = l.max;
+      namn[r.a] = husNamn(r);
+      var u = hus.ok ? husUnder(r, all, groups) : '';
+      if (u) under[r.a] = u.length > 22 ? u.slice(0, 21) + '…' : u;
+    }
+    var sc = Hus3D.scen({rum: rum, mobler: husMobler(), oppna: HUS_OPPNA, fonster: HUS_FONSTER});
+    var cv = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    var bw = plan.clientWidth || 640, bh = plan.clientHeight || 852;
+    cv.width = Math.round(bw * dpr); cv.height = Math.round(bh * dpr);
+    cv.className = 'hs-hus-3d';
+    plan.appendChild(cv);
+    function vy() {
+      return {yaw: hus.yaw, tilt: hus.tilt, val: hus.val, ljus: ljus, namn: namn, under: under,
+        valFarg: root && /st-hud/.test(root.className) ? '#E9C46A' : '#FFFFFF'};
+    }
+    var ritaPa = false;
+    function rita() { ritaPa = false; Hus3D.rita(cv, sc, vy()); }
+    rita();
+    function pos(e) {
+      var t = e.touches && e.touches.length ? e.touches[0] : (e.changedTouches && e.changedTouches.length ? e.changedTouches[0] : e);
+      var b = cv.getBoundingClientRect();
+      return [(t.clientX - b.left) * cv.width / b.width, (t.clientY - b.top) * cv.height / b.height, t.clientX, t.clientY];
+    }
+    function flytta(e) {
+      var d = hus.vrider;
+      if (!d) return;
+      if (e.preventDefault) e.preventDefault();
+      var p = pos(e), dx = p[2] - d.x, dy = p[3] - d.y;
+      if (!d.rort && Math.abs(dx) + Math.abs(dy) < 8) return;
+      d.rort = true;
+      hus.yaw = d.yaw + dx * 0.008;
+      hus.tilt = Math.max(0.3, Math.min(1.2, d.tilt - dy * 0.004));
+      if (!ritaPa) { ritaPa = true; (window.requestAnimationFrame || function (f) { setTimeout(f, 30); })(rita); }
+    }
+    function slapp(e) {
+      var d = hus.vrider;
+      document.removeEventListener('touchmove', flytta, false);
+      document.removeEventListener('mousemove', flytta, false);
+      document.removeEventListener('touchend', slapp, false);
+      document.removeEventListener('mouseup', slapp, false);
+      hus.vrider = null;
+      if (!d) return;
+      if (!d.rort) {
+        var a = Hus3D.traff(cv, sc, vy(), d.cx, d.cy);
+        if (a) hus.val = hus.val === a ? '' : a;
+      }
+      drawHusGroup();
+    }
+    function borja(e) {
+      if (e.preventDefault) e.preventDefault();
+      vila.touched = Date.now();
+      var p = pos(e);
+      hus.vrider = {x: p[2], y: p[3], cx: p[0], cy: p[1], yaw: hus.yaw, tilt: hus.tilt, rort: false};
+      document.addEventListener('touchmove', flytta, false);
+      document.addEventListener('mousemove', flytta, false);
+      document.addEventListener('touchend', slapp, false);
+      document.addEventListener('mouseup', slapp, false);
+    }
+    cv.addEventListener('touchstart', borja, false);
+    cv.addEventListener('mousedown', borja, false);
+  }
+
   /** Möblerna går att dra (finger eller mus); ett tryck utan att dra väljer möbeln. */
   function husFlyttbar(sv) {
     if (!sv || !sv.createSVGPoint) return;
