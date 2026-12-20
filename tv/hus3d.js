@@ -245,7 +245,8 @@ var Hus3D = (function () {
     for (i = 0; opt.oppna && i < opt.oppna.length; i++) { var q = opt.oppna[i]; oppnaM.push(['d', q[0] / PX, q[1] / PX, q[2] / PX, q[3] / PX, 0, 2]); }
     for (i = 0; opt.fonster && i < opt.fonster.length; i++) { var f = opt.fonster[i]; fonsterM.push(['w', f[0] / PX, f[1] / PX, f[2] / PX, f[3] / PX, 0.9, 2.2]); }
     var andra = opt.andra || {};   // flyttade, vridna eller borttagna möbler: {nyckel: {x, y, r, bort}}
-    var PL = M.plan;   // den riktiga planritningen (tools/hus3d/plan.py): väggar, fönster och rum i meter
+    var PL = M.plan;   // den riktiga planritningen
+    if (PL && opt.plan && opt.plan.vaggar) PL = {vaggar: opt.plan.vaggar, fonster: opt.plan.fonster || PL.fonster, rum: PL.rum, tomt: PL.tomt};   // rättad i husportalen (tools/hus3d/plan.py): väggar, fönster och rum i meter
     if (PL) {
       planVaggar(PL, lador, hela);
       for (i = 0; PL.tomt && i < PL.tomt.length; i++) golv.push({a: '', p: par(PL.tomt[i]), plan: [], tomt: true});
@@ -286,8 +287,9 @@ var Hus3D = (function () {
           if (t[0] === 'television') z1 = Math.max(t[6], 1.0);
           var mx = px0 + (t[1] - sx0) * kx, my = py0 + (t[2] - sy0) * ky, nyc = r.a + ':' + j, an = andra[nyc];
           if (an && an.bort) continue;
-          mobler.push({kat: t[0], c: an ? [an.x, an.y] : [mx, my], b: t[3], d: t[4], yaw: an ? an.r : t[7], z0: Math.min(t[5], z1 - 0.05),
-            z1: Math.min(MAXH, z1), rum: r.a, nyckel: nyc});
+          var bb = an && an.b ? +an.b : t[3], dd = an && an.d ? +an.d : t[4], hh = an && an.h ? +an.h : z1;
+          mobler.push({kat: (an && an.kat) || t[0], c: an && an.x !== undefined ? [an.x, an.y] : [mx, my], b: bb, d: dd,
+            yaw: an && an.r !== undefined ? an.r : t[7], z0: Math.min(t[5], hh - 0.05), z1: Math.min(MAXH, hh), rum: r.a, nyckel: nyc});
         }
       } else if (!r.liten) {
         for (j = 0; opt.mobler && j < opt.mobler.length; j++) {
@@ -301,8 +303,9 @@ var Hus3D = (function () {
     }
     // Tillagda möbler (Flytta möbler → Lägg till): [{t, x, y, r}] i meter, typer som MOBEL_MATT
     for (i = 0; opt.extra && i < opt.extra.length; i++) {
-      var ex = opt.extra[i], em = MOBEL_MATT[ex.t], en = 'x' + i, ea = andra[en];
+      var ex = opt.extra[i], em = MOBEL_MATT[ex.t] || (ex.kat ? [ex.b || 1, ex.d || 1, ex.h || 0.8, ex.kat] : null), en = 'x' + i, ea = andra[en];
       if (!em || (ea && ea.bort)) continue;
+      if (ex.b) em = [+ex.b, +(ex.d || em[1]), +(ex.h || em[2]), ex.kat || em[3]];
       var erum = '';
       for (j = 0; j < golv.length; j++) if (golv[j].plan.length && inuti([ex.x, ex.y], golv[j].plan)) erum = golv[j].a;
       mobler.push({kat: em[3] === 'hornsoffa' ? 'sofa' : em[3], c: [ex.x, ex.y], b: em[0], d: em[1], yaw: ex.r || 0,
