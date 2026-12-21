@@ -1,5 +1,5 @@
 {
- "updated": 1797794486574,
+ "updated": 1797812698119,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -28,9 +28,9 @@
  ],
  "guide": {
   "channels": 5740,
-  "programmes": 279288,
-  "barca_listings": 21,
-  "until": "2026-12-21T19:25:00+01:00"
+  "programmes": 275469,
+  "barca_listings": 22,
+  "until": "2026-12-22T03:00:00+01:00"
  },
  "barca_titles_seen": [
   "12-21 11:00 | Košarka – Španska liga: Bilbao – Barcelona  | 120 min",
@@ -40,24 +40,24 @@
   "12-21 02:00 | Španjolska košarka: Bilbao - Barcelona  | 90 min",
   "12-21 18:30 | FCB total  | 30 min",
   "12-21 19:30 | FCB total  | 30 min",
-  "12-20 22:00 | Puchar Hiszpanii - mecz 1/16 finału: Real Saragossa - FC Barcelona  | 120 min",
+  "12-21 20:30 | FCB total  | 30 min",
+  "12-21 21:30 | FCB total  | 30 min",
+  "12-21 22:30 | FCB total  | 30 min",
+  "12-21 23:30 | FCB total  | 30 min",
+  "12-22 00:30 | FCB total  | 30 min",
   "12-21 11:00 | FIA WEC HL '26: 6 Hours of Barcelona  | 60 min",
   "12-21 02:20 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 165 min",
   "12-21 08:20 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 140 min",
   "12-21 15:25 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Valencia Basket  | 140 min",
   "12-21 17:45 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Joventut Badalona - Barca  | 140 min",
   "12-21 06:00 | Barcelona (Esp) vs. Manchester City (Ing)  | 120 min",
-  "12-20 19:53 | Barcelona vs. Real Sociedad  | 57 min",
+  "12-21 22:00 | Barcelona vs. Real Sociedad  | 60 min",
   "12-21 07:00 | Barcelona vs. Real Sociedad  | 60 min",
   "12-21 02:05 | LaLiga HL 26/27 Barcelona v Sociedad  | 5 min",
   "12-21 17:00 | La Liga EA Sports 2026-27 - Barcelona x Real Sociedad  | 120 min",
   "12-21 17:00 | La Liga EA Sports 2026-27 - Barcelona x Real Sociedad  | 120 min",
   "12-21 17:00 | La Liga EA Sports 2026-27 - Barcelona x Real Sociedad  | 120 min",
-  "12-21 13:00 | Barcelona vs. Manchester City  | 120 min",
-  "12-21 06:00 | Barcelona (Esp) vs. Manchester City (Ing)  | 120 min",
-  "12-21 03:00 | Košarka – Španska liga: Bilbao – Barcelona  | 120 min",
-  "12-21 11:00 | Košarka – Španska liga: Bilbao – Barcelona  | 120 min",
-  "12-20 22:40 | LaLiga EA Sports Blitz Highlights - Matchday 17: Barcelona vs Real Sociedad  | 5 min"
+  "12-21 13:00 | Barcelona vs. Manchester City  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -77,9 +77,9 @@
     "team": "Real Madrid",
     "short": "Real Madrid",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
-    "points": 40,
-    "played": 17,
-    "gd": 30,
+    "points": 43,
+    "played": 18,
+    "gd": 33,
     "barca": false
    },
    {
@@ -144,22 +144,22 @@
    },
    {
     "rank": 9,
+    "team": "Alavés",
+    "short": "Alavés",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/96.png",
+    "points": 24,
+    "played": 17,
+    "gd": 3,
+    "barca": false
+   },
+   {
+    "rank": 10,
     "team": "Espanyol",
     "short": "Espanyol",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/88.png",
     "points": 21,
     "played": 17,
     "gd": 2,
-    "barca": false
-   },
-   {
-    "rank": 10,
-    "team": "Alavés",
-    "short": "Alavés",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/96.png",
-    "points": 21,
-    "played": 16,
-    "gd": 1,
     "barca": false
    },
    {
@@ -188,8 +188,8 @@
     "short": "Deportivo",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/90.png",
     "points": 19,
-    "played": 16,
-    "gd": -4,
+    "played": 17,
+    "gd": -7,
     "barca": false
    },
    {
@@ -214,6 +214,16 @@
    },
    {
     "rank": 16,
+    "team": "Getafe",
+    "short": "Getafe",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2922.png",
+    "points": 16,
+    "played": 17,
+    "gd": -17,
+    "barca": false
+   },
+   {
+    "rank": 17,
     "team": "Celta Vigo",
     "short": "Celta Vigo",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/85.png",
@@ -223,23 +233,13 @@
     "barca": false
    },
    {
-    "rank": 17,
+    "rank": 18,
     "team": "Levante",
     "short": "Levante",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1538.png",
     "points": 13,
-    "played": 16,
-    "gd": -8,
-    "barca": false
-   },
-   {
-    "rank": 18,
-    "team": "Getafe",
-    "short": "Getafe",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2922.png",
-    "points": 13,
-    "played": 16,
-    "gd": -18,
+    "played": 17,
+    "gd": -9,
     "barca": false
    },
    {
@@ -248,8 +248,8 @@
     "short": "Elche",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3751.png",
     "points": 12,
-    "played": 16,
-    "gd": -9,
+    "played": 17,
+    "gd": -11,
     "barca": false
    },
    {

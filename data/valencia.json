@@ -1,5 +1,5 @@
 {
- "updated": 1797794502797,
+ "updated": 1797812708993,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -28,21 +28,24 @@
  ],
  "guide": {
   "channels": 5740,
-  "programmes": 279288,
-  "barca_listings": 9,
-  "until": "2026-12-21T15:00:00+01:00"
+  "programmes": 275469,
+  "barca_listings": 13,
+  "until": "2026-12-22T02:00:00+01:00"
  },
  "barca_titles_seen": [
   "12-21 00:00 | Košarka – Španska liga: Valencia – Tenerife  | 120 min",
   "12-21 08:00 | Košarka – Euroleague: Real Madrid – Valencia  | 120 min",
-  "12-20 20:00 | Fudbal – Španska liga: Valencia – Espanyol  | 120 min",
   "12-21 12:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
-  "12-20 20:50 | Valencia Marathon HL '26  | 10 min",
   "12-21 12:30 | Španjolska liga: Valencia - Espanyol  | 110 min",
   "12-21 12:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
   "12-21 00:00 | Košarka – Španska liga: Valencia – Tenerife  | 120 min",
   "12-21 08:00 | Košarka – Euroleague: Real Madrid – Valencia  | 120 min",
   "12-21 12:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
+  "12-22 00:15 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 105 min",
+  "12-22 00:15 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 105 min",
+  "12-22 00:15 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 105 min",
+  "12-22 00:15 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 105 min",
+  "12-22 00:15 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 105 min",
   "12-21 13:00 | Fotbal Spania: Valencia - Bilbao  | 120 min",
   "12-21 13:00 | Fotbal Spania: Valencia - Bilbao  | 120 min"
  ],
@@ -64,9 +67,9 @@
     "team": "Real Madrid",
     "short": "Real Madrid",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
-    "points": 40,
-    "played": 17,
-    "gd": 30,
+    "points": 43,
+    "played": 18,
+    "gd": 33,
     "barca": false
    },
    {
@@ -131,22 +134,22 @@
    },
    {
     "rank": 9,
+    "team": "Alavés",
+    "short": "Alavés",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/96.png",
+    "points": 24,
+    "played": 17,
+    "gd": 3,
+    "barca": false
+   },
+   {
+    "rank": 10,
     "team": "Espanyol",
     "short": "Espanyol",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/88.png",
     "points": 21,
     "played": 17,
     "gd": 2,
-    "barca": false
-   },
-   {
-    "rank": 10,
-    "team": "Alavés",
-    "short": "Alavés",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/96.png",
-    "points": 21,
-    "played": 16,
-    "gd": 1,
     "barca": false
    },
    {
@@ -175,8 +178,8 @@
     "short": "Deportivo",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/90.png",
     "points": 19,
-    "played": 16,
-    "gd": -4,
+    "played": 17,
+    "gd": -7,
     "barca": false
    },
    {
@@ -201,6 +204,16 @@
    },
    {
     "rank": 16,
+    "team": "Getafe",
+    "short": "Getafe",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2922.png",
+    "points": 16,
+    "played": 17,
+    "gd": -17,
+    "barca": false
+   },
+   {
+    "rank": 17,
     "team": "Celta Vigo",
     "short": "Celta Vigo",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/85.png",
@@ -210,23 +223,13 @@
     "barca": false
    },
    {
-    "rank": 17,
+    "rank": 18,
     "team": "Levante",
     "short": "Levante",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/1538.png",
     "points": 13,
-    "played": 16,
-    "gd": -8,
-    "barca": false
-   },
-   {
-    "rank": 18,
-    "team": "Getafe",
-    "short": "Getafe",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2922.png",
-    "points": 13,
-    "played": 16,
-    "gd": -18,
+    "played": 17,
+    "gd": -9,
     "barca": false
    },
    {
@@ -235,8 +238,8 @@
     "short": "Elche",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3751.png",
     "points": 12,
-    "played": 16,
-    "gd": -9,
+    "played": 17,
+    "gd": -11,
     "barca": false
    },
    {
