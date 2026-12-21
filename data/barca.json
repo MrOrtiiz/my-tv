@@ -1,5 +1,5 @@
 {
- "updated": 1797849721385,
+ "updated": 1797887162706,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -28,18 +28,13 @@
  ],
  "guide": {
   "channels": 5741,
-  "programmes": 287384,
-  "barca_listings": 34,
-  "until": "2026-12-22T11:15:00+01:00"
+  "programmes": 292897,
+  "barca_listings": 41,
+  "until": "2026-12-22T21:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-21 11:00 | Košarka – Španska liga: Bilbao – Barcelona  | 120 min",
-  "12-21 10:00 | Fudbal – Liga šampiona: Barcelona – Manchester City  | 120 min",
-  "12-21 12:30 | Futboll: Liga e Kampioneve Barcelona - Manchester City  | 135 min",
-  "12-21 18:30 | FCB total  | 30 min",
-  "12-21 19:30 | FCB total  | 30 min",
-  "12-21 20:30 | FCB total  | 30 min",
-  "12-21 21:30 | FCB total  | 30 min",
+  "12-22 14:00 | Forma-1: Barcelona-Katalónia Nagydíj  | 120 min",
+  "12-22 14:00 | Forma-1: Barcelona-Katalónia Nagydíj  | 120 min",
   "12-21 22:30 | FCB total  | 30 min",
   "12-21 23:30 | FCB total  | 30 min",
   "12-22 00:30 | FCB total  | 30 min",
@@ -53,11 +48,16 @@
   "12-22 08:30 | FCB total  | 30 min",
   "12-22 10:30 | FCB total  | 30 min",
   "12-22 11:30 | FCB total  | 30 min",
-  "12-21 11:00 | FIA WEC HL '26: 6 Hours of Barcelona  | 60 min",
-  "12-21 15:25 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Valencia Basket  | 140 min",
-  "12-21 17:45 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Joventut Badalona - Barca  | 140 min",
+  "12-22 12:30 | FCB total  | 30 min",
+  "12-22 13:30 | FCB total  | 30 min",
+  "12-22 14:35 | FCB total  | 25 min",
+  "12-22 15:35 | FCB total  | 25 min",
+  "12-22 16:35 | FCB total  | 25 min",
+  "12-22 17:35 | FCB total  | 25 min",
+  "12-22 19:55 | Koszykówka mężczyzn: Euroliga - mecz: LDLC ASVEL Villeurbanne - Barca  | 155 min",
+  "12-22 08:05 | LaLiga EA Sports: Barcelona - Real Sociedad  | 120 min",
   "12-22 08:40 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 165 min",
-  "12-21 19:00 | Barcelona (Esp) vs. Manchester City (Ing)  | 120 min"
+  "12-22 15:50 | Koszykówka mężczyzn: Superpuchar Hiszpanii - mecz półfinałowy: Valencia Basket - Barca  | 145 min"
  ],
  "table": {
   "league": "LaLiga",
