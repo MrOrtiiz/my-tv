@@ -1,5 +1,5 @@
 {
- "updated": 1797812698119,
+ "updated": 1797849721385,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -27,17 +27,15 @@
   "thesportsdb: HTTPError"
  ],
  "guide": {
-  "channels": 5740,
-  "programmes": 275469,
-  "barca_listings": 22,
-  "until": "2026-12-22T03:00:00+01:00"
+  "channels": 5741,
+  "programmes": 287384,
+  "barca_listings": 34,
+  "until": "2026-12-22T11:15:00+01:00"
  },
  "barca_titles_seen": [
   "12-21 11:00 | Košarka – Španska liga: Bilbao – Barcelona  | 120 min",
   "12-21 10:00 | Fudbal – Liga šampiona: Barcelona – Manchester City  | 120 min",
-  "12-21 00:00 | Fudbal – Španska liga: Barcelona – Real Sociedad  | 120 min",
-  "12-21 08:00 | Fudbal – Španska liga: Barcelona – Real Sociedad  | 120 min",
-  "12-21 02:00 | Španjolska košarka: Bilbao - Barcelona  | 90 min",
+  "12-21 12:30 | Futboll: Liga e Kampioneve Barcelona - Manchester City  | 135 min",
   "12-21 18:30 | FCB total  | 30 min",
   "12-21 19:30 | FCB total  | 30 min",
   "12-21 20:30 | FCB total  | 30 min",
@@ -45,19 +43,21 @@
   "12-21 22:30 | FCB total  | 30 min",
   "12-21 23:30 | FCB total  | 30 min",
   "12-22 00:30 | FCB total  | 30 min",
+  "12-22 01:30 | FCB total  | 30 min",
+  "12-22 02:30 | FCB total  | 30 min",
+  "12-22 03:30 | FCB total  | 30 min",
+  "12-22 04:30 | FCB total  | 30 min",
+  "12-22 05:30 | FCB total  | 30 min",
+  "12-22 06:30 | FCB total  | 30 min",
+  "12-22 07:30 | FCB total  | 30 min",
+  "12-22 08:30 | FCB total  | 30 min",
+  "12-22 10:30 | FCB total  | 30 min",
+  "12-22 11:30 | FCB total  | 30 min",
   "12-21 11:00 | FIA WEC HL '26: 6 Hours of Barcelona  | 60 min",
-  "12-21 02:20 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 165 min",
-  "12-21 08:20 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 140 min",
   "12-21 15:25 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Valencia Basket  | 140 min",
   "12-21 17:45 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Joventut Badalona - Barca  | 140 min",
-  "12-21 06:00 | Barcelona (Esp) vs. Manchester City (Ing)  | 120 min",
-  "12-21 22:00 | Barcelona vs. Real Sociedad  | 60 min",
-  "12-21 07:00 | Barcelona vs. Real Sociedad  | 60 min",
-  "12-21 02:05 | LaLiga HL 26/27 Barcelona v Sociedad  | 5 min",
-  "12-21 17:00 | La Liga EA Sports 2026-27 - Barcelona x Real Sociedad  | 120 min",
-  "12-21 17:00 | La Liga EA Sports 2026-27 - Barcelona x Real Sociedad  | 120 min",
-  "12-21 17:00 | La Liga EA Sports 2026-27 - Barcelona x Real Sociedad  | 120 min",
-  "12-21 13:00 | Barcelona vs. Manchester City  | 120 min"
+  "12-22 08:40 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 165 min",
+  "12-21 19:00 | Barcelona (Esp) vs. Manchester City (Ing)  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -316,7 +316,7 @@
   {
    "name": "Kylian Mbappé",
    "team": "Real Madrid",
-   "goals": 15,
+   "goals": 17,
    "barca": false
   },
   {
