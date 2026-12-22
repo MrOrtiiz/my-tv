@@ -1,5 +1,5 @@
 {
- "updated": 1797887162706,
+ "updated": 1797907310357,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -28,18 +28,13 @@
  ],
  "guide": {
   "channels": 5741,
-  "programmes": 292897,
-  "barca_listings": 41,
-  "until": "2026-12-22T21:00:00+01:00"
+  "programmes": 297525,
+  "barca_listings": 43,
+  "until": "2026-12-23T04:00:00+01:00"
  },
  "barca_titles_seen": [
   "12-22 14:00 | Forma-1: Barcelona-Katalónia Nagydíj  | 120 min",
   "12-22 14:00 | Forma-1: Barcelona-Katalónia Nagydíj  | 120 min",
-  "12-21 22:30 | FCB total  | 30 min",
-  "12-21 23:30 | FCB total  | 30 min",
-  "12-22 00:30 | FCB total  | 30 min",
-  "12-22 01:30 | FCB total  | 30 min",
-  "12-22 02:30 | FCB total  | 30 min",
   "12-22 03:30 | FCB total  | 30 min",
   "12-22 04:30 | FCB total  | 30 min",
   "12-22 05:30 | FCB total  | 30 min",
@@ -57,7 +52,12 @@
   "12-22 19:55 | Koszykówka mężczyzn: Euroliga - mecz: LDLC ASVEL Villeurbanne - Barca  | 155 min",
   "12-22 08:05 | LaLiga EA Sports: Barcelona - Real Sociedad  | 120 min",
   "12-22 08:40 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 165 min",
-  "12-22 15:50 | Koszykówka mężczyzn: Superpuchar Hiszpanii - mecz półfinałowy: Valencia Basket - Barca  | 145 min"
+  "12-22 15:50 | Koszykówka mężczyzn: Superpuchar Hiszpanii - mecz półfinałowy: Valencia Basket - Barca  | 145 min",
+  "12-22 23:00 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 140 min",
+  "12-23 01:20 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Valencia Basket  | 160 min",
+  "12-22 19:00 | Barcelona (Esp) vs. Manchester City (Ing)  | 120 min",
+  "12-22 22:00 | Barcelona vs. Real Sociedad  | 60 min",
+  "12-22 15:07 | Barcelona vs. Real Sociedad  | 58 min"
  ],
  "table": {
   "league": "LaLiga",
@@ -98,8 +98,8 @@
     "short": "Betis",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/244.png",
     "points": 31,
-    "played": 16,
-    "gd": 5,
+    "played": 17,
+    "gd": 4,
     "barca": false
    },
    {
@@ -114,6 +114,16 @@
    },
    {
     "rank": 6,
+    "team": "Athletic Club",
+    "short": "Athletic",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/93.png",
+    "points": 27,
+    "played": 17,
+    "gd": 10,
+    "barca": false
+   },
+   {
+    "rank": 7,
     "team": "Villarreal",
     "short": "Villarreal",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png",
@@ -123,23 +133,13 @@
     "barca": false
    },
    {
-    "rank": 7,
+    "rank": 8,
     "team": "Real Sociedad",
     "short": "Real Sociedad",
     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/89.png",
     "points": 25,
     "played": 18,
     "gd": -9,
-    "barca": false
-   },
-   {
-    "rank": 8,
-    "team": "Athletic Club",
-    "short": "Athletic",
-    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/93.png",
-    "points": 24,
-    "played": 16,
-    "gd": 9,
     "barca": false
    },
    {
