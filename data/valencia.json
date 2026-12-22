@@ -1,5 +1,5 @@
 {
- "updated": 1797907327278,
+ "updated": 1797934832286,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -28,36 +28,36 @@
  ],
  "guide": {
   "channels": 5741,
-  "programmes": 297525,
-  "barca_listings": 24,
-  "until": "2026-12-23T04:00:00+01:00"
+  "programmes": 293679,
+  "barca_listings": 17,
+  "until": "2026-12-23T13:00:00+01:00"
  },
  "barca_titles_seen": [
   "12-22 18:00 | Fudbal – Španska liga: Valencia – Espanyol  | 120 min",
-  "12-22 05:35 | MotoGP HL '26: Valencia MotoGP  | 5 min",
   "12-22 21:45 | MotoGP HL '26: Valencia Moto3  | 5 min",
   "12-22 21:50 | MotoGP HL '26: Valencia Moto2  | 5 min",
   "12-22 21:55 | MotoGP HL '26: Valencia MotoGP  | 5 min",
   "12-23 01:45 | LaLiga EA Sports: Valencia - Espanyol  | 135 min",
-  "12-22 06:05 | Španjolska košarka: Valencia - Tenerife  | 95 min",
   "12-22 14:00 | Valencia Marathon  | 170 min",
   "12-23 03:14 | Verdi: Un Ballo In Maschera - Palau De Les Arts, Valencia  | 52 min",
   "12-23 01:45 | LaLiga EA Sports: Valencia - Espanyol  | 135 min",
   "12-22 12:00 | ŠPANSKA LIGA: Valencia - Espanyol, snimak 19.12., fudbal  | 120 min",
   "12-22 12:55 | LaLiga EA Sports - Matchday 17: Valencia vs Espanyol  | 120 min",
-  "12-22 05:35 | MotoGP HL '26: Valencia MotoGP  | 5 min",
   "12-22 21:45 | MotoGP HL '26: Valencia Moto3  | 5 min",
   "12-22 21:50 | MotoGP HL '26: Valencia Moto2  | 5 min",
   "12-22 21:55 | MotoGP HL '26: Valencia MotoGP  | 5 min",
-  "12-22 06:50 | Valencia Marathon HL '26  | 10 min",
   "12-22 12:02 | Premier Padel Valencia P1 – Highlights  | 31 min",
   "12-23 01:45 | LaLiga EA Sports: Valencia - Espanyol  | 135 min",
-  "12-22 07:10 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 108 min",
-  "12-22 22:30 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 120 min",
-  "12-22 07:10 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 108 min",
   "12-22 22:30 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 120 min",
   "12-22 22:30 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 120 min",
-  "12-22 22:30 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 120 min"
+  "12-22 22:30 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 120 min",
+  "12-22 22:30 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 120 min",
+  "12-22 22:30 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 120 min",
+  "12-23 03:14 | Verdi: Un Ballo in maschera - Palau de les Arts Valencia  | 52 min",
+  "12-22 22:30 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 120 min",
+  "12-23 11:00 | Fotbal Spania: Elche - Valencia  | 120 min",
+  "12-23 11:00 | Fotbal Spania: Elche - Valencia  | 120 min",
+  "12-22 12:55 | LaLiga EA Sports - Matchday 17: Valencia vs Espanyol  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
