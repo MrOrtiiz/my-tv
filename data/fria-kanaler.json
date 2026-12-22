@@ -1,5 +1,5 @@
 {
- "updated": 1797854261119,
+ "updated": 1797939904114,
  "source": "iptv-org (github.com/iptv-org/iptv)",
  "groups": [
   {
@@ -686,6 +686,11 @@
      "url": "https://directes-tv-int.3catdirectes.cat/live-origin/canal324-hls/master.m3u8"
     },
     {
+     "name": "7 TeleValencia",
+     "logo": "https://i.imgur.com/ILfXDRs.png",
+     "url": "https://play.cdn.enetres.net/9E9557EFCEBB43A89CEC8FBD3C500247022/028/playlist.m3u8"
+    },
+    {
      "name": "7TV",
      "logo": "https://i.imgur.com/rnzMR9R.png",
      "url": "https://especial7tv.gestec-video.com/hls/7TVSEVILLA.m3u8"
@@ -791,11 +796,6 @@
      "url": "http://200.115.120.1:8000/play/ca0101/index.m3u8"
     },
     {
-     "name": "AXN CEE Romania HD (1080i)",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/960px-AXN_logo_%282015%29.svg.png",
-     "url": "http://92.83.151.161:8808/play/a049/index.m3u8"
-    },
-    {
      "name": "AXN CEE Romania HD (576i)",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/960px-AXN_logo_%282015%29.svg.png",
      "url": "https://rundle.tv/proxy5.php?src=https://cronos.mangora1.cfd/axy/usergend3h5jkc9rnd.m3u8"
@@ -826,14 +826,14 @@
      "url": "https://stream.burrianateve.com:8443/hls/abr_burrianateve/index.m3u8"
     },
     {
+     "name": "Cadena Elite Granada",
+     "logo": "https://i.imgur.com/3yeGDTP.png",
+     "url": "https://cloudvideo.servers10.com:8081/8004/index.m3u8"
+    },
+    {
      "name": "Calle 13 Universal",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Calle13_logo.svg",
      "url": "http://edge02.cdn.omxx.net/live/es/es/unit/calle_13_fhd/index.m3u8"
-    },
-    {
-     "name": "Canal 10 Empordà",
-     "logo": "https://i.imgur.com/ojQ6wzX.png",
-     "url": "https://ventdelnord.tv:8080/escala/directe.m3u8"
     },
     {
      "name": "Canal 24 Horas",
@@ -1261,11 +1261,6 @@
      "url": "https://cloudtv.provideo.es/live/algecirastv-livestream.m3u8"
     },
     {
-     "name": "Onda Cádiz 24h",
-     "logo": "https://i.imgur.com/sOBMnby.png",
-     "url": "https://ondacadiztv.es:30443/octv/24h/playlist.m3u8"
-    },
-    {
      "name": "Onda Madrid",
      "logo": "https://i.imgur.com/Q1YwYsR.png",
      "url": "https://live.telemadrid.cross-media.es/6389769037112/eu-central-1/6416060453001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiajI5YjgyLmVncmVzcy5haGc3NmwiLCJhY2NvdW50X2lkIjoiNjQxNjA2MDQ1MzAwMSIsImVobiI6ImxpdmUudGVsZW1hZHJpZC5jcm9zcy1tZWRpYS5lcyIsImlzcyI6ImJsaXZlLXBsYXliYWNrLXNvdXJjZS1hcGkiLCJzdWIiOiJwYXRobWFwdG9rZW4iLCJhdWQiOlsiNjQxNjA2MDQ1MzAwMSJdLCJqdGkiOiI2Mzg5NzY5MDM3MTEyIn0.mSEPQICNIKBAWWzolDpDk6cERGe7k93rkqQunSc6cG4/playlist-hls.m3u8"
@@ -1284,11 +1279,6 @@
      "name": "Platzi TV",
      "logo": "https://i.imgur.com/vEzeqHP.png",
      "url": "https://mdstrm.com/live-stream-playlist/629a63ae8df27c082901f78b.m3u8"
-    },
-    {
-     "name": "POP World TV",
-     "logo": "https://i.imgur.com/LQB6G3s.jpg",
-     "url": "https://janus.xpbroadcasting.com:8443/hls/popworld.m3u8"
     },
     {
      "name": "Popular TV Cantabria",
@@ -1336,6 +1326,11 @@
      "url": "https://rtvelivestream.rtve.es/rtvesec/rne/rne_para_todos_main.m3u8"
     },
     {
+     "name": "RTV Marbella",
+     "logo": "https://i.imgur.com/o9Ro8TR.png",
+     "url": "https://streaming.rtvmarbella.tv/hls/streamingweb.m3u8"
+    },
+    {
      "name": "RTV Vida",
      "logo": "https://i.imgur.com/EqUfEAh.png",
      "url": "https://vidartv2.todostreaming.es/live/radiovida-emisiontvhd.m3u8"
@@ -1359,6 +1354,11 @@
      "name": "SpektraTV",
      "logo": "https://i.imgur.com/0zCt8e4.png",
      "url": "https://cloudvideo.servers10.com:8081/8026/tracks-v1a1/index.m3u8"
+    },
+    {
+     "name": "Squirrel",
+     "logo": "https://i.imgur.com/9y8VcBr.png",
+     "url": "https://squirrel.cdn.plenitas.pro/squirrel-es/hls/master.m3u8"
     }
    ]
   },
@@ -1384,6 +1384,11 @@
      "name": "BBC News",
      "logo": "https://dtil.tmsimg.com/assets/s158142_ld_h15_aa.png?lock=720x540",
      "url": "https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/mobile_wifi_main_hd_abr_v2.m3u8"
+    },
+    {
+     "name": "BBC News North America",
+     "logo": "https://dtil.tmsimg.com/assets/s158142_ld_h15_aa.png?lock=720x540",
+     "url": "http://23.237.104.106:8080/USA_BBC_NEWS/index.m3u8"
     },
     {
      "name": "BBC News Pashto",
@@ -1459,11 +1464,6 @@
      "name": "OcioNews TV",
      "logo": "https://tv.ocionews.com/core/modules/ocionews-tv-platform/assets/channel-logos-cwv/OcioNews-TV-150i.webp?v=20261022",
      "url": "https://stream.ocionews.com/ocionews/index.m3u8"
-    },
-    {
-     "name": "Onda Cádiz 24h",
-     "logo": "https://i.imgur.com/sOBMnby.png",
-     "url": "https://ondacadiztv.es:30443/octv/24h/playlist.m3u8"
     },
     {
      "name": "GB News",
@@ -1861,6 +1861,11 @@
      "url": "https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/mobile_wifi_main_hd_abr_v2.m3u8"
     },
     {
+     "name": "BBC News North America",
+     "logo": "https://dtil.tmsimg.com/assets/s158142_ld_h15_aa.png?lock=720x540",
+     "url": "http://23.237.104.106:8080/USA_BBC_NEWS/index.m3u8"
+    },
+    {
      "name": "BBC News Pashto",
      "logo": "https://static.files.bbci.co.uk/ws/simorgh-assets/public/pashto/images/metadata/poster-1024x576.png",
      "url": "https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_afghan_tv/t=3840/v=pv14/b=5070016/main.m3u8"
@@ -1923,7 +1928,7 @@
     {
      "name": "BabyTV Latin America",
      "logo": "https://i.imgur.com/4BDJ5FT.png",
-     "url": "https://cdnbarinas.tvzamora.com/babytv/index.m3u8"
+     "url": "http://138.121.15.230:9002/BABY-TV/index.m3u8"
     },
     {
      "name": "Blippi & Friends",
@@ -2164,11 +2169,6 @@
      "name": "GREAT! romance",
      "logo": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb3643.png",
      "url": "https://amg01753-narrativeuk-amg01753c2-lg-gb-1832.playouts.now.amagi.tv/playlist/amg01753-narrativeuk-greatchristmas-lggb/playlist.m3u8"
-    },
-    {
-     "name": "Hala London",
-     "logo": "https://i.imgur.com/bM4VZDH.png",
-     "url": "https://halalondon-live.ercdn.net/halalondon/halalondon.m3u8"
     },
     {
      "name": "Hellenic TV",
