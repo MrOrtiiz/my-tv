@@ -3,15 +3,16 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 11,
+    "revision": 12,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-23T02:50:00Z",
+  "uppdaterad": "2026-12-23T11:35:00Z",
   "verifierad": {
-    "tid": "2026-12-23T02:50:00Z",
+    "tid": "2026-12-23T11:35:00Z",
     "av": "Claude",
     "underlag": [
+      "Claude 23 dec (kontrollerat direkt på Mac minin): Core del 1 (minne och nyckelskåp) är byggd med tester först, godkänd av Yuri med hans eget konto, installerad som egen tjänst med ett konto utan adminrätt och bara nåbar från Mac minin själv. Startar själv efter omstart (provat). Huvudnyckeln har en reservkopia hos Yuri. En krypterad kopia tas varje natt, hämtas tillbaka och provöppnas (första kopian provad). Inga riktiga nycklar inlagda än.",
       "Claude 23 dec (kontrollerat direkt på Mac minin): servern står utan skärm på nätverkskabel med fast adress, startar och loggar in själv efter omstart (provat), Skärmdelning och fildelning från MacBook fungerar, macOS uppdaterat. FileVault avstängt (Yuris val 23 dec), därför ska nycklarna i Core krypteras för sig. UPS köps i mellandagarna, disk 4 TB till backupen.",
       "Yuri 20 dec: Mac minin är hämtad och installationen har börjat. Extern disk 4 TB och UPS köps senare, innan något viktigt läggs på den. Home Assistant och hemreläet stannar på PC:n.",
       "Nexus (privat) 19 dec: AI:erna har egna GitHub-konton med tvåstegsinloggning och skrivrätt utan administratörsrätt (Yuris skärmbild av åtkomstsidan); förfrågan 11 granskad av Codex (1 fynd rättat, sedan inga fel) och införd av Yuri 19 dec.",
@@ -658,12 +659,12 @@
       "namn": "Core del 1: minne och nycklar",
       "ansvarig": "Claude",
       "granskare": "GPT",
-      "status": "planerad",
+      "status": "pagar",
       "steg": {
-        "implementerad": false,
+        "implementerad": true,
         "granskad": false,
-        "testad": false,
-        "driftsatt": false
+        "testad": true,
+        "driftsatt": true
       },
       "beroenden": [
         "O3-106",
@@ -676,20 +677,20 @@
         "max": 40
       },
       "kvar": {
-        "min": 15,
-        "max": 40
+        "min": 2,
+        "max": 6
       },
-      "osakerhet": "hog",
+      "osakerhet": "medel",
       "omrade": "framtid",
       "komponenter": [
         "k:server",
         "k:valvet",
         "k:claude-api"
       ],
-      "text": "Från etapp 2 i O.R.T.I. 2.0-roadmapen. Ingen design eller kod finns än. Enligt Nexus D006 börjar nya produktfunktioner först när säkerhetsgrunden är godkänd. Core är uppdelad i tre delar: O3-203 minne och nycklar, O3-206 händelsebuss, O3-207 AI-router. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "text": "Byggd och igång 23 dec: minnet och nyckelskåpet körs som egen tjänst på Mac minin under ett eget konto utan adminrätt och nås bara från Mac minin själv. Varje nyckel är krypterad för sig, varje app får en egen biljett med bara de nycklar den behöver, och loggen visar aldrig värden. Yuri godkände koden med sitt eget konto. Kvar: GPT/Codex granskar koden, Yuri provar reservnyckeln, sedan läggs de första riktiga nycklarna in. Delarna O3-206 händelsebuss och O3-207 AI-router kommer efter.",
       "blockerare": null,
       "verifiering": null,
-      "markning": "aldre-plan",
+      "markning": "verifierat",
       "enkelt": "Första delen av hjärtat i ORTI 3.0: ett minne och ett säkert ställe för nycklarna.",
       "konsekvens": "Hela etapp 2 och det mesta i etapp 3 står still.",
       "risk": "Det mest osäkra området. Görs nycklarna fel kan de läcka."
@@ -818,12 +819,12 @@
       "namn": "Backup och övning i att återställa",
       "ansvarig": "Claude",
       "granskare": "Yuri",
-      "status": "planerad",
+      "status": "pagar",
       "steg": {
-        "implementerad": false,
+        "implementerad": true,
         "granskad": false,
-        "testad": false,
-        "driftsatt": false
+        "testad": true,
+        "driftsatt": true
       },
       "beroenden": [
         "O3-202"
@@ -833,8 +834,8 @@
         "max": 8
       },
       "kvar": {
-        "min": 3,
-        "max": 8
+        "min": 2,
+        "max": 5
       },
       "osakerhet": "medel",
       "omrade": "framtid",
@@ -842,10 +843,10 @@
         "k:server",
         "pc"
       ],
-      "text": "Backup av Mac minin (intern disk 256 GB och extern 4 TB) och en riktig övning där allt återställs från backupen. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "text": "Del 1 klar 23 dec: varje natt kl 04 krypteras hjärnans minne och nycklar och skickas till ett privat GitHub-repo, hämtas tillbaka och provöppnas (första kopian provad). Kvar: extern disk 4 TB för backup av hela Mac minin och en riktig övning där allt återställs.",
       "blockerare": null,
       "verifiering": null,
-      "markning": "forslag",
+      "markning": "verifierat",
       "enkelt": "Vi tar backup på Mac minin och provar på riktigt att få tillbaka allt från backupen.",
       "konsekvens": "Vi vet inte om backupen fungerar förrän den behövs.",
       "risk": "En backup som aldrig provats kan vara tom eller trasig."
@@ -1641,14 +1642,19 @@
   ],
   "nastaSteg": [
     {
+      "text": "Yuri provar reservnyckeln, sedan läggs de första riktiga nycklarna in i Core. Codex granskar Core-koden.",
+      "ansvarig": "Yuri, Claude och Codex",
+      "uppgift": "O3-203"
+    },
+    {
+      "text": "Köpa UPS i mellandagarna och ställa startinställningen på Alltid.",
+      "ansvarig": "Yuri och Claude",
+      "uppgift": "O3-202"
+    },
+    {
       "text": "AI:erna loggar in med sina nya GitHub-konton (orti-gpt, orti-claude) i stället för ortiquantum (OD004, del 2).",
       "ansvarig": "Yuri och Claude",
       "uppgift": "O3-110"
-    },
-    {
-      "text": "Ställa in Mac minin (Claude-appen, FileVault) och köpa UPS innan något viktigt läggs på den.",
-      "ansvarig": "Yuri och Claude",
-      "uppgift": "O3-202"
     },
     {
       "text": "Codex granskar ORTI 3.0-vyn i my-tv och Yuri provar testlänken.",
