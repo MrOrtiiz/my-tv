@@ -1,5 +1,5 @@
 {
- "updated": 1797967371541,
+ "updated": 1797989166471,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -28,36 +28,36 @@
  ],
  "guide": {
   "channels": 5741,
-  "programmes": 296121,
-  "barca_listings": 28,
-  "until": "2026-12-23T17:15:00+01:00"
+  "programmes": 299543,
+  "barca_listings": 30,
+  "until": "2026-12-24T03:00:00+01:00"
  },
  "barca_titles_seen": [
   "12-23 10:00 | Fudbal – Liga šampiona: PSG – Barcelona  | 120 min",
   "12-23 02:00 | Barcelona-Sociedad  | 120 min",
-  "12-22 19:55 | Koszykówka mężczyzn: Euroliga - mecz: LDLC ASVEL Villeurbanne - Barca  | 155 min",
   "12-23 02:00 | Barcelona-Sociedad  | 120 min",
   "12-23 12:00 | UEFA Champions League: Barcelona - Manchester City  | 120 min",
-  "12-22 23:00 | Koszykówka mężczyzn: Liga hiszpańska - mecz: UCAM Murcia - Barca  | 140 min",
   "12-23 01:20 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Valencia Basket  | 160 min",
-  "12-22 19:00 | Barcelona (Esp) vs. Manchester City (Ing)  | 120 min",
-  "12-22 22:00 | Barcelona vs. Real Sociedad  | 60 min",
   "12-23 05:00 | Barcelona vs. Real Sociedad  | 60 min",
+  "12-24 01:30 | Euroleague: Asvel - Barcelona  | 95 min",
   "12-23 08:25 | Euroleague: Asvel - Barcelona  | 95 min",
+  "12-23 22:15 | La Liga EA Sports 2026-27 - Barcelona x Real Sociedad  | 120 min",
+  "12-23 22:15 | La Liga EA Sports 2026-27 - Barcelona x Real Sociedad  | 120 min",
+  "12-23 22:15 | La Liga EA Sports 2026-27 - Barcelona x Real Sociedad  | 120 min",
   "12-23 12:00 | UEFA Champions League: Barcelona - Manchester City  | 120 min",
   "12-23 15:00 | Barcelona vs Alaves  | 119 min",
   "12-23 02:00 | Barcelona vs. Manchester City  | 120 min",
-  "12-22 19:00 | Barcelona (Esp) vs. Manchester City (Ing)  | 120 min",
   "12-23 02:00 | Barcelona-Sociedad  | 120 min",
+  "12-23 10:00 | ŠPANSKA LIGA: Barcelona - Real Sociedad, snimak 19.12., fudbal  | 120 min",
   "12-23 05:30 | LaLiga HL 26/27: Barcelona v Sociedad  | 30 min",
   "12-23 15:15 | LaLiga EA Sports - Matchday 17: Barcelona vs Real Sociedad  | 120 min",
   "12-23 19:30 | LaLiga EA Sports Highlights - Matchday 17: Barcelona vs Real Sociedad  | 30 min",
+  "12-24 01:00 | Valencia CF - Espanyol Barcelona (165)  | 120 min",
   "12-23 19:30 | Bilbao Basket vs. Barcelona  | 120 min",
   "12-23 12:00 | UEFA Champions League: Barcelona - Manchester City  | 120 min",
   "12-23 17:30 | Barcelona vs Real Sociedad - Spanish LaLiga 2026/2027 - Week 17  | 30 min",
   "12-23 10:30 | Barcelona vs Real Sociedad - Spanish LaLiga 2026/2027 - Week 17  | 120 min",
-  "12-23 17:30 | Barcelona vs Real Sociedad - Spanish LaLiga 2026/2027 - Week 17  | 30 min",
-  "12-23 10:30 | Barcelona vs Real Sociedad - Spanish LaLiga 2026/2027 - Week 17  | 120 min"
+  "12-23 17:30 | Barcelona vs Real Sociedad - Spanish LaLiga 2026/2027 - Week 17  | 30 min"
  ],
  "table": {
   "league": "LaLiga",
