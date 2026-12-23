@@ -182,7 +182,17 @@
     if (!n) { toast('Inga av nycklarna finns i valvet'); return; }
     var text = JSON.stringify({orti: 'hjarnan/1', nycklar: p});
     function klart() { toast(n + ' nycklar kopierade. Kör skriptet på Mac minin nu.'); }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(klart, function () { toast('Kunde inte kopiera'); });
+    // Först det gamla sättet (fungerar i Safari och i inbyggda webbläsare), sedan Clipboard API.
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.value = ''; document.body.removeChild(ta);
+    if (ok) { klart(); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(klart, function () { toast('Kunde inte kopiera. Prova i Safari eller Chrome.'); });
     else toast('Webbläsaren kan inte kopiera');
   }
   window.__hjarnPaket = hjarnPaket;
