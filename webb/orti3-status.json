@@ -3,11 +3,11 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 12,
+    "revision": 13,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-23T11:35:00Z",
+  "uppdaterad": "2026-12-24T13:35:00Z",
   "verifierad": {
     "tid": "2026-12-23T11:35:00Z",
     "av": "Claude",
@@ -1571,6 +1571,45 @@
       "enkelt": "När ni är bortresta kommer ni säkert åt hemmet och era filer.",
       "konsekvens": "Ni kommer inte åt det egna molnet när ni är borta.",
       "risk": "En öppning mot internet kan släppa in fel personer om den görs fel."
+    },
+    {
+      "id": "O3-316",
+      "etapp": "O3-E3",
+      "nexus": null,
+      "namn": "Egen röst för ORTI (bara om Yuri beslutar det)",
+      "ansvarig": "Claude",
+      "granskare": "Yuri",
+      "status": "planerad",
+      "villkorad": true,
+      "steg": {
+        "implementerad": false,
+        "granskad": false,
+        "testad": false,
+        "driftsatt": false
+      },
+      "beroenden": [
+        "O3-306"
+      ],
+      "insats": {
+        "min": 4,
+        "max": 12
+      },
+      "kvar": {
+        "min": 4,
+        "max": 12
+      },
+      "osakerhet": "hog",
+      "omrade": "hem",
+      "komponenter": [
+        "voice"
+      ],
+      "text": "Yuris önskan 24 dec: ORTI ska kunna tala med en egen, klonad röst från en befintlig inspelning, med familjens tillstånd. Idé: plocka ut rent tal ur inspelningen och skapa rösten i en tjänst för röstkloning (förslag, inte beslut; en lokal lösning prövas också). Yuri vill avvakta; inget byggs förrän han säger till. Räknas inte in i timmarna.",
+      "blockerare": "Väntar på Yuris beslut. En betald tjänst kräver hans ja (Nexus budget för nya API-kostnader är 0 kr).",
+      "verifiering": null,
+      "markning": "forslag",
+      "enkelt": "Bara om du vill: ORTI pratar med en egen röst som du väljer, i stället för en vanlig datorröst.",
+      "konsekvens": "ORTI använder en vanlig datorröst, som i dag.",
+      "risk": "Rösten tillhör en verklig person. Inspelningen och rösten måste förvaras privat och får aldrig hamna i publika repot."
     }
   ],
   "beslut": [

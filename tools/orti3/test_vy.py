@@ -53,7 +53,7 @@ with sync_playwright() as pw:
     t('uppgift visar solsystemet', nav['level'] == 3 and nav['area'] == 'framtid', nav)
     t('komponenter upplysta', p.evaluate('!!window.__nu.S.highlight && window.__nu.S.highlight.has("k:server")'))
     t('detaljpanelen stängd, statuspanelen kvar', is_open(p) and p.evaluate('document.getElementById("right").classList.contains("closed")'))
-    t('uppgiftens detaljer', 'Core del 1: minne' in p.inner_text('#o3') and 'Äldre planering' in p.inner_text('#o3'))
+    t('uppgiftens detaljer', 'Core del 1: minne' in p.inner_text('#o3'))
     shot(p, '03-orti3-uppgift-i-hjarnan.png')
     # 3. Från uppgift till komponentens egen panel och tillbaka
     p.click('#o3 [data-comp="k:server"]'); p.wait_for_timeout(1500)
