@@ -1,5 +1,5 @@
 {
- "updated": 1798025820250,
+ "updated": 1798112395366,
  "source": "iptv-org (github.com/iptv-org/iptv)",
  "groups": [
   {
@@ -831,6 +831,11 @@
      "url": "https://stream.burrianateve.com:8443/hls/abr_burrianateve/index.m3u8"
     },
     {
+     "name": "Cadena Elite Granada",
+     "logo": "https://i.imgur.com/3yeGDTP.png",
+     "url": "https://cloudvideo.servers10.com:8081/8004/index.m3u8"
+    },
+    {
      "name": "Calle 13 Universal",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Calle13_logo.svg",
      "url": "http://edge02.cdn.omxx.net/live/es/es/unit/calle_13_fhd/index.m3u8"
@@ -869,11 +874,6 @@
      "name": "Canal 4 Mallorca",
      "logo": "https://i.imgur.com/tQh8C3s.png",
      "url": "https://5caf24a595d94.streamlock.net:1937/8110/8110/playlist.m3u8"
-    },
-    {
-     "name": "Canal 4 Mancha Centro",
-     "logo": "https://i.imgur.com/t3O3O9M.png",
-     "url": "https://5924d3ad0efcf.streamlock.net/canal4/canal4live/playlist.m3u8"
     },
     {
      "name": "Canal 45 Andujar",
@@ -1196,6 +1196,11 @@
      "url": "https://limited2.todostreaming.es/live/m95-livestream.m3u8"
     },
     {
+     "name": "Mega",
+     "logo": "https://i.imgur.com/Udrt2eK.png",
+     "url": "http://edge02.cdn.omxx.net/live/es/es/unit/mega/index.m3u8"
+    },
+    {
      "name": "Mijas 3.40TV",
      "logo": "https://i.imgur.com/RH1zLLs.png",
      "url": "https://streaming004.gestec-video.com/hls/MIJAS.m3u8"
@@ -1251,6 +1256,11 @@
      "url": "http://amaru.dyndns.org:8870/0.m3u8"
     },
     {
+     "name": "Nova",
+     "logo": "https://i.imgur.com/Vx1F4o5.png",
+     "url": "http://edge02.cdn.omxx.net/live/es/es/unit/nova_hd/index.m3u8"
+    },
+    {
      "name": "OcioNews TV",
      "logo": "https://tv.ocionews.com/core/modules/ocionews-tv-platform/assets/channel-logos-cwv/OcioNews-TV-150i.webp?v=20261022",
      "url": "https://stream.ocionews.com/ocionews/index.m3u8"
@@ -1259,6 +1269,11 @@
      "name": "Oizmendi Telebista",
      "logo": "https://i.imgur.com/qEJsVal.png",
      "url": "https://zuzenean.oizmendi.eus/hls/z.m3u8"
+    },
+    {
+     "name": "Onda Algeciras TV",
+     "logo": "https://i.imgur.com/kUhFkVF.png",
+     "url": "https://cloudtv.provideo.es/live/algecirastv-livestream.m3u8"
     },
     {
      "name": "Onda Madrid",
@@ -1344,21 +1359,6 @@
      "name": "Ràdio Bocairent TV",
      "logo": "https://i.imgur.com/MzUQtrl.png",
      "url": "http://185.81.77.4/BocairentTV/index.m3u8"
-    },
-    {
-     "name": "Sal Television Cadiz",
-     "logo": "https://i.imgur.com/7ewYJ4Y.jpg",
-     "url": "https://nimble.tuyapro.es/saltv/tv/playlist.m3u8"
-    },
-    {
-     "name": "Sol Música",
-     "logo": "https://i.imgur.com/rbJrmPw.png",
-     "url": "https://d2glyu450vvghm.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-21u4g5cjglv02/sm.m3u8"
-    },
-    {
-     "name": "SpektraTV",
-     "logo": "https://i.imgur.com/0zCt8e4.png",
-     "url": "https://cloudvideo.servers10.com:8081/8026/tracks-v1a1/index.m3u8"
     }
    ]
   },
@@ -1896,11 +1896,6 @@
      "url": "https://stream.ecable.tv/afrobeats/index.m3u8"
     },
     {
-     "name": "Ahlulbayt TV",
-     "logo": "https://i.imgur.com/lNGJGjy.png",
-     "url": "https://cd198.anystream.uk:8082/hls/abtv3ng/index.m3u8"
-    },
-    {
      "name": "Akaal Channel",
      "logo": "https://i.imgur.com/K81vNbk.png",
      "url": "https://cdn-globecast.akamaized.net/live/eds/akaal_tv/hls1_smart_akaal/akaal_tv.m3u8"
@@ -2214,6 +2209,11 @@
      "name": "Hala London",
      "logo": "https://i.imgur.com/bM4VZDH.png",
      "url": "https://halalondon-live.ercdn.net/halalondon/halalondon.m3u8"
+    },
+    {
+     "name": "Hellenic TV",
+     "logo": "https://i.imgur.com/NE7ddhC.png",
+     "url": "https://l5.cloudskep.com/hellenictv/htv/playlist.m3u8"
     }
    ]
   }
