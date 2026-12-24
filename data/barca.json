@@ -1,5 +1,5 @@
 {
- "updated": 1798075830213,
+ "updated": 1798108104423,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -28,36 +28,36 @@
  ],
  "guide": {
   "channels": 5739,
-  "programmes": 297826,
-  "barca_listings": 49,
-  "until": "2026-12-25T04:25:00+01:00"
+  "programmes": 292597,
+  "barca_listings": 56,
+  "until": "2026-12-25T12:40:00+01:00"
  },
  "barca_titles_seen": [
   "12-24 22:00 | Košarka – Španska liga: Bilbao – Barcelona  | 120 min",
-  "12-24 02:00 | Fudbal – Španska liga: Barcelona – Real Sociedad  | 120 min",
   "12-24 22:55 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Real Sociedad  | 145 min",
-  "12-24 05:55 | Futboll: Liga e Kampioneve Barcelona - Manchester City  | 125 min",
   "12-24 20:00 | UEFA Champions League: Sabah - Barcelona  | 120 min",
   "12-24 10:20 | Jeździectwo: League of Nations - Barcelona  | 155 min",
   "12-24 15:15 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 125 min",
   "12-25 00:35 | Koszykówka mężczyzn: Superpuchar Hiszpanii - mecz półfinałowy: Valencia Basket - Barca  | 170 min",
+  "12-25 10:10 | Jeździectwo: League of Nations - Barcelona  | 150 min",
   "12-25 00:00 | Marathon Highlights: Zurich Marato Barcelona 2025 - Final  | 30 min",
   "12-25 00:45 | Fussball: FC Basel 1893 - FC Barcelona  | 150 min",
   "12-24 12:40 | Španjolska liga: Barcelona - Sociedad  | 110 min",
-  "12-24 01:30 | Euroleague: Asvel - Barcelona  | 95 min",
   "12-24 15:55 | La Liga EA Sports 2026-27 - Barcelona x At. Madrid  | 125 min",
   "12-24 15:55 | La Liga EA Sports 2026-27 - Barcelona x At. Madrid  | 125 min",
   "12-24 15:55 | La Liga EA Sports 2026-27 - Barcelona x At. Madrid  | 125 min",
   "12-24 20:00 | UEFA Champions League: Sabah - Barcelona  | 120 min",
-  "12-24 02:50 | Padel, Svjetska serija Barcelona finale  | 115 min",
-  "12-24 07:00 | Padel, Svjetska serija Barcelona finale  | 185 min",
   "12-25 01:25 | Padel, Svjetska serija Barcelona finale  | 180 min",
   "12-24 13:00 | Fudbal – Španska liga: Barcelona – Real Sociedad  | 120 min",
   "12-24 22:00 | Košarka – Španska liga: Bilbao – Barcelona  | 120 min",
   "12-24 17:45 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Real Sociedad  | 135 min",
   "12-24 19:30 | Barcelona vs. Força Lleida  | 120 min",
-  "12-24 02:00 | ŠPANSKA LIGA: Barcelona - Real Sociedad, snimak 19.12., fudbal  | 120 min",
-  "12-24 14:00 | ŠPANSKA LIGA: Barcelona - Real Sociedad, snimak 19.12., fudbal  | 120 min"
+  "12-24 14:00 | ŠPANSKA LIGA: Barcelona - Real Sociedad, snimak 19.12., fudbal  | 120 min",
+  "12-24 14:40 | LaLiga HL 26/27 Barcelona v Bilbao  | 5 min",
+  "12-24 15:25 | LaLiga HL 26/27 Elche v Barcelona  | 5 min",
+  "12-24 15:55 | LaLiga HL 26/27 Barcelona v Rayo  | 5 min",
+  "12-24 16:25 | LaLiga EA Sports Blitz Highlights - Matchday 4: Valencia vs Barcelona  | 5 min",
+  "12-24 17:05 | LaLiga HL 26/27 Levante v Barcelona  | 5 min"
  ],
  "table": {
   "league": "LaLiga",

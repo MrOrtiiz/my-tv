@@ -1,5 +1,5 @@
 {
- "updated": 1798075847117,
+ "updated": 1798108123808,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -28,12 +28,11 @@
  ],
  "guide": {
   "channels": 5739,
-  "programmes": 297826,
-  "barca_listings": 17,
-  "until": "2026-12-25T03:30:00+01:00"
+  "programmes": 292597,
+  "barca_listings": 14,
+  "until": "2026-12-25T09:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-24 06:00 | Euroleague: Zalgiris - Valencia  | 90 min",
   "12-24 11:20 | Piłka nożna: Liga hiszpańska - mecz: Valencia CF - RCD Espanyol  | 145 min",
   "12-25 00:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
   "12-24 13:00 | Euroleague: Zalgiris - Valencia  | 95 min",
@@ -41,7 +40,6 @@
   "12-24 16:15 | Rayo vs Valencia  | 134 min",
   "12-24 10:00 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 190 min",
   "12-24 10:00 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 190 min",
-  "12-24 01:00 | Košarka – Euroleague: Zalgiris – Valencia  | 120 min",
   "12-24 14:30 | Košarka – Euroleague: Zalgiris – Valencia  | 120 min",
   "12-24 10:00 | ŠPANSKA LIGA: Valencia - Espanyol, snimak 19.12., fudbal  | 120 min",
   "12-24 22:00 | ŠPANSKA LIGA: Valencia - Espanyol, snimak 19.12., fudbal  | 120 min",
@@ -51,13 +49,15 @@
   "12-24 19:55 | LaLiga HL 26/27 Valencia v V'Real  | 5 min",
   "12-24 21:05 | LaLiga EA Sports Blitz Highlights - Matchday 12: Valencia vs Real Madrid  | 5 min",
   "12-24 23:40 | LaLiga HL 26/27 A Madrid v Valencia  | 5 min",
-  "12-24 01:00 | Valencia CF - Espanyol Barcelona (165)  | 120 min",
-  "12-24 07:00 | Valencia CF - Espanyol Barcelona (165)  | 120 min",
   "12-25 00:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
   "12-24 16:15 | Rayo vs Valencia  | 134 min",
-  "12-24 07:00 | Fotbal Spania: Rayo Vallecano - Valencia  | 120 min",
-  "12-24 07:00 | Fotbal Spania: Rayo Vallecano - Valencia  | 120 min",
-  "12-24 15:40 | LaLiga HL 26/27 Valencia v C Vigo  | 5 min"
+  "12-25 07:00 | Fotbal Spania: Valencia - Osasuna  | 120 min",
+  "12-25 07:00 | Fotbal Spania: Valencia - Osasuna  | 120 min",
+  "12-24 15:40 | LaLiga HL 26/27 Valencia v C Vigo  | 5 min",
+  "12-24 16:25 | LaLiga EA Sports Blitz Highlights - Matchday 4: Valencia vs Barcelona  | 5 min",
+  "12-24 16:50 | LaLiga HL 26/27 Sevilla v Valencia  | 5 min",
+  "12-24 19:55 | LaLiga HL 26/27 Valencia v V'Real  | 5 min",
+  "12-24 21:05 | LaLiga EA Sports Blitz Highlights - Matchday 12: Valencia vs Real Madrid  | 5 min"
  ],
  "table": {
   "league": "LaLiga",
