@@ -3,15 +3,16 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 16,
+    "revision": 17,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-26T21:00:00Z",
+  "uppdaterad": "2026-12-26T21:45:00Z",
   "verifierad": {
-    "tid": "2026-12-26T21:00:00Z",
+    "tid": "2026-12-26T21:45:00Z",
     "av": "Claude",
     "underlag": [
+      "Claude 26 dec 22:40 (Yuris iPhone, skärmbild): steg 5 klart. Webben och mobilen hämtar iptv, tmdb, plex och stremio från hjärnan via Tailscale med en egen biljett, och använder Valvet när Tailscale är av. Projektorns kod (steg 2) är klar som förslag och väntar till 27 dec; dörren hemma väntar nu på nätet vid start.",
       "Claude 26 dec 21:58 (kontrollerat på Mac minin): omstartsprov med allt igång. Hjärnan, dörren hemma, Tailscale-dörren och Tailscale startade själva utan inloggning; brandväggen på.",
       "Claude 26 dec 21:50 (kontrollerat på Mac minin och med Yuris iPhone på 5G): Tailscale (gratis) är igång. Hjärnan nås utanför hemmet via https, bara från Yuris inloggade enheter, genom en egen dörr som inte kan spärra TV:arnas dörr hemma.",
       "Claude 26 dec (kontrollerat direkt på Mac minin): Core del 1 är granskad (av Claude, eftersom Codex inte når det privata Core-repot) och rättelserna är införda av Yuri. Reservnyckeln är provad (23 dec), och de 8 privata nycklarna är kopierade från Valvet till Core med en knapp i Valvet (jobbnycklar och Home Assistants nyckel ingår inte). Nattkopian fungerar. Ritningen för Core del 2 är godkänd av Yuri, och första delen, en dörr i hemmanätet som bara släpper fram en nyckel mot rätt biljett, är installerad och provad från Yuris Mac. TV:arna läser fortfarande nycklarna från Valvet.",
@@ -880,8 +881,8 @@
         "max": 30
       },
       "kvar": {
-        "min": 7,
-        "max": 19
+        "min": 5,
+        "max": 14
       },
       "osakerhet": "medel",
       "omrade": "framtid",
@@ -889,7 +890,7 @@
         "k:server",
         "k:valvet"
       ],
-      "text": "Ritningen godkänd av Yuri 26 dec. Klart 26 dec: steg 1, en dörr i hemmanätet (bara kabelnätet hemma) som bara släpper fram en nyckel mot rätt biljett och spärrar efter 10 felaktiga försök, provad från Yuris Mac; och steg 4, Tailscale (gratis), så att hjärnan nås via https utanför hemmet, bara från Yuris egna inloggade enheter, genom en egen dörr (provad från iPhonen på 5G). Kvar: 2 projektorn hämtar sina nycklar från hjärnan med Valvet som reserv och provas en vecka, 3 övriga TV:ar och Paddan, 5 webben och mobilen, 6 byta de 8 nycklarna, 7 tömma Valvet på de privata nycklarna.",
+      "text": "Ritningen godkänd av Yuri 26 dec. Klart 26 dec: steg 1, en dörr i hemmanätet (bara kabelnätet hemma) som bara släpper fram en nyckel mot rätt biljett och spärrar efter 10 felaktiga försök, provad från Yuris Mac; och steg 4, Tailscale (gratis), så att hjärnan nås via https utanför hemmet, bara från Yuris egna inloggade enheter, genom en egen dörr (provad från iPhonen på 5G). Kvar: 2 projektorn hämtar sina nycklar från hjärnan med Valvet som reserv och provas en vecka, 3 övriga TV:ar och Paddan, 5 webben och mobilen, 6 byta de 8 nycklarna, 7 tömma Valvet på de privata nycklarna. Klart 26 dec kväll: steg 5, webben och mobilen hämtar sina nycklar från hjärnan via Tailscale (provat från iPhonen). Projektorns kod (steg 2) väntar på Yuris ja 27 dec.",
       "blockerare": null,
       "verifiering": null,
       "markning": "verifierat",
@@ -1727,7 +1728,7 @@
   ],
   "nastaSteg": [
     {
-      "text": "Steg 2 i Core del 2: projektorn hämtar sina nycklar från hjärnan, med Valvet som reserv. Claude skriver koden och Yuri godkänner innan något når projektorn.",
+      "text": "Steg 2 i Core del 2: koppla projektorn till hjärnan (koden är klar som förslag). Yuri godkänner, kör kopplingen på Mac minin och klistrar in i Valvet; sedan provas en film och en kanal.",
       "ansvarig": "Claude och Yuri",
       "uppgift": "O3-211"
     },
