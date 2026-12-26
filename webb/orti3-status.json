@@ -3,15 +3,16 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 14,
+    "revision": 15,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-26T20:15:00Z",
+  "uppdaterad": "2026-12-26T20:50:00Z",
   "verifierad": {
-    "tid": "2026-12-26T20:15:00Z",
+    "tid": "2026-12-26T20:50:00Z",
     "av": "Claude",
     "underlag": [
+      "Claude 26 dec 21:50 (kontrollerat på Mac minin och med Yuris iPhone på 5G): Tailscale (gratis) är igång. Hjärnan nås utanför hemmet via https, bara från Yuris inloggade enheter, genom en egen dörr som inte kan spärra TV:arnas dörr hemma.",
       "Claude 26 dec (kontrollerat direkt på Mac minin): Core del 1 är granskad (av Claude, eftersom Codex inte når det privata Core-repot) och rättelserna är införda av Yuri. Reservnyckeln är provad (23 dec), och de 8 privata nycklarna är kopierade från Valvet till Core med en knapp i Valvet (jobbnycklar och Home Assistants nyckel ingår inte). Nattkopian fungerar. Ritningen för Core del 2 är godkänd av Yuri, och första delen, en dörr i hemmanätet som bara släpper fram en nyckel mot rätt biljett, är installerad och provad från Yuris Mac. TV:arna läser fortfarande nycklarna från Valvet.",
       "Claude 23 dec (kontrollerat direkt på Mac minin): Core del 1 (minne och nyckelskåp) är byggd med tester först, godkänd av Yuri med hans eget konto, installerad som egen tjänst med ett konto utan adminrätt och bara nåbar från Mac minin själv. Startar själv efter omstart (provat). Huvudnyckeln har en reservkopia hos Yuri. En krypterad kopia tas varje natt, hämtas tillbaka och provöppnas (första kopian provad). Inga riktiga nycklar inlagda än.",
       "Claude 23 dec (kontrollerat direkt på Mac minin): servern står utan skärm på nätverkskabel med fast adress, startar och loggar in själv efter omstart (provat), Skärmdelning och fildelning från MacBook fungerar, macOS uppdaterat. FileVault avstängt (Yuris val 23 dec), därför ska nycklarna i Core krypteras för sig. UPS köps i mellandagarna, disk 4 TB till backupen.",
@@ -878,8 +879,8 @@
         "max": 30
       },
       "kvar": {
-        "min": 9,
-        "max": 24
+        "min": 7,
+        "max": 19
       },
       "osakerhet": "medel",
       "omrade": "framtid",
@@ -887,7 +888,7 @@
         "k:server",
         "k:valvet"
       ],
-      "text": "Ritningen godkänd av Yuri 26 dec. Steg 1 klart 26 dec: en dörr i hemmanätet (bara kabelnätet hemma) som bara släpper fram en nyckel mot rätt biljett, spärrar efter 10 felaktiga försök och aldrig når nyckelskåpet direkt; provad från Yuris Mac. Kvar i ordning: 2 projektorn hämtar sina nycklar från hjärnan med Valvet som reserv och provas en vecka, 3 övriga TV:ar och Paddan, 4 säker väg utifrån (Tailscale, gratis), 5 webben och mobilen, 6 byta de 8 nycklarna, 7 tömma Valvet på de privata nycklarna.",
+      "text": "Ritningen godkänd av Yuri 26 dec. Klart 26 dec: steg 1, en dörr i hemmanätet (bara kabelnätet hemma) som bara släpper fram en nyckel mot rätt biljett och spärrar efter 10 felaktiga försök, provad från Yuris Mac; och steg 4, Tailscale (gratis), så att hjärnan nås via https utanför hemmet, bara från Yuris egna inloggade enheter, genom en egen dörr (provad från iPhonen på 5G). Kvar: 2 projektorn hämtar sina nycklar från hjärnan med Valvet som reserv och provas en vecka, 3 övriga TV:ar och Paddan, 5 webben och mobilen, 6 byta de 8 nycklarna, 7 tömma Valvet på de privata nycklarna.",
       "blockerare": null,
       "verifiering": null,
       "markning": "verifierat",
