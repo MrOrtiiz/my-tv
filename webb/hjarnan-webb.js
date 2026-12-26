@@ -83,7 +83,8 @@ var HjarnanWebb = (function () {
       return r;
     });
   }
-  function koppla_ur() { write(KEY, null); write(ST, null); if (window.Valv && Valv.on()) Valv.sync(); }
+  // Gravsten ({av: true}): följer med valvet, så att alla webbläsare kopplas ur.
+  function koppla_ur() { write(KEY, {av: true, at: Date.now()}); write(ST, null); if (window.Valv && Valv.on()) Valv.sync(); }
 
   // Start: en stund efter att sidan laddats (valvet hinner synka först), sedan var 6:e timme och när sidan kommer tillbaka.
   if (!window.HJARNAN_WEBB_NO_AUTO) {

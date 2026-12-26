@@ -110,7 +110,7 @@ var Valv = (function () {
     var ha = read(HASSK, {}) || {};
     HASS.forEach(function (k) { if (filled(ha[k])) o['hemma.' + k] = ha[k]; });
     var hj = read('webb.hjarnan', null);
-    if (hj && hj.url && hj.biljett) o['hjarnan.webb'] = hj;
+    if (hj && ((hj.url && hj.biljett) || hj.av)) o['hjarnan.webb'] = hj;   // {av: true} = urkopplad (gravsten)
     var r = read(REMK, null);
     if (r && r.satt && r.topic) o['jobb.remTopic'] = r.topic;
     if (window.ConnectWebb) {
@@ -134,8 +134,10 @@ var Valv = (function () {
     HASS.forEach(function (k) { if (filled(o['hemma.' + k])) ha[k] = o['hemma.' + k]; });
     write(HASSK, Object.keys(ha).length ? ha : null);
     // Hjärnan för webben (hjarnan-webb.js): adressen och webbens biljett följer med till alla webbläsare.
+    // Saknas den i valvet behålls den här: äldre versioner av valv.js känner inte till den och tar bort den när de synkar
+    // (2026-12-26). Bara en gravsten ({av: true}, knappen Koppla ur) kopplar ur överallt.
     var hj = o['hjarnan.webb'];
-    if (JSON.stringify(read('webb.hjarnan', null)) !== JSON.stringify(filled(hj) ? hj : null)) { write('webb.hjarnan', filled(hj) ? hj : null); write('webb.hjarnan.st', null); }
+    if (filled(hj) && JSON.stringify(read('webb.hjarnan', null)) !== JSON.stringify(hj)) { write('webb.hjarnan', hj); write('webb.hjarnan.st', null); }
     var r = read(REMK, null) || {};
     if (filled(o['jobb.remTopic']) && r.topic !== o['jobb.remTopic']) write(REMK, {topic: o['jobb.remTopic'], satt: true});
     else if (!filled(o['jobb.remTopic']) && r.satt) write(REMK, {});
@@ -186,6 +188,8 @@ var Valv = (function () {
             // Connect sköts nedan; en sida utan connect-webb.js rör inte de nycklarna alls.
             if (k === 'connect.tvs' || ((k === 'webb.topics' || k === 'connect.hus') && !window.ConnectWebb)) return;
             if (!same(local[k], snap[k])) { mine = true; if (filled(local[k])) merged[k] = local[k]; else delete merged[k]; }
+            // Hjärnan för webben: har en äldre version tagit bort den ur valvet läggs den tillbaka härifrån.
+            else if (k === 'hjarnan.webb' && filled(local[k]) && !filled(remote[k])) { mine = true; merged[k] = local[k]; }
           });
           // Connects TV:ar läggs ihop i stället (kopplad på två ställen = båda finns kvar).
           if (window.ConnectWebb) {
