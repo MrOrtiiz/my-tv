@@ -502,7 +502,7 @@
   }
 
   /** Väntar på TV:ns kvitto (note med saved = at) i högst 15 sekunder. */
-  function receipt(d, at, cb) {
+  function receipt(d, at, cb, ms) {
     var es = [], over = false;
     function end(ok, text) { if (over) return; over = true; es.forEach(function (x) { try { x.close(); } catch (e) {} }); cb(ok, text); }
     [d.rl || RELAY, RELAY, BACKUP].filter(function (r, i, a) { return r && a.indexOf(r) === i; }).forEach(function (rl) {
@@ -515,7 +515,7 @@
         if (o && o.t === 'note' && o.saved === at) end(!o.bad, o.say);
       };
     });
-    setTimeout(function () { end(false); }, 15000);
+    setTimeout(function () { end(false); }, ms || 15000);
   }
 
   /** Lägger valvets nycklar (de som hör till TV:ns grupp) i TV:ns egna inställningar och skickar tillbaka dem. */
@@ -568,6 +568,37 @@
       drawTv();
     });
     var body = JSON.stringify({t: 'valv', at: at, c: c});
+    fetch(RELAY + d.s + '-tv?cache=no', {method: 'POST', body: body, cache: 'no-store', referrerPolicy: 'no-referrer'})
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); })
+      .catch(function (e) { delete busyTv[d.s]; toast('Kunde inte skicka till ' + d.name + ': ' + e.message); drawTv(); });
+  }
+
+  /**
+   * Hjärnan (Core del 2 steg 2, 2026-12-26): bara projektorn än så länge. Paketet kommer från Mac minin
+   * (orti-core/drift/koppla-tv.sh lägger det i urklippet och visar det aldrig) och skickas till TV:n över reläet,
+   * som valvets uppgifter. Sparas inte här. TV:n (shared/hjarnan.js) hämtar sedan sina nycklar från hjärnan själv.
+   */
+  function hjarnanPaket(text) {
+    var o;
+    try { o = JSON.parse(String(text || '').trim()); } catch (e) { return null; }
+    if (!o || o.orti !== 'hjarnan-tv/1' || typeof o.url !== 'string' || !/^oc_[A-Za-z0-9_-]{16,}$/.test(o.biljett || '') ||
+      Object.prototype.toString.call(o.nycklar) !== '[object Array]' || !o.nycklar.length) return null;
+    return {url: o.url, biljett: o.biljett, nycklar: o.nycklar.slice(0, 8), enhet: String(o.enhet || '')};
+  }
+  function linkHjarnan(d, text) {
+    var c = hjarnanPaket(text);
+    if (!c) { toast('Det där är inte paketet från Mac minin. Kör kopplingen där igen och klistra in direkt.'); return; }
+    if (c.enhet && c.enhet !== 'projektorn') { toast('Paketet är till ' + c.enhet + ', inte projektorn.'); return; }
+    var at = Date.now();
+    busyTv[d.s] = 'Kopplar hjärnan till ' + d.name + '…';
+    drawTv();
+    receipt(d, at, function (ok, text2) {
+      delete busyTv[d.s];
+      toast(text2 || (d.name + ' svarade inte. Är Free My TV öppen där?'));
+      if (ok) ask(d);
+      drawTv();
+    }, 30000);
+    var body = JSON.stringify({t: 'hjarnan', at: at, c: {url: c.url, biljett: c.biljett, nycklar: c.nycklar}});
     fetch(RELAY + d.s + '-tv?cache=no', {method: 'POST', body: body, cache: 'no-store', referrerPolicy: 'no-referrer'})
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); })
       .catch(function (e) { delete busyTv[d.s]; toast('Kunde inte skicka till ' + d.name + ': ' + e.message); drawTv(); });
@@ -628,6 +659,7 @@
         sel.onchange = function () { var m = read(TVGRP, {}); m[d.s] = sel.value; write(TVGRP, m); drawTv(); };
       }
       if (snaps[d.s] && snaps[d.s].valv) el('span', 'tag on', head, 'Valvet kopplat ✓');
+      if (snaps[d.s] && snaps[d.s].hjarnan) el('span', 'tag on', head, 'Hjärnan kopplad ✓');
       var info = st[d.name], diff = el('div', 'diff', card);
       if (busyTv[d.s]) el('p', 'msg', diff, busyTv[d.s]);
       else if (info && info.keys) {
@@ -653,6 +685,21 @@
       p.disabled = !snaps[d.s] || !g || !!busyTv[d.s];
       p.title = !snaps[d.s] ? 'Kolla TV:n först' : !g ? 'Välj grupp först' : '';
       p.onclick = function () { push(d); };
+      if (g === 'hemma' && d.name === 'Projektorn') {   // hjärnan: bara projektorn än så länge
+        var hb = el('button', snaps[d.s] && snaps[d.s].hjarnan ? 'btn' : 'pri', row, snaps[d.s] && snaps[d.s].hjarnan ? 'Koppla hjärnan igen' : 'Koppla hjärnan');
+        hb.disabled = !!busyTv[d.s];
+        hb.title = 'Projektorn hämtar sedan sina nycklar från hjärnan på Mac minin (valvet finns kvar som reserv)';
+        hb.onclick = function () {
+          var box = el('div', 'hjarnan', card);
+          el('p', 'dim', box, 'Klistra in paketet som Mac minin lade i urklippet (koppla-tv.sh). Det visas inte och sparas inte här.');
+          var inp = el('input', '', box);
+          inp.type = 'password'; inp.autocomplete = 'off'; inp.placeholder = 'Klistra in här'; inp.style.width = '100%';
+          var go = el('button', 'pri', box, 'Skicka till projektorn');
+          go.onclick = function () { var v = inp.value; inp.value = ''; box.remove(); linkHjarnan(d, v); };
+          hb.disabled = true;
+          inp.focus();
+        };
+      }
       var t = el('button', 'btn', row, 'Ta TV:ns nycklar till valvet');
       t.disabled = !snaps[d.s] || !g || !!busyTv[d.s];
       t.onclick = function () {
