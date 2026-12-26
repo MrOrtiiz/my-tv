@@ -3,15 +3,16 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 13,
+    "revision": 14,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-24T13:35:00Z",
+  "uppdaterad": "2026-12-26T20:15:00Z",
   "verifierad": {
-    "tid": "2026-12-23T11:35:00Z",
+    "tid": "2026-12-26T20:15:00Z",
     "av": "Claude",
     "underlag": [
+      "Claude 26 dec (kontrollerat direkt på Mac minin): Core del 1 är granskad (av Claude, eftersom Codex inte når det privata Core-repot) och rättelserna är införda av Yuri. Reservnyckeln är provad (23 dec), och de 8 privata nycklarna är kopierade från Valvet till Core med en knapp i Valvet (jobbnycklar och Home Assistants nyckel ingår inte). Nattkopian fungerar. Ritningen för Core del 2 är godkänd av Yuri, och första delen, en dörr i hemmanätet som bara släpper fram en nyckel mot rätt biljett, är installerad och provad från Yuris Mac. TV:arna läser fortfarande nycklarna från Valvet.",
       "Claude 23 dec (kontrollerat direkt på Mac minin): Core del 1 (minne och nyckelskåp) är byggd med tester först, godkänd av Yuri med hans eget konto, installerad som egen tjänst med ett konto utan adminrätt och bara nåbar från Mac minin själv. Startar själv efter omstart (provat). Huvudnyckeln har en reservkopia hos Yuri. En krypterad kopia tas varje natt, hämtas tillbaka och provöppnas (första kopian provad). Inga riktiga nycklar inlagda än.",
       "Claude 23 dec (kontrollerat direkt på Mac minin): servern står utan skärm på nätverkskabel med fast adress, startar och loggar in själv efter omstart (provat), Skärmdelning och fildelning från MacBook fungerar, macOS uppdaterat. FileVault avstängt (Yuris val 23 dec), därför ska nycklarna i Core krypteras för sig. UPS köps i mellandagarna, disk 4 TB till backupen.",
       "Yuri 20 dec: Mac minin är hämtad och installationen har börjat. Extern disk 4 TB och UPS köps senare, innan något viktigt läggs på den. Home Assistant och hemreläet stannar på PC:n.",
@@ -640,7 +641,7 @@
         "k:server",
         "pc"
       ],
-      "text": "Grunden klar 23 dec: Mac minin står utan skärm på nätverkskabel med fast adress i UniFi, startar och loggar in själv efter omstart och strömavbrott (omstart provad), nås med Skärmdelning och fildelning från MacBook. FileVault är avstängt (Yuris val 23 dec, så att servern kommer igång själv), därför krypteras nycklarna i Core för sig (O3-203). Kvar: UPS i mellandagarna (sedan startinställningen \"Alltid\"); disken 4 TB köps till backupen (O3-208). Home Assistant och hemreläet stannar på PC:n (O3-204).",
+      "text": "Grunden klar 23 dec: Mac minin står utan skärm på nätverkskabel med fast adress i UniFi, startar och loggar in själv efter omstart och strömavbrott (omstart provad), nås med Skärmdelning och fildelning från MacBook. FileVault är avstängt (Yuris val 23 dec, så att servern kommer igång själv), därför krypteras nycklarna i Core för sig (O3-203). Kvar: omstartsprov med Core och dörren igång, UPS i mellandagarna (sedan startinställningen \"Alltid\"); disken 4 TB köps till backupen (O3-208). Home Assistant och hemreläet stannar på PC:n (O3-204).",
       "blockerare": null,
       "verifiering": {
         "tid": "2026-12-23T02:50:00Z",
@@ -658,11 +659,11 @@
       "nexus": null,
       "namn": "Core del 1: minne och nycklar",
       "ansvarig": "Claude",
-      "granskare": "GPT",
-      "status": "pagar",
+      "granskare": "Claude (Codex når inte repot)",
+      "status": "klar",
       "steg": {
         "implementerad": true,
-        "granskad": false,
+        "granskad": true,
         "testad": true,
         "driftsatt": true
       },
@@ -677,8 +678,8 @@
         "max": 40
       },
       "kvar": {
-        "min": 2,
-        "max": 6
+        "min": 0,
+        "max": 0
       },
       "osakerhet": "medel",
       "omrade": "framtid",
@@ -687,9 +688,13 @@
         "k:valvet",
         "k:claude-api"
       ],
-      "text": "Byggd och igång 23 dec: minnet och nyckelskåpet körs som egen tjänst på Mac minin under ett eget konto utan adminrätt och nås bara från Mac minin själv. Varje nyckel är krypterad för sig, varje app får en egen biljett med bara de nycklar den behöver, och loggen visar aldrig värden. Yuri godkände koden med sitt eget konto. Kvar: GPT/Codex granskar koden, Yuri provar reservnyckeln, sedan läggs de första riktiga nycklarna in. Delarna O3-206 händelsebuss och O3-207 AI-router kommer efter.",
+      "text": "Klar 26 dec: minnet och nyckelskåpet körs som egen tjänst på Mac minin under ett eget konto utan adminrätt. Varje nyckel är krypterad för sig, varje app får en egen biljett med bara de nycklar den behöver, och loggen visar aldrig värden. Granskad av Claude (Codex når inte det privata repot); 4 fynd rättade och införda av Yuri. Reservnyckeln provad 23 dec. 26 dec kopierades de 8 privata nycklarna från Valvet till Core (jobbnycklar och Home Assistants nyckel stannar utanför). Apparna läser fortfarande Valvet tills O3-211 är klar.",
       "blockerare": null,
-      "verifiering": null,
+      "verifiering": {
+        "tid": "2026-12-26T14:50:00Z",
+        "av": "Claude",
+        "underlag": "Kontroll på Mac minin 26 dec: 8 nycklar sparade i Core, kopian med nycklarna hämtad tillbaka och provöppnad, 29 tester gröna, rättelserna från granskningen införda av Yuri."
+      },
       "markning": "verifierat",
       "enkelt": "Första delen av hjärtat i ORTI 3.0: ett minne och ett säkert ställe för nycklarna.",
       "konsekvens": "Hela etapp 2 och det mesta i etapp 3 står still.",
@@ -725,7 +730,7 @@
       "komponenter": [
         "k:server"
       ],
-      "text": "Central brevlåda där delarna i ORTI skickar och tar emot händelser. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "text": "Central brevlåda där delarna i ORTI skickar och tar emot händelser. (Ändrat 17 dec efter jämförelse med ChatGPT.) (Obs: ritningen för \"Core del 2\" som Yuri godkände 26 dec gäller dörren och flytten av nycklarna, O3-211. Händelsebussen kommer efter.)",
       "blockerare": null,
       "verifiering": null,
       "markning": "forslag",
@@ -843,13 +848,52 @@
         "k:server",
         "pc"
       ],
-      "text": "Del 1 klar 23 dec: varje natt kl 04 krypteras hjärnans minne och nycklar och skickas till ett privat GitHub-repo, hämtas tillbaka och provöppnas (första kopian provad). Kvar: extern disk 4 TB för backup av hela Mac minin och en riktig övning där allt återställs.",
+      "text": "Del 1 klar 23 dec: varje natt kl 04 krypteras hjärnans minne och nycklar och skickas till ett privat GitHub-repo, hämtas tillbaka och provöppnas (provat 23, 24 och 26 dec, nu med de riktiga nycklarna). Kvar: extern disk 4 TB för backup av hela Mac minin och en riktig övning där allt återställs.",
       "blockerare": null,
       "verifiering": null,
       "markning": "verifierat",
       "enkelt": "Vi tar backup på Mac minin och provar på riktigt att få tillbaka allt från backupen.",
       "konsekvens": "Vi vet inte om backupen fungerar förrän den behövs.",
       "risk": "En backup som aldrig provats kan vara tom eller trasig."
+    },
+    {
+      "id": "O3-211",
+      "etapp": "O3-E2",
+      "nexus": null,
+      "namn": "Core del 2: dörren och flytten från Valvet",
+      "ansvarig": "Claude",
+      "granskare": "Yuri",
+      "status": "pagar",
+      "steg": {
+        "implementerad": true,
+        "granskad": true,
+        "testad": true,
+        "driftsatt": false
+      },
+      "beroenden": [
+        "O3-203"
+      ],
+      "insats": {
+        "min": 12,
+        "max": 30
+      },
+      "kvar": {
+        "min": 9,
+        "max": 24
+      },
+      "osakerhet": "medel",
+      "omrade": "framtid",
+      "komponenter": [
+        "k:server",
+        "k:valvet"
+      ],
+      "text": "Ritningen godkänd av Yuri 26 dec. Steg 1 klart 26 dec: en dörr i hemmanätet (bara kabelnätet hemma) som bara släpper fram en nyckel mot rätt biljett, spärrar efter 10 felaktiga försök och aldrig når nyckelskåpet direkt; provad från Yuris Mac. Kvar i ordning: 2 projektorn hämtar sina nycklar från hjärnan med Valvet som reserv och provas en vecka, 3 övriga TV:ar och Paddan, 4 säker väg utifrån (Tailscale, gratis), 5 webben och mobilen, 6 byta de 8 nycklarna, 7 tömma Valvet på de privata nycklarna.",
+      "blockerare": null,
+      "verifiering": null,
+      "markning": "verifierat",
+      "enkelt": "TV:arna och apparna hämtar nycklarna från hjärnan hemma i stället för från Valvet på nätet.",
+      "konsekvens": "Nycklarna ligger kvar i Valvet, som laddas från en utomstående webbadress.",
+      "risk": "Går dörren eller Mac minin ner måste TV:arna kunna falla tillbaka på Valvet tills allt är provat."
     },
     {
       "id": "O3-209",
@@ -1668,7 +1712,7 @@
       "id": "H3",
       "text": "Nexus D006 pausar nya produktfunktioner (bland annat Core) tills säkerhetsgrunden är godkänd, så de äldre datumen för Mac mini och Core gäller inte.",
       "paverkar": [
-        "O3-203"
+        "O3-211"
       ]
     },
     {
@@ -1681,12 +1725,12 @@
   ],
   "nastaSteg": [
     {
-      "text": "Yuri provar reservnyckeln, sedan läggs de första riktiga nycklarna in i Core. Codex granskar Core-koden.",
-      "ansvarig": "Yuri, Claude och Codex",
-      "uppgift": "O3-203"
+      "text": "Steg 2 i Core del 2: projektorn hämtar sina nycklar från hjärnan, med Valvet som reserv. Claude skriver koden och Yuri godkänner innan något når projektorn.",
+      "ansvarig": "Claude och Yuri",
+      "uppgift": "O3-211"
     },
     {
-      "text": "Köpa UPS i mellandagarna och ställa startinställningen på Alltid.",
+      "text": "Köpa UPS i mellandagarna, ställa startinställningen på Alltid och prova en omstart av Mac minin.",
       "ansvarig": "Yuri och Claude",
       "uppgift": "O3-202"
     },
