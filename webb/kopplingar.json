@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "uppdaterad": "2026-12-20",
+  "uppdaterad": "2026-12-26",
   "om": "Alla kopplingar i O.R.T.I. (Free My TV, My TV på webben, O.R.T.I. Connect och servrarna). Repot är publikt: här står bara vad kopplingen gör och vilka valvnycklar den använder, aldrig nycklar, lösenord eller e-post. Konto, e-post och anteckningar skrivs in på sidan Valvet och kopplingar och sparas krypterat i valvet. Regel: varje ny koppling läggs till här samma dag (CLAUDE.md).",
   "kategorier": [
     {"id": "server", "namn": "Egna servrar (Cloudflare)"},
@@ -450,11 +450,19 @@
     },
     {
       "id": "orti-core", "namn": "Hjärnan (ORTI Core på Mac minin)", "kategori": "server", "status": "aktiv",
-      "vad": "Hjärnan: krypterat nyckelskåp och minne på Mac minin hemma (bara nåbar på själva Macen än så länge). Krypterad kopia varje natt till ett privat GitHub-repo. Knappen Kopiera nycklarna till hjärnan i Valvet lägger de privata nycklarna där (inte jobbets, inte Home Assistant). Apparna läser fortfarande från valvet tills hjärnan får en dörr ut (Core del 2).",
+      "vad": "Hjärnan: krypterat nyckelskåp och minne på Mac minin hemma. Krypterad kopia varje natt till ett privat GitHub-repo. Knappen Kopiera nycklarna till hjärnan i Valvet lägger de privata nycklarna där (inte jobbets, inte Home Assistant). Sedan 2026-12-26 har hjärnan en dörr i hemmanätet och en via Tailscale, som bara lämnar ut en nyckel mot rätt biljett. Apparna läser fortfarande från valvet tills de flyttas en i taget (Core del 2).",
       "var": ["Mac minin"], "konto": "Privat GitHub-repo (koden och nattkopian)",
       "nycklar": ["iptv", "tmdb", "claude", "plex", "stremio", "strom", "hemma.kal.url", "hemma.gast.losen"],
       "utanforValvet": "Huvudnyckeln ligger bara på Mac minin och i Yuris lösenordshanterare.",
       "filer": ["webb/valvet.js"], "registrerad": "2026-12-23"
+    },
+    {
+      "id": "tailscale", "namn": "Tailscale (nå hjärnan utanför hemmet)", "kategori": "server", "status": "aktiv",
+      "vad": "Privat nätverk mellan Yuris egna enheter (Mac minin och iPhonen), så att hjärnan nås säkert utanför hemmet. Mac minin heter hjarnan där och visar bara hjärnans dörr via https, bara för inloggade enheter och aldrig för hela internet (ingen Funnel). Gratisplanen Personal.",
+      "var": ["Mac minin", "iPhone"], "konto": "Tailscale Personal (gratis)",
+      "nycklar": [], "utanforValvet": "Inloggningen sköts av Tailscale-apparna; ingen nyckel i valvet.",
+      "uppgifter": [{"id": "epost", "label": "Kontot som Tailscale loggar in med", "viktig": true}],
+      "filer": [], "registrerad": "2026-12-26"
     },
     {
       "id": "server", "namn": "O.R.T.I.-servern (Mac mini + PC)", "kategori": "planerat", "status": "planerad",
