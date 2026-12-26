@@ -1,5 +1,5 @@
 {
- "updated": 1798247677814,
+ "updated": 1798279667175,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -39,14 +39,14 @@
   "thesportsdb: LookupError"
  ],
  "guide": {
-  "channels": 5755,
-  "programmes": 288652,
-  "barca_listings": 18,
-  "until": "2026-12-27T04:00:00+01:00"
+  "channels": 5754,
+  "programmes": 283868,
+  "barca_listings": 20,
+  "until": "2026-12-27T12:50:00+01:00"
  },
  "barca_titles_seen": [
-  "12-26 06:00 | Košarka – Euroleague: Zalgiris – Valencia  | 120 min",
   "12-26 22:00 | Košarka – Španska liga: Valencia – Tenerife  | 120 min",
+  "12-27 10:00 | Maratón de Valencia  | 170 min",
   "12-26 17:15 | PSC '26: Valencia Sport Div Race 1  | 60 min",
   "12-26 18:15 | PSC '26: Valencia Club Div Race 1  | 60 min",
   "12-26 19:15 | PSC '26: Valencia Sport Div Race 2  | 60 min",
@@ -54,9 +54,10 @@
   "12-27 02:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
   "12-26 20:30 | Euroleague: Zalgiris - Valencia  | 105 min",
   "12-27 02:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
-  "12-26 06:00 | Košarka – Euroleague: Zalgiris – Valencia  | 120 min",
   "12-26 22:00 | Košarka – Španska liga: Valencia – Tenerife  | 120 min",
   "12-26 16:30 | LaLiga HL 26/27: Valencia v Barcelona  | 30 min",
+  "12-27 03:00 | LaLiga HL 26/27: Valencia v R Madrid  | 30 min",
+  "12-27 10:30 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
   "12-26 17:15 | PSC '26: Valencia Sport Div Race 1  | 60 min",
   "12-26 18:15 | PSC '26: Valencia Club Div Race 1  | 60 min",
   "12-26 19:15 | PSC '26: Valencia Sport Div Race 2  | 60 min",
@@ -68,8 +69,7 @@
   "12-26 22:15 | Valencia vs Barcelona - Spanish LaLiga 2026/2027 - Week 4  | 120 min",
   "12-26 22:15 | Valencia vs Barcelona - Spanish LaLiga 2026/2027 - Week 4  | 120 min",
   "12-26 11:00 | Fotbal Spania: Getafe - Valencia  | 120 min",
-  "12-26 11:00 | Fotbal Spania: Getafe - Valencia  | 120 min",
-  "12-26 22:15 | Valencia vs Barcelona - Spanish LaLiga 2026/2027 - Week 4  | 120 min"
+  "12-27 03:00 | Fotbal Spania: Atletico - Valencia  | 120 min"
  ],
  "table": {
   "league": "LaLiga",

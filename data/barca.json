@@ -1,5 +1,5 @@
 {
- "updated": 1798247656551,
+ "updated": 1798279652087,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -39,37 +39,37 @@
   "thesportsdb: HTTPError"
  ],
  "guide": {
-  "channels": 5755,
-  "programmes": 288652,
-  "barca_listings": 51,
-  "until": "2026-12-27T03:30:00+01:00"
+  "channels": 5754,
+  "programmes": 283868,
+  "barca_listings": 42,
+  "until": "2026-12-27T12:45:00+01:00"
  },
  "barca_titles_seen": [
-  "12-26 06:00 | Fudbal – Liga šampiona: PSG – Barcelona  | 120 min",
   "12-26 22:00 | Fudbal – Španska liga: Barcelona – Real Sociedad  | 120 min",
-  "12-26 03:05 | Španjolska košarka: Bilbao - Barcelona  | 90 min",
-  "12-26 06:10 | Španjolska liga: Barcelona - Sociedad  | 110 min",
-  "12-26 02:00 | Barcelona-Real Madrid  | 120 min",
   "12-26 09:00 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Real Sociedad  | 135 min",
   "12-26 19:15 | Futboll: Liga e Kampioneve Sabah - Barcelona  | 130 min",
-  "12-26 02:00 | Barcelona-Real Madrid  | 120 min",
-  "12-26 08:05 | LaLiga EA Sports: Barcelona - Real Sociedad  | 120 min",
-  "12-26 00:45 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Joventut Badalona - Barca  | 160 min",
+  "12-27 10:00 | UEFA Champions League: Barcelona - Aston Villa  | 120 min",
   "12-26 11:10 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Rio Breogan  | 140 min",
   "12-26 20:40 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Unicaja Malaga - Barca  | 140 min",
   "12-26 10:30 | Fussball: FC Basel 1893 - FC Barcelona  | 150 min",
-  "12-26 04:35 | Euroleague: Asvel - Barcelona  | 100 min",
   "12-26 11:00 | LIGA PRVAKA: BARCELONA - MANCHESTER CITY, nogomet  | 120 min",
   "12-26 13:40 | UEFA Champions League 26/27 - Barcelona x Man. City  | 105 min",
   "12-26 13:40 | UEFA Champions League 26/27 - Barcelona x Man. City  | 105 min",
   "12-26 13:40 | UEFA Champions League 26/27 - Barcelona x Man. City  | 105 min",
-  "12-26 08:05 | LaLiga EA Sports: Barcelona - Real Sociedad  | 120 min",
-  "12-26 07:00 | Levante vs Barcelona  | 119 min",
+  "12-27 10:00 | UEFA Champions League: Barcelona - Aston Villa  | 120 min",
   "12-27 01:00 | Barcelona vs. Manchester City  | 120 min",
-  "12-26 02:00 | Barcelona-Real Madrid  | 120 min",
   "12-26 11:00 | Fussball: FC Basel 1893 - FC Barcelona  | 150 min",
-  "12-26 01:25 | Fussball: Paris Saint-Germain - FC Barcelona  | 200 min",
-  "12-26 02:25 | Padel, Svjetska serija Barcelona finale  | 115 min"
+  "12-26 16:00 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Real Sociedad  | 135 min",
+  "12-26 12:00 | LaLiga HL 26/27: Barcelona v Bilbao  | 30 min",
+  "12-26 13:30 | LaLiga HL 26/27: Elche v Barcelona  | 30 min",
+  "12-26 15:00 | LaLiga HL 26/27: Barcelona v Rayo  | 30 min",
+  "12-26 16:30 | LaLiga HL 26/27: Valencia v Barcelona  | 30 min",
+  "12-26 17:30 | LaLiga HL 26/27: Levante v Barcelona  | 30 min",
+  "12-26 19:30 | LaLiga HL 26/27: Barcelona v Racing  | 30 min",
+  "12-26 20:00 | LaLiga HL 26/27: Sevilla v Barcelona  | 30 min",
+  "12-26 21:30 | LaLiga HL 26/27: Barcelona v Getafe  | 30 min",
+  "12-26 23:00 | LaLiga EA Sports Highlights - Matchday 9: Real Betis vs Barcelona  | 30 min",
+  "12-27 00:00 | LaLiga EA Sports Highlights - Matchday 10: Barcelona vs Real Madrid  | 30 min"
  ],
  "table": {
   "league": "LaLiga",
