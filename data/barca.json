@@ -1,5 +1,5 @@
 {
- "updated": 1798306933826,
+ "updated": 1798322108898,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -40,9 +40,9 @@
  ],
  "guide": {
   "channels": 5754,
-  "programmes": 286141,
-  "barca_listings": 57,
-  "until": "2026-12-27T20:00:00+01:00"
+  "programmes": 282450,
+  "barca_listings": 61,
+  "until": "2026-12-27T23:50:00+01:00"
  },
  "barca_titles_seen": [
   "12-27 12:00 | Fudbal – Liga šampiona: Barcelona – Manchester City  | 120 min",
@@ -50,26 +50,26 @@
   "12-27 06:00 | Fudbal – Španska liga: Atletico Madrid – Barcelona  | 120 min",
   "12-27 10:00 | Fudbal – Španska liga: Betis – Barcelona  | 120 min",
   "12-27 15:00 | Barcelona-Vallecano  | 120 min",
+  "12-27 19:00 | Valencia-Barcelona  | 120 min",
   "12-27 01:00 | Barcelona-Real Madrid  | 120 min",
   "12-27 17:30 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Real Madryt CF  | 150 min",
-  "12-26 19:15 | Futboll: Liga e Kampioneve Sabah - Barcelona  | 130 min",
+  "12-27 19:15 | Futboll: Liga e Kampioneve Barcelona - Aston Villa  | 130 min",
   "12-27 15:00 | Barcelona-Vallecano  | 120 min",
+  "12-27 19:00 | Valencia-Barcelona  | 120 min",
   "12-27 01:00 | Barcelona-Real Madrid  | 120 min",
   "12-27 10:00 | UEFA Champions League: Barcelona - Aston Villa  | 120 min",
   "12-26 20:40 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Unicaja Malaga - Barca  | 140 min",
-  "12-26 18:00 | Barcelona (Esp) vs. Manchester City (Ing)  | 120 min",
+  "12-27 21:00 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Real Madryt  | 105 min",
   "12-27 13:30 | UŽIVO: Nogomet U13 (Gran Canaria): Barcelona - Elche  | 30 min",
+  "12-27 20:55 | Liga Acb 26/27 - Barcelona x Real Madrid (Direto)  | 125 min",
+  "12-27 20:55 | Liga Acb 26/27 - Barcelona x Real Madrid (Direto)  | 125 min",
+  "12-27 20:55 | Liga Acb 26/27 - Barcelona x Real Madrid (Direto)  | 125 min",
   "12-27 10:00 | UEFA Champions League: Barcelona - Aston Villa  | 120 min",
   "12-27 01:00 | Barcelona vs. Manchester City  | 120 min",
-  "12-26 18:00 | Barcelona (Esp) vs. Manchester City (Ing)  | 120 min",
   "12-27 01:00 | Barcelona-Real Madrid  | 120 min",
   "12-27 15:00 | Barcelona-Vallecano  | 120 min",
-  "12-27 04:50 | Padel, Svjetska serija Barcelona finale  | 115 min",
-  "12-26 19:30 | LaLiga HL 26/27: Barcelona v Racing  | 30 min",
-  "12-26 20:00 | LaLiga HL 26/27: Sevilla v Barcelona  | 30 min",
-  "12-26 21:30 | LaLiga HL 26/27: Barcelona v Getafe  | 30 min",
-  "12-26 23:00 | LaLiga EA Sports Highlights - Matchday 9: Real Betis vs Barcelona  | 30 min",
-  "12-27 00:00 | LaLiga EA Sports Highlights - Matchday 10: Barcelona vs Real Madrid  | 30 min"
+  "12-27 19:00 | Valencia-Barcelona  | 120 min",
+  "12-27 04:50 | Padel, Svjetska serija Barcelona finale  | 115 min"
  ],
  "table": {
   "league": "LaLiga",
