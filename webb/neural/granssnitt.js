@@ -32,12 +32,17 @@ NU.loadModel(m => {
   if (QS.has('tv')) { document.body.classList.add('tv'); NU.settings = Object.assign({}, NU.settings, NU.PRESETS.presentation.v); S.dirtyColors = true; }
   if (!MOBILE() && !QS.has('tv')) toggleLeft(true);
   const start = QS.get('niva');
-  if (start === '1' || start === '2' || QS.has('tv')) { $('guardian').remove(); go(start === '1' ? 1 : 2, null, null, false); }
+  // ORTI 3.0-direktlänken (?orti3 eller #orti3) hoppar över ugglan och öppnar universumet bakom statuspanelen
+  const o3direct = QS.has('orti3') || /^#orti3/.test(location.hash);
+  if (start === '1' || start === '2' || QS.has('tv') || o3direct) { $('guardian').remove(); go(start === '1' ? 1 : 2, null, null, false); }
   else mountGuardian();
   S.onChange = refreshChrome;
   refreshChrome();
   // testkrok för webbläsartester
   window.__nu = {S, NU, go, model, nav: () => Object.assign({}, nav), setTime, analyse: a => analyse(a)};
+  // ORTI 3.0-panelen (neural/orti3-vy.js) får de här delarna av gränssnittet
+  NU.ui = {go, nav: () => Object.assign({}, nav), model, closeRight, layoutOffset, renderRight, toggleLeft, MOBILE, esc, hint};
+  NU.ready = true; (NU.whenReady || []).forEach(f => { try { f(); } catch (e) { console.error(e); } });
 });
 
 // ======================================================================================================
@@ -92,6 +97,7 @@ function back() {
   if (!$('dev').classList.contains('hide')) { toggleDev(false); return; }
   if (S.isMorphing()) { S.skip(); return; }
   const prev = hist.pop();
+  if (NU.o3ui && NU.o3ui.isOpen()) { NU.o3ui.hide(); return; }
   if (prev) { go(prev.level || 1, prev.area, prev.comp, false); return; }
   if (nav.level === 4) go(3, nav.area, null, false); else if (nav.level === 3) go(2, null, null, false); else if (nav.level === 2) go(1, null, null, false);
 }
@@ -99,9 +105,10 @@ NU.go = go;
 
 function layoutOffset() {
   S.offsetYGoal = 0;
-  if (MOBILE()) { S.offsetGoal = 0; const open = !$('right').classList.contains('closed') || !document.body.classList.contains('noleft') || !$('dev').classList.contains('hide'); if (open) S.offsetYGoal = -Math.round(innerHeight * .2); return; }
+  if (MOBILE()) { S.offsetGoal = 0; const open = !$('right').classList.contains('closed') || ($('o3') && !$('o3').classList.contains('closed')) || !document.body.classList.contains('noleft') || !$('dev').classList.contains('hide'); if (open) S.offsetYGoal = -Math.round(innerHeight * .2); return; }
   if (document.body.classList.contains('tv')) { S.offsetGoal = 0; return; }
-  const L = document.body.classList.contains('noleft') ? 0 : 288, R = $('right').classList.contains('closed') && $('dev').classList.contains('hide') ? 0 : 376;
+  const o3 = $('o3') && !$('o3').classList.contains('closed');
+  const L = document.body.classList.contains('noleft') ? 0 : 288, R = $('right').classList.contains('closed') && $('dev').classList.contains('hide') && !o3 ? 0 : 376;
   S.offsetGoal = (L - R) / 2;
 }
 function refreshChrome() {
@@ -222,6 +229,8 @@ function setView(v) {
 function closeRight() { $('right').classList.add('closed'); layoutOffset(); }
 function renderRight() {
   const R = $('right');
+  if (NU.o3ui && NU.o3ui.isFocusing()) { R.classList.add('closed'); layoutOffset(); return; } // ORTI 3.0-panelen visar detaljerna
+  if (NU.o3ui && (nav.level >= 3)) NU.o3ui.hide(true);
   if (nav.level === 3 && nav.area) renderArea(model.areaById[nav.area]);
   else if (nav.level === 4 && nav.comp) renderComp(model.byId[nav.comp]);
   else { R.classList.add('closed'); layoutOffset(); return; }
@@ -251,6 +260,7 @@ function renderArea(A) {
   if (tab === 'oversikt') {
     h += `<p>${esc(A.text)}</p><dl><dt>Komponenter</dt><dd>${A.comps.length}</dd><dt>Installerat</dt><dd>${cnt('installerat')}</dd><dt>Kommer</dt><dd>${cnt('kommer')}</dd><dt>Förslag</dt><dd>${cnt('forslag')}</dd><dt>Underfunktioner</dt><dd>${A.comps.reduce((a, c) => a + c.functions.length, 0)}</dd><dt>Kopplingar ut</dt><dd>${Object.values(cross).reduce((a, b) => a + b, 0)} till ${Object.keys(cross).length} områden</dd><dt>Krockar</dt><dd>${conf.length}</dd></dl>`;
     h += `<div class="note">Omloppsbanorna visar vilket område en del hör till, inte tekniska beroenden. Beroenden är de tunna filamenten.</div>`;
+    if (NU.o3ui) h += NU.o3ui.areaHtml(A);
     if (A.id === 'jobb') h += `<div class="note">Jobbet visas bara som en allmän systembild ur det publika registret. Inga jobbdata hämtas eller kopieras hit.</div>`;
   } else if (tab === 'komponenter') {
     h += `<div class="list">${A.comps.map(c => compBtn(c)).join('')}</div>`;
@@ -259,7 +269,7 @@ function renderArea(A) {
   } else if (tab === 'status') {
     h += `<div class="list">${['installerat', 'kommer', 'forslag'].map(k => `<div class="it"><span class="ring ${k}" style="color:${NU.STATUS[k].c}"></span>${NU.STATUS[k].n}<small>${cnt(k)}</small></div>`).join('')}<div class="it"><span class="ring" style="color:#FF5A5F"></span>Med krock<small>${A.comps.filter(c => c.hasConflict).length}</small></div></div><div class="note">Driftstatus (online eller offline) finns inte än: ingen liveövervakning är inkopplad.</div>`;
   } else if (tab === 'konflikter') h += conflictCards(conf);
-  b.innerHTML = h; bindList(b);
+  b.innerHTML = h; bindList(b); if (NU.o3ui) NU.o3ui.bind(b);
   drawPreview(A);
 }
 
@@ -285,6 +295,7 @@ function renderComp(c) {
     if (c.isStage || c.conflicts.length) links.push('<a href="roadmap.html">Roadmapen</a>');
     links.push(`<a href="hjarna.html">Hjärnan (nuvarande)</a>`);
     h += `<div class="note">Genvägar: ${links.join(' · ')}</div>`;
+    if (NU.o3ui) h += NU.o3ui.compHtml(c);
     if (c.files.length) h += `<div class="note">Filer i repot: ${c.files.map(f => `<code>${esc(f)}</code>`).join(', ')}</div>`;
   } else if (tab === 'kopplingar') {
     h += `<div class="pillrow">${[['direkt', 'Direkta'], ['tva', 'Två steg'], ['alla', 'Hela nätverket'], ['upp', 'Uppströms'], ['ned', 'Nedströms'], ['konflikt', 'Konflikter'], ['losning', 'Lösningar']].map(([k, n]) => `<button class="ib" type="button" data-an="${k}" aria-pressed="${analysisMode === k}">${n}</button>`).join('')}</div>`;
@@ -297,7 +308,7 @@ function renderComp(c) {
     h += `<dl><dt>Registrerad</dt><dd>${c.registeredAt ? NU.fmtDate(c.registeredAt) : '–'}</dd><dt>Installerad</dt><dd>${c.installedAt ? NU.fmtDate(c.installedAt) + ` <span class="muted small">(${esc(c.installedSrc)})</span>` : '–'}</dd>${c.startAt ? `<dt>Start</dt><dd>${NU.fmtDate(c.startAt)}${fut(c.startAt)}</dd>` : ''}<dt>Planerad</dt><dd>${c.plannedAt ? NU.fmtDate(c.plannedAt) + fut(c.plannedAt) : '–'}</dd><dt>Syns på tidslinjen</dt><dd>${c.appearAt ? NU.fmtDate(c.appearAt) : 'bara i Allt planerat (inget datum i källan)'}</dd></dl>`;
     h += `<div class="note">Det finns inga historiska ögonblicksbilder av O.R.T.I. Tidslinjen bygger bara på registreringsdatum, första commit i repot och roadmapens planerade datum. Framtida datum är prognoser.</div>`;
   } else if (tab === 'konflikter') h += conflictCards(c.conflicts);
-  b.innerHTML = h; bindList(b);
+  b.innerHTML = h; bindList(b); if (NU.o3ui) NU.o3ui.bind(b);
   b.querySelectorAll('[data-an]').forEach(x => x.onclick = () => { analyse(x.dataset.an); renderRight(); });
   drawPreview(A, c);
 }
@@ -364,12 +375,12 @@ function search(q) {
   if (!q) { box.classList.add('hide'); return; }
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const nq = norm(q);
-  qList = [];
+  qList = NU.o3ui ? NU.o3ui.searchResults(q) : [];
   model.areas.forEach(a => { if (norm(a.name).includes(nq)) qList.push({area: a}); });
   model.comps.forEach(c => { const n = norm(c.name), d = norm(c.description || ''); if (n.includes(nq) || d.includes(nq)) qList.push({c, score: n.startsWith(nq) ? 0 : n.includes(nq) ? 1 : 2}); });
   model.moons.forEach(m => { if (norm(m.name).includes(nq)) qList.push({m, score: 3}); });
-  qList.sort((a, b) => (a.area ? -1 : a.score) - (b.area ? -1 : b.score)); qList = qList.slice(0, 14); qSel = 0;
-  box.innerHTML = qList.map((r, i) => r.area ? `<button type="button" data-i="${i}"><span class="dot" style="background:${r.area.color}"></span>${esc(r.area.name)}<small>Solsystem</small></button>`
+  qList.sort((a, b) => (a.o3 ? -2 : a.area ? -1 : a.score) - (b.o3 ? -2 : b.area ? -1 : b.score)); qList = qList.slice(0, 14); qSel = 0;
+  box.innerHTML = qList.map((r, i) => r.o3 ? `<button type="button" data-i="${i}">${r.html}</button>` : r.area ? `<button type="button" data-i="${i}"><span class="dot" style="background:${r.area.color}"></span>${esc(r.area.name)}<small>Solsystem</small></button>`
     : r.c ? `<button type="button" data-i="${i}"><span class="ring ${r.c.status}" style="color:${model.areaById[r.c.area].color}"></span>${esc(r.c.name)}<small>${esc(model.areaById[r.c.area].name)}</small></button>`
     : `<button type="button" data-i="${i}"><span class="dot" style="background:${model.areaById[r.m.area].color};width:5px;height:5px"></span>${esc(r.m.name)}<small>Underfunktion</small></button>`).join('') || '<div class="muted small" style="padding:8px">Inget hittades.</div>';
   box.classList.remove('hide');
@@ -380,6 +391,7 @@ function markQ() { $('qres').querySelectorAll('button').forEach((b, i) => b.clas
 function pickResult(i) {
   const r = qList[i]; if (!r) return;
   $('qres').classList.add('hide'); $('q').blur();
+  if (r.o3) return r.act();
   if (r.area) go(3, r.area.id); else if (r.c) go(4, r.c.area, r.c.id); else go(4, r.m.area, r.m.parent.id);
 }
 
@@ -533,6 +545,6 @@ function bindUi() {
   $('b-fs').onclick = fullscreen;
   setTime(1000);
   // tillbaka-länken: på githack/localhost till My TV på samma gren
-  addEventListener('resize', () => { if (nav.level >= 3) renderRight(); });
+  addEventListener('resize', () => { if (nav.level >= 3 && !(NU.o3ui && NU.o3ui.isOpen())) renderRight(); });
 }
 })();

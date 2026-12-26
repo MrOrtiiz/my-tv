@@ -394,6 +394,8 @@ solsystem, morph i fem faser, ca 4,6 s, Hoppa över, omvänd vid stängning) →
 - Kopplingarna saknar riktning i källorna, så uppströms/nedströms visas inte (panelen säger det).
 - Adressval: `?niva=1`, `?niva=2`, `?tv` (presentation), `?utanregister` (test av saknad källa), `?lod` (fast detaljnivå).
 - Kvar till produktion: koppla in i `hjarna.html`/menyerna och ugglans knapp, jämföra med designbilden.
+- ORTI 3.0 (2026-12-12, grenen `claude/orti3-status`): projektstatus för den nya roadmapen i samma sida, knappen
+  ORTI 3.0, `?orti3`. Källan är `webb/orti3-status.json`. Allt om det: `docs/orti3.md`.
 
 ## Assistenten mitt i ringen (Mer → Utseende → Assistenten, 2026-12-10)
 
