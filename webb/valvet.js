@@ -163,6 +163,40 @@
     return REG.kopplingar.filter(function (x) { return (x.nycklar || []).indexOf(k) >= 0; }).map(function (x) { return x.namn; });
   }
 
+  // Till hjärnan (orti-core på Mac minin, 2026-12-23): de privata nycklarna som ETT paket i urklippet, som
+  // ~/ORTI-server/flytta-nycklar.sh på Mac minin läser och sparar krypterat. Inga jobbnycklar (SELMA) och inte
+  // Home Assistant-nyckeln (stannar på PC:n). Värdena visas aldrig; paketet ligger bara i urklippet.
+  var HJARNAN = ['iptv', 'tmdb', 'claude', 'plex', 'stremio', 'strom', 'hemma.kal.url', 'hemma.gast.losen'];
+  function hjarnPaket(o) {
+    var p = {};
+    HJARNAN.forEach(function (k) {
+      var x = o[k];
+      if (!filled(x)) return;
+      if (k === 'strom') { if (x.url) p['strom.url'] = String(x.url); if (x.secret) p['strom.secret'] = String(x.secret); return; }
+      p[k] = typeof x === 'string' ? x : JSON.stringify(x);
+    });
+    return p;
+  }
+  function kopieraTillHjarnan() {
+    var p = hjarnPaket(Valv.contents()), n = Object.keys(p).length;
+    if (!n) { toast('Inga av nycklarna finns i valvet'); return; }
+    var text = JSON.stringify({orti: 'hjarnan/1', nycklar: p});
+    function klart() { toast(n + ' nycklar kopierade. Kör skriptet på Mac minin nu.'); }
+    // Först det gamla sättet (fungerar i Safari och i inbyggda webbläsare), sedan Clipboard API.
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.value = ''; document.body.removeChild(ta);
+    if (ok) { klart(); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(klart, function () { toast('Kunde inte kopiera. Prova i Safari eller Chrome.'); });
+    else toast('Webbläsaren kan inte kopiera');
+  }
+  window.__hjarnPaket = hjarnPaket;
+
   function drawValv() {
     var v = $('v-valv');
     v.innerHTML = '';
@@ -178,6 +212,10 @@
     stat(missing, 'nycklar och länkar saknas', missing > 0);
     stat(REG.kopplingar.filter(function (x) { return x.status === 'aktiv'; }).length, 'aktiva kopplingar');
     el('p', 'dim', v, 'Värdena visas aldrig här. De finns krypterade i valvet och i dina webbläsare som är inloggade.');
+    var hb = el('button', 'ghost', el('p', '', v), 'Kopiera nycklarna till hjärnan');
+    hb.type = 'button';
+    hb.title = 'Kopierar de privata nycklarna (inte jobbets, inte Home Assistant) till urklippet för Mac minin';
+    hb.addEventListener('click', kopieraTillHjarnan);
 
     var groups = [];
     FIELDS.forEach(function (f) { if (groups.indexOf(f[3]) < 0) groups.push(f[3]); });

@@ -449,6 +449,14 @@
       "filer": ["android/padda.js", "android/build.sh", ".github/workflows/android.yml", "docs/hemma.md"], "registrerad": "2026-12-08"
     },
     {
+      "id": "orti-core", "namn": "Hjärnan (ORTI Core på Mac minin)", "kategori": "server", "status": "aktiv",
+      "vad": "Hjärnan: krypterat nyckelskåp och minne på Mac minin hemma (bara nåbar på själva Macen än så länge). Krypterad kopia varje natt till ett privat GitHub-repo. Knappen Kopiera nycklarna till hjärnan i Valvet lägger de privata nycklarna där (inte jobbets, inte Home Assistant). Apparna läser fortfarande från valvet tills hjärnan får en dörr ut (Core del 2).",
+      "var": ["Mac minin"], "konto": "Privat GitHub-repo (koden och nattkopian)",
+      "nycklar": ["iptv", "tmdb", "claude", "plex", "stremio", "strom", "hemma.kal.url", "hemma.gast.losen"],
+      "utanforValvet": "Huvudnyckeln ligger bara på Mac minin och i Yuris lösenordshanterare.",
+      "filer": ["webb/valvet.js"], "registrerad": "2026-12-23"
+    },
+    {
       "id": "server", "namn": "O.R.T.I.-servern (Mac mini + PC)", "kategori": "planerat", "status": "planerad",
       "vad": "Egen server för O.R.T.I. med Tailscale, AI-bryggan (LiteLLM, Ollama som reserv) och minnet. Home Assistant bor på PC:n (beslut 2026-12-10, ingen EliteDesk); Mac minin blir Core.",
       "var": ["Hemma"], "konto": "", "nycklar": [], "utanforValvet": "", "registrerad": "2026-12-03"
