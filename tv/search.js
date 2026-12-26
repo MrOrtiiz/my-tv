@@ -1366,7 +1366,7 @@ var Search = (function () {
     delete p.shelfConfig;
     // g: gruppen (Hemma), så att webben (webb/tvnycklar.js) inte tar Paddan, en Android-app, för jobbets TV.
     return {v: 1, at: Date.now(), from: tvName(), platform: TV.name, g: GROUP, prefs: p, claude: cfg.claude || '', plex: plexOn() ? cfg.plex : null, stremio: stremioOn() ? cfg.stremio : null,
-      valv: !!(window.ValvTV && ValvTV.on())};
+      valv: !!(window.ValvTV && ValvTV.on()), hjarnan: !!(window.Hjarnan && Hjarnan.on())};
   }
 
   function applyPrefs(s) {
@@ -1448,6 +1448,18 @@ var Search = (function () {
     }
   });
 
+  // MARK: - Hjärnan på Mac minin (shared/hjarnan.js, Core del 2 steg 2, 2026-12-26): bara projektorn än så länge.
+  // Valvet ovan ligger kvar som reserv; det som hjärnan ändrar sparas i fmtv.prefs och appen startar om som för valvet.
+  if (window.Hjarnan) Hjarnan.init({
+    enabled: function () { return TV.name === 'tizen' && tvName() === 'Projektorn'; },
+    local: function () { return savedPrefs(); },
+    apply: function (ch) {
+      for (var k in ch.p) if (ch.p.hasOwnProperty(k)) Prefs.set(k, ch.p[k]);
+      toast('Nycklar från hjärnan. Startar om…');
+      setTimeout(valvReload, 2500);
+    }
+  });
+
   function fromPhone(o) {
     if (!o || !o.t) return;
     if (o.t === 'hus') {   // kanalen från My TV på webben: spara och anmäl TV:n där
@@ -1484,6 +1496,11 @@ var Search = (function () {
     if (o.t === 'valv') {   // Valvet och kopplingar → TV:arna → Koppla valvet (shared/valvtv.js)
       if (!window.ValvTV) { tellPhone({t: 'note', say: 'Valvet finns inte i den här versionen av Free My TV.', bad: true, saved: o.at}); return; }
       ValvTV.connect(o.c, function (ok, text) { tellPhone({t: 'note', say: text + ' (' + tvName() + ')', bad: !ok, tv: tvName(), valv: ok, saved: o.at}); });
+      return;
+    }
+    if (o.t === 'hjarnan') {   // Valvet och kopplingar → TV:arna → Koppla hjärnan (shared/hjarnan.js)
+      if (!window.Hjarnan) { tellPhone({t: 'note', say: 'Hjärnan finns inte i den här versionen av Free My TV.', bad: true, saved: o.at}); return; }
+      Hjarnan.connect(o.c, function (ok, text) { tellPhone({t: 'note', say: text + ' (' + tvName() + ')', bad: !ok, tv: tvName(), hjarnan: ok, saved: o.at}); });
       return;
     }
     if (o.t === 'ask') { ask(o.q, 'phone'); return; }
