@@ -1,5 +1,5 @@
 {
- "updated": 1798224293718,
+ "updated": 1798247656551,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -39,13 +39,14 @@
   "thesportsdb: HTTPError"
  ],
  "guide": {
-  "channels": 5744,
-  "programmes": 288858,
-  "barca_listings": 46,
-  "until": "2026-12-26T21:25:00+01:00"
+  "channels": 5755,
+  "programmes": 288652,
+  "barca_listings": 51,
+  "until": "2026-12-27T03:30:00+01:00"
  },
  "barca_titles_seen": [
   "12-26 06:00 | Fudbal – Liga šampiona: PSG – Barcelona  | 120 min",
+  "12-26 22:00 | Fudbal – Španska liga: Barcelona – Real Sociedad  | 120 min",
   "12-26 03:05 | Španjolska košarka: Bilbao - Barcelona  | 90 min",
   "12-26 06:10 | Španjolska liga: Barcelona - Sociedad  | 110 min",
   "12-26 02:00 | Barcelona-Real Madrid  | 120 min",
@@ -55,8 +56,8 @@
   "12-26 08:05 | LaLiga EA Sports: Barcelona - Real Sociedad  | 120 min",
   "12-26 00:45 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Joventut Badalona - Barca  | 160 min",
   "12-26 11:10 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Rio Breogan  | 140 min",
+  "12-26 20:40 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Unicaja Malaga - Barca  | 140 min",
   "12-26 10:30 | Fussball: FC Basel 1893 - FC Barcelona  | 150 min",
-  "12-25 19:10 | Španjolska liga: Barcelona - Sociedad  | 110 min",
   "12-26 04:35 | Euroleague: Asvel - Barcelona  | 100 min",
   "12-26 11:00 | LIGA PRVAKA: BARCELONA - MANCHESTER CITY, nogomet  | 120 min",
   "12-26 13:40 | UEFA Champions League 26/27 - Barcelona x Man. City  | 105 min",
@@ -64,12 +65,11 @@
   "12-26 13:40 | UEFA Champions League 26/27 - Barcelona x Man. City  | 105 min",
   "12-26 08:05 | LaLiga EA Sports: Barcelona - Real Sociedad  | 120 min",
   "12-26 07:00 | Levante vs Barcelona  | 119 min",
+  "12-27 01:00 | Barcelona vs. Manchester City  | 120 min",
   "12-26 02:00 | Barcelona-Real Madrid  | 120 min",
-  "12-25 20:00 | Fussball: FC Basel 1893 - FC Barcelona  | 150 min",
   "12-26 11:00 | Fussball: FC Basel 1893 - FC Barcelona  | 150 min",
   "12-26 01:25 | Fussball: Paris Saint-Germain - FC Barcelona  | 200 min",
-  "12-26 02:25 | Padel, Svjetska serija Barcelona finale  | 115 min",
-  "12-26 02:00 | Košarka – Euroleague: ASVEL – Barcelona  | 120 min"
+  "12-26 02:25 | Padel, Svjetska serija Barcelona finale  | 115 min"
  ],
  "table": {
   "league": "LaLiga",
