@@ -20,6 +20,8 @@
  *   hemma.hass.url, hemma.hass.token     Home Assistant (2026-12-08): webb.valv.hass, bara för valvet. Webbens Hemma
  *                                        läser dem inte (sidan är https och når inte HA i hemnätet); TV:arna hemma
  *                                        och Paddan får dem från Valvet och kopplingar → TV:arna → Skicka valvet.
+ *   hjarnan.webb                         hjärnan via Tailscale (2026-12-26): adress + webbens biljett (webb.hjarnan,
+ *                                        hjarnan-webb.js). Nås hjärnan hämtas iptv, tmdb, plex, stremio därifrån.
  *   hemma.hass.fjarr                     Home Assistant utifrån (Nabu Casa, https, 2026-12-10): bara webben. Hej ORTI i
  *                                        mobilvyn (hejorti.js) når Assist med den och hemma.hass.token.
  * TV-apparna (The Frame, projektorn, barnens LG, Paddan och jobbstickan) hämtar valvet själva sedan 2026-12-09
@@ -107,6 +109,8 @@ var Valv = (function () {
     HEMMA.forEach(function (k) { if (filled(h[k])) o['hemma.' + k] = h[k]; });
     var ha = read(HASSK, {}) || {};
     HASS.forEach(function (k) { if (filled(ha[k])) o['hemma.' + k] = ha[k]; });
+    var hj = read('webb.hjarnan', null);
+    if (hj && hj.url && hj.biljett) o['hjarnan.webb'] = hj;
     var r = read(REMK, null);
     if (r && r.satt && r.topic) o['jobb.remTopic'] = r.topic;
     if (window.ConnectWebb) {
@@ -129,6 +133,9 @@ var Valv = (function () {
     var ha = {};
     HASS.forEach(function (k) { if (filled(o['hemma.' + k])) ha[k] = o['hemma.' + k]; });
     write(HASSK, Object.keys(ha).length ? ha : null);
+    // Hjärnan för webben (hjarnan-webb.js): adressen och webbens biljett följer med till alla webbläsare.
+    var hj = o['hjarnan.webb'];
+    if (JSON.stringify(read('webb.hjarnan', null)) !== JSON.stringify(filled(hj) ? hj : null)) { write('webb.hjarnan', filled(hj) ? hj : null); write('webb.hjarnan.st', null); }
     var r = read(REMK, null) || {};
     if (filled(o['jobb.remTopic']) && r.topic !== o['jobb.remTopic']) write(REMK, {topic: o['jobb.remTopic'], satt: true});
     else if (!filled(o['jobb.remTopic']) && r.satt) write(REMK, {});

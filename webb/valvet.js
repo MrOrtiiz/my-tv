@@ -23,6 +23,7 @@
     ['stremio', 'Stremio-inloggning', 'nyckel', 'Delat'],
     ['spotifyId', 'Spotify Client ID', 'nyckel', 'Delat'],
     ['strom', 'Strömproxyn (adress och hemlighet)', 'nyckel', 'Delat'],
+    ['hjarnan.webb', 'Hjärnan för webben (adress och biljett, via Tailscale)', 'nyckel', 'Delat'],
     ['jobb.kal.url', 'Kalenderlänk', 'länk', 'Jobbet'],
     ['jobb.kal.on', 'Valda kalendrar', 'val', 'Jobbet'],
     ['jobb.tomtomKey', 'TomTom-nyckel', 'nyckel', 'Jobbet'],
@@ -80,7 +81,7 @@
   ['orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'].forEach(function (k) {
     TVMAP.push({v: 'jobb.' + k, p: k, g: 'hemma'});
   });
-  var WEB_ONLY = {strom: 1, spotifyId: 1, 'jobb.remTopic': 1, 'hemma.kal.extra': 1, 'hemma.hass.fjarr': 1, 'jobb.lagerkarta.url': 1};
+  var WEB_ONLY = {strom: 1, spotifyId: 1, 'jobb.remTopic': 1, 'hemma.kal.extra': 1, 'hemma.hass.fjarr': 1, 'jobb.lagerkarta.url': 1, 'hjarnan.webb': 1};
 
   // Privata uppgifter per koppling (kopplingsboken). En koppling kan lägga till egna i kopplingar.json (uppgifter).
   var PRIV = [{id: 'konto', label: 'Konto / användarnamn'}, {id: 'epost', label: 'E-post'}, {id: 'anteckning', label: 'Anteckning', multi: true}];
@@ -197,6 +198,40 @@
   }
   window.__hjarnPaket = hjarnPaket;
 
+  /** Hjärnan för webben (hjarnan-webb.js): koppla med paketet från Mac minin, visa om den nås. Biljetten visas aldrig. */
+  function drawHjarnanWebb(v) {
+    if (!window.HjarnanWebb) return;
+    var box = el('div', 'card hjarnan', v), st = HjarnanWebb.status();
+    el('h3', '', box, 'Hjärnan för webben och mobilen');
+    el('p', 'dim', box, !st.on ? 'Inte kopplad. Webben använder valvet.' :
+      st.av ? 'Hjärnan sa nej till webbens biljett (' + st.err + '). Kör kopplingen på Mac minin igen.' :
+      st.nas ? 'Nås via Tailscale ✓ · ' + st.antal + ' nycklar hämtas därifrån' + (st.err ? ' · ' + st.err : '') :
+      st.at ? 'Kopplad, men nås inte från den här enheten just nu (' + st.err + '). Valvet används. Är Tailscale på?' : 'Kopplad. Kollar…');
+    var row = el('div', 'actions', box);
+    var b = el('button', st.on ? 'ghost' : 'pri', row, st.on ? 'Koppla igen' : 'Koppla hjärnan');
+    b.type = 'button';
+    b.onclick = function () {
+      var f = el('div', '', box);
+      el('p', 'dim', f, 'Klistra in paketet som Mac minin lade i urklippet (koppla-tv.sh webben). Det visas inte.');
+      var inp = el('input', '', f); inp.type = 'password'; inp.autocomplete = 'off'; inp.placeholder = 'Klistra in här'; inp.style.width = '100%';
+      var go = el('button', 'pri', f, 'Koppla'); go.type = 'button';
+      go.onclick = function () {
+        var t = inp.value; inp.value = ''; go.disabled = true;
+        HjarnanWebb.koppla(t).then(function (r) {
+          toast(r.err || (r.nas ? (r.av ? 'Hjärnan sa nej till biljetten.' : 'Kopplad. Nycklarna hämtas från hjärnan.') : 'Sparad, men hjärnan nås inte härifrån just nu. Valvet används.'));
+          draw();
+        });
+      };
+      b.disabled = true; inp.focus();
+    };
+    if (st.on) {
+      var p = el('button', 'ghost', row, 'Prova nu'); p.type = 'button';
+      p.onclick = function () { p.disabled = true; HjarnanWebb.hamta(true).then(function () { draw(); }); };
+      var u = el('button', 'ghost', row, 'Koppla ur'); u.type = 'button';
+      u.onclick = function () { HjarnanWebb.kopplaUr(); toast('Webben använder bara valvet nu.'); draw(); };
+    }
+  }
+
   function drawValv() {
     var v = $('v-valv');
     v.innerHTML = '';
@@ -216,6 +251,7 @@
     hb.type = 'button';
     hb.title = 'Kopierar de privata nycklarna (inte jobbets, inte Home Assistant) till urklippet för Mac minin';
     hb.addEventListener('click', kopieraTillHjarnan);
+    drawHjarnanWebb(v);
 
     var groups = [];
     FIELDS.forEach(function (f) { if (groups.indexOf(f[3]) < 0) groups.push(f[3]); });
