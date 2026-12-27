@@ -57,6 +57,10 @@ http://edge02.cdn.omxx.net/live/se/se/unit/v_film_hits/index.m3u8
 http://edge02.cdn.omxx.net/live/se/se/unit/v_film_premiere/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/IXWuXB0.png" group-title="Sverige",V Series
 http://edge02.cdn.omxx.net/live/se/se/unit/v_series/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/xwdHxtk.png" group-title="Sverige",V Sport Extra
+http://edge02.cdn.omxx.net/live/se/se/unit/v_sport_extra/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/8zupSOw.png" group-title="Sverige",V Sport Football
+http://edge02.cdn.omxx.net/live/se/se/unit/v_sport_football/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/wCw8Pmz.png" group-title="Sverige",V Sport Golf
 http://edge02.cdn.omxx.net/live/se/se/unit/v_sport_golf/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/zspl8AY.png" group-title="Sverige",V Sport Motor
@@ -235,10 +239,6 @@ https://jmp2.uk/plu-660bfcd07bcd860008796ae8.m3u8
 https://jmp2.uk/plu-698dde7c8b5c1e0795b85739.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/V5vvuLK.png" group-title="Sverige",Forensic Files
 https://jmp2.uk/plu-618124b2e53c8d00077b37f8.m3u8
-#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/61c19099bf8c520007a93cff/colorLogoPNG.png" group-title="Sverige",Frusna Vägar
-https://jmp2.uk/plu-61c19099bf8c520007a93cff.m3u8
-#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/6442512cee6a2f0008d3351f/colorLogoPNG.png" group-title="Sverige",Geordie Shore
-https://jmp2.uk/plu-64424be3e94c380008d0a66d.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/21sXZ3GT/24h.png" group-title="España",24 Horas
 https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/24h/live.livx/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/83/Antena3Internacional2025.png" group-title="España",Antena 3 Internacional
@@ -269,6 +269,8 @@ https://directes-tv-int.3catdirectes.cat/live-content/beauties-hls/master.m3u8
 https://fast-tailor.3catdirectes.cat/v1/channel/ccma-channel2/hls.m3u8
 #EXTINF:-1 tvg-logo="https://statics.3cat.cat/img/logos/3CatInfo_negre.svg" group-title="España",3CatInfo
 https://directes-tv-int.3catdirectes.cat/live-content/canal324-hls/master.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/ILfXDRs.png" group-title="España",7 TeleValencia
+https://play.cdn.enetres.net/9E9557EFCEBB43A89CEC8FBD3C500247022/028/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/rnzMR9R.png" group-title="España",7TV
 https://especial7tv.gestec-video.com/hls/7TVSEVILLA.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/rnzMR9R.png" group-title="España",7TV Bahia
@@ -315,8 +317,6 @@ http://45.5.117.57:8999/play/a0gk/index.m3u8
 http://200.115.120.1:8000/play/ca0101/index.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/960px-AXN_logo_%282015%29.svg.png" group-title="España",AXN
 http://edge02.cdn.omxx.net/live/es/es/unit/axn_hd/index.m3u8
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/960px-AXN_logo_%282015%29.svg.png" group-title="España",AXN CEE Romania HD (576i)
-https://rundle.tv/proxy5.php?src=https://cronos.mangora1.cfd/axy/usergend3h5jkc9rnd.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/7/7d/BeMad_2022_Logo.svg" group-title="España",Be Mad
 http://edge02.cdn.omxx.net/live/es/es/unit/be_mad_hd/index.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Logotip_betev%C3%A9.svg/960px-Logotip_betev%C3%A9.svg.png" group-title="España",Beteve
@@ -357,8 +357,6 @@ https://videos.canal56.com/directe/stream/index.m3u8
 https://canalcoin.garjim.es/hls/directo.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/uWhVKL3.png" group-title="España",Canal Diocesano
 https://nlb2-live.emitstream.com/hls/5i3pxfuz4az356yu22ij/master.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/0WrKIxm.png" group-title="España",Canal Doñana
-https://secure5.todostreaming.es/live/division-alm.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/CEXMA_new.png/500px-CEXMA_new.png" group-title="España",Canal Extremadura
 https://d2ymuyhevki1a1.cloudfront.net/wct-ddd2992e-86fc-4611-a491-7f392259e9ba/continuous/9be76611-d2cd-474d-bf19-ef702ba31b02/index.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/HWD_logo.svg/960px-HWD_logo.svg.png" group-title="España",Canal Hollywood
@@ -469,8 +467,6 @@ https://directo.huelvatv.com/memfs/fea7d645-d064-45ca-ae1e-31e4fdde255c.m3u8
 https://interalmeria.tv/directo/live.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/KLPSnAT.png" group-title="España",Intercomarcal TV Alicante
 https://streamingtvi.gestec-video.com/hls/tvixa.m3u8
-#EXTINF:-1 tvg-logo="https://tbsfibra.es/wp-content/uploads/2022/07/17-8-MEDITERRANEO.png" group-title="España",La 8 Mediterraneo
-https://newscript.gestec-video.com/hls/8TVEVENTOS.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/aKV5voq.png" group-title="España",La Sexta
 http://edge02.cdn.omxx.net/live/es/es/unit/la_sexta_fhd/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/Kr3U3Ub.png" group-title="España",Logos TV
@@ -507,6 +503,8 @@ http://amaru.dyndns.org:8870/0.m3u8
 http://edge02.cdn.omxx.net/live/es/es/unit/nova_hd/index.m3u8
 #EXTINF:-1 tvg-logo="https://tv.ocionews.com/core/modules/ocionews-tv-platform/assets/channel-logos-cwv/OcioNews-TV-150i.webp?v=20261022" group-title="España",OcioNews TV
 https://stream.ocionews.com/ocionews/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/qEJsVal.png" group-title="España",Oizmendi Telebista
+https://zuzenean.oizmendi.eus/hls/z.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/kUhFkVF.png" group-title="España",Onda Algeciras TV
 https://cloudtv.provideo.es/live/algecirastv-livestream.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/Q1YwYsR.png" group-title="España",Onda Madrid
@@ -539,6 +537,8 @@ https://common01.todostreaming.es/live/ribera-livestream.m3u8
 https://rtvelivestream.rtve.es/rtvesec/rne/rne_para_todos_main.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/o9Ro8TR.png" group-title="España",RTV Marbella
 https://streaming.rtvmarbella.tv/hls/streamingweb.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/EqUfEAh.png" group-title="España",RTV Vida
+https://vidartv2.todostreaming.es/live/radiovida-emisiontvhd.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/21sXZ3GT/24h.png" group-title="Nyheter",24 Horas
 https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/24h/live.livx/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s158142_ld_h15_aa.png?lock=720x540" group-title="Nyheter",BBC News South Asia
@@ -689,6 +689,10 @@ http://edge02.cdn.omxx.net/live/se/se/unit/c_more_live_4/index.m3u8
 http://edge02.cdn.omxx.net/live/se/se/unit/tv4_sportkanalen/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/ZW4rCG1.png" group-title="Sport",TV4 Tennis
 http://edge02.cdn.omxx.net/live/se/se/unit/tv4_tennis/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/xwdHxtk.png" group-title="Sport",V Sport Extra
+http://edge02.cdn.omxx.net/live/se/se/unit/v_sport_extra/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/8zupSOw.png" group-title="Sport",V Sport Football
+http://edge02.cdn.omxx.net/live/se/se/unit/v_sport_football/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/wCw8Pmz.png" group-title="Sport",V Sport Golf
 http://edge02.cdn.omxx.net/live/se/se/unit/v_sport_golf/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/zspl8AY.png" group-title="Sport",V Sport Motor
@@ -719,8 +723,6 @@ https://propee33f9c2.airspace-cdn.cbsivideo.com/index.m3u8
 http://88.212.7.14/live/test_bbc_eartch_hevc/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/nGSsUd4.png" group-title="Engelska",BBC Earth Middle East
 http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_bbc_earth_hd/index.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/UBoBYUI.png" group-title="Engelska",BBC First Romania (576i)
-https://rundle.tv/proxy5.php?src=https://onyx1.mofta001.cfd/bibi1/usergendxn09l2s6cek.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/BBC_Four_logo_2021.svg/960px-BBC_Four_logo_2021.svg.png" group-title="Engelska",BBC Four
 https://r.eu.cdn-redge.media/livehls/oeu/mt/live/bbc_four/live.livx/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s158142_ld_h15_aa.png?lock=720x540" group-title="Engelska",BBC News South Asia
@@ -767,6 +769,8 @@ http://85.237.89.70:9590/uk-s/Animal-Planet-HD/index.m3u8
 http://edge02.cdn.omxx.net/live/ar/ae/osn/animal_planet_hd/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/vFpjggf.png" group-title="Engelska",ATN Bangla UK
 https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/atnbanglauk-off.stream/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/4BDJ5FT.png" group-title="Engelska",BabyTV
+http://85.237.89.70:9590/uk-s/Baby-TV/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/4BDJ5FT.png" group-title="Engelska",BabyTV Latin America
 http://138.121.15.230:9002/BABY-TV/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/4BDJ5FT.png" group-title="Engelska",BabyTV MENA
@@ -815,10 +819,10 @@ http://213.91.179.28:8000/play/a0c7
 http://88.212.7.14/live/test_boomerang_tizen/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/9MrzLb1.png" group-title="Engelska",Cartoonito CEE Germany
 http://edge02.cdn.omxx.net/live/de/de/unit/cartoonito/index.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/9MrzLb1.png" group-title="Engelska",Cartoonito CEE Romania (576i)
-https://rundle.tv/proxy5.php?src=https://flash1.bogulus1.cfd/bomer/usergenrx2c86jey.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Cartoonito_-_Logo_2021.svg/960px-Cartoonito_-_Logo_2021.svg.png" group-title="Engelska",Cartoonito MENA
 http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_boomerang_hd/index.m3u8
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Cartoonito_-_Logo_2021.svg/960px-Cartoonito_-_Logo_2021.svg.png" group-title="Engelska",Cartoonito MENA Turkiye
+http://edge02.cdn.omxx.net/live/tr/tr/unit/cartoonito_hd/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/9MrzLb1.png" group-title="Engelska",Cartoonito Western Europe Norway
 http://edge02.cdn.omxx.net/live/no/no/unit/cartoonito_hd/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/tk8G4CU.png" group-title="Engelska",CBBC HD

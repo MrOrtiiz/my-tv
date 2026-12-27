@@ -1,5 +1,5 @@
 {
- "updated": 1798283027146,
+ "updated": 1798370075278,
  "source": "iptv-org (github.com/iptv-org/iptv)",
  "groups": [
   {
@@ -149,6 +149,16 @@
      "name": "V Series",
      "logo": "https://i.imgur.com/IXWuXB0.png",
      "url": "http://edge02.cdn.omxx.net/live/se/se/unit/v_series/index.m3u8"
+    },
+    {
+     "name": "V Sport Extra",
+     "logo": "https://i.imgur.com/xwdHxtk.png",
+     "url": "http://edge02.cdn.omxx.net/live/se/se/unit/v_sport_extra/index.m3u8"
+    },
+    {
+     "name": "V Sport Football",
+     "logo": "https://i.imgur.com/8zupSOw.png",
+     "url": "http://edge02.cdn.omxx.net/live/se/se/unit/v_sport_football/index.m3u8"
     },
     {
      "name": "V Sport Golf",
@@ -594,16 +604,6 @@
      "name": "Forensic Files",
      "logo": "https://i.imgur.com/V5vvuLK.png",
      "url": "https://jmp2.uk/plu-618124b2e53c8d00077b37f8.m3u8"
-    },
-    {
-     "name": "Frusna Vägar",
-     "logo": "https://images.pluto.tv/channels/61c19099bf8c520007a93cff/colorLogoPNG.png",
-     "url": "https://jmp2.uk/plu-61c19099bf8c520007a93cff.m3u8"
-    },
-    {
-     "name": "Geordie Shore",
-     "logo": "https://images.pluto.tv/channels/6442512cee6a2f0008d3351f/colorLogoPNG.png",
-     "url": "https://jmp2.uk/plu-64424be3e94c380008d0a66d.m3u8"
     }
    ]
   },
@@ -684,6 +684,11 @@
      "name": "3CatInfo",
      "logo": "https://statics.3cat.cat/img/logos/3CatInfo_negre.svg",
      "url": "https://directes-tv-int.3catdirectes.cat/live-content/canal324-hls/master.m3u8"
+    },
+    {
+     "name": "7 TeleValencia",
+     "logo": "https://i.imgur.com/ILfXDRs.png",
+     "url": "https://play.cdn.enetres.net/9E9557EFCEBB43A89CEC8FBD3C500247022/028/playlist.m3u8"
     },
     {
      "name": "7TV",
@@ -801,11 +806,6 @@
      "url": "http://edge02.cdn.omxx.net/live/es/es/unit/axn_hd/index.m3u8"
     },
     {
-     "name": "AXN CEE Romania HD (576i)",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/960px-AXN_logo_%282015%29.svg.png",
-     "url": "https://rundle.tv/proxy5.php?src=https://cronos.mangora1.cfd/axy/usergend3h5jkc9rnd.m3u8"
-    },
-    {
      "name": "Be Mad",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/7/7d/BeMad_2022_Logo.svg",
      "url": "http://edge02.cdn.omxx.net/live/es/es/unit/be_mad_hd/index.m3u8"
@@ -904,11 +904,6 @@
      "name": "Canal Diocesano",
      "logo": "https://i.imgur.com/uWhVKL3.png",
      "url": "https://nlb2-live.emitstream.com/hls/5i3pxfuz4az356yu22ij/master.m3u8"
-    },
-    {
-     "name": "Canal Doñana",
-     "logo": "https://i.imgur.com/0WrKIxm.png",
-     "url": "https://secure5.todostreaming.es/live/division-alm.m3u8"
     },
     {
      "name": "Canal Extremadura",
@@ -1186,11 +1181,6 @@
      "url": "https://streamingtvi.gestec-video.com/hls/tvixa.m3u8"
     },
     {
-     "name": "La 8 Mediterraneo",
-     "logo": "https://tbsfibra.es/wp-content/uploads/2022/07/17-8-MEDITERRANEO.png",
-     "url": "https://newscript.gestec-video.com/hls/8TVEVENTOS.m3u8"
-    },
-    {
      "name": "La Sexta",
      "logo": "https://i.imgur.com/aKV5voq.png",
      "url": "http://edge02.cdn.omxx.net/live/es/es/unit/la_sexta_fhd/index.m3u8"
@@ -1281,6 +1271,11 @@
      "url": "https://stream.ocionews.com/ocionews/index.m3u8"
     },
     {
+     "name": "Oizmendi Telebista",
+     "logo": "https://i.imgur.com/qEJsVal.png",
+     "url": "https://zuzenean.oizmendi.eus/hls/z.m3u8"
+    },
+    {
      "name": "Onda Algeciras TV",
      "logo": "https://i.imgur.com/kUhFkVF.png",
      "url": "https://cloudtv.provideo.es/live/algecirastv-livestream.m3u8"
@@ -1359,6 +1354,11 @@
      "name": "RTV Marbella",
      "logo": "https://i.imgur.com/o9Ro8TR.png",
      "url": "https://streaming.rtvmarbella.tv/hls/streamingweb.m3u8"
+    },
+    {
+     "name": "RTV Vida",
+     "logo": "https://i.imgur.com/EqUfEAh.png",
+     "url": "https://vidartv2.todostreaming.es/live/radiovida-emisiontvhd.m3u8"
     }
    ]
   },
@@ -1746,6 +1746,16 @@
      "url": "http://edge02.cdn.omxx.net/live/se/se/unit/tv4_tennis/index.m3u8"
     },
     {
+     "name": "V Sport Extra",
+     "logo": "https://i.imgur.com/xwdHxtk.png",
+     "url": "http://edge02.cdn.omxx.net/live/se/se/unit/v_sport_extra/index.m3u8"
+    },
+    {
+     "name": "V Sport Football",
+     "logo": "https://i.imgur.com/8zupSOw.png",
+     "url": "http://edge02.cdn.omxx.net/live/se/se/unit/v_sport_football/index.m3u8"
+    },
+    {
      "name": "V Sport Golf",
      "logo": "https://i.imgur.com/wCw8Pmz.png",
      "url": "http://edge02.cdn.omxx.net/live/se/se/unit/v_sport_golf/index.m3u8"
@@ -1824,11 +1834,6 @@
      "name": "BBC Earth Middle East",
      "logo": "https://i.imgur.com/nGSsUd4.png",
      "url": "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_bbc_earth_hd/index.m3u8"
-    },
-    {
-     "name": "BBC First Romania (576i)",
-     "logo": "https://i.imgur.com/UBoBYUI.png",
-     "url": "https://rundle.tv/proxy5.php?src=https://onyx1.mofta001.cfd/bibi1/usergendxn09l2s6cek.m3u8"
     },
     {
      "name": "BBC Four",
@@ -1944,6 +1949,11 @@
      "name": "ATN Bangla UK",
      "logo": "https://i.imgur.com/vFpjggf.png",
      "url": "https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/atnbanglauk-off.stream/playlist.m3u8"
+    },
+    {
+     "name": "BabyTV",
+     "logo": "https://i.imgur.com/4BDJ5FT.png",
+     "url": "http://85.237.89.70:9590/uk-s/Baby-TV/index.m3u8"
     },
     {
      "name": "BabyTV Latin America",
@@ -2066,14 +2076,14 @@
      "url": "http://edge02.cdn.omxx.net/live/de/de/unit/cartoonito/index.m3u8"
     },
     {
-     "name": "Cartoonito CEE Romania (576i)",
-     "logo": "https://i.imgur.com/9MrzLb1.png",
-     "url": "https://rundle.tv/proxy5.php?src=https://flash1.bogulus1.cfd/bomer/usergenrx2c86jey.m3u8"
-    },
-    {
      "name": "Cartoonito MENA",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Cartoonito_-_Logo_2021.svg/960px-Cartoonito_-_Logo_2021.svg.png",
      "url": "http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_boomerang_hd/index.m3u8"
+    },
+    {
+     "name": "Cartoonito MENA Turkiye",
+     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Cartoonito_-_Logo_2021.svg/960px-Cartoonito_-_Logo_2021.svg.png",
+     "url": "http://edge02.cdn.omxx.net/live/tr/tr/unit/cartoonito_hd/index.m3u8"
     },
     {
      "name": "Cartoonito Western Europe Norway",
