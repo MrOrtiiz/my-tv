@@ -1,5 +1,5 @@
 {
- "updated": 1798377942375,
+ "updated": 1798401010565,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -40,19 +40,16 @@
  ],
  "guide": {
   "channels": 5754,
-  "programmes": 284749,
-  "barca_listings": 60,
-  "until": "2026-12-28T16:00:00+01:00"
+  "programmes": 282920,
+  "barca_listings": 56,
+  "until": "2026-12-28T21:35:00+01:00"
  },
  "barca_titles_seen": [
   "12-27 23:30 | Fudbal – Španska liga: Barcelona – Atletico Madrid  | 120 min",
   "12-28 09:00 | Nogomet U13 (Gran Canaria): Barcelona - Elche  | 25 min",
-  "12-27 15:00 | Barcelona-Vallecano  | 120 min",
   "12-27 19:00 | Valencia-Barcelona  | 120 min",
   "12-28 14:00 | Barcelona-Real Madrid  | 120 min",
-  "12-27 17:30 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Real Madryt CF  | 150 min",
   "12-27 19:15 | Futboll: Liga e Kampioneve Barcelona - Aston Villa  | 130 min",
-  "12-27 15:00 | Barcelona-Vallecano  | 120 min",
   "12-27 19:00 | Valencia-Barcelona  | 120 min",
   "12-28 14:00 | Barcelona-Real Madrid  | 120 min",
   "12-28 10:00 | UEFA Champions League: Barcelona - Aston Villa  | 120 min",
@@ -68,8 +65,11 @@
   "12-28 14:00 | Liga Acb 26/27 - Barcelona x Real Madrid  | 120 min",
   "12-28 14:00 | Liga Acb 26/27 - Barcelona x Real Madrid  | 120 min",
   "12-28 10:00 | UEFA Champions League: Barcelona - Aston Villa  | 120 min",
+  "12-28 18:45 | Sabah vs Barcelona  | 134 min",
   "12-28 14:00 | Barcelona-Real Madrid  | 120 min",
-  "12-27 15:00 | Barcelona-Vallecano  | 120 min"
+  "12-27 19:00 | Valencia-Barcelona  | 120 min",
+  "12-28 01:50 | Padel, Svjetska serija Barcelona finale M  | 180 min",
+  "12-27 21:00 | Košarka – Španska liga: Barcelona – Real Madrid  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
