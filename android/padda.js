@@ -103,29 +103,54 @@
   // Ny version (2026-12-19, Yuri: "starta om knappen syns fortfarande inte"): var tionde minut frågar plattan GitHub
   // efter senaste commit på main. Är den nyare än den som körs laddas sidan om när panelen vilar (utan intro), så att
   // det som förs in kommer fram utan att någon startar om appen.
+  // 2026-12-28 (Yuri: "den startar om sig hela tiden"): bara när Paddans egen kod ändrats (PADDA_KOD). Botens commits
+  // i data/ (Barça, fria kanaler, 4–6 om dygnet) laddade om sidan i onödan; datan hämtas ändå av sig själv. Och samma
+  // version provas högst en gång i timmen: gick den inte att hämta öppnar laddaren den förra, som annars laddades om igen.
   var KOR = window.FMTV_LOADER && FMTV_LOADER.commit ? String(FMTV_LOADER.commit) : '';
   var rord = Date.now();   // senaste beröringen
   var visaKR = false;      // Kontrollrummet visas (från Anpassa), O.R.T.I. Hem väntar
   /** Anpassa → Visa Kontrollrummet (tv/hemstyr.js): panelen stängs och kommer inte tillbaka förrän favoriten O.R.T.I.
    *  Hem trycks eller plattan vilar ("Skärmsläckare efter" minuter utan beröring). */
   window.PaddanKontrollrum = function () { visaKR = true; rord = Date.now(); if (window.HemStyr) HemStyr.close(); };
-  function nyVersion() {
-    if (!KOR || document.hidden) return;
+  var PADDA_KOD = /^(tv\/|shared\/|android\/padda\.js$)/;
+  var API = 'https://api.github.com/repos/MrOrtiiz/my-tv/';
+  var kollad = KOR;        // senaste commit som jämförts
+  var nyKod = KOR === 'inbyggd';   // ny kod för Paddan väntar på att plattan vilar (den inbyggda kopian: alltid)
+  function hamta(path, accept, done) {
     var x = new XMLHttpRequest();
     try {
-      x.open('GET', 'https://api.github.com/repos/MrOrtiiz/my-tv/commits/main', true);
-      x.setRequestHeader('Accept', 'application/vnd.github.sha');
+      x.open('GET', API + path, true);
+      x.setRequestHeader('Accept', accept);
       x.timeout = 8000;
-      x.onload = function () {
-        var s = String(x.responseText || '').trim();
-        if (!/^[0-9a-f]{40}$/.test(s) || s.slice(0, KOR.length) === KOR) return;
-        var vilar = window.HemStyr && (HemStyr.vila() || (!HemStyr.isOpen() && Date.now() - rord > 180000));
-        if (!vilar || webb) return;   // väntar tills plattan vilar (eller ingen rört den på 3 minuter)
-        try { sessionStorage.setItem('fmtv.introHoppa', '1'); } catch (e) {}
-        location.reload();
-      };
+      x.onload = function () { if (x.status === 200) done(String(x.responseText || '')); };
       x.send();
     } catch (e) {}
+  }
+  function nyVersion() {
+    if (!KOR || document.hidden) return;
+    hamta('commits/main', 'application/vnd.github.sha', function (t) {
+      var s = t.trim();
+      if (!/^[0-9a-f]{40}$/.test(s) || s.slice(0, KOR.length) === KOR) return;
+      if (nyKod || s.slice(0, kollad.length) === kollad) { laddaOm(s); return; }
+      hamta('compare/' + kollad + '...' + s, 'application/vnd.github+json', function (j) {
+        var f;
+        try { f = JSON.parse(j).files; } catch (e) { return; }
+        if (!f || f.length >= 300) nyKod = true;   // GitHub visar högst 300 filer: hellre en omladdning för mycket
+        else for (var i = 0; i < f.length; i++) if (PADDA_KOD.test(f[i].filename) || PADDA_KOD.test(f[i].previous_filename || '')) nyKod = true;
+        kollad = s;
+        laddaOm(s);
+      });
+    });
+  }
+  function laddaOm(sha) {
+    if (!nyKod) return;
+    var vilar = window.HemStyr && (HemStyr.vila() || (!HemStyr.isOpen() && Date.now() - rord > 180000));
+    if (!vilar || webb) return;   // väntar tills plattan vilar (eller ingen rört den på 3 minuter)
+    var prov = ls('padda.omladdad').split(' ');   // "sha tid"
+    if (prov[0] === sha && Math.abs(Date.now() - (+prov[1] || 0)) < 3600000) return;
+    lsSet('padda.omladdad', sha + ' ' + Date.now());
+    try { sessionStorage.setItem('fmtv.introHoppa', '1'); } catch (e) {}
+    location.reload();
   }
   setInterval(nyVersion, 600000);
 
@@ -198,9 +223,10 @@
     // Kameran är på från början (Prefs 'rorelse.kamera' = false stänger av den, då väcker bara ett tryck eller "Hej ORTI").
     // 2026-12-20 kväll, Yuri: "sleep mode efter 5 min, aktiveras vid rörelse eller hej ORTI". Nattläget stänger ändå
     // av kameran på natten, så batteriet räcker.
-    // Startas om var tionde minut, så att en ny Home Assistant-adress eller token (från valvet) följer med.
+    // Kollas var tionde minut, så att en ny Home Assistant-adress eller token (från valvet) följer med. Appen får anropet
+    // bara när något ändrats (eller kameran inte kom igång): varje anrop väcker skärmen (2026-12-28).
     rorelse();
-    setInterval(rorelse, 600000);
+    setInterval(function () { rorelse(true); }, 600000);
 
     // Nattläget (2026-12-19, Yuri: "mellan 23-07 m-f 00-10 l-s"): kameran och "Hej ORTI" av och skärmen svart, så att
     // batteriet räcker natten. Ett tryck väcker en minut i taget. Kollas varje minut; kräver appen med FMTVAndroid.natt.
@@ -261,8 +287,9 @@
   }
   window.PaddanNatt = {nu: function () { return nattNu; }, ar: arNatt};
 
-  var RORELSE_MIN = 5;
-  function rorelse() {
+  var RORELSE_MIN = 5, rorelseSist = '';
+  /** Vakten på med plattans val. bara = true: bara om något ändrats sedan den senast kom igång. */
+  function rorelse(bara) {
     if (!window.FMTVAndroid || !FMTVAndroid.rorelse) return;   // äldre app utan vakten: inget händer
     var raw = {}, url = '', token = '';
     try { raw = JSON.parse(ls('fmtv.prefs') || '{}') || {}; } catch (e) {}
@@ -272,8 +299,15 @@
         token = String(Prefs.hass('token', '') || '').trim();
       }
     } catch (e) {}
-    try { if (FMTVAndroid.rorelseKamera) FMTVAndroid.rorelseKamera(raw['rorelse.kamera'] !== false); } catch (e) {}   // före vakten
-    try { FMTVAndroid.rorelse(raw['rorelse.av'] !== true, +raw['rorelse.min'] || RORELSE_MIN, url, token); } catch (e) {}
+    var kamera = raw['rorelse.kamera'] !== false, pa = raw['rorelse.av'] !== true, min = +raw['rorelse.min'] || RORELSE_MIN;
+    var val = JSON.stringify([kamera, pa, min, url, token]);
+    if (bara && val === rorelseSist) return;
+    rorelseSist = '';
+    try { if (FMTVAndroid.rorelseKamera) FMTVAndroid.rorelseKamera(kamera); } catch (e) {}   // före vakten
+    try {
+      var svar = FMTVAndroid.rorelse(pa, min, url, token);
+      if (svar === 'ok' || svar === 'off') rorelseSist = val;
+    } catch (e) {}
   }
   // Appens händelser: 'vila' (skärmen svart), 'vaken' (väckt), 'perm' (svar på frågan om kameran).
   window.Rorelse = {
