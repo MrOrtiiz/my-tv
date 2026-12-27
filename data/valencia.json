@@ -1,5 +1,5 @@
 {
- "updated": 1798322124255,
+ "updated": 1798350717695,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -40,36 +40,36 @@
  ],
  "guide": {
   "channels": 5754,
-  "programmes": 282450,
-  "barca_listings": 29,
-  "until": "2026-12-27T21:00:00+01:00"
+  "programmes": 282707,
+  "barca_listings": 21,
+  "until": "2026-12-28T07:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-26 22:00 | Košarka – Španska liga: Valencia – Tenerife  | 120 min",
+  "12-27 19:00 | UŽIVO: Španjolska košarka: Girona - Valencia  | 120 min",
   "12-27 19:00 | Valencia-Barcelona  | 120 min",
   "12-27 10:00 | Maratón de Valencia  | 170 min",
   "12-27 19:00 | Valencia-Barcelona  | 120 min",
   "12-27 06:50 | En plats i solen: Valencia, Spanien  | 65 min",
-  "12-27 02:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
   "12-27 06:50 | En plats i solen: Valencia, Spanien  | 65 min",
+  "12-28 00:50 | Španjolska košarka: Girona - Valencia  | 90 min",
   "12-27 06:50 | En plats i solen: Valencia, Spanien  | 65 min",
-  "12-27 02:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
   "12-27 19:00 | Valencia-Barcelona  | 120 min",
-  "12-26 22:00 | Košarka – Španska liga: Valencia – Tenerife  | 120 min",
-  "12-27 03:00 | LaLiga HL 26/27: Valencia v R Madrid  | 30 min",
+  "12-28 00:00 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 225 min",
+  "12-28 03:45 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 195 min",
+  "12-28 00:00 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 225 min",
+  "12-28 03:45 | VALENCIA MOTOGP 2027 OFFICIAL TEST  | 195 min",
+  "12-27 19:00 | Košarka – Španska liga: Girona – Valencia  | 120 min",
+  "12-27 22:00 | ŠPANSKA LIGA: Valencia - Espanyol, snimak 19.12., fudbal  | 120 min",
   "12-27 10:30 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
-  "12-27 02:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
-  "12-26 22:15 | Valencia vs Barcelona - Spanish LaLiga 2026/2027 - Week 4  | 120 min",
   "12-27 18:25 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 107 min",
-  "12-26 22:15 | Valencia vs Barcelona - Spanish LaLiga 2026/2027 - Week 4  | 120 min",
   "12-27 18:25 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 107 min",
-  "12-26 22:15 | Valencia vs Barcelona - Spanish LaLiga 2026/2027 - Week 4  | 120 min",
   "12-27 18:25 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 107 min",
-  "12-26 22:15 | Valencia vs Barcelona - Spanish LaLiga 2026/2027 - Week 4  | 120 min",
   "12-27 18:25 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 107 min",
-  "12-26 22:15 | Valencia vs Barcelona - Spanish LaLiga 2026/2027 - Week 4  | 120 min",
   "12-27 18:25 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 107 min",
-  "12-27 03:00 | Fotbal Spania: Atletico - Valencia  | 120 min"
+  "12-27 13:00 | Fotbal Spania: Valencia - Espanyol  | 120 min",
+  "12-27 13:00 | Fotbal Spania: Valencia - Espanyol  | 120 min",
+  "12-27 18:25 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 107 min",
+  "12-27 10:30 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min"
  ],
  "table": {
   "league": "LaLiga",
