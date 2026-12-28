@@ -24,7 +24,7 @@ var ValvTV = (function () {
   'use strict';
 
   var DEFAULT_URL = 'https://orti-valv.ynafcop90.workers.dev';
-  var KEY = 'fmtv.valv', SNAP = 'fmtv.valv.snap';
+  var KEY = 'fmtv.valv', SNAP = 'fmtv.valv.snap', SIST = 'fmtv.valv.sist';
   var JOBB = ['kal.url', 'kal.on', 'tomtomKey', 'hul.url', 'orti.engine', 'orti.azureKey', 'orti.azureRegion', 'orti.azureVoice',
     'orti.azureVoiceEn', 'orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'];
   var FISH = ['orti.fishServer', 'orti.fishKey', 'orti.fishVoice', 'orti.fishModel'];
@@ -40,6 +40,23 @@ var ValvTV = (function () {
     return r;
   }
   function same(a, b) { return JSON.stringify(sortKeys(a === undefined ? null : a)) === JSON.stringify(sortKeys(b === undefined ? null : b)); }
+
+  // Plex och Stremio är objekt. Webben lade dem som text i valvet när de kom från hjärnan (2026-12-26): då såg TV:n dem
+  // som okopplade, tog dem från valvet igen vid varje synk och startade om i en slinga (2026-12-28, Paddan).
+  function objekt(R) {
+    if (typeof R !== 'string') return R;
+    try { R = JSON.parse(R); } catch (e) { return undefined; }
+    return R && typeof R === 'object' ? R : undefined;
+  }
+  /** Skydd mot slingor: samma värden från valvet tas emot högst en gång i timmen (det som inte fastnar på TV:n skulle
+   *  annars starta om den vid varje synk). */
+  function nyss(down) {
+    var t = JSON.stringify(sortKeys(down)), h = 5381, last = read(SIST, null);
+    for (var i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) % 4294967296;
+    if (last && last.h === h && Math.abs(Date.now() - last.at) < 3600000) return true;
+    write(SIST, {h: h, at: Date.now()});
+    return false;
+  }
 
   /** Valvets fält → var de bor på TV:n: p = fmtv.prefs, c = search.js cfg. Samma som TVMAP i webb/valvet.js. */
   function buildMap(group) {
@@ -127,7 +144,7 @@ var ValvTV = (function () {
           remote = remote && typeof remote === 'object' ? remote : {};
           var local = localVals(), snap = read(SNAP, {}) || {}, up = {}, down = {p: {}, c: {}}, nUp = 0, nDown = 0, next = {};
           for (var i = 0; i < map.length; i++) {
-            var m = map[i], L = local[m.v], R = remote[m.v], S = snap[m.v];
+            var m = map[i], L = local[m.v], R = m.v === 'plex' || m.v === 'stremio' ? objekt(remote[m.v]) : remote[m.v], S = snap[m.v];
             var mine = !m.ro && (hasSnap ? !same(L, S) && filled(L) : filled(L) && !filled(R));   // ro: bara från valvet
             if (mine && !same(L, R)) { up[m.v] = L; nUp++; next[m.v] = L; }
             else if (filled(R) && !same(R, L)) {
@@ -138,7 +155,7 @@ var ValvTV = (function () {
           }
           var finish = function () {
             write(SNAP, next);
-            if (nDown) hooks.apply(down);
+            if (nDown && !nyss(down)) hooks.apply(down);
             return {ok: true, applied: nDown, sent: nUp};
           };
           if (!nUp) return finish();
@@ -191,6 +208,7 @@ var ValvTV = (function () {
       if (!c || !/^[a-f0-9]{32}$/.test(c.id || '') || !/^[a-f0-9]{64}$/.test(c.key || '') || !/^[a-f0-9]{64}$/.test(c.token || '')) { done(false, 'Fel valvuppgifter.'); return; }
       var had = cfg();
       write(KEY, {id: c.id, key: c.key, token: c.token, url: c.url || ''});
+      write(SIST, null);
       if (!had || had.id !== c.id) write(SNAP, null);   // ett annat valv: valvet vinner första gången
       sync(true).then(function (st) {
         if (!st.ok) { done(false, 'Valvet är kopplat, men synken gick inte: ' + (st.error || 'okänt fel') + '.'); return; }
