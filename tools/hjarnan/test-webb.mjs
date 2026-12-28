@@ -51,5 +51,15 @@ const ja = (u, h) => h.authorization !== 'Bearer ' + B ? {status: 401} : u.endsW
     t('nekas ' + JSON.stringify(p), !r.ok && r.err && !store['webb.hjarnan'], r);
   }
 }
+{ // 5. Plex och Stremio är text i hjärnan men objekt här (som text startade TV:arna om i en slinga, 2026-12-28)
+  const plex = {token: 'T', servers: [{name: 'Hem'}]};
+  const svar = (u) => ({status: 200, body: {varde: u.endsWith('/plex') ? JSON.stringify(plex) : 'trasigt'}});
+  const {H, store} = miljo(svar, {'webb.delat': JSON.stringify({plex: JSON.stringify(plex), stremio: {authKey: 'S'}})});
+  const paket = JSON.stringify({...JSON.parse(PAKET), nycklar: ['plex', 'stremio']});
+  const r = await H.koppla(paket), d = JSON.parse(store['webb.delat']);
+  t('plex blir objekt', r.changed.join() === 'plex' && d.plex.token === 'T', d);
+  t('trasigt värde rör inget', d.stremio.authKey === 'S', d);
+  t('andra gången: inget ändrat', !(await H.hamta(true)).changed.length);
+}
 console.log(ok + ' ok, ' + fel + ' fel');
 process.exit(fel ? 1 : 0);

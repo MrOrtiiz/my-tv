@@ -102,6 +102,12 @@ var Valv = (function () {
   function filled(v) { return v !== undefined && v !== null && v !== '' && !(typeof v === 'object' && !Object.keys(v).length); }
   function collect() {
     var o = {}, d = read('webb.delat', {}), s = read('webb.strom', null), j = read(JP, {}) || {};
+    // Plex och Stremio är objekt. hjarnan-webb.js lade dem som text 26–28 dec 2026: de rättas här, och därmed i valvet.
+    ['plex', 'stremio'].forEach(function (k) {
+      if (typeof d[k] !== 'string' || !d[k]) return;
+      try { d[k] = JSON.parse(d[k]); } catch (e) { return; }
+      write('webb.delat', d);
+    });
     DELAT.forEach(function (k) { if (filled(d[k])) o[k] = d[k]; });
     if (s && s.url && s.secret) o.strom = {url: s.url, secret: s.secret};
     JOBB.forEach(function (k) { if (filled(j[k])) o['jobb.' + k] = j[k]; });

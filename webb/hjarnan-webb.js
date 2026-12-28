@@ -11,6 +11,13 @@ var HjarnanWebb = (function () {
   'use strict';
   var KEY = 'webb.hjarnan', ST = 'webb.hjarnan.st', TILLATNA = ['iptv', 'tmdb', 'plex', 'stremio'];
   var LS = window.localStorage;
+  // Hjärnan sparar allt som text. Plex och Stremio är objekt i webbläsaren och valvet: som text såg TV:arna dem som
+  // okopplade och startade om i en slinga (2026-12-28). null = går inte att läsa, då behålls det som finns.
+  var OBJEKT = ['plex', 'stremio'];
+  function tolka(n, v) {
+    if (OBJEKT.indexOf(n) < 0) return v;
+    try { var o = JSON.parse(v); return o && typeof o === 'object' ? o : null; } catch (e) { return null; }
+  }
   function read(k, d) { try { var v = JSON.parse(LS.getItem(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
   function write(k, v) { try { if (v === null || v === undefined) LS.removeItem(k); else LS.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
@@ -55,7 +62,8 @@ var HjarnanWebb = (function () {
             if (r.status === 401 || r.status === 403) { av = true; err = 'hjärnan sa nej (' + r.status + ')'; return; }
             if (r.status !== 200) { err = 'hjärnan svarade ' + r.status + ' för ' + n; return; }
             var v = r.body && r.body.varde;
-            if (typeof v === 'string' && v && d[n] !== v) { d[n] = v; changed.push(n); }
+            v = typeof v === 'string' && v ? tolka(n, v) : null;
+            if (v && JSON.stringify(d[n]) !== JSON.stringify(v)) { d[n] = v; changed.push(n); }
           });
         });
       }, Promise.resolve()).then(function () {
