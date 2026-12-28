@@ -3,15 +3,16 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 20,
+    "revision": 21,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-28T01:23:00Z",
+  "uppdaterad": "2026-12-28T01:40:00Z",
   "verifierad": {
-    "tid": "2026-12-28T01:23:00Z",
+    "tid": "2026-12-28T01:40:00Z",
     "av": "Claude",
     "underlag": [
+      "28 dec (GitHub): 3D-hjärnan är införd i webben (förfrågan 76, godkänd av Yuri): egen rad i Mer och bakom ugglan mitt i ringen. Testad av Claude i Chrome i mobil- och datorstorlek, inte kontrollerad av Claude på en riktig iPhone.",
       "28 dec: ritningen för den centrala brevlådan (O3-206) är godkänd av Yuri. Koden är byggd och testad av Claude och väntar på Yuris godkännande (förfrågan 10 i Core). Inget är installerat på Mac minin än.",
       "27 dec (GitHub): projektorns kod (förfrågan 69 i main och 70 i webben) är godkänd och införd. Projektorn är inte kopplad eller provad än.",
       "27 dec 00:08 (Yuris skärmbild av Valvet på MacBook): webben på MacBooken hämtar 4 nycklar från hjärnan på Mac minin via Tailscale (förfrågan 71 införd i webben), och ett skydd hindrar att en äldre version av webben tar bort kopplingen. Yuri provade iPhonen 27 dec 00:34 och säger att det fungerar (ingen skärmbild). Projektorns del (förfrågan 69 och 70) väntar på Yuris godkännande. Ändringen som låter dörren hemma vänta in nätverket efter omstart är införd i Core och installerad på Mac minin; Claude kontrollerade att allt svarar.",
@@ -1028,15 +1029,15 @@
       "id": "O3-301",
       "etapp": "O3-E3",
       "nexus": null,
-      "namn": "Neural Universe (3D-hjärnan), testversion",
+      "namn": "Neural Universe (3D-hjärnan)",
       "ansvarig": "Claude",
       "granskare": "Yuri",
-      "status": "granskning",
+      "status": "klar",
       "steg": {
         "implementerad": true,
-        "granskad": false,
+        "granskad": true,
         "testad": true,
-        "driftsatt": false
+        "driftsatt": true
       },
       "beroenden": [],
       "insats": {
@@ -1044,8 +1045,8 @@
         "max": 30
       },
       "kvar": {
-        "min": 1,
-        "max": 3
+        "min": 0,
+        "max": 0
       },
       "osakerhet": "lag",
       "omrade": "skarmar",
@@ -1053,14 +1054,14 @@
         "webb",
         "k:github"
       ],
-      "text": "Byggd och testad i webbläsare på en testgren. Inte granskad av Yuri och inte införd i webben. Testad betyder Claudes egna webbläsartester.",
+      "text": "Klar 28 dec: hjärnan är införd i webben efter Yuris godkännande. Ugglan var beskuren på mobilen och är rättad.",
       "verifiering": {
-        "tid": "2026-12-12T01:05:00Z",
+        "tid": "2026-12-28T01:40:00Z",
         "av": "Claude",
-        "underlag": "my-tv grenen claude/neural-universe-test vid b886e81 (2026-12-11)."
+        "underlag": "my-tv förfrågan 76, införd i webb (d98744c) 28 dec efter Yuris ja. Webbläsartester i mobil- och datorstorlek: alla vägar in och tillbaka."
       },
       "markning": "verifierat",
-      "enkelt": "3D-hjärnan med tio solsystem. Den är byggd och testad, men bara på en testlänk.",
+      "enkelt": "3D-hjärnan med tio solsystem. Den finns nu i appen.",
       "konsekvens": "Du kan bara se hjärnan via testlänken.",
       "risk": "Liten risk. Det kan finnas utseendefel som bara syns på din telefon."
     },
@@ -1076,7 +1077,7 @@
         "implementerad": true,
         "granskad": false,
         "testad": true,
-        "driftsatt": false
+        "driftsatt": true
       },
       "beroenden": [
         "O3-301"
@@ -1096,7 +1097,7 @@
         "k:github",
         "k:gpt-github"
       ],
-      "text": "Den här statusvyn och statuskällan (webb/orti3-status.json). Ligger på testgrenen claude/orti3-status, inte införd i webben.",
+      "text": "Den här statusvyn och statuskällan (webb/orti3-status.json). Införd i webben 20 dec (förfrågan 65). Kvar: Codex granskning.",
       "verifiering": {
         "tid": "2026-12-12T01:40:00Z",
         "av": "Claude",
@@ -1114,12 +1115,12 @@
       "namn": "Hjärnan inkopplad i menyerna och ugglans knapp",
       "ansvarig": "Claude",
       "granskare": "Yuri",
-      "status": "planerad",
+      "status": "klar",
       "steg": {
-        "implementerad": false,
-        "granskad": false,
-        "testad": false,
-        "driftsatt": false
+        "implementerad": true,
+        "granskad": true,
+        "testad": true,
+        "driftsatt": true
       },
       "beroenden": [
         "O3-301"
@@ -1129,8 +1130,8 @@
         "max": 10
       },
       "kvar": {
-        "min": 4,
-        "max": 10
+        "min": 0,
+        "max": 0
       },
       "osakerhet": "medel",
       "omrade": "skarmar",
@@ -1138,11 +1139,15 @@
         "webb",
         "k:paddan"
       ],
-      "text": "Det som står kvar för Neural Universe: ersätta eller länka från hjarna.html och menyerna, efter Yuris godkännande.",
+      "text": "Klar 28 dec: Mer → O.R.T.I.:s hjärna i mobilvyn och TV-vyn på webben. Tryck på ugglan eller hjärnan mitt i ringen öppnar den också. Knappen Hjärnan går att lägga till överst i Hem. Gäller webben, inte TV:arna.",
       "blockerare": null,
-      "verifiering": null,
+      "verifiering": {
+        "tid": "2026-12-28T01:40:00Z",
+        "av": "Claude",
+        "underlag": "my-tv förfrågan 76, införd i webb (d98744c) 28 dec efter Yuris ja. Webbläsartester i mobil- och datorstorlek: alla vägar in och tillbaka."
+      },
       "markning": "verifierat",
-      "enkelt": "Hjärnan läggs in i appens menyer och bakom ugglans knapp, så att du hittar den utan länk.",
+      "enkelt": "Hjärnan finns i appens menyer och bakom ugglan, så att du hittar den utan länk.",
       "konsekvens": "Hjärnan förblir en separat testlänk.",
       "risk": "Små risker att något annat i menyerna flyttas eller slutar synas."
     },
@@ -1683,18 +1688,6 @@
       "markning": "osaker"
     },
     {
-      "id": "B6",
-      "fraga": "Ska ORTI 3.0-vyn och Neural Universe föras in i webben?",
-      "forslag": "Efter Codex granskning av PR:en och att du provat testlänken.",
-      "paverkar": [
-        "O3-301",
-        "O3-302",
-        "O3-303"
-      ],
-      "senast": null,
-      "markning": "forslag"
-    },
-    {
       "id": "B7",
       "fraga": "Var ska Nexus köras permanent: Mac minin eller mini-PC:n? (I dag: MacBook Air M4.)",
       "forslag": "Bestäms efter Nexus säkerhetsgrindar och ägarbesluten. Ingen migrering är gjord eller godkänd.",
@@ -1750,8 +1743,8 @@
       "uppgift": "O3-110"
     },
     {
-      "text": "Codex granskar ORTI 3.0-vyn i my-tv och Yuri provar testlänken.",
-      "ansvarig": "Codex och Yuri",
+      "text": "Codex granskar ORTI 3.0-vyn i my-tv.",
+      "ansvarig": "Codex",
       "uppgift": "O3-302"
     }
   ]
