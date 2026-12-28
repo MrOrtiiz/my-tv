@@ -217,21 +217,12 @@
     // Känsligheten kan ändras med Prefs 'hejorti.cutoff' (0–1, lägre = lättare att väcka; 0 = modellens egen).
     try { if (window.HejOrti) HejOrti.start(+(JSON.parse(ls('fmtv.prefs') || '{}')['hejorti.cutoff']) || 0); } catch (e) {}
 
-    // Rörelsevakten (Rorelse.java i appen, 2026-12-18): efter 5 minuter utan rörelse blir skärmen svart; den som går
-    // förbi kameran, ett tryck eller "Hej ORTI" väcker den, med O.R.T.I. Hem framme. Rörelsen blir också
-    // binary_sensor.paddan_rorelse i Home Assistant. Prefs 'rorelse.min' (minuter) och 'rorelse.av' (true = avstängd).
-    // Kameran är på från början (Prefs 'rorelse.kamera' = false stänger av den, då väcker bara ett tryck eller "Hej ORTI").
-    // 2026-12-20 kväll, Yuri: "sleep mode efter 5 min, aktiveras vid rörelse eller hej ORTI". Nattläget stänger ändå
-    // av kameran på natten, så batteriet räcker.
-    // Kollas var tionde minut, så att en ny Home Assistant-adress eller token (från valvet) följer med. Appen får anropet
-    // bara när något ändrats (eller kameran inte kom igång): varje anrop väcker skärmen (2026-12-28).
-    rorelse();
-    setInterval(function () { rorelse(true); }, 600000);
-
-    // Nattläget (2026-12-19, Yuri: "mellan 23-07 m-f 00-10 l-s"): kameran och "Hej ORTI" av och skärmen svart, så att
-    // batteriet räcker natten. Ett tryck väcker en minut i taget. Kollas varje minut; kräver appen med FMTVAndroid.natt.
-    nattKoll();
-    setInterval(nattKoll, 60000);
+    // Skärmen (2026-12-28, Yuri: plattan sitter alltid i ström): tänd hela dagen med bildspelet och klockan. På natten
+    // (arNatt) blir den svart efter en minut utan tryck, och bara ett tryck eller "Hej ORTI" väcker den. Kameran är av.
+    // Kollas varje minut; appen får anropet bara när något ändrats: varje anrop väcker skärmen.
+    try { if (window.FMTVAndroid && FMTVAndroid.natt) FMTVAndroid.natt(false); } catch (e) {}   // appens gamla nattläge stänger av Hej ORTI
+    skarm();
+    setInterval(skarm, 60000);
 
     var rort = function () { rord = Date.now(); };
     document.addEventListener('touchstart', rort, true);
@@ -277,36 +268,33 @@
     return false;
   }
   var nattNu = null;
-  function nattKoll() {
-    if (!window.FMTVAndroid || !FMTVAndroid.natt) return;   // äldre app utan nattläget
-    var n = arNatt(new Date());
-    if (n === nattNu) return;
-    nattNu = n;
-    try { FMTVAndroid.natt(n); } catch (e) {}
-    if (!n) { rorelse(); try { if (window.HejOrti) HejOrti.start(+(JSON.parse(ls('fmtv.prefs') || '{}')['hejorti.cutoff']) || 0); } catch (e2) {} }
-  }
   window.PaddanNatt = {nu: function () { return nattNu; }, ar: arNatt};
 
-  var RORELSE_MIN = 5, rorelseSist = '';
-  /** Vakten på med plattans val. bara = true: bara om något ändrats sedan den senast kom igång. */
-  function rorelse(bara) {
+  var NATT_MIN = 1, DAG_MIN = 5, skarmSist = '';
+  /** Skärmen efter klockan, med appens rörelsevakt (FMTVAndroid.rorelse: svart efter x minuter, tryck eller väckordet
+   *  väcker). Dagen: vakten av, alltid tänd. Natten: på utan kamera. Prefs 'rorelse.dag' = true ger vakten med kameran
+   *  även på dagen, som före 2026-12-28 (svart efter 'rorelse.min' minuter; 'rorelse.kamera' = false: utan kameran). */
+  function skarm() {
     if (!window.FMTVAndroid || !FMTVAndroid.rorelse) return;   // äldre app utan vakten: inget händer
-    var raw = {}, url = '', token = '';
+    var raw = {}, url = '', token = '', n = arNatt(new Date());
     try { raw = JSON.parse(ls('fmtv.prefs') || '{}') || {}; } catch (e) {}
+    var dag = !n && raw['rorelse.dag'] === true, kamera = dag && raw['rorelse.kamera'] !== false;
     try {
-      if (typeof Prefs !== 'undefined' && Prefs.hass) {
+      if (kamera && typeof Prefs !== 'undefined' && Prefs.hass) {   // bara kameran skickar något till Home Assistant
         url = String(Prefs.hass('url', '') || '').trim().replace(/\/+$/, '');
         token = String(Prefs.hass('token', '') || '').trim();
       }
     } catch (e) {}
-    var kamera = raw['rorelse.kamera'] !== false, pa = raw['rorelse.av'] !== true, min = +raw['rorelse.min'] || RORELSE_MIN;
+    nattNu = n;
+    var pa = n || dag, min = n ? NATT_MIN : +raw['rorelse.min'] || DAG_MIN;
     var val = JSON.stringify([kamera, pa, min, url, token]);
-    if (bara && val === rorelseSist) return;
-    rorelseSist = '';
+    if (val === skarmSist) return;
+    skarmSist = '';
     try { if (FMTVAndroid.rorelseKamera) FMTVAndroid.rorelseKamera(kamera); } catch (e) {}   // före vakten
     try {
       var svar = FMTVAndroid.rorelse(pa, min, url, token);
-      if (svar === 'ok' || svar === 'off') rorelseSist = val;
+      if (svar === 'ok' || svar === 'off') skarmSist = val;
+      if (svar === 'off') window.PaddanSvart = false;   // appen tänder utan händelsen 'vaken' när vakten stängs av
     } catch (e) {}
   }
   // Appens händelser: 'vila' (skärmen svart), 'vaken' (väckt), 'perm' (svar på frågan om kameran).
