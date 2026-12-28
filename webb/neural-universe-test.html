@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#02060D">
 <link rel="icon" href="ikoner/mytv-192.png">
-<title>O.R.T.I. — Neural Universe (testversion)</title>
+<title>O.R.T.I. — Neural Universe</title>
 <!--
-  O.R.T.I. Neural Universe, isolerad testversion (webb/neural-universe-test.html). Inte länkad från någon meny än.
+  O.R.T.I. Neural Universe (webb/neural-universe-test.html; namnet är kvar för att gamla länkar ska fungera).
+  Öppnas från Mer → O.R.T.I.:s hjärna, från ugglan och hjärnan mitt i ringen i Hem och från Mer → O.R.T.I. Roadmap.
   Moduler: neural/modell.js (datamodellen), neural/universum.js (3D-motorn och scenen), neural/granssnitt.js (gränssnittet).
   Data: kopplingar.json, roadmap-data.js och hjarna-data.js (samma som hjarna.html och roadmapen). Inga bibliotek, inga CDN, inga nycklar.
-  Adressval: ?niva=1 (stängd hjärna) ?niva=2 (universum) ?tv (presentationsläge) ?utanregister (testa saknad datakälla)
+  Adressval: ?dyk (ugglan, flyger in av sig själv) ?niva=1 (stängd hjärna) ?niva=2 (universum) ?tv (presentationsläge) ?utanregister (testa saknad datakälla)
   ORTI 3.0 (projektstatus, källa orti3-status.json): ?orti3 eller #orti3 öppnar statusen direkt; ?orti3=O3-E1 (etapp),
   ?orti3=O3-203 (uppgift), &fraga=Var%20är%20vi (visar det korta svaret). Se docs/orti3.md.
 -->
@@ -154,6 +155,8 @@ a{color:#8FD3F0}
 @media (prefers-reduced-motion:reduce){#guardian.go{opacity:0;transition:opacity .3s} #guardian.go #owl{transform:none!important}}
 #owl{width:min(420px,78vw);height:min(420px,78vw);position:relative}
 #owl .uggla-status{display:none}
+#owl .uggla-canvas{display:block;width:100%;height:auto} /* annars canvasens egna pixlar: beskuren uggla på skarpa skärmar */
+#guardian:not(.go) #owl{pointer-events:auto;cursor:pointer}
 #owl,#owl *{pointer-events:none} #owl{overflow:hidden;flex:none} #guardian .open{position:relative;z-index:2}
 @media (max-width:760px){#owl{width:min(300px,72vw);height:min(300px,72vw)}}
 #guardian h1{font-size:28px;font-weight:600;letter-spacing:.28em;margin:8px 0 4px;color:#E6F3FA;padding-left:.28em}
@@ -349,7 +352,7 @@ body.tv #top .title{font-size:20px}
 
 <header id="top">
   <a class="back" href="index.html" id="backlink"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>O.R.T.I.</a>
-  <div class="title">O.R.T.I. — Neural Universe<span class="badge">Testversion</span></div>
+  <div class="title">O.R.T.I. — Neural Universe</div>
   <div class="sp"></div>
   <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="q" type="search" placeholder="Sök eller fråga: Var är vi?" autocomplete="off" aria-label="Sök i O.R.T.I. eller fråga om ORTI 3.0"><div id="qres" class="glass hide" role="listbox"></div></div>
   <nav class="seg" id="views" aria-label="Visa">
@@ -418,10 +421,23 @@ body.tv #top .title{font-size:20px}
 </footer>
 
 <a href="index.html" id="tillbaka-mytv" hidden aria-label="Tillbaka till My TV">‹ My TV</a>
-<style>#tillbaka-mytv{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:9999;display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(7,21,36,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--gold);font-weight:600;text-decoration:none}#tillbaka-mytv[hidden]{display:none}</style>
+<style>#tillbaka-mytv{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:9999;display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(7,21,36,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--gold);font-weight:600;text-decoration:none}#tillbaka-mytv[hidden],body:not(.o3map-on):not(:has(#guardian:not(.go))) #tillbaka-mytv{display:none}</style>
 <script>
-// Tillbaka till My TV (2026-12-20): sidan öppnas från Mer → O.R.T.I. Roadmap; i appen på hemskärmen finns ingen bakåtknapp.
-(function(){var tb=document.getElementById('tillbaka-mytv');if(/[?&]tv\b/.test(location.search))return;if(/githack|jsdelivr|localhost|127\.0\.0\.1/.test(location.hostname)||location.protocol==='file:'){tb.hidden=false;if(window.WEBB_home)tb.href=window.WEBB_home('index.html');tb.addEventListener('click',function(e){if(history.length>1&&document.referrer){e.preventDefault();history.back()}})}})();
+// Tillbaka till My TV (2026-12-20). ‹ My TV syns vid ugglan och över roadmapkartan, där toppraden är dold; annars räcker
+// ‹ O.R.T.I. i toppraden (då täcker inget tidslinjen). Bakåt i historiken bara om vi kom från en annan sida än hjärnan.
+(function(){
+  var tb=document.getElementById('tillbaka-mytv'),bl=document.getElementById('backlink');
+  function hem(a){
+    if(window.WEBB_home)a.href=window.WEBB_home('index.html');
+    a.addEventListener('click',function(e){
+      var fran=document.referrer.split(/[?#]/)[0];
+      if(history.length>1&&fran&&fran!==location.href.split(/[?#]/)[0]){e.preventDefault();history.back()}
+    });
+  }
+  hem(bl);
+  if(/[?&]tv\b/.test(location.search))return;
+  if(/githack|jsdelivr|localhost|127\.0\.0\.1/.test(location.hostname)||location.protocol==='file:'){tb.hidden=false;hem(tb)}
+})();
 </script>
 <script src="roadmap-data.js"></script>
 <script src="hjarna-data.js"></script>

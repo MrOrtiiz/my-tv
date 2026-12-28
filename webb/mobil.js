@@ -44,6 +44,7 @@
     chev: '<path d="M9 6l6 6-6 6"/>',
     key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
     cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    hjarna: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.8"/><circle cx="8" cy="7.8" r="1.1"/><circle cx="16.6" cy="9" r="1.1"/><circle cx="9.2" cy="16.6" r="1.1"/><path d="M8.7 8.7l2 2M15.6 9.6l-2 1.4M9.8 15.6l1.2-2"/>',
     budget: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M3.5 9.5h17M7 14.5h4"/><circle cx="16.5" cy="14.5" r="1.3"/>',
     arshjul: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.8"/><path d="M12 3.5v4.7M20.5 12h-4.7M12 20.5v-4.7"/>',
     lager: '<path d="M3.5 20.5V9.2L12 4l8.5 5.2v11.3"/><path d="M7.5 20.5v-7.5h9v7.5M7.5 16.7h9"/>',
@@ -488,6 +489,7 @@
         ['sport', 'Sport', 'sport', function () { show('iptv/sport'); }],
         ['live', 'Live', 'live', function () { show('iptv/live'); }],
         ['filmer', 'Filmer', 'film', function () { show('iptv/films'); }],
+        ['hjarna', 'Hjärnan', 'hjarna', function () { openHjarnan(); }],
         ['garage', 'Garage', 'car', function () { show('bil'); }],
         ['jobbet', 'Jobbet', 'work', function () { show('jobb'); }],
         ['tvvy', 'TV-vyn', 'tv', function () { tvView('hemma'); }]
@@ -908,6 +910,8 @@
     return r;
   }
 
+  /** 3D-hjärnan (neural-universe-test.html), på grenens adress så att den alltid är den senaste. */
+  function openHjarnan() { location.href = (window.WEBB_home || String)('neural-universe-test.html'); }
   function tvView(flik) { location.href = (window.WEBB_home || String)('index.html') + '?vy=tv#' + flik; }
 
   /** Matchens kanaler i din IPTV-lista (tablå-id först, sedan namnet), i barca.json:s ordning (spanska först). */
@@ -1926,6 +1930,8 @@
       row(o, '<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 7.5l3 3"/><path d="M18 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>', 'O.R.T.I. Studio', 'Prova ändringar och skapa en prompt till Claude', function () {
         location.href = (window.WEBB_home || String)('studio.html');
       });
+      // 3D-hjärnan (Yuri 2026-12-28): börjar vid ugglan; trycket på ugglan eller hjärnan i Hem öppnar samma sida.
+      row(o, ICON.hjarna, 'O.R.T.I.:s hjärna', 'Hela O.R.T.I. i 3D: flyg in genom ugglan och res mellan solsystemen', openHjarnan);
       // Roadmapen (Yuri 2026-12-20): ORTI 3.0 med projektstatus i hjärnan (orti3-status.json); 2.0 ligger kvar som historik.
       row(o, '<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5"/><path d="M15 6.5V20"/>', 'O.R.T.I. Roadmap', 'ORTI 3.0: var vi är, vad som är kvar och processen', function () {
         location.href = (window.WEBB_home || String)('neural-universe-test.html?orti3=karta');

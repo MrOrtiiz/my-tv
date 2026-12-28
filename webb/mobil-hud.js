@@ -261,10 +261,14 @@ window.MobilHud = (function () {
       if (v === 'uggla' && window.OrtiUggla) {
         // Som på TV:n (shared/uggla.css #ugglaplats.mitt): 340 px bred i atomens 480, bildens mitt på atomens mitt.
         var UW = Math.round(ATOM * 340 / 480), UH = Math.round(UW * 870 / 1000);
-        asEl = el('div', 'hc-uggla', wrap);
+        // Tryck = in genom ugglan till 3D-hjärnan (Yuri 2026-12-28); ?dyk startar flygningen av sig själv.
+        asEl = el('button', 'hc-uggla', wrap);
+        asEl.type = 'button';
+        asEl.setAttribute('aria-label', 'Öppna O.R.T.I.:s hjärna');
         asEl.style.width = UW + 'px'; asEl.style.left = (CX - UW / 2) + 'px'; asEl.style.top = (CY - UH / 2) + 'px';
         ugg = OrtiUggla.mount(asEl, {detail: 'mobil', shown: false, calm: function () { return reduce; }});
         ugg.set(lage); ugg.show(true);
+        asEl.onclick = function () { location.href = (window.WEBB_home || String)('neural-universe-test.html?dyk'); };
       } else if (v === 'hjarna') {
         var D = Math.round(HUD * 0.97);
         asEl = el('button', 'hc-hjarna', wrap);
@@ -275,7 +279,7 @@ window.MobilHud = (function () {
         fr.title = 'O.R.T.I.:s hjärna'; fr.setAttribute('tabindex', '-1'); fr.setAttribute('aria-hidden', 'true');
         fr.src = 'hjarna.html?mini';
         fr.onload = function () { var h = brainWin(); if (h) h.pause(!on); };
-        asEl.onclick = function () { location.href = (window.WEBB_home || String)('hjarna.html'); };
+        asEl.onclick = function () { location.href = (window.WEBB_home || String)('neural-universe-test.html?niva=1'); };
       } else if (v === 'selma' && window.OrtiSelma) {
         // SELMA (webb/selma-assistent.js): Yuris emblem utan runorna, centrerat och levande som ugglan, samma lägen.
         // Tryck = prata med SELMA (Connect, flik O.R.T.I.).

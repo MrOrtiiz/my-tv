@@ -380,9 +380,15 @@ Data, så att allt följer med av sig själv:
   commit som rör komponentens filer, annars första commit som nämner den; nya kopplingar utan datum där använder
   `registrerad`).
 
-## O.R.T.I. Neural Universe, testversion (`neural-universe-test.html`, 2026-12-11)
+## O.R.T.I. Neural Universe, 3D-hjärnan (`neural-universe-test.html`, 2026-12-11, i menyerna sedan 2026-12-28)
 
-Isolerad testversion, inte länkad från någon meny och inte i produktion förrän Yuri godkänt den. Fem nivåer:
+Filen heter fortfarande `-test`, så att gamla länkar fungerar. Vägar in (allt i `webb/`, inget på TV:arna):
+- Mer → O.R.T.I.:s hjärna, i mobilvyn och TV-vyn: börjar vid ugglan.
+- Ugglan mitt i ringen (Hem i mobilvyn, fliken Hemma i TV-vyn): `?dyk`, flyger in av sig själv.
+- Hjärnan mitt i ringen: `?niva=1`, den stängda hjärnan direkt.
+- Knappen Hjärnan går att lägga till överst i Hem (Mer → Ordna knappar och rutor i Hem).
+
+Fem nivåer:
 Neural Guardian (ugglan, `shared/uggla.js`) → Neural Core (stängd hjärna, tio färgkluster) → Neural Universe (tio
 solsystem, morph i fem faser, ca 4,6 s, Hoppa över, omvänd vid stängning) → Solar System → Component Focus.
 - Moduler: `neural/modell.js` (normaliserad datamodell ur `kopplingar.json`, `roadmap-data.js`, `hjarna-data.js`;
@@ -392,15 +398,15 @@ solsystem, morph i fem faser, ca 4,6 s, Hoppa över, omvänd vid stängning) →
 - Områdesfärg och statusring hålls isär: planeten har områdets färg, ringen visar status (heldragen installerat,
   streckad kommer, prickad förslag, röd båge krock, grön båge lösning).
 - Kopplingarna saknar riktning i källorna, så uppströms/nedströms visas inte (panelen säger det).
-- Adressval: `?niva=1`, `?niva=2`, `?tv` (presentation), `?utanregister` (test av saknad källa), `?lod` (fast detaljnivå).
-- Kvar till produktion: koppla in i `hjarna.html`/menyerna och ugglans knapp, jämföra med designbilden.
+- Adressval: `?dyk`, `?niva=1`, `?niva=2`, `?tv` (presentation), `?utanregister` (test av saknad källa), `?lod` (fast detaljnivå).
+- `hjarna.html` finns kvar som miniatyren i ringen (`?mini`) och i Roadmap 2.0 (historik).
 - ORTI 3.0 (2026-12-12, grenen `claude/orti3-status`): projektstatus för den nya roadmapen i samma sida, knappen
   ORTI 3.0, `?orti3`. Källan är `webb/orti3-status.json`. Allt om det: `docs/orti3.md`.
 
 ## Assistenten mitt i ringen (Mer → Utseende → Assistenten, 2026-12-10)
 
 Kärnan (atomen, standard), Ugglan (`shared/uggla.js`) eller Hjärnan (`hjarna.html?mini`, en liten roterande sfär utan
-knappar; tryck öppnar `hjarna.html`). Sparas per enhet i `webb.utseende` (`assistent`), följer inte med valvet.
+knappar). Tryck på ugglan eller hjärnan öppnar 3D-hjärnan (`neural-universe-test.html`). Sparas per enhet i `webb.utseende` (`assistent`), följer inte med valvet.
 - Mobilvyn: `mobil-hud.js` (`Core` → `setAssist`, `MobilHud.setAssist`); atomen döljs bara, ringen och tiden är desamma.
   Hjärnan pausas när kärnan står still.
 - TV-vyn, fliken Hemma: `tv-web.js` läser valet (och `storage`-händelsen): Ugglan via TV:ns eget `Prefs orti.visas`,

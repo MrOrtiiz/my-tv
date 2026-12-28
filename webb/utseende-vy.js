@@ -164,7 +164,7 @@ window.OrtiUtseendeVy = (function () {
     var asub = el('p', 'ut-sub', root);
     function aText() {
       var v = U.cfg().assistent;
-      asub.textContent = v === 'uggla' ? 'Ugglan står mitt i ringen i stället för atomen och visar O.R.T.I.:s läge.'
+      asub.textContent = v === 'uggla' ? 'Ugglan står mitt i ringen i stället för atomen och visar O.R.T.I.:s läge. Tryck på den för att flyga in i hjärnan.'
         : v === 'hjarna' ? 'O.R.T.I.:s hjärna roterar mitt i ringen: hela O.R.T.I. som ljuspunkter i en glassfär. Tryck på den för att öppna hjärnan.'
         : 'Atomkärnan mitt i ringen, som på The Frame.';
     }

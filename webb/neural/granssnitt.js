@@ -21,7 +21,7 @@ const ICON = {
 const MODES = [['sphere', 'Neural Sphere'], ['universe', 'Neural Universe'], ['tree', 'Intelligence Tree'], ['network', 'Network View'], ['evolution', 'Evolution View']];
 
 let model, nav = {level: 0, area: null, comp: null}, hist = [];
-let tab = 'oversikt', analysisMode = 'direkt', qSel = 0, qList = [], playing = 0, owl = null, morphWatch = 0, hintT = 0;
+let tab = 'oversikt', analysisMode = 'direkt', qSel = 0, qList = [], playing = 0, owl = null, morphWatch = 0, hintT = 0, dykt = false;
 NU.todayT = (() => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); })();
 
 NU.loadModel(m => {
@@ -53,9 +53,12 @@ function mountGuardian() {
   try { if (window.OrtiUggla) { owl = OrtiUggla.mount($('owl'), {detail: MOBILE() ? 'mobil' : 'dator'}); owl.set('redo'); } } catch (e) { owl = null; }
   S.Mgoal = 0; S.M = 0; S.goal.dist = 14; S.cam.dist = 14;
   $('b-open-brain').onclick = openFromGuardian;
+  $('owl').onclick = openFromGuardian;
+  if (QS.has('dyk')) setTimeout(openFromGuardian, 700);   // från ugglan i Hem: flygningen börjar av sig själv
   setTimeout(() => $('b-open-brain').focus(), 300);
 }
 function openFromGuardian() {
+  if (dykt) return; dykt = true;
   try { owl && owl.set('tanker'); } catch (e) {}
   const el = $('owl'), r = el.getBoundingClientRect();
   go(1, null, null, true);
