@@ -3,17 +3,17 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 21,
+    "revision": 22,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-28T01:40:00Z",
+  "uppdaterad": "2026-12-28T01:45:00Z",
   "verifierad": {
-    "tid": "2026-12-28T01:40:00Z",
+    "tid": "2026-12-28T01:45:00Z",
     "av": "Claude",
     "underlag": [
       "28 dec (GitHub): 3D-hjärnan är införd i webben (förfrågan 76, godkänd av Yuri): egen rad i Mer och bakom ugglan mitt i ringen. Testad av Claude i Chrome i mobil- och datorstorlek, inte kontrollerad av Claude på en riktig iPhone.",
-      "28 dec: ritningen för den centrala brevlådan (O3-206) är godkänd av Yuri. Koden är byggd och testad av Claude och väntar på Yuris godkännande (förfrågan 10 i Core). Inget är installerat på Mac minin än.",
+      "28 dec 02:43 (Claude, kontrollerat på Mac minin): den centrala brevlådan (O3-206) är godkänd av Yuri (förfrågan 10 i Core) och installerad. Hjärnan och båda dörrarna svarar, och brevlådan släpper inte in någon utan biljett. Meddelandena i brevlådan är inte lästa av Claude än, och nattkopians första meddelande är inte kontrollerat än.",
       "27 dec (GitHub): projektorns kod (förfrågan 69 i main och 70 i webben) är godkänd och införd. Projektorn är inte kopplad eller provad än.",
       "27 dec 00:08 (Yuris skärmbild av Valvet på MacBook): webben på MacBooken hämtar 4 nycklar från hjärnan på Mac minin via Tailscale (förfrågan 71 införd i webben), och ett skydd hindrar att en äldre version av webben tar bort kopplingen. Yuri provade iPhonen 27 dec 00:34 och säger att det fungerar (ingen skärmbild). Projektorns del (förfrågan 69 och 70) väntar på Yuris godkännande. Ändringen som låter dörren hemma vänta in nätverket efter omstart är införd i Core och installerad på Mac minin; Claude kontrollerade att allt svarar.",
       "Claude 26 dec 21:58 (kontrollerat på Mac minin): omstartsprov med allt igång. Hjärnan, dörren hemma, Tailscale-dörren och Tailscale startade själva utan inloggning; brandväggen på.",
@@ -718,7 +718,7 @@
         "implementerad": true,
         "granskad": false,
         "testad": true,
-        "driftsatt": false
+        "driftsatt": true
       },
       "beroenden": [
         "O3-203"
@@ -728,15 +728,15 @@
         "max": 35
       },
       "kvar": {
-        "min": 2,
-        "max": 8
+        "min": 1,
+        "max": 6
       },
       "osakerhet": "hog",
       "omrade": "framtid",
       "komponenter": [
         "k:server"
       ],
-      "text": "Central brevlåda i Core där delarna i ORTI lämnar och hämtar korta lägesmeddelanden. Ritningen godkänd av Yuri 28 dec. Byggd och testad 28 dec: egen fil som bara finns hemma, en biljett styr vad varje del får lämna och läsa, meddelanden sparas i 7 dagar, bara information och aldrig order till huset. Nattkopian och de två dörrarna är de första som lämnar meddelanden. Kvar: Yuri godkänner koden, installation på Mac minin, kontroll av första nattens meddelande, sedan datorn hemma. (Dörren och flytten av nycklarna är en egen punkt, O3-211.)",
+      "text": "Central brevlåda i Core där delarna i ORTI lämnar och hämtar korta lägesmeddelanden. Ritningen godkänd av Yuri 28 dec. Byggd och testad 28 dec: egen fil som bara finns hemma, en biljett styr vad varje del får lämna och läsa, meddelanden sparas i 7 dagar, bara information och aldrig order till huset. Nattkopian och de två dörrarna är de första som lämnar meddelanden. Godkänd av Yuri och installerad på Mac minin 28 dec. Kvar: kontroll av första nattens meddelande, sedan datorn hemma. (Dörren och flytten av nycklarna är en egen punkt, O3-211.)",
       "blockerare": null,
       "verifiering": null,
       "markning": "verifierat",
@@ -1723,8 +1723,8 @@
   ],
   "nastaSteg": [
     {
-      "text": "Brevlådan: Yuri godkänner koden (förfrågan 10 i Core), sedan installeras den på Mac minin.",
-      "ansvarig": "Yuri och Claude",
+      "text": "Brevlådan: kontrollera nattkopians första meddelande, sedan låta datorn hemma lämna sitt läge.",
+      "ansvarig": "Claude och Yuri",
       "uppgift": "O3-206"
     },
     {
