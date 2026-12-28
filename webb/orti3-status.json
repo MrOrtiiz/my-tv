@@ -3,11 +3,11 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 25,
+    "revision": 26,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-28T02:29:00Z",
+  "uppdaterad": "2026-12-28T13:45:00Z",
   "verifierad": {
     "tid": "2026-12-28T02:29:00Z",
     "av": "Claude",
@@ -752,9 +752,9 @@
       "namn": "Core del 3: AI-router",
       "ansvarig": "Claude",
       "granskare": "GPT",
-      "status": "planerad",
+      "status": "pagar",
       "steg": {
-        "implementerad": false,
+        "implementerad": true,
         "granskad": false,
         "testad": false,
         "driftsatt": false
@@ -767,8 +767,8 @@
         "max": 45
       },
       "kvar": {
-        "min": 15,
-        "max": 45
+        "min": 4,
+        "max": 15
       },
       "osakerhet": "hog",
       "omrade": "framtid",
@@ -776,10 +776,10 @@
         "k:server",
         "k:claude-api"
       ],
-      "text": "Växeln som väljer vilken AI (lokal eller i molnet) som svarar på en fråga. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "text": "Växeln i Core som väljer vilken AI som svarar på en fråga: en som körs hemma på Mac minin eller Claude i molnet. Ritningen godkänd av Yuri 28 dec. Byggd 28 dec och väntar på Yuris godkännande (förfrågan 12 i Core). Grundläget är att frågan stannar hemma, molnet är avstängt med taket 0 kr, växeln svarar bara med text och frågor sparas inte. Kvar: installera Ollama och modellen Gemma 4 på Mac minin, prova 20 frågor på svenska, en frågeruta i webben och Yuris beslut om molnet.",
       "blockerare": null,
       "verifiering": null,
-      "markning": "forslag",
+      "markning": "verifierat",
       "enkelt": "En växel som väljer vilken AI som ska svara: den hemma på Mac minin eller den i molnet.",
       "konsekvens": "Allt går till molnet och kostar per fråga.",
       "risk": "Fel val kan skicka privata uppgifter till molnet. Kostnadstak behövs."
@@ -1731,6 +1731,11 @@
       "text": "Brevlådan: kontrollera nattkopians första meddelande. 3D-hjärnan visar vad som är igång (O3-304) och är provad mot den riktiga brevlådan. Granskning återstår.",
       "ansvarig": "Claude och Yuri",
       "uppgift": "O3-206"
+    },
+    {
+      "text": "AI-växeln: godkänna koden, installera AI:n på Mac minin och prova 20 frågor på svenska.",
+      "ansvarig": "Yuri och Claude",
+      "uppgift": "O3-207"
     },
     {
       "text": "Steg 2 i Core del 2: koppla projektorn till hjärnan och prova en film och en kanal när projektorn är ledig. Koden är redan godkänd och införd.",
