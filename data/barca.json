@@ -1,5 +1,5 @@
 {
- "updated": 1798420375447,
+ "updated": 1798457945341,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -51,15 +51,14 @@
   "thesportsdb: HTTPError"
  ],
  "guide": {
-  "channels": 5766,
-  "programmes": 288071,
-  "barca_listings": 65,
-  "until": "2026-12-29T03:30:00+01:00"
+  "channels": 5771,
+  "programmes": 285859,
+  "barca_listings": 54,
+  "until": "2026-12-29T14:00:00+01:00"
  },
  "barca_titles_seen": [
   "12-28 14:00 | Fudbal – Španska liga: Barcelona – Alaves  | 120 min",
   "12-28 22:00 | Fudbal – Španska liga: Malaga – Barcelona  | 120 min",
-  "12-28 09:00 | Nogomet U13 (Gran Canaria): Barcelona - Elche  | 25 min",
   "12-28 17:00 | Nogomet U13 (Gran Canaria): Barcelona - Leverkusen  | 25 min",
   "12-28 19:25 | Španjolska košarka: Barcelona - Real Madrid  | 95 min",
   "12-28 14:00 | Barcelona-Real Madrid  | 120 min",
@@ -68,20 +67,21 @@
   "12-28 12:55 | PSC '26: Barcelona Club Div Race 1  | 60 min",
   "12-28 13:55 | PSC '26: Barcelona Sport Div Race 2  | 60 min",
   "12-28 14:55 | PSC '26: Barcelona Club Div Race 2  | 60 min",
-  "12-28 10:00 | UEFA Champions League: Barcelona - Aston Villa  | 120 min",
   "12-28 14:00 | UŽIVO: Nogomet U13 (Gran Canaria): Barcelona - Espanyol  | 30 min",
   "12-28 23:40 | Euroleague: Asvel - Barcelona  | 95 min",
-  "12-28 09:45 | Španjolska košarka: Barcelona - Real Madrid  | 95 min",
   "12-28 23:35 | Španjolska liga: Barcelona - Atletico Madrid  | 110 min",
   "12-28 14:00 | Liga Acb 26/27 - Barcelona x Real Madrid  | 120 min",
   "12-28 14:00 | Liga Acb 26/27 - Barcelona x Real Madrid  | 120 min",
   "12-28 14:00 | Liga Acb 26/27 - Barcelona x Real Madrid  | 120 min",
-  "12-28 10:00 | UEFA Champions League: Barcelona - Aston Villa  | 120 min",
   "12-28 18:45 | Sabah vs Barcelona  | 134 min",
   "12-28 14:00 | Barcelona-Real Madrid  | 120 min",
   "12-29 00:10 | Fussball: FC Barcelona - Aston Villa FC  | 200 min",
-  "12-28 01:50 | Padel, Svjetska serija Barcelona finale M  | 180 min",
-  "12-28 08:00 | Košarka – Španska liga: Barcelona – Real Madrid  | 120 min"
+  "12-28 22:00 | ŠPANSKA LIGA: Barcelona - Real Sociedad, snimak 19.12., fudbal  | 120 min",
+  "12-28 10:50 | LaLiga 21/22: R Madrid v Barcelona  | 120 min",
+  "12-28 12:50 | LaLiga 22/23: R Madrid v Barcelona  | 120 min",
+  "12-28 14:50 | LaLiga 23/24: R Madrid v Barcelona  | 120 min",
+  "12-28 16:50 | LaLiga 24/25: R Madrid v Barcelona  | 120 min",
+  "12-28 18:50 | LaLiga 24/25: Barcelona v R Madrid  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
