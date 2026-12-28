@@ -206,7 +206,7 @@ function kolla(tvinga) {
   return kollar;
 }
 
-NU.lage = {kolla, kollar: () => !!kollar, kolladAt: () => kolladAt, brevlada: () => brevlada};
+NU.lage = {varfor: () => (VARFOR[brevlada] && brevlada !== 'kollar' ? VARFOR[brevlada] : ''), kolla, kollar: () => !!kollar, kolladAt: () => kolladAt, brevlada: () => brevlada};
 const start = () => {
   kolla();
   setInterval(() => { if (!document.hidden) kolla(); }, MIN);
