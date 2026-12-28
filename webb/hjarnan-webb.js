@@ -45,6 +45,17 @@ var HjarnanWebb = (function () {
         function (e) { clearTimeout(t); throw e; });
   }
 
+  /** En fråga till hjärnan med webbens biljett (3D-hjärnan läser brevlådan). → {status, body}. Biljetten lämnas aldrig ut. */
+  function fraga(path, ms) {
+    var c = cfg(), s = read(ST, {}) || {};
+    if (!c) return Promise.reject(new Error('inte kopplad'));
+    if (s.av && s.biljett === c.biljett.slice(-6)) return Promise.resolve({status: 401, body: {}});
+    return get(c, path, ms).then(function (r) {
+      if (r.status === 401) write(ST, {at: Date.now(), nas: true, av: true, biljett: c.biljett.slice(-6), err: 'hjärnan sa nej (401)', antal: c.nycklar.length});
+      return r;
+    });
+  }
+
   var busy = null;
   /** Hämtar från hjärnan. Svarar {ok, changed, nas, av, err}. Nås den inte ändras ingenting (valvet gäller). */
   function hamta(force) {
@@ -103,5 +114,5 @@ var HjarnanWebb = (function () {
     document.addEventListener('visibilitychange', function () { if (!document.hidden) kor(); });
   }
 
-  return {parse: parse, on: function () { return !!cfg(); }, status: status, hamta: hamta, koppla: koppla, kopplaUr: koppla_ur, tillatna: TILLATNA};
+  return {parse: parse, on: function () { return !!cfg(); }, status: status, hamta: hamta, fraga: fraga, koppla: koppla, kopplaUr: koppla_ur, tillatna: TILLATNA};
 })();

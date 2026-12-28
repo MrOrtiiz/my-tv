@@ -773,6 +773,18 @@ function drawBodies(STT) {
       if (c.hasSolution) { ctx.strokeStyle = rgba(S.statusRgb.losning, ringA * .85); ctx.lineWidth = .9 * DPR; ctx.beginPath(); ctx.arc(b.x, b.y, rr + 3 * DPR, Math.PI * .15, Math.PI * .85); ctx.stroke(); }
       if (S.time != null && c.appearAt && c.appearAt > (NU.todayT || Date.now())) { ctx.strokeStyle = rgba(S.statusRgb.kommer, ringA * .5); ctx.setLineDash([1 * DPR, 3 * DPR]); ctx.beginPath(); ctx.arc(b.x, b.y, rr + 6 * DPR, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
     }
+    // driftstatus (neural/lage.js): litet märke uppe till höger, bara på delar som kollas. Fylld = igång, kryss = avstängd,
+    // tom = okänd, så att läget syns även utan färg. Inte när tidslinjen visar en annan dag.
+    const lv = NU.live.data[c.id];
+    if (lv && ringA > .03 && S.time == null) {
+      const mr = Math.max(3 * DPR, Math.min(5.5 * DPR, r * .3)), mx = b.x + (r + 3.2 * DPR) * .72, my = b.y - (r + 3.2 * DPR) * .72;
+      ctx.globalAlpha = clamp(ringA, 0, 1); ctx.fillStyle = '#02060D'; ctx.beginPath(); ctx.arc(mx, my, mr + 1.5 * DPR, 0, TAU); ctx.fill();
+      ctx.fillStyle = ctx.strokeStyle = NU.live.colors[lv.state]; ctx.lineWidth = 1.3 * DPR;
+      ctx.beginPath(); ctx.arc(mx, my, lv.state === 'online' ? mr : mr - .6 * DPR, 0, TAU);
+      if (lv.state === 'online') ctx.fill(); else ctx.stroke();
+      if (lv.state === 'offline') { const q = mr * .4; ctx.beginPath(); ctx.moveTo(mx - q, my - q); ctx.lineTo(mx + q, my + q); ctx.moveTo(mx + q, my - q); ctx.lineTo(mx - q, my + q); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+    }
     // demonstrationstillstånd: bara berörda komponenter markeras
     if (S.demo && S.hitSet && S.hitSet.has(c.id)) {
       const col = STT.hit === 'lost' ? S.statusRgb.losning : STT.hit === 'fel' ? S.statusRgb.krock : S.cream;

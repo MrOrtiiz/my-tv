@@ -332,6 +332,15 @@ body.o3map-on #top,body.o3map-on #o3{visibility:hidden}
   .mgates{grid-template-columns:1fr}
 }
 body.tv #o3{display:flex!important}
+/* driftstatus (neural/lage.js): form och färg, så att läget syns även utan färg */
+.lv{position:relative;width:10px;height:10px;border-radius:50%;flex:none;display:inline-block;box-sizing:border-box;border:1.5px solid currentColor;color:#9FB2C0}
+.lv.online{color:#4ED6A0;background:currentColor}.lv.offline{color:#FF5A5F}
+.lv.offline::after{content:"";position:absolute;left:-1.5px;top:2.75px;width:10px;height:1.5px;background:currentColor;transform:rotate(-45deg)}
+.lvh{display:contents}.lvt{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.list button>small:has(.lvh),#lagesec .list small{flex:none}.list button>span{min-width:0}
+.lvsum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;margin-bottom:6px}
+.lvfot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}.lvfot button[disabled]{opacity:.6}
+.lvcard h4{margin:0}.lvcard p{margin:6px 0 0}.lvh3{font-size:12px;color:var(--dim);margin:16px 0 0}
 @media (min-width:2400px){#o3{width:440px}}
 /* TV och presentation: minimalt gränssnitt */
 body.tv #left,body.tv #b-left,body.tv #right,body.tv #crumbs,body.tv .search,body.tv .seg,body.tv #bottom .wide,body.tv #hint{display:none!important}
@@ -371,6 +380,7 @@ body.tv #top .title{font-size:20px}
   <canvas id="mini" aria-label="Den stängda hjärnan. Tryck för att stänga hjärnan."></canvas>
   <div class="sec o3left" id="o3sec" aria-live="polite"></div>
   <div class="sec" style="margin-top:8px"><div class="big" id="total">–</div><div class="muted small" id="totalsub">komponenter</div></div>
+  <div class="sec" id="lagesec"></div>
   <div class="sec"><h3>Status</h3><div class="chips" id="statuschips"></div></div>
   <div class="sec"><h3>Visualisering</h3><div class="modes" id="modes"></div></div>
   <div class="sec"><h3>Områden</h3><div class="chips" id="areachips"></div></div>
@@ -448,5 +458,8 @@ body.tv #top .title{font-size:20px}
 <script src="neural/orti3.js"></script>
 <script src="neural/orti3-vy.js"></script>
 <script src="neural/orti3-karta.js"></script>
+<script>window.HJARNAN_WEBB_NO_AUTO=true</script>
+<script src="hjarnan-webb.js"></script>
+<script src="neural/lage.js"></script>
 </body>
 </html>

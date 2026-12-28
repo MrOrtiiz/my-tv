@@ -43,9 +43,9 @@
       "filer": ["proxy/strom/", "proxy/hem/"], "registrerad": "2026-12-03"
     },
     {
-      "id": "hemrela", "namn": "Hemreläet (Mac mini)", "kategori": "server", "status": "planerad",
-      "vad": "IPTV-leverantören nekar strömmar från Cloudflare (407). Reläet på Macen hämtar kanaler och filmer från hemadressen åt strömproxyn, genom en Cloudflare Tunnel (cloudflared, tillfällig trycloudflare.com-adress som anmäls till strömproxyn var 5:e minut). Byggt och testat, inte uppsatt: väntar på Mac minin (Yuris beslut 2026-12-03; MacBook Air somnar med locket stängt). Tills dess spelar inte strömmar på webben, listor och tablå fungerar.",
-      "var": ["Webb", "Mobil", "Mac minin"], "konto": "Cloudflare (Tunnel utan konto + KV orti-strom-hem i Worker orti-strom)",
+      "id": "hemrela", "namn": "Hemreläet", "kategori": "server", "status": "aktiv",
+      "vad": "IPTV-leverantören nekar strömmar från Cloudflare (407). Reläet hemma hämtar kanaler och filmer från hemadressen åt strömproxyn, genom en Cloudflare Tunnel (cloudflared, tillfällig trycloudflare.com-adress som anmäls till strömproxyn var 5:e minut). Körs på datorn hemma sedan 2026-12-08. 3D-hjärnan visar om det är igång (webb/neural/lage.js).",
+      "var": ["Webb", "Mobil", "Hemma"], "konto": "Cloudflare (Tunnel utan konto + KV orti-strom-hem i Worker orti-strom)",
       "nycklar": [], "utanforValvet": "Reläets hemlighet ligger i ~/Library/Application Support/ORTI-hemrela/config.json på Macen och som HEM_SECRET i Cloudflare.",
       "filer": ["proxy/hem/"], "registrerad": "2026-12-03"
     },
@@ -465,9 +465,9 @@
       "filer": ["webb/hjarnan-webb.js"], "registrerad": "2026-12-26"
     },
     {
-      "id": "server", "namn": "O.R.T.I.-servern (Mac mini + PC)", "kategori": "planerat", "status": "planerad",
-      "vad": "Egen server för O.R.T.I. med Tailscale, AI-bryggan (LiteLLM, Ollama som reserv) och minnet. Home Assistant bor på PC:n (beslut 2026-12-10, ingen EliteDesk); Mac minin blir Core.",
-      "var": ["Hemma"], "konto": "", "nycklar": [], "utanforValvet": "", "registrerad": "2026-12-03"
+      "id": "server", "namn": "Mac minin (O.R.T.I.-servern)", "kategori": "planerat", "status": "aktiv",
+      "vad": "Egen server för O.R.T.I. med Tailscale, AI-bryggan (LiteLLM, Ollama som reserv) och minnet. Home Assistant bor på PC:n (beslut 2026-12-10, ingen EliteDesk); Mac minin kör Core (nycklarna och minnet) sedan 2026-12-23 och den centrala brevlådan sedan 2026-12-28. 3D-hjärnan på webben läser brevlådan (bara ämnena status och kopia, via Tailscale med webbens biljett) och visar vad som är igång: webb/neural/lage.js.",
+      "var": ["Hemma"], "konto": "", "nycklar": [], "utanforValvet": "", "filer": ["webb/hjarnan-webb.js", "webb/neural/lage.js"], "registrerad": "2026-12-03"
     },
     {
       "id": "paddan-bilder", "namn": "Paddan-bilder (bildspel i Paddans skärmsläckare)", "kategori": "hem", "status": "aktiv",

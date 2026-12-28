@@ -20,6 +20,8 @@ def page(b, url, w=1440, h=900, mobile=False, route=None):
     p = ctx.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
     p.on('console', lambda m: m.type == 'error' and 'favicon' not in m.text and errs.append(m.text))
+    # driftstatusen (neural/lage.js) frågar de egna servrarna: svara lokalt, så att testet inte hänger på nätet
+    p.route(re.compile(r'^https://(orti-(valv|relay)\.|ntfy\.sh)'), lambda r: r.fulfill(status=200, headers={'access-control-allow-origin': '*'}, body='{}'))
     if route: p.route('**/orti3-status.json', route)
     p.goto(url); p.wait_for_function('window.__nu && window.__o3 && window.__o3.res().state !== "laddar"', timeout=20000)
     p.wait_for_timeout(1200)

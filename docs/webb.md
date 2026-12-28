@@ -392,11 +392,17 @@ Fem nivåer:
 Neural Guardian (ugglan, `shared/uggla.js`) → Neural Core (stängd hjärna, tio färgkluster) → Neural Universe (tio
 solsystem, morph i fem faser, ca 4,6 s, Hoppa över, omvänd vid stängning) → Solar System → Component Focus.
 - Moduler: `neural/modell.js` (normaliserad datamodell ur `kopplingar.json`, `roadmap-data.js`, `hjarna-data.js`;
-  `NU.live` är kroken för framtida liveövervakning), `neural/universum.js` (Canvas 2D med egen 3D-projektion,
+  `NU.live` håller driftstatusen), `neural/universum.js` (Canvas 2D med egen 3D-projektion,
   lägena Sphere, Universe, Tree, Network, Evolution), `neural/granssnitt.js` (paneler, sök, filter, beroendeanalys,
   tidslinje, demonstrationstillstånd, utvecklingspanel sparad i `orti.neural.v1`).
 - Områdesfärg och statusring hålls isär: planeten har områdets färg, ringen visar status (heldragen installerat,
   streckad kommer, prickad förslag, röd båge krock, grön båge lösning).
+- Driftstatus (`neural/lage.js`, O3-304, 2026-12-28): igång, avstängd eller okänd per del. Läser brevlådan i hjärnan på
+  Mac minin (`HjarnanWebb.fraga`, ämnena `status` och `kopia`), hjärnans `/halsa`, de egna servrarnas öppna hälsosidor
+  och strömproxyns `/_hem`, varje respektive var femte minut när sidan syns. Ett besked gäller i 15 minuter. **Tyst och
+  `svarar-inte` är okänd, aldrig avstängd**; avstängd kräver att delen själv lämnat `avstangd`. Okända avsändare visas
+  inte, och inga adresser. Ny del: lägg avsändaren i `TILLATNA` och koppla den till en komponent i `raknaUt`.
+  Test: `node tools/hjarnan/test-lage.mjs` och `python3 tools/hjarnan/test_lage_vy.py`.
 - Kopplingarna saknar riktning i källorna, så uppströms/nedströms visas inte (panelen säger det).
 - Adressval: `?dyk`, `?niva=1`, `?niva=2`, `?tv` (presentation), `?utanregister` (test av saknad källa), `?lod` (fast detaljnivå).
 - `hjarna.html` finns kvar som miniatyren i ringen (`?mini`) och i Roadmap 2.0 (historik).
