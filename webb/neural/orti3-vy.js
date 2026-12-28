@@ -168,7 +168,7 @@ function overview() {
   h += grp('Verifierat klart', R.klara);
   h += `<div class="card"><h4>Beslut som behövs från Yuri: ${R.beslut.length}</h4><p>${esc(R.beslut[0] ? R.beslut[0].fraga : '')}</p><button type="button" class="ib" data-tab="hinder">Visa hinder och beslut</button></div>`;
   h += `<a class="ib" href="orti3-genomgang.html" style="margin:6px 0 4px;text-decoration:none">▶︎ Spela genomgången: alla steg som är kvar</a>`;
-  h += `<div class="note">Projektstatus, inte driftstatus: att något är installerat säger inte om det är online. Ingen liveövervakning är inkopplad än (O3-304).</div>`;
+  h += `<div class="note">Projektstatus, inte driftstatus: att något är installerat säger inte om det är online. Det som är igång just nu står i översikten till vänster.</div>`;
   return h;
 }
 
@@ -196,9 +196,9 @@ function taskDetail(u) {
   h += u.verifiering ? `<div class="card"><h4>Verifiering</h4><p>${esc(u.verifiering.underlag)}</p><div class="muted small">${esc(u.verifiering.av)} · ${esc(O3.fmtTime(u.verifiering.tid))}</div></div>` : `<div class="note">Ingen verifiering ännu.</div>`;
   const A = m.areaById[u.omrade];
   h += `<h3 class="o3h">Berörd del av hjärnan</h3>`;
-  if (A) h += `<div class="list"><button type="button" data-area3="${A.id}"><span class="dot" style="background:${A.color}"></span>${esc(A.name)}<small>Solsystem</small></button>${cs.map(c => { const lv = NU.live.get(c.id); return `<button type="button" data-comp="${esc(c.id)}"><span class="ring ${c.status}" style="color:${m.areaById[c.area].color}"></span>${esc(c.name)}<small>${NU.STATUS[c.status].n} · ${NU.live.states[lv.state]}</small></button>`; }).join('')}</div>`;
+  if (A) h += `<div class="list"><button type="button" data-area3="${A.id}"><span class="dot" style="background:${A.color}"></span>${esc(A.name)}<small>Solsystem</small></button>${cs.map(c => { return `<button type="button" data-comp="${esc(c.id)}"><span class="ring ${c.status}" style="color:${m.areaById[c.area].color}"></span>${esc(c.name)}<small>${NU.STATUS[c.status].n} · ${NU.liveHtml('rad', c.id)}</small></button>`; }).join('')}</div>`;
   if (missing.length) h += `<div class="note">Finns inte i hjärnans källor: ${missing.map(esc).join(', ')}.</div>`;
-  h += `<div class="note">Status i källan (installerat, kommer) är projektstatus. Driftstatus visas som okänd tills liveövervakningen är inkopplad.</div>`;
+  h += `<div class="note">Status i källan (installerat, kommer) är projektstatus. Driftstatus (igång, avstängd, okänd) är läget just nu.</div>`;
   return h;
 }
 

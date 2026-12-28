@@ -57,12 +57,12 @@ NU.T_END = Date.UTC(2027, 7, 20);
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 NU.fmtDate = t => { if (t == null) return '–'; const d = new Date(t); return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
 
-// Framtida liveövervakning: en egen modul kan anropa NU.live.set(id, {state, verifiedAt}) utan att visualiseringen byggs om.
-// state: 'online' | 'offline' | 'underhall' | 'okand'. Inget anropar den än, så allt visas som Okänd driftstatus.
+// Driftstatus: neural/lage.js fyller i {state, verifiedAt, text, overvakad} per del. Delar som ingen kollar är okända.
+// state: 'online' | 'offline' | 'okand'. Okänd visas aldrig som avstängd.
 NU.live = {
-  states: {online: 'Online', offline: 'Offline', underhall: 'Underhåll', okand: 'Okänd driftstatus'},
+  states: {online: 'Igång', offline: 'Avstängd', okand: 'Okänd'},
+  colors: {online: '#4ED6A0', offline: '#FF5A5F', okand: '#9FB2C0'},
   data: {},
-  set(id, v) { this.data[id] = Object.assign({}, this.data[id], v); if (NU.onLive) NU.onLive(id); },
   get(id) { return this.data[id] || {state: 'okand', verifiedAt: null}; }
 };
 

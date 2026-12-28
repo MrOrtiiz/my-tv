@@ -157,6 +157,8 @@ function buildLeft() {
   const m = model;
   $('total').textContent = m.comps.length;
   $('totalsub').textContent = `komponenter i ${m.areas.filter(a => a.comps.length).length} områden · ${m.rels.length} kopplingar · ${m.moons.length} underfunktioner`;
+  $('lagesec').innerHTML = '<h3>Igång just nu</h3>' + live('lista');
+  NU.onLive();
   const sc = $('statuschips');
   const rows = [['installerat', m.counts.installerat], ['kommer', m.counts.kommer], ['forslag', m.counts.forslag], ['krock', m.conflicts.length], ['losning', m.counts.losning]];
   sc.innerHTML = rows.map(([k, n]) => `<button class="chip" type="button" data-s="${k}" aria-pressed="true" title="${k === 'krock' || k === 'losning' ? 'Visa bara delar med ' + (k === 'krock' ? 'krockar' : 'lösningar') : 'Visa eller dölj ' + NU.STATUS[k].n.toLowerCase()}"><span class="ring ${k}" style="color:${NU.STATUS[k].c}"></span>${NU.STATUS[k].n}<span class="n">${n}</span></button>`).join('');
@@ -246,7 +248,41 @@ function tabs(list) {
   $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; renderRight(); });
 }
 const statusTag = c => `<span class="tag"><span class="ring ${c.status}" style="color:${NU.STATUS[c.status].c}"></span>${NU.STATUS[c.status].n}</span>` + (c.hasConflict ? ` <span class="tag" style="border-color:rgba(255,90,95,.35)"><span style="color:#FF5A5F;font-weight:700">!</span>Krock</span>` : '') + (c.hasSolution ? ` <span class="tag" style="border-color:rgba(78,214,160,.3)"><span style="color:#4ED6A0">✓</span>Lösning finns</span>` : '');
-const compBtn = (c, extra) => `<button type="button" data-id="${esc(c.id)}"><span class="ring ${c.status}" style="color:${model.areaById[c.area].color}"></span><span>${esc(c.name)}${c.hasConflict ? ' <span style="color:#FF5A5F">!</span>' : ''}</span><small>${extra != null ? extra : NU.STATUS[c.status].n}</small></button>`;
+// Driftstatus. Allt med data-live uppdateras på plats när lage.js får ett nytt besked (panelen ritas inte om).
+const klock = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'), kl = p(d.getHours()) + ':' + p(d.getMinutes()); return d.toDateString() === new Date().toDateString() ? 'kl. ' + kl : d.getDate() + ' ' + ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'][d.getMonth()] + ' kl. ' + kl; };
+const LIVE_HTML = {
+  mark: id => { const l = NU.live.data[id]; return l ? `<i class="lv ${l.state}" role="img" aria-label="${NU.live.states[l.state]}" title="${NU.live.states[l.state]}"></i>` : ''; },
+  rad: id => { const l = NU.live.get(id); return `<span class="lvt ${l.state}"><i class="lv ${l.state}"></i>${NU.live.states[l.state]}</span>`; },
+  kort: id => {
+    const l = NU.live.get(id), okand = l.state === 'okand', c = model.byId[id];
+    const varfor = l.overvakad ? l.text : c && c.status !== 'installerat' ? 'Den här delen är inte installerad än.' : 'Ingen kollar den här delen än.';
+    const tid = l.verifiedAt ? (okand ? 'Senast igång ' : l.state === 'offline' ? 'Avstängd ' : 'Kollad ') + klock(l.verifiedAt) : '';
+    const rad = ([n, r]) => `<div class="it"><i class="lv ${r.state === 'klar' ? 'online' : r.state === 'misslyckad' ? 'offline' : r.state}"></i>${n}<small>${r.state === 'klar' ? 'Klar' : r.state === 'misslyckad' ? 'Misslyckades' : NU.live.states[r.state]}${r.verifiedAt && r.state !== 'okand' ? ' ' + klock(r.verifiedAt) : ''}</small></div>`;
+    return `<div class="card lvcard"><h4>${LIVE_HTML.rad(id)}</h4>${varfor ? `<p>${esc(varfor)}</p>` : ''}${tid ? `<p class="muted small">${tid}</p>` : ''}${l.rader ? `<div class="list">${l.rader.map(rad).join('')}</div>` : ''}</div>`;
+  },
+  lista: () => {
+    const ids = Object.keys(NU.live.data).filter(id => model.byId[id]), ord = {offline: 0, online: 1, okand: 2};
+    ids.sort((a, b) => ord[NU.live.data[a].state] - ord[NU.live.data[b].state] || model.byId[a].name.localeCompare(model.byId[b].name, 'sv'));
+    const n = s => ids.filter(id => NU.live.data[id].state === s).length, L = NU.lage;
+    return `<div class="lvsum"><span class="lvt online"><i class="lv online"></i>${n('online')} igång</span><span class="lvt offline"><i class="lv offline"></i>${n('offline')} ${n('offline') === 1 ? 'avstängd' : 'avstängda'}</span><span class="lvt okand"><i class="lv okand"></i>${n('okand')} ${n('okand') === 1 ? 'okänd' : 'okända'}</span></div>`
+      + `<div class="list">${ids.map(id => `<button type="button" data-id="${esc(id)}"><i class="lv ${NU.live.data[id].state}"></i><span>${esc(model.byId[id].name)}</span><small>${NU.live.states[NU.live.data[id].state]}</small></button>`).join('')}</div>`
+      + `<div class="lvfot"><span class="muted small">${L && L.kolladAt() ? 'Kollat ' + klock(L.kolladAt()) : 'Kollar …'}</span><button class="chip" type="button" data-kolla ${L && L.kollar() ? 'disabled' : ''}>${L && L.kollar() ? 'Kollar …' : 'Kolla igen'}</button></div>`
+      + `<div class="note">Okänd betyder att inget färskt besked har kommit. Det behöver inte vara avstängt. ${model.comps.filter(c => c.status === 'installerat' && !NU.live.data[c.id]).length} andra installerade delar kollas inte än.</div>`;
+  }
+};
+const live = (typ, id) => `<span class="lvh" data-live="${typ}" data-lid="${esc(id || '')}">${LIVE_HTML[typ](id)}</span>`;
+NU.liveHtml = live;
+NU.onLive = () => {
+  document.querySelectorAll('[data-live]').forEach(el => {
+    const h = LIVE_HTML[el.dataset.live](el.dataset.lid);
+    if (el._h === h) return; // rör inte det som är lika: fokus och skärmläsare störs inte
+    const fok = el.contains(document.activeElement) ? document.activeElement : null, sok = fok && (fok.dataset.id ? `[data-id="${CSS.escape(fok.dataset.id)}"]` : '[data-kolla]');
+    el._h = h; el.innerHTML = h; bindList(el);
+    const k = el.querySelector('[data-kolla]'); if (k) k.onclick = () => NU.lage && NU.lage.kolla(true);
+    if (sok) { const ny = el.querySelector(sok); if (ny) ny.focus(); }
+  });
+};
+const compBtn = (c, extra) => `<button type="button" data-id="${esc(c.id)}"><span class="ring ${c.status}" style="color:${model.areaById[c.area].color}"></span><span>${esc(c.name)}${c.hasConflict ? ' <span style="color:#FF5A5F">!</span>' : ''}</span>${live('mark', c.id)}<small>${extra != null ? extra : NU.STATUS[c.status].n}</small></button>`;
 function bindList(root) { root.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { const id = b.dataset.id; const c = model.byId[id]; if (!c) return; if (nav.comp && c.area !== model.byId[nav.comp].area && b.closest('.follow')) { S.followPath(nav.comp, id); S.onFollowDone = () => go(4, c.area, id); } else go(4, c.area, id); }); root.querySelectorAll('[data-area]').forEach(b => b.onclick = () => go(3, b.dataset.area)); }
 
 function renderArea(A) {
@@ -270,7 +306,7 @@ function renderArea(A) {
   } else if (tab === 'kopplingar') {
     h += `<div class="list">${Object.entries(cross).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<button type="button" data-area="${k}"><span class="dot" style="background:${model.areaById[k].color}"></span>${esc(model.areaById[k].name)}<small>${n} kopplingar</small></button>`).join('') || '<div class="it muted">Inga dokumenterade kopplingar till andra områden.</div>'}</div>`;
   } else if (tab === 'status') {
-    h += `<div class="list">${['installerat', 'kommer', 'forslag'].map(k => `<div class="it"><span class="ring ${k}" style="color:${NU.STATUS[k].c}"></span>${NU.STATUS[k].n}<small>${cnt(k)}</small></div>`).join('')}<div class="it"><span class="ring" style="color:#FF5A5F"></span>Med krock<small>${A.comps.filter(c => c.hasConflict).length}</small></div></div><div class="note">Driftstatus (online eller offline) finns inte än: ingen liveövervakning är inkopplad.</div>`;
+    h += `<div class="list">${['installerat', 'kommer', 'forslag'].map(k => `<div class="it"><span class="ring ${k}" style="color:${NU.STATUS[k].c}"></span>${NU.STATUS[k].n}<small>${cnt(k)}</small></div>`).join('')}<div class="it"><span class="ring" style="color:#FF5A5F"></span>Med krock<small>${A.comps.filter(c => c.hasConflict).length}</small></div></div><div class="note">Installerat betyder inte att delen är igång just nu. Läget per del:</div><div class="list">${A.comps.filter(c => c.status === 'installerat' || NU.live.data[c.id]).map(c => `<button type="button" data-id="${esc(c.id)}"><span>${esc(c.name)}</span><small>${live('rad', c.id)}</small></button>`).join('')}</div>`;
   } else if (tab === 'konflikter') h += conflictCards(conf);
   b.innerHTML = h; bindList(b); if (NU.o3ui) NU.o3ui.bind(b);
   drawPreview(A);
@@ -287,7 +323,7 @@ function renderComp(c) {
   tabs(t);
   const b = $('rbody'); let h = '';
   if (tab === 'oversikt') {
-    h += `<div>${statusTag(c)}</div><p>${esc(c.description) || '<span class="muted">Ingen beskrivning i datakällan.</span>'}</p>`;
+    h += `<div>${statusTag(c)} <span class="tag">${live('rad', c.id)}</span></div><p>${esc(c.description) || '<span class="muted">Ingen beskrivning i datakällan.</span>'}</p>`;
     if (c.mapText && c.mapText !== c.description) h += `<p class="muted small">Kopplingskartan: ${esc(c.mapText)}</p>`;
     if (c.note) h += `<p class="muted small">${esc(c.note)}</p>`;
     h += `<dl><dt>Område</dt><dd>${esc(A.name)}</dd><dt>Datakälla</dt><dd>${esc(c.source)}</dd>${c.where.length ? `<dt>Används i</dt><dd>${c.where.map(esc).join(', ')}</dd>` : ''}${c.progress != null ? `<dt>Klart</dt><dd>${c.progress} %</dd>` : ''}</dl>`;
@@ -304,8 +340,7 @@ function renderComp(c) {
     h += `<div class="pillrow">${[['direkt', 'Direkta'], ['tva', 'Två steg'], ['alla', 'Hela nätverket'], ['upp', 'Uppströms'], ['ned', 'Nedströms'], ['konflikt', 'Konflikter'], ['losning', 'Lösningar']].map(([k, n]) => `<button class="ib" type="button" data-an="${k}" aria-pressed="${analysisMode === k}">${n}</button>`).join('')}</div>`;
     h += analysisHtml(c);
   } else if (tab === 'status') {
-    const lv = NU.live.get(c.id);
-    h += `<div>${statusTag(c)}</div><dl><dt>Status i källan</dt><dd>${NU.STATUS[c.status].n}</dd><dt>Driftstatus</dt><dd>${NU.live.states[lv.state]}</dd><dt>Senast verifierad</dt><dd>${lv.verifiedAt ? NU.fmtDate(lv.verifiedAt) : '–'}</dd><dt>Krockar</dt><dd>${c.conflicts.length}</dd></dl><div class="note">En installerad del är inte automatiskt online. Driftstatusen fylls i när liveövervakningen (NU.live) kopplas in.</div>`;
+    h += `<div>${statusTag(c)}</div><dl><dt>Status i källan</dt><dd>${NU.STATUS[c.status].n}</dd><dt>Krockar</dt><dd>${c.conflicts.length}</dd></dl><h3 class="lvh3">Just nu</h3>${live('kort', c.id)}<div class="note">Installerat betyder inte att delen är igång just nu.</div>`;
   } else if (tab === 'historik') {
     const fut = t => t && t > NU.todayT ? ' <span class="muted">(prognos)</span>' : '';
     h += `<dl><dt>Registrerad</dt><dd>${c.registeredAt ? NU.fmtDate(c.registeredAt) : '–'}</dd><dt>Installerad</dt><dd>${c.installedAt ? NU.fmtDate(c.installedAt) + ` <span class="muted small">(${esc(c.installedSrc)})</span>` : '–'}</dd>${c.startAt ? `<dt>Start</dt><dd>${NU.fmtDate(c.startAt)}${fut(c.startAt)}</dd>` : ''}<dt>Planerad</dt><dd>${c.plannedAt ? NU.fmtDate(c.plannedAt) + fut(c.plannedAt) : '–'}</dd><dt>Syns på tidslinjen</dt><dd>${c.appearAt ? NU.fmtDate(c.appearAt) : 'bara i Allt planerat (inget datum i källan)'}</dd></dl>`;
