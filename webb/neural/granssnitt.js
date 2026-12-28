@@ -266,6 +266,7 @@ const LIVE_HTML = {
     const n = s => ids.filter(id => NU.live.data[id].state === s).length, L = NU.lage;
     return `<div class="lvsum"><span class="lvt online"><i class="lv online"></i>${n('online')} igång</span><span class="lvt offline"><i class="lv offline"></i>${n('offline')} ${n('offline') === 1 ? 'avstängd' : 'avstängda'}</span><span class="lvt okand"><i class="lv okand"></i>${n('okand')} ${n('okand') === 1 ? 'okänd' : 'okända'}</span></div>`
       + `<div class="list">${ids.map(id => `<button type="button" data-id="${esc(id)}"><i class="lv ${NU.live.data[id].state}"></i><span>${esc(model.byId[id].name)}</span><small>${NU.live.states[NU.live.data[id].state]}</small></button>`).join('')}</div>`
+      + (L && L.varfor() ? `<div class="note">Hemma: ${esc(L.varfor())} <a href="valvet.html">Öppna Valvet och kopplingar</a></div>` : '')
       + `<div class="lvfot"><span class="muted small">${L && L.kolladAt() ? 'Kollat ' + klock(L.kolladAt()) : 'Kollar …'}</span><button class="chip" type="button" data-kolla ${L && L.kollar() ? 'disabled' : ''}>${L && L.kollar() ? 'Kollar …' : 'Kolla igen'}</button></div>`
       + `<div class="note">Okänd betyder att inget färskt besked har kommit. Det behöver inte vara avstängt. ${model.comps.filter(c => c.status === 'installerat' && !NU.live.data[c.id]).length} andra installerade delar kollas inte än.</div>`;
   }

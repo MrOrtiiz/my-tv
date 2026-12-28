@@ -8,9 +8,10 @@
  * lagring), Spotifys Redirect URI och appen på hemskärmen fungerar som förut. Samma sätt som TV:arnas laddare och
  * ram.html.
  *
- * Laddas först i index.html, mobil.html, valvet.html och spotify.html. Andra gången (sidan inskriven) finns
+ * Laddas först i index.html, mobil.html, valvet.html, spotify.html, neural-universe-test.html med flera. Andra gången (sidan inskriven) finns
  * window.WEBB_PIN, och då gör filen inget mer än att ge WEBB_home(), som pekar en länk på grenens adress.
- * Når den inte GitHub: senast kända commit (sparas i webb.pin.<gren>), annars grenens egen kopia som förut.
+ * Når den inte GitHub: senast kända commit (sparas i webb.pin.<gren>) om den är högst en timme gammal, annars grenens egen
+ * kopia, och går inte den heller den sparade commiten (utan nät). Så fastnar appen aldrig i en gammal version.
  *
  * Länken ska alltid fungera (Yuris val 2026-12-03): grenen webb tas aldrig bort. Flyttas allt till main, sätts
  * FOLLOW.webb = 'main' här, så följer samma länk main.
@@ -18,7 +19,7 @@
 (function () {
   'use strict';
   var FOLLOW = {};   // gren i adressen → gren att följa, t.ex. {webb: 'main'} när allt har flyttats till main
-  var REPO = 'MrOrtiiz/my-tv', FRESH = 60000, WAIT = 3000;
+  var REPO = 'MrOrtiiz/my-tv', FRESH = 60000, GAMMAL = 3600000, WAIT = 3000;
   var m = /^\/MrOrtiiz\/my-tv\/([^\/]+)\/webb\/([^\/]*)$/i.exec(location.pathname);
   var ok = m && (location.hostname === 'raw.githack.com' || readLS('webb.pin.test', false));
   if (!ok) { window.WEBB_home = function (p) { return p; }; return; }
@@ -44,6 +45,13 @@
       var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
       if (a && !a.target) { e.preventDefault(); location.hash = a.getAttribute('href'); }
     }, true);
+    // Länkar till andra sidor i My TV ("huset.html") skulle också hamna på commitens adress, och därifrån visas samma
+    // gamla version för alltid. De pekas på grenens adress innan webbläsaren följer dem.
+    var hem = function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null, h = a && a.getAttribute('href');
+      if (h && /^[\w-]+\.html([?#]|$)/.test(h)) a.setAttribute('href', home + h);
+    };
+    ['pointerdown', 'click'].forEach(function (n) { document.addEventListener(n, hem, true); });
     return;
   }
   if (/^[0-9a-f]{7,40}$/i.test(ref)) return;   // en länk till en viss commit: den visas som den är
@@ -71,7 +79,7 @@
       if (!/^[0-9a-f]{40}$/.test(t)) throw new Error('inget commit-id');
       writeLS(KEY, {sha: t, at: Date.now()});
       return t;
-    }).catch(function () { return c && c.sha ? c.sha : ''; });
+    }).catch(function () { return c && c.sha && (navigator.onLine === false || Date.now() - c.at < GAMMAL) ? c.sha : ''; });
   }
 
   function put(html, base, pin) {
@@ -91,13 +99,21 @@
   }
 
   sha().then(function (s) {
-    if (!s) return own();
+    var c = readLS(KEY, null);
+    if (!s) return own().catch(function (e) { if (c && c.sha) return commit(c.sha); throw e; });
+    return commit(s);
+  }).catch(function (e) {
+    fel(e);
+  });
+
+  function commit(s) {
     var base = location.origin + '/' + REPO + '/' + s + '/webb/';
     return page(base + file).then(function (h) { put(h, base, {sha: s, ref: ref, branch: branch}); }, own);
-  }).catch(function (e) {
+  }
+  function fel(e) {
     document.open();
     document.write('<meta name="viewport" content="width=device-width, initial-scale=1"><body style="background:#02060D;color:#C4E4F2;font:16px -apple-system,system-ui,sans-serif;display:grid;place-items:center;height:100vh;margin:0;text-align:center">' +
       '<div>My TV kunde inte laddas (' + String(e && e.message || 'nätet') + ').<br><br><a style="color:#D9A441" href="' + location.href.replace(/"/g, '') + '">Försök igen</a></div></body>');
     document.close();
-  });
+  }
 })();
