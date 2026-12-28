@@ -3,15 +3,16 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 23,
+    "revision": 24,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-28T02:12:00Z",
+  "uppdaterad": "2026-12-28T02:15:00Z",
   "verifierad": {
-    "tid": "2026-12-28T02:12:00Z",
+    "tid": "2026-12-28T02:15:00Z",
     "av": "Claude",
     "underlag": [
+      "28 dec (GitHub): 3D-hjärnan visar igång, avstängd eller okänd per del (O3-304), införd i webben (förfrågan 77, godkänd av Yuri). Testad av Claude i Chrome i mobil- och datorstorlek med låtsade svar. Inte provad mot den riktiga brevlådan än.",
       "28 dec (GitHub): 3D-hjärnan är införd i webben (förfrågan 76, godkänd av Yuri): egen rad i Mer och bakom ugglan mitt i ringen. Testad av Claude i Chrome i mobil- och datorstorlek, inte kontrollerad av Claude på en riktig iPhone.",
       "28 dec 03:11 (Claude, kontrollerat på Mac minin): den centrala brevlådan (O3-206) är godkänd av Yuri och installerad (förfrågan 10 och 11 i Core). Båda dörrarna har lämnat meddelandet \"igång\" (Yuris utskrift 02:43). Hjärnan frågar nu också Home Assistant och datorn hemma var 5:e minut; båda svarade i ett prov från Mac minin. Nattkopians första meddelande är inte kontrollerat än.",
       "27 dec (GitHub): projektorns kod (förfrågan 69 i main och 70 i webben) är godkänd och införd. Projektorn är inte kopplad eller provad än.",
@@ -1158,12 +1159,12 @@
       "namn": "Driftstatus i hjärnan (online eller offline)",
       "ansvarig": "Claude",
       "granskare": "GPT",
-      "status": "planerad",
+      "status": "pagar",
       "steg": {
-        "implementerad": false,
+        "implementerad": true,
         "granskad": false,
-        "testad": false,
-        "driftsatt": false
+        "testad": true,
+        "driftsatt": true
       },
       "beroenden": [
         "O3-206"
@@ -1173,8 +1174,8 @@
         "max": 20
       },
       "kvar": {
-        "min": 8,
-        "max": 20
+        "min": 1,
+        "max": 5
       },
       "osakerhet": "hog",
       "omrade": "drift",
@@ -1183,7 +1184,7 @@
         "k:relay",
         "pc"
       ],
-      "text": "Kroken NU.live finns men inget skickar driftstatus. Installerat betyder inte online. Tre lägen: igång, avstängd och okänt (när övervakningen inte fått svar). Okänt visas aldrig som avstängt, och inga privata adresser visas. (Ändrat 17 dec efter jämförelse med ChatGPT.)",
+      "text": "Byggd och införd i webben 28 dec. Nio delar kollas: Mac minin, datorn hemma, Home Assistant, webben och de egna servrarna. Okänt visas aldrig som avstängt, och inga privata adresser visas. Avstängd visas bara när en del själv har meddelat det, och ingen del gör det än. Testad med låtsade svar. Kvar: prov mot den riktiga brevlådan när webben fått läsrätt, och granskning.",
       "blockerare": null,
       "verifiering": null,
       "markning": "verifierat",
@@ -1723,7 +1724,7 @@
   ],
   "nastaSteg": [
     {
-      "text": "Brevlådan: kontrollera nattkopians första meddelande. Sedan visar 3D-hjärnan vad som är igång (O3-304).",
+      "text": "Brevlådan: kontrollera nattkopians första meddelande. 3D-hjärnan visar vad som är igång (O3-304), men är inte provad mot den riktiga brevlådan än.",
       "ansvarig": "Claude och Yuri",
       "uppgift": "O3-206"
     },
