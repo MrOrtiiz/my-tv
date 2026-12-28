@@ -286,11 +286,23 @@
     function val() { try { var c = JSON.parse(localStorage.getItem('webb.utseende') || 'null'); return c && c.assistent; } catch (e) { return null; } }
     var st = document.createElement('style');
     st.textContent = 'body.v5.hjarna-mitt #h4atom .a5-wrap,body.v5.hjarna-mitt #h4atom .a5-glow{visibility:hidden}' +
-      '#hjarnaplats{position:absolute;left:770px;top:278px;width:380px;height:380px;border-radius:50%;overflow:hidden;z-index:4;pointer-events:none}' +
+      '#hjarnaplats{position:absolute;left:770px;top:278px;width:380px;height:380px;border-radius:50%;overflow:hidden;z-index:4;cursor:pointer}' +
+      '#hjarnaplats iframe{pointer-events:none}' +
+      'body.v5.uggla-mitt #ugglaplats.mitt .uggla:not(.off){pointer-events:auto;cursor:pointer}' +
       '#hjarnaplats iframe{width:100%;height:100%;border:0;display:block;background:transparent;color-scheme:dark}' +
       '#hjarnaplats[data-v=selma]{left:800px;top:308px;width:320px;height:320px;overflow:visible}' +
       'body:not(.v5) #hjarnaplats,body:not(.hjarna-mitt) #hjarnaplats{display:none}';
     (document.head || document.documentElement).appendChild(st);
+    // Tryck på ugglan eller hjärnan i mitten: 3D-hjärnan öppnas i hela fönstret (Yuri 2026-12-28). Bara på webben.
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target : null;
+      var sida = t && (t.closest('#ugglaplats') ? '?dyk' : t.closest('#hjarnaplats[data-v=hjarna]') ? '?niva=1' : '');
+      if (!sida) return;
+      e.preventDefault(); e.stopPropagation();
+      var w = PW || window;
+      // Hel adress: en relativ skulle räknas från flikens sida, inte från skalet runt den.
+      w.location.href = new URL((w.WEBB_home || String)('neural-universe-test.html' + sida), PW ? w.location.href : new URL(ROT + 'webb/', location.href)).href;
+    }, true);
     var host = null, last = null, selma = null;
     function apply() {
       var v = val();
