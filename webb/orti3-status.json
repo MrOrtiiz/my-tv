@@ -3,15 +3,16 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 19,
+    "revision": 20,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-28T01:15:00Z",
+  "uppdaterad": "2026-12-28T01:23:00Z",
   "verifierad": {
-    "tid": "2026-12-28T01:15:00Z",
+    "tid": "2026-12-28T01:23:00Z",
     "av": "Claude",
     "underlag": [
+      "28 dec: ritningen för den centrala brevlådan (O3-206) är godkänd av Yuri. Koden är byggd och testad av Claude och väntar på Yuris godkännande (förfrågan 10 i Core). Inget är installerat på Mac minin än.",
       "27 dec (GitHub): projektorns kod (förfrågan 69 i main och 70 i webben) är godkänd och införd. Projektorn är inte kopplad eller provad än.",
       "27 dec 00:08 (Yuris skärmbild av Valvet på MacBook): webben på MacBooken hämtar 4 nycklar från hjärnan på Mac minin via Tailscale (förfrågan 71 införd i webben), och ett skydd hindrar att en äldre version av webben tar bort kopplingen. Yuri provade iPhonen 27 dec 00:34 och säger att det fungerar (ingen skärmbild). Projektorns del (förfrågan 69 och 70) väntar på Yuris godkännande. Ändringen som låter dörren hemma vänta in nätverket efter omstart är införd i Core och installerad på Mac minin; Claude kontrollerade att allt svarar.",
       "Claude 26 dec 21:58 (kontrollerat på Mac minin): omstartsprov med allt igång. Hjärnan, dörren hemma, Tailscale-dörren och Tailscale startade själva utan inloggning; brandväggen på.",
@@ -708,14 +709,14 @@
       "id": "O3-206",
       "etapp": "O3-E2",
       "nexus": null,
-      "namn": "Core del 2: händelsebuss",
+      "namn": "Den centrala brevlådan (händelsebuss)",
       "ansvarig": "Claude",
       "granskare": "GPT",
-      "status": "planerad",
+      "status": "pagar",
       "steg": {
-        "implementerad": false,
+        "implementerad": true,
         "granskad": false,
-        "testad": false,
+        "testad": true,
         "driftsatt": false
       },
       "beroenden": [
@@ -726,18 +727,18 @@
         "max": 35
       },
       "kvar": {
-        "min": 10,
-        "max": 35
+        "min": 2,
+        "max": 8
       },
       "osakerhet": "hog",
       "omrade": "framtid",
       "komponenter": [
         "k:server"
       ],
-      "text": "Central brevlåda där delarna i ORTI skickar och tar emot händelser. (Ändrat 17 dec efter jämförelse med ChatGPT.) (Obs: ritningen för \"Core del 2\" som Yuri godkände 26 dec gäller dörren och flytten av nycklarna, O3-211. Händelsebussen kommer efter.)",
+      "text": "Central brevlåda i Core där delarna i ORTI lämnar och hämtar korta lägesmeddelanden. Ritningen godkänd av Yuri 28 dec. Byggd och testad 28 dec: egen fil som bara finns hemma, en biljett styr vad varje del får lämna och läsa, meddelanden sparas i 7 dagar, bara information och aldrig order till huset. Nattkopian och de två dörrarna är de första som lämnar meddelanden. Kvar: Yuri godkänner koden, installation på Mac minin, kontroll av första nattens meddelande, sedan datorn hemma. (Dörren och flytten av nycklarna är en egen punkt, O3-211.)",
       "blockerare": null,
       "verifiering": null,
-      "markning": "forslag",
+      "markning": "verifierat",
       "enkelt": "En central brevlåda där alla delar i ORTI lämnar och hämtar meddelanden.",
       "konsekvens": "Delarna kan inte prata med varandra, så driftstatus och röst får vänta.",
       "risk": "Går brevlådan ner stannar mycket samtidigt."
@@ -1714,7 +1715,7 @@
     },
     {
       "id": "H3",
-      "text": "Nexus D006 pausar nya produktfunktioner (bland annat Core) tills säkerhetsgrunden är godkänd, så de äldre datumen för Mac mini och Core gäller inte.",
+      "text": "Nexus D006 pausar nya produktfunktioner (bland annat Core) tills säkerhetsgrunden är godkänd, så de äldre datumen för Mac mini och Core gäller inte. Säkerhetsgranskningen godkändes 17 dec, och Yuri har 28 dec sagt att pausen inte stoppar brevlådan (O3-206).",
       "paverkar": [
         "O3-211"
       ]
@@ -1728,6 +1729,11 @@
     }
   ],
   "nastaSteg": [
+    {
+      "text": "Brevlådan: Yuri godkänner koden (förfrågan 10 i Core), sedan installeras den på Mac minin.",
+      "ansvarig": "Yuri och Claude",
+      "uppgift": "O3-206"
+    },
     {
       "text": "Steg 2 i Core del 2: koppla projektorn till hjärnan och prova en film och en kanal när projektorn är ledig. Koden är redan godkänd och införd.",
       "ansvarig": "Claude och Yuri",
