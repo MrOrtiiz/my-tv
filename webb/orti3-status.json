@@ -3,17 +3,17 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 22,
+    "revision": 23,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-28T01:45:00Z",
+  "uppdaterad": "2026-12-28T02:12:00Z",
   "verifierad": {
-    "tid": "2026-12-28T01:45:00Z",
+    "tid": "2026-12-28T02:12:00Z",
     "av": "Claude",
     "underlag": [
       "28 dec (GitHub): 3D-hjärnan är införd i webben (förfrågan 76, godkänd av Yuri): egen rad i Mer och bakom ugglan mitt i ringen. Testad av Claude i Chrome i mobil- och datorstorlek, inte kontrollerad av Claude på en riktig iPhone.",
-      "28 dec 02:43 (Claude, kontrollerat på Mac minin): den centrala brevlådan (O3-206) är godkänd av Yuri (förfrågan 10 i Core) och installerad. Hjärnan och båda dörrarna svarar, och brevlådan släpper inte in någon utan biljett. Meddelandena i brevlådan är inte lästa av Claude än, och nattkopians första meddelande är inte kontrollerat än.",
+      "28 dec 03:11 (Claude, kontrollerat på Mac minin): den centrala brevlådan (O3-206) är godkänd av Yuri och installerad (förfrågan 10 och 11 i Core). Båda dörrarna har lämnat meddelandet \"igång\" (Yuris utskrift 02:43). Hjärnan frågar nu också Home Assistant och datorn hemma var 5:e minut; båda svarade i ett prov från Mac minin. Nattkopians första meddelande är inte kontrollerat än.",
       "27 dec (GitHub): projektorns kod (förfrågan 69 i main och 70 i webben) är godkänd och införd. Projektorn är inte kopplad eller provad än.",
       "27 dec 00:08 (Yuris skärmbild av Valvet på MacBook): webben på MacBooken hämtar 4 nycklar från hjärnan på Mac minin via Tailscale (förfrågan 71 införd i webben), och ett skydd hindrar att en äldre version av webben tar bort kopplingen. Yuri provade iPhonen 27 dec 00:34 och säger att det fungerar (ingen skärmbild). Projektorns del (förfrågan 69 och 70) väntar på Yuris godkännande. Ändringen som låter dörren hemma vänta in nätverket efter omstart är införd i Core och installerad på Mac minin; Claude kontrollerade att allt svarar.",
       "Claude 26 dec 21:58 (kontrollerat på Mac minin): omstartsprov med allt igång. Hjärnan, dörren hemma, Tailscale-dörren och Tailscale startade själva utan inloggning; brandväggen på.",
@@ -729,14 +729,14 @@
       },
       "kvar": {
         "min": 1,
-        "max": 6
+        "max": 3
       },
       "osakerhet": "hog",
       "omrade": "framtid",
       "komponenter": [
         "k:server"
       ],
-      "text": "Central brevlåda i Core där delarna i ORTI lämnar och hämtar korta lägesmeddelanden. Ritningen godkänd av Yuri 28 dec. Byggd och testad 28 dec: egen fil som bara finns hemma, en biljett styr vad varje del får lämna och läsa, meddelanden sparas i 7 dagar, bara information och aldrig order till huset. Nattkopian och de två dörrarna är de första som lämnar meddelanden. Godkänd av Yuri och installerad på Mac minin 28 dec. Kvar: kontroll av första nattens meddelande, sedan datorn hemma. (Dörren och flytten av nycklarna är en egen punkt, O3-211.)",
+      "text": "Central brevlåda i Core där delarna i ORTI lämnar och hämtar korta lägesmeddelanden. Ritningen godkänd av Yuri 28 dec. Byggd och testad 28 dec: egen fil som bara finns hemma, en biljett styr vad varje del får lämna och läsa, meddelanden sparas i 7 dagar, bara information och aldrig order till huset. Nattkopian och de två dörrarna är de första som lämnar meddelanden. Godkänd av Yuri och installerad på Mac minin 28 dec. Mac minin frågar också datorn hemma och Home Assistant om de är igång. Kvar: kontroll av första nattens meddelande. (Dörren och flytten av nycklarna är en egen punkt, O3-211.)",
       "blockerare": null,
       "verifiering": null,
       "markning": "verifierat",
@@ -1723,7 +1723,7 @@
   ],
   "nastaSteg": [
     {
-      "text": "Brevlådan: kontrollera nattkopians första meddelande, sedan låta datorn hemma lämna sitt läge.",
+      "text": "Brevlådan: kontrollera nattkopians första meddelande. Sedan visar 3D-hjärnan vad som är igång (O3-304).",
       "ansvarig": "Claude och Yuri",
       "uppgift": "O3-206"
     },
