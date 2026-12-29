@@ -17,3 +17,4 @@
 | v-natt | Milkyway (ubuntu-wallpapers) | Hajime Mizuno | CC BY-SA 4.0 |
 
 Ändrade foton under CC BY-SA 4.0 delas på samma villkor: https://creativecommons.org/licenses/by-sa/4.0/
+- `mork.webp`: lägenheten i mörkt läge, räknad ur `dag.webp` med `tools/hem3d/mork.py` (kör om den när `dag.webp` ändras).

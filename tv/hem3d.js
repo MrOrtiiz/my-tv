@@ -39,7 +39,7 @@ var Hem3D = (function () {
     tv: {p: [0, 0], c: [0, 0], l: [216, 410, 339, 234]}};
   var PLUPP = {vardagsrum: [-70, -120], kok: [40, -110], matsal: [-40, -90], huvudsovrum: [-60, -90], hallen: [40, 60], sovrum: [-20, 70],
     kimmi: [60, 40], jewel: [-60, 60], bad: [60, -60], badrum: [70, -40], wc: [50, -60], entre: [40, -50], balkong: [30, -80]};
-  var H = null, n = {}, bilder = {}, sist = {}, natt = null, vald = '', drar = false, tid = 0;
+  var H = null, n = {}, bilder = {}, sist = {}, lage = '', natt = null, vald = '', drar = false, tid = 0;
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -206,10 +206,10 @@ var Hem3D = (function () {
     var m = H.saker('vardagsrum').media || [];
     for (var i = 0; i < m.length; i++) if (H.kind(m[i]) === 'tv' && H.isOn(m[i])) tv = 1;
     if (tv && PLAN.tv) ljus.push(['tv', 1]);
-    var nyckel = (natt ? 'n' : 'd') + JSON.stringify(ljus);
+    var nyckel = lage + JSON.stringify(ljus);
     if (nyckel === sist.hus) return;
     sist.hus = nyckel;
-    var behov = [natt ? 'kvall.webp' : 'dag.webp'], kvar;
+    var behov = [{ljust: 'dag', morkt: 'mork', natt: 'kvall'}[lage] + '.webp'], kvar;
     for (i = 0; i < ljus.length; i++) behov.push('l-' + ljus[i][0] + '.webp');
     kvar = behov.length;
     function klar() {
@@ -222,7 +222,7 @@ var Hem3D = (function () {
       g.globalCompositeOperation = 'lighter';   // ljus läggs ihop, som riktiga lampor
       for (var k = 0; k < ljus.length; k++) {
         var b = PLAN[ljus[k][0]].l;
-        g.globalAlpha = ljus[k][1] * (natt ? 1 : 0.42);
+        g.globalAlpha = ljus[k][1] * {ljust: 0.42, morkt: 0.5, natt: 1}[lage];
         g.drawImage(bilder['l-' + ljus[k][0] + '.webp'], b[0], b[1], b[2], b[3]);
       }
       // 'lighter' får inte lysa upp det genomskinliga runt huset
@@ -526,8 +526,8 @@ var Hem3D = (function () {
     H = api;
     H.ny();   // läs lägena på nytt (sparade under en omritning)
     if (!n.lager) { bygg(api.root); skala(); }
-    var x = H.morkt();
-    if (x !== natt) { natt = x; klass(); }
+    var x = H.lage();
+    if (x !== lage) { lage = x; natt = x !== 'ljust'; klass(); }   // natt = vit text på mörkt, även i mörkt läge
     var t = temperaturer();
     klocka(); ritaRad(); ritaVaderkort(); ritaInne(t); ritaRum(t); ritaLjus(); ritaMedia(); ritaPluppar(t); ritaBotten(); ritaHus(); ritaVy();
     clearInterval(tid);
@@ -547,7 +547,7 @@ var Hem3D = (function () {
     rita(H);
   }
   function klass() {
-    var k = 'h3' + (natt ? ' natt' : '') + (vy ? ' s3 s3-' + vy : '');
+    var k = 'h3' + (natt ? ' natt' : '') + (lage === 'morkt' ? ' mork' : '') + (vy ? ' s3 s3-' + vy : '');
     if (n.lager.className !== k) n.lager.className = k;
   }
   /** Ett brett reglage: tryck = av/på, dra i sidled = nivån. o = {p, pa, ic, namn, sub, tryck, satt} */

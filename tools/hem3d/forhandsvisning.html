@@ -50,7 +50,7 @@ body { font: 16px/1.4 -apple-system, system-ui, "SF Pro Text", Inter, "Helvetica
     b.onclick = fn; $(g).appendChild(b); return b;
   }
   function start() { byt(Demo.vader === 'clear-night' ? 'snowy' : Demo.vader, kvall); Hem3D.vy(''); Hem3D.stang(); }
-  var LAGE = [['ljust', 'Ljust läge'], ['morkt', 'Mörkt läge'], ['auto', 'Automatiskt']], lk = [], vk = [], h = new Date().getHours(), kvall = h < 8 || h >= 16;
+  var LAGE = [['ljust', 'Ljust läge'], ['morkt', 'Mörkt läge'], ['natt', 'Nattläge'], ['auto', 'Automatiskt']], lk = [], vk = [], h = new Date().getHours(), kvall = h < 8 || h >= 16;
   function uppdatera() {
     lk.forEach(function (b, i) { b.setAttribute('aria-pressed', LAGE[i][0] === HemStyr.lage()); });
     vk.forEach(function (b, i) { b.setAttribute('aria-pressed', VADER[i][0] === Demo.vader); });

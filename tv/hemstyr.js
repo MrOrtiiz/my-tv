@@ -668,8 +668,15 @@ var HemStyr = (function () {
     if (s && (s.state === 'above_horizon' || s.state === 'below_horizon')) return s.state === 'below_horizon';
     return m >= 3 && m <= 8 ? h < 5 || h >= 21 : h < 8 || h >= 16;
   }
-  /** Ljus 3D: mörkt läge? (2026-12-29, Yuri: "som på ios ha en ljus och mörk läge"): Ljust, Mörkt eller Automatiskt efter solen. */
-  function hem3dMorkt() { var l = cfg().lage; return l === 'auto' ? solNere() : l === 'morkt'; }
+  /** Ljus 3D: 'ljust', 'morkt' eller 'natt' (2026-12-29, Yuri: "som på ios ha en ljus och mörk läge", sedan "mörkläge och natt läge
+   *  ska inte vara samma, det ska vara som ljus men med mörka färger lättare för ögat"). Automatiskt: ljust när solen är uppe,
+   *  mörkt när den gått ner och natt under Paddans nattider (android/padda.js; annars 23–07). */
+  function hem3dLage() {
+    var l = cfg().lage, d = new Date(), h = d.getHours();
+    if (l !== 'auto') return l;
+    if (window.PaddanNatt && PaddanNatt.ar ? PaddanNatt.ar(d) : h >= 23 || h < 7) return 'natt';
+    return solNere() ? 'morkt' : 'ljust';
+  }
   /** Det hem3d.js behöver härifrån. */
   function hem3dApi() {
     if (h3.api) return h3.api;
@@ -677,7 +684,7 @@ var HemStyr = (function () {
     function alla() { return window.Hass ? Hass.all() : []; }
     function grupper() { return spar.g || (spar.g = entityGroups(alla(), true)); }
     h3.api = {ny: function () { spar = {g: null, s: {}, l: {}}; }, root: root, RUM: RUM, WX: WX_SV, svg: svg, name: name, kind: kind, isOn: isOn, allowed: allowed, state: state, call: call, artUrl: artUrl,
-      morkt: hem3dMorkt, solNere: solNere, bytLage: function () { var c = cfg(); c.lage = hem3dMorkt() ? 'ljust' : 'morkt'; saveCfg(c); },
+      lage: hem3dLage, solNere: solNere, bytLage: function () { var c = cfg(); c.lage = hem3dLage() === 'ljust' ? 'morkt' : 'ljust'; saveCfg(c); },
       weatherId: weatherId, wxIcon: wxIcon, calendars: calendars, all: alla, rumNamn: husNamn,
       request: function (m, done) { Hass.request(m, done); },
       grupper: grupper,
@@ -1795,7 +1802,7 @@ var HemStyr = (function () {
     x = x && typeof x === 'object' ? x : {};
     return {delar: x.delar instanceof Array ? x.delar : [], dolda: x.dolda || {}, ordning: x.ordning || {}, gomda: x.gomda || {},
       namn: x.namn || {}, kod: /^\d{4}$/.test(x.kod || '') ? x.kod : '', farg: x.farg || 'vit', bakgrund: x.bakgrund || 'bla', storlek: x.storlek || 'm', visning: x.visning || 'samlad',
-      stil: x.stil === 'hud' || x.stil === 'hem3d' ? x.stil : 'standard', lage: x.lage === 'ljust' || x.lage === 'morkt' ? x.lage : 'auto'};
+      stil: x.stil === 'hud' || x.stil === 'hem3d' ? x.stil : 'standard', lage: /^(ljust|morkt|natt)$/.test(x.lage) ? x.lage : 'auto'};
   }
   function saveCfg(c) {
     var o = {};
@@ -1852,8 +1859,8 @@ var HemStyr = (function () {
   function look() {
     if (!root) return;
     var c = cfg();
-    root.className = root.className.replace(/ (f|b|z|v)-[a-z]+/g, '').replace(/ st-(hud|hem3d|ljus)/g, '') + ' f-' + c.farg + ' b-' + c.bakgrund
-      + ' z-' + c.storlek + ' v-' + (c.visning === 'utfalld' ? 'utfalld' : 'samlad') + (c.stil === 'hud' ? ' st-hud' : hem3dPa() ? ' st-hem3d' + (hem3dMorkt() ? '' : ' st-ljus') : '');
+    root.className = root.className.replace(/ (f|b|z|v)-[a-z]+/g, '').replace(/ st-(hud|hem3d|ljus|mork)/g, '') + ' f-' + c.farg + ' b-' + c.bakgrund
+      + ' z-' + c.storlek + ' v-' + (c.visning === 'utfalld' ? 'utfalld' : 'samlad') + (c.stil === 'hud' ? ' st-hud' : hem3dPa() ? ' st-hem3d' + {ljust: ' st-ljus', morkt: ' st-mork', natt: ''}[hem3dLage()] : '');
   }
   function movable(arr, i, d) {
     var j = i + d;
@@ -1976,9 +1983,9 @@ var HemStyr = (function () {
     pills(body, 'Rutornas storlek', '', STORLEKAR, cf.storlek, function (v) { cf.storlek = v; saveCfg(cf); drawAnpassa(); });
     anpResten(body, cf);
   }
-  /** Ljust, mörkt eller automatiskt, med små bilder som i iPhones inställningar. */
+  /** Ljust, mörkt, natt eller automatiskt, med små bilder som i iPhones inställningar. */
   function anpLage(body, cf) {
-    var g = el('div', 'hs-group'), r = el('div', 'hs-lagen'), L = [['ljust', 'Ljust'], ['morkt', 'Mörkt'], ['auto', 'Automatiskt']];
+    var g = el('div', 'hs-group'), r = el('div', 'hs-lagen'), L = [['ljust', 'Ljust'], ['morkt', 'Mörkt'], ['natt', 'Natt'], ['auto', 'Automatiskt']];
     g.appendChild(el('div', 'hs-gt', 'Läge'));
     for (var i = 0; i < L.length; i++) (function (l) {
       var b = button('hs-lage' + (cf.lage === l[0] ? ' on' : ''), '', function () { cf.lage = l[0]; saveCfg(cf); drawAnpassa(); }), m = el('div', 'hs-lagebild l-' + l[0]);
@@ -1987,7 +1994,7 @@ var HemStyr = (function () {
       r.appendChild(b);
     })(L[i]);
     g.appendChild(r);
-    g.appendChild(el('div', 'hs-hint', 'Automatiskt är ljust på dagen och mörkt när solen har gått ner.'));
+    g.appendChild(el('div', 'hs-hint', 'Automatiskt är ljust på dagen, mörkt när solen har gått ner och natt under Paddans nattider.'));
     body.appendChild(g);
   }
   function anpResten(body, cf) {

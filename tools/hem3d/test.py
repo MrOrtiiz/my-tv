@@ -38,6 +38,11 @@ async def run(p, quality):
     rec('sidan visas även utan områden i Home Assistant', await ev("document.querySelectorAll('.h3-radk').length") > 5)
     fore = await ev("/ljus/.test(document.getElementById('hemstyr').className)"); await ev("document.querySelector('.h3-lage').click()"); await pg.wait_for_timeout(1200); await bild('andra-laget')
     efter = await ev("/ljus/.test(document.getElementById('hemstyr').className)"); rec('sol/måne-knappen byter mellan ljust och mörkt', fore != efter and await ev("HemStyr.lage()") in ('ljust', 'morkt'))
+    kl = []
+    for l in ('ljust', 'morkt', 'natt'):
+        await ev("HemStyr.lage('%s')" % l); await pg.wait_for_timeout(900); await bild('lage-' + l)
+        kl.append(await ev("[/st-ljus/.test(document.getElementById('hemstyr').className), /st-mork/.test(document.getElementById('hemstyr').className), document.querySelector('.h3').className.indexOf('mork') > 0]"))
+    rec('ljust, mörkt och natt är tre olika utseenden', kl == [[True, False, False], [False, True, True], [False, False, False]], str(kl))
     rec('automatiskt följer solen igen', await ev("HemStyr.lage('auto')") == 'auto' and await ev("/ljus/.test(document.getElementById('hemstyr').className)") == fore)
     await rad('Ljus'); await bild('ljus')
     n = await ev("document.querySelectorAll('.s3-reg').length"); rec('ljussidan har reglage', n > 0, n)
