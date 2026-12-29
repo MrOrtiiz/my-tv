@@ -39,7 +39,7 @@ var Hem3D = (function () {
     tv: {p: [0, 0], c: [0, 0], l: [216, 410, 339, 234]}};
   var PLUPP = {vardagsrum: [-70, -120], kok: [40, -110], matsal: [-40, -90], huvudsovrum: [-60, -90], hallen: [40, 60], sovrum: [-20, 70],
     kimmi: [60, 40], jewel: [-60, 60], bad: [60, -60], badrum: [70, -40], wc: [50, -60], entre: [40, -50], balkong: [30, -80]};
-  var H = null, n = {}, bilder = {}, sist = {}, lage = '', natt = null, vald = '', drar = false, tid = 0;
+  var H = null, n = {}, bilder = {}, sist = {}, lage = '', natt = null, drar = false, tid = 0;
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -135,33 +135,8 @@ var Hem3D = (function () {
     n.inne = el('div', 'h3-kort h3-glas h3-inne');
     n.yta.appendChild(n.inne);
 
-    n.rum = el('div', 'h3-kort h3-glas h3-rum');
-    var rh = el('div', 'h3-rub');
-    rh.appendChild(el('span', '', 'Rum'));
-    n.allarum = knapp('h3-lank', '', function () { H.oppna('huset'); });
-    rh.appendChild(n.allarum);
-    n.rum.appendChild(rh);
-    n.rumlista = el('div', 'h3-rumlista');
-    n.rum.appendChild(n.rumlista);
-    n.yta.appendChild(n.rum);
-
-    n.ljus = el('div', 'h3-kort h3-glas h3-ljus');
-    var lh = el('div', 'h3-rub');
-    n.ljusnamn = el('span', '');
-    n.ljuspct = el('span', 'h3-pct');
-    lh.appendChild(n.ljusnamn);
-    lh.appendChild(n.ljuspct);
-    n.ljus.appendChild(lh);
-    n.stapel = el('div', 'h3-stapel');
-    n.stapel.setAttribute('role', 'slider');
-    n.stapel.setAttribute('aria-label', 'Ljusstyrka');
-    n.fyll = el('div', 'h3-fyll');
-    n.stapel.appendChild(n.fyll);
-    n.ljus.appendChild(n.stapel);
-    drabar(n.stapel);
-    n.scener = el('div', 'h3-scener');
-    n.ljus.appendChild(n.scener);
-    n.yta.appendChild(n.ljus);
+    n.gast = knapp('h3-kort h3-glas h3-gast', '', function () { H.oppna('gast'); }, 'Gäst-wifi');
+    n.yta.appendChild(n.gast);
 
     n.media = el('div', 'h3-kort h3-glas h3-media');
     n.yta.appendChild(n.media);
@@ -203,7 +178,6 @@ var Hem3D = (function () {
     H.ny();
     var l = lampor(a);
     if (!l.length) { H.husRum(a); return; }
-    vald = a;
     H.call('light', H.rumLjus(a).n ? 'turn_off' : 'turn_on', {entity_id: ids(l)});
     rita(H);   // det valda rummet; ljuset följer när lamporna svarat
   }
@@ -367,106 +341,15 @@ var Hem3D = (function () {
     n.inne.onclick = function () { H.oppna('hemma'); };
   }
 
-  function rumSub(a, t) {
-    var l = H.rumLjus(a), m = H.saker(a), d = [], i, med = m.media || [];
-    if (l.n) d.push(l.n + (l.n === 1 ? ' lampa' : ' lampor'));
-    for (i = 0; i < med.length; i++) if (H.isOn(med[i])) { d.push(H.kind(med[i]) === 'tv' ? 'tv' : med[i].state === 'playing' ? 'musik' : H.name(med[i])); break; }
-    if (!d.length) d.push((m.belysning || []).length ? 'Släckt' : 'Allt av');
-    if (t.per[a]) d.push(grad(t.per[a].v, 1));
-    return d.join(', ');
-  }
-  function ritaRum(t) {
-    var vis = [], i, k = '', st = [];
-    for (i = 0; i < H.RUM.length; i++) {
-      var a = H.RUM[i].a, m = H.saker(a), har = false;
-      for (var d in m) if (m.hasOwnProperty(d)) har = true;
-      if (har || t.per[a]) vis.push(a);
-    }
-    // Vardagsrummet och köket först, sedan rummen med lampor, sist resten
-    vis.sort(function (x, y) {
-      function v(q) { return q === 'vardagsrum' ? 0 : q === 'kok' ? 1 : lampor(q).length ? 2 : 3; }
-      return v(x) - v(y);
-    });
-    for (i = 0; i < vis.length; i++) { st.push([vis[i], rumNamn(vis[i]), rumSub(vis[i], t), lampor(vis[i]).length > 0, H.rumLjus(vis[i]).n > 0]); }
-    if (!vald || vis.indexOf(vald) < 0 || !lampor(vald).length) {
-      vald = '';
-      for (i = 0; i < vis.length && !vald; i++) if (H.rumLjus(vis[i]).n) vald = vis[i];
-      for (i = 0; i < vis.length && !vald; i++) if (lampor(vis[i]).length) vald = vis[i];
-    }
-    k = JSON.stringify(st) + vald;
-    if (k === sist.rum) return;
-    sist.rum = k;
-    txt(n.allarum, 'Visa alla');
-    var topp = n.rumlista.scrollTop;
-    tom(n.rumlista);
-    if (!st.length) n.rumlista.appendChild(el('div', 'h3-under', H.rumOk() ? 'Lägg lampor och annat i rummen i Home Assistant, så syns de här.' : 'Hämtar rummen …'));
-    for (i = 0; i < st.length; i++) (function (r) {
-      var rad = knapp('h3-rumrad' + (r[0] === vald ? ' vald' : ''), '', function () {
-        visaRum(r[0]);
-      }, r[1]);
-      var mini = el('div', 'h3-mini'), c = PLAN[r[0]] ? PLAN[r[0]].c : [W / 2, H0 / 2];
-      mini.style.backgroundImage = 'url("' + BAS + 'dag.webp")';
-      mini.style.backgroundPosition = Math.round(38 - c[0] * 0.62) + 'px ' + Math.round(38 - c[1] * 0.62) + 'px';
-      rad.appendChild(mini);
-      var tx = el('div', 'h3-rumtx');
-      tx.appendChild(el('div', 'h3-rumnamn', r[1]));
-      tx.appendChild(el('div', 'h3-under', r[2]));
-      rad.appendChild(tx);
-      if (r[3]) {
-        var sw = knapp('h3-sw' + (r[4] ? ' on' : ''), '', function () { tryckRum(r[0]); }, (r[4] ? 'Släck ' : 'Tänd ') + r[1]);
-        sw.appendChild(el('i'));
-        rad.appendChild(sw);
-      }
-      n.rumlista.appendChild(rad);
-    })(st[i]);
-    n.rumlista.scrollTop = topp;
-  }
-
-  function ritaLjus() {
-    if (drar) return;
-    n.ljus.style.display = vald ? '' : 'none';
-    if (!vald) return;
-    var l = H.rumLjus(vald), p = l.n ? Math.max(1, Math.round(l.max * 100)) : 0, sc = H.scener().slice(0, 3), k = vald + p, i;
-    for (i = 0; i < sc.length; i++) k += sc[i].entity_id;
-    if (k === sist.ljus) return;
-    sist.ljus = k;
-    txt(n.ljusnamn, 'Ljus, ' + rumNamn(vald).toLowerCase());
-    stapel(p);
-    tom(n.scener);
-    var kn = [];
-    if (sc.length) for (i = 0; i < sc.length; i++) (function (s) {
-      kn.push([H.name(s), function () { H.call(s.entity_id.split('.')[0], 'turn_on', {entity_id: s.entity_id}); }]);
-    })(sc[i]);
-    else kn = [['Mys', function () { satt(30); }], ['Halvt', function () { satt(60); }], ['Fullt', function () { satt(100); }]];
-    for (i = 0; i < kn.length; i++) n.scener.appendChild(knapp('h3-scen', kn[i][0], kn[i][1]));
-  }
-  function stapel(p) {
-    txt(n.ljuspct, p ? p + ' %' : 'Av');
-    n.fyll.style.transform = 'translateX(' + (p - 100) + '%)';
-  }
-  function satt(p) {
-    var i = ids(lampor(vald));
-    if (i.length) H.call('light', p ? 'turn_on' : 'turn_off', p ? {entity_id: i, brightness_pct: p} : {entity_id: i});
-  }
-  function drabar(e) {
-    var p = 0;
-    function flytta(ev) {
-      var t = ev.touches && ev.touches[0] ? ev.touches[0] : ev, r = e.getBoundingClientRect();
-      p = Math.max(0, Math.min(100, Math.round((t.clientX - r.left) / r.width * 100)));
-      if (p < 3) p = 0;
-      stapel(p);
-      if (ev.cancelable) ev.preventDefault();
-    }
-    function slut() {
-      document.removeEventListener('mousemove', flytta); document.removeEventListener('mouseup', slut);
-      if (!drar) return;
-      drar = false; sist.ljus = ''; satt(p);
-    }
-    e.addEventListener('touchstart', function (ev) { drar = true; flytta(ev); }, {passive: false});
-    e.addEventListener('touchmove', flytta, {passive: false});
-    e.addEventListener('touchend', slut);
-    e.addEventListener('touchcancel', slut);
-    e.addEventListener('mousedown', function (ev) { drar = true; flytta(ev); document.addEventListener('mousemove', flytta); document.addEventListener('mouseup', slut); });
+  /** Gäst-wifi (Yuri 2026-12-29: "sen vill jag gäst wifi qr ska visas"): QR-koden alltid framme, ett tryck öppnar den stort. */
+  function ritaGast() {
+    var g = H.gast(), k = JSON.stringify(g), q;
+    if (k === sist.gast) return;
+    sist.gast = k;
+    tom(n.gast);
+    n.gast.appendChild(el('div', 'h3-rub', 'Gäst-wifi'));
+    if (g.klar) { q = el('div', 'h3-qr'); n.gast.appendChild(q); H.gastQr(q); }
+    n.gast.appendChild(el('div', 'h3-under', g.klar ? g.namn : 'Tryck här och skriv in gästnätets lösenord, så visas QR-koden.'));
   }
 
   function ritaMedia() {
@@ -514,7 +397,7 @@ var Hem3D = (function () {
     for (i = 0; i < st.length; i++) {
       var r = st[i], c = PLAN[r[0]].c, x = c[0] + PLUPP[r[0]][0], y = c[1] + PLUPP[r[0]][1];
       var w = 84 + r[2].length * 12.6, v = x - w / 2;
-      v = Math.max(8, Math.min(W - 204 - w, v));   // inte in under korten till höger
+      v = Math.max(8, Math.min(W - w, v));
       for (var j = 0; j < lagda.length; j++) if (v < lagda[j][0] + lagda[j][2] + 8 && v + w + 8 > lagda[j][0] && Math.abs(y - lagda[j][1]) < 66) { y = lagda[j][1] + (y >= lagda[j][1] ? 68 : -68); j = -1; if (lagda.length > 12) break; }
       lagda.push([v, y, w]);
       var led = el('div', 'h3-led'), y1 = Math.min(y, c[1]), y2 = Math.max(y, c[1]), px = Math.max(v + 30, Math.min(v + w - 30, c[0]));
@@ -561,7 +444,7 @@ var Hem3D = (function () {
     var x = H.lage();
     if (x !== lage) { lage = x; natt = x !== 'ljust'; klass(); }   // natt = vit text på mörkt, även i mörkt läge
     var t = temperaturer();
-    klocka(); ritaRad(); ritaVaderkort(); ritaInne(t); ritaRum(t); ritaLjus(); ritaMedia(); ritaPluppar(t); ritaBotten(); ritaHus(); ritaNara(); ritaVy(t);
+    klocka(); ritaRad(); ritaVaderkort(); ritaInne(t); ritaGast(); ritaMedia(); ritaPluppar(t); ritaBotten(); ritaHus(); ritaNara(); ritaVy(t);
     clearInterval(tid);
     tid = setInterval(klocka, 5000);
   }
@@ -589,7 +472,6 @@ var Hem3D = (function () {
   function visaRum(a) {
     if (!PLAN[a] || !PLAN[a].n) { H.husRum(a); return; }
     H.ny();
-    if (lampor(a).length) vald = a;
     rumA = a;
     visaVy('rum');
   }
@@ -645,6 +527,15 @@ var Hem3D = (function () {
         sw.appendChild(el('i')); rubrik('Lampor', sw);
         for (i = 0; i < l.length; i++) p.appendChild(lampReglage(l[i]));
         li.appendChild(p);
+        if (l.length > 1) {   // hela rummet på en gång
+          var hr = H.rumLjus(rumA), hp = hr.n ? Math.max(1, Math.round(hr.max * 100)) : 0; p = el('div', 's3-par s3-hela');
+          p.appendChild(reglage({p: hp, pa: pa, ic: 'light', namn: 'Hela rummet', sub: hp ? hp + ' %' : 'Av', tryck: function () { H.call('light', pa ? 'turn_off' : 'turn_on', {entity_id: ids(l)}); }, satt: function (v) { H.call('light', v ? 'turn_on' : 'turn_off', v ? {entity_id: ids(l), brightness_pct: v} : {entity_id: ids(l)}); }}));
+          li.insertBefore(p, li.lastChild);
+        }
+        var sc = H.scener().slice(0, 3), sr = el('div', 's3-kallor s3-rumscen');
+        if (sc.length) sc.forEach(function (s) { sr.appendChild(knapp('h3-scen', H.name(s), function () { H.call(s.entity_id.split('.')[0], 'turn_on', {entity_id: s.entity_id}); })); });
+        else [['Mys', 30], ['Halvt', 60], ['Fullt', 100]].forEach(function (x) { sr.appendChild(knapp('h3-scen', x[0], function () { H.call('light', 'turn_on', {entity_id: ids(l), brightness_pct: x[1]}); })); });
+        li.appendChild(sr);
       }
       if (m.media) {
         rubrik('Musik och tv');

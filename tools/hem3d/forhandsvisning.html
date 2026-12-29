@@ -33,6 +33,7 @@ body { font: 16px/1.4 -apple-system, system-ui, "SF Pro Text", Inter, "Helvetica
 </div>
 <script src="tools/hem3d/lagtsas.js"></script>
 <script src="shared/uggla.js"></script>
+<script src="tools/hem3d/qrcode.js"></script>
 <script src="tv/hemstyr.js"></script>
 <script>
 (function () {
@@ -68,6 +69,7 @@ body { font: 16px/1.4 -apple-system, system-ui, "SF Pro Text", Inter, "Helvetica
   LAGE.forEach(function (l) { lk.push(knapp('fv-g3', l[1], function () { HemStyr.lage(l[0]); uppdatera(); }, false)); });
   VADER.forEach(function (v) { vk.push(knapp('fv-g2', v[1], function () { byt(v[0], v[0] === 'clear-night'); Hem3D.stang(); Hem3D.vader(); }, false)); });
   Hass.demo('snowy', kvall); uppdatera(); mat(); window.addEventListener('resize', mat);
+  if (!Prefs.alla()['gast.losen']) Prefs.set('gast.losen', 'exempel-123');   // påhittat
   Prefs.alla(); HemStyr.stil('hem3d'); HemStyr.open();
   var r = $('hemstyr'); if (r) scen.appendChild(r);
   mat(); vanta();
