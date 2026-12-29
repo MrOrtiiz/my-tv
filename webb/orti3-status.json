@@ -3,11 +3,11 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 30,
+    "revision": 31,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-29T01:23:00Z",
+  "uppdaterad": "2026-12-29T01:47:00Z",
   "verifierad": {
     "tid": "2026-12-29T00:40:00Z",
     "av": "Claude",
@@ -781,7 +781,7 @@
         "k:server",
         "k:claude-api"
       ],
-      "text": "Växeln i Core som väljer vilken AI som svarar på en fråga: en som körs hemma på Mac minin eller Claude i molnet. Ritningen godkänd av Yuri 28 dec, koden godkänd och installerad 29 dec (förfrågan 12 i Core). Modellen Gemma 4 26B körs hemma. Prov 29 dec med 20 frågor på svenska: alla fick svar utan tekniska fel, 52 ordbitar per sekund, och hjärnan påverkades inte. Frågan stannar hemma, molnet är avstängt med taket 0 kr och frågor sparas inte. Frågerutan finns i webben och mobilvyn (förfrågan 80) och svarade på riktigt på MacBooken 29 dec. AI:n får dagens datum men inte klockslaget, och når inte internet. Kvar: prov på iPhonen, granskning och Yuris beslut om molnet och om en sökknapp (förslaget är ritat 29 dec, inget byggt).",
+      "text": "Växeln i Core som väljer vilken AI som svarar på en fråga: en som körs hemma på Mac minin eller Claude i molnet. Ritningen godkänd av Yuri 28 dec, koden godkänd och installerad 29 dec (förfrågan 12 i Core). Modellen Gemma 4 26B körs hemma. Prov 29 dec med 20 frågor på svenska: alla fick svar utan tekniska fel, 52 ordbitar per sekund, och hjärnan påverkades inte. Frågan stannar hemma, molnet är avstängt med taket 0 kr och frågor sparas inte. Frågerutan finns i webben och mobilvyn (förfrågan 80) och svarade på riktigt på MacBooken 29 dec. AI:n får dagens datum men inte klockslaget, och når inte internet. Kvar: prov på iPhonen, granskning och Yuris beslut om molnet. En sökknapp för internet är ritad men byggs inte nu (Yuri 29 dec).",
       "blockerare": null,
       "verifiering": null,
       "markning": "verifierat",
