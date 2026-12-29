@@ -66,7 +66,7 @@ async def run(p, quality):
     await klick('.s3-flikar .h3-scen', 'Väggar'); await pg.wait_for_timeout(300); await klick('.s3-farg', 'Havsblå'); await pg.wait_for_timeout(1500); efter = await ev(farg)
     rec('väggen målas i bilden', efter > fore + 10000, '%s -> %s' % (fore, efter))
     await klick('.s3-flikar .h3-scen', 'Möbler'); await pg.wait_for_timeout(300); await ev("document.querySelector('.s3-mobel').click()"); await pg.wait_for_timeout(1500); await bild('inred')
-    rec('en ny möbel sparas', await ev(inr + ".extra.length") == 1); await klick('.s3-scener .h3-pill', 'Vrid'); await pg.wait_for_timeout(500); rec('möbeln vrids', await ev(inr + ".andra.x0.r") == 90)
+    rec('en ny möbel sparas', await ev(inr + ".extra.length") == 1); await klick('.s3-scener .h3-pill', 'Vrid'); await pg.wait_for_timeout(500); rec('möbeln vrids', await ev("(function(a){return (a.andra.x0.r - a.extra[0].r + 360) %% 360})(%s)" % inr) == 90)
     for i in range(3): await klick('.s3-scener .h3-pill', 'Ångra'); await pg.wait_for_timeout(400)
     rec('Ångra tar tillbaka allt', await ev(inr + ".extra.length") == 0 and not await ev("(%s.rum.vardagsrum||{}).vagg" % inr))
     await klick('.s3-scener .h3-pill', 'Klar'); await pg.wait_for_timeout(700)

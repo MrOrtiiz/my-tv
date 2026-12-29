@@ -234,7 +234,7 @@ var Hem3D = (function () {
     for (var k = 0; k < ljus.length; k++) {
       var b = eget ? HEM3D_INRED.ljus[ljus[k][0]] : PLAN[ljus[k][0]].l;
       if (!b) continue;
-      g.globalAlpha = ljus[k][1] * (lage === 'natt' ? 1 : 0.42);
+      g.globalAlpha = ljus[k][1] * (morkBild() ? 1 : 0.42);
       g.drawImage(bilder[ljusfil(ljus[k][0], eget)], (b[0] - x0) * z, (b[1] - y0) * z, b[2] * z, b[3] * z);
     }
     // 'lighter' får inte lysa upp det genomskinliga runt huset
@@ -604,10 +604,10 @@ var Hem3D = (function () {
   /** Rummet för sig, med det ljus som är tänt just nu. Resten av lägenheten tonas bort när bilden är klar. */
   function ritaNara() {
     if (!iRum()) return;
-    var eget = egen(), b = PLAN[rumA].n, ljus = tanda(), nyckel = rumA + lage + JSON.stringify(ljus) + eget + (vy === 'inred' ? inr.drar : ''), i;
+    var eget = egen(), b = PLAN[rumA].n, ljus = tanda(), nyckel = rumA + lage + morkBild() + JSON.stringify(ljus) + eget + (vy === 'inred' ? inr.drar : ''), i;
     if (nyckel === sist.nara) return;
     sist.nara = nyckel;
-    var behov = ['n-' + rumA + (lage === 'natt' ? '-k' : '-d') + '.webp'], kvar;
+    var behov = ['n-' + rumA + (morkBild() ? '-k' : '-d') + '.webp'], kvar;
     for (i = 0; i < ljus.length; i++) if (!eget || HEM3D_INRED.ljus[ljus[i][0]]) behov.push(ljusfil(ljus[i][0], eget));
     kvar = behov.length + (eget ? 1 : 0);
     var egenbild = null;
@@ -688,6 +688,7 @@ var Hem3D = (function () {
   var GAMLA = {sang: 'enkel-vit', dubbelsang: 'dubbel-vit', soffa: 'divan-beige', rakSoffa: 'soffa3-beige', fatolj: 'fatolj-beige', soffbord: 'soffbord-ek', matbord: 'matbord-ek', skrivbord: 'skrivbord', tv: 'tvbank', byra: 'byra-vit', balkongbord: 'soffbord-rund'};
   var FARGER = [['', 'Som nu'], ['#F4F1EA', 'Varmvit'], ['#E3DACB', 'Linne'], ['#D3C2A8', 'Sand'], ['#C9A98A', 'Lera'], ['#B5785A', 'Terrakotta'], ['#D9B45F', 'Ockra'], ['#C6CEC2', 'Ljus salvia'], ['#8FA08C', 'Salvia'], ['#5C7061', 'Skogsgrön'],
     ['#C9D9E2', 'Isblå'], ['#8FB0C4', 'Himmel'], ['#4F7690', 'Havsblå'], ['#2B4660', 'Midnatt'], ['#D5D7D8', 'Ljusgrå'], ['#9A9FA3', 'Grå'], ['#4A4F54', 'Grafit'], ['#7A5B48', 'Kastanj']];
+  function morkBild() { return lage === 'natt' && vy !== 'inred'; }   // man inreder alltid i dagsljus, så att färgerna syns
   function iRum() { return vy === 'rum' || vy === 'inred' || (vy === 'el' && !!elk.rum); }
   function inrLadda(klar) {
     if (inr.data === 2) { klar(); return; }
@@ -752,7 +753,7 @@ var Hem3D = (function () {
   }
   /** Sätter ihop lägenheten (rum = '') eller ett rum i dubbel upplösning. klar(duk); null om det inte gick. */
   function satthop(rum, klar) {
-    var nyckel = rum + (lage === 'natt' ? 'n' : 'd') + egen() + (rum ? inr.drar : ''), k = lage === 'natt' ? 'k' : 'd', plats = rum ? 'rum' : 'allt';
+    var nyckel = rum + (morkBild() ? 'n' : 'd') + egen() + (rum ? inr.drar : ''), k = morkBild() ? 'k' : 'd', plats = rum ? 'rum' : 'allt';
     if (inr.klara[plats] && inr.klara[plats].nyckel === nyckel) { if (rum) inr.agare = inr.klara[plats].agare; klar(inr.klara[plats].duk); return; }
     var bas = 'inred/tom-' + (rum ? rum + '-' : '') + k + '.webp', hojd = 'inred/z' + (rum ? '-' + rum : '') + '.png', behov = [bas, hojd], l = moblerNu(), kvar, i;
     var s = rum ? 2 : 1, r = rum ? PLAN[rum].n : [0, 0, W, H0], w = r[2] * s, h = r[3] * s;
@@ -814,7 +815,7 @@ var Hem3D = (function () {
       if (l[i].m.k !== 'lamp' || !pa[l[i].rum]) continue;
       var p = pkt(l[i].x, l[i].y, 1.33), x = (p[0] - x0) * z, y = (p[1] - y0) * z, R = 46 * z, t = g.createRadialGradient(x, y, 0, x, y, R);
       t.addColorStop(0, 'rgba(255,206,140,0.95)'); t.addColorStop(0.2, 'rgba(255,186,110,0.55)'); t.addColorStop(1, 'rgba(255,170,90,0)');
-      g.globalAlpha = pa[l[i].rum] * (lage === 'natt' ? 1 : 0.6); g.fillStyle = t; g.fillRect(x - R, y - R, 2 * R, 2 * R);
+      g.globalAlpha = pa[l[i].rum] * (morkBild() ? 1 : 0.6); g.fillStyle = t; g.fillRect(x - R, y - R, 2 * R, 2 * R);
     }
   }
 
@@ -842,10 +843,22 @@ var Hem3D = (function () {
     return rumVid(x, y) === rumA ? [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000] : null;
   }
   function flyttaTill(k, x, y, r) { andraInr(function (a) { var b = a.andra[k] || {}; b.x = x; b.y = y; b.r = r; a.andra[k] = b; }); }
+  /** Närmaste lediga plats från rummets mitt, även vriden. Mattor får ligga under annat. */
+  function ledigt(o, g) {
+    var l = o.m.k === 'rug' ? [] : moblerNu().filter(function (q) { return q.rum === rumA && q.m.k !== 'rug'; }), bast = null, r, i, x, y;
+    for (r = 0; r < Math.min(2, o.m.r.length); r++) for (x = -4; x <= 4; x += 0.2) for (y = -4; y <= 4; y += 0.2) {
+      var p = inne({m: o.m, r: r}, g[0] + x, g[1] + y), b = r ? o.m.d : o.m.b, d = r ? o.m.b : o.m.d, fri = !!p;
+      for (i = 0; fri && i < l.length; i++) { var q = l[i], v = q.r % 2; if (Math.abs(p[0] - q.x) < (b + (v ? q.m.d : q.m.b)) / 2 && Math.abs(p[1] - q.y) < (d + (v ? q.m.b : q.m.d)) / 2) fri = false; }
+      if (!fri) continue;
+      var c = Math.pow(p[0] - g[0], 2) + Math.pow(p[1] - g[1], 2) + r * 0.1;
+      if (!bast || c < bast[3]) bast = [p[0], p[1], r * 90, c];
+    }
+    return bast;
+  }
   function laggTill(t) {
-    var m = HEM3D_INRED.mobler[t], g = golvpunkt(PLAN[rumA].c[0], PLAN[rumA].c[1]), o = {m: m, r: 0}, p = inne(o, g[0], g[1]) || g;
+    var m = HEM3D_INRED.mobler[t], g = golvpunkt(PLAN[rumA].c[0], PLAN[rumA].c[1]), o = {m: m, r: 0}, p = ledigt(o, g) || inne(o, g[0], g[1]) || g;
     inr.val = 'x' + H.inredning().extra.length;
-    andraInr(function (a) { a.extra.push({t: t, kat: m.k, b: m.b, d: m.d, h: m.h, x: p[0], y: p[1], r: 0}); });
+    andraInr(function (a) { a.extra.push({t: t, kat: m.k, b: m.b, d: m.d, h: m.h, x: p[0], y: p[1], r: p[2] || 0}); });
   }
   function vridVald() { var o = valdMobel(); if (!o) return; var r = (o.r + 1) % 4, p = inne({m: o.m, r: r}, o.x, o.y) || [o.x, o.y]; flyttaTill(o.k, p[0], p[1], r * 90); }
   function taBort(k) { inr.val = ''; andraInr(function (a) { var b = a.andra[k] || {}; b.bort = true; a.andra[k] = b; }); }
@@ -865,7 +878,7 @@ var Hem3D = (function () {
     c.width = b[2] * 2; c.height = b[3] * 2;
     if (!o) return;
     g = c.getContext('2d');
-    if (dra) { var im = bilder['inred/' + o.t + (lage === 'natt' ? '-k.webp' : '-d.webp')], p = remsa(o, 2, b[0], b[1]); if (im && im._ok) g.drawImage(im, p.sx, 0, p.w, p.h, p.x, p.y, p.b, p.d); }
+    if (dra) { var im = bilder['inred/' + o.t + (morkBild() ? '-k.webp' : '-d.webp')], p = remsa(o, 2, b[0], b[1]); if (im && im._ok) g.drawImage(im, p.sx, 0, p.w, p.h, p.x, p.y, p.b, p.d); }
     var w = (o.r % 2 ? o.m.d : o.m.b) / 2 + 0.05, d = (o.r % 2 ? o.m.b : o.m.d) / 2 + 0.05, h = [[-w, -d], [w, -d], [w, d], [-w, d]];
     g.beginPath();
     for (var i = 0; i < 4; i++) { var q = pkt(o.x + h[i][0], o.y + h[i][1]); g[i ? 'lineTo' : 'moveTo']((q[0] - b[0]) * 2, (q[1] - b[1]) * 2); }
