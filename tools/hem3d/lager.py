@@ -274,10 +274,10 @@ def satt(r):
             if g: g.hide_render=a!=r
         em('k'+a,5 if a==r else 0)
     em('skarm0.75',7 if r=='vardagsrum' else 0); em('skarm4.35',7 if r=='huvudsovrum' else 0); em('tv',2.2 if r=='tv' else 0)
-R.resolution_x=int(1700*Q); R.resolution_y=int(1400*Q); R.engine='CYCLES'; S.cycles.samples=int(24 if Q<.6 else 110); S.cycles.use_denoising=True; S.cycles.max_bounces=8; S.cycles.sample_clamp_indirect=4
+R.resolution_x=int(1700*Q); R.resolution_y=int(1400*Q); R.engine='CYCLES'; S.cycles.samples=int(24 if Q<.6 else 64 if Q>1 else 110); S.cycles.use_denoising=True; S.cycles.max_bounces=8; S.cycles.sample_clamp_indirect=4
 R.use_persistent_data=False
 R.film_transparent=True; S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'; S.view_settings.exposure=.35 if DAG else .6
 R.image_settings.file_format='PNG'; R.image_settings.color_mode='RGBA'
-ut='/home/user/pad3/lager'+('-t' if Q<.6 else ''); os.makedirs(ut,exist_ok=True)
+ut='/home/user/pad3/lager'+('-t' if Q<.6 else '-2x' if Q>1 else ''); os.makedirs(ut,exist_ok=True)
 for r in (['dag'] if DAG else (sys.argv[3].split(',') if len(sys.argv)>3 else ['bas','tv']+list(LM))):
     satt(r); R.filepath=f'{ut}/{r}.png'; bpy.ops.render.render(write_still=True); print('KLAR',r,flush=True)
