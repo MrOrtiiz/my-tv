@@ -7,7 +7,7 @@ const t = (namn, v, info) => { if (v) ok++; else { fel++; console.log('✗ ' + n
 
 function miljo(svar, start = {}) {
   const store = {...start}, anrop = [];
-  const fetch = (u, o) => { anrop.push({u, h: o.headers}); const r = svar(u, o.headers);
+  const fetch = (u, o) => { anrop.push({u, h: o.headers, o}); const r = svar(u, o.headers);
     return r === null ? Promise.reject(new TypeError('Failed to fetch')) : Promise.resolve({status: r.status, json: () => Promise.resolve(r.body || {})}); };
   const ctx = {fetch, Promise, JSON, Date, AbortController, setTimeout, clearTimeout, setInterval() {}, encodeURIComponent,
     document: {hidden: false, addEventListener() {}},
@@ -60,6 +60,18 @@ const ja = (u, h) => h.authorization !== 'Bearer ' + B ? {status: 401} : u.endsW
   t('plex blir objekt', r.changed.join() === 'plex' && d.plex.token === 'T', d);
   t('trasigt värde rör inget', d.stremio.authKey === 'S', d);
   t('andra gången: inget ändrat', !(await H.hamta(true)).changed.length);
+}
+{ // 6. Fråga AI:n hemma: märks alltid "får inte lämna huset". 403 stänger inte av resten av kopplingen, 401 gör det
+  let kod = 200;
+  const {H, anrop} = miljo((u, h) => u.endsWith('/fraga') ? {status: kod, body: kod === 200 ? {svar: 'Sex minuter.', ai: 'hemma'} : {fel: 'nej'}} : ja(u, h));
+  await H.koppla(PAKET);
+  const r = await H.fragaAI('Hur länge kokar ett ägg?'), a = anrop.at(-1);
+  t('svar', r.status === 200 && r.body.svar === 'Sex minuter.', r);
+  t('POST med biljett, aldrig till molnet', a.o.method === 'POST' && a.h.authorization === 'Bearer ' + B && a.o.body === JSON.stringify({fraga: 'Hur länge kokar ett ägg?', farLamnaHuset: false}), a.o);
+  kod = 403;
+  t('403 rör inte kopplingen', (await H.fragaAI('hej')).status === 403 && !H.status().av);
+  kod = 401; await H.fragaAI('hej'); const n = anrop.length;
+  t('401 slutar fråga', H.status().av && (await H.fragaAI('hej')).status === 401 && anrop.length === n);
 }
 console.log(ok + ' ok, ' + fel + ' fel');
 process.exit(fel ? 1 : 0);
