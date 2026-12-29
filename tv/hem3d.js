@@ -209,7 +209,7 @@ var Hem3D = (function () {
     var nyckel = lage + JSON.stringify(ljus);
     if (nyckel === sist.hus) return;
     sist.hus = nyckel;
-    var behov = [{ljust: 'dag', morkt: 'mork', natt: 'kvall'}[lage] + '.webp'], kvar;
+    var behov = [lage === 'natt' ? 'kvall.webp' : 'dag.webp'], kvar;
     for (i = 0; i < ljus.length; i++) behov.push('l-' + ljus[i][0] + '.webp');
     kvar = behov.length;
     function klar() {
@@ -222,7 +222,7 @@ var Hem3D = (function () {
       g.globalCompositeOperation = 'lighter';   // ljus läggs ihop, som riktiga lampor
       for (var k = 0; k < ljus.length; k++) {
         var b = PLAN[ljus[k][0]].l;
-        g.globalAlpha = ljus[k][1] * {ljust: 0.42, morkt: 0.5, natt: 1}[lage];
+        g.globalAlpha = ljus[k][1] * (lage === 'natt' ? 1 : 0.42);
         g.drawImage(bilder['l-' + ljus[k][0] + '.webp'], b[0], b[1], b[2], b[3]);
       }
       // 'lighter' får inte lysa upp det genomskinliga runt huset
