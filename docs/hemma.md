@@ -264,3 +264,14 @@ rörelsevakten är på igen från början: skärmen blir svart efter `rorelse.mi
 väcks av rörelse framför plattan, ett tryck eller "Hej ORTI". `binary_sensor.paddan_rorelse` uppdateras igen. Nattläget
 stänger fortfarande av kameran och Hej ORTI på natten (batteriet). Prefs `rorelse.kamera` = false: bara tryck och
 "Hej ORTI" väcker (som under eftermiddagen 20 dec).
+
+### Paddan alltid tänd på dagen (2026-12-28)
+
+Plattan sitter alltid i ström, så batteriet styr inte längre. Yuri valde: tänd hela dagen (bildspelet och klockan), och
+på natten svart tills någon trycker eller säger "Hej ORTI". Gäller före det som står om rörelsevakten och nattläget ovan.
+
+- **Dagen:** skärmen blir aldrig svart. Kameran är av, så `binary_sensor.paddan_rorelse` uppdateras inte.
+- **Natten** (samma tider, `natt.schema`): svart efter en minut utan tryck. "Hej ORTI" lyssnar hela natten.
+- `android/padda.js` (skarm) styr med appens rörelsevakt i stället för `FMTVAndroid.natt`, så ingen ny app behövs.
+- Prefs `rorelse.dag` = true ger tillbaka vakten med kameran på dagen. `natt.av` = true: tänd även på natten.
+  `rorelse.av` används inte längre.
