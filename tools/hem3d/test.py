@@ -70,14 +70,33 @@ async def run(p, quality):
     # Inredningen: vägg och möbel sparas, målas i bilden och kan ångras
     klick = lambda sel, t: ev("([q,t])=>{var l=[].filter.call(document.querySelectorAll(q),function(e){return e.textContent.trim()===t||e.getAttribute('aria-label')===t}); if(l[0]) l[0].click(); return l.length}", [sel, t])
     inr = "JSON.parse(localStorage.getItem('fmtv.prefs'))['hus.mobler']"; farg = "(function(){var c=document.querySelector('.h3-nara'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var i=0;i<d.length;i+=4)if(d[i+3]>200&&d[i+2]>d[i]+20&&d[i]<110)n++;return n})()"
-    b = await pg.locator('.h3-hus').bounding_box(); await pg.touchscreen.tap(b['x'] + 389 * b['width'] / 1380, b['y'] + 589 * b['height'] / 1136); await pg.wait_for_timeout(900); await klick('.h3-pill', 'Inred rummet'); await pg.wait_for_timeout(2500); fore = await ev(farg)
+    b = await pg.locator('.h3-hus').bounding_box(); await pg.touchscreen.tap(b['x'] + 389 * b['width'] / 1380, b['y'] + 589 * b['height'] / 1136); await pg.wait_for_timeout(900); hick = []
+    async def nere(route):   # nätet hickar: varje bild i inredningen misslyckas en gång
+        u = route.request.url.split('?')[0]
+        if u in hick: await route.continue_()
+        else: hick.append(u); await route.abort()
+    await ctx.route('**/hem3d/inred/tom-vardagsrum*', nere)
+    await klick('.h3-pill', 'Inred rummet'); await pg.wait_for_timeout(3500); await bild('inred0'); fore = await ev(farg)
+    rec('en bild som inte kommer fram hämtas igen', len(hick) == 1 and not await ev("!!document.querySelector('.s3-fel')")); await ctx.unroute('**/hem3d/inred/tom-vardagsrum*', nere)
+    antal = await ev("document.querySelectorAll('.s3-bort').length"); await ev("document.querySelector('.s3-bort').click()"); await pg.wait_for_timeout(1200)
+    rec('Ta bort i listan tar bort en befintlig möbel', antal > 4 and await ev("document.querySelectorAll('.s3-bort').length") == antal - 1 and await ev("Object.keys(%s.andra).length" % inr) == 1, antal)
+    await klick('.s3-scener .h3-pill', 'Ångra'); await pg.wait_for_timeout(700); rec('och Ångra ställer tillbaka den', await ev("document.querySelectorAll('.s3-bort').length") == antal)
     await klick('.s3-flikar .h3-scen', 'Väggar'); await pg.wait_for_timeout(300); await klick('.s3-farg', 'Havsblå'); await pg.wait_for_timeout(1500); efter = await ev(farg)
     rec('väggen målas i bilden', efter > fore + 10000, '%s -> %s' % (fore, efter))
-    await klick('.s3-flikar .h3-scen', 'Möbler'); await pg.wait_for_timeout(300); await ev("document.querySelector('.s3-mobel').click()"); await pg.wait_for_timeout(1500); await bild('inred')
+    await klick('.s3-flikar .h3-scen', 'Möbler'); await pg.wait_for_timeout(300); await klick('.s3-kallor .h3-scen', 'Soffor'); await pg.wait_for_timeout(300); await ev("document.querySelector('.s3-mobel').click()"); await pg.wait_for_timeout(1500); await bild('inred')
     rec('en ny möbel sparas', await ev(inr + ".extra.length") == 1); await klick('.s3-scener .h3-pill', 'Vrid'); await pg.wait_for_timeout(500); rec('möbeln vrids', await ev("(function(a){return (a.andra.x0.r - a.extra[0].r + 360) %% 360})(%s)" % inr) == 90)
     for i in range(3): await klick('.s3-scener .h3-pill', 'Ångra'); await pg.wait_for_timeout(400)
     rec('Ångra tar tillbaka allt', await ev(inr + ".extra.length") == 0 and not await ev("(%s.rum.vardagsrum||{}).vagg" % inr))
     await klick('.s3-scener .h3-pill', 'Klar'); await pg.wait_for_timeout(700)
+    # Går bilderna inte alls att hämta säger rutan det, och Försök igen fungerar
+    async def aldrig(route): await route.abort()
+    await ctx.route('**/hem3d/inred/tom-hallen*', aldrig); await ev("Hem3D.vy('');"); await pg.wait_for_timeout(500); b = await pg.locator('.h3-hus').bounding_box(); await pg.touchscreen.tap(b['x'] + 640 * b['width'] / 1380, b['y'] + 625 * b['height'] / 1136); await pg.wait_for_timeout(900)
+    await klick('.h3-pill', 'Inred rummet')
+    try: await pg.wait_for_selector('.s3-fel', timeout=26000)
+    except Exception: pass
+    fel = await ev("(document.querySelector('.s3-fel')||{}).textContent"); await bild('inred-fel'); await ctx.unroute('**/hem3d/inred/tom-hallen*', aldrig); await klick('.s3-fel .h3-scen', 'Försök igen'); await pg.wait_for_timeout(2500)
+    rec('rutan säger varför, och Försök igen hämtar', bool(fel) and 'gick inte att hämta' in fel and not await ev("!!document.querySelector('.s3-fel')"), fel)
+    await ev("Hem3D.vy('');"); await pg.wait_for_timeout(500); b = await pg.locator('.h3-hus').bounding_box(); await pg.touchscreen.tap(b['x'] + 389 * b['width'] / 1380, b['y'] + 589 * b['height'] / 1136); await pg.wait_for_timeout(900)
     # El och nätverk: en propp, ett uttag i rummet, och proppen visar vad den styr
     await klick('.s3-scener .h3-pill', 'El och nätverk'); await pg.wait_for_timeout(1200); await klick('.s3-lista .h3-scen', 'Lägg till propp'); await pg.wait_for_timeout(300); await ev("document.querySelector('.s3-elrad').click()"); await pg.wait_for_timeout(300); await klick('.s3-lista .h3-scen', 'Uttag'); await pg.wait_for_timeout(300)
     b = await pg.locator('.h3-hus').bounding_box(); await pg.touchscreen.tap(b['x'] + 389 * b['width'] / 1380, b['y'] + 589 * b['height'] / 1136); await pg.wait_for_timeout(700); await bild('el')

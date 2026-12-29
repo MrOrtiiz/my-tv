@@ -319,6 +319,8 @@
 .s3-katalog, .s3-farger { display: flex; flex-wrap: wrap; margin: 4px -8px 0; }
 .s3-mobel { box-sizing: border-box; width: calc(33.33% - 16px); margin: 0 8px 16px; padding: 12px 10px 14px; border-radius: 28px; background: rgba(80, 112, 138, 0.12); text-align: center; font-size: 22px; font-weight: 600; line-height: 28px; }
 .h3.natt .s3-mobel { background: rgba(196, 228, 242, 0.14); } .h3.mork .s3-mobel { background: rgba(255, 255, 255, 0.10); } .s3-mobel .h3-under { font-size: 20px; line-height: 26px; }
+.s3-mobel .s3-bort { display: inline-block; margin: 10px 0 0 !important; padding: 0 24px !important; height: 60px; border-radius: 30px; font-size: 22px; line-height: 60px; } .s3-tomt { margin: 8px; }
+.s3-laddar { margin: 0 0 8px; font-weight: 600; } .s3-fel { display: flex; align-items: center; margin: 0 0 16px; padding: 18px 22px; border-radius: 28px; font-size: 22px; font-weight: 600; line-height: 30px; color: #0C2033; background: #FFE2A6; } .s3-fel .h3-scen { margin: 0 0 0 18px; white-space: nowrap; }
 .s3-mbild { display: flex; align-items: center; justify-content: center; height: 154px; margin-bottom: 6px; } .s3-mbild div { background-repeat: no-repeat; background-position: 0 0; }
 .s3-farg { width: calc(25% - 16px); margin: 0 8px 14px; text-align: center; font-size: 21px; font-weight: 600; line-height: 28px; }
 .s3-prov { height: 88px; margin-bottom: 8px; border-radius: 28px; box-shadow: inset 0 0 0 1px rgba(12, 32, 51, 0.18) !important; } .s3-farg.vald .s3-prov { box-shadow: 0 0 0 5px #FFC24D !important; }
@@ -344,3 +346,4 @@
 .s3-vy.in .s3-hoger, .s3-vy.in .s3-spelar { animation: s3in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.06) both; transform-origin: 0 40%; } .s3-vy.in .s3-scener { animation: s3in 0.42s 0.06s cubic-bezier(0.2, 0.9, 0.25, 1.06) both; }
 @keyframes s3in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .s3-vy.in > * { animation: none !important; } }
+.s3-mobel.vald { box-shadow: 0 0 0 4px #FFC24D !important; }
