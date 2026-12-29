@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Paddan i Ljus 3D</title>
+<meta name="claude:search" content="Klickbar förhandsvisning av en väggplattas startsida för ett smart hem. Lägenheten syns i 3D och rummen tänds med ett tryck. Vädret öppnas som ett rörligt foto och en uggla svarar som hologram. Innehållet är exempel.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="shared/uggla.css">
+<link rel="stylesheet" href="tv/hemstyr.css">
+<style>
+html, body { margin: 0; background: #02060D; color: #EAF4F7; height: 100%; overflow: hidden; }
+body { font: 16px/1.4 -apple-system, system-ui, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif; color-scheme: dark; }
+#fv { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; }
+#fv-scen { position: absolute; width: 1920px; height: 1200px; transform-origin: 0 0; overflow: hidden; border-radius: 40px; background: #05090F; }
+#fv-scen #hemstyr { position: absolute !important; left: 0; top: 0; width: 1920px !important; height: 1200px !important; }
+#fv-rad { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px 12px; box-sizing: border-box; background: #0C2033; }
+#fv-rad p { margin: 0 0 8px; text-align: center; font-size: 14px; color: #C4E4F2; }
+.fv-grupp { display: flex; justify-content: safe center; gap: 8px; overflow-x: auto; margin-bottom: 8px; }
+.fv-grupp button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; font: inherit; font-weight: 600; background: #1B3A54; color: #EAF4F7; cursor: pointer; }
+.fv-grupp button[aria-pressed=true] { background: #C4E4F2; color: #02060D; }
+.fv-grupp button:focus-visible { outline: 3px solid #FFC24D; outline-offset: -3px; }
+@media (orientation: portrait) { .fv-grupp { flex-wrap: wrap; overflow: visible; } }
+@media (max-height: 520px) { #fv-rad { display: flex; gap: 8px; overflow-x: auto; } #fv-rad .fv-grupp { flex: none; overflow: visible; } #fv-rad { padding: 6px 12px; } #fv-rad p { display: none; } .fv-grupp { margin-bottom: 4px; } .fv-grupp button { min-height: 36px; } }
+</style>
+</head>
+<body>
+<div id="fv"><div id="fv-scen"></div></div>
+<div id="fv-rad">
+  <p id="fv-p">Tryck på skärmen som om det vore Paddan. Temperaturer, lampor och händelser är exempel.</p>
+  <div class="fv-grupp" id="fv-g1"></div>
+  <div class="fv-grupp" id="fv-g3"></div>
+  <div class="fv-grupp" id="fv-g2" style="margin-bottom:0"></div>
+</div>
+<script src="tools/hem3d/lagtsas.js"></script>
+<script src="shared/uggla.js"></script>
+<script src="tv/hemstyr.js"></script>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, scen = $('fv-scen');
+  var VADER = [['snowy', 'Snö'], ['sunny', 'Sol'], ['partlycloudy', 'Halvklart'], ['cloudy', 'Moln'], ['fog', 'Dimma'], ['rainy', 'Regn'], ['lightning-rainy', 'Åska'], ['clear-night', 'Stjärnor']];
+  function mat() {
+    var h = window.innerHeight - $('fv-rad').offsetHeight, w = window.innerWidth, k = Math.min(w / 1920, h / 1200);
+    $('fv').style.height = h + 'px';
+    scen.style.transform = 'scale(' + k + ')';
+    scen.style.left = (w - 1920 * k) / 2 + 'px'; scen.style.top = (h - 1200 * k) / 2 + 'px';
+  }
+  function knapp(g, namn, fn, pa) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = namn;
+    if (pa !== undefined) b.setAttribute('aria-pressed', pa);
+    b.onclick = fn; $(g).appendChild(b); return b;
+  }
+  function start() { byt(Demo.vader === 'clear-night' ? 'snowy' : Demo.vader, kvall); Hem3D.vy(''); Hem3D.stang(); }
+  var LAGE = [['ljust', 'Ljust läge'], ['morkt', 'Mörkt läge'], ['auto', 'Automatiskt']], lk = [], vk = [], h = new Date().getHours(), kvall = h < 8 || h >= 16;
+  function uppdatera() {
+    lk.forEach(function (b, i) { b.setAttribute('aria-pressed', LAGE[i][0] === HemStyr.lage()); });
+    vk.forEach(function (b, i) { b.setAttribute('aria-pressed', VADER[i][0] === Demo.vader); });
+  }
+  function byt(v, n) { Hass.demo(v, n); if (Hem3D.glom) Hem3D.glom(); uppdatera(); Hass.andrat(); }
+  function vanta() {   // hemstyr.js laddar hem3d.js själv, som på Paddan
+    if (!window.Hem3D) return setTimeout(vanta, 40);
+    var rita = Hem3D.rita;
+    Hem3D.rita = function (H) { H.prognos = function () { return Hass.prognos('hourly'); }; rita(H); uppdatera(); };   // prognosen ska följa knapparna direkt
+    Hass.andrat();
+  }
+  knapp('fv-g1', 'Startsidan', start);
+  [['Ljus', 'belysning'], ['Musik och tv', 'media'], ['Dammsugare', 'stadning']].forEach(function (x) { knapp('fv-g1', x[0], function () { Hem3D.stang(); Hem3D.vy(x[1]); }); });
+  knapp('fv-g1', 'Prata med ugglan', function () { Hem3D.stang(); Hem3D.holo(true); });
+  LAGE.forEach(function (l) { lk.push(knapp('fv-g3', l[1], function () { HemStyr.lage(l[0]); uppdatera(); }, false)); });
+  VADER.forEach(function (v) { vk.push(knapp('fv-g2', v[1], function () { byt(v[0], v[0] === 'clear-night'); Hem3D.stang(); Hem3D.vader(); }, false)); });
+  Hass.demo('snowy', kvall); uppdatera(); mat(); window.addEventListener('resize', mat);
+  Prefs.alla(); HemStyr.stil('hem3d'); HemStyr.open();
+  var r = $('hemstyr'); if (r) scen.appendChild(r);
+  mat(); vanta();
+})();
+</script>
+</body>
+</html>

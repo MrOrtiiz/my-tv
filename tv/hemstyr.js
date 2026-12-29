@@ -84,6 +84,9 @@
  *             Idag, eller på nästa händelse i vilan, öppnar fönstret Kalender: alla kalendrar de kommande 30 dagarna,
  *             dag för dag, med tid, plats och kalenderns namn och färg (calendar.get_events, hämtas var 5:e minut).
  *
+ *   ljus 3d   (2026-12-29, Yuri: "vi börjar med A") Stilen Ljus 3D: tv/hem3d.js ritar startsidan med lägenheten i 3D, vädret som
+ *             rör sig och ugglan som hologram; allt annat (delarna, korten, vilan) är detsamma. Bilderna i tv/hem3d/.
+ *
  * HemStyr.open({vila}), close(), isOpen(), vila(on). ES5.
  */
 var HemStyr = (function () {
@@ -384,6 +387,7 @@ var HemStyr = (function () {
   function talk() {
     var ok = false;
     try { ok = !!(window.FMTVAndroid && FMTVAndroid.hejOrtiNow && FMTVAndroid.hejOrtiNow()); } catch (e) {}
+    if (hem3dPa()) { Hem3D.holo(true); return; }   // ugglan som hologram; med mikrofonen lyssnar den redan
     if (!ok && els.input) {
       if (chatSamlad() && grp.key !== 'orti') openGroup('orti');
       try { els.input.focus(); } catch (e2) {}
@@ -400,7 +404,7 @@ var HemStyr = (function () {
     if (c && c !== owl.color) { owl.color = c; owl.ring.style.borderColor = c; owl.ring.style.color = c; }
     owl.view.show(opened);
     // Vilan kommer när ingen rört plattan på en stund, inget kort är öppet och O.R.T.I. inte pratar.
-    if (opened && !vila.on && !sheetId && !voice.run && k === 'idle' && Date.now() - vila.touched > vilaAfter()) setVila(true);
+    if (opened && !vila.on && !sheetId && !voice.run && !(window.Hem3D && Hem3D.oppet() === 'holo') && k === 'idle' && Date.now() - vila.touched > vilaAfter()) setVila(true);
     if (vila.on) drawVila();
   }
   function vilaAfter() {
@@ -538,7 +542,7 @@ var HemStyr = (function () {
     on = !!on && opened;
     vila.on = on;
     if (!on) vila.touched = Date.now();
-    else { closeSheet(true); try { els.input.blur(); } catch (e) {} drawVila(); }
+    else { closeSheet(true); if (window.Hem3D) Hem3D.stang(); try { els.input.blur(); } catch (e) {} drawVila(); }
     root.className = 'hemstyr on' + (on ? ' vilar' : '') + (lite() ? ' lite' : '') + (on && bild.shown ? ' bild' : '');
     look();
     if (on) bildStart(); else bildStop();
@@ -589,6 +593,7 @@ var HemStyr = (function () {
       return;
     }
     var all = Hass.all(), groups = entityGroups(all, true), c = cfg();
+    if (c.stil === 'hem3d' && hem3dRita()) return;
     // Lampor och Media under Hem är borttagna (Yuri 2026-12-19: "behöver inte vara där"): rutorna Belysning och Media
     // visar samma sak.
     var order = delOrder(), samlad = c.visning !== 'utfalld', row = null;
@@ -625,6 +630,85 @@ var HemStyr = (function () {
     else if (key === 'hemma') people(all);
     else if (key === 'media') { spotifyRuta(all); section(DEL_NAMN[key], ordered(key, (groups.media_player || []).filter(function (x) { return !arSpotify(x); }))); }
     else section(DEL_NAMN[key], ordered(key, groups[DEL_DOMAN[key]]));
+  }
+
+  // MARK: - Ljus 3D (2026-12-29): startsidan ur tv/hem3d.js
+
+  var h3 = {lage: 0, api: null, kopplad: false};   // lage: 0 = inte laddad, 1 = laddar, 2 = klar, -1 = fel (då visas rutorna som vanligt)
+  /** Syns Ljus 3D? Bara när den är vald, laddad och Home Assistant har svarat (annars behövs rutorna med kopplingen). */
+  function hem3dPa() {
+    var st = window.Hass ? Hass.status() : 'off';
+    if (st === 'ok') h3.kopplad = true;
+    else if (st !== 'connecting') h3.kopplad = false;
+    return cfg().stil === 'hem3d' && h3.lage === 2 && h3.kopplad;
+  }
+  function hem3dLadda() {
+    if (h3.lage) return;
+    h3.lage = 1;
+    var l = el('link');
+    l.rel = 'stylesheet';
+    l.href = HS_BAS + 'hem3d.css';
+    document.head.appendChild(l);
+    var sc = el('script');
+    sc.src = HS_BAS + 'hem3d.js';
+    sc.onload = function () { h3.lage = window.Hem3D ? 2 : -1; if (opened) render(); };
+    sc.onerror = function () { h3.lage = -1; if (opened) render(); };
+    document.body.appendChild(sc);
+  }
+  function hem3dRita() {
+    if (h3.lage !== 2) { hem3dLadda(); return false; }
+    husLadda();
+    look();
+    try { Hem3D.rita(hem3dApi()); } catch (e) { if (window.console) console.error('hem3d', e); h3.lage = -1; look(); return false; }
+    return true;
+  }
+  /** Är solen nere? (sun.sun, annars klockan) */
+  function solNere() {
+    var s = state('sun.sun'), d = new Date(), h = d.getHours(), m = d.getMonth();
+    if (s && (s.state === 'above_horizon' || s.state === 'below_horizon')) return s.state === 'below_horizon';
+    return m >= 3 && m <= 8 ? h < 5 || h >= 21 : h < 8 || h >= 16;
+  }
+  /** Ljus 3D: mörkt läge? (2026-12-29, Yuri: "som på ios ha en ljus och mörk läge"): Ljust, Mörkt eller Automatiskt efter solen. */
+  function hem3dMorkt() { var l = cfg().lage; return l === 'auto' ? solNere() : l === 'morkt'; }
+  /** Det hem3d.js behöver härifrån. */
+  function hem3dApi() {
+    if (h3.api) return h3.api;
+    var spar = {g: null, s: {}, l: {}};   // en omritning frågar många gånger om samma sak: räknas ut en gång
+    function alla() { return window.Hass ? Hass.all() : []; }
+    function grupper() { return spar.g || (spar.g = entityGroups(alla(), true)); }
+    h3.api = {ny: function () { spar = {g: null, s: {}, l: {}}; }, root: root, RUM: RUM, WX: WX_SV, svg: svg, name: name, kind: kind, isOn: isOn, allowed: allowed, state: state, call: call, artUrl: artUrl,
+      morkt: hem3dMorkt, solNere: solNere, bytLage: function () { var c = cfg(); c.lage = hem3dMorkt() ? 'ljust' : 'morkt'; saveCfg(c); },
+      weatherId: weatherId, wxIcon: wxIcon, calendars: calendars, all: alla, rumNamn: husNamn,
+      request: function (m, done) { Hass.request(m, done); },
+      grupper: grupper,
+      finns: function (key, g) { if (cfg().dolda[key]) return false; return !!groupTile(key, alla(), g); },
+      saker: function (a) { return spar.s[a] || (spar.s[a] = husSaker(a, grupper())); },
+      rumLjus: function (a) { return spar.l[a] || (spar.l[a] = husRumLjus(a, alla())); },
+      rumOk: function () { return hus.ok; },
+      omrade: function (id) { return hus.omr[id] || ''; },
+      tanda: function () { return alla().filter(function (s) { return domain(s.entity_id) === 'light' && s.state === 'on' && allowed(s); }).length; },
+      scener: function () { return ordered('scener', grupper().scene); },
+      personer: function () {
+        return alla().filter(function (s) { return domain(s.entity_id) === 'person' && (attr(s).device_trackers || []).length; })
+          .map(function (s) { return {n: name(s), hemma: s.state === 'home'}; });
+      },
+      prognos: function () { return info.fc; },
+      vaderKalla: function () { var w = state(weatherId()); return w ? (/smhi/i.test(w.entity_id + ' ' + (attr(w).attribution || '')) ? 'SMHI' : String(attr(w).attribution || '').split(/[,.]/)[0]) : ''; },
+      nastaHandelse: function () {
+        for (var j = 0; j < (info.cal || []).length; j++) {
+          var ev = info.cal[j], end = new Date(ev.end);
+          if (!isNaN(end.getTime()) && String(ev.end).length > 10 && end.getTime() < Date.now()) continue;
+          return whenText(ev) + ' ' + (ev.summary || 'Händelse');
+        }
+        return '';
+      },
+      batteri: function () { return els.batt && els.batt.style.display !== 'none' ? els.batt.innerHTML : ''; },
+      oppna: function (k) { openGroup(k, true); }, kort: openSheet, anpassa: anpassaMedKod, stangKort: function () { closeSheet(true); },
+      husRum: function (a) { hus.val = a; hus.allt = false; openGroup('huset'); },
+      fraga: function (t) { els.input.value = t; send(); },
+      karna: function () { var k = window.OrtiKarna && OrtiKarna.state ? OrtiKarna.state() : 'idle'; return k === 'idle' && busy ? 'thinking' : k; },
+      upptagen: function () { return !!voice.run || busy; }};
+    return h3.api;
   }
 
   // MARK: - Samlade rutor (2026-12-18): en ruta per del, ett tryck öppnar delen
@@ -703,20 +787,45 @@ var HemStyr = (function () {
     c.appendChild(button('hs-x', '✕', function () { closeSheet(true); }));
     els.log.scrollTop = els.log.scrollHeight;
   }
+  /** Alla delar som rutor i ett fönster, med Släck allt och Starta om (stilen Ljus 3D). */
+  function drawAllaGroup() {
+    chatHome();
+    var c = els.card, all = window.Hass ? Hass.all() : [], g = entityGroups(all, true), o = delOrder();
+    while (c.firstChild) c.removeChild(c.firstChild);
+    c.className = 'hs-card hs-grp';
+    var head = el('div', 'hs-chead'), tt = el('div', 'hs-ctitle hs-anp-title');
+    tt.appendChild(el('div', 'hs-cname', 'Allt i hemmet'));
+    head.appendChild(tt);
+    head.appendChild(button('hs-x', '✕', function () { closeSheet(true); }));
+    c.appendChild(head);
+    var body = el('div', 'hs-grp-body'), row = el('div', 'hs-row hs-groups');
+    for (var i = 0; i < o.length; i++) {
+      if (o[i] === 'idag' || o[i] === 'orti' || cfg().dolda[o[i]]) continue;
+      var t = groupTile(o[i], all, g);
+      if (t) row.appendChild(t);
+    }
+    body.appendChild(row);
+    body.appendChild(button('hs-pill', 'Starta om', omstart));
+    c.appendChild(body);
+  }
   function chatHome() { if (els.chat && els.body && els.chat.parentNode !== els.body) els.body.appendChild(els.chat); }
   function chatSamlad() { return cfg().visning !== 'utfalld'; }
 
-  function openGroup(key) {
+  /** direkt: delens rutor även i Ljus 3D, där ljuset, median och städningen har egna sidor (Hem3D.vy). */
+  function openGroup(key, direkt) {
+    if (direkt !== true && hem3dPa() && /^(belysning|media|stadning)$/.test(key)) { Hem3D.vy(key); return; }
     grp.key = key;
     sheetId = '';
     anp.open = false;
     drawGroup();
     els.sheet.className = 'hs-sheet on';
+    if (hem3dPa()) Hem3D.rad(key);
   }
   /** Delens fönster: samma rutor som i panelen (els.grid pekas om medan de byggs). */
   function drawGroup() {
     if (!grp.key) return;
     if (grp.key === 'orti') { drawChatGroup(); return; }
+    if (grp.key === 'alla') { drawAllaGroup(); return; }
     if (grp.key === 'kalender') { drawCalGroup(); return; }
     if (grp.key === 'gast') { drawGastGroup(); return; }
     if (grp.key === 'huset') { drawHusGroup(); return; }
@@ -1676,7 +1785,7 @@ var HemStyr = (function () {
   var BAKGRUNDER = [['bla', 'Djupblå'], ['svart', 'Svart'], ['grafit', 'Grafit'], ['natt', 'Midnatt']];
   var STORLEKAR = [['s', 'Små'], ['m', 'Normala'], ['l', 'Stora']];
   var VISNINGAR = [['samlad', 'Samlade rutor'], ['utfalld', 'Allt utfällt']];
-  var STILAR = [['standard', 'Standard'], ['hud', 'Kontrollrum']];   // stilen (2026-12-19): Kontrollrum = st-hud i hemstyr.css
+  var STILAR = [['standard', 'Standard'], ['hud', 'Kontrollrum'], ['hem3d', 'Ljus 3D']];   // stilen (2026-12-19): Kontrollrum = st-hud i hemstyr.css
   var anp = {open: false, flik: 'utseende'};
 
   /** Inställningarna (läses varje gång, så att det valvet för med sig syns direkt). */
@@ -1686,7 +1795,7 @@ var HemStyr = (function () {
     x = x && typeof x === 'object' ? x : {};
     return {delar: x.delar instanceof Array ? x.delar : [], dolda: x.dolda || {}, ordning: x.ordning || {}, gomda: x.gomda || {},
       namn: x.namn || {}, kod: /^\d{4}$/.test(x.kod || '') ? x.kod : '', farg: x.farg || 'vit', bakgrund: x.bakgrund || 'bla', storlek: x.storlek || 'm', visning: x.visning || 'samlad',
-      stil: x.stil === 'hud' ? 'hud' : 'standard'};
+      stil: x.stil === 'hud' || x.stil === 'hem3d' ? x.stil : 'standard', lage: x.lage === 'ljust' || x.lage === 'morkt' ? x.lage : 'auto'};
   }
   function saveCfg(c) {
     var o = {};
@@ -1699,7 +1808,8 @@ var HemStyr = (function () {
     if (c.farg !== 'vit') o.farg = c.farg;
     if (c.bakgrund !== 'bla') o.bakgrund = c.bakgrund;
     if (c.storlek !== 'm') o.storlek = c.storlek;
-    if (c.stil === 'hud') o.stil = 'hud';
+    if (c.stil !== 'standard') o.stil = c.stil;
+    if (c.lage !== 'auto') o.lage = c.lage;
     if (c.visning !== 'samlad') o.visning = c.visning;
     if (typeof Prefs !== 'undefined') Prefs.set('hemstyr.anpassa', Object.keys(o).length ? o : {});
     look();
@@ -1742,8 +1852,8 @@ var HemStyr = (function () {
   function look() {
     if (!root) return;
     var c = cfg();
-    root.className = root.className.replace(/ (f|b|z|v)-[a-z]+/g, '').replace(/ st-hud/g, '') + ' f-' + c.farg + ' b-' + c.bakgrund
-      + ' z-' + c.storlek + ' v-' + (c.visning === 'utfalld' ? 'utfalld' : 'samlad') + (c.stil === 'hud' ? ' st-hud' : '');
+    root.className = root.className.replace(/ (f|b|z|v)-[a-z]+/g, '').replace(/ st-(hud|hem3d|ljus)/g, '') + ' f-' + c.farg + ' b-' + c.bakgrund
+      + ' z-' + c.storlek + ' v-' + (c.visning === 'utfalld' ? 'utfalld' : 'samlad') + (c.stil === 'hud' ? ' st-hud' : hem3dPa() ? ' st-hem3d' + (hem3dMorkt() ? '' : ' st-ljus') : '');
   }
   function movable(arr, i, d) {
     var j = i + d;
@@ -1859,10 +1969,28 @@ var HemStyr = (function () {
   }
   function anpUtseende(body, cf) {
     pills(body, 'Stil', '', STILAR, cf.stil, function (v) { cf.stil = v; saveCfg(cf); drawAnpassa(); });
+    if (cf.stil === 'hem3d') { anpLage(body, cf); return anpResten(body, cf); }   // färgerna och storlekarna nedan gäller rutorna i de andra stilarna
     pills(body, 'Visning', '', VISNINGAR, cf.visning, function (v) { cf.visning = v; saveCfg(cf); drawAnpassa(); });
     pills(body, 'Färg på rutor som är på', 'dot-f', FARGER, cf.farg, function (v) { cf.farg = v; saveCfg(cf); drawAnpassa(); });
     pills(body, 'Bakgrund', 'dot-b', BAKGRUNDER, cf.bakgrund, function (v) { cf.bakgrund = v; saveCfg(cf); drawAnpassa(); });
     pills(body, 'Rutornas storlek', '', STORLEKAR, cf.storlek, function (v) { cf.storlek = v; saveCfg(cf); drawAnpassa(); });
+    anpResten(body, cf);
+  }
+  /** Ljust, mörkt eller automatiskt, med små bilder som i iPhones inställningar. */
+  function anpLage(body, cf) {
+    var g = el('div', 'hs-group'), r = el('div', 'hs-lagen'), L = [['ljust', 'Ljust'], ['morkt', 'Mörkt'], ['auto', 'Automatiskt']];
+    g.appendChild(el('div', 'hs-gt', 'Läge'));
+    for (var i = 0; i < L.length; i++) (function (l) {
+      var b = button('hs-lage' + (cf.lage === l[0] ? ' on' : ''), '', function () { cf.lage = l[0]; saveCfg(cf); drawAnpassa(); }), m = el('div', 'hs-lagebild l-' + l[0]);
+      m.appendChild(el('i')); m.appendChild(el('b')); m.appendChild(el('u'));
+      b.appendChild(m); b.appendChild(el('div', 'hs-lagenamn', l[1])); b.appendChild(el('div', 'hs-lagering'));
+      r.appendChild(b);
+    })(L[i]);
+    g.appendChild(r);
+    g.appendChild(el('div', 'hs-hint', 'Automatiskt är ljust på dagen och mörkt när solen har gått ner.'));
+    body.appendChild(g);
+  }
+  function anpResten(body, cf) {
     // Mitten i Kontrollrummet (2026-12-19, Yuri: "jag ska kunna välja mellan de alternativen som finns"): samma val som
     // Hemskärm → Utseende → Assistenten (tv/uggla.js, Prefs 'orti.visas'). Kärnan visar Barça-märket på matchdag.
     // Kontrollrummet (2026-12-19, Yuri: "flytta in kontrollrum under anpassa"): på Paddan visas det härifrån
@@ -2456,6 +2584,7 @@ var HemStyr = (function () {
     anp.open = false;
     grp.key = '';
     if (els.sheet) els.sheet.className = 'hs-sheet';
+    if (hem3dPa()) Hem3D.rad('');
   }
 
   function drawSheet() {
@@ -2732,6 +2861,7 @@ var HemStyr = (function () {
   // MARK: - O.R.T.I. (Assist → Claude)
 
   function say(who, text) {
+    if (window.Hem3D) Hem3D.sagt(who, text);
     var m = el('div', 'hs-msg ' + who, text);
     els.log.appendChild(m);
     while (els.log.childNodes.length > 40) els.log.removeChild(els.log.firstChild);
@@ -2835,7 +2965,8 @@ var HemStyr = (function () {
     // En skärmsläckare (Command Center, bilderna …) går undan, så att ugglan syns.
     if (!opened && window.FreeMyTV && FreeMyTV.poke) { try { FreeMyTV.poke(); } catch (e) {} }
     if (vila.on) setVila(false);   // Hej ORTI väcker: ugglan i hörnet, samtalet syns
-    if (opened && chatSamlad() && grp.key !== 'orti') openGroup('orti');   // samlade rutor: samtalet i sitt fönster
+    if (opened && hem3dPa()) { closeSheet(true); Hem3D.holo(true); }
+    else if (opened && chatSamlad() && grp.key !== 'orti') openGroup('orti');   // samlade rutor: samtalet i sitt fönster
     voice.ended = false; voice.handler = -1; voice.queue = [];
     micOn();
     if (els.head) els.head.className = 'hs-head listening';
@@ -2993,6 +3124,7 @@ var HemStyr = (function () {
   function close() {
     if (!root) return;
     closeSheet(true);
+    if (window.Hem3D) Hem3D.stang();
     opened = false;
     vila.on = false;
     root.className = 'hemstyr';
@@ -3013,6 +3145,7 @@ var HemStyr = (function () {
       e.stopPropagation();
       if (vila.on) setVila(false);
       else if (sheetId || grp.key || anp.open) closeSheet();
+      else if (window.Hem3D && Hem3D.bakat()) { /* hologrammet eller vädret stängdes */ }
       else if (document.activeElement === els.input) els.input.blur();
       else if (enda()) setVila(true);   // en skärm: Tillbaka ger vilan, panelen stängs inte
       else close();
@@ -3022,6 +3155,9 @@ var HemStyr = (function () {
   return {open: open, close: close, isOpen: function () { return opened; },
     /** Ritar om panelen (Anpassa från valvet, tv/search.js). */
     refresh: function () { if (opened) { render(); if (anp.open) drawAnpassa(); else if (grp.key && !sheetId) drawGroup(); } },
+    /** Stilen (android/padda.js väljer Ljus 3D en gång). */
+    lage: function (v) { var c = cfg(); if (v && v !== c.lage) { c.lage = v; saveCfg(c); } return cfg().lage; },
+    stil: function (v) { var c = cfg(); if (v && v !== c.stil) { c.stil = v; saveCfg(c); } return cfg().stil; },
     /** Vilan på/av, och om den syns (android/padda.js, tester). */
     vila: function (on) { if (on !== undefined) setVila(on); return vila.on; },
     _owl: function () { return {mode: owl.mode, color: owl.color, cls: owl.host ? owl.host.className : '', running: owl.view ? owl.view.running() : false}; },

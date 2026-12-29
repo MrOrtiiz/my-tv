@@ -240,6 +240,8 @@
 
     // Introt (intro.js) spelas först; panelen öppnas när det är klart, i vila.
     setTimeout(function () {
+      // Stilen Ljus 3D en gång (2026-12-29, Yuri valde den); sedan som plattan väljer, Anpassa → Utseende → Stil.
+      if (window.HemStyr && HemStyr.stil && !ls('padda.hem3d')) { HemStyr.stil('hem3d'); lsSet('padda.hem3d', '1'); }
       if (window.HemStyr) HemStyr.open({vila: true});   // börjar i vila: ugglan eller bilderna, klockan, vädret
       // En skärm: O.R.T.I. Hem är alltid framme. När hemskärmens fönster (Alla appar, Inställningar) stängs, eller panelen
       // stängts på annat sätt, kommer den tillbaka. Sök, Connect, kanalerna och IPTV ligger ovanpå panelen och får vara.

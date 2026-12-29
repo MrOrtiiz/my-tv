@@ -110,7 +110,8 @@ async def handler(ws):
             if m.get('type') == 'get_states':
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': STATES}))
             elif m.get('type') == 'subscribe_events':
-                sub = m['id']
+                if m.get('event_type') == 'state_changed':   # panelen prenumererar även på orti_paminnelse
+                    sub = m['id']
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
             elif m.get('type') == 'call_service' and m.get('return_response'):
                 # Tjänster med svar (O.R.T.I. Hem: prognosen och kalendern)
