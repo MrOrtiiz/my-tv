@@ -445,6 +445,7 @@ var Hem3D = (function () {
   function visaVy(v) {
     H.stangKort();
     stangVader();
+    if (v && v !== vy) { n.vy.className = 's3-vy in'; clearTimeout(n.inT); n.inT = setTimeout(function () { n.vy.className = 's3-vy'; }, 600); }   // mjuk öppning, en gång
     vy = v; sist.vy = ''; sist.rad = '';
     tom(n.vy);
     klass();
