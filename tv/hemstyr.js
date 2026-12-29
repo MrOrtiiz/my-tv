@@ -142,6 +142,13 @@ var HemStyr = (function () {
     snow: '<path d="M7 14a5 5 0 0 1-.6-10 6.5 6.5 0 0 1 12.4 2A4 4 0 0 1 18 14z"/><circle cx="8" cy="18" r="1.4"/><circle cx="12" cy="20.5" r="1.4"/><circle cx="16" cy="18" r="1.4"/>',
     storm: '<path d="M7 14a5 5 0 0 1-.6-10 6.5 6.5 0 0 1 12.4 2A4 4 0 0 1 18 14z"/><path d="M12.5 14l-3 5h2.5l-1 4 4-6h-2.5l1.5-3z"/>',
     fog: '<rect x="3" y="7" width="18" height="2" rx="1"/><rect x="5" y="11" width="14" height="2" rx="1"/><rect x="3" y="15" width="18" height="2" rx="1"/>',
+    bolt: '<path d="M13.6 2L5 13.4h5.6L9.2 22 19 9.8h-6z"/>',
+    outlet: '<path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zM8.3 10.3a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zm7.4 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4z" fill-rule="evenodd"/>',
+    switch: '<path d="M7 2.5h10A2.5 2.5 0 0 1 19.5 5v14a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 19V5A2.5 2.5 0 0 1 7 2.5zM8 6v6h8V6z" fill-rule="evenodd"/>',
+    fuse: '<path d="M5.5 2.5h13A2 2 0 0 1 20.5 4.5v15a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM7 7v10h2.5V7zm3.8 0v10h2.5V7zm3.7 0v10H17V7z" fill-rule="evenodd"/>',
+    router: '<path d="M16 4.5h2V13h1a2.5 2.5 0 0 1 2.5 2.5v2A2.5 2.5 0 0 1 19 20H5a2.5 2.5 0 0 1-2.5-2.5v-2A2.5 2.5 0 0 1 5 13h11zM6.5 15.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm4 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z" fill-rule="evenodd"/>',
+    lan: '<path d="M4 4h16v13h-3v3H7v-3H4zm3.5 2.5v4h1.8v-4zm3.6 0v4h1.8v-4zm3.6 0v4h1.8v-4z" fill-rule="evenodd"/>',
+    brush: '<path d="M20.6 3.4a1.9 1.9 0 0 0-2.7 0l-8.3 8.7 2.5 2.5 8.6-8.4a2 2 0 0 0-.1-2.8zM8.4 13.4c-2 0-3.5 1.5-3.5 3.6 0 1.3-.8 2.2-2.1 2.5 1.2 1 2.7 1.5 4.2 1.5 2.5 0 4.6-1.7 4.6-4.2z"/>',
     search: '<path d="M10.5 3a7.5 7.5 0 0 1 6 12l4.5 4.5-1.5 1.5-4.5-4.5A7.5 7.5 0 1 1 10.5 3zm0 2.2a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6z" fill-rule="evenodd"/>',
     grid: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
     gear: '<path d="M10.3 2.5h3.4l.5 2.6 1.6.9 2.5-.9 1.7 2.9-2 1.7v1.9l2 1.7-1.7 2.9-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-2.9 2-1.7v-1.9l-2-1.7 1.7-2.9 2.5.9 1.6-.9zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" fill-rule="evenodd"/>',
@@ -711,6 +718,8 @@ var HemStyr = (function () {
       },
       batteri: function () { return els.batt && els.batt.style.display !== 'none' ? els.batt.innerHTML : ''; },
       oppna: function (k) { openGroup(k, true); }, kort: openSheet, anpassa: anpassaMedKod, stangKort: function () { closeSheet(true); },
+      inredning: husAndringar, sparaInredning: function (a) { hus.scen = null; husSparaMobler(a); },
+      elnat: function () { return prefsObj()['hus.el']; }, sparaElnat: function (a) { husSparaMobler(a, 'hus.el'); },
       husRum: function (a) { hus.val = a; hus.allt = false; openGroup('huset'); },
       fraga: function (t) { els.input.value = t; send(); },
       karna: function () { var k = window.OrtiKarna && OrtiKarna.state ? OrtiKarna.state() : 'idle'; return k === 'idle' && busy ? 'thinking' : k; },
@@ -1126,8 +1135,8 @@ var HemStyr = (function () {
   }
   /** Sparar möblerna och för dem till valvet (hemma.hus.mobler), så att Macen (webbens Paddan-flik) och Paddan har samma. */
   var husValvT = 0;
-  function husSparaMobler(list) {
-    if (typeof Prefs !== 'undefined') Prefs.set('hus.mobler', list);
+  function husSparaMobler(list, nyckel) {
+    if (typeof Prefs !== 'undefined') Prefs.set(nyckel || 'hus.mobler', list);
     clearTimeout(husValvT);
     husValvT = setTimeout(function () {
       try { if (window.ValvTV && ValvTV.on && ValvTV.on()) ValvTV.sync(true); } catch (e) {}

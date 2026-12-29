@@ -73,7 +73,9 @@ var ValvTV = (function () {
         // Gäst-wifi i O.R.T.I. Hem (tv/hemstyr.js, 2026-12-19): namn och lösenord för QR-koden, åt båda hållen.
         {v: 'hemma.gast.namn', p: 'gast.namn'}, {v: 'hemma.gast.losen', p: 'gast.losen'},
         // Möblerna på husritningen (tv/hemstyr.js, Huset, 2026-12-19): flyttas på Macen eller Paddan, åt båda hållen.
-        {v: 'hemma.hus.mobler', p: 'hus.mobler'});
+        {v: 'hemma.hus.mobler', p: 'hus.mobler'},
+        // Uttag, lampknappar, proppar och nätverk på lägenheten (tv/hem3d.js, 2026-12-29), åt båda hållen.
+        {v: 'hemma.hus.el', p: 'hus.el'});
       // O.R.T.I.:s röst på The Frame (tv/orti.js, 2026-12-09): samma Fish-server, enhetsnyckel och röst som jobbet.
       // Bara från valvet till TV:n (ro), så att en ändring hemma aldrig skriver över jobbets röst.
       for (var f = 0; f < FISH.length; f++) m.push({v: 'jobb.' + FISH[f], p: FISH[f], ro: true});

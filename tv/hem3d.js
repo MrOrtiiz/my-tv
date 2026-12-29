@@ -65,7 +65,14 @@ var Hem3D = (function () {
       b = bilder[namn] = new Image();
       b._v = [];
       b.onload = function () { b._ok = true; var v = b._v; b._v = []; for (var i = 0; i < v.length; i++) v[i](); };
-      b.onerror = function () { delete bilder[namn]; };   // provas igen nästa gång
+      b.onerror = function () {
+      delete bilder[namn];
+      if (namn.indexOf('inred/') !== 0 || inr.fel) return;
+      inr.fel = true;   // visa den färdiga bilden så länge, och prova igen om fem minuter
+      setTimeout(function () { inr.fel = false; if (H) rita(H); }, 300000);
+      setTimeout(function () { if (H) rita(H); }, 0);
+    };   // provas igen nästa gång
+      if (/^https?:/.test(BAS) && BAS.indexOf(location.protocol + '//' + location.host + '/') !== 0) b.crossOrigin = 'anonymous';   // inredningen läser bildpunkterna
       b.src = BAS + namn;
     }
     if (b._ok) klar(); else b._v.push(klar);
@@ -95,11 +102,14 @@ var Hem3D = (function () {
     n.fram = 0;
     n.hus.onclick = function (e) {
       var r = n.hus.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H0 / r.height, a = traff(x, y);
-      if (!a || vy === 'rum') return;
+      if (vy === 'el') { elTryck(x, y, a); return; }
+      if (!a || iRum()) return;
       if (vy) tryckRum(a); else visaRum(a);   // på Ljus-sidan tänder och släcker trycket, på hemmet förstoras rummet
     };
     n.pluppar = el('div', 'h3-pluppar');
     n.hus.appendChild(n.pluppar);
+    n.elp = el('div', 'h3-elp');   // el och nätverk: uttag, knappar, router …
+    n.hus.appendChild(n.elp);
     n.yta.appendChild(n.hus);
 
     var top = el('div', 'h3-hej');
@@ -158,6 +168,8 @@ var Hem3D = (function () {
     n.slack = knapp('h3-pill h3-glas', '', slackAllt);
     n.botten.appendChild(n.nasta);
     n.botten.appendChild(n.slack);
+    n.elknapp = knapp('h3-pill h3-glas', '', function () { oppnaEl(''); }, 'El och nätverk');
+    n.botten.appendChild(n.elknapp);
     n.yta.appendChild(n.botten);
     n.vy = el('div', 's3-vy');
     n.yta.appendChild(n.vy);
@@ -212,34 +224,40 @@ var Hem3D = (function () {
     return ljus;
   }
   /** Grundbilden och ljuset ovanpå. ruta = [x, y, b, h] på duken, z = skala, x0/y0 = dukens hörn i lägenhetsbilden. */
-  function laggLjus(g, grund, ljus, ruta, z, x0, y0) {
+  function laggLjus(g, grund, ljus, ruta, z, x0, y0, mask) {
+    var eget = typeof grund !== 'string', bg = eget ? grund : bilder[grund];
     g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
     g.clearRect(0, 0, ruta[2], ruta[3]);
-    g.drawImage(bilder[grund], 0, 0, ruta[2], ruta[3]);
+    g.drawImage(bg, 0, 0, ruta[2], ruta[3]);
     g.globalCompositeOperation = 'lighter';   // ljus läggs ihop, som riktiga lampor
     for (var k = 0; k < ljus.length; k++) {
-      var b = PLAN[ljus[k][0]].l;
+      var b = eget ? HEM3D_INRED.ljus[ljus[k][0]] : PLAN[ljus[k][0]].l;
+      if (!b) continue;
       g.globalAlpha = ljus[k][1] * (lage === 'natt' ? 1 : 0.42);
-      g.drawImage(bilder['l-' + ljus[k][0] + '.webp'], (b[0] - x0) * z, (b[1] - y0) * z, b[2] * z, b[3] * z);
+      g.drawImage(bilder[ljusfil(ljus[k][0], eget)], (b[0] - x0) * z, (b[1] - y0) * z, b[2] * z, b[3] * z);
     }
     // 'lighter' får inte lysa upp det genomskinliga runt huset
+    if (eget) lampsken(g, ljus, z, x0, y0);
     g.globalAlpha = 1;
     g.globalCompositeOperation = 'destination-in';
-    g.drawImage(bilder[grund], 0, 0, ruta[2], ruta[3]);
+    g.drawImage(mask ? bilder[mask] : bg, 0, 0, ruta[2], ruta[3]);
   }
+  function ljusfil(a, eget) { return (eget ? 'inred/l-' : 'l-') + a + '.webp'; }
   function ritaHus() {
     var ljus = tanda(), i;
-    var nyckel = lage + JSON.stringify(ljus);
+    var eget = egen(), nyckel = lage + JSON.stringify(ljus) + eget;
     if (nyckel === sist.hus) return;
     sist.hus = nyckel;
     var behov = [lage === 'natt' ? 'kvall.webp' : 'dag.webp'], kvar;
-    for (i = 0; i < ljus.length; i++) behov.push('l-' + ljus[i][0] + '.webp');
-    kvar = behov.length;
+    for (i = 0; i < ljus.length; i++) if (!eget || HEM3D_INRED.ljus[ljus[i][0]]) behov.push(ljusfil(ljus[i][0], eget));
+    kvar = behov.length + (eget ? 1 : 0);
+    var egenbild = null;
+    if (eget) satthop('', function (c) { egenbild = c; klar(); });
     function klar() {
       if (--kvar > 0 || sist.hus !== nyckel) return;
       var bak = n.dukar[1 - n.fram], fram = n.dukar[n.fram], g = bak.getContext('2d');
-      laggLjus(g, behov[0], ljus, [0, 0, W, H0], 1, 0, 0);
+      laggLjus(g, egenbild || behov[0], ljus, [0, 0, W, H0], 1, 0, 0);
       n.fram = 1 - n.fram;
       bak.className = 'h3-duk fram';
       fram.className = 'h3-duk';
@@ -516,7 +534,7 @@ var Hem3D = (function () {
     var d = new Date(), h = d.getHours();
     txt(n.klocka, tva(h) + ':' + tva(d.getMinutes()));
     txt(n.datum, DAGAR[d.getDay()] + ' ' + d.getDate() + ' ' + MAN[d.getMonth()]);
-    txt(n.halsn, vy === 'rum' ? rumNamn(rumA) : vy ? VYER[vy] : h < 5 ? 'God natt' : h < 10 ? 'God morgon' : h < 17 ? 'God dag' : 'God kväll');
+    txt(n.halsn, iRum() ? rumNamn(rumA) : vy ? VYER[vy] : h < 5 ? 'God natt' : h < 10 ? 'God morgon' : h < 17 ? 'God dag' : 'God kväll');
     var b = H.batteri();
     if (sist.batt !== b) { sist.batt = b; n.batt.innerHTML = b.indexOf('⚡') < 0 ? b : b.replace('⚡', '') + ', laddar'; }
   }
@@ -531,6 +549,7 @@ var Hem3D = (function () {
     n.slack.style.display = H.tanda() ? '' : 'none';
     n.slack.appendChild(ikon('power'));
     n.slack.appendChild(el('span', '', 'Släck allt'));
+    if (!n.elknapp.firstChild) { n.elknapp.appendChild(ikon('bolt')); n.elknapp.appendChild(el('span', '', 'El och nät')); }
   }
 
   function rita(api) {
@@ -548,7 +567,7 @@ var Hem3D = (function () {
   // MARK: - Styra (Yuri 2026-12-29: "hur man styr lampor enheter musik robotdammsugaren osv")
   // Tre sidor bredvid raden till vänster: ljuset rum för rum (lägenheten följer med), musik och tv, dammsugaren.
 
-  var vy = '', rumA = '', del = '', valdM = '', VYER = {belysning: 'Ljus', media: 'Musik och tv', stadning: 'Dammsugare'};
+  var vy = '', rumA = '', del = '', valdM = '', VYER = {el: 'El och nätverk', belysning: 'Ljus', media: 'Musik och tv', stadning: 'Dammsugare'};
   function visaVy(v) {
     H.stangKort();
     stangVader();
@@ -558,7 +577,7 @@ var Hem3D = (function () {
     rita(H);
   }
   function klass() {
-    var k = 'h3' + (natt ? ' natt' : '') + (lage === 'morkt' ? ' mork' : '') + (vy ? ' s3 s3-' + vy : '');
+    var k = 'h3' + (natt ? ' natt' : '') + (lage === 'morkt' ? ' mork' : '') + (vy ? ' s3 s3-' + vy : '') + (vy !== 'rum' && iRum() ? ' s3-rum' : '');
     if (n.lager.className !== k) n.lager.className = k;
     zooma();
   }
@@ -575,28 +594,30 @@ var Hem3D = (function () {
   /** Flyttar och förstorar lägenheten så att rummet fyller ytan till vänster om rutan (mitten 616, 640). */
   function zooma() {
     var t = '';
-    if (vy === 'rum') {
+    if (iRum()) {
       var b = PLAN[rumA].n, k = Math.min(850 / b[2], 780 / b[3], 2.8);
       t = 'translate(' + Math.round(616 - 372 - k * (b[0] + b[2] / 2)) + 'px, ' + Math.round(640 - 62 - k * (b[1] + b[3] / 2)) + 'px) scale(' + k.toFixed(3) + ')';
     }
     if (n.hus.style.transform !== t) n.hus.style.transform = t;
-    if (vy !== 'rum') { n.hus.className = 'h3-hus'; sist.nara = ''; }
+    if (!iRum()) { n.hus.className = 'h3-hus'; sist.nara = ''; }
   }
   /** Rummet för sig, med det ljus som är tänt just nu. Resten av lägenheten tonas bort när bilden är klar. */
   function ritaNara() {
-    if (vy !== 'rum') return;
-    var b = PLAN[rumA].n, ljus = tanda(), nyckel = rumA + lage + JSON.stringify(ljus), i;
+    if (!iRum()) return;
+    var eget = egen(), b = PLAN[rumA].n, ljus = tanda(), nyckel = rumA + lage + JSON.stringify(ljus) + eget + (vy === 'inred' ? inr.drar : ''), i;
     if (nyckel === sist.nara) return;
     sist.nara = nyckel;
     var behov = ['n-' + rumA + (lage === 'natt' ? '-k' : '-d') + '.webp'], kvar;
-    for (i = 0; i < ljus.length; i++) behov.push('l-' + ljus[i][0] + '.webp');
-    kvar = behov.length;
+    for (i = 0; i < ljus.length; i++) if (!eget || HEM3D_INRED.ljus[ljus[i][0]]) behov.push(ljusfil(ljus[i][0], eget));
+    kvar = behov.length + (eget ? 1 : 0);
+    var egenbild = null;
+    if (eget) satthop(rumA, function (c) { egenbild = c; klar(); });
     function klar() {
       if (--kvar > 0 || sist.nara !== nyckel) return;
       var c = n.nara, g = c.getContext('2d');
       c.width = b[2] * 2; c.height = b[3] * 2;
       c.style.left = b[0] + 'px'; c.style.top = b[1] + 'px'; c.style.width = b[2] + 'px'; c.style.height = b[3] + 'px';
-      laggLjus(g, behov[0], ljus, [0, 0, c.width, c.height], 2, b[0], b[1]);
+      laggLjus(g, egenbild || behov[0], ljus, [0, 0, c.width, c.height], 2, b[0], b[1], behov[0]);
       n.hus.className = 'h3-hus nara';
     }
     for (i = 0; i < behov.length; i++) bild(behov[i], klar);
@@ -648,7 +669,286 @@ var Hem3D = (function () {
       kort.appendChild(li); e.appendChild(kort);
       var b = knapp('h3-pill h3-glas', '', function () { visaVy(''); });
       b.appendChild(ikon('home')); b.appendChild(el('span', '', 'Hela lägenheten'));
+      f.appendChild(b);
+      b = knapp('h3-pill h3-glas', '', function () { oppnaInred(); });
+      b.appendChild(ikon('brush')); b.appendChild(el('span', '', 'Inred rummet'));
+      f.appendChild(b);
+      b = knapp('h3-pill h3-glas', '', function () { oppnaEl(rumA); });
+      b.appendChild(ikon('bolt')); b.appendChild(el('span', '', 'El och nätverk'));
       f.appendChild(b); e.appendChild(f);
+    }};
+  }
+
+  // MARK: - Inredningen (Yuri 2026-12-29: "jag vill även ha möjlighet att inreda lägenheten med nya möbler och färg på väggarna")
+  // Tomma rum + varje möbel för sig (tools/hem3d/inred.py, packa.py). Kameran är rak, så en möbel ser likadan ut var den än står,
+  // och höjden i varje bildpunkt avgör vad som skymmer vad: högst upp är närmast. Sparas i Prefs 'hus.mobler' (samma som Huset):
+  // andra[nyckel] = {x, y, r, bort}, extra = [{t, kat, b, d, h, x, y, r}] och rum[a].vagg = '#rrggbb'.
+
+  var inr = {data: 0, vantar: [], fel: false, flik: 'mobler', grupp: 'Soffor', val: '', angra: [], drar: '', klara: {}, agare: null, prick: 0};
+  var GAMLA = {sang: 'enkel-vit', dubbelsang: 'dubbel-vit', soffa: 'divan-beige', rakSoffa: 'soffa3-beige', fatolj: 'fatolj-beige', soffbord: 'soffbord-ek', matbord: 'matbord-ek', skrivbord: 'skrivbord', tv: 'tvbank', byra: 'byra-vit', balkongbord: 'soffbord-rund'};
+  var FARGER = [['', 'Som nu'], ['#F4F1EA', 'Varmvit'], ['#E3DACB', 'Linne'], ['#D3C2A8', 'Sand'], ['#C9A98A', 'Lera'], ['#B5785A', 'Terrakotta'], ['#D9B45F', 'Ockra'], ['#C6CEC2', 'Ljus salvia'], ['#8FA08C', 'Salvia'], ['#5C7061', 'Skogsgrön'],
+    ['#C9D9E2', 'Isblå'], ['#8FB0C4', 'Himmel'], ['#4F7690', 'Havsblå'], ['#2B4660', 'Midnatt'], ['#D5D7D8', 'Ljusgrå'], ['#9A9FA3', 'Grå'], ['#4A4F54', 'Grafit'], ['#7A5B48', 'Kastanj']];
+  function iRum() { return vy === 'rum' || vy === 'inred' || (vy === 'el' && !!elk.rum); }
+  function inrLadda(klar) {
+    if (inr.data === 2) { klar(); return; }
+    inr.vantar.push(klar);
+    if (inr.data === 1) return;
+    inr.data = 1;
+    var sc = document.createElement('script');
+    sc.src = BAS + 'inred-data.js';
+    sc.onload = function () { inr.data = window.HEM3D_INRED ? 2 : 0; var v = inr.vantar; inr.vantar = []; if (inr.data === 2) for (var i = 0; i < v.length; i++) v[i](); };
+    sc.onerror = function () { inr.data = 0; inr.vantar = []; inr.fel = true; };
+    document.body.appendChild(sc);
+  }
+  /** Tom text = lägenheten är som i dag (den färdiga bilden används), annars en nyckel för den egna inredningen. */
+  function egen() {
+    var a = H.inredning(), k, eget = vy === 'inred';
+    for (k in a.andra) eget = true;
+    if (a.extra.length) eget = true;
+    for (k in a.rum) if (a.rum[k] && a.rum[k].vagg) eget = true;
+    if (!eget || inr.fel) return '';
+    if (inr.data !== 2) { inrLadda(function () { if (H) rita(H); }); return ''; }
+    return JSON.stringify([a.andra, a.extra, a.rum]);
+  }
+  function rumVid(x, y) {
+    for (var a in HEM3D_INRED.golv) {
+      var p = HEM3D_INRED.golv[a], inne = false;
+      for (var i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) inne = !inne;
+      if (inne) return a;
+    }
+    return '';
+  }
+  /** Alla möbler just nu: [{k: nyckel, t: möbel i katalogen, x, y, r, rum}] */
+  function moblerNu() {
+    var a = H.inredning(), ut = [], i;
+    function lagg(k, t, x, y, r) {
+      var b = a.andra[k] || {}, m = HEM3D_INRED.mobler[t];
+      if (b.bort || !m) return;
+      if (b.x !== undefined) { x = b.x; y = b.y; }
+      if (b.r !== undefined) r = b.r;
+      ut.push({k: k, t: t, m: m, x: +x, y: +y, r: ((Math.round(r / 90) % 4) + 4) % 4, rum: rumVid(x, y)});
+    }
+    for (i = 0; i < HEM3D_INRED.start.length; i++) { var s = HEM3D_INRED.start[i]; lagg(s[0], s[1], s[2], s[3], s[4]); }
+    for (i = 0; i < a.extra.length; i++) { var e = a.extra[i]; if (e) lagg('x' + i, HEM3D_INRED.mobler[e.t] ? e.t : GAMLA[e.t] || '', e.x, e.y, e.r || 0); }
+    return ut;
+  }
+  function pkt(x, y, z) { var q = HEM3D_INRED.q; return [q[0][0] + q[1][0] * x + q[2][0] * y, q[0][1] + q[1][1] * x + q[2][1] * y + q[3] * (z || 0)]; }
+  function golvpunkt(px, py) {
+    var q = HEM3D_INRED.q, a = px - q[0][0], b = py - q[0][1], d = q[1][0] * q[2][1] - q[2][0] * q[1][1];
+    return [(a * q[2][1] - q[2][0] * b) / d, (q[1][0] * b - a * q[1][1]) / d];
+  }
+  /** Möbelns plats i remsan och i lägenhetsbilden. s = skala (1 eller 2), x0/y0 = dukens hörn. */
+  function remsa(o, s, x0, y0) {
+    var l = o.m.r, t = o.r % l.length, sx = 0, p = pkt(o.x, o.y);
+    for (var i = 0; i < t; i++) sx += l[i][2];
+    return {sx: sx, w: l[t][2], h: l[t][3], x: Math.round((p[0] - x0) * s + l[t][0] * s / 2), y: Math.round((p[1] - y0) * s + l[t][1] * s / 2), b: Math.round(l[t][2] * s / 2), d: Math.round(l[t][3] * s / 2)};
+  }
+  function duk(b, h) { var c = document.createElement('canvas'); c.width = b; c.height = h; return c; }
+  function punkter(im, r, b, d, mjuk) {
+    var c = duk(b, d), g = c.getContext('2d');
+    g.imageSmoothingEnabled = mjuk;
+    g.drawImage(im, r[0], r[1], r[2], r[3], 0, 0, b, d);
+    return g.getImageData(0, 0, b, d).data;
+  }
+  /** Sätter ihop lägenheten (rum = '') eller ett rum i dubbel upplösning. klar(duk); null om det inte gick. */
+  function satthop(rum, klar) {
+    var nyckel = rum + (lage === 'natt' ? 'n' : 'd') + egen() + (rum ? inr.drar : ''), k = lage === 'natt' ? 'k' : 'd', plats = rum ? 'rum' : 'allt';
+    if (inr.klara[plats] && inr.klara[plats].nyckel === nyckel) { if (rum) inr.agare = inr.klara[plats].agare; klar(inr.klara[plats].duk); return; }
+    var bas = 'inred/tom-' + (rum ? rum + '-' : '') + k + '.webp', hojd = 'inred/z' + (rum ? '-' + rum : '') + '.png', behov = [bas, hojd], l = moblerNu(), kvar, i;
+    var s = rum ? 2 : 1, r = rum ? PLAN[rum].n : [0, 0, W, H0], w = r[2] * s, h = r[3] * s;
+    l = l.filter(function (o) { if (rum && o.k === inr.drar) return false; o.p = remsa(o, s, r[0], r[1]); return o.p.x < w && o.p.y < h && o.p.x + o.p.b > 0 && o.p.y + o.p.d > 0; });
+    for (i = 0; i < l.length; i++) { if (behov.indexOf('inred/' + l[i].t + '-z.png') < 0) behov.push('inred/' + l[i].t + '-z.png', 'inred/' + l[i].t + '-' + k + '.webp'); }
+    kvar = behov.length;
+    function ett() {
+      if (--kvar > 0) return;
+      try { klar(gor()); } catch (e) { if (window.console) console.error('inredning', e); inr.fel = true; if (H) rita(H); }
+    }
+    function gor() {
+      var c = duk(w, h), g = c.getContext('2d'), bild1, d, zz, N = w * h, Z = new Uint8Array(N), G = new Uint8Array(N), A = new Uint8Array(N), j, a = H.inredning(), ton = [], x, y, q, o, v, u, pass;
+      g.drawImage(bilder[bas], 0, 0, w, h);
+      bild1 = g.getImageData(0, 0, w, h); d = bild1.data;
+      zz = punkter(bilder[hojd], [0, 0, w, h], w, h, false);
+      for (j = 0; j < HEM3D_INRED.rum.length; j++) {
+        v = a.rum[HEM3D_INRED.rum[j]]; v = v && v.vagg;
+        if (/^#[0-9a-f]{6}$/i.test(v || '')) ton[j + 1] = [parseInt(v.slice(1, 3), 16) / 236, parseInt(v.slice(3, 5), 16) / 233, parseInt(v.slice(5, 7), 16) / 227];
+      }
+      for (j = 0, q = 0; j < N; j++, q += 4) {
+        Z[j] = zz[q] === 255 ? 0 : zz[q]; G[j] = zz[q + 1];
+        v = ton[G[j]];
+        if (v) { d[q] = Math.min(255, d[q] * v[0]); d[q + 1] = Math.min(255, d[q + 1] * v[1]); d[q + 2] = Math.min(255, d[q + 2] * v[2]); }
+      }
+      // mattorna, sedan alla skuggor på golvet, sedan möblerna (höjden avgör vad som syns)
+      for (j = 0; j < l.length; j++) {
+        o = l[j];
+        o.f = punkter(bilder['inred/' + o.t + '-' + k + '.webp'], [o.p.sx, 0, o.p.w, o.p.h], o.p.b, o.p.d, true);
+        o.z = punkter(bilder['inred/' + o.t + '-z.png'], [o.p.sx, 0, o.p.w, o.p.h], o.p.b, o.p.d, false);
+        o.g = 101 + HEM3D_INRED.rum.indexOf(o.rum);
+      }
+      for (pass = 0; pass < 3; pass++) for (j = 0; j < l.length; j++) {
+        o = l[j];
+        var matta = o.m.k === 'rug', f = o.f, fz = o.z, b = o.p.b;
+        if ((pass === 0 && !matta) || (pass === 2 && matta)) continue;
+        for (y = Math.max(0, -o.p.y); y < o.p.d && y + o.p.y < h; y++) for (x = Math.max(0, -o.p.x); x < b && x + o.p.x < w; x++) {
+          u = (y * b + x) * 4;
+          var al = f[u + 3], zv = fz[u], i1 = (y + o.p.y) * w + x + o.p.x;
+          if (!al) continue;
+          if (pass === 1) { if (zv !== 255 || Z[i1] > 1 || G[i1] !== o.g) continue; }
+          else if (zv === 255 || (pass ? zv + 1 < Z[i1] : Z[i1] > 1)) continue;
+          q = i1 * 4; al /= 255;
+          d[q] += (f[u] - d[q]) * al; d[q + 1] += (f[u + 1] - d[q + 1]) * al; d[q + 2] += (f[u + 2] - d[q + 2]) * al;
+          if (pass !== 1) { A[i1] = j + 1; Z[i1] = pass ? zv : 1; if (d[q + 3] < f[u + 3]) d[q + 3] = f[u + 3]; }
+        }
+      }
+      g.putImageData(bild1, 0, 0);
+      inr.klara[plats] = {nyckel: nyckel, duk: c, agare: {a: A, w: w, h: h, l: l}};
+      if (rum) inr.agare = inr.klara[plats].agare;
+      return c;
+    }
+    for (i = 0; i < behov.length; i++) bild(behov[i], ett);
+  }
+  /** Golvlamporna lyser när ljuset är tänt i rummet där de står. */
+  function lampsken(g, ljus, z, x0, y0) {
+    var l = moblerNu(), pa = {}, i;
+    for (i = 0; i < ljus.length; i++) pa[ljus[i][0]] = ljus[i][1];
+    for (i = 0; i < l.length; i++) {
+      if (l[i].m.k !== 'lamp' || !pa[l[i].rum]) continue;
+      var p = pkt(l[i].x, l[i].y, 1.33), x = (p[0] - x0) * z, y = (p[1] - y0) * z, R = 46 * z, t = g.createRadialGradient(x, y, 0, x, y, R);
+      t.addColorStop(0, 'rgba(255,206,140,0.95)'); t.addColorStop(0.2, 'rgba(255,186,110,0.55)'); t.addColorStop(1, 'rgba(255,170,90,0)');
+      g.globalAlpha = pa[l[i].rum] * (lage === 'natt' ? 1 : 0.6); g.fillStyle = t; g.fillRect(x - R, y - R, 2 * R, 2 * R);
+    }
+  }
+
+  function oppnaInred() {
+    inr.fel = false; inr.angra = []; inr.val = '';
+    inrLadda(function () { if (vy === 'rum') visaVy('inred'); });
+  }
+  function kopia(o) { return JSON.parse(JSON.stringify(o)); }
+  /** Gör en ändring i inredningen: f(a) ändrar kopian, som sparas. */
+  function andraInr(f) {
+    var a = H.inredning();
+    inr.angra.push(kopia(a));
+    if (inr.angra.length > 40) inr.angra.shift();
+    a = kopia(a); f(a);
+    H.sparaInredning(a);
+    rita(H);
+  }
+  function valdMobel() { var l = moblerNu(); for (var i = 0; i < l.length; i++) if (l[i].k === inr.val) return l[i]; return null; }
+  /** Håller möbeln inne i rummet (5 cm i taget). */
+  function inne(o, x, y) {
+    var p = HEM3D_INRED.golv[rumA], x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, b = o.r % 2 ? o.m.d : o.m.b, d = o.r % 2 ? o.m.b : o.m.d;
+    for (var i = 0; i < p.length; i++) { x0 = Math.min(x0, p[i][0]); x1 = Math.max(x1, p[i][0]); y0 = Math.min(y0, p[i][1]); y1 = Math.max(y1, p[i][1]); }
+    function hall(v, a, c, m) { return c - a <= m ? (a + c) / 2 : Math.max(a + m / 2, Math.min(c - m / 2, Math.round(v * 20) / 20)); }
+    x = hall(x, x0, x1, b); y = hall(y, y0, y1, d);
+    return rumVid(x, y) === rumA ? [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000] : null;
+  }
+  function flyttaTill(k, x, y, r) { andraInr(function (a) { var b = a.andra[k] || {}; b.x = x; b.y = y; b.r = r; a.andra[k] = b; }); }
+  function laggTill(t) {
+    var m = HEM3D_INRED.mobler[t], g = golvpunkt(PLAN[rumA].c[0], PLAN[rumA].c[1]), o = {m: m, r: 0}, p = inne(o, g[0], g[1]) || g;
+    inr.val = 'x' + H.inredning().extra.length;
+    andraInr(function (a) { a.extra.push({t: t, kat: m.k, b: m.b, d: m.d, h: m.h, x: p[0], y: p[1], r: 0}); });
+  }
+  function vridVald() { var o = valdMobel(); if (!o) return; var r = (o.r + 1) % 4, p = inne({m: o.m, r: r}, o.x, o.y) || [o.x, o.y]; flyttaTill(o.k, p[0], p[1], r * 90); }
+  function taBort(k) { inr.val = ''; andraInr(function (a) { var b = a.andra[k] || {}; b.bort = true; a.andra[k] = b; }); }
+  function aterstall() {
+    inr.val = '';
+    var l = moblerNu();
+    andraInr(function (a) {
+      for (var i = 0; i < l.length; i++) if (l[i].rum === rumA && l[i].k.charAt(0) === 'x') a.andra[l[i].k] = {bort: true};
+      for (i = 0; i < HEM3D_INRED.start.length; i++) { var s = HEM3D_INRED.start[i]; if (rumVid(s[2], s[3]) === rumA) delete a.andra[s[0]]; }
+      if (a.rum[rumA]) delete a.rum[rumA].vagg;
+    });
+  }
+  /** Ramen runt den valda möbeln, och möbeln själv medan man drar den. */
+  function ritaRam(o, dra) {
+    var c = n.ram, b = PLAN[rumA].n, g;
+    if (!c) return;
+    c.width = b[2] * 2; c.height = b[3] * 2;
+    if (!o) return;
+    g = c.getContext('2d');
+    if (dra) { var im = bilder['inred/' + o.t + (lage === 'natt' ? '-k.webp' : '-d.webp')], p = remsa(o, 2, b[0], b[1]); if (im && im._ok) g.drawImage(im, p.sx, 0, p.w, p.h, p.x, p.y, p.b, p.d); }
+    var w = (o.r % 2 ? o.m.d : o.m.b) / 2 + 0.05, d = (o.r % 2 ? o.m.b : o.m.d) / 2 + 0.05, h = [[-w, -d], [w, -d], [w, d], [-w, d]];
+    g.beginPath();
+    for (var i = 0; i < 4; i++) { var q = pkt(o.x + h[i][0], o.y + h[i][1]); g[i ? 'lineTo' : 'moveTo']((q[0] - b[0]) * 2, (q[1] - b[1]) * 2); }
+    g.closePath(); g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = 'rgba(12,32,51,0.55)'; g.stroke(); g.lineWidth = 3.5; g.strokeStyle = '#FFC24D'; g.stroke();
+  }
+  function byggRam(e) {
+    var b = PLAN[rumA].n, k = Math.min(850 / b[2], 780 / b[3], 2.8), c = el('canvas', 's3-ram'), d = null;
+    c.style.width = b[2] * k + 'px'; c.style.height = b[3] * k + 'px'; c.style.left = 616 - b[2] * k / 2 + 'px'; c.style.top = 640 - b[3] * k / 2 + 'px';
+    n.ram = c; e.appendChild(c);
+    function plats(ev) { var t = ev.touches && ev.touches[0] ? ev.touches[0] : ev, r = c.getBoundingClientRect(); return [(t.clientX - r.left) / r.width * b[2] + b[0], (t.clientY - r.top) / r.height * b[3] + b[1]]; }
+    function traffa(p) {   // möbeln under fingret, eller den närmaste inom en halv fingerbredd
+      var a = inr.agare, x = Math.round((p[0] - b[0]) * 2), y = Math.round((p[1] - b[1]) * 2), R, i, v;
+      for (R = 0; a && R <= 24; R += 8) for (i = 0; i < (R ? 8 : 1); i++) {
+        var xx = x + Math.round(Math.cos(i * 0.785) * R), yy = y + Math.round(Math.sin(i * 0.785) * R);
+        v = xx >= 0 && yy >= 0 && xx < a.w && yy < a.h ? a.a[yy * a.w + xx] : 0;
+        if (v && a.l[v - 1].rum === rumA) return a.l[v - 1];
+      }
+      return null;
+    }
+    function ned(ev) {
+      if (inr.flik !== 'mobler') return;
+      var p = plats(ev), o = traffa(p), g = golvpunkt(p[0], p[1]);
+      if (ev.cancelable) ev.preventDefault();
+      if (!o) { if (inr.val) { inr.val = ''; rita(H); } return; }
+      if (inr.val !== o.k) { inr.val = o.k; rita(H); }
+      d = {o: {k: o.k, t: o.t, m: o.m, r: o.r, x: o.x, y: o.y}, dx: g[0] - o.x, dy: g[1] - o.y, px: p[0], py: p[1], ror: false};
+    }
+    function flytta(ev) {
+      if (!d) return;
+      var p = plats(ev), g = golvpunkt(p[0], p[1]);
+      if (ev.cancelable) ev.preventDefault();
+      if (!d.ror) { if (Math.abs(p[0] - d.px) + Math.abs(p[1] - d.py) < 5) return; d.ror = drar = true; inr.drar = d.o.k; ritaNara(); }
+      var q = inne(d.o, g[0] - d.dx, g[1] - d.dy);
+      if (q) { d.o.x = q[0]; d.o.y = q[1]; }
+      ritaRam(d.o, true);
+    }
+    function upp() {
+      document.removeEventListener('mousemove', flytta); document.removeEventListener('mouseup', upp);
+      if (!d) return;
+      var o = d.o, r = d.ror; d = null; drar = false; inr.drar = '';
+      if (r) flyttaTill(o.k, o.x, o.y, o.r * 90);
+    }
+    c.addEventListener('touchstart', ned, {passive: false}); c.addEventListener('touchmove', flytta, {passive: false}); c.addEventListener('touchend', upp); c.addEventListener('touchcancel', upp);
+    c.addEventListener('mousedown', function (ev) { ned(ev); document.addEventListener('mousemove', flytta); document.addEventListener('mouseup', upp); });
+  }
+  function vyInred() {
+    var a = H.inredning(), vagg = (a.rum[rumA] && a.rum[rumA].vagg) || '', o = valdMobel();
+    return {k: rumA + lage + inr.flik + inr.grupp + JSON.stringify(a) + inr.val + inr.angra.length, rita: function (e) {
+      var kort = el('div', 'h3-glas s3-hoger'), li = el('div', 's3-lista'), f = el('div', 's3-scener'), fl = el('div', 's3-flikar'), i, p;
+      function flik(id, namn) { fl.appendChild(knapp('h3-scen' + (inr.flik === id ? ' vald' : ''), namn, function () { inr.flik = id; inr.val = ''; rita(H); })); }
+      function pill(ic, namn, fn) { var b = knapp('h3-pill h3-glas', '', fn); if (ic) b.appendChild(ikon(ic)); b.appendChild(el('span', '', namn)); f.appendChild(b); }
+      flik('mobler', 'Möbler'); flik('vaggar', 'Väggar'); li.appendChild(fl);
+      if (inr.flik === 'vaggar') {
+        li.appendChild(el('div', 'h3-under s3-hjalp', 'Välj en färg, så målas väggarna i rummet direkt.'));
+        p = el('div', 's3-farger');
+        FARGER.forEach(function (q) {
+          var b = knapp('s3-farg' + (q[0].toLowerCase() === vagg.toLowerCase() ? ' vald' : ''), '', function () { andraInr(function (x) { x.rum[rumA] = x.rum[rumA] || {}; if (q[0]) x.rum[rumA].vagg = q[0]; else delete x.rum[rumA].vagg; }); }, q[1]), r = el('div', 's3-prov');
+          r.style.background = q[0] || '#ECE9E3'; b.appendChild(r); b.appendChild(el('div', '', q[1])); p.appendChild(b);
+        });
+        li.appendChild(p);
+      } else {
+        li.appendChild(el('div', 'h3-under s3-hjalp', o ? o.m.n + ' är vald. Dra den dit du vill ha den.' : 'Tryck på en möbel nedan för att ställa in den, eller på en möbel i rummet för att flytta den.'));
+        var g = [], k, m = HEM3D_INRED.mobler;
+        p = el('div', 's3-kallor');
+        for (k in m) if (m[k].g && g.indexOf(m[k].g) < 0) g.push(m[k].g);
+        g.forEach(function (x) { p.appendChild(knapp('h3-scen' + (x === inr.grupp ? ' vald' : ''), x, function () { inr.grupp = x; rita(H); })); });
+        li.appendChild(p);
+        p = el('div', 's3-katalog');
+        for (k in m) if (m[k].g === inr.grupp) (function (id, q) {
+          var b = knapp('s3-mobel', '', function () { laggTill(id); }, 'Ställ in ' + q.n), c = el('div', 's3-mbild'), im = el('div'), r = q.r[0], s = Math.min(200 / r[2], 150 / r[3], 1), bredd = 0;
+          for (var j = 0; j < q.r.length; j++) bredd += q.r[j][2];
+          im.style.width = r[2] * s + 'px'; im.style.height = r[3] * s + 'px'; im.style.backgroundImage = 'url("' + BAS + 'inred/' + id + '-d.webp")'; im.style.backgroundSize = bredd * s + 'px auto';
+          c.appendChild(im); b.appendChild(c); b.appendChild(el('div', '', q.n)); b.appendChild(el('div', 'h3-under', String(q.b).replace('.', ',') + ' × ' + String(q.d).replace('.', ',') + ' m')); p.appendChild(b);
+        })(k, m[k]);
+        li.appendChild(p);
+      }
+      kort.appendChild(li); e.appendChild(kort);
+      byggRam(e); ritaRam(o);
+      if (o) { pill('restart', 'Vrid', vridVald); pill('', 'Ta bort', function () { taBort(o.k); }); }
+      if (inr.angra.length) pill('back', 'Ångra', function () { inr.val = ''; H.sparaInredning(inr.angra.pop()); rita(H); });
+      if (!o) pill('', 'Återställ rummet', aterstall);
+      pill('', 'Klar', function () { visaVy('rum'); });
+      e.appendChild(f);
     }};
   }
   /** Ett brett reglage: tryck = av/på, dra i sidled = nivån. o = {p, pa, ic, namn, sub, tryck, satt} */
@@ -825,8 +1125,9 @@ var Hem3D = (function () {
     }};
   }
   function ritaVy(t) {
+    if (vy !== 'el' && sist.elp) { sist.elp = ''; tom(n.elp); }
     if (!vy || drar) return;
-    var x = vy === 'rum' ? vyRum(t) : vy === 'belysning' ? vyLjus() : vy === 'media' ? vyMedia() : vyDamm(), k = vy + x.k;
+    var x = vy === 'rum' ? vyRum(t) : vy === 'inred' ? vyInred() : vy === 'el' ? vyEl() : vy === 'belysning' ? vyLjus() : vy === 'media' ? vyMedia() : vyDamm(), k = vy + x.k;
     if (k === sist.vy) return;
     sist.vy = k;
     var g = n.vy.querySelector('.s3-lista'), topp = g ? g.scrollTop : 0;
@@ -834,6 +1135,141 @@ var Hem3D = (function () {
     x.rita(n.vy);
     g = n.vy.querySelector('.s3-lista');
     if (g) g.scrollTop = topp;
+  }
+
+  // MARK: - El och nätverk (Yuri 2026-12-29: "vart det finns uttag och lamp knappar och vad propparna styr", "vi lägger ut de tsm")
+  // Prefs 'hus.el' (i valvet): {v: 1, proppar: [{id, a}], punkter: [{id, t, x, y, rum, p}]}, x och y i meter, p = proppens id.
+
+  var elk = {rum: '', flik: 'el', val: '', propp: 0, lagg: '', angra: [], dold: 0};
+  var ELT = {uttag: ['Uttag', 'uttag', 'outlet', 'el'], knapp: ['Lampknapp', 'lampknappar', 'switch', 'el'], lampa: ['Taklampa', 'taklampor', 'light', 'el'], skap: ['Elskåp', 'elskåp', 'fuse', 'el'],
+    router: ['Router', 'routrar', 'router', 'nat'], wifi: ['Wifi-punkt', 'wifi-punkter', 'wifi', 'nat'], natuttag: ['Nätverksuttag', 'nätverksuttag', 'lan', 'nat']};
+  function elData() { var a = H.elnat(); a = a && a.punkter ? kopia(a) : {}; return {v: 1, proppar: a.proppar || [], punkter: (a.punkter || []).filter(function (p) { return p && ELT[p.t]; })}; }
+  function elSpara(f) { var a = elData(); elk.angra.push(kopia(a)); if (elk.angra.length > 40) elk.angra.shift(); f(a); H.sparaElnat(a); rita(H); }
+  function elNy(l) { var m = 0; for (var i = 0; i < l.length; i++) m = Math.max(m, l[i].id); return m + 1; }
+  function oppnaEl(rum) { inrLadda(function () { elk.val = elk.lagg = ''; elk.propp = 0; elk.angra = []; elk.rum = rum && PLAN[rum] ? rum : ''; if (elk.rum) rumA = rum; visaVy('el'); }); }
+  function elRum(a) { elk.rum = a; elk.val = ''; if (a) rumA = a; visaVy('el'); }
+  function elTryck(x, y, a) {
+    if (Date.now() - elk.dold < 400) return;   // samma tryck som nyss flyttade en punkt
+    if (elk.lagg) {
+      if (!a || (elk.rum && a !== elk.rum)) return;
+      var g = golvpunkt(x, y), t = elk.lagg;
+      elSpara(function (d) { var p = {id: elNy(d.punkter), t: t, x: Math.round(g[0] * 100) / 100, y: Math.round(g[1] * 100) / 100, rum: a}; if (ELT[t][3] === 'el' && t !== 'skap' && elk.propp) p.p = elk.propp; d.punkter.push(p); });
+      return;
+    }
+    if (elk.val) { elk.val = ''; rita(H); return; }
+    if (a && !elk.rum && PLAN[a].n) elRum(a);
+  }
+  /** "Kök: 3 uttag, 1 lampknapp. Matsal: 1 taklampa." */
+  function elText(l) {
+    var per = {}, ord = [], ut, a, t;
+    l.forEach(function (p) { if (!per[p.rum]) { per[p.rum] = {}; ord.push(p.rum); } per[p.rum][p.t] = (per[p.rum][p.t] || 0) + 1; });
+    ut = ord.map(function (r) { a = []; for (t in per[r]) a.push(per[r][t] + ' ' + (per[r][t] === 1 ? (t === 'wifi' ? 'wifi-punkt' : ELT[t][0].toLowerCase()) : ELT[t][1])); return rumNamn(r) + ': ' + a.join(', '); });
+    return ut.join('. ');
+  }
+  function elPunkter(d) {
+    var visa = vy === 'el', k = visa ? JSON.stringify([d, elk.rum, elk.flik, elk.val, elk.propp]) : '';
+    if (sist.elp === k) return;
+    sist.elp = k;
+    tom(n.elp);
+    if (!visa) return;
+    var z = elk.rum ? Math.min(850 / PLAN[elk.rum].n[2], 780 / PLAN[elk.rum].n[3], 2.8) : 0.66, rum = {}, s = '', a;
+    if (elk.flik === 'el' && elk.propp) d.punkter.forEach(function (p) { if (p.p === elk.propp) rum[p.rum] = 1; });
+    for (a in rum) if (PLAN[a] && (!elk.rum || a === elk.rum)) s += '<polygon points="' + PLAN[a].p.join(' ') + '"/>';
+    if (s) { a = el('div', 'h3-elrum'); a.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H0 + '" width="' + W + '" height="' + H0 + '">' + s + '</svg>'; n.elp.appendChild(a); }
+    d.punkter.forEach(function (p) {
+      if (ELT[p.t][3] !== elk.flik || (elk.rum && p.rum !== elk.rum)) return;
+      var q = pkt(p.x, p.y), av = elk.flik === 'el' && elk.propp && p.p !== elk.propp && p.t !== 'skap', pa = String(p.id) === elk.val || (elk.propp && p.p === elk.propp);
+      var e = el('div', 'h3-elpunkt' + (elk.rum ? '' : ' liten') + (pa ? ' pa' : '') + (av ? ' av' : ''));
+      e.setAttribute('role', 'button'); e.setAttribute('aria-label', ELT[p.t][0] + ', ' + rumNamn(p.rum));
+      e.style.left = q[0] + 'px'; e.style.top = q[1] + 'px'; e.style.transform = 'translate(-50%, -50%) scale(' + (1 / z).toFixed(3) + ')';
+      e.appendChild(ikon(ELT[p.t][2])); n.elp.appendChild(e);
+      elDrag(e, p);
+    });
+  }
+  /** Tryck = välj punkten, dra = flytta den inom rummet. */
+  function elDrag(e, p) {
+    var d = null;
+    function pos(ev) { var t = ev.touches && ev.touches[0] ? ev.touches[0] : ev, r = n.hus.getBoundingClientRect(); return [(t.clientX - r.left) * W / r.width, (t.clientY - r.top) * H0 / r.height, t.clientX, t.clientY]; }
+    function ned(ev) { d = {s: pos(ev), g: null}; if (ev.cancelable) ev.preventDefault(); ev.stopPropagation(); }
+    function flytta(ev) {
+      if (!d) return;
+      var q = pos(ev);
+      if (ev.cancelable) ev.preventDefault();
+      if (!d.g && Math.abs(q[2] - d.s[2]) + Math.abs(q[3] - d.s[3]) < 12) return;
+      drar = true;
+      var o = pkt(p.x, p.y), x = o[0] + q[0] - d.s[0], y = o[1] + q[1] - d.s[1];
+      if (traff(x, y) !== p.rum && d.g) return;
+      d.g = golvpunkt(x, y); e.style.left = x + 'px'; e.style.top = y + 'px';
+    }
+    function upp() {
+      document.removeEventListener('mousemove', flytta); document.removeEventListener('mouseup', upp);
+      if (!d) return;
+      var g = d.g; d = null; drar = false; elk.dold = Date.now(); elk.lagg = '';
+      if (!g) { elk.val = elk.val === String(p.id) ? '' : String(p.id); elk.propp = 0; rita(H); return; }
+      elk.val = String(p.id);
+      elSpara(function (a) { a.punkter.forEach(function (q) { if (q.id === p.id) { q.x = Math.round(g[0] * 100) / 100; q.y = Math.round(g[1] * 100) / 100; } }); });
+    }
+    e.addEventListener('touchstart', ned, {passive: false}); e.addEventListener('touchmove', flytta, {passive: false}); e.addEventListener('touchend', upp); e.addEventListener('touchcancel', upp);
+    e.addEventListener('mousedown', function (ev) { ned(ev); document.addEventListener('mousemove', flytta); document.addEventListener('mouseup', upp); });
+    e.onclick = function (ev) { ev.stopPropagation(); };
+  }
+  function vyEl() {
+    var d = elData(), v = null;
+    d.punkter.forEach(function (p) { if (String(p.id) === elk.val) v = p; });
+    elPunkter(d);
+    return {k: JSON.stringify([d, elk.rum, elk.flik, elk.val, elk.propp, elk.lagg, elk.angra.length, lage]), rita: function (e) {
+      var kort = el('div', 'h3-glas s3-hoger'), li = el('div', 's3-lista'), f = el('div', 's3-scener'), fl = el('div', 's3-flikar'), p, t;
+      function flik(id, namn) { fl.appendChild(knapp('h3-scen' + (elk.flik === id ? ' vald' : ''), namn, function () { elk.flik = id; elk.val = elk.lagg = ''; elk.propp = 0; rita(H); })); }
+      function pill(ic, namn, fn) { var b = knapp('h3-pill h3-glas', '', fn); if (ic) b.appendChild(ikon(ic)); b.appendChild(el('span', '', namn)); f.appendChild(b); }
+      function val(rad, text, pa, fn, ic) { var b = knapp('h3-scen s3-elval' + (pa ? ' vald' : ''), '', fn, text); if (ic) b.appendChild(ikon(ic)); b.appendChild(el('span', '', text)); rad.appendChild(b); }
+      function rub(x) { li.appendChild(el('div', 's3-rubrik', x)); }
+      function rad(ic, namn, under, pa, fn) { var b = knapp('s3-spelare s3-elrad' + (pa ? ' vald' : ''), '', fn, namn), o = el('div', 'h3-omslag'), x = el('div', 'h3-rumtx'); o.appendChild(ikon(ic)); b.appendChild(o); x.appendChild(el('div', 'h3-rumnamn', namn)); x.appendChild(el('div', 'h3-under s3-elunder', under)); b.appendChild(x); li.appendChild(b); }
+      flik('el', 'El'); flik('nat', 'Nätverk'); li.appendChild(fl);
+      if (v) {
+        rub(ELT[v.t][0] + ' i ' + rumNamn(v.rum).toLowerCase());
+        if (elk.flik === 'el' && v.t !== 'skap') {
+          li.appendChild(el('div', 'h3-under s3-hjalp', d.proppar.length ? 'Vilken propp styr ' + (v.t === 'uttag' ? 'uttaget' : v.t === 'knapp' ? 'knappen' : 'lampan') + '? Du kan också dra punkten om den sitter fel.' : 'Lägg till en propp först, så kan du välja vilken som styr. Dra punkten om den sitter fel.'));
+          p = el('div', 's3-kallor');
+          d.proppar.forEach(function (x) { val(p, 'Propp ' + x.id, v.p === x.id, function () { elSpara(function (a) { a.punkter.forEach(function (q) { if (q.id === v.id) { if (q.p === x.id) delete q.p; else q.p = x.id; } }); }); }); });
+          li.appendChild(p);
+        } else li.appendChild(el('div', 'h3-under s3-hjalp', 'Dra punkten om den sitter fel.'));
+      } else {
+        rub('Lägg till');
+        p = el('div', 's3-kallor');
+        for (t in ELT) if (ELT[t][3] === elk.flik) (function (t) { val(p, ELT[t][0], elk.lagg === t, function () { elk.lagg = elk.lagg === t ? '' : t; rita(H); }, ELT[t][2]); })(t);
+        li.appendChild(p);
+        li.appendChild(el('div', 'h3-under s3-hjalp', elk.lagg ? 'Tryck i lägenheten där det sitter' + (elk.propp && elk.flik === 'el' && elk.lagg !== 'skap' ? '. Det kopplas till propp ' + elk.propp + '.' : '. Tryck flera gånger för att lägga ut fler.') : elk.rum ? 'Välj vad du vill lägga ut, och tryck sedan i rummet.' : 'Tryck på ett rum för att förstora det, så blir det lättare att träffa rätt.'));
+        if (elk.flik === 'el') {
+          rub('Proppar');
+          if (!d.proppar.length) li.appendChild(el('div', 'h3-under s3-hjalp', 'Lägg till en propp för varje propp i elskåpet, i samma ordning. Tryck sedan på en propp för att se vad den styr.'));
+          d.proppar.forEach(function (x) {
+            var l = d.punkter.filter(function (q) { return q.p === x.id; }), pa = elk.propp === x.id;
+            rad('bolt', 'Propp ' + x.id + (x.a ? ', ' + x.a + ' ampere' : ''), elText(l) || 'Inget kopplat än', pa, function () { elk.propp = pa ? 0 : x.id; rita(H); });
+            if (!pa) return;
+            p = el('div', 's3-kallor s3-elamp');
+            [6, 10, 13, 16, 20].forEach(function (a) { val(p, a + ' A', x.a === a, function () { elSpara(function (q) { q.proppar.forEach(function (y) { if (y.id === x.id) y.a = a; }); }); }); });
+            val(p, 'Ta bort', false, function () { elk.propp = 0; elSpara(function (q) { q.proppar = q.proppar.filter(function (y) { return y.id !== x.id; }); q.punkter.forEach(function (y) { if (y.p === x.id) delete y.p; }); }); });
+            li.appendChild(p);
+          });
+          p = el('div', 's3-kallor');
+          val(p, 'Lägg till propp', false, function () { elSpara(function (a) { var i = 1; while (a.proppar.some(function (y) { return y.id === i; })) i++; a.proppar.push({id: i, a: 10}); a.proppar.sort(function (x, y) { return x.id - y.id; }); }); });
+          li.appendChild(p);
+          t = d.punkter.filter(function (q) { return ELT[q.t][3] === 'el' && q.t !== 'skap' && !q.p; }).length;
+          if (t && d.proppar.length) li.appendChild(el('div', 'h3-under s3-hjalp', t + (t === 1 ? ' punkt har' : ' punkter har') + ' ingen propp än.'));
+        } else {
+          rub('Utlagt');
+          t = d.punkter.filter(function (q) { return ELT[q.t][3] === 'nat'; });
+          if (!t.length) li.appendChild(el('div', 'h3-under s3-hjalp', 'Inget än. Börja med routern.'));
+          t.forEach(function (q) { rad(ELT[q.t][2], ELT[q.t][0], rumNamn(q.rum), false, function () { if (elk.rum && elk.rum !== q.rum) elRum(q.rum); elk.lagg = ''; elk.val = String(q.id); rita(H); }); });
+        }
+      }
+      kort.appendChild(li); e.appendChild(kort);
+      if (elk.rum) pill('home', 'Hela lägenheten', function () { elk.lagg = ''; elRum(''); });
+      if (v) pill('', 'Ta bort', function () { elk.val = ''; elSpara(function (a) { a.punkter = a.punkter.filter(function (q) { return q.id !== v.id; }); }); });
+      if (elk.angra.length) pill('back', 'Ångra', function () { elk.val = ''; elk.propp = 0; H.sparaElnat(elk.angra.pop()); rita(H); });
+      pill('', 'Klar', function () { var a = elk.rum; elk.lagg = ''; if (a) { rumA = a; visaVy('rum'); } else visaVy(''); });
+      e.appendChild(f);
+    }};
   }
 
   // MARK: - Vädret
@@ -1157,7 +1593,7 @@ var Hem3D = (function () {
   return {
     rita: rita,
     /** Tillbaka: stänger hologrammet eller vädret; false om inget var öppet. */
-    bakat: function () { if (hol.lager) { stangHolo(); return true; } if (vad.lager) { stangVader(); return true; } if (vy) { visaVy(''); return true; } return false; },
+    bakat: function () { if (hol.lager) { stangHolo(); return true; } if (vad.lager) { stangVader(); return true; } if (vy === 'inred') { visaVy('rum'); return true; } if (vy === 'el' && elk.rum) { elRum(''); return true; } if (vy) { visaVy(''); return true; } return false; },
     stang: function () { stangHolo(); stangVader(); if (vy) { vy = ''; sist.rad = ''; tom(n.vy); klass(); } },
     /** Styrsidan 'belysning', 'media' eller 'stadning' ('' = hemmet). */
     vy: visaVy,

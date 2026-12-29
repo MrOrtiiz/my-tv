@@ -2,7 +2,10 @@ import bpy,json,math,random,sys
 from mathutils import Vector
 DAG=sys.argv[1]=='dag'; MODE='dag' if DAG else 'kvall'; Q=float(sys.argv[2]) if len(sys.argv)>2 else 1
 random.seed(4)
+TOM='tom' in sys.argv   # tomma rum: bara det fasta (kök, bad, toalett, The Frame); möblerna ritas för sig av inred.py
 D=json.load(open('/home/user/pad3/scen.json'))
+def fast(m): return m['rum'] in('bad','wc','badrum') or (m['rum']=='kok' and m['kat'] not in('chair','table'))
+if TOM: D['mobler']=[m for m in D['mobler'] if fast(m)]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene; C=S.collection
 SMART=MODE=='smart'; KV=MODE=='kvall'; MODE='natt' if KV else MODE
@@ -121,7 +124,7 @@ def furn(m):
         o.box(0,d*.13,b+.03,d*.66,.42,.57,{'huvudsovrum':TACK,'jewel':GULD,'sovrum':TACK2}.get(r,BLA),.06,5); o.box(0,-d*.17,b+.03,.24,.53,.6,SANG,.03,4)
     elif k=='sofa':
         o.z=0; big=b>1.2; T=TYG; rg=.24; arm=.2 if big else 0
-        o.box(0,0,b,d,.06,.3,T,.05,5); o.box(0,-d/2+rg/2,b,rg,.2,.74,T,.09,6)
+        o.box(0,0,b-.03,d-.03,.06,.3,T,.05,5); o.box(0,-d/2+rg/2,b-.012,rg-.008,.2,.74,T,.09,6)
         if big:
             for s in(-1,1): o.box(s*(b/2-arm/2),0,arm,d,.1,.58,T,.08,6)
         n=3 if big else 1; w=(b-2*arm)/n
@@ -173,11 +176,11 @@ for m in D['mobler']:
             for i in range(len(o.data.materials)): o.data.materials[i]=fm(m['rum'],.8)
 # mattor, växter, The Frame, lampor
 def rug(*a):
-    if not PLAN and not SMART: rug_(*a)
+    if not PLAN and not SMART and not TOM: rug_(*a)
 def rug_(x0,y0,x1,y1,m,z=.012): prism([(x0,y0),(x1,y0),(x1,y1),(x0,y1)],.001,z,m,.005)
 rug(1.05,9.75,3.75,12.2,MATT); rug(1.7,7.0,4.1,8.7,MATTB); rug(1.5,3.5,4.2,5.1,MATT); rug(6.0,13.2,7.6,15.2,MATTB); rug(9.2,13.5,10.6,15.2,MATT); rug(1.2,13.4,2.6,14.5,MATTB); rug(5.6,9.0,6.4,11.6,MATT)
 for p in[*([] if RUM else [(.8,12.35,1.25)]),(4.45,12.35,1.0) if not RUM else (3.45,9.62,1.3),(1.2,.75,.9),(4.2,.75,1.0),(1.25,5.8,1.1),(3.2,15.8,.8),(8.0,12.55,.0),(11.5,15.8,1.0),(7.3,8.0,.0),(1.2,6.75,.0)]:
-    if p[2] and not PLAN and not SMART: plant(*p)
+    if p[2] and not PLAN and not SMART and not TOM: plant(*p)
 fr=M({'yaw':90,'z0':0,'c':[4.72,10.9],'b':1.5,'d':.05}); zt=1.0 if RUM else .5
 fr.box(0,0,1.5,.05,zt,zt+.84,EK,.006); fr.box(0,.03,1.44,.01,zt+.03,zt+.81,mat('tv','#3E7FA8',.3,emit=.001),0)
 fr.z=0; fr.box(0,.2,1.8,.38,.12,.42,EK,.01)
@@ -197,7 +200,7 @@ cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); C.objects.link(
 def look(p,t):
     co.location=p; co.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler()
 R=S.render; cx,cy=6.216,-8.25
-if not PLAN and not SMART: floorlamp(.75,9.6); floorlamp(4.35,6.75,1.3)
+if not PLAN and not SMART and not TOM: floorlamp(.75,9.6); floorlamp(4.35,6.75,1.3)
 if SMART:
     bg.inputs[0].default_value=srgb('#DCE8F2'); bg.inputs[1].default_value=.95; sun(2.6,.3,'#FFF6EA',(math.radians(28),math.radians(-24),0))
 elif MODE=='dag':
@@ -264,7 +267,7 @@ for r,ls in LM.items():
     L[r]=[]
     for x,y,e in ls:
         o=light(x,y,1.2,0,.12); g=sph(x,y,1.2,.06,mat('k'+r,'#FFDDB0',.5,emit=.001)); g.visible_shadow=False; L[r].append((o,e,g))
-for k in(('floor','vardagsrum',.75,9.6,1.35,8),('floor2','huvudsovrum',4.35,6.75,1.15,5)):
+for k in(() if TOM else (('floor','vardagsrum',.75,9.6,1.35,8),('floor2','huvudsovrum',4.35,6.75,1.15,5))):
     o=light(k[2],k[3],k[4],0,.12); L[k[1]].append((o,k[5],None))
 def em(n,v): _m[n].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=v
 def satt(r):
@@ -273,11 +276,12 @@ def satt(r):
             o.data.energy=e if a==r else 0; o.hide_render=a!=r
             if g: g.hide_render=a!=r
         em('k'+a,5 if a==r else 0)
-    em('skarm0.75',7 if r=='vardagsrum' else 0); em('skarm4.35',7 if r=='huvudsovrum' else 0); em('tv',2.2 if r=='tv' else 0)
-R.resolution_x=int(1700*Q); R.resolution_y=int(1400*Q); R.engine='CYCLES'; S.cycles.samples=int(24 if Q<.6 else 64 if Q>1 else 110); S.cycles.use_denoising=True; S.cycles.max_bounces=8; S.cycles.sample_clamp_indirect=4
+    if not TOM: em('skarm0.75',7 if r=='vardagsrum' else 0); em('skarm4.35',7 if r=='huvudsovrum' else 0)
+    em('tv',2.2 if r=='tv' else 0)
+R.resolution_x=int(1700*Q); R.resolution_y=int(1400*Q); R.engine='CYCLES'; S.cycles.samples=int(24 if Q<.6 else 64 if Q>1 else 48 if TOM else 110); S.cycles.use_denoising=True; S.cycles.max_bounces=8; S.cycles.sample_clamp_indirect=4
 R.use_persistent_data=False
 R.film_transparent=True; S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'; S.view_settings.exposure=.35 if DAG else .6
 R.image_settings.file_format='PNG'; R.image_settings.color_mode='RGBA'
-ut='/home/user/pad3/lager'+('-t' if Q<.6 else '-2x' if Q>1 else ''); os.makedirs(ut,exist_ok=True)
-for r in (['dag'] if DAG else (sys.argv[3].split(',') if len(sys.argv)>3 else ['bas','tv']+list(LM))):
+ut='/home/user/pad3/lager'+('-t' if Q<.6 else '-2x' if Q>1 else '')+('-tom' if TOM else ''); os.makedirs(ut,exist_ok=True)
+for r in (['dag'] if DAG else (sys.argv[3].split(',') if len(sys.argv)>3 and sys.argv[3]!='tom' else ['bas','tv']+list(LM))):
     satt(r); R.filepath=f'{ut}/{r}.png'; bpy.ops.render.render(write_still=True); print('KLAR',r,flush=True)
