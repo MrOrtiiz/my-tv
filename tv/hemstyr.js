@@ -720,7 +720,6 @@ var HemStyr = (function () {
       oppna: function (k) { openGroup(k, true); }, kort: openSheet, anpassa: anpassaMedKod, stangKort: function () { closeSheet(true); },
       inredning: husAndringar, sparaInredning: function (a) { hus.scen = null; husSparaMobler(a); },
       elnat: function () { return prefsObj()['hus.el']; }, sparaElnat: function (a) { husSparaMobler(a, 'hus.el'); },
-      gast: function () { var g = gastWifi(); return {namn: g.namn, klar: !!g.losen, k: g.losen}; }, gastQr: gastQr,
       husRum: function (a) { hus.val = a; hus.allt = false; openGroup('huset'); },
       fraga: function (t) { els.input.value = t; send(); },
       karna: function () { var k = window.OrtiKarna && OrtiKarna.state ? OrtiKarna.state() : 'idle'; return k === 'idle' && busy ? 'thinking' : k; },
@@ -1047,11 +1046,6 @@ var HemStyr = (function () {
     info.appendChild(rad2);
     box.appendChild(info);
     body.appendChild(box);
-    gastQr(q);
-  }
-  /** Ritar QR-koden i rutan q (fönstret Gäst-wifi och startsidan i Ljus 3D). */
-  function gastQr(q) {
-    var gw = gastWifi();
     medQr(function (ok) {
       if (!ok) { q.textContent = 'QR-koden gick inte att ladda.'; return; }
       try {

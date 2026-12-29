@@ -125,6 +125,9 @@ var Hem3D = (function () {
     n.lage = knapp('h3-lage h3-glas', '', function () { H.bytLage(); }, 'Byt mellan ljust och mörkt');
     n.lage.appendChild(ikon('sun', 'sol')); n.lage.appendChild(ikon('moon', 'mane'));
     n.yta.appendChild(n.lage);
+    n.gast = knapp('h3-lage h3-glas h3-gast', '', function () { H.oppna('gast'); }, 'Visa QR-koden för gäst-wifi');   // Yuri 2026-12-29: en ikon, koden först vid tryck
+    n.gast.appendChild(ikon('wifi'));
+    n.yta.appendChild(n.gast);
     n.batt = el('div', 'h3-batt');
     n.yta.appendChild(n.batt);
 
@@ -134,9 +137,6 @@ var Hem3D = (function () {
     n.yta.appendChild(n.vader);
     n.inne = el('div', 'h3-kort h3-glas h3-inne');
     n.yta.appendChild(n.inne);
-
-    n.gast = knapp('h3-kort h3-glas h3-gast', '', function () { H.oppna('gast'); }, 'Gäst-wifi');
-    n.yta.appendChild(n.gast);
 
     n.media = el('div', 'h3-kort h3-glas h3-media');
     n.yta.appendChild(n.media);
@@ -341,17 +341,6 @@ var Hem3D = (function () {
     n.inne.onclick = function () { H.oppna('hemma'); };
   }
 
-  /** Gäst-wifi (Yuri 2026-12-29: "sen vill jag gäst wifi qr ska visas"): QR-koden alltid framme, ett tryck öppnar den stort. */
-  function ritaGast() {
-    var g = H.gast(), k = JSON.stringify(g), q;
-    if (k === sist.gast) return;
-    sist.gast = k;
-    tom(n.gast);
-    n.gast.appendChild(el('div', 'h3-rub', 'Gäst-wifi'));
-    if (g.klar) { q = el('div', 'h3-qr'); n.gast.appendChild(q); H.gastQr(q); }
-    n.gast.appendChild(el('div', 'h3-under', g.klar ? g.namn : 'Tryck här och skriv in gästnätets lösenord, så visas QR-koden.'));
-  }
-
   function ritaMedia() {
     var g = H.grupper().media_player || [], s = null, i;
     for (i = 0; i < g.length && !s; i++) if (g[i].state === 'playing') s = g[i];
@@ -444,7 +433,7 @@ var Hem3D = (function () {
     var x = H.lage();
     if (x !== lage) { lage = x; natt = x !== 'ljust'; klass(); }   // natt = vit text på mörkt, även i mörkt läge
     var t = temperaturer();
-    klocka(); ritaRad(); ritaVaderkort(); ritaInne(t); ritaGast(); ritaMedia(); ritaPluppar(t); ritaBotten(); ritaHus(); ritaNara(); ritaVy(t);
+    klocka(); ritaRad(); ritaVaderkort(); ritaInne(t); ritaMedia(); ritaPluppar(t); ritaBotten(); ritaHus(); ritaNara(); ritaVy(t);
     clearInterval(tid);
     tid = setInterval(klocka, 5000);
   }

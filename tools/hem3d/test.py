@@ -61,9 +61,10 @@ async def run(p, quality):
     rec('Hem går tillbaka', await ev("!document.querySelector('.h3').className.match(/s3/) && !document.querySelector('.hs-sheet.on')"))
     # Startsidan: bara gäst-wifi och musiken till höger; ljus och stämningar finns i rummet (Yuri 2026-12-29)
     rec('startsidan utan rutorna Rum och Ljus', not await ev("!!document.querySelector('.h3-rum, .h3-ljus')"))
-    rec('gäst-wifi utan lösenord ber om det', 'lösenord' in await ev("document.querySelector('.h3-gast').textContent"))
-    await ev("window.qrcode=function(){return {addData:function(t){window.__qr=t},make:function(){},createSvgTag:function(){return '<svg viewBox=\"0 0 9 9\"></svg>'}}}; Prefs.set('gast.losen','hemligt1'); HemStyr.refresh()"); await pg.wait_for_timeout(500)
-    rec('gäst-wifi visar QR-koden', await ev("!!document.querySelector('.h3-gast .h3-qr svg') && /P:hemligt1;/.test(window.__qr)"))
+    await ev("window.qrcode=function(){return {addData:function(t){window.__qr=t},make:function(){},createSvgTag:function(){return '<svg></svg>'}}}; Prefs.set('gast.losen','hemligt1'); HemStyr.refresh()"); await pg.wait_for_timeout(300)
+    rec('ingen QR-kod innan man trycker', not await ev("!!document.querySelector('.hs-gast-qr svg')"))
+    await ev("document.querySelector('.h3-gast').click()"); await pg.wait_for_timeout(700); rec('wifi-ikonen visar QR-koden', await ev("!!document.querySelector('.hs-gast-qr svg') && /P:hemligt1;/.test(window.__qr)"))
+    await pg.keyboard.press('Escape'); await pg.wait_for_timeout(500); rec('Tillbaka stänger QR-koden', not await ev("!!document.querySelector('.hs-sheet.on')"))
     # Inredningen: vägg och möbel sparas, målas i bilden och kan ångras
     klick = lambda sel, t: ev("([q,t])=>{var l=[].filter.call(document.querySelectorAll(q),function(e){return e.textContent.trim()===t||e.getAttribute('aria-label')===t}); if(l[0]) l[0].click(); return l.length}", [sel, t])
     inr = "JSON.parse(localStorage.getItem('fmtv.prefs'))['hus.mobler']"; farg = "(function(){var c=document.querySelector('.h3-nara'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var i=0;i<d.length;i+=4)if(d[i+3]>200&&d[i+2]>d[i]+20&&d[i]<110)n++;return n})()"
