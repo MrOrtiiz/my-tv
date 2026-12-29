@@ -73,7 +73,9 @@ var Hem3D = (function () {
         delete bilder[namn];
         if (namn.indexOf('inred/') === 0) inrFel('Bilden ' + namn.slice(6) + ' gick inte att hämta');
       };
-      if (/^https?:/.test(BAS) && BAS.indexOf(location.protocol + '//' + location.host + '/') !== 0) b.crossOrigin = 'anonymous';   // inredningen läser bildpunkterna
+      // Inredningen läser bildpunkterna. Alltid 'anonymous', även från samma adress: raw.githack (webbens Paddan-flik) skickar bilderna
+      // vidare till GitHub, och utan den spärrar webbläsaren dem (Yuri 2026-12-29: "tainted by cross-origin data").
+      if (!window.HEM3D_PAKET && /^https?:/.test(BAS)) b.crossOrigin = 'anonymous';
       b.src = adress(namn);
     }
     if (b._ok) klar(); else b._v.push(klar);
