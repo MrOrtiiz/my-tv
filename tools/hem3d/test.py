@@ -64,6 +64,8 @@ async def run(p, quality):
     await ev("window.qrcode=function(){return {addData:function(t){window.__qr=t},make:function(){},createSvgTag:function(){return '<svg></svg>'}}}; Prefs.set('gast.losen','hemligt1'); HemStyr.refresh()"); await pg.wait_for_timeout(300)
     rec('ingen QR-kod innan man trycker', not await ev("!!document.querySelector('.hs-gast-qr svg')"))
     await ev("document.querySelector('.h3-gast').click()"); await pg.wait_for_timeout(700); rec('wifi-ikonen visar QR-koden', await ev("!!document.querySelector('.hs-gast-qr svg') && /P:hemligt1;/.test(window.__qr)"))
+    rec('lösenordet går inte att ändra på plattan', not await ev("document.querySelector('.hs-gast').textContent.indexOf('Ändra')>=0||!!document.querySelector('.hs-gast input')"))
+    await ev("window.WEBB_hemstyrSparad=function(){}; document.querySelector('.hs-gast .hs-x').click()"); await pg.wait_for_timeout(500); await ev("document.querySelector('.h3-gast').click()"); await pg.wait_for_timeout(500); rec('men i telefonens Paddan-flik', await ev("document.querySelector('.hs-gast').textContent.indexOf('Ändra')>=0")); await ev("delete window.WEBB_hemstyrSparad")
     await pg.keyboard.press('Escape'); await pg.wait_for_timeout(500); rec('Tillbaka stänger QR-koden', not await ev("!!document.querySelector('.hs-sheet.on')"))
     # Inredningen: vägg och möbel sparas, målas i bilden och kan ångras
     klick = lambda sel, t: ev("([q,t])=>{var l=[].filter.call(document.querySelectorAll(q),function(e){return e.textContent.trim()===t||e.getAttribute('aria-label')===t}); if(l[0]) l[0].click(); return l.length}", [sel, t])

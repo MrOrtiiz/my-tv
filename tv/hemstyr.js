@@ -60,7 +60,7 @@
  *             de finns i Home Assistant (Google Nest-integrationen, Nest Protect).
  *   gäst      (2026-12-19, Yuri: "en ruta för orti gäst wifi") Rutan Gäst-wifi: hur många som är anslutna (UniFi,
  *             sensor.o_r_t_i_gast_klienter) och ett tryck visar QR-koden (WIFI:…) med namn och lösenord, så att gäster
- *             ansluter med kameran. Namn och lösenord skrivs in i fönstret och ligger i valvet (hemma.gast.namn,
+ *             ansluter med kameran. Namn och lösenord skrivs in i telefonens Paddan-flik (inte på plattan) och ligger i valvet (hemma.gast.namn,
  *             hemma.gast.losen → Prefs 'gast.namn', 'gast.losen'), aldrig i repot.
  *   påminn    (2026-12-19, Yuri: "när en kalenderbokning har påminnelser ska Orti ropa ut i paddan") Händelsen
  *             orti_paminnelse från automationen i Home Assistant (tools/ha/orti-paminnelse.yaml) sägs med O.R.T.I.:s röst
@@ -954,6 +954,8 @@ var HemStyr = (function () {
   var GAST_NAMN = 'O.R.T.I Gäst';
   var QRLIB = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
   var gastAndra = false;
+  /** Namn och lösenord ändras bara i telefonens Paddan-flik (webb/shim.js), aldrig på plattan på väggen (Yuri 2026-12-29). */
+  function gastFar() { return !!window.WEBB_hemstyrSparad; }
   function prefsObj() { try { return JSON.parse(localStorage.getItem('fmtv.prefs')) || {}; } catch (e) { return {}; } }
   /** Nätverkets namn och lösenord (Prefs 'gast.namn', 'gast.losen', i valvet som hemma.gast.*). */
   function gastWifi() {
@@ -1009,7 +1011,11 @@ var HemStyr = (function () {
     c.appendChild(head);
     var body = el('div', 'hs-grp-body');
     c.appendChild(body);
-    if (!gw.losen || gastAndra) {
+    if (!gw.losen && !gastFar()) {
+      body.appendChild(el('div', 'hs-hint', 'Lösenordet är inte inskrivet än. Gör det på telefonen: My TV, Paddan, Gäst-wifi.'));
+      return;
+    }
+    if (gastFar() && (!gw.losen || gastAndra)) {
       body.appendChild(el('div', 'hs-hint', 'Skriv in gästnätets namn och lösenord. De sparas i valvet, inte i koden.'));
       var f1 = el('input', 'hs-in hs-gast-in');
       f1.type = 'text'; f1.value = gw.namn; f1.setAttribute('placeholder', 'Nätverkets namn');
@@ -1041,9 +1047,11 @@ var HemStyr = (function () {
     info.appendChild(el('div', 'hs-gast-v', gw.namn));
     info.appendChild(el('div', 'hs-gt', 'Lösenord'));
     info.appendChild(el('div', 'hs-gast-v', gw.losen));
-    var rad2 = el('div', 'hs-pills');
-    rad2.appendChild(button('hs-pill', 'Ändra', function () { gastAndra = true; drawGastGroup(); }));
-    info.appendChild(rad2);
+    if (gastFar()) {
+      var rad2 = el('div', 'hs-pills');
+      rad2.appendChild(button('hs-pill', 'Ändra', function () { gastAndra = true; drawGastGroup(); }));
+      info.appendChild(rad2);
+    }
     box.appendChild(info);
     body.appendChild(box);
     medQr(function (ok) {
