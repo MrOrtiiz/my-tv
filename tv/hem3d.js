@@ -59,6 +59,8 @@ var Hem3D = (function () {
   function txt(e, t) { if (e.textContent !== t) e.textContent = t; }
   function grad(v, d) { return (d ? v.toFixed(d).replace('.', ',') : String(Math.round(v))).replace('-', '−').replace(/^−0$/, '0') + '°'; }
   function tva(x) { return (x < 10 ? '0' : '') + x; }
+  /** Förhandsvisningen har inredningens bilder i ett enda paket (tools/hem3d/paket.py), Paddan hämtar dem en och en. */
+  function adress(namn) { return (window.HEM3D_PAKET && window.HEM3D_PAKET[namn]) || BAS + namn; }
   function bild(namn, klar) {
     var b = bilder[namn];
     if (!b) {
@@ -73,7 +75,7 @@ var Hem3D = (function () {
       setTimeout(function () { if (H) rita(H); }, 0);
     };   // provas igen nästa gång
       if (/^https?:/.test(BAS) && BAS.indexOf(location.protocol + '//' + location.host + '/') !== 0) b.crossOrigin = 'anonymous';   // inredningen läser bildpunkterna
-      b.src = BAS + namn;
+      b.src = adress(namn);
     }
     if (b._ok) klar(); else b._v.push(klar);
     return b;
@@ -950,7 +952,7 @@ var Hem3D = (function () {
         for (k in m) if (m[k].g === inr.grupp) (function (id, q) {
           var b = knapp('s3-mobel', '', function () { laggTill(id); }, 'Ställ in ' + q.n), c = el('div', 's3-mbild'), im = el('div'), r = q.r[0], s = Math.min(200 / r[2], 150 / r[3], 1), bredd = 0;
           for (var j = 0; j < q.r.length; j++) bredd += q.r[j][2];
-          im.style.width = r[2] * s + 'px'; im.style.height = r[3] * s + 'px'; im.style.backgroundImage = 'url("' + BAS + 'inred/' + id + '-d.webp")'; im.style.backgroundSize = bredd * s + 'px auto';
+          im.style.width = r[2] * s + 'px'; im.style.height = r[3] * s + 'px'; im.style.backgroundImage = 'url("' + adress('inred/' + id + '-d.webp') + '")'; im.style.backgroundSize = bredd * s + 'px auto';
           c.appendChild(im); b.appendChild(c); b.appendChild(el('div', '', q.n)); b.appendChild(el('div', 'h3-under', String(q.b).replace('.', ',') + ' × ' + String(q.d).replace('.', ',') + ' m')); p.appendChild(b);
         })(k, m[k]);
         li.appendChild(p);
