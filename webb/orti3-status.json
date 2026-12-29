@@ -3,11 +3,11 @@
   "roadmap": {
     "namn": "ORTI 3.0",
     "version": "3.0-utkast.1",
-    "revision": 27,
+    "revision": 28,
     "ny": true,
     "ersatter": "O.R.T.I. 2.0-roadmapen (roadmap.html), avstämd 2026-12-10. Den finns kvar som historik och ändras inte här."
   },
-  "uppdaterad": "2026-12-28T23:49:00Z",
+  "uppdaterad": "2026-12-29T00:25:00Z",
   "verifierad": {
     "tid": "2026-12-28T23:49:00Z",
     "av": "Claude",
@@ -760,8 +760,8 @@
       "steg": {
         "implementerad": true,
         "granskad": false,
-        "testad": false,
-        "driftsatt": false
+        "testad": true,
+        "driftsatt": true
       },
       "beroenden": [
         "O3-203"
@@ -771,8 +771,8 @@
         "max": 45
       },
       "kvar": {
-        "min": 4,
-        "max": 15
+        "min": 3,
+        "max": 10
       },
       "osakerhet": "hog",
       "omrade": "framtid",
@@ -780,7 +780,7 @@
         "k:server",
         "k:claude-api"
       ],
-      "text": "Växeln i Core som väljer vilken AI som svarar på en fråga: en som körs hemma på Mac minin eller Claude i molnet. Ritningen godkänd av Yuri 28 dec. Byggd 28 dec och väntar på Yuris godkännande (förfrågan 12 i Core). Grundläget är att frågan stannar hemma, molnet är avstängt med taket 0 kr, växeln svarar bara med text och frågor sparas inte. Kvar: installera Ollama och modellen Gemma 4 på Mac minin, prova 20 frågor på svenska, en frågeruta i webben och Yuris beslut om molnet.",
+      "text": "Växeln i Core som väljer vilken AI som svarar på en fråga: en som körs hemma på Mac minin eller Claude i molnet. Ritningen godkänd av Yuri 28 dec, koden godkänd och installerad 29 dec (förfrågan 12 i Core). Modellen Gemma 4 26B körs hemma. Prov 29 dec med 20 frågor på svenska: alla fick svar utan tekniska fel, 52 ordbitar per sekund, och hjärnan påverkades inte. Frågan stannar hemma, molnet är avstängt med taket 0 kr och frågor sparas inte. Ingen app använder växeln än. Kvar: en frågeruta i webben, granskning och Yuris beslut om molnet.",
       "blockerare": null,
       "verifiering": null,
       "markning": "verifierat",
@@ -1732,8 +1732,8 @@
   ],
   "nastaSteg": [
     {
-      "text": "AI-växeln: godkänna koden, installera AI:n på Mac minin och prova 20 frågor på svenska.",
-      "ansvarig": "Yuri och Claude",
+      "text": "AI-växeln: en frågeruta i webben så att AI:n hemma går att använda.",
+      "ansvarig": "Claude och Yuri",
       "uppgift": "O3-207"
     },
     {
