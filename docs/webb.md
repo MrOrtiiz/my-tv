@@ -409,6 +409,16 @@ solsystem, morph i fem faser, ca 4,6 s, Hoppa över, omvänd vid stängning) →
 - ORTI 3.0 (2026-12-12, grenen `claude/orti3-status`): projektstatus för den nya roadmapen i samma sida, knappen
   ORTI 3.0, `?orti3`. Källan är `webb/orti3-status.json`. Allt om det: `docs/orti3.md`.
 
+## Fråga AI:n hemma (`fraga-ai.js`, 2026-12-29)
+
+Mer → Fråga AI:n hemma, i mobilvyn och TV-vyn: en ruta där du skriver en fråga och modellen på Mac minin svarar med text.
+Går via `HjarnanWebb.fragaAI` (hjärnans dörr via Tailscale, `POST /fraga`) med webbens biljett.
+- Märks alltid `farLamnaHuset: false`: frågan går aldrig till en AI i molnet. Inget sparas, varken i webbläsaren eller valvet.
+- Varje fråga är fristående. AI:n kan bara svara med text, inte styra något.
+- Webben behöver AI-rätten på Mac minin (`ai-ratt webben --ai hemma`). Utan den säger rutan det (403), och resten av kopplingen
+  fungerar som förut.
+- Test: `node tools/hjarnan/test-webb.mjs` och `python3 tools/hjarnan/test_fraga_vy.py`.
+
 ## Assistenten mitt i ringen (Mer → Utseende → Assistenten, 2026-12-10)
 
 Kärnan (atomen, standard), Ugglan (`shared/uggla.js`) eller Hjärnan (`hjarna.html?mini`, en liten roterande sfär utan

@@ -466,8 +466,8 @@
     },
     {
       "id": "server", "namn": "Mac minin (O.R.T.I.-servern)", "kategori": "planerat", "status": "aktiv",
-      "vad": "Egen server för O.R.T.I. med Tailscale och minnet. En AI hemma (AI-växeln) är byggd men inte installerad än. Home Assistant bor på PC:n (beslut 2026-12-10, ingen EliteDesk); Mac minin kör Core (nycklarna och minnet) sedan 2026-12-23 och den centrala brevlådan sedan 2026-12-28. 3D-hjärnan på webben läser brevlådan (bara ämnena status och kopia, via Tailscale med webbens biljett) och visar vad som är igång: webb/neural/lage.js.",
-      "var": ["Hemma"], "konto": "", "nycklar": [], "utanforValvet": "", "filer": ["webb/hjarnan-webb.js", "webb/neural/lage.js"], "registrerad": "2026-12-03"
+      "vad": "Egen server för O.R.T.I. med Tailscale och minnet. En AI hemma (Ollama med modellen Gemma 4, AI-växeln i Core) sedan 2026-12-29: den svarar på frågor från rutan Fråga AI:n hemma (webb/fraga-ai.js, via Tailscale med webbens biljett), ingen molntjänst och ingen kostnad per fråga. Home Assistant bor på PC:n (beslut 2026-12-10, ingen EliteDesk); Mac minin kör Core (nycklarna och minnet) sedan 2026-12-23 och den centrala brevlådan sedan 2026-12-28. 3D-hjärnan på webben läser brevlådan (bara ämnena status och kopia, via Tailscale med webbens biljett) och visar vad som är igång: webb/neural/lage.js.",
+      "var": ["Hemma"], "konto": "", "nycklar": [], "utanforValvet": "", "filer": ["webb/hjarnan-webb.js", "webb/neural/lage.js", "webb/fraga-ai.js"], "registrerad": "2026-12-03"
     },
     {
       "id": "paddan-bilder", "namn": "Paddan-bilder (bildspel i Paddans skärmsläckare)", "kategori": "hem", "status": "aktiv",

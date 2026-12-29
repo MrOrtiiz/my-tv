@@ -451,3 +451,22 @@ html[data-pausad] *, html[data-pausad] *::before, html[data-pausad] *::after { a
 @media (prefers-reduced-motion: reduce) {
   [data-design=ny]:not([data-full]) *, [data-design=ny]:not([data-full]) *::before, [data-design=ny]:not([data-full]) *::after { transition: none !important; }
 }
+
+/* Fråga AI:n hemma (fraga-ai.js): samma ark som Utseende i TV-vyn, med samtalet i mitten och fältet längst ner */
+.fa-ark { padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+.fa-box { display: flex; flex-direction: column; max-height: 94%; padding-bottom: 14px; }
+.fa-box .ut-bar { flex: 0 0 auto; }
+.fa-lista { flex: 1 1 auto; min-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 0 14px; font-size: 16px; line-height: 1.45; }
+.fa-tom, .fa-fot { margin: 0; color: color-mix(in srgb, var(--t-text) 72%, transparent); }
+.fa-fraga { align-self: flex-end; max-width: 85%; padding: 10px 14px; border-radius: 18px; background: color-mix(in srgb, var(--t-accent) 26%, var(--t-panel)); white-space: pre-wrap; overflow-wrap: anywhere; }
+.fa-svar { align-self: flex-start; max-width: 92%; padding: 10px 14px; border-radius: 18px; background: var(--t-panel); border: 1px solid var(--t-line); overflow-wrap: anywhere; }
+.fa-svar.fel { border-style: dashed; }
+.fa-svar small { display: block; margin-top: 6px; font-size: 13px; color: color-mix(in srgb, var(--t-text) 68%, transparent); }
+.fa-rad { min-height: .7em; white-space: pre-wrap; }
+.fa-punkt { padding-left: 1.1em; }
+.fa-punkt::before { content: "•"; float: left; margin-left: -1em; }
+.fa-form { flex: 0 0 auto; display: flex; align-items: flex-end; gap: 10px; }
+.fa-form textarea { flex: 1; min-width: 0; resize: none; padding: 10px 14px; border-radius: var(--t-radius-s); border: 1px solid var(--t-line); background: var(--t-panel); color: var(--t-text); font: inherit; font-size: 16px; line-height: 1.35; }
+.fa-form .fa-skicka { height: 44px; }
+.fa-form :disabled { opacity: .5; }
+.fa-fot { flex: 0 0 auto; margin-top: 10px; font-size: 13px; line-height: 1.4; }

@@ -169,6 +169,8 @@
   rows.studio = row(og, '<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 7.5l3 3"/><path d="M18 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>', 'O.R.T.I. Studio', 'Prova ändringar och skapa en prompt till Claude', function () {
     location.href = (window.WEBB_home || String)('studio.html');
   });
+  // AI:n hemma (O3-207, webb/fraga-ai.js)
+  if (window.OrtiFraga) rows.fraga = row(og, '<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17h-7l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M8 10h8M8 13h5"/>', 'Fråga AI:n hemma', 'Skriv en fråga, Mac minin svarar. Inget lämnar huset', function () { OrtiFraga.open(); });
   // 3D-hjärnan (Yuri 2026-12-28): börjar vid ugglan; trycket på ugglan eller hjärnan i fliken Hemma öppnar samma sida
   rows.hjarna = row(og, '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.8"/><circle cx="8" cy="7.8" r="1.1"/><circle cx="16.6" cy="9" r="1.1"/><circle cx="9.2" cy="16.6" r="1.1"/><path d="M8.7 8.7l2 2M15.6 9.6l-2 1.4M9.8 15.6l1.2-2"/>', 'O.R.T.I.:s hjärna', 'Hela O.R.T.I. i 3D: flyg in genom ugglan och res mellan solsystemen', function () {
     location.href = (window.WEBB_home || String)('neural-universe-test.html');
