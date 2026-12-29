@@ -17,3 +17,4 @@
 | v-natt | Milkyway (ubuntu-wallpapers) | Hajime Mizuno | CC BY-SA 4.0 |
 
 Ändrade foton under CC BY-SA 4.0 delas på samma villkor: https://creativecommons.org/licenses/by-sa/4.0/
+- `n-<rum>-d.webp`, `n-<rum>-k.webp`: rummen förstorade, dag och natt (`tools/hem3d/narbild.py`).
