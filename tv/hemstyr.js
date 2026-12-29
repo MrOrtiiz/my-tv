@@ -33,6 +33,7 @@
  *             klockan, datum och vädret, nästa händelse och vilka som är hemma. Ett tryck var som helst eller Hej ORTI
  *             väcker: ugglan glider upp i hörnet och rutorna syns. Plattan startar i vila (android/padda.js).
  *             Medan panelen är öppen är vilan skärmsläckaren (home.js visar ingen annan över den).
+ *             Ljus 3D har ingen skärmsläckare (2026-12-29): panelen går bara tillbaka till startsidan.
  *   en skärm  (CONFIG.hemstyrEnda, Paddan, 2026-12-09: "O.R.T.I. Hem är allt") My TV är ingen egen skärm: favoriterna
  *             (FreeMyTV.shelfApps), Sök, Alla appar, Inställningar och Starta om ligger under Appar i panelen, ingen My TV-knapp.
  *             Alla appar och Inställningar är hemskärmens fönster: panelen går undan medan de syns och android/padda.js
@@ -101,7 +102,7 @@ var HemStyr = (function () {
   var els = {}, sheetId = '', dragging = false;
   var info = {fc: null, fcId: '', cal: [], at: 0, busy: false};   // prognosen och kalendern (fetchInfo)
   var owl = {view: null, host: null, ring: null, mode: '', color: '', timer: 0};   // ugglan i hörnet / i vilan
-  var vila = {on: false, layer: null, touched: Date.now()};
+  var vila = {on: false, hem: false, layer: null, touched: Date.now()};
   var ringing = {};   // person → tid då telefonen började ringa (rutans text)
   var NEVER = /^(lock|alarm_control_panel)\./;
   var NEVER_CLASS = /^(garage|garage_door|door|gate)$/;
@@ -316,7 +317,7 @@ var HemStyr = (function () {
 
     buildOwl();
     // Varje beröring räknas (vilan kommer efter "Skärmsläckare efter" minuter utan beröring).
-    var touched = function () { vila.touched = Date.now(); };
+    var touched = function () { vila.touched = Date.now(); vila.hem = false; };
     root.addEventListener('touchstart', touched, true);
     root.addEventListener('mousedown', touched, true);
     root.addEventListener('keydown', touched, true);
@@ -411,9 +412,13 @@ var HemStyr = (function () {
     if (c && c !== owl.color) { owl.color = c; owl.ring.style.borderColor = c; owl.ring.style.color = c; }
     owl.view.show(opened);
     // Vilan kommer när ingen rört plattan på en stund, inget kort är öppet och O.R.T.I. inte pratar.
-    if (opened && !vila.on && !sheetId && !voice.run && !(window.Hem3D && Hem3D.oppet() === 'holo') && k === 'idle' && Date.now() - vila.touched > vilaAfter()) setVila(true);
+    if (vila.on && utanVila()) setVila(true);   // startbilden går undan när lägenheten är klar
+    if (opened && !vila.on && !vila.hem && !sheetId && !voice.run && !(window.Hem3D && Hem3D.oppet() === 'holo') && k === 'idle' && Date.now() - vila.touched > vilaAfter()) setVila(true);
     if (vila.on) drawVila();
   }
+  /** Ljus 3D har ingen skärmsläckare (Yuri 2026-12-29: "vi behöver ingen skärmsläckare"): efter samma stund går panelen
+   *  bara tillbaka till startsidan (vila.hem). Tills lägenheten är laddad och Home Assistant svarat syns ugglan som startbild. */
+  function utanVila() { return hem3dPa() && !kontrollrum(); }
   function vilaAfter() {
     var m = typeof Prefs !== 'undefined' && Prefs.saverAfter ? Prefs.saverAfter() : 5;
     return Math.max(1, m) * 60000;
@@ -547,12 +552,14 @@ var HemStyr = (function () {
   function setVila(on) {
     if (!root) return;
     on = !!on && opened;
+    vila.hem = on && utanVila();
+    if (vila.hem) { closeSheet(true); Hem3D.stang(); try { els.input.blur(); } catch (e) {} on = false; }
     vila.on = on;
     if (!on) vila.touched = Date.now();
     else { closeSheet(true); if (window.Hem3D) Hem3D.stang(); try { els.input.blur(); } catch (e) {} drawVila(); }
     root.className = 'hemstyr on' + (on ? ' vilar' : '') + (lite() ? ' lite' : '') + (on && bild.shown ? ' bild' : '');
     look();
-    if (on) bildStart(); else bildStop();
+    if (on && cfg().stil !== 'hem3d') bildStart(); else bildStop();
     if (owl.host) {
       owl.host.className = 'hs-owl ' + (on ? 'stor' : 'horn');
       // Ritytan följer storleken: när flytten är klar (0,6 s), direkt i Superlätt.
@@ -3150,7 +3157,7 @@ var HemStyr = (function () {
     closeSheet(true);
     if (window.Hem3D) Hem3D.stang();
     opened = false;
-    vila.on = false;
+    vila.on = vila.hem = false;
     root.className = 'hemstyr';
     look();
     bildStop();
@@ -3182,8 +3189,8 @@ var HemStyr = (function () {
     /** Stilen (android/padda.js väljer Ljus 3D en gång). */
     lage: function (v) { var c = cfg(); if (v && v !== c.lage) { c.lage = v; saveCfg(c); } return cfg().lage; },
     stil: function (v) { var c = cfg(); if (v && v !== c.stil) { c.stil = v; saveCfg(c); } return cfg().stil; },
-    /** Vilan på/av, och om den syns (android/padda.js, tester). */
-    vila: function (on) { if (on !== undefined) setVila(on); return vila.on; },
+    /** Vilan på/av, och om plattan vilar: skärmsläckaren, eller i Ljus 3D startsidan orörd (android/padda.js hämtar ny kod då). */
+    vila: function (on) { if (on !== undefined) setVila(on); return vila.on || vila.hem; },
     _owl: function () { return {mode: owl.mode, color: owl.color, cls: owl.host ? owl.host.className : '', running: owl.view ? owl.view.running() : false}; },
     /** För tester: öppnar en enhets kort. */
     _sheet: function (id) { openSheet(id); }, _sheetId: function () { return sheetId; }};
