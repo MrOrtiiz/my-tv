@@ -96,6 +96,20 @@ def scenmobel(m): furn(dict(m, c=[0, 0], yaw=VRID))
 # id: (namn, grupp, bredd, djup, höjd, typ i Huset, antal vridningar, bygg)
 K = {}
 def ny(i, namn, grupp, b, d, h, kat, vr, f): K[i] = (namn, grupp, b, d, h, kat, vr, f)
+# Yuris egna möbler, byggda efter hans bilder och mått (gruppen "Mina möbler" står först)
+def yuri_skank():   # 120 x 41,4 x 74 cm: en hög lucka till vänster, två lådor till höger (den nedre högre), ljus ek i breda stavar, ben 10 cm
+    o = nolla(); T = [mat('ljusek%d' % i, c, .55) for i, c in enumerate(('#AFA18A', '#978870', '#BDB09A', '#A3947C', '#B5A78F'))]; b, d, h, ben = 1.2, .414, .74, .1
+    o.box(0, -.01, b, d - .02, ben, h, T[2], .003)
+    for x in (-1, 1):
+        for y in (-1, 1): o.box(x * (b / 2 - .035), y * (d / 2 - .045), .045, .045, 0, ben, T[0], .003)
+    o.box(0, .08, .04, .04, 0, ben, GRAF, .003)
+    def front(x0, x1, z0, z1, k):
+        n = max(1, round((x1 - x0) / .1)); w = (x1 - x0) / n
+        for i in range(n): o.box(x0 + w * (i + .5), d / 2 - .009, w, .018, z0, z1, T[(k + i * 3) % 5], 0)
+    m = .004; z = ben + (h - ben) * .59
+    o.box(0, d / 2 - .019, b - .01, .004, ben + .004, h - .02, GRAF, 0)   # mörk springa mellan fronterna
+    front(-b / 2 + .002, -m, ben + .002, h - .018, 0); front(m, b / 2 - .002, ben + .002, z - m, 2); front(m, b / 2 - .002, z + m, h - .018, 2)
+ny('yuri-skank', 'Skänk, ljus ek', 'Mina möbler', 1.2, .414, .74, 'storage', 4, yuri_skank)
 for f_, n_ in (('beige', 'beige'), ('gra', 'grå'), ('bla', 'blå')):
     ny('soffa3-' + f_, 'Soffa, 3 platser, ' + n_, 'Soffor', 2.3, .95, .8, 'sofa', 4, lambda f_=f_: soffa(2.3, .95, f_, 3))
 for f_, n_ in (('beige', 'beige'), ('gra', 'grå')):

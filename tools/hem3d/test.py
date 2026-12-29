@@ -87,6 +87,8 @@ async def run(p, quality):
     rec('en ny möbel sparas', await ev(inr + ".extra.length") == 1); await klick('.s3-scener .h3-pill', 'Vrid'); await pg.wait_for_timeout(500); rec('möbeln vrids', await ev("(function(a){return (a.andra.x0.r - a.extra[0].r + 360) %% 360})(%s)" % inr) == 90)
     for i in range(3): await klick('.s3-scener .h3-pill', 'Ångra'); await pg.wait_for_timeout(400)
     rec('Ångra tar tillbaka allt', await ev(inr + ".extra.length") == 0 and not await ev("(%s.rum.vardagsrum||{}).vagg" % inr))
+    await klick('.s3-kallor .h3-scen', 'Mina möbler'); await pg.wait_for_timeout(300); await ev("document.querySelector('.s3-mobel').click()"); await pg.wait_for_timeout(1500); await bild('mina-mobler')
+    rec('Yuris skänk går att ställa in', await ev("(function(a){return a.extra.length === 1 && a.extra[0].t})(%s)" % inr) == 'yuri-skank'); await klick('.s3-scener .h3-pill', 'Ångra'); await pg.wait_for_timeout(400)
     await klick('.s3-scener .h3-pill', 'Klar'); await pg.wait_for_timeout(700)
     # Går bilderna inte alls att hämta säger rutan det, och Försök igen fungerar
     async def aldrig(route): await route.abort()

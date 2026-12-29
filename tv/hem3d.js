@@ -862,7 +862,7 @@ var Hem3D = (function () {
           });
           if (!nu.length) p.appendChild(el('div', 'h3-under s3-tomt', 'Rummet är tomt. Välj möbler under Soffor, Sängar, Bord och de andra knapparna.'));
         } else for (k in m) if (m[k].g === inr.grupp) (function (id, q) {
-          var b = ruta(id, q, 'Ställ in ' + q.n, function () { laggTill(id); }); b.appendChild(el('div', 'h3-under', String(q.b).replace('.', ',') + ' × ' + String(q.d).replace('.', ',') + ' m')); p.appendChild(b);
+          var b = ruta(id, q, 'Ställ in ' + q.n, function () { laggTill(id); }); b.appendChild(el('div', 'h3-under', String(Math.round(q.b * 100) / 100).replace('.', ',') + ' × ' + String(Math.round(q.d * 100) / 100).replace('.', ',') + ' m')); p.appendChild(b);
         })(k, m[k]);
         li.appendChild(p);
       }
