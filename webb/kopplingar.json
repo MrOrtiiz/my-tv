@@ -458,7 +458,7 @@
     },
     {
       "id": "tailscale", "namn": "Tailscale (nå hjärnan utanför hemmet)", "kategori": "server", "status": "aktiv",
-      "vad": "Privat nätverk mellan Yuris egna enheter (Mac minin och iPhonen), så att hjärnan nås säkert utanför hemmet. Mac minin heter hjarnan där och visar bara hjärnans dörr via https, bara för inloggade enheter och aldrig för hela internet (ingen Funnel). Gratisplanen Personal.",
+      "vad": "Privat nätverk mellan Yuris egna enheter (Mac minin och iPhonen), så att hjärnan nås säkert utanför hemmet. Mac minin heter hjarnan där och visar bara hjärnans dörr via https, bara för inloggade enheter och aldrig för hela internet (ingen Funnel). Sedan 2026-12-30 (byggd, installeras av Yuri) lämnar Mac minin också ut Valvet-sidan på samma adress under /valvet/, så att Valvet inte längre hämtas via raw.githack.com (orti-core: Valvet hemma). Gratisplanen Personal.",
       "var": ["Mac minin", "iPhone", "Webb", "Mobil"], "konto": "Tailscale Personal (gratis)",
       "nycklar": ["hjarnan.webb"], "utanforValvet": "Inloggningen sköts av Tailscale-apparna. I valvet ligger bara hjärnans adress och webbens egen biljett (hjarnan.webb), som webben och mobilen använder för att hämta iptv, tmdb, plex och stremio från hjärnan.",
       "uppgifter": [{"id": "epost", "label": "Kontot som Tailscale loggar in med", "viktig": true}],
