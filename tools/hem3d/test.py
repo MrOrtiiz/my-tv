@@ -78,7 +78,7 @@ async def run(p, quality):
     await ctx.route('**/hem3d/inred/tom-vardagsrum*', nere)
     b = await pg.locator('.h3-hus').bounding_box(); await pg.touchscreen.tap(b['x'] + 389 * b['width'] / 1380, b['y'] + 589 * b['height'] / 1136); await pg.wait_for_timeout(900)
     await klick('.h3-pill', 'Inred rummet'); await pg.wait_for_timeout(3500); await bild('inred0'); fore = await ev(farg)
-    rec('en bild som inte kommer fram hämtas igen', len(hick) == 1 and not await ev("!!document.querySelector('.s3-fel')")); await ctx.unroute('**/hem3d/inred/tom-vardagsrum*', nere)
+    rec('en bild som inte kommer fram hämtas igen', len(hick) in (1, 2) and not await ev("!!document.querySelector('.s3-fel')")); await ctx.unroute('**/hem3d/inred/tom-vardagsrum*', nere)   # på natten två bilder: nattens och dagens
     # Yuri 2026-12-30: "Ta bort alla möbler från alla rum". Det som stod där syns bara igen med Återställ rummet
     rec('rummen är tomma från början', await ev("document.querySelectorAll('.s3-bort').length") == 0)
     await klick('.s3-scener .h3-pill', 'Återställ rummet'); await pg.wait_for_timeout(1500); kvar = await ev("HEM3D_INRED.start.filter(function(s){return !(%s.andra[s[0]]||{}).bort}).map(function(s){return s[0]})" % inr)

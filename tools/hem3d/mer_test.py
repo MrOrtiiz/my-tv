@@ -108,8 +108,8 @@ async def main():
     await pg.keyboard.press('Escape'); await vanta(500); rec('20 Tillbaka går till rummet man inredde', await ev("!!document.querySelector('.s3-flikar')")); await ev("Hem3D.vy('')")
 
     # 16: Hemmalistan
-    await rad('Lista'); rec('16 utan koppling sägs det', 'inte kopplad' in await txt('.s3-lista'))
-    await ev("(function(){Prefs.set('lista.url','https://lista.test');Prefs.set('lista.key','publik')})()"); await rad('Hem'); await rad('Lista'); await bild('lista-inlogg')
+    rec('16 kopplingen följer med Paddan', await ev("/^https:/.test(CONFIG.hemmalista.url) && /^sb_publishable_/.test(CONFIG.hemmalista.key)")); await ev('window.CONFIG.hemmalista=null'); await rad('Lista'); rec('16 utan koppling sägs det', 'inte kopplad' in await txt('.s3-lista'))
+    await ev("(function(){window.CONFIG.hemmalista={url:'https://lista.test',key:'publik'}})()"); await rad('Hem'); await rad('Lista'); await bild('lista-inlogg')
     await pg.fill('input[type=email]', 'a@b.se'); await pg.fill('input[type=password]', 'fel'); await klick('.m3-stada'); await vanta(500); rec('16 fel lösenord', 'Fel e-post eller lösenord' in await txt('.m3-svar.fel'))
     await pg.fill('input[type=password]', 'ratt'); await klick('.m3-stada'); await vanta(1200); await bild('lista'); t = await txt('.m3-varor'); rec('16 lägenheten göms bakom listan', await ev("getComputedStyle(document.querySelector('.h3-hus')).display") == 'none'); rec('16 listan syns, avbockat sist', 'Mjölk' in t and '2 l' in t and t.index('I vagnen') < t.index('Kaffe') and t.index('Bananer') < t.index('I vagnen'), t)
     rec('16 lösenordet sparas inte', 'ratt' not in await ev("JSON.stringify(localStorage)"))

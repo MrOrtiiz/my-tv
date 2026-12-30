@@ -266,15 +266,16 @@ var Hem3DMer = function (T) {
   }
 
   // MARK: - 16. Hemmalistan
-  // Samma databas som appen Hemmalistan (hemmalistan.lovable.app). Adressen och den publika nyckeln kommer från Prefs 'lista.url' och
-  // 'lista.key' (valvet), aldrig från koden. Man loggar in en gång på plattan med samma konto som i appen; inloggningen ligger bara här
+  // Samma databas som appen Hemmalistan (hemmalistan.lovable.app). Adressen och den publika nyckeln kommer från android/padda.js (hemmalista),
+  // eller från Prefs 'lista.url' och 'lista.key' (valvet) om de finns där. Man loggar in en gång på plattan med samma konto som i appen; inloggningen ligger bara här
   // (localStorage 'hemma.lista'), och databasens egna regler gör att bara det egna hushållets lista går att läsa.
 
   var lis = {varor: null, stat: null, fel: '', svar: '', laddar: 0, at: 0, ruta: null, epost: null, losen: null, vantar: false, fraga: false};
   var ENHET = {st: 'st', styck: 'st', stycken: 'st', gram: 'g', g: 'g', hekto: 'hg', hg: 'hg', kilo: 'kg', kg: 'kg', ml: 'ml', milliliter: 'ml', dl: 'dl', deciliter: 'dl', l: 'l', liter: 'l', 'förp': 'förp', paket: 'förp', 'förpackning': 'förp', 'förpackningar': 'förp', burk: 'förp', burkar: 'förp', 'påse': 'förp', 'påsar': 'förp'};
   var TAL = {en: 1, ett: 1, 'två': 2, tre: 3, fyra: 4, fem: 5, sex: 6, sju: 7, 'åtta': 8, nio: 9, tio: 10, ett_halvt: 0.5, ett_halv: 0.5, en_halv: 0.5};
-  function lUrl() { return String(H().pref('lista.url') || '').trim().replace(/\/+$/, ''); }
-  function lKey() { return String(H().pref('lista.key') || '').trim(); }
+  function lStandard(k) { return (window.CONFIG && CONFIG.hemmalista && CONFIG.hemmalista[k]) || ''; }
+  function lUrl() { return String(H().pref('lista.url') || lStandard('url')).trim().replace(/\/+$/, ''); }
+  function lKey() { return String(H().pref('lista.key') || lStandard('key')).trim(); }
   function lKonto() { return las('hemma.lista'); }
   /** Ett anrop till databasen. klar(fel, svar); en gammal inloggning förnyas en gång. */
   function lAnrop(metod, vag, data, klar, extra) {
