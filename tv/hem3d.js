@@ -337,6 +337,30 @@ var Hem3D = (function () {
     })(vis[i]);
   }
 
+  /** Väderrutans rörelse (Yuri 2026-12-30: "animerade så som regn är"): små lager som bara flyttas eller tonas, så att plattan orkar. */
+  function rorelseLiten(s, f) {
+    function l(cls, fil) { var e = el('div', 'h3-vl ' + cls); if (fil) e.style.backgroundImage = 'url("' + BAS + fil + '")'; f.appendChild(e); }
+    if (s === 'sno') { l('h3-vs0', 'sno1.webp'); l('h3-vs1', 'sno2.webp'); }
+    if (s === 'regn' || s === 'aska') { l('h3-vr0', 'regn0.webp'); l('h3-vr1', 'regn1.webp'); }
+    if (s === 'aska') l('h3-vblank');
+    if (s === 'moln' || s === 'dimma' || s === 'halvklart' || s === 'sol' || s === 'natt') l('h3-vmoln' + (s === 'dimma' ? ' tat' : s === 'sol' || s === 'natt' ? ' latt' : ''), 'slojor.webp');
+    if (s === 'sol' || s === 'halvklart') l('h3-vsol');
+    if (s === 'natt') { l('h3-vst', 'stjarnor.webp'); l('h3-vst b', 'stjarnor.webp'); l('h3-vfall'); }
+  }
+  /** Orkar plattan inte rörelsen stannar den, så att tryck alltid går fort. */
+  function provaFart(f) {
+    if (!window.requestAnimationFrame) return;
+    setTimeout(function () {
+      var a = 0, k = 0;
+      function steg(t) {
+        if (!f.parentNode || !f.offsetWidth) return;
+        if (!a) a = t; else k++;
+        if (t - a < 2000) { requestAnimationFrame(steg); return; }
+        if (k / ((t - a) / 1000) < 15) f.className = 'h3-vfoto stilla';
+      }
+      requestAnimationFrame(steg);
+    }, 9000);
+  }
   function ritaVaderkort() {
     var id = H.weatherId(), w = id ? H.state(id) : null, at = w ? w.attributes || {} : {}, nu = w ? nasta(w) : null;
     var sort = w ? sorten(w.state, H.solNere()) : '', k = w ? w.state + at.temperature + (nu ? nu.kort : '') + sort : '-';
@@ -346,7 +370,8 @@ var Hem3D = (function () {
     n.vader.style.display = w ? '' : 'none';
     if (!w) return;
     var f = el('div', 'h3-vfoto');   // samma foto som när vädret är öppet (Yuri 2026-12-30)
-    f.style.backgroundImage = 'url("' + BAS + 'v-' + sort + '-l.webp")'; n.vader.appendChild(f);
+    var fb = el('div', 'h3-vbild'); fb.style.backgroundImage = 'url("' + BAS + 'v-' + sort + '-l.webp")'; f.appendChild(fb);
+    rorelseLiten(sort, f); n.vader.appendChild(f); provaFart(f);
     var r = el('div', 'h3-rub');
     r.appendChild(el('span', '', 'Väder'));
     r.appendChild(ikon(H.wxIcon(w.state), 'bla'));
@@ -1965,8 +1990,8 @@ var Hem3D = (function () {
     }
     if (s === 'moln' || s === 'dimma' || s === 'halvklart') lager('v3-slo' + (s === 'dimma' ? ' v3-tat' : s === 'halvklart' ? ' v3-latt' : ''), 'slojor.webp');
     if (s === 'dimma') lager('v3-slo v3-tat v3-slo2', 'slojor.webp');
-    if (s === 'sol') lager('v3-sol');
-    if (s === 'natt') { lager('v3-st0', 'stjarnor.webp'); lager('v3-st1', 'stjarnor.webp'); lager('v3-fall'); }
+    if (s === 'sol') { lager('v3-slo v3-latt', 'slojor.webp'); lager('v3-sol'); }
+    if (s === 'natt') { lager('v3-slo v3-latt', 'slojor.webp'); lager('v3-st0', 'stjarnor.webp'); lager('v3-st1', 'stjarnor.webp'); lager('v3-fall'); }
   }
   function oppnaVader() {
     if (vad.lager) return;
@@ -1974,7 +1999,7 @@ var Hem3D = (function () {
     if (!w) return;
     vad.sort = sorten(w.state, H.solNere());
     var foto = 'v-' + vad.sort + '.webp', l = vad.lager = el('div', 'v3');
-    H.root.appendChild(l);
+    H.root.appendChild(l); if (n.vader) n.vader.className += ' paus';
     vad.yta = el('div', 'v3-yta');
     l.appendChild(vad.yta);
     hamtaDygn();
@@ -2101,7 +2126,7 @@ var Hem3D = (function () {
   function stangVader() {
     clearTimeout(vad.timer);
     var l = vad.lager;
-    vad.lager = vad.yta = vad.inne = null;
+    vad.lager = vad.yta = vad.inne = null; if (n.vader) n.vader.className = n.vader.className.replace(/ paus/g, '');
     if (!l) return;
     l.className = 'v3';
     setTimeout(function () { if (l.parentNode) l.parentNode.removeChild(l); }, 350);

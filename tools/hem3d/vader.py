@@ -2,29 +2,7 @@ import numpy as np,math,random
 from PIL import Image,ImageDraw,ImageFilter,ImageEnhance
 Image.MAX_IMAGE_PIXELS=None
 UT='/home/user/mrortiiz/my-tv/tv/hem3d/'
-L=dict(l.strip().split(' ',1) for l in open('/tmp/wp/lista.txt'))
-def lin(a,g): # gradning: gain per kanal, gamma
-    return a
-def grade(im,sat=1,bri=1,con=1,tint=None,ta=0):
-    im=ImageEnhance.Color(im).enhance(sat); im=ImageEnhance.Contrast(im).enhance(con); im=ImageEnhance.Brightness(im).enhance(bri)
-    if tint: 
-        a=np.asarray(im).astype(float)/255; t=np.array(tint)/255.; m=a*(1-ta)+ta*np.where(a<.5,2*a*t,1-2*(1-a)*(1-t)); im=Image.fromarray((m.clip(0,1)*255).astype('uint8'))
-    return im
-def ut(namn,k,cx=.5,cy=.5,zoom=1,**g):
-    im=Image.open('/tmp/wp/'+L[k]).convert('RGB'); w,h=im.size; W=min(w,h*1.6)/zoom; H=W/1.6
-    x=(w-W)*cx; y=(h-H)*cy; im=im.crop((int(x),int(y),int(x+W),int(y+H))).resize((1920,1200),Image.LANCZOS); im=grade(im,**g)
-    im.save(UT+f'v-{namn}.webp',quality=70,method=6)
-    im.resize((240,150),Image.BOX).filter(ImageFilter.GaussianBlur(9)).save(UT+f'v-{namn}-g.webp',quality=70)
-    return im
-A={}
-A['sol']=ut('sol','430',.5,.5,1.0,sat=.88,bri=.93)
-A['halvklart']=ut('halvklart','473',.5,.5,1.0,bri=.9,sat=1.05)
-A['moln']=ut('moln','334',.2,.5,1.0,bri=.86,sat=.9)
-A['dimma']=ut('dimma','609',.5,.6,1.0,bri=.82,sat=.7,tint=(120,140,155),ta=.35)
-A['regn']=ut('regn','335',.5,.5,1.0,bri=.86)
-A['aska']=ut('aska','142',.8,.35,1.0,bri=.72,con=1.12,sat=1.0,tint=(84,128,140),ta=.55)
-A['sno']=ut('sno','306',.5,.5,1.0,bri=.86,con=1.05,tint=(118,136,160),ta=.45)
-A['natt']=ut('natt','475',.6,.5,1.0,bri=1.05)
+A={}   # fotona görs sedan 2026-12-30 av vaderfoto.py (Uppsala)
 rnd=np.random.default_rng(3)
 def noise(w,h,octs,ax=1,ay=1): # kaklbart mjukt brus via FFT
     f=np.fft.fftfreq(w)[None,:]*w*ax; g=np.fft.fftfreq(h)[:,None]*h*ay; r=np.hypot(f,g); r[0,0]=1
@@ -61,6 +39,3 @@ def blixt(fn,seed,W=700,H=720):
     al=np.clip(np.asarray(c)+g1*.8+g2*.7,0,255); f=np.linspace(0,1,H)[:,None]; al*=np.clip(f*9,0,1); k=np.clip(np.asarray(c)/255.+g1/400,0,1)[...,None]
     rgb=np.array([170,205,255])*(1-k)+255*k; Image.fromarray(np.dstack([rgb,al]).astype('uint8')).save(UT+fn,quality=70,method=6)
 blixt('blixt0.webp',11); blixt('blixt1.webp',28)
-s=Image.new('RGB',(1440,900))
-for i,(k,v) in enumerate(A.items()): s.paste(v.resize((480,300)),(i%3*480,i//3*300))
-b=Image.new('RGBA',(700,720),'#223'); q=Image.open(UT+'blixt0.webp').convert('RGBA'); b.alpha_composite(q); s.paste(b.convert('RGB').resize((290,300)),(960,600)); s.save('/tmp/wp/v.jpg')

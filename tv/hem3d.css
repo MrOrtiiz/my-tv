@@ -107,8 +107,8 @@
 .v3, .o3 { z-index: 4; color: #FFFFFF; opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
 .v3.on, .o3.on { opacity: 1; pointer-events: auto; }
 .v3 { background: #14283A; }
-.v3-foto { position: absolute; left: 0; top: 0; width: 1920px; height: 1200px; background-size: cover; will-change: transform; animation: v3zoom 24s ease-out both; }
-@keyframes v3zoom { from { transform: scale(1.14); } to { transform: scale(1); } }
+.v3-foto { position: absolute; left: 0; top: 0; width: 1920px; height: 1200px; background-size: cover; will-change: transform; animation: v3zoom 32s ease-in-out infinite alternate; }
+@keyframes v3zoom { from { transform: scale(1.12); } to { transform: scale(1.01); } }
 .v3-skymning { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(4, 14, 34, 0.46); }
 .v3-skugga { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: linear-gradient(100deg, rgba(6, 20, 36, 0.62) 0%, rgba(6, 20, 36, 0.28) 48%, rgba(6, 20, 36, 0.04) 78%), linear-gradient(0deg, rgba(6, 20, 36, 0.45) 0%, rgba(6, 20, 36, 0) 34%); }
 .v3-ror { position: absolute; left: 0; top: 0; width: 1920px; height: 1200px; overflow: hidden; pointer-events: none; }
@@ -366,7 +366,23 @@
 .s3-golv .s3-prov { overflow: hidden; } .s3-golv .s3-prov canvas { display: block; width: 100%; height: 100%; }
 
 /* Väderrutan med samma foto som i det öppna vädret (Yuri 2026-12-30). Mörk toning så att texten alltid går att läsa. */
-.h3-vfoto { position: absolute; z-index: 0; left: 0; top: 0; width: 100%; height: 100%; border-radius: 44px; background-size: cover; background-position: center; }
+.h3-vfoto { position: absolute; z-index: 0; left: 0; top: 0; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; }
+.h3-vbild { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-size: cover; background-position: center; animation: v3zoom 32s ease-in-out infinite alternate; will-change: transform; }
 .h3-vfoto:after { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 44px; background: linear-gradient(180deg, rgba(14, 30, 48, 0.42), rgba(14, 30, 48, 0.30) 45%, rgba(14, 30, 48, 0.62)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important; }
 .h3-vader > div:not(.h3-vfoto) { position: relative; z-index: 1; }
 .h3 .h3-vader, .h3.natt .h3-vader, .h3.mork .h3-vader, .h3 .h3-vader .h3-under, .h3.natt .h3-vader .h3-under, .h3.mork .h3-vader .h3-under { color: #FFFFFF; } .h3 .h3-vader .h3-ic { color: #FFFFFF; }
+/* Rörelsen i väderrutan: lagren kaklar, så att slingan inte syns */
+.h3-vl { position: absolute; will-change: transform, opacity; }
+.h3-vs0, .h3-vs1 { left: 0; top: -300px; width: 380px; height: 600px; background-size: 480px 300px; } .h3-vs0 { animation: hvs0 11s linear infinite; } .h3-vs1 { animation: hvs1 6s linear infinite; }
+@keyframes hvs0 { from { transform: translate(0, 0); } to { transform: translate(-30px, 300px); } } @keyframes hvs1 { from { transform: translate(0, 0); } to { transform: translate(-60px, 300px); } }
+.h3-vr0, .h3-vr1 { left: 0; top: -300px; width: 380px; height: 600px; background-size: 240px 300px; } .h3-vr0 { animation: hvr 1.1s linear infinite; opacity: 0.8; } .h3-vr1 { animation: hvr 0.7s linear infinite; }
+@keyframes hvr { from { transform: translate(0, 0); } to { transform: translate(-36px, 300px); } }
+.h3-vmoln { left: 0; top: -20px; width: 1240px; height: 258px; background-size: 620px 258px; opacity: 0.5; animation: hvmoln 38s linear infinite; } .h3-vmoln.tat { top: 60px; opacity: 0.85; } .h3-vmoln.latt { opacity: 0.22; }
+@keyframes hvmoln { from { transform: translateX(0); } to { transform: translateX(-620px); } }
+.h3-vsol { left: 60px; top: -170px; width: 380px; height: 380px; background: radial-gradient(closest-side, rgba(255, 244, 206, 0.8), rgba(255, 226, 150, 0.25) 40%, rgba(255, 220, 140, 0)); animation: v3sol 7s ease-in-out infinite; }
+.h3-vst { left: 0; top: 0; width: 310px; height: 180px; background-size: 432px 180px; animation: v3st 4.6s ease-in-out infinite; } .h3-vst.b { background-position: -200px 0; animation-duration: 7s; animation-delay: -2.6s; }
+.h3-vfall { left: 40px; top: 24px; width: 70px; height: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), #FFFFFF); opacity: 0; animation: hvfall 13s linear infinite; }
+@keyframes hvfall { 0%, 30% { opacity: 0; transform: rotate(24deg) translateX(0); } 31% { opacity: 1; } 35%, 100% { opacity: 0; transform: rotate(24deg) translateX(220px); } }
+.h3-vblank { left: 0; top: 0; width: 100%; height: 100%; background: rgba(214, 232, 255, 0.8); opacity: 0; animation: v3blank 11s linear infinite; }
+.h3-vader.paus .h3-vfoto *, .h3-vfoto.stilla * { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .h3-vfoto * { animation: none !important; } }

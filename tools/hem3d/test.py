@@ -144,7 +144,11 @@ async def run(p, quality):
     await ev("Hem3D.snurra(-1)"); await pg.wait_for_timeout(1500)
     # Golv, väggar och ytterdörren (Yuri 2026-12-30)
     inr2 = "JSON.parse(localStorage.getItem('fmtv.prefs'))['hus.mobler']"
-    rec('väderrutan har samma foto som det öppna vädret', await ev("/v-[a-z]+-l\\.webp/.test((document.querySelector('.h3-vfoto')||{style:{}}).style.backgroundImage||'')"))
+    m1 = await ev("getComputedStyle(document.querySelector('.h3-vbild')).transform + [].map.call(document.querySelectorAll('.h3-vl'), function (e) { return getComputedStyle(e).transform + getComputedStyle(e).opacity; }).join()")
+    await pg.wait_for_timeout(600)
+    m2 = await ev("getComputedStyle(document.querySelector('.h3-vbild')).transform + [].map.call(document.querySelectorAll('.h3-vl'), function (e) { return getComputedStyle(e).transform + getComputedStyle(e).opacity; }).join()")
+    rec('väderrutan rör sig', m1 != m2)
+    rec('väderrutan har samma foto som det öppna vädret', await ev("/v-[a-z]+-l\\.webp/.test((document.querySelector('.h3-vbild')||{style:{}}).style.backgroundImage||'')"))
     async def oppna(a):
         await ev("Hem3D.vy('')"); await pg.wait_for_timeout(700); b = await pg.locator('.h3-hus').bounding_box(); c = await ev("a=>{var x=0,y=0,g=HEM3D_INRED.golv[a],q=HEM3D_INRED.q;g.forEach(function(p){x+=p[0]/g.length;y+=p[1]/g.length});return [q[0][0]+q[1][0]*x+q[2][0]*y,q[0][1]+q[1][1]*x+q[2][1]*y]}", a)
         await pg.touchscreen.tap(b['x'] + c[0] * b['width'] / 1380, b['y'] + c[1] * b['height'] / 1136); await pg.wait_for_timeout(900); await klick('.h3-pill', 'Inred rummet'); await pg.wait_for_timeout(1200)
