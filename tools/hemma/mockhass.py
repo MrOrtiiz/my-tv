@@ -53,6 +53,8 @@ def service(m):
     if d == 'script':
         LOG.append('%s:%s' % (svc, data.get('person')))   # hitta_telefon från Hemma, för testet
         return []
+    if isinstance(data.get('entity_id'), list):   # flera lampor på en gång
+        return [x for e in data['entity_id'] for x in service({'domain': d, 'service': svc, 'service_data': dict(data, entity_id=e)})]
     s = BY_ID.get(data.get('entity_id'))
     if not s:
         return []
@@ -83,7 +85,28 @@ def service(m):
     return [s]
 
 
+RUM = {}      # områdena (config/area_registry/list): tomma tills mock/rum, så att testet av huset utan rum gäller som förut
+FEL = set()   # tjänster som ska misslyckas (mock/fel)
+NERE = [0]    # Home Assistant är borta till den tiden (mock/dog)
+
+
+def rum_pa():
+    """Rummen, två högtalare, två kameror och fler i familjen: det tools/hem3d/mer_test.py behöver."""
+    if RUM:
+        return
+    RUM.update({'light.vardagsrum': 'vardagsrum', 'light.kok': 'kok', 'light.hall': 'hallen', 'light.sovrum': 'huvudsovrum', 'light.lilys_rum': 'sovrum', 'media_player.kok_hogtalare': 'kok',
+                'media_player.matsal': 'matsal', 'media_player.the_frame': 'vardagsrum', 'vacuum.roborock': 'hallen', 'sensor.vardagsrum_temperatur': 'vardagsrum', 'sensor.sovrum_temperatur': 'huvudsovrum'})
+    nya = [st('media_player.matsal', 'idle', friendly_name='Matsal', volume_level=0.3), st('camera.dorr', 'idle', friendly_name='Dörren'), st('camera.balkong', 'idle', friendly_name='Balkongen')]
+    for n, lage in (('Anna', 'home'), ('Bo', 'home'), ('Cecilia', 'Skolan'), ('Birgitta', 'home')):
+        nya.append(st('person.' + n.lower(), lage, friendly_name=n, device_trackers=['device_tracker.' + n.lower()], source='device_tracker.' + n.lower()))
+    nya.append(st('sensor.anna_battery_level', '62', friendly_name='Anna batteri', device_class='battery'))
+    for x in nya:
+        STATES.append(x); BY_ID[x['entity_id']] = x
+
+
 async def handler(ws):
+    if time.time() < NERE[0]:
+        await ws.close(); return
     await ws.send(json.dumps({'type': 'auth_required', 'ha_version': '2026.11.0'}))
     m = json.loads(await ws.recv())
     if m.get('access_token') != 'test':
@@ -127,6 +150,23 @@ async def handler(ws):
                                             'end': time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(now + 10800)), 'summary': 'Fotbollsträning'},
                                            {'start': day, 'end': day, 'summary': 'Lilys utflykt'}]} for i in ids}
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'context': {}, 'response': resp}}))
+            elif m.get('type') == 'mock/rum':
+                rum_pa(); await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
+            elif m.get('type') == 'mock/logg':
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': [str(x) for x in LOG]}))
+            elif m.get('type') == 'mock/fel':
+                FEL.add(m['av']); await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
+            elif m.get('type') == 'mock/dog':
+                NERE[0] = time.time() + 12; await ws.close(); return
+            elif m.get('type') == 'config/area_registry/list' and RUM:
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': [{'area_id': a, 'name': {'kok': 'Kök'}.get(a, a.capitalize())} for a in ('vardagsrum', 'kok', 'matsal', 'hallen', 'huvudsovrum', 'sovrum', 'bad', 'kimmi', 'jewel', 'badrum', 'wc', 'balkong')]}))
+            elif m.get('type') == 'config/entity_registry/list_for_display' and RUM:
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'entities': [{'ei': k, 'ai': v} for k, v in RUM.items()]}}))
+            elif m.get('type') == 'call_service' and m.get('service') in FEL:
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': False, 'error': {'code': 'service_validation_error', 'message': 'Entity does not support this service'}}))
+            elif m.get('type') == 'call_service' and (m.get('domain') == 'tts' or m.get('service') == 'clean_area'):
+                LOG.append('%s.%s %s' % (m['domain'], m['service'], json.dumps([m.get('target'), m.get('service_data')], ensure_ascii=False)))
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
             elif m.get('type') == 'call_service':
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
                 for s in service(m):

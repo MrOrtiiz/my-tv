@@ -1,0 +1,550 @@
+/*
+ * O.R.T.I. Hem, stilen Ljus 3D: tio tillägg (Yuri 2026-12-30: "2,5,6,7,9,10,11,14,16,20" ur listan med förslag). ES5.
+ * Laddas av hemstyr.js före hem3d.js, som skapar det med Hem3DMer(T). T = verktygen därifrån (el, knapp, ikon, visaVy …).
+ * Går filen inte att hämta fungerar Ljus 3D som förut, utan det här:
+ *
+ *   kontakt    (2) lägenheten står kvar när Home Assistant tappas, med bandet "Ingen kontakt, försöker igen"
+ *   folk       (5) vilka som är hemma på startsidan, och (9) Hemma som hel sida
+ *   mys        (6) en scen på startsidan i stället för El och nät (som finns under Allt)
+ *   kalender, kameror  (9) hela sidor
+ *   fart       (10) mäter hur fort plattan ritar (Anpassa → Mät farten)
+ *   ropa       (11) säger en text i Google-högtalarna (tts.speak, som i tools/ha/orti-paminnelse.yaml)
+ *   stada      (14) dammsugaren i valda rum (vacuum.clean_area)
+ *   lista      (16) Hemmalistan: samma inköpslista som i telefonen, med röst ("lägg till mjölk på listan")
+ *   sparade    (20) flera inredningar att byta mellan (Prefs 'hus.sparade', i valvet)
+ */
+var Hem3DMer = function (T) {
+  'use strict';
+  var el = T.el, knapp = T.knapp, ikon = T.ikon, tom = T.tom, txt = T.txt, tva = T.tva, n = T.n, sist = {};
+  function H() { return T.H(); }
+  function pill(ic, namn, fn, cls) { var b = knapp('h3-pill h3-glas' + (cls ? ' ' + cls : ''), '', fn, namn); if (ic) b.appendChild(ikon(ic)); b.appendChild(el('span', '', namn)); return b; }
+  function chip(namn, vald, fn) { return knapp('h3-scen' + (vald ? ' vald' : ''), namn, fn, namn); }
+  function hel(e, cls) { var k = el('div', 'h3-glas s3-hoger m3-hel' + (cls ? ' ' + cls : '')); e.appendChild(k); return k; }   // sidan i hela bredden
+  function hoger(e) { var k = el('div', 'h3-glas s3-hoger'), l = el('div', 's3-lista'); k.appendChild(l); e.appendChild(k); return l; }
+  function rubrik(l, t) { l.appendChild(el('div', 's3-grupp', t)); }
+  function las(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function spara(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  // MARK: - 2. Ingen kontakt
+
+  var kon = {sedan: 0, t: 0, nyss: 0};
+  function ritaKontakt() {
+    var ok = H().kontakt();
+    if (ok) { kon.sedan = 0; clearTimeout(kon.t); kon.t = 0; if (sist.band) { sist.band = ''; n.band.style.display = 'none'; } return; }
+    if (!kon.sedan) kon.sedan = Date.now();
+    var gatt = Date.now() - kon.sedan;
+    if (gatt < 4000) { if (!kon.t) kon.t = setTimeout(function () { kon.t = 0; T.rita(); }, 4100 - gatt); return; }   // en kort hicka (och varje start) syns inte
+    var d = new Date(kon.sedan), k = 'b' + kon.sedan;
+    if (k === sist.band) return;
+    sist.band = k; tom(n.band); n.band.style.display = '';
+    n.band.appendChild(ikon('wifi'));
+    n.band.appendChild(el('span', '', 'Ingen kontakt sedan ' + tva(d.getHours()) + ':' + tva(d.getMinutes()) + ', försöker igen'));
+    n.band.appendChild(knapp('h3-scen m3-koppla', 'Koppla', function () { H().koppla(); }, 'Skriv in kopplingen till Home Assistant på nytt'));
+  }
+  /** Någon tryckte på något fast kontakten är borta: bandet blinkar till i stället för att trycket försvinner tyst. */
+  function utan() {
+    kon.sedan = kon.sedan || Date.now() - 4000; if (Date.now() - kon.sedan < 4000) kon.sedan = Date.now() - 4000;
+    ritaKontakt(); n.band.className = 'h3-glas m3-band'; void n.band.offsetWidth; n.band.className = 'h3-glas m3-band m3-puff';
+  }
+
+  // MARK: - 5 och 9. Vilka som är hemma
+
+  var FARG = ['#C96F4A', '#4F7690', '#7A6AA8', '#4E8A6B', '#B5863A', '#A8577E', '#5C7061', '#3F6FA8'];
+  /** Initialerna: en bokstav, två när flera börjar likadant. */
+  function initial(p, alla) { var a = p.n.charAt(0), i, l = 0; for (i = 0; i < alla.length; i++) if (alla[i].n.charAt(0) === a) l++; return l > 1 ? p.n.slice(0, 2) : a; }
+  function ansikte(p, alla, cls) {
+    var f = el('div', 'm3-ansikte' + (cls ? ' ' + cls : '') + (p.hemma ? ' hemma' : '')), t = el('span', '', initial(p, alla)), s = 0, i, im;
+    for (i = 0; i < p.id.length; i++) s = (s * 31 + p.id.charCodeAt(i)) % 997;
+    f.style.backgroundColor = FARG[s % FARG.length]; f.appendChild(t);
+    if (p.bild) { im = el('img'); im.alt = ''; im.onload = function () { f.className += ' foto'; }; H().hassBild(p.bild, im); f.appendChild(im); }
+    return f;
+  }
+  function folk() { return H().folk().sort(function (a, b) { return a.hemma === b.hemma ? a.n.localeCompare(b.n, 'sv') : a.hemma ? -1 : 1; }); }
+  function ritaFolk() {
+    var l = folk(), k = JSON.stringify(l.map(function (p) { return [p.id, p.n, p.hemma, p.bild]; })), i, r;
+    if (k === sist.folk) return;
+    sist.folk = k; tom(n.folk); n.folk.style.display = l.length ? '' : 'none';
+    if (!l.length) return;
+    var h = l.filter(function (p) { return p.hemma; }).length;
+    n.folk.appendChild(el('div', 'h3-rub', h ? h + ' hemma' : 'Ingen hemma'));
+    r = el('div', 'm3-folkrad'); n.folk.appendChild(r);
+    for (i = 0; i < l.length && i < 9; i++) { var c = el('div', 'm3-person' + (l[i].hemma ? '' : ' borta')); c.appendChild(ansikte(l[i], l)); c.appendChild(el('div', 'm3-pnamn', l[i].n)); r.appendChild(c); }
+  }
+  function vyHemma() {
+    var l = folk();
+    return {k: JSON.stringify(l), rita: function (e) {
+      var s = el('div', 's3-lista m3-folksida'); hel(e).appendChild(s);
+      if (!l.length) s.appendChild(el('div', 'h3-under', 'Inga personer i Home Assistant än.'));
+      l.forEach(function (p) {
+        var c = el('div', 'm3-kort' + (p.hemma ? '' : ' borta'));
+        c.appendChild(ansikte(p, l, 'stor'));
+        c.appendChild(el('div', 'm3-kortnamn', p.n));
+        c.appendChild(el('div', 'h3-under', p.plats + (p.batteri !== null ? ', mobilen ' + p.batteri + ' %' : '')));
+        c.appendChild(knapp('h3-scen', p.ringer > 0 ? 'Ringer …' : p.ringer < 0 ? 'Går inte' : 'Ring telefonen', function () { H().ring(p.id); }, 'Spela ljud på ' + p.n + 's telefon'));
+        s.appendChild(c);
+      });
+    }};
+  }
+
+  // MARK: - 6. Mys
+
+  var GEMENSAMT = ['vardagsrum', 'kok', 'matsal'];
+  function mysScen() { var l = H().scener(), i; for (i = 0; i < l.length; i++) if (/^scene\./.test(l[i].entity_id) && /mys/i.test(H().name(l[i]) + l[i].entity_id)) return l[i]; return null; }
+  /** Husets egen scen som heter något med mys. Finns ingen: lamporna i vardagsrum, kök och matsal på 30 %, varma. */
+  function mysLampor() {
+    var l = [], i, all;
+    for (i = 0; i < GEMENSAMT.length; i++) l = l.concat(T.lampor(GEMENSAMT[i]));
+    if (l.length) return l;
+    all = H().grupper().light || [];
+    return all.filter(function (s) { return s.state === 'on'; });   // rummen är inte uppdelade i Home Assistant: det som är tänt dämpas
+  }
+  function mys() {
+    var s = mysScen(), l, varm, ovr;
+    if (s) { H().call('scene', 'turn_on', {entity_id: s.entity_id}); return; }
+    l = mysLampor();
+    varm = l.filter(function (x) { return ((x.attributes || {}).supported_color_modes || []).indexOf('color_temp') >= 0; });
+    ovr = l.filter(function (x) { return varm.indexOf(x) < 0; });
+    if (varm.length) H().call('light', 'turn_on', {entity_id: T.ids(varm), brightness_pct: 30, color_temp_kelvin: 2700});
+    if (ovr.length) H().call('light', 'turn_on', {entity_id: T.ids(ovr), brightness_pct: 30});
+  }
+  function ritaMys() {
+    var s = mysScen(), k = s ? H().name(s) : 'Mys', finns = !!s || mysLampor().length > 0;
+    n.mys.style.display = finns ? '' : 'none';
+    n.ropa.style.display = hogtalare().length ? '' : 'none';
+    if (k === sist.mys) return;
+    sist.mys = k; tom(n.mys); n.mys.appendChild(ikon('scene')); n.mys.appendChild(el('span', '', k));
+    if (!n.ropa.firstChild) { n.ropa.appendChild(ikon('ropa')); n.ropa.appendChild(el('span', '', 'Ropa')); }
+  }
+
+  // MARK: - 9. Kalendern, en vecka i taget
+
+  var kal = {vecka: 0, k: ''};
+  function dagnyckel(d) { return d.getFullYear() + '-' + tva(d.getMonth() + 1) + '-' + tva(d.getDate()); }
+  function dagen(i) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); return d; }
+  function klock(s) { var d = new Date(s); return isNaN(d.getTime()) ? '' : tva(d.getHours()) + ':' + tva(d.getMinutes()); }
+  /** Dagens händelser: [{t: tid, n: namn, f: färg, p: plats, slut}]. En händelse över flera dagar står på varje dag. */
+  function dagens(evs, key) {
+    var ut = [], i;
+    for (i = 0; i < evs.length; i++) {
+      var ev = evs[i], s = String(ev.start || ''), e = String(ev.end || ''), hel1 = s.length <= 10, a = s.slice(0, 10), b = e.slice(0, 10), t, x = new Date(e);
+      if (!hel1) { a = dagnyckel(new Date(s)); if (!isNaN(x.getTime())) b = dagnyckel(new Date(Math.max(new Date(s).getTime(), x.getTime() - 1000))); }
+      if (key < a || (hel1 ? key >= b && key !== a : key > b)) continue;   // heldagens slut är dagen efter
+      t = hel1 ? 'Heldag' : a === b ? klock(s) + '–' + klock(e) : key === a ? 'Från ' + klock(s) : key === b ? 'Till ' + klock(e) : 'Hela dagen';
+      ut.push({t: t, n: ev.summary || 'Händelse', f: ev._farg, p: ev.location || '', kal: ev._cal, slut: !hel1 && x.getTime() < Date.now()});
+    }
+    return ut;
+  }
+  function vyKalender() {
+    H().hamtaKal();
+    var d = H().kal(), evs = d.evs || [], dag = [], i, maxV = Math.floor((d.dagar - 1) / 7);
+    for (i = 0; i < 7; i++) dag.push([dagen(kal.vecka * 7 + i), dagens(evs, dagnyckel(dagen(kal.vecka * 7 + i))), kal.vecka * 7 + i]);
+    return {k: JSON.stringify([kal.vecka, !!d.evs, d.err, dag]), rita: function (e) {
+      var s = hel(e, 'm3-kal'), topp = el('div', 'm3-ktopp'), v = el('div', 'm3-vecka'), namn = [], fg = el('div', 'm3-kfarger'), f = dag[0][0], l = dag[6][0];
+      evs.forEach(function (x) { if (x._cal && namn.indexOf(x._cal) < 0 && namn.length < 6) { namn.push(x._cal); var q = el('div', 'm3-kfarg'), p = el('i'); p.style.background = x._farg; q.appendChild(p); q.appendChild(el('span', '', x._cal)); fg.appendChild(q); } });
+      var bak = knapp('h3-scen m3-pil' + (kal.vecka ? '' : ' av'), '', function () { if (kal.vecka) { kal.vecka--; T.rita(); } }, 'Veckan före'), fram = knapp('h3-scen m3-pil' + (kal.vecka < maxV ? '' : ' av'), '', function () { if (kal.vecka < maxV) { kal.vecka++; T.rita(); } }, 'Veckan efter');
+      bak.appendChild(ikon('prev')); fram.appendChild(ikon('next'));
+      topp.appendChild(bak); topp.appendChild(el('div', 'm3-ktitel', f.getDate() + (f.getMonth() === l.getMonth() ? '' : ' ' + T.MAN[f.getMonth()]) + ' till ' + l.getDate() + ' ' + T.MAN[l.getMonth()])); topp.appendChild(fram); topp.appendChild(fg);
+      s.appendChild(topp); s.appendChild(v);
+      dag.forEach(function (x) {
+        var c = el('div', 'm3-dag' + (x[2] === 0 ? ' idag' : '')), li = el('div', 'm3-handelser');
+        c.appendChild(el('div', 'm3-dnamn', x[2] === 0 ? 'I dag' : x[2] === 1 ? 'I morgon' : T.DAGAR[x[0].getDay()])); c.appendChild(el('div', 'm3-dtal', String(x[0].getDate())));
+        x[1].forEach(function (h) {
+          var r = el('div', 'm3-handelse' + (h.slut ? ' slut' : ''));
+          r.style.borderLeftColor = h.f || '#4F7690'; r.appendChild(el('div', 'm3-htid', h.t)); r.appendChild(el('div', 'm3-hnamn', h.n)); if (h.p) r.appendChild(el('div', 'm3-htid', h.p.split(/[\n,]/)[0]));
+          li.appendChild(r);
+        });
+        if (!x[1].length && d.evs) li.appendChild(el('div', 'h3-under', 'Inget'));
+        c.appendChild(li); v.appendChild(c);
+      });
+      if (!d.evs || (d.err && !evs.length)) v.appendChild(el('div', 'm3-kinfo h3-under', d.err ? 'Kalendern gick inte att hämta. Försöker igen om en stund.' : 'Hämtar kalendern …'));
+    }};
+  }
+
+  // MARK: - 9. Kamerorna
+
+  var kam = {val: ''};
+  function vyKameror() {
+    var l = H().grupper().camera || [], s = l[0], i;
+    for (i = 0; i < l.length; i++) if (l[i].entity_id === kam.val) s = l[i];
+    return {k: (s ? s.entity_id : '') + l.map(function (x) { return x.entity_id; }).join(), rita: function (e) {
+      var k = hel(e, 'm3-kam' + (l.length > 1 ? ' flera' : '')), st = el('div', 'm3-kstor'), rad = el('div', 'm3-ksma');
+      if (!s) { k.appendChild(el('div', 'm3-kinfo h3-under', 'Inga kameror i Home Assistant.')); return; }
+      st.appendChild(H().kameraRuta(s.entity_id)); k.appendChild(st);
+      if (l.length < 2) return;
+      l.forEach(function (x) {
+        if (x === s) return;
+        var r = el('div', 'm3-kliten'); r.appendChild(H().kameraRuta(x.entity_id));
+        r.appendChild(knapp('m3-lock', '', function () { kam.val = x.entity_id; T.rita(); }, 'Visa ' + H().name(x) + ' stort')); rad.appendChild(r);
+      });
+      k.appendChild(rad);
+    }, upp: function () { l.forEach(function (x) { H().kameraRuta(x.entity_id); }); }};
+  }
+
+  // MARK: - 11. Ropa i hela huset
+
+  var FRASER = ['Maten är klar', 'Kom till köket', 'Dags att gå', 'Dags att borsta tänderna', 'Läggdags'], rop = {av: {}, text: '', svar: '', fel: false, vantar: false, ruta: null};
+  /** Högtalarna som kan prata: inte tv-apparater, inte Spotify, och bara de som svarar. */
+  function hogtalare() {
+    return (H().grupper().media_player || []).filter(function (s) { return H().kind(s) === 'speaker' && s.state !== 'unavailable' && !/^media_player\.spotify/.test(s.entity_id); });
+  }
+  function rosten() { var t = 'tts.home_assistant_link', all, i; if (H().state(t)) return t; all = H().all(); for (i = 0; i < all.length; i++) if (/^tts\./.test(all[i].entity_id)) return all[i].entity_id; return t; }
+  function ropa(text, vilka, klar) {
+    text = String(text || '').trim();
+    if (!text) return;
+    var l = vilka || hogtalare().filter(function (s) { return !rop.av[s.entity_id]; }), mal = T.ids(l);
+    function slut(fel, t) { rop.vantar = false; rop.fel = fel; rop.svar = t; T.rita(); if (klar) klar(t); }
+    if (!mal.length) { slut(true, 'Välj minst en högtalare.'); return; }
+    if (rop.vantar) return;
+    rop.vantar = true; rop.fel = false; rop.svar = 'Ropar "' + text + '" …'; T.rita();
+    H().request({type: 'call_service', domain: 'tts', service: 'speak', target: {entity_id: rosten()}, service_data: {media_player_entity_id: mal, message: text, language: 'sv-SE'}}, function (fel) {
+      if (fel) slut(true, 'Det gick inte att ropa. ' + fel); else slut(false, 'Ropade "' + text + '" i ' + (l.length === 1 ? H().name(l[0]) : l.length + ' högtalare') + '.');
+    });
+  }
+  function vyRopa() {
+    var l = hogtalare();
+    return {k: JSON.stringify([rop.svar, rop.fel, rop.vantar, rop.av, l.map(function (s) { return [s.entity_id, H().name(s)]; })]), rita: function (e) {
+      var li = hoger(e), p = el('div', 'm3-fraser'), r;
+      rubrik(li, 'Tryck på det du vill ropa');
+      FRASER.forEach(function (f) { p.appendChild(knapp('h3-scen m3-fras', f, function () { ropa(f); }, 'Ropa ' + f)); });
+      li.appendChild(p);
+      r = el('div', 'm3-skriv');
+      if (!rop.ruta) rop.ruta = falt('Eller skriv något eget', function (v) { ropa(v); rop.ruta.value = ''; });
+      r.appendChild(rop.ruta); r.appendChild(knapp('h3-scen vald', 'Ropa', function () { var v = rop.ruta.value; if (v.trim()) { ropa(v); rop.ruta.value = ''; } })); li.appendChild(r);
+      if (rop.svar) li.appendChild(el('div', 'm3-svar' + (rop.fel ? ' fel' : ''), rop.svar));
+      rubrik(li, 'I de här högtalarna');
+      p = el('div', 's3-kallor');
+      l.forEach(function (s) { var id = s.entity_id; p.appendChild(chip(H().name(s), !rop.av[id], function () { if (rop.av[id]) delete rop.av[id]; else rop.av[id] = 1; rop.svar = ''; T.rita(); })); });
+      li.appendChild(p);
+      li.appendChild(el('div', 'h3-under', l.length ? 'Gula högtalare är med. Musik som spelas i en högtalare kan stanna när du ropar. Du kan också säga: Hej ORTI, ropa att maten är klar.' : 'Inga högtalare svarar just nu.'));
+    }};
+  }
+  /** Ett textfält som behåller sin text när sidan ritas om. */
+  function falt(tips, klar, typ) {
+    var i = el('input', 'm3-falt'); i.type = typ || 'text'; i.placeholder = tips; i.setAttribute('aria-label', tips); i.setAttribute('enterkeyhint', 'done'); i.setAttribute('autocomplete', 'off');
+    i.onkeydown = function (ev) { if (ev.keyCode === 13) { ev.preventDefault(); if (i.value.trim()) klar(i.value.trim()); } else if (ev.keyCode !== 27) ev.stopPropagation(); };
+    return i;
+  }
+
+  // MARK: - 14. Städa valda rum
+
+  var std = {val: {}, svar: '', fel: false};
+  function stadRum() { return H().RUM.filter(function (r) { return r.a !== 'balkong' && H().omradeFinns(r.a); }); }
+  function stadaVal(a) {
+    var ok = stadRum().some(function (r) { return r.a === a; });
+    if (!ok) return;
+    if (std.val[a]) delete std.val[a]; else std.val[a] = 1;
+    std.svar = ''; T.rita();
+  }
+  function stada(l) {
+    var d = (H().grupper().vacuum || [])[0], namn = l.map(T.rumNamn).join(', ');
+    if (!d || !l.length) return;
+    std.fel = false; std.svar = 'Skickar dammsugaren till ' + namn + ' …'; T.rita();
+    H().request({type: 'call_service', domain: 'vacuum', service: 'clean_area', target: {entity_id: d.entity_id}, service_data: {cleaning_area_id: l}}, function (fel) {
+      std.fel = !!fel;
+      std.svar = !fel ? 'Städar ' + namn + '.' : /kontakt|svar/.test(fel) ? 'Det gick inte: ' + fel + '.' : 'Dammsugaren kan inte städa rum för rum än. Dess rum måste först paras ihop med rummen i Home Assistant. (' + fel + ')';
+      if (!fel) std.val = {};
+      T.rita();
+    });
+  }
+  function dammRum(li) {   // på dammsugarens sida, under knapparna
+    var l = stadRum(), v = l.filter(function (r) { return std.val[r.a]; }).map(function (r) { return r.a; }), p = el('div', 's3-kallor');
+    if (!l.length) return;
+    rubrik(li, 'Bara några rum');
+    l.forEach(function (r) { p.appendChild(chip(T.rumNamn(r.a), !!std.val[r.a], function () { stadaVal(r.a); })); });
+    if (std.svar) li.appendChild(el('div', 'm3-svar' + (std.fel ? ' fel' : ''), std.svar));
+    li.appendChild(p);
+    if (v.length) li.appendChild(knapp('h3-scen vald m3-stada', 'Städa ' + (v.length === 1 ? T.rumNamn(v[0]) : v.length + ' rum'), function () { stada(v); }));
+    else if (!std.svar) li.appendChild(el('div', 'h3-under', 'Tryck på rummen här eller i bilden.'));
+  }
+  function ritaStad() {   // de valda rummen lyser i bilden
+    var a, s = '', k = T.vy() === 'stadning' ? Object.keys(std.val).sort().join() + T.sida() : '';
+    if (k === sist.stad) return;
+    sist.stad = k; tom(n.stad);
+    if (!k) return;
+    for (a in std.val) if (T.PLAN[a]) s += '<polygon points="' + T.PLAN[a].p.join(' ') + '"/>';
+    if (s) { a = el('div', 'h3-elrum'); a.innerHTML = '<svg viewBox="0 0 1380 1136" width="1380" height="1136">' + s + '</svg>'; n.stad.appendChild(a); }
+  }
+
+  // MARK: - 16. Hemmalistan
+  // Samma databas som appen Hemmalistan (hemmalistan.lovable.app). Adressen och den publika nyckeln kommer från Prefs 'lista.url' och
+  // 'lista.key' (valvet), aldrig från koden. Man loggar in en gång på plattan med samma konto som i appen; inloggningen ligger bara här
+  // (localStorage 'hemma.lista'), och databasens egna regler gör att bara det egna hushållets lista går att läsa.
+
+  var lis = {varor: null, stat: null, fel: '', svar: '', laddar: 0, at: 0, ruta: null, epost: null, losen: null, vantar: false, fraga: false};
+  var ENHET = {st: 'st', styck: 'st', stycken: 'st', gram: 'g', g: 'g', hekto: 'hg', hg: 'hg', kilo: 'kg', kg: 'kg', ml: 'ml', milliliter: 'ml', dl: 'dl', deciliter: 'dl', l: 'l', liter: 'l', 'förp': 'förp', paket: 'förp', 'förpackning': 'förp', 'förpackningar': 'förp', burk: 'förp', burkar: 'förp', 'påse': 'förp', 'påsar': 'förp'};
+  var TAL = {en: 1, ett: 1, 'två': 2, tre: 3, fyra: 4, fem: 5, sex: 6, sju: 7, 'åtta': 8, nio: 9, tio: 10, ett_halvt: 0.5, ett_halv: 0.5, en_halv: 0.5};
+  function lUrl() { return String(H().pref('lista.url') || '').trim().replace(/\/+$/, ''); }
+  function lKey() { return String(H().pref('lista.key') || '').trim(); }
+  function lKonto() { return las('hemma.lista'); }
+  /** Ett anrop till databasen. klar(fel, svar); en gammal inloggning förnyas en gång. */
+  function lAnrop(metod, vag, data, klar, extra) {
+    var k = lKonto(), x = new XMLHttpRequest(), igen = extra && extra.igen;
+    if (k && k.till && Date.now() > k.till - 60000 && !igen) { lFornya(function (fel) { if (fel) klar(fel); else lAnrop(metod, vag, data, klar, {igen: true, pref: extra && extra.pref}); }); return; }
+    x.open(metod, lUrl() + vag, true); x.timeout = 15000;
+    x.setRequestHeader('apikey', lKey()); x.setRequestHeader('Content-Type', 'application/json');
+    if (k && k.a) x.setRequestHeader('Authorization', 'Bearer ' + k.a);
+    if (extra && extra.pref) x.setRequestHeader('Prefer', extra.pref);
+    x.onload = function () {
+      var r = null; try { r = x.responseText ? JSON.parse(x.responseText) : null; } catch (e) {}
+      if (x.status >= 200 && x.status < 300) { klar('', r); return; }
+      if (x.status === 401 && k && !igen) { lFornya(function (fel) { if (fel) klar(fel); else lAnrop(metod, vag, data, klar, {igen: true, pref: extra && extra.pref}); }); return; }
+      klar('Listan svarade med fel ' + x.status);
+    };
+    x.onerror = function () { klar('Ingen kontakt med listan'); }; x.ontimeout = function () { klar('Listan svarar inte'); };
+    x.send(data ? JSON.stringify(data) : null);
+  }
+  function lToken(vag, data, klar) {
+    var x = new XMLHttpRequest();
+    x.open('POST', lUrl() + '/auth/v1/token?grant_type=' + vag, true); x.timeout = 15000;
+    x.setRequestHeader('apikey', lKey()); x.setRequestHeader('Content-Type', 'application/json');
+    x.onload = function () { var r = null; try { r = JSON.parse(x.responseText); } catch (e) {} if (x.status === 200 && r && r.access_token) klar('', r); else klar(x.status === 400 || x.status === 401 ? 'fel' : 'Listan svarade med fel ' + x.status); };
+    x.onerror = function () { klar('Ingen kontakt med listan'); }; x.ontimeout = function () { klar('Listan svarar inte'); };
+    x.send(JSON.stringify(data));
+  }
+  function lSpar(r, h) { var g = lKonto() || {}; spara('hemma.lista', {a: r.access_token, r: r.refresh_token, till: Date.now() + (r.expires_in || 3600) * 1000, u: (r.user && r.user.id) || g.u, h: h || g.h}); }
+  var fornyar = null;   // flera anrop samtidigt delar på en förnyelse (nyckeln går bara att använda en gång)
+  function lFornya(klar) {
+    var k = lKonto();
+    if (!k) { klar('Logga in igen'); return; }
+    if (fornyar) { fornyar.push(klar); return; }
+    fornyar = [klar];
+    lToken('refresh_token', {refresh_token: k.r}, function (fel, r) {
+      var v = fornyar; fornyar = null;
+      if (!fel) lSpar(r); else if (fel === 'fel') { spara('hemma.lista', null); lis.varor = null; fel = 'Logga in igen'; }
+      v.forEach(function (f) { f(fel); });
+    });
+  }
+  function lLoggaIn(epost, losen) {
+    if (lis.vantar) return;
+    lis.vantar = true; lis.fel = ''; T.rita();
+    function slut(fel) { lis.vantar = false; lis.fel = fel; if (fel) spara('hemma.lista', null); else { lis.losen.value = ''; lHamta(true); } T.rita(); }
+    lToken('password', {email: epost, password: losen}, function (fel, r) {
+      if (fel) { slut(fel === 'fel' ? 'Fel e-post eller lösenord' : fel); return; }
+      lSpar(r);
+      lAnrop('GET', '/rest/v1/profiles?select=household_id&id=eq.' + encodeURIComponent(r.user.id), null, function (f2, p) {
+        if (f2 || !p || !p[0] || !p[0].household_id) { slut(f2 || 'Kontot hör inte till något hushåll i Hemmalistan'); return; }
+        lSpar(r, p[0].household_id); slut('');
+      });
+    });
+  }
+  function lHamta(nu, klar) {
+    var k = lKonto();
+    if (!k || !k.h || !lUrl() || (lis.laddar && Date.now() - lis.laddar < 20000) || (!nu && Date.now() - lis.at < 20000)) { if (klar) klar(); return; }
+    lis.laddar = Date.now(); lis.at = Date.now();
+    lAnrop('GET', '/rest/v1/items?select=id,name,amount,unit,category,checked&household_id=eq.' + k.h + '&order=created_at', null, function (fel, r) {
+      lis.laddar = 0; lis.fel = fel; if (!fel && r) lis.varor = r; T.rita(); if (klar) klar(fel);
+    });
+    if (!lis.stat) lAnrop('GET', '/rest/v1/item_stats?select=name,category&household_id=eq.' + k.h + '&limit=1000', null, function (fel, r) { if (!fel && r) { lis.stat = {}; r.forEach(function (x) { lis.stat[x.name.toLowerCase()] = x.category; }); } });
+  }
+  /** "2 liter mjölk" → {name: 'Mjölk', amount: 2, unit: 'l'} */
+  function tolka(t) {
+    t = t.replace(/^\s*(?:lite|några|och)\s+/i, '').trim();
+    var o = {amount: 1, unit: 'st'}, m = /^(\d+(?:[.,]\d+)?|en|ett|två|tre|fyra|fem|sex|sju|åtta|nio|tio)\s+(.+)$/i.exec(t), q;
+    if (m) { o.amount = TAL[m[1].toLowerCase()] || parseFloat(m[1].replace(',', '.')) || 1; t = m[2]; q = /^(\S+)\s+(.+)$/.exec(t); if (q && ENHET[q[1].toLowerCase()]) { o.unit = ENHET[q[1].toLowerCase()]; t = q[2]; } }
+    o.name = t.charAt(0).toUpperCase() + t.slice(1);
+    return o;
+  }
+  function uuid() { return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : r & 3 | 8).toString(16); }); }
+  function lLagg(text, klar) {
+    var k = lKonto(), l = text.split(/\s*,\s*|\s+och\s+/i).filter(function (x) { return x.trim(); }).map(tolka), rader, namn = l.map(function (x) { return x.name.toLowerCase(); }).join(' och ');
+    if (!k || !l.length) return;
+    rader = l.map(function (o) { return {id: uuid(), household_id: k.h, name: o.name.slice(0, 120), amount: o.amount, unit: o.unit, quantity: Math.max(1, Math.round(o.amount)), category: (lis.stat && lis.stat[o.name.toLowerCase()]) || 'Övrigt', checked: false, added_by: k.u, is_staple: false, created_at: new Date().toISOString()}; });
+    lis.varor = (lis.varor || []).concat(rader); lis.fel = ''; T.rita();
+    lAnrop('POST', '/rest/v1/items', rader, function (fel) {
+      if (fel) { lis.varor = lis.varor.filter(function (x) { return !rader.some(function (y) { return y.id === x.id; }); }); lis.fel = fel + '. ' + namn.charAt(0).toUpperCase() + namn.slice(1) + ' kom inte med.'; T.rita(); }
+      if (klar) klar(fel ? 'Det gick inte att lägga till ' + namn + '. ' + fel + '.' : 'Jag har lagt till ' + namn + ' på listan.');
+    }, {pref: 'return=minimal'});
+  }
+  function lBocka(v) {
+    v.checked = !v.checked; T.rita();
+    lAnrop('PATCH', '/rest/v1/items?id=eq.' + v.id, {checked: v.checked}, function (fel) { if (fel) { v.checked = !v.checked; lis.fel = fel; T.rita(); } }, {pref: 'return=minimal'});
+  }
+  function mangd(v) { var a = +v.amount || 1, u = v.unit || 'st'; return a === 1 && u === 'st' ? '' : String(a).replace('.', ',') + ' ' + u; }
+  function vyLista() {
+    var kopplad = !!(lUrl() && lKey()), k = lKonto(), inne = kopplad && k && k.h, l = lis.varor || [];
+    if (inne) lHamta(false);
+    return {k: JSON.stringify([kopplad, !!inne, lis.fel, lis.vantar, !!lis.varor, lis.fraga, l.map(function (v) { return [v.id, v.name, v.amount, v.unit, v.category, v.checked]; })]), rita: function (e) {
+      var s, r, kat = {}, ord = [];
+      if (!inne) {
+        s = hoger(e); rubrik(s, 'Hemmalistan');
+        if (!kopplad) { s.appendChild(el('div', 'h3-under', 'Listan är inte kopplad till Paddan än. Den kopplas från O.R.T.I.-valvet.')); return; }
+        s.appendChild(el('div', 'h3-under m3-luft', 'Logga in en gång med samma e-post och lösenord som i Hemmalistan i telefonen. Sedan är Paddan inloggad.'));
+        if (!lis.epost) { lis.epost = falt('E-post', function () { lis.losen.focus(); }, 'email'); lis.losen = falt('Lösenord', function () { in1(); }, 'password'); }
+        var in1 = function () { if (lis.epost.value.trim() && lis.losen.value) lLoggaIn(lis.epost.value.trim(), lis.losen.value); };
+        s.appendChild(lis.epost); s.appendChild(lis.losen);
+        s.appendChild(knapp('h3-scen vald m3-stada', lis.vantar ? 'Loggar in …' : 'Logga in', in1));
+        if (lis.fel) s.appendChild(el('div', 'm3-svar fel', lis.fel));
+        return;
+      }
+      s = hel(e, 'm3-listsida'); r = el('div', 'm3-skriv');
+      if (!lis.ruta) lis.ruta = falt('Skriv en vara, till exempel 2 liter mjölk', function (v) { lLagg(v); lis.ruta.value = ''; });
+      r.appendChild(lis.ruta); r.appendChild(knapp('h3-scen vald', 'Lägg till', function () { var v = lis.ruta.value.trim(); if (v) { lLagg(v); lis.ruta.value = ''; } })); s.appendChild(r);
+      if (lis.fel) s.appendChild(el('div', 'm3-svar fel', lis.fel));
+      var li = el('div', 's3-lista m3-varor'); s.appendChild(li);
+      l.forEach(function (v) { var c = v.checked ? '~' : v.category || 'Övrigt'; if (!kat[c]) { kat[c] = []; ord.push(c); } kat[c].push(v); });
+      ord.sort(function (a, b) { return a === '~' ? 1 : b === '~' ? -1 : a.localeCompare(b, 'sv'); });
+      ord.forEach(function (c) {
+        var b = el('div', 'm3-kat'); b.appendChild(el('div', 'm3-katnamn', c === '~' ? 'I vagnen' : c));
+        kat[c].slice(0, c === '~' ? 12 : 200).forEach(function (v) {
+          var x = knapp('m3-vara' + (v.checked ? ' klar' : ''), '', function () { lBocka(v); }, (v.checked ? 'Ta tillbaka ' : 'Bocka av ') + v.name);
+          x.appendChild(el('i')); x.appendChild(el('span', 'm3-vnamn', v.name)); x.appendChild(el('span', 'h3-under', mangd(v))); b.appendChild(x);
+        });
+        li.appendChild(b);
+      });
+      if (!l.length) li.appendChild(el('div', 'h3-under', lis.varor ? 'Listan är tom. Skriv här ovanför, eller säg: Hej ORTI, lägg till mjölk på listan.' : 'Hämtar listan …'));
+      r = el('div', 'm3-listfot'); r.appendChild(el('span', 'h3-under', 'Samma lista som i telefonen.'));
+      r.appendChild(knapp('h3-under m3-ut', lis.fraga ? 'Tryck igen för att logga ut' : 'Logga ut', function () {
+        if (!lis.fraga) { lis.fraga = true; setTimeout(function () { lis.fraga = false; T.rita(); }, 4000); T.rita(); return; }
+        lis.fraga = false; spara('hemma.lista', null); lis.varor = null; T.rita();
+      })); s.appendChild(r);
+    }};
+  }
+
+  // MARK: - 11 och 16. Rösten: det som Paddan gör själv, utan att fråga Home Assistant
+
+  /** Känner igen "lägg till … på listan" och "ropa att …". svara(text) säger och skriver svaret. true = det är omhändertaget. */
+  function tal(text, svara) {
+    var t = String(text || '').trim().replace(/[.!?]+$/, '').replace(/^(?:hej\s+orti[,.]?\s*)?(?:(?:kan du|snälla|var snäll och)\s+)*/i, ''), m, k = lKonto(), l;
+    m = /^(?:lägg(?:a)?(?:\s+till)?|skriv(?:a)?(?:\s+upp)?|sätt(?:a)?(?:\s+upp)?)\s+(.+?)\s+(?:på|i|till)\s+(?:min\s+|vår\s+)?(?:inköps|handlings|handels|hemma|shopping|mat)?\s*(?:listan|lista)$/i.exec(t);
+    if (m && lUrl() && lKey() && k && k.h) { lLagg(m[1], svara); return true; }
+    m = /^ropa\s+(?:i|på)\s+(.+?)\s+att\s+(.+)$/i.exec(t);
+    if (m && !/^(?:hela|alla)/i.test(m[1])) {
+      l = hogtalare().filter(function (s) { var x = m[1].toLowerCase().slice(0, 3); return (H().name(s) + ' ' + T.rumNamn(H().omrade(s.entity_id) || '')).toLowerCase().indexOf(x) >= 0; });
+      if (!l.length) { svara('Jag hittar ingen högtalare i ' + m[1] + '.'); return true; }
+      ropa(stor(m[2]), l, svara); return true;
+    }
+    m = /^ropa(?:\s+ut)?(?:\s+(?:(?:i|på|till)\s+)?(?:hela huset|hela lägenheten|alla(?: rum| högtalare)?))?(?:\s+att)?[:,]?\s+(.+)$/i.exec(t);
+    if (m && hogtalare().length) { ropa(stor(m[1]), hogtalare(), svara); return true; }
+    return false;
+  }
+  function stor(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+
+  // MARK: - 20. Flera inredningar
+
+  var spa = {svar: '', bort: '', ruta: null, fran: ''};
+  function sparade() { var l = H().pref('hus.sparade'); return l instanceof Array ? l.filter(function (x) { return x && x.n && x.m; }) : []; }
+  function sparaLista(l) { H().sparaPref('hus.sparade', l); }
+  function nuvarande() { return JSON.stringify(H().inredning()); }
+  function beskrivInr(m) {
+    var a = 0, v = 0, f = 0, k, i;
+    for (i = 0; i < (m.extra || []).length; i++) if (m.extra[i] && !((m.andra || {})['x' + i] || {}).bort) a++;
+    for (k in m.andra || {}) if (k.indexOf('vagg:') === 0) v++;
+    for (k in m.rum || {}) if (m.rum[k] && (m.rum[k].vagg || m.rum[k].golv)) f++;
+    return [a ? a + (a === 1 ? ' möbel' : ' möbler') : 'Inga möbler', f ? 'färg eller golv i ' + f + ' rum' : '', v ? (v === 1 ? 'en flyttad vägg' : v + ' flyttade väggar') : ''].filter(Boolean).join(', ');
+  }
+  function sparaSom(namn) {
+    var l = sparade(), m = JSON.parse(nuvarande()), i, x = {id: String(Date.now()), n: namn.slice(0, 40), t: Date.now(), m: m};
+    for (i = 0; i < l.length; i++) if (l[i].n.toLowerCase() === x.n.toLowerCase()) { l[i] = x; break; }
+    if (i === l.length) { if (l.length >= 10) { spa.svar = 'Det finns redan tio sparade. Ta bort en först.'; T.rita(); return; } l.push(x); }
+    sparaLista(l); spa.svar = 'Sparade "' + x.n + '".'; T.rita();
+  }
+  /** Byter till en sparad inredning. Det som stod framme och inte var sparat läggs undan som "Före bytet". */
+  function hamta(x) {
+    var nu = nuvarande(), l = sparade();
+    if (nu === JSON.stringify(x.m)) return;
+    if (!l.some(function (y) { return JSON.stringify(y.m) === nu; })) { l = l.filter(function (y) { return y.id !== 'fore'; }); l.push({id: 'fore', n: 'Före bytet', t: Date.now(), m: JSON.parse(nu)}); sparaLista(l); }
+    spa.svar = 'Visar "' + x.n + '".'; T.bytInredning(x.m);
+  }
+  function nastaNamn() { var l = sparade(), i = 1; if (!l.length) return 'Nu'; while (l.some(function (x) { return x.n === 'Förslag ' + i; })) i++; return 'Förslag ' + i; }
+  function vySparade() {
+    var l = sparade(), nu = nuvarande();
+    return {k: JSON.stringify([l.map(function (x) { return [x.id, x.n, x.t]; }), nu, spa.svar, spa.bort]), rita: function (e) {
+      var li = hoger(e), r = el('div', 'm3-skriv'), f = el('div', 's3-scener');
+      rubrik(li, 'Spara det som står framme nu');
+      if (!spa.ruta) spa.ruta = falt('', function (v) { sparaSom(v); spa.ruta.value = ''; });
+      spa.ruta.placeholder = 'Namn, till exempel ' + nastaNamn();
+      r.appendChild(spa.ruta); r.appendChild(knapp('h3-scen vald', 'Spara', function () { sparaSom(spa.ruta.value.trim() || nastaNamn()); spa.ruta.value = ''; })); li.appendChild(r);
+      if (spa.svar) li.appendChild(el('div', 'm3-svar', spa.svar));
+      rubrik(li, 'Sparade inredningar');
+      if (!l.length) li.appendChild(el('div', 'h3-under', 'Inget sparat än. Spara hur det ser ut nu, ändra möbler och färger, och spara det med ett annat namn. Sedan byter du med ett tryck.'));
+      l.forEach(function (x) {
+        var visas = JSON.stringify(x.m) === nu, b = knapp('s3-spelare m3-inr' + (visas ? ' vald' : ''), '', function () { hamta(x); }, 'Visa ' + x.n), o = el('div', 'h3-omslag'), t = el('div', 'h3-rumtx');
+        o.appendChild(ikon(visas ? 'home' : 'brush')); b.appendChild(o); t.appendChild(el('div', 'h3-rumnamn', x.n)); t.appendChild(el('div', 'h3-under', visas ? 'Visas nu' : beskrivInr(x.m))); b.appendChild(t);
+        b.appendChild(knapp('h3-scen', spa.bort === x.id ? 'Säker?' : 'Ta bort', function () {
+          if (spa.bort !== x.id) { spa.bort = x.id; setTimeout(function () { if (spa.bort === x.id) { spa.bort = ''; T.rita(); } }, 4000); T.rita(); return; }
+          spa.bort = ''; spa.svar = ''; sparaLista(sparade().filter(function (y) { return y.id !== x.id; })); T.rita();
+        }, 'Ta bort ' + x.n)); li.appendChild(b);
+      });
+      f.appendChild(pill('', 'Klar', function () { tillbaka(); })); e.appendChild(f);
+    }};
+  }
+  function tillbaka() { spa.svar = spa.bort = ''; T.visaVy(spa.fran || ''); }
+
+  // MARK: - 10. Farten på plattan
+
+  var far = {tider: [], kor: false, res: null};
+  /** Varje omritning av startsidan tas tid på medan plattan används, så att mätningen visar vardagen och inte bara ett prov. */
+  function tid(ms) { far.tider.push(ms); if (far.tider.length > 300) far.tider.shift(); }
+  function nu() { return window.performance && performance.now ? performance.now() : Date.now(); }
+  function mitt(l) { var s = l.slice().sort(function (a, b) { return a - b; }); return s.length ? s[Math.floor(s.length / 2)] : 0; }
+  function bilder(ms, klar) {   // hur många bilder i sekunden skärmen hinner med under ms, och den längsta hackningen
+    var t0 = nu(), sl = t0, i = 0, varst = 0;
+    function steg() { var t = nu(); if (i) varst = Math.max(varst, t - sl); sl = t; i++; if (t - t0 < ms) requestAnimationFrame(steg); else klar(Math.round((i - 1) / (t - t0) * 1000), Math.round(varst)); }
+    requestAnimationFrame(steg);
+  }
+  function matFart() {
+    if (far.kor) return;
+    var r = {vardag: mitt(far.tider), antal: far.tider.length}, l = [], i, t;
+    far.kor = true; far.res = null; T.rita();
+    setTimeout(function () {
+      for (i = 0; i < 5; i++) { T.glom(); t = nu(); T.rita(); l.push(nu() - t); }
+      r.hela = mitt(l);
+      bilder(1500, function (f) {
+        r.stilla = f; T.snurra(1);
+        bilder(2600, function (f2, v2) {
+          r.snurra = f2; r.hack = v2; T.snurra(-1);
+          setTimeout(function () {
+            var m = window.performance && performance.memory, u = /Chrome\/(\d+)/.exec(navigator.userAgent);
+            r.minne = m ? Math.round(m.usedJSHeapSize / 1048576) : 0; r.chrome = u ? u[1] : ''; r.karnor = navigator.hardwareConcurrency || 0; r.at = Date.now();
+            far.kor = false; far.res = r; spara('hem3d.fart', r); T.rita();
+          }, 1800);
+        });
+      });
+    }, 300);
+  }
+  function betyg(v, bra, ok, storst) { return (storst ? v >= bra : v <= bra) ? 'Bra' : (storst ? v >= ok : v <= ok) ? 'Okej' : 'Segt'; }
+  function vyFart() {
+    var r = far.res || (far.kor ? null : las('hem3d.fart'));
+    return {k: JSON.stringify([far.kor, r]), rita: function (e) {
+      var li = hoger(e), f = el('div', 's3-scener');
+      function rad(namn, varde, b) { var x = el('div', 'm3-frad'); x.appendChild(el('span', '', namn)); x.appendChild(el('b', '', varde)); x.appendChild(el('span', 'm3-betyg ' + ({Bra: 'bra', Okej: 'ok', Segt: 'segt'}[b] || ''), b || '')); li.appendChild(x); }
+      rubrik(li, 'Så snabb är Paddan');
+      if (far.kor) li.appendChild(el('div', 'h3-under', 'Mäter i ungefär sju sekunder. Lägenheten snurrar till en gång. Rör inte skärmen.'));
+      else if (!r) li.appendChild(el('div', 'h3-under', 'Tryck på Mät farten. Det tar ungefär sju sekunder.'));
+      if (r) {
+        if (r.antal > 4) rad('Uppdatera startsidan i vardagen', Math.round(r.vardag) + ' ms', betyg(r.vardag, 25, 60));
+        rad('Rita om allt från början', Math.round(r.hela) + ' ms', betyg(r.hela, 60, 150));
+        rad('Bilder i sekunden i vila', String(r.stilla), betyg(r.stilla, 50, 30, true));
+        rad('Bilder i sekunden när den snurrar', String(r.snurra), betyg(r.snurra, 45, 24, true));
+        rad('Längsta hacket', r.hack + ' ms', betyg(r.hack, 60, 200));
+        if (r.minne) rad('Minne som används', r.minne + ' MB', betyg(r.minne, 120, 250));
+        var d = new Date(r.at);
+        li.appendChild(el('div', 'h3-under m3-luft', 'Mätt ' + d.getDate() + ' ' + T.MAN[d.getMonth()] + ' ' + tva(d.getHours()) + ':' + tva(d.getMinutes()) + (r.chrome ? ', webbläsare ' + r.chrome : '') + (r.karnor ? ', ' + r.karnor + ' kärnor' : '') + '. Ta ett foto av rutan och skicka till Claude, så går det att se vad som är tungt.'));
+      }
+      if (!far.kor) f.appendChild(pill('restart', r ? 'Mät igen' : 'Mät farten', matFart));
+      e.appendChild(f);
+    }};
+  }
+
+  // MARK: - Ihop med hem3d.js
+
+  return {
+    VYER: {kalender: 'Kalender', kameror: 'Kameror', hemma: 'Hemma', ropa: 'Ropa i huset', lista: 'Inköpslistan', sparade: 'Inredningar', fart: 'Farten'},
+    BRED: {kalender: 1, kameror: 1, hemma: 1, lista: 1},   // sidor i hela bredden, utan lägenheten
+    vyer: {kalender: vyKalender, kameror: vyKameror, hemma: vyHemma, ropa: vyRopa, lista: vyLista, sparade: vySparade, fart: vyFart},
+    bred: function (v) { return v === 'lista' ? !!(lKonto() && lKonto().h && lUrl()) : !!this.BRED[v]; },
+    bygg: function () {
+      n.band = el('div', 'h3-glas m3-band'); n.band.style.display = 'none'; n.band.setAttribute('role', 'status'); n.band.onclick = function () { H().forsok(); }; n.yta.appendChild(n.band);
+      n.folk = knapp('h3-kort h3-glas m3-folk', '', function () { T.visaVy('hemma'); }, 'Vilka som är hemma'); n.yta.appendChild(n.folk);
+      n.mys = knapp('h3-pill h3-glas', '', mys); n.ropa = knapp('h3-pill h3-glas', '', function () { rop.svar = ''; T.visaVy('ropa'); }, 'Ropa i huset');
+      n.botten.appendChild(n.mys); n.botten.appendChild(n.ropa);
+      n.stad = el('div', 'h3-elp'); n.hus.appendChild(n.stad);
+    },
+    rita: function () { var b = this.bred(T.vy()); if (b !== sist.bred) { sist.bred = b; T.klass(); } ritaKontakt(); ritaFolk(); ritaMys(); ritaStad(); },
+    lamnar: function (v) { if (v === 'stadning') { std.val = {}; std.svar = ''; } if (v === 'kalender') kal.vecka = 0; if (v === 'sparade') spa.svar = ''; },
+    bakat: function (v) { if (v === 'sparade') { tillbaka(); return true; } return false; },
+    inredningar: function (fran) { spa.fran = fran; T.visaVy('sparade'); }, antalSparade: function () { return sparade().length; },
+    stadaVal: stadaVal, dammRum: dammRum, dammNyckel: function () { return JSON.stringify([std, stadRum().length]); }, stadaRum: function (a) { std.val = {}; T.visaVy('stadning'); stada([a]); }, kanStada: function (a) { return !!(H().grupper().vacuum || []).length && stadRum().some(function (r) { return r.a === a; }); },
+    utan: utan, tal: tal, tid: tid, nu: nu, ropa: ropa, pill: pill, _tolka: tolka
+  };
+};

@@ -1,0 +1,77 @@
+/* O.R.T.I. Hem, stilen Ljus 3D: tilläggen i hem3d-mer.js (Yuri 2026-12-30). Laddas efter hem3d.css. */
+
+/* 7. Större text i menyn till vänster */
+.h3-rad { left: 28px; width: 128px; border-radius: 60px; }
+.h3-radk { overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.h3-radk .h3-ic { width: 40px; height: 40px; margin-top: 0; }
+.h3-radt { margin-top: 1px; font-size: 23px; line-height: 27px; letter-spacing: -0.3px; }
+
+/* 2. Bandet när kontakten är borta */
+.m3-band { position: absolute; z-index: 6; left: 580px; right: 628px; top: 56px; height: 76px; display: flex; align-items: center; padding: 0 10px 0 26px; border-radius: 38px; font-size: 23px; font-weight: 600; white-space: nowrap; }
+.h3 .m3-band, .h3.natt .m3-band, .h3.mork .m3-band { color: #0C2033; background: #FFD98A; }
+.m3-band .h3-ic { margin-right: 14px; } .m3-band > span:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.m3-band .m3-koppla { flex: none; margin: 0 0 0 14px; padding: 0 26px; height: 56px; line-height: 56px; font-size: 22px; }
+.h3.natt .m3-band .m3-koppla { color: #0C2033; background: rgba(255, 255, 255, 0.72); }
+.m3-puff { animation: m3puff 0.45s ease 2; } @keyframes m3puff { 50% { transform: scale(1.05); } }
+
+/* 5. Vilka som är hemma: på startsidan mellan vädret och Inne */
+.m3-folk { left: 176px; top: 506px; width: 310px; padding: 14px 16px 8px; } .m3-folk .h3-rub { margin: 0 12px 2px; }
+.m3-folkrad { display: flex; flex-wrap: wrap; } .m3-person { width: 33.33%; margin-bottom: 4px; text-align: center; }
+.m3-pnamn { overflow: hidden; margin-top: 2px; font-size: 20px; font-weight: 600; line-height: 25px; white-space: nowrap; text-overflow: ellipsis; }
+.m3-ansikte { position: relative; box-sizing: border-box; width: 60px; height: 60px; margin: 0 auto; border-radius: 50%; overflow: hidden; color: #FFFFFF; font-size: 26px; font-weight: 700; line-height: 60px; text-align: center; }
+.m3-ansikte img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+.m3-ansikte.hemma { box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px #34A853 !important; } .h3.natt .m3-ansikte.hemma { box-shadow: 0 0 0 3px #1D3C55, 0 0 0 6px #5BD07A !important; } .h3.mork .m3-ansikte.hemma { box-shadow: 0 0 0 3px #33373B, 0 0 0 6px #5BD07A !important; }
+.borta .m3-ansikte { opacity: 0.38; } .borta .m3-pnamn { opacity: 0.62; }
+.m3-folkrad .m3-ansikte { width: 52px; height: 52px; margin-top: 7px; font-size: 23px; line-height: 52px; }
+
+/* Knapparna längst ner: händelsen får ge plats åt de andra */
+.h3-botten { left: 580px; right: 480px; } .h3-botten .h3-pill { flex: none; } .h3-botten .m3-nasta { flex: 0 1 auto; } .h3-botten .m3-nasta .h3-klipp { max-width: 330px; }
+
+/* 9. Sidor i hela bredden */
+.s3-bred .h3-hus, .s3-bred .h3-snurra { display: none; }
+.s3-hoger.m3-hel { left: 176px; width: 1708px; }
+.s3 .m3-folk { display: none !important; }
+.m3-kinfo { position: absolute; left: 0; right: 0; top: 45%; text-align: center; }
+
+.m3-ktopp { display: flex; align-items: center; height: 92px; padding: 14px 28px 0; } .m3-ktitel { flex: none; min-width: 480px; white-space: nowrap; font-size: 32px; font-weight: 700; text-align: center; }
+.m3-ktopp .m3-pil { flex: none; width: 88px; margin: 0; padding: 14px 0 0; box-sizing: border-box; } .m3-ktopp .m3-pil .h3-ic { width: 32px; height: 32px; } .m3-pil.av { opacity: 0.3; }
+.m3-kfarger { flex: 1; min-width: 0; display: flex; justify-content: flex-end; flex-wrap: wrap; max-height: 68px; overflow: hidden; } .m3-kfarg { display: flex; align-items: center; margin-left: 24px; font-size: 21px; font-weight: 600; line-height: 34px; white-space: nowrap; } .m3-kfarg i { width: 16px; height: 16px; margin-right: 9px; border-radius: 8px; }
+.m3-vecka { position: absolute; left: 20px; right: 20px; top: 116px; bottom: 20px; display: flex; }
+.m3-dag { flex: 1; min-width: 0; display: flex; flex-direction: column; margin: 0 5px; padding: 16px 10px 10px; border-radius: 32px; background: rgba(80, 112, 138, 0.10); } .h3.natt .m3-dag { background: rgba(196, 228, 242, 0.09); } .h3.mork .m3-dag { background: rgba(255, 255, 255, 0.06); }
+.m3-dag.idag { background: rgba(255, 194, 77, 0.26); } .h3.natt .m3-dag.idag { background: rgba(255, 194, 77, 0.20); }
+.m3-dnamn { padding-left: 8px; font-size: 23px; font-weight: 600; line-height: 30px; } .m3-dtal { padding-left: 8px; margin-bottom: 10px; font-size: 48px; font-weight: 700; letter-spacing: -1px; line-height: 56px; }
+.m3-handelser { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; } .m3-handelser::-webkit-scrollbar { width: 0; } .m3-handelser > .h3-under { padding-left: 8px; opacity: 0.7; }
+.m3-handelse { margin-bottom: 8px; padding: 9px 10px 11px 12px; border-left: 6px solid #4F7690; border-radius: 12px; background: rgba(255, 255, 255, 0.72); } .h3.natt .m3-handelse { background: rgba(4, 20, 36, 0.40); } .h3.mork .m3-handelse { background: rgba(0, 0, 0, 0.28); } .m3-handelse.slut { opacity: 0.5; }
+.m3-htid { overflow: hidden; font-size: 20px; font-weight: 500; line-height: 26px; opacity: 0.8; text-overflow: ellipsis; } .m3-hnamn { font-size: 23px; font-weight: 600; line-height: 28px; word-wrap: break-word; overflow-wrap: break-word; }
+
+.m3-kstor { position: absolute; left: 22px; top: 22px; right: 22px; bottom: 22px; } .m3-kam.flera .m3-kstor { right: 442px; }
+.m3-ksma { position: absolute; right: 22px; top: 22px; bottom: 22px; width: 400px; overflow-y: auto; } .m3-ksma::-webkit-scrollbar { width: 0; } .m3-kliten { position: relative; height: 225px; margin-bottom: 18px; } .m3-lock { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+#hemstyr .m3-kam .hs-camlive { display: block; width: 100%; height: 100%; margin: 0; border-radius: 32px; } #hemstyr .m3-kstor .hs-camlive-img { object-fit: contain; } #hemstyr .m3-kstor .hs-camcap { font-size: 26px; }
+
+.m3-folksida { display: flex; flex-wrap: wrap; align-content: flex-start; padding: 26px 18px; }
+.m3-kort { box-sizing: border-box; width: calc(25% - 20px); height: 420px; margin: 0 10px 20px; padding: 34px 18px 0; border-radius: 36px; text-align: center; background: rgba(80, 112, 138, 0.10); } .h3.natt .m3-kort { background: rgba(196, 228, 242, 0.09); } .h3.mork .m3-kort { background: rgba(255, 255, 255, 0.06); }
+.m3-ansikte.stor { width: 168px; height: 168px; margin-bottom: 18px; font-size: 68px; line-height: 168px; } .m3-kortnamn { font-size: 34px; font-weight: 700; line-height: 44px; } .s3-lista .m3-kort .h3-scen { display: inline-block; margin: 16px 0 0; padding: 0 34px; } .m3-kort .h3-under { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Textfält, svar och valknappar på de nya sidorna */
+.m3-skriv { display: flex; align-items: center; margin: 0 0 16px; } .m3-skriv .m3-falt { flex: 1; margin: 0; } .m3-skriv .h3-scen { flex: none; height: 72px; margin: 0 0 0 14px !important; padding: 0 36px; border-radius: 36px; line-height: 72px; font-size: 25px; }
+.m3-falt { display: block; box-sizing: border-box; width: 100%; min-width: 0; height: 72px; margin: 0 0 14px; padding: 0 28px; border: 0; border-radius: 36px; outline: none; font: inherit; font-size: 26px; font-weight: 500; color: inherit; background: rgba(80, 112, 138, 0.14); box-shadow: inset 0 0 0 1px rgba(22, 46, 70, 0.18) !important; } .h3.natt .m3-falt { background: rgba(4, 20, 36, 0.42); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.20) !important; }
+.m3-falt:focus, .h3.natt .m3-falt:focus { box-shadow: 0 0 0 4px #FFC24D !important; } .m3-falt::placeholder { color: inherit; opacity: 0.62; }
+.m3-svar { margin: 4px 0 14px; padding: 16px 24px; border-radius: 26px; font-size: 24px; font-weight: 600; line-height: 32px; text-align: left; color: #0C2033; background: #CDEBD3; } .m3-svar.fel { background: #FFE2A6; }
+.m3-luft { margin: 10px 0 20px; } .s3-lista .m3-stada { display: block; height: 76px; margin: 6px 0 16px; border-radius: 38px; font-size: 27px; line-height: 76px; }
+.m3-fraser { display: flex; flex-wrap: wrap; margin: 0 -7px 14px; } .s3-lista .m3-fras { box-sizing: border-box; width: calc(50% - 14px); height: 92px; margin: 0 7px 14px; padding: 0 12px; border-radius: 34px; font-size: 26px; line-height: 92px; }
+
+/* 14. Rummen att städa: roboten blir mindre så att valen syns utan att rulla */
+.s3-damm .s3-robot { height: 236px; } .s3-damm .s3-robot svg { width: 224px; height: 224px; } .s3-damm .s3-knappar { margin: 14px 0 0; }
+
+.s3-rum .s3-scener .h3-pill { flex: none; margin: 0 5px; padding: 0 20px 0 16px; font-size: 23px; } .s3-rum .s3-scener .h3-pill .h3-ic { width: 28px; height: 28px; margin-right: 9px; }
+
+/* 16. Inköpslistan */
+.m3-listsida { padding: 26px 34px 0; } .m3-varor { position: absolute; left: 24px; right: 24px; top: 118px; bottom: 62px; height: auto; padding: 0 10px; column-count: 3; column-gap: 26px; column-fill: auto; overflow-x: auto; overflow-y: hidden; } .m3-listsida .m3-svar.fel { position: absolute; z-index: 2; left: 34px; right: 34px; bottom: 60px; }
+.m3-kat { margin-bottom: 18px; } .m3-katnamn { height: 44px; font-size: 24px; font-weight: 700; line-height: 44px; } .m3-vara { display: flex; align-items: center; min-height: 68px; margin-bottom: 8px; padding: 0 20px 0 16px; border-radius: 26px; background: rgba(80, 112, 138, 0.12); -webkit-column-break-inside: avoid; break-inside: avoid; } .h3.natt .m3-vara { background: rgba(196, 228, 242, 0.12); } .h3.mork .m3-vara { background: rgba(255, 255, 255, 0.08); }
+.m3-vara i { flex: none; box-sizing: border-box; width: 34px; height: 34px; margin-right: 14px; border: 3px solid currentColor; border-radius: 17px; opacity: 0.55; } .m3-vnamn { flex: 1; min-width: 0; font-size: 26px; font-weight: 600; line-height: 32px; overflow-wrap: break-word; } .m3-vara .h3-under { flex: none; margin-left: 10px; }
+.m3-vara.klar .m3-vnamn { text-decoration: line-through; opacity: 0.55; } .m3-vara.klar i { border-color: #34A853; background: #34A853; opacity: 1; }
+.m3-listfot { position: absolute; left: 34px; right: 34px; bottom: 14px; display: flex; justify-content: space-between; } .m3-ut { padding: 6px 12px; margin: -6px -12px; }
+
+/* 20 och 10. Sparade inredningar och farten */
+.m3-inr .h3-scen { flex: none; margin: 0 !important; } .m3-frad { display: flex; align-items: center; min-height: 78px; font-size: 25px; font-weight: 500; } .m3-frad span:first-child { flex: 1; } .m3-frad b { margin: 0 20px; font-size: 28px; }
+.m3-betyg { width: 92px; height: 44px; border-radius: 22px; font-size: 21px; font-weight: 700; line-height: 44px; text-align: center; color: #0C2033; } .m3-betyg.bra { background: #BFE6C7; } .m3-betyg.ok { background: #FFE2A6; } .m3-betyg.segt { background: #F6BBA8; }
