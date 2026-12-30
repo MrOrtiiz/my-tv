@@ -1,5 +1,5 @@
 {
- "updated": 1798528494263,
+ "updated": 1798587777239,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -51,28 +51,27 @@
   "thesportsdb: LookupError"
  ],
  "guide": {
-  "channels": 5769,
-  "programmes": 297550,
-  "barca_listings": 10,
-  "until": "2026-12-30T09:00:00+01:00"
+  "channels": 5771,
+  "programmes": 298060,
+  "barca_listings": 8,
+  "until": "2026-12-31T02:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-29 20:30 | Košarka – Euroleague: Baskonia – Valencia  | 120 min",
-  "12-29 07:10 | Maratón de Valencia  | 170 min",
-  "12-29 15:15 | Euroleague: Zalgiris - Valencia  | 100 min",
-  "12-29 20:30 | UŽIVO: Euroleague: Baskonia - Valencia  | 120 min",
+  "12-30 11:00 | Euroleague: Baskonia - Valencia  | 90 min",
+  "12-31 00:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
+  "12-30 03:45 | Španjolska liga: Valencia - Espanyol  | 105 min",
   "12-29 23:30 | Euroleague: Baskonia - Valencia  | 90 min",
-  "12-29 12:00 | ŠPANSKA LIGA: Valencia - Espanyol, snimak 19.12., fudbal  | 120 min",
-  "12-29 11:00 | Fotbal Spania: Elche - Valencia  | 120 min",
-  "12-29 19:00 | Fotbal Spania: Osasuna - Valencia  | 120 min",
-  "12-29 21:00 | Fotbal Spania: Valencia - Real Madrid  | 120 min",
+  "12-31 00:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
+  "12-30 15:00 | LaLiga HL 26/27: Valencia v R Madrid  | 30 min",
+  "12-30 22:30 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
+  "12-30 07:00 | Atlético Madrid - Valencia CF (158)  | 120 min",
+  "12-31 00:00 | LaLiga EA Sports: Valencia - Espanyol  | 120 min",
   "12-30 07:00 | Fotbal Spania: Rayo Vallecano - Valencia  | 120 min",
-  "12-29 11:00 | Fotbal Spania: Elche - Valencia  | 120 min",
-  "12-29 19:00 | Fotbal Spania: Osasuna - Valencia  | 120 min",
-  "12-29 21:00 | Fotbal Spania: Valencia - Real Madrid  | 120 min",
   "12-30 07:00 | Fotbal Spania: Rayo Vallecano - Valencia  | 120 min",
-  "12-29 20:30 | Euroliga: Baskonia - Valencia, košarka  | 120 min",
-  "12-29 14:00 | EUROLEAGUE: Zalgiris - Valencia, snimak 23.12., košarka  | 120 min",
+  "12-30 08:15 | Meci Fotbal La Liga: Valencia - Espanyol  | 120 min",
+  "12-30 15:00 | LaLiga HL 26/27: Valencia v R Madrid  | 30 min",
+  "12-30 22:30 | LaLiga EA Sports Highlights - Matchday 16: Atletico Madrid vs Valencia  | 30 min",
+  "12-30 04:00 | Košarka – Euroleague: Baskonia – Valencia  | 120 min",
   "12-30 00:00 | EUROLEAGUE: Zalgiris - Valencia, snimak 23.12., košarka  | 120 min"
  ],
  "table": {
