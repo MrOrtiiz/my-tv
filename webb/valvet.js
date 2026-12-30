@@ -620,7 +620,14 @@
    * (orti-core/drift/koppla-tv.sh lägger det i urklippet och visar det aldrig) och skickas till TV:n över reläet,
    * som valvets uppgifter. Sparas inte här. TV:n (shared/hjarnan.js) hämtar sedan sina nycklar från hjärnan själv.
    */
-  var HJARNAN_TV = {'Projektorn': 'projektorn', 'Paddan': 'paddan'};   // TV:ns namn i Connect → enhet i paketet. Paddan får inga nycklar, bara lägenhetens bilder (2026-12-31)
+  /** Vilken enhet hjärnan ser TV:n som. TV:ns eget namn (efter Kolla) gäller, annars namnet i Connect, som Yuri kan ha ändrat. */
+  var HJARNAN_TV = {'Projektorn': 'projektorn', 'Paddan': 'paddan'};   // Paddan får inga nycklar, bara lägenhetens bilder (2026-12-31)
+  function hjarnanEnhet(d) {
+    var g = groupOf(d), eget = snaps[d.s] && snaps[d.s].from, n = String(d.name || '');
+    if (g === 'kompis' || g === 'jobbet') return '';
+    if (eget) return HJARNAN_TV.hasOwnProperty(eget) ? HJARNAN_TV[eget] : '';
+    return /projektor|freestyle/i.test(n) ? 'projektorn' : /padda|platta|abilia/i.test(n) ? 'paddan' : '';
+  }
   function hjarnanPaket(text) {
     var o;
     try { o = JSON.parse(String(text || '').trim()); } catch (e) { return null; }
@@ -633,7 +640,7 @@
   function linkHjarnan(d, text) {
     var c = hjarnanPaket(text);
     if (!c) { toast('Det där är inte paketet från Mac minin. Kör kopplingen där igen och klistra in direkt.'); return; }
-    if ((c.enhet || 'projektorn') !== HJARNAN_TV[d.name]) { toast('Paketet är till ' + (c.enhet || 'projektorn') + ', inte ' + d.name + '.'); return; }
+    if ((c.enhet || 'projektorn') !== hjarnanEnhet(d)) { toast('Paketet är till ' + (c.enhet || 'projektorn') + ', inte ' + d.name + '.'); return; }
     var at = Date.now();
     busyTv[d.s] = 'Kopplar hjärnan till ' + d.name + '…';
     drawTv();
@@ -730,16 +737,16 @@
       p.disabled = !snaps[d.s] || !g || !!busyTv[d.s];
       p.title = !snaps[d.s] ? 'Kolla TV:n först' : !g ? 'Välj grupp först' : '';
       p.onclick = function () { push(d); };
-      if (g === 'hemma' && HJARNAN_TV.hasOwnProperty(d.name)) {   // hjärnan: projektorn (nycklar) och Paddan (lägenhetens bilder)
+      if (hjarnanEnhet(d)) {   // hjärnan: projektorn (nycklar) och Paddan (lägenhetens bilder)
         var hb = el('button', snaps[d.s] && snaps[d.s].hjarnan ? 'btn' : 'pri', row, snaps[d.s] && snaps[d.s].hjarnan ? 'Koppla hjärnan igen' : 'Koppla hjärnan');
         hb.disabled = !!busyTv[d.s];
-        hb.title = d.name === 'Paddan' ? 'Paddan hämtar sedan lägenhetens bilder från Mac minin' : 'Projektorn hämtar sedan sina nycklar från hjärnan på Mac minin (valvet finns kvar som reserv)';
+        hb.title = hjarnanEnhet(d) === 'paddan' ? 'Paddan hämtar sedan lägenhetens bilder från Mac minin' : 'Projektorn hämtar sedan sina nycklar från hjärnan på Mac minin (valvet finns kvar som reserv)';
         hb.onclick = function () {
           var box = el('div', 'hjarnan', card);
           el('p', 'dim', box, 'Klistra in paketet som Mac minin lade i urklippet (koppla-tv.sh). Det visas inte och sparas inte här.');
           var inp = el('input', '', box);
           inp.type = 'password'; inp.autocomplete = 'off'; inp.placeholder = 'Klistra in här'; inp.style.width = '100%';
-          var go = el('button', 'pri', box, 'Skicka till ' + (d.name === 'Paddan' ? 'Paddan' : 'projektorn'));
+          var go = el('button', 'pri', box, 'Skicka till ' + (hjarnanEnhet(d) === 'paddan' ? 'Paddan' : 'projektorn'));
           go.onclick = function () { var v = inp.value; inp.value = ''; box.remove(); linkHjarnan(d, v); };
           hb.disabled = true;
           inp.focus();
