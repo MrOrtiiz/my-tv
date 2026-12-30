@@ -32,11 +32,15 @@ def hus(sida=0):
     gg = np.asarray(golv); g[(g == 0) & (za <= 1)] = gg[(g == 0) & (za <= 1)]
     zz = Image.merge('RGB', [Z, Image.fromarray(g), Image.new('L', z.size)])
     spara(zz.resize((W, H), Image.NEAREST), F + 'z.png', optimize=True)
+    spara(zz, F + 'z2.png', optimize=True)
     las = lambda n: Image.open(P3 + 'lager-2x-tom' + E + '/' + n + '.png').convert('RGBA').resize((W * 2, H * 2), Image.LANCZOS)
     for fil, k in (('dag', 'd'), ('bas', 'k')):
         if not os.path.exists(P3 + 'lager-2x-tom' + E + '/' + fil + '.png'): print('saknas', fil, sida); continue
         b = las(fil); spara(b.resize((W, H), Image.LANCZOS), F + 'tom-' + k + '.webp', quality=84, method=4)
         for r, (x, y, w, h) in ruta.items(): spara(b.crop((x * 2, y * 2, (x + w) * 2, (y + h) * 2)), F + 'tom-%s-%s.webp' % (r, k), quality=82, method=4)
+        spara(b, F + 'tom2-' + k + '.webp', quality=74, method=4)   # hela lägenheten i dubbel upplösning: för rum vars väggar har flyttats
+        vi = P3 + 'lager-tom-vitt' + E + '/' + fil + '.png'   # ljuset på golven (alla golv i samma grå): andra golv målas med det i hem3d.js
+        if os.path.exists(vi): spara(Image.open(vi).convert('RGB').resize((W, H), Image.LANCZOS), F + 'gl-' + k + '.webp', quality=72, method=4)
     if sida and os.path.exists(P3 + 'lager-2x-tom' + E + '/dag.png'):   # husets skugga på bakgrunden, som i plan.py
         m = 100; sk = Image.new('L', (W + 2 * m, H + 2 * m)); sk.paste(las('dag').resize((W, H), Image.LANCZOS).split()[3], (m, m + 34)); sk = sk.filter(ImageFilter.GaussianBlur(26)).point(lambda v: int(v * .32))
         o = Image.new('RGBA', sk.size, (40, 66, 92, 0)); o.putalpha(sk); o.resize((o.width // 4, o.height // 4)).save(R + 'hem3d/skugga%d.webp' % sida, quality=80, method=6)
@@ -81,6 +85,14 @@ def lyft(i):   # hur högt över golvet möbelns undersida sitter (m): väggsake
     z = np.asarray(Image.open(P3 + 'mobler/%s-z-0.png' % i)); z = z[z < 255]; v = float(z.min()) if len(z) else 0
     return round(v / 100, 2) if v >= 10 else 0
 M = {i: {'n': v[0], 'g': v[1], 'b': v[2], 'd': v[3], 'h': v[4], 'k': v[5], 'l': lyft(i), 'r': json.load(open(P3 + 'mobler/%s.json' % i))} for i, v in K['k'].items() if os.path.exists(P3 + 'mobler/%s.json' % i)}
-data = {'q': qmat(q), 'rum': namn, 'golv': {y['a']: [[round(c, 3) for c in p] for p in y['p']] for y in D['golv'] if y['a']}, 'ljus': SIDOR[0]['ljus'], 'sidor': SIDOR[1:] if all(SIDOR) else [], 'start': [s for s in K['start'] if s[1] in M], 'mobler': M}
+# Väggarna som lådor [x0, x1, y0, y1, z0, z1, glas] (höjden som i bilderna), och de som går att flytta (Yuri 2026-12-30: "jag vill kunna flytta väggar"):
+# [id, rummet på den lägre sidan, rummet på den högre, axel den flyttas längs, biten [x0, x1, y0, y1], minst, mest (m)]
+def lada(l): x, y = [p[0] for p in l['p']], [p[1] for p in l['p']]; return [round(v, 3) for v in (min(x), max(x), min(y), max(y), l['z0'], 1.35 if l['z1'] > 1 else l['z1'])] + [1 if l['glas'] else 0]
+VAGGAR = [l for l in map(lada, D['vaggar']) if not (7.3 < l[0] < 7.4 and 5.3 < l[2] < 5.4 or 7.9 < l[0] < 8 and 8.7 < l[2] < 8.75)]   # stolparna finns inte (lager.py)
+FLYTT = [['matsal-kok', 'matsal', 'kok', 'x', [4.83, 5.01, 2.78, 6.2], -2.6, 1.4], ['kok-bad', 'kok', 'bad', 'x', [7.59, 7.71, 1.76, 4.58], -1.4, 1.2], ['sovrum1-kok', 'huvudsovrum', 'kok', 'x', [4.83, 5.01, 6.38, 8.06], -2.4, 1.4],
+    ['matsal-sovrum1', 'matsal', 'huvudsovrum', 'y', [.88, 4.83, 6.2, 6.38], -2.2, 1.6], ['sovrum1-vardagsrum', 'huvudsovrum', 'vardagsrum', 'y', [.88, 4.29, 9.08, 9.26], -1.6, 2.2], ['vardagsrum-hall', 'vardagsrum', 'hallen', 'x', [4.83, 5.01, 10.52, 12.08], -2, 1.2],
+    ['kok-hall', 'kok', 'hallen', 'y', [5.01, 7.59, 7.82, 8.18], -1.6, .8], ['wc-hall', 'wc', 'hallen', 'y', [7.83, 9.57, 10.46, 10.58], -.2, .8], ['hall-sovrum', 'hallen', 'sovrum', 'y', [5.01, 8.31, 12.08, 12.2], -.8, 2.2], ['hall-kimmi', 'hallen', 'kimmi', 'y', [8.44, 10.23, 12.08, 12.2], -.8, 2],
+    ['sovrum-kimmi', 'sovrum', 'kimmi', 'x', [8.26, 8.49, 12.2, 16.22], -1.6, 1.6], ['vardagsrum-jewel', 'vardagsrum', 'jewel', 'y', [.46, 4.83, 12.74, 12.86], -1.8, 1.8], ['jewel-klad', 'jewel', '', 'x', [3.58, 3.69, 12.86, 16.22], -1.8, .7], ['klad-sovrum', '', 'sovrum', 'x', [4.83, 5.01, 12.86, 16.22], -.7, 1.8]]
+data = {'q': qmat(q), 'rum': namn, 'golv': {y['a']: [[round(c, 3) for c in p] for p in y['p']] for y in D['golv'] if y['a']}, 'ljus': SIDOR[0]['ljus'], 'vaggar': VAGGAR, 'flytt': FLYTT, 'sidor': SIDOR[1:] if all(SIDOR) else [], 'start': [s for s in K['start'] if s[1] in M], 'mobler': M}
 open(R + 'hem3d/inred-data.js', 'w').write('/* Skapas av tools/hem3d/packa.py, ändra inte för hand. */\nwindow.HEM3D_INRED = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
 print(len(M), 'möbler', sum(os.path.getsize(UT + f) for f in os.listdir(UT)) // 1024, 'kB')

@@ -82,7 +82,7 @@ async def run(p, quality):
     # Yuri 2026-12-30: "Ta bort alla möbler från alla rum". Det som stod där syns bara igen med Återställ rummet
     rec('rummen är tomma från början', await ev("document.querySelectorAll('.s3-bort').length") == 0)
     await klick('.s3-scener .h3-pill', 'Återställ rummet'); await pg.wait_for_timeout(1500); kvar = await ev("HEM3D_INRED.start.filter(function(s){return !(%s.andra[s[0]]||{}).bort}).map(function(s){return s[0]})" % inr)
-    rec('Återställ rummet ställer bara tillbaka det rummet', 4 < len([k for k in kvar if k[:4] != 'fast']) < 14 and len([k for k in kvar if k[:4] == 'fast']) == 13 and not [k for k in kvar if k.split(':')[0] not in ('vardagsrum', 'matta', 'vaxt', 'lampa', 'fast')], kvar)
+    rec('Återställ rummet ställer bara tillbaka det rummet', 4 < len([k for k in kvar if k[:4] != 'fast']) < 14 and len([k for k in kvar if k[:4] == 'fast']) == await ev("HEM3D_INRED.start.filter(function(s){return s[0].indexOf('fast')===0}).length") and not [k for k in kvar if k.split(':')[0] not in ('vardagsrum', 'matta', 'vaxt', 'lampa', 'fast')], kvar)
     antal = await ev("document.querySelectorAll('.s3-bort').length"); await ev("document.querySelector('.s3-bort').click()"); await pg.wait_for_timeout(1200)
     rec('Ta bort i listan tar bort en befintlig möbel', antal > 4 and await ev("document.querySelectorAll('.s3-bort').length") == antal - 1 and await ev("Object.keys(%s.andra).filter(function(k){return /^(vardagsrum|matta|vaxt|lampa):/.test(k)}).length" % inr) > 0, antal)
     await klick('.s3-scener .h3-pill', 'Ångra'); await pg.wait_for_timeout(700); rec('och Ångra ställer tillbaka den', await ev("document.querySelectorAll('.s3-bort').length") == antal)
@@ -142,6 +142,25 @@ async def run(p, quality):
     b = await pg.locator('.h3-hus').bounding_box(); y_ = b['y'] + b['height'] * .5; x_ = b['x'] + b['width'] * .6; await pg.mouse.move(x_, y_); await pg.mouse.down(); await pg.mouse.move(x_ - 260, y_ + 10, steps=6); await pg.mouse.up(); await pg.wait_for_timeout(1500)
     rec('att dra i sidled snurrar den, utan att öppna ett rum', await ev("Hem3D.sida()") == 1 and not await ev("/s3/.test(document.querySelector('.h3').className)"))
     await ev("Hem3D.snurra(-1)"); await pg.wait_for_timeout(1500)
+    # Golv, väggar och ytterdörren (Yuri 2026-12-30)
+    inr2 = "JSON.parse(localStorage.getItem('fmtv.prefs'))['hus.mobler']"
+    rec('väderrutan har samma foto som det öppna vädret', await ev("/v-[a-z]+-l\\.webp/.test((document.querySelector('.h3-vfoto')||{style:{}}).style.backgroundImage||'')"))
+    async def oppna(a):
+        await ev("Hem3D.vy('')"); await pg.wait_for_timeout(700); b = await pg.locator('.h3-hus').bounding_box(); c = await ev("a=>{var x=0,y=0,g=HEM3D_INRED.golv[a],q=HEM3D_INRED.q;g.forEach(function(p){x+=p[0]/g.length;y+=p[1]/g.length});return [q[0][0]+q[1][0]*x+q[2][0]*y,q[0][1]+q[1][1]*x+q[2][1]*y]}", a)
+        await pg.touchscreen.tap(b['x'] + c[0] * b['width'] / 1380, b['y'] + c[1] * b['height'] / 1136); await pg.wait_for_timeout(900); await klick('.h3-pill', 'Inred rummet'); await pg.wait_for_timeout(1200)
+    prov = "(function(){var c=document.querySelector('.h3-nara'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,s=0;for(var i=0;i<d.length;i+=164)s=(s*31+d[i]+d[i+1]*3+d[i+2]*7)%1000003;return s})()"
+    await oppna('huvudsovrum'); await klick('.s3-flikar .h3-scen', 'Golv'); await pg.wait_for_timeout(700); f0 = await ev(prov); rec('golv att välja på', await ev("document.querySelectorAll('.s3-golv .s3-farg').length") == 19)
+    await klick('.s3-golv .s3-farg', 'Fiskben, ek'); await pg.wait_for_timeout(2500); f1 = await ev(prov); rec('golvet byts och sparas', f0 != f1 and await ev(inr2 + ".rum.huvudsovrum.golv") == 'fiskben'); await bild('golv')
+    await klick('.s3-flikar .h3-scen', 'Väggar'); await pg.wait_for_timeout(500); await klick('.s3-vaggnamn', 'Vägg mot vardagsrum'); await pg.wait_for_timeout(300)
+    await klick('.s3-vagg .h3-scen', 'Rummet större'); await pg.wait_for_timeout(2000); await klick('.s3-vagg .h3-scen', 'Rummet större'); await pg.wait_for_timeout(2500)
+    v = await ev(inr2 + ".andra['vagg:sovrum1-vardagsrum']"); f2 = await ev(prov); rec('väggen flyttas med knappen', bool(v) and abs(v['d'] - .2) < .001 and f2 != f1 and '+20 cm' in await ev("document.querySelector('.s3-vagg.vald').textContent"), v); await bild('vagg')
+    p_ = await ev("(function(){var c=document.querySelector('.s3-ram'),r=c.getBoundingClientRect(),b=HEM3D_INRED.q,x=2.4,y=9.35,P=function(x,y,z){return [b[0][0]+b[1][0]*x+b[2][0]*y,b[0][1]+b[1][1]*x+b[2][1]*y+b[3]*z]},h=document.querySelector('.h3-hus').getBoundingClientRect(),k=h.width/1380,u=P(x,y,1.3),v=P(x,y+.5,1.3);return [h.left+u[0]*k,h.top+u[1]*k,h.left+v[0]*k,h.top+v[1]*k]})()")
+    await pg.mouse.move(p_[0], p_[1]); await pg.mouse.down(); await pg.mouse.move((p_[0] + p_[2]) / 2, (p_[1] + p_[3]) / 2, steps=4); await pg.mouse.move(p_[2], p_[3], steps=4); await bild('vagg-drar'); await pg.mouse.up(); await pg.wait_for_timeout(2500)
+    v = await ev(inr2 + ".andra['vagg:sovrum1-vardagsrum']"); rec('väggen går att dra i bilden', bool(v) and .6 < v['d'] < .8, v)
+    await pg.keyboard.press('ArrowUp'); await pg.wait_for_timeout(1500); v2 = await ev(inr2 + ".andra['vagg:sovrum1-vardagsrum']"); rec('piltangenten flyttar väggen 5 cm', abs(abs(v2['d'] - v['d']) - .05) < .001, [v, v2])
+    await klick('.s3-vagg .h3-scen', 'Ta bort väggen'); await pg.wait_for_timeout(2500); rec('väggen tas bort', (await ev(inr2 + ".andra['vagg:sovrum1-vardagsrum']")).get('bort') is True and 'borttagen' in await ev("document.querySelector('.s3-vagg.vald').textContent")); await bild('vagg-borta')
+    await klick('.s3-scener .h3-pill', 'Ångra'); await pg.wait_for_timeout(1500); rec('Ångra ställer tillbaka väggen', await ev(inr2 + ".andra['vagg:sovrum1-vardagsrum'].d") == v2['d'])
+    await klick('.s3-scener .h3-pill', 'Återställ rummet'); await pg.wait_for_timeout(2500); rec('Återställ rummet tar tillbaka golv och väggar', await ev("(function(i){return !i.andra['vagg:sovrum1-vardagsrum']&&!(i.rum.huvudsovrum||{}).golv&&Math.max.apply(null,HEM3D_INRED.golv.huvudsovrum.map(function(p){return p[1]}))<9.15})(" + inr2 + ")"))
     # Går bilderna inte alls att hämta säger rutan det, och Försök igen fungerar
     async def aldrig(route): await route.abort()
     await ctx.route('**/hem3d/inred/tom-hallen*', aldrig); await ev("Hem3D.vy('');"); await pg.wait_for_timeout(500); b = await pg.locator('.h3-hus').bounding_box(); await pg.touchscreen.tap(b['x'] + 640 * b['width'] / 1380, b['y'] + 625 * b['height'] / 1136); await pg.wait_for_timeout(900)
@@ -150,6 +169,7 @@ async def run(p, quality):
     except Exception: pass
     fel = await ev("(document.querySelector('.s3-fel')||{}).textContent"); await bild('inred-fel'); await ctx.unroute('**/hem3d/inred/tom-hallen*', aldrig); await klick('.s3-fel .h3-scen', 'Försök igen'); await pg.wait_for_timeout(2500)
     rec('rutan säger varför, och Försök igen hämtar', bool(fel) and 'gick inte att hämta' in fel and not await ev("!!document.querySelector('.s3-fel')"), fel)
+    await oppna('hallen'); await klick('.s3-flikar .h3-scen', 'Möbler'); await pg.wait_for_timeout(400); await klick('.s3-kallor .h3-scen', 'I rummet nu'); await pg.wait_for_timeout(700); rec('ytterdörren kan inte tas bort', 'Ytterdörr' not in await ev("document.querySelector('.s3-katalog').textContent")); await bild('hallen-dorr')
     await ev("Hem3D.vy('');"); await pg.wait_for_timeout(500); b = await pg.locator('.h3-hus').bounding_box(); await pg.touchscreen.tap(b['x'] + 389 * b['width'] / 1380, b['y'] + 589 * b['height'] / 1136); await pg.wait_for_timeout(900)
     # El och nätverk: en propp, ett uttag i rummet, och proppen visar vad den styr
     await klick('.s3-scener .h3-pill', 'El och nätverk'); await pg.wait_for_timeout(1200); await klick('.s3-lista .h3-scen', 'Lägg till propp'); await pg.wait_for_timeout(300); await ev("document.querySelector('.s3-elrad').click()"); await pg.wait_for_timeout(300); await klick('.s3-lista .h3-scen', 'Uttag'); await pg.wait_for_timeout(300)

@@ -6,7 +6,10 @@ import os; SIDA=int(os.environ.get('SIDA','0'))   # lägenheten sedd från fyra 
 TOM='tom' in sys.argv   # tomma rum: bara The Frame; möblerna ritas för sig av inred.py
 D=json.load(open('/home/user/pad3/scen.json'))
 def fast(m): return m['rum'] in('bad','wc','badrum') or (m['rum']=='kok' and m['kat'] not in('chair','table'))
-D['vaggar']=[l for l in D['vaggar'] if not(7.3<min(q[0] for q in l['p'])<7.4 and 5.3<min(q[1] for q in l['p'])<5.4)]   # stolpen i köket finns inte (Yuris foton)
+def stolpe(l): x,y=min(q[0] for q in l['p']),min(q[1] for q in l['p']); return (7.3<x<7.4 and 5.3<y<5.4) or (7.9<x<8.0 and 8.7<y<8.75)   # köket (Yuris foton) och utanför ytterdörren: skanningsfel
+D['vaggar']=[l for l in D['vaggar'] if not stolpe(l)]
+VITT='vitt' in sys.argv   # alla golv i samma grå: ljuset på golvet, som andra golv målas med (hem3d.js)
+DELBILD=[float(v) for v in os.environ['DELBILD'].split(',')] if os.environ.get('DELBILD') else None   # x0,y0,x1,y1 (0-1, uppifrån): bara den biten görs om och klistras in i den gamla bilden
 if TOM: D['mobler']=[]   # kök och badrum är egna möbler sedan 2026-12-30 (inred.py, FASTA)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene; C=S.collection
@@ -80,9 +83,10 @@ if RUM or MODE=='natt': GOLV=(_m.pop('golv',None),wood('golv','#7A5638','#B08A62
 KAKEL=tile('kakel','#C9CDD0','#D6D9DB'); KAKK=tile('kakk','#D8D3CB','#DFDAD2',.45); BETONG=mat('betong','#A9ADB0',.9,bump=30)
 VIT=mat('vit','#ECEDEE',.45); LUCKA=mat('lucka','#E3E1DC',.5); TYG=mat('tyg','#B9AFA2',.95,bump=220); TYG2=mat('tyg2','#CFC6B9',.95,bump=220); GRAF=mat('graf','#33383E',.5); SVART=mat('svart','#0C0E11',.25); SANG=mat('sang','#F0EDE6',.95,bump=60)
 TACK=mat('tack','#54758E',.95,bump=60); TACK2=mat('tack2','#D9A441',.95,bump=60); BLA=mat('bla','#2C4A66',.95,bump=200); GULD=mat('guld','#C8923A',.95,bump=200); PORS=mat('pors','#F4F5F6',.15); STAL=mat('stal','#A7ADB3',.3,.9); VATT=mat('vatt','#9CC3DE',.05); STEN=mat('sten','#4B4F54',.3); GRON=mat('gron','#3F6146',.6); KRUKA=mat('kruka','#D8CEC0',.7); MATT=mat('matta','#D5C9B6',1,bump=160); MATTB=mat('mattb','#3C5A73',1,bump=160)
+if VITT: GOLV=KAKEL=KAKK=BETONG=mat('vittgolv','#C8C8C8',.75)
 VAGG=mat('vagg','#E9E6E0' if not NIGHT else '#CFCAC2',.85); TOPP=mat('topp','#F7F6F3' if not NIGHT else '#9DA3A8',.8); GLAS=mat('glas','#8FB4CC' if not RUM else '#20384C',.05,trans=.75 if not RUM else .93); RAM=mat('ram','#2A2F35',.4)
 VH=2.5 if RUM else (1.0 if SMART else 1.35 if not PLAN else 1.0)
-FM={'balkong':wood('trall','#7E7468','#9C9184',True,1,math.pi/2),'kok':GOLV,'bad':KAKEL,'wc':KAKEL,'badrum':KAKEL,'entre':KAKK}
+FM={'balkong':GOLV if VITT else wood('trall','#7E7468','#9C9184',True,1,math.pi/2),'kok':GOLV,'bad':KAKEL,'wc':KAKEL,'badrum':KAKEL,'entre':KAKK}
 RF0={'balkong':'#8FC79A','matsal':'#F0C95A','huvudsovrum':'#A79AE0','kok':'#F2A65E','bad':'#6CCBD8','hallen':'#C3CDD6','entre':'#9CC8EC','wc':'#7FD3BE','badrum':'#6BB4E0','vardagsrum':'#F08C78','jewel':'#EBA3CB','sovrum':'#B4DA6E','kimmi':'#86A0F5'}
 def fm_(r): return mat('g_'+r,RF0.get(r,'#C3CDD6'),.6)
 for g in D['golv']:
@@ -285,6 +289,8 @@ R.resolution_x=int(1700*Q); R.resolution_y=int(1400*Q); R.engine='CYCLES'; S.cyc
 R.use_persistent_data=False
 R.film_transparent=True; S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'; S.view_settings.exposure=.35 if DAG else .6
 R.image_settings.file_format='PNG'; R.image_settings.color_mode='RGBA'
-ut='/home/user/pad3/lager'+('-t' if Q<.6 else '-2x' if Q>1 else '')+('-tom' if TOM else '')+('-s%d'%SIDA if SIDA else ''); os.makedirs(ut,exist_ok=True)
-for r in (['dag'] if DAG else (sys.argv[3].split(',') if len(sys.argv)>3 and sys.argv[3]!='tom' else ['bas','tv']+list(LM))):
-    satt(r); R.filepath=f'{ut}/{r}.png'; bpy.ops.render.render(write_still=True); print('KLAR',r,flush=True)
+ut='/home/user/pad3/lager'+('-t' if Q<.6 else '-2x' if Q>1 else '')+('-tom' if TOM else '')+('-vitt' if VITT else '')+('-s%d'%SIDA if SIDA else ''); os.makedirs(ut,exist_ok=True)
+for r in (['dag'] if DAG else (sys.argv[3].split(',') if len(sys.argv)>3 and sys.argv[3]!='tom' else (['bas'] if VITT else ['bas','tv']+list(LM)))):
+    satt(r); R.filepath=f'{ut}/{r}.png'
+    if DELBILD: R.use_border=True; R.use_crop_to_border=False; R.border_min_x,R.border_max_x=DELBILD[0],DELBILD[2]; R.border_min_y,R.border_max_y=1-DELBILD[3],1-DELBILD[1]; R.filepath=f'{ut}/{r}-bit.png'
+    bpy.ops.render.render(write_still=True); print('KLAR',r,flush=True)

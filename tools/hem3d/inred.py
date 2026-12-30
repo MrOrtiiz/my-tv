@@ -37,7 +37,10 @@ if LAGE == 'golv':
                 if y.contains(q): r = k + 1; break
         return max(0, min(254, round(p[2] * 100))), r
     mx, my = scr(cx, -cy, .3); W2, H2 = 2760, 2272
-    Z, T = stralar(W2, H2, mx - W2 / 2, my - H2 / 2, visa)
+    if os.environ.get('DELBILD'):   # bara en bit görs om, resten är som förut
+        bx = [int(float(v) * w) for v, w in zip(os.environ['DELBILD'].split(','), (W2, H2, W2, H2))]; gam = np.asarray(Image.open(UT + 'hus-z%s.png' % ('-s%d' % SIDA if SIDA else ''))).copy(); Z, T = gam[..., 0], gam[..., 1]
+        Z[bx[1]:bx[3], bx[0]:bx[2]], T[bx[1]:bx[3], bx[0]:bx[2]] = stralar(bx[2] - bx[0], bx[3] - bx[1], mx - W2 / 2 + bx[0], my - H2 / 2 + bx[1], visa)
+    else: Z, T = stralar(W2, H2, mx - W2 / 2, my - H2 / 2, visa)
     Image.merge('RGB', [Image.fromarray(Z), Image.fromarray(T), Image.fromarray(np.zeros_like(Z))]).save(UT + 'hus-z%s.png' % ('-s%d' % SIDA if SIDA else '')); json.dump(namn, open(UT + 'hus-z.json', 'w')); print('KLAR golv', namn); sys.exit()
 
 # Allt utom solen, himlen och kameran bort; ett golv som bara tar emot skuggor
@@ -708,8 +711,127 @@ for c_ in LF:
     ny('bad-stort-' + c_, 'Tvättställ med lådor', BAD, .8, .46, 1.0, 'storage', 4, lambda c_=c_: handfat(.8, .46, c_)); ny('bad-litet-' + c_, 'Litet tvättställ', BAD, .45, .36, 1.0, 'storage', 4, lambda c_=c_: handfat(.45, .36, c_)); ny('bad-bank-' + c_, 'Bänkskåp', BAD, 1.3, .45, .86, 'storage', 4, lambda c_=c_: badbank(c_)); ny('bad-hog-' + c_, 'Högskåp', BAD, .4, .35, 1.24, 'storage', 4, lambda c_=c_: hogskap(c_))
 for i_, n_, b_, d_, h_, v_, f_ in (('toalett', 'Toalett', .38, .68, .81, 4, lambda: toalett(False)), ('toalett-vagg', 'Vägghängd toalett', .38, .56, 1.02, 4, lambda: toalett(True)), ('badkar', 'Badkar', 1.5, .7, .73, 4, lambda: badkar(False)), ('badkar-fri', 'Fristående badkar', 1.7, .82, .95, 4, lambda: badkar(True)), ('dusch', 'Duschhörna', .9, .9, 1.9, 4, dusch), ('tvattmaskin', 'Tvättmaskin', .6, .62, .85, 4, lambda: maskin(nolla(), 0, False)), ('torktumlare', 'Torktumlare', .6, .62, .85, 4, lambda: maskin(nolla(), 0, True)),
     ('tvattpelare', 'Tvättmaskin och torktumlare', .6, .62, 1.7, 4, tvattpelare), ('handdukstork', 'Handdukstork', .5, .1, 1.24, 4, handdukstork), ('spegelskap', 'Spegelskåp', .7, .14, 1.24, 4, spegelskap), ('tvattkorg', 'Tvättkorg', .4, .4, .56, 1, tvattkorg)): ny('bad-' + i_, n_, BAD, b_, d_, h_, 'storage', v_, f_)
+# Ytterdörren, badrummen och toaletten efter Yuris bilder 2026-12-30 (måtten uppskattade ur fotona)
+def yuri_ytterdorr():   # hans foton: slät dörr i mörkt trä, vit karm, brevinkast, två lås, handtag och krans utåt, ringklocka med kamera på karmen
+    o = nolla(); k = mat('karm', '#EDEBE6', .5); b, h = .775, 2.08; t = mat('dorrblad', '#38200F', .45); T = [mat('dorrtra%d' % i, c, .45) for i, c in enumerate(('#3A2013', '#2F190E', '#432718', '#351D11'))]
+    for s in (-1, 1):
+        o.box(s * (b / 2 - .03), 0, .06, .27, 0, h, k, .004)
+        for y in (-.142, .142): o.box(s * (b / 2 - .012), y, .11, .014, 0, h + .03, k, .003)
+    o.box(0, 0, b - .122, .268, h - .06, h - .001, k, .003); o.box(0, 0, b - .122, .2, .001, .025, EKM, .003)
+    for y in (-.142, .142): o.box(0, y, b - .136, .013, h - .05, h + .029, k, .003)
+    B = b - .126; o.box(0, -.06, B, .05, .026, h - .062, t, .002)
+    for i in range(24):   # stående ådring
+        x = -B / 2 + B * (i + .5) / 24
+        for y in (-.0865, -.0335): o.box(x, y, B / 24, .003, .028, h - .064, T[(i * 7 + i // 3) % 4], 0)
+    for y, s in ((-.089, -1), (-.031, 1)):   # handtaget sitter till höger utifrån (här -x), gångjärnen till vänster
+        o.box(-.265, y + s * .004, .045, .008, .98, 1.05, KROM(), .003); pinne(o, (-.265, y, 1.015), (-.265, y + s * .05, 1.015), .01, .01, KROM()); o.box(-.215, y + s * .05, .12, .016, 1.005, 1.025, KROM(), .005)
+        for z in (1.13, 1.52): pinne(o, (-.265, y, z), (-.265, y + s * .015, z), .024, .022, KROM(), 20)
+    o.box(.02, -.093, .24, .012, .78, .87, KROM(), .003); o.box(.02, -.1, .2, .006, .825, .85, STAL(), .001); pinne(o, (0, -.086, 1.53), (0, -.095, 1.53), .008, .008, KROM())
+    random.seed(7); g = [mat('gran%d' % i, c, .9) for i, c in enumerate(('#24402E', '#1B3324', '#33543B'))]
+    for i in range(70): v = random.uniform(0, 6.283); r = random.uniform(.11, .185); x, z = .02 + r * math.cos(v), 1.26 + r * math.sin(v); w = v + random.uniform(-.9, .9); pinne(o, (x, -.1, z), (x + .06 * math.cos(w), -.115, z + .06 * math.sin(w)), .014, .004, g[i % 3], 6)
+    for i in range(9): v = i * .7 + .3; pinne(o, (.02 + .15 * math.cos(v), -.115, 1.26 + .15 * math.sin(v)), (.02 + .15 * math.cos(v), -.13, 1.26 + .15 * math.sin(v)), .013, .008, (VIT, mat('kransband', '#B5623A', .8))[i % 2], 10)
+    o.box(-b / 2 + .012, -.158, .045, .018, 1.18, 1.34, VIT, .008); o.box(-b / 2 + .012, -.168, .04, .006, 1.285, 1.33, SVART, .003)
+def yuri_trapphus():   # trapphuset utanför dörren, efter hans foton: gråspräckligt stengolv, trappan ner och upp med svart räcke, hissen
+    o = nolla(); B, D = 4.3, 4.32   # x från dörrväggen, y från badrumsväggen till toalettväggen
+    X, Y = lambda x: x - B / 2, lambda y: y - D / 2
+    def r(x0, x1, y0, y1, z0, z1, m, bev=0): o.box(X((x0 + x1) / 2), Y((y0 + y1) / 2), x1 - x0, y1 - y0, z0, z1, m, bev)
+    S = [mat('terrazzo%d' % i, c, .55, bump=90) for i, c in enumerate(('#8B8783', '#817D7A', '#918E89'))]; ST = mat('trappsten', '#7C7876', .6, bump=90); FOG = mat('terrafog', '#66625F', .8); GUL, VI = mat('trappgul', '#E3BE8A', .7), mat('trappvit', '#E6E1D8', .7)
+    r(0, B, 2.78, D, .0005, .012, FOG)
+    n, m = 14, 5
+    for i in range(n):
+        for j in range(m): r(B * i / n + .004, B * (i + 1) / n - .004, 2.78 + (D - 2.78) * j / m + .004, 2.78 + (D - 2.78) * (j + 1) / m - .004, .002, .016, S[(i * 5 + j * 3 + i * j) % 3])
+    for i in range(8):   # ner: varje steg mörkare, djupet går inte att visa under golvet
+        c = max(.16, 1 - .115 * (i + 1)); q = '#%02X%02X%02X' % tuple(int(v * c) for v in (124, 120, 118)); r(.06, 1.02, 2.775 - .27 * (i + 1) + .006, 2.775 - .27 * i, .0005, .014 - .0012 * i, mat('ner%d' % i, q, .8))
+    r(0, .055, .05, 2.77, .0005, 1.35, VI); r(.0005, .062, .06, 2.765, .001, 1.05, GUL)
+    for i in range(8): r(1.12, 2.1, 2.7 - .27 * (i + 1), 2.7 - .27 * i + .025, .001, .165 * (i + 1), ST, .008)   # upp
+    r(1.06, 1.115, .54, 2.76, .001, .05, ST); r(2.104, 2.2, .05, 2.76, .001, 1.35, GUL)
+    for x in (1.09,):
+        for i in range(12): y = 2.72 - .19 * i; z = max(.05, .165 * (2.7 - y) / .27); pinne(o, (X(x), Y(y), z - .02), (X(x), Y(y), z + .86), .008, .008, SVART, 8)
+        pinne(o, (X(x), Y(2.76), .9), (X(x), Y(.63), .9 + .165 * 2.07 / .27), .02, .02, SVART, 12); pinne(o, (X(x), Y(2.76), .02), (X(x), Y(2.76), .9), .016, .016, SVART, 12)
+    x0, x1 = 2.2, B; r(x0, x1, 1.2, 2.62, .001, 1.35, GUL); r(x0 + .35, x1 - .25, 2.621, 2.65, .012, 1.349, STAL()); w = (x1 - x0 - .72) / 4   # hissen
+    for i in range(4): r(x0 + .41 + w * i + .004, x0 + .41 + w * (i + 1) - .004, 2.651, 2.662, .014, 1.345, mat('hissdorr%d' % (i % 2), ('#9C9791', '#8B867F')[i % 2], .35, metal=.6))
+    r(x0 + .15, x0 + .27, 2.621, 2.633, .92, 1.1, STAL()); r(x0 + .185, x0 + .235, 2.6335, 2.636, 1.0, 1.06, mat('hissljus', '#7FC4FF', .4, emit=1.2)); r(x0 + .3, x1 - .2, 2.663, 2.78, .001, .02, STAL())
+def fronter(o, b, d, z0, z1, delar, m):   # lådor med vita greppflikar överst
+    z = z0
+    for i, a in enumerate(delar):
+        h = (z1 - z0) * a; o.box(0, d / 2 - .012, b, .018, z + .002, z + h - .003, m, .002); o.box(0, d / 2 + .003, min(.14, b * .3), .014, z + h - .026, z + h - .012, PORS, .004); z += h
+def yuri_tvattstall(b, d, kran_x=0):   # hängande, vita lådor, tjockt handfat med rektangulär ho
+    o = nolla(); m = lucka('vit'); o.box(0, -.012, b - .04, d - .04, .28, .74, m, .002); fronter(o, b - .04, d - .012, .28, .738, (.5, .5), m); o.box(0, 0, b, d, .74, .84, PORS, .014, 4)
+    hx, hb = (.06, b * .56) if kran_x else (0, b * .62); o.box(hx, .03, hb, d * .56, .8395, .8415, VT(), .0009, 1); o.cyl(hx, .03, .018, .8415, .8425, KROM(), 0, n=20); kran(o, kran_x, -d / 2 + .06 if not kran_x else -.02, .84, KROM())
+def yuri_bank():   # vit bänk med ekskiva och två släta luckor
+    o = nolla(); b, d, h = 1.4, .5, .9; m = lucka('vit'); o.box(0, -.012, b - .02, d - .05, .07, h - .03, m, .002); o.box(0, -.04, b - .06, d - .12, 0, .07, GRAF, 0); o.box(0, 0, b, d, h - .03, h, tra('bankek', '#A67C50', '#C9A272'), .002)
+    for x0, x1 in ((-b / 2 + .012, .13), (.134, b / 2 - .012)): o.box((x0 + x1) / 2, d / 2 - .026, x1 - x0, .018, .074, h - .034, m, .002)
+def yuri_bankskap():   # väggskåpet över bänken med två korgar ovanpå
+    o = nolla(); m = lucka('vit'); b, d, z0, z1 = 1.25, .35, 1.4, 1.85; o.box(0, -.01, b, d - .02, z0, z1, m, .002)
+    for x0, x1 in ((-b / 2 + .002, .1), (.104, b / 2 - .002)): o.box((x0 + x1) / 2, d / 2 - .01, x1 - x0, .018, z0 + .002, z1 - .002, m, .002)
+    k = mat('repkorg', '#CDBCA3', .95, bump=120)
+    for x in (.02, .4): o.box(x, 0, .34, .27, z1 + .002, z1 + .24, k, .05, 5); o.box(x, 0, .27, .2, z1 + .2, z1 + .243, mat('repkorg2', '#8F7E68', .95), .02)
+def yuri_badkar():   # emaljerat badkar på fötter, duschdraperi vid tvättmaskinen, blandare och duschstång i andra änden
+    o = nolla(); b, d = 1.5, .7; o.box(0, 0, b, d, .5, .56, PORS, .025, 5); o.box(0, 0, b - .16, d - .14, .18, .52, PORS, .1, 6)
+    for x in (-.52, .52):
+        for y in (-.2, .2): o.box(x, y, .06, .06, 0, .24, PORS, .012)
+    P = []
+    for cx_, cy_, a0 in ((b / 2 - .2, d / 2 - .19, 0), (-b / 2 + .2, d / 2 - .19, 90), (-b / 2 + .2, -d / 2 + .19, 180), (b / 2 - .2, -d / 2 + .19, 270)):
+        for t in range(9): a = math.radians(a0 + t * 11.25); P.append(o.pt(cx_ + .13 * math.cos(a), cy_ + .12 * math.sin(a)))
+    prism(P, .56, .5615, VT(), 0); o.cyl(b / 2 - .36, 0, .025, .5615, .563, KROM(), 0, n=20); s = 1
+    pinne(o, (s * (b / 2 - .03), -.05, .8), (s * (b / 2 - .03), -.05, 1.9), .011, .011, KROM()); o.box(s * (b / 2 - .05), -.05, .05, .28, .8, .845, KROM(), .012); pinne(o, (s * (b / 2 - .03), -.05, 1.8), (s * (b / 2 - .16), -.05, 1.76), .012, .012, KROM()); pinne(o, (s * (b / 2 - .16), -.05, 1.775), (s * (b / 2 - .17), -.05, 1.75), .05, .055, KROM(), 24)
+    c = tyg('draperi', '#B5A598')
+    for i in range(7): o.cyl(-b / 2 + .035 + .045 * i, d / 2 + .02 + (.012 if i % 2 else -.012), .032, .1, 1.92, c, .01, n=20)
+    pinne(o, (-b / 2, d / 2 + .02, 1.94), (b / 2, d / 2 + .02, 1.94), .011, .011, KROM())
+    o.box(.12, d / 2 + .006, .42, .02, .3, .585, tyg('badhandduk', '#A2958A'), .008); o.box(.12, d / 2 - .03, .42, .09, .561, .585, tyg('badhandduk', '#A2958A'), .008)
+def yuri_toalettlada():   # vägghängd toalett på låda med spolknapp, två flätade korgar ovanpå
+    o = nolla(); D = .76; y = D / 2 - .235; bak = -D / 2 + .1; w = mat('wclada', '#EFECE4', .6); o.box(0, bak, .58, .2, 0, 1.14, w, .002); o.box(0, bak + .104, .25, .012, .88, 1.04, mat('spol', '#D9DCDE', .3), .003)
+    for x in (-.06, .06): o.box(x, bak + .112, .1, .005, .9, 1.02, PORS, .002)
+    o.cyl(0, y - .02, .15, .14, .32, PORS, .05, ry=.2); o.box(0, bak + .2, .28, .22, .16, .37, PORS, .04); o.cyl(0, y, .185, .29, .41, PORS, .03, ry=.235); o.cyl(0, y, .18, .41, .438, VIT, .012, ry=.23); o.box(0, y - .2, .3, .06, .41, .44, VIT, .01)
+    for x, r, c in ((-.14, .1, '#B79A70'), (.13, .085, '#A07A48')):
+        for i in range(8): o.cyl(x, bak, r + (.004 if i % 2 else 0), 1.142 + .018 * i, 1.142 + .018 * (i + 1), mat('wckorg' + c, c, .95), .004, n=30)
+        o.cyl(x, bak, r + .008, 1.286, 1.305, mat('wclock' + c, c, .95), .006, n=30)
+def yuri_dusch():   # duschhörna i glas med snedställd dörr, kromade stolpar, takdusch. Hörnet ligger bak till höger, som i badrummet
+    o = nolla(); b = .92; g = mat('duschglas2', '#C6D8D8', .05, trans=.78); h = 1.9; c = KROM(); e = b / 2; s = .5   # väggarna: baksidan (y = -e) och höger (x = e)
+    o.cyl(.05, .0, .07, .001, .006, STAL(), .001, n=32)
+    def glas(x0, y0, x1, y1):
+        n_ = math.hypot(x1 - x0, y1 - y0); tx, ty = -(y1 - y0) / n_ * .004, (x1 - x0) / n_ * .004
+        prism([o.pt(x0 + tx, y0 + ty), o.pt(x1 + tx, y1 + ty), o.pt(x1 - tx, y1 - ty), o.pt(x0 - tx, y0 - ty)], .012, h, g, 0)
+        for z in (.006, h): pinne(o, (x0, y0, z), (x1, y1, z), .007, .007, c)
+    P = [(-e, -e + .02), (-e, .04), (-.04, e), (e - .02, e)]
+    for p, q in zip(P, P[1:]): glas(*p, *q)
+    for i, (x, y) in enumerate(P): pinne(o, (x, y, 0), (x, y, h + .02), .02 if i in (0, 3) else .01, .02 if i in (0, 3) else .01, c, 20)
+    pinne(o, (-.2, .27, .95), (-.2, .27, 1.12), .012, .012, c)
+    x = e - .05; pinne(o, (x, -.1, .95), (x, -.1, 2.05), .011, .011, c); pinne(o, (x, -.1, 2.05), (x - .3, -.1, 2.05), .011, .011, c); o.cyl(x - .3, -.1, .12, 2.01, 2.03, c, .004); o.box(x, -.1, .05, .3, .95, .995, c, .012); o.box(x - .01, .08, .09, .2, .5, .52, c, .003); o.box(x - .01, .08, .06, .16, .521, .68, mat('flaskor', '#46637F', .4), .02)
+def yuri_ljusspegel():   # spegelskåp med ljuslist och hylla nertill
+    o = nolla(); b, z0, z1 = .8, 1.02, 1.95; o.box(0, 0, b, .15, z0, z1, VIT, .003); o.box(0, .0765, b - .02, .004, z0 + .17, z1 - .01, mat('spegelljus', '#FFFFFF', .4, emit=1.4), 0)
+    for x in (-1, 1): o.box(x * (b / 4 - .013), .08, b / 2 - .032, .005, z0 + .19, z1 - .035, mat('spegel', '#B4C3CC', .12), 0)
+    o.box(0, .0765, b - .05, .003, z0 + .02, z0 + .15, mat('hyllskugga', '#C9CBCB', .8), 0)
+def yuri_pall(): o = nolla(); m = mat('pall', '#B8B3AA', .5); o.box(0, 0, .36, .26, .19, .23, m, .018, 5); [o.box(x * .13, 0, .1, .27, 0, .2, m, .03, 5) for x in (-1, 1)]; o.box(0, 0, .05, .025, .2295, .231, GRAF, .0004)
+def yuri_filtkorg():
+    o = nolla(); a, b = mat('filt', '#83715F', .95, bump=120), mat('filt2', '#6F5F50', .95, bump=120)
+    for i in range(5):
+        for s in (-1, 1):
+            for j in range(5): o.box(-.18 + .09 * j, s * .165, .088, .02, .075 * i, .075 * i + .073, a if (i + j) % 2 else b, .006)
+            for j in range(4): o.box(s * .225, -.12 + .08 * j, .02, .078, .075 * i, .075 * i + .073, b if (i + j) % 2 else a, .006)
+    o.box(0, 0, .43, .31, .005, .03, b, 0)
+def yuri_nisch():   # den höga öppna hyllan i ek i hallen, med plattan på väggen
+    o = nolla(); t = tra('nischek', '#8F7550', '#B39870'); b, d, h = .95, .36, 2.4; o.box(0, -d / 2 + .008, b - .05, .014, .001, h - .001, t, 0)
+    for s in (-1, 1): o.box(s * (b / 2 - .012), 0, .024, d, 0, h, t, .002)
+    for z in (.1, .46, 1.72, 2.05, h - .024): o.box(0, .003, b - .05, d - .012, z, z + .022, t, .001)
+    o.box(0, d / 2 - .02, b - .05, .015, 0, .099, t, 0); o.box(-.02, -d / 2 + .03, .34, .024, 1.28, 1.51, SVART, .006); o.box(-.02, -d / 2 + .043, .3, .003, 1.3, 1.49, mat('plattskarm', '#5D86C9', .3, emit=.5), 0)
+    for x, r in ((-.1, .055), (.16, .07)): o.cyl(x, .02, r, .483, .75, mat('nischvas', '#3B3E42', .25), .02, n=32)
+    for x in (-.18, 0, .16): o.cyl(x, .02, .045, 1.743, 1.86, mat('ljuslykta', '#8A7457', .2, emit=.25), .004, n=28)
+    o.box(-.24, .02, .24, .2, .123, .27, mat('nischkorg', '#C8B594', .95, bump=120), .02); o.cyl(.2, .02, .12, .123, .28, mat('nischkorg2', '#A98F68', .95, bump=120), .03)
+def yuri_wchylla():   # svart ram med hyllplan i trä
+    o = nolla(); b, d, z0, z1 = .6, .15, 1.0, 1.35
+    for y in (-d / 2 + .008, d / 2 - .008):
+        for z in (z0, z1 - .014): o.box(0, y, b, .014, z, z + .014, SVART, .001)
+        for s in (-1, 1): o.box(s * (b / 2 - .007), y, .0138, .0138, z0 + .0145, z1 - .0145, SVART, .001)
+    o.box(0, 0, b - .03, d - .034, z0 + .05, z0 + .07, tra('wcek', '#A67C50', '#C9A272'), .002)
+    for x, h, c in ((-.18, .05, '#C98F7A'), (.0, .06, '#B4543F'), (.2, .19, '#2A2C2F')): o.box(x, 0, .1, .07, z0 + .071, z0 + .071 + h, mat('wcburk' + c, c, .4), .01)
+for i_, n_, b_, d_, h_, v_, f_ in (('ytterdorr', 'Ytterdörr', .8, .3, 2.1, 4, yuri_ytterdorr), ('trapphus', 'Trapphuset', 4.3, 4.32, 1.9, 4, yuri_trapphus), ('tvattstall-stort', 'Tvättställ med två lådor', 1.0, .48, .98, 4, lambda: yuri_tvattstall(1.0, .48)), ('tvattstall-mellan', 'Tvättställ, 65 cm', .65, .46, .98, 4, lambda: yuri_tvattstall(.65, .46)), ('tvattstall-litet', 'Litet tvättställ', .45, .3, .98, 4, lambda: yuri_tvattstall(.45, .3, -.15)),
+        ('bank', 'Vit bänk med ekskiva', 1.4, .5, .9, 4, yuri_bank), ('bankskap', 'Väggskåp med korgar', 1.25, .35, 2.09, 4, yuri_bankskap), ('badkar', 'Badkar med draperi', 1.5, .76, 1.95, 4, yuri_badkar), ('toalettlada', 'Toalett på låda', .58, .76, 1.31, 4, yuri_toalettlada), ('dusch', 'Duschhörna i glas', .92, .92, 2.05, 4, yuri_dusch),
+        ('ljusspegel', 'Spegelskåp med ljus', .8, .16, 1.95, 4, yuri_ljusspegel), ('pall', 'Pall', .36, .27, .23, 2, yuri_pall), ('filtkorg', 'Flätad filtkorg', .47, .35, .38, 2, yuri_filtkorg), ('nisch', 'Hög öppen hylla med plattan', .95, .36, 2.4, 4, yuri_nisch), ('wchylla', 'Svart hylla', .6, .15, 1.35, 4, yuri_wchylla)):
+    ny('yuri-' + i_, n_, MM if i_ not in ('ytterdorr', 'trapphus') else '', b_, d_, h_, 'storage', v_, f_)
 FASTA = [['kok-1', 'kok-disk-greige', 7.074, 6.6, 90], ['kok-2', 'kok-spis-greige', 7.074, 5.165, 90], ['kok-3', 'kok-skap-greige', 7.074, 4.53, 90], ['kok-4', 'kok-kyl-greige', 5.31, 6.95, 270], ['kok-5', 'kok-ugn-greige', 5.31, 5.875, 270], ['kok-6', 'kok-vin-greige', 5.31, 5.0, 270],
-    ['bad-1', 'bad-tvattpelare', 9.45, 2.3, 90], ['bad-2', 'bad-stort-vit', 8.43, 4.12, 180], ['bad-3', 'bad-badkar', 9.41, 3.64, 90], ['bad-4', 'bad-bank-vit', 8.11, 2.58, 270], ['wc-1', 'bad-toalett', 9.05, 9.817, 90], ['wc-2', 'bad-litet-vit', 8.35, 9.62, 0], ['badrum-1', 'bad-stort-vit', 10.72, 9.77, 0]]
+    ['bad-1', 'bad-tvattpelare', 9.45, 2.3, 90], ['bad-2', 'yuri-tvattstall-stort', 8.43, 4.28, 180], ['bad-3', 'yuri-badkar', 9.52, 3.74, 90], ['bad-4', 'yuri-bank', 7.99, 2.5, 270], ['wc-1', 'yuri-toalettlada', 9.15, 9.84, 90], ['wc-2', 'yuri-tvattstall-litet', 8.42, 9.45, 0],
+    ['badrum-1', 'yuri-tvattstall-mellan', 10.62, 9.64, 0], ['badrum-2', 'yuri-dusch', 11.495, 9.87, 0], ['badrum-3', 'bad-toalett-vagg', 11.68, 10.95, 90], ['dorr-1', 'yuri-ytterdorr', 7.71, 8.75, 90], ['dorr-2', 'yuri-trapphus', 10.0, 7.02, 0]]   # dorr-1 går inte att ta bort (hem3d.js)
 for f_, n_ in (('beige', 'beige'), ('gra', 'grå'), ('bla', 'blå')):
     ny('soffa3-' + f_, 'Soffa, 3 platser, ' + n_, 'Soffor', 2.3, .95, .8, 'sofa', 4, lambda f_=f_: soffa(2.3, .95, f_, 3))
 for f_, n_ in (('beige', 'beige'), ('gra', 'grå')):

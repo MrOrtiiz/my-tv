@@ -3,7 +3,7 @@
 - `dag`, `kvall`, `skugga`, `l-<rum>`: lägenheten, renderad i Blender ur `tv/hus3d-modell.js` (`tools/hem3d/lager.py`, sedan `plan.py`). Egna bilder.
 - `holo`, `uggla-holo`, `uggla-sken`, `kagla`: hologrammet, gjort av ugglan i `shared/uggla/` (`tools/hem3d/uggla.py`). Egna bilder.
 - `regn*`, `sno*`, `slojor`, `stjarnor`, `blixt*`: ritade av `tools/hem3d/vader.py`. Egna bilder.
-- `v-<väder>` och den suddiga `v-<väder>-g`: foton, beskurna och färgjusterade i `tools/hem3d/vader.py`:
+- `v-<väder>`, den lilla `v-<väder>-l` (väderrutan på startsidan) och den suddiga `v-<väder>-g`: foton, beskurna och färgjusterade i `tools/hem3d/vader.py`:
 
 | Fil | Foto | Fotograf | Licens |
 |---|---|---|---|
