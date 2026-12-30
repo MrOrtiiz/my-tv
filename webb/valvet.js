@@ -721,7 +721,9 @@
       p.disabled = !snaps[d.s] || !g || !!busyTv[d.s];
       p.title = !snaps[d.s] ? 'Kolla TV:n först' : !g ? 'Välj grupp först' : '';
       p.onclick = function () { push(d); };
-      if (g === 'hemma' && d.name === 'Projektorn') {   // hjärnan: bara projektorn än så länge
+      // Hjärnan: bara projektorn än så länge. Namnet i Connect kan vara vad som helst, så knappen visas också för TV:ar
+      // hemma som har hjärnans kod (snapshot med hjarnan); TV:n själv säger nej om den inte är projektorn.
+      if (g === 'hemma' && (/projektor|freestyle/i.test(d.name || '') || (snaps[d.s] && 'hjarnan' in snaps[d.s]))) {
         var hb = el('button', snaps[d.s] && snaps[d.s].hjarnan ? 'btn' : 'pri', row, snaps[d.s] && snaps[d.s].hjarnan ? 'Koppla hjärnan igen' : 'Koppla hjärnan');
         hb.disabled = !!busyTv[d.s];
         hb.title = 'Projektorn hämtar sedan sina nycklar från hjärnan på Mac minin (valvet finns kvar som reserv)';
