@@ -70,16 +70,21 @@ async def run(p, quality):
     # Inredningen: vägg och möbel sparas, målas i bilden och kan ångras
     klick = lambda sel, t: ev("([q,t])=>{var l=[].filter.call(document.querySelectorAll(q),function(e){return e.textContent.trim()===t||e.getAttribute('aria-label')===t}); if(l[0]) l[0].click(); return l.length}", [sel, t])
     inr = "JSON.parse(localStorage.getItem('fmtv.prefs'))['hus.mobler']"; farg = "(function(){var c=document.querySelector('.h3-nara'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var i=0;i<d.length;i+=4)if(d[i+3]>200&&d[i+2]>d[i]+20&&d[i]<110)n++;return n})()"
-    b = await pg.locator('.h3-hus').bounding_box(); await pg.touchscreen.tap(b['x'] + 389 * b['width'] / 1380, b['y'] + 589 * b['height'] / 1136); await pg.wait_for_timeout(900); hick = []
+    hick = []
     async def nere(route):   # nätet hickar: varje bild i inredningen misslyckas en gång
         u = route.request.url.split('?')[0]
         if u in hick: await route.continue_()
         else: hick.append(u); await route.abort()
     await ctx.route('**/hem3d/inred/tom-vardagsrum*', nere)
+    b = await pg.locator('.h3-hus').bounding_box(); await pg.touchscreen.tap(b['x'] + 389 * b['width'] / 1380, b['y'] + 589 * b['height'] / 1136); await pg.wait_for_timeout(900)
     await klick('.h3-pill', 'Inred rummet'); await pg.wait_for_timeout(3500); await bild('inred0'); fore = await ev(farg)
     rec('en bild som inte kommer fram hämtas igen', len(hick) == 1 and not await ev("!!document.querySelector('.s3-fel')")); await ctx.unroute('**/hem3d/inred/tom-vardagsrum*', nere)
+    # Yuri 2026-12-30: "Ta bort alla möbler från alla rum". Det som stod där syns bara igen med Återställ rummet
+    rec('rummen är tomma från början', await ev("document.querySelectorAll('.s3-bort').length") == 0)
+    await klick('.s3-scener .h3-pill', 'Återställ rummet'); await pg.wait_for_timeout(1500); kvar = await ev("HEM3D_INRED.start.filter(function(s){return !(%s.andra[s[0]]||{}).bort}).map(function(s){return s[0]})" % inr)
+    rec('Återställ rummet ställer bara tillbaka det rummet', 4 < len(kvar) < 14 and not [k for k in kvar if k.split(':')[0] not in ('vardagsrum', 'matta', 'vaxt', 'lampa')], kvar)
     antal = await ev("document.querySelectorAll('.s3-bort').length"); await ev("document.querySelector('.s3-bort').click()"); await pg.wait_for_timeout(1200)
-    rec('Ta bort i listan tar bort en befintlig möbel', antal > 4 and await ev("document.querySelectorAll('.s3-bort').length") == antal - 1 and await ev("Object.keys(%s.andra).length" % inr) == 1, antal)
+    rec('Ta bort i listan tar bort en befintlig möbel', antal > 4 and await ev("document.querySelectorAll('.s3-bort').length") == antal - 1 and await ev("Object.keys(%s.andra).filter(function(k){return /^(vardagsrum|matta|vaxt|lampa):/.test(k)}).length" % inr) > 0, antal)
     await klick('.s3-scener .h3-pill', 'Ångra'); await pg.wait_for_timeout(700); rec('och Ångra ställer tillbaka den', await ev("document.querySelectorAll('.s3-bort').length") == antal)
     await klick('.s3-flikar .h3-scen', 'Väggar'); await pg.wait_for_timeout(300); await klick('.s3-farg', 'Havsblå'); await pg.wait_for_timeout(1500); efter = await ev(farg)
     rec('väggen målas i bilden', efter > fore + 10000, '%s -> %s' % (fore, efter))

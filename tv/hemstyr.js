@@ -1436,12 +1436,20 @@ var HemStyr = (function () {
   var EXTRA_ORDNING = ['sang', 'dubbelsang', 'rakSoffa', 'fatolj', 'soffbord', 'matbord', 'skrivbord', 'tv', 'byra'];
   var EXTRA_NAMN = {sang: 'Säng', dubbelsang: 'Dubbelsäng', rakSoffa: 'Soffa', fatolj: 'Fåtölj', soffbord: 'Soffbord', matbord: 'Matbord',
     skrivbord: 'Skrivbord', tv: 'TV', byra: 'Byrå'};
+  var STOD_HAR = {balkong: [0, 1, 2], matsal: [0, 1, 2, 3, 4, 5, 6, 7, 8], huvudsovrum: [0, 1, 2, 3, 4], kok: [13, 14, 15, 16, 17, 18], hallen: [0, 1, 2], vardagsrum: [0, 1, 2, 3, 4, 5], jewel: [0, 1], sovrum: [0, 1, 2, 3, 4, 5, 6], kimmi: [0, 1, 2, 3, 4, 5, 6, 7], matta: [0, 1, 2, 3, 4, 5, 6], vaxt: [0, 1, 2, 3, 4, 5, 6], lampa: [0, 1]};   // möblerna från skanningen och de som ritats till
   /** Möblernas ändringar (Prefs 'hus.mobler', i valvet): {v: 2, andra: {nyckel: {x, y, r, bort}}, extra: [{t, x, y, r}]}. */
   function husAndringar() {
     var m = prefsObj()['hus.mobler'];
     if (!m || m instanceof Array || m.v !== 2) m = {v: 2, andra: {}, extra: []};
     // + från husportalen (webb/huset.html, 2026-12-20): rum {område: {namn, farg}} och plan {vaggar, fonster} (rättad ritning)
-    return {v: 2, andra: m.andra || {}, extra: m.extra || [], rum: m.rum || {}, plan: m.plan || null};
+    var andra = m.andra || {}, extra = m.extra || [], a, i;
+    // Yuri 2026-12-30: "Ta bort alla möbler från alla rum". Allt som stod där räknas som borttaget en gång; märket 'tomt:1' följer
+    // med nästa ändring som sparas, så det han ställer in sedan står kvar. Väggfärger, kök och badrum rörs inte.
+    if (!andra['tomt:1']) {
+      andra = {'tomt:1': {bort: true}}; extra = [];
+      for (a in STOD_HAR) for (i = 0; i < STOD_HAR[a].length; i++) andra[a + ':' + STOD_HAR[a][i]] = {bort: true};
+    }
+    return {v: 2, andra: andra, extra: extra, rum: m.rum || {}, plan: m.plan || null};
   }
 
   /** Ritningen: Three.js i 3D (tv/hus3d-gl.js) när plattan klarar WebGL, annars canvas (tv/hus3d.js); 2D och

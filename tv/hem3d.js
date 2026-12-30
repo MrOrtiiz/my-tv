@@ -209,10 +209,10 @@ var Hem3D = (function () {
     g.drawImage(bg, 0, 0, ruta[2], ruta[3]);
     g.globalCompositeOperation = 'lighter';   // ljus läggs ihop, som riktiga lampor
     for (var k = 0; k < ljus.length; k++) {
-      var b = eget ? HEM3D_INRED.ljus[ljus[k][0]] : PLAN[ljus[k][0]].l;
+      var b = HEM3D_INRED.ljus[ljus[k][0]];
       if (!b) continue;
       g.globalAlpha = ljus[k][1] * (morkBild() ? 1 : 0.42);
-      g.drawImage(bilder[ljusfil(ljus[k][0], eget)], (b[0] - x0) * z, (b[1] - y0) * z, b[2] * z, b[3] * z);
+      g.drawImage(bilder[ljusfil(ljus[k][0])], (b[0] - x0) * z, (b[1] - y0) * z, b[2] * z, b[3] * z);
     }
     // 'lighter' får inte lysa upp det genomskinliga runt huset
     if (eget) lampsken(g, ljus, z, x0, y0);
@@ -220,14 +220,15 @@ var Hem3D = (function () {
     g.globalCompositeOperation = 'destination-in';
     g.drawImage(mask ? bilder[mask] : bg, 0, 0, ruta[2], ruta[3]);
   }
-  function ljusfil(a, eget) { return (eget ? 'inred/l-' : 'l-') + a + '.webp'; }
+  function ljusfil(a) { return 'inred/l-' + a + '.webp'; }
   function ritaHus() {
     var ljus = tanda(), i;
+    if (!window.HEM3D_INRED) ljus = [];   // lampskenet ligger i samma fil som möblerna
     var eget = egen(), nyckel = lage + JSON.stringify(ljus) + eget;
     if (nyckel === sist.hus) return;
     sist.hus = nyckel;
-    var behov = [lage === 'natt' ? 'kvall.webp' : 'dag.webp'], kvar;
-    for (i = 0; i < ljus.length; i++) if (!eget || HEM3D_INRED.ljus[ljus[i][0]]) behov.push(ljusfil(ljus[i][0], eget));
+    var behov = ['inred/tom-' + (lage === 'natt' ? 'k' : 'd') + '.webp'], kvar;   // tomma rum tills den egna inredningen är klar
+    for (i = 0; i < ljus.length; i++) if (HEM3D_INRED.ljus[ljus[i][0]]) behov.push(ljusfil(ljus[i][0]));
     kvar = behov.length + (eget ? 1 : 0);
     var egenbild = null;
     if (eget) satthop('', function (c) { egenbild = c; klar(); });
@@ -479,11 +480,11 @@ var Hem3D = (function () {
   /** Rummet för sig, med det ljus som är tänt just nu. Resten av lägenheten tonas bort när bilden är klar. */
   function ritaNara() {
     if (!iRum()) return;
-    var eget = egen(), b = PLAN[rumA].n, ljus = tanda(), nyckel = rumA + lage + morkBild() + JSON.stringify(ljus) + eget + (vy === 'inred' ? inr.drar : ''), i;
+    var eget = egen(), b = PLAN[rumA].n, ljus = window.HEM3D_INRED ? tanda() : [], nyckel = rumA + lage + morkBild() + JSON.stringify(ljus) + eget + (vy === 'inred' ? inr.drar : ''), i;
     if (nyckel === sist.nara) return;
     sist.nara = nyckel;
-    var behov = ['n-' + rumA + (morkBild() ? '-k' : '-d') + '.webp'], kvar;
-    for (i = 0; i < ljus.length; i++) if (!eget || HEM3D_INRED.ljus[ljus[i][0]]) behov.push(ljusfil(ljus[i][0], eget));
+    var behov = ['inred/tom-' + rumA + (morkBild() ? '-k' : '-d') + '.webp', 'n-' + rumA + (morkBild() ? '-k' : '-d') + '.webp'], kvar;   // n-: rummets mjuka kant
+    for (i = 0; i < ljus.length; i++) if (HEM3D_INRED.ljus[ljus[i][0]]) behov.push(ljusfil(ljus[i][0]));
     kvar = behov.length + (eget ? 1 : 0);
     var egenbild = null;
     if (eget) satthop(rumA, function (c) { egenbild = c; klar(); });
@@ -492,7 +493,7 @@ var Hem3D = (function () {
       var c = n.nara, g = c.getContext('2d');
       c.width = b[2] * 2; c.height = b[3] * 2;
       c.style.left = b[0] + 'px'; c.style.top = b[1] + 'px'; c.style.width = b[2] + 'px'; c.style.height = b[3] + 'px';
-      laggLjus(g, egenbild || behov[0], ljus, [0, 0, c.width, c.height], 2, b[0], b[1], behov[0]);
+      laggLjus(g, egenbild || behov[0], ljus, [0, 0, c.width, c.height], 2, b[0], b[1], behov[1]);
       n.hus.className = 'h3-hus nara';
     }
     for (i = 0; i < behov.length; i++) bild(behov[i], klar);
@@ -860,7 +861,7 @@ var Hem3D = (function () {
             var b = ruta(x.t, x.m, 'Välj ' + x.m.n, function () { inr.val = inr.val === x.k ? '' : x.k; rita(H); }, inr.val === x.k ? ' vald' : '');
             b.appendChild(knapp('h3-scen s3-bort', 'Ta bort', function (ev) { if (ev) ev.stopPropagation(); taBort(x.k); }, 'Ta bort ' + x.m.n)); p.appendChild(b);
           });
-          if (!nu.length) p.appendChild(el('div', 'h3-under s3-tomt', 'Rummet är tomt. Välj möbler under Soffor, Sängar, Bord och de andra knapparna.'));
+          if (!nu.length) p.appendChild(el('div', 'h3-under s3-tomt', 'Rummet är tomt. Välj bland Mina möbler, Soffor, Sängar och de andra knapparna.'));
         } else for (k in m) if (m[k].g === inr.grupp) (function (id, q) {
           var b = ruta(id, q, 'Ställ in ' + q.n, function () { laggTill(id); }); b.appendChild(el('div', 'h3-under', String(Math.round(q.b * 100) / 100).replace('.', ',') + ' × ' + String(Math.round(q.d * 100) / 100).replace('.', ',') + ' m')); p.appendChild(b);
         })(k, m[k]);
