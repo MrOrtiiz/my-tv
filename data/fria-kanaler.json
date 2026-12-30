@@ -1,5 +1,5 @@
 {
- "updated": 1798548264485,
+ "updated": 1798631907326,
  "source": "iptv-org (github.com/iptv-org/iptv)",
  "groups": [
   {
@@ -781,11 +781,6 @@
      "url": "https://cloudvideo.servers10.com:8081/8020/index.m3u8"
     },
     {
-     "name": "Durangaldeko Telebista",
-     "logo": "https://i.imgur.com/qdlW6cg.png",
-     "url": "https://nlb2-live.emitstream.com/hls/5f9asjsehd7gmyxsdpzu/master.m3u8"
-    },
-    {
      "name": "El 33 Originals",
      "logo": "https://i.imgur.com/frKCBTN.png",
      "url": "https://directes-tv-int.3catdirectes.cat/live-content/c33-super3-hls/master.m3u8"
@@ -1006,11 +1001,6 @@
      "url": "https://janus.xpbroadcasting.com:8443/hls/popworld.m3u8"
     },
     {
-     "name": "Popular TV Cantabria",
-     "logo": "https://i.imgur.com/amgBFmH.png",
-     "url": "https://limited12.todostreaming.es/live/ptvcantabria-livestream.m3u8"
-    },
-    {
      "name": "Punt 3 Vall Uixó",
      "logo": "https://i.imgur.com/i9tsnhD.png",
      "url": "https://bit.controlstreams.com:5443/LiveApp/streams/punt3.m3u8"
@@ -1096,11 +1086,6 @@
      "url": "https://ingest3-video.streaming-pro.com/tac12_ABR/stream/playlist.m3u8"
     },
     {
-     "name": "Tarotéame",
-     "logo": "",
-     "url": "https://5d2733224ac48.streamlock.net/taroteame/tarot_web/playlist.m3u8"
-    },
-    {
      "name": "TBN España",
      "logo": "https://i.imgur.com/oGvsUH9.png",
      "url": "https://edge.xn--tbnespaa-j3a.es/LiveApp/streams/tbnlive.m3u8"
@@ -1129,6 +1114,21 @@
      "name": "Teleganés",
      "logo": "https://i.imgur.com/BXyplMX.png",
      "url": "https://nlb2-live.emitstream.com/hls/5z6oj7ziwxzfnj78vg2m/master.m3u8"
+    },
+    {
+     "name": "Telemadrid HD",
+     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/TeleMadrid.svg/960px-TeleMadrid.svg.png",
+     "url": "https://live.telemadrid.cross-media.es/6389770581112/eu-central-1/6416060453001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiajI5YjgyLmVncmVzcy5haGc3NmwiLCJhY2NvdW50X2lkIjoiNjQxNjA2MDQ1MzAwMSIsImVobiI6ImxpdmUudGVsZW1hZHJpZC5jcm9zcy1tZWRpYS5lcyIsImlzcyI6ImJsaXZlLXBsYXliYWNrLXNvdXJjZS1hcGkiLCJzdWIiOiJwYXRobWFwdG9rZW4iLCJhdWQiOlsiNjQxNjA2MDQ1MzAwMSJdLCJqdGkiOiI2Mzg5NzcwNTgxMTEyIn0.kqriAMUkHT6m0V6wkCHJum_EUyL4PAi1zJMKlfmYHEU/playlist-hls.m3u8"
+    },
+    {
+     "name": "Telemino",
+     "logo": "https://i.imgur.com/8hWehAQ.png",
+     "url": "https://laregionlive.flumotion.cloud/laregionlive/smil:channel1.smil/playlist.m3u8"
+    },
+    {
+     "name": "Teleonuba",
+     "logo": "https://i.imgur.com/cHMfmO7.png",
+     "url": "https://5f71743aa95e4.streamlock.net:1936/Teleonuba/endirecto/playlist.m3u8"
     }
    ]
   },
@@ -1528,7 +1528,7 @@
     {
      "name": "BBC One",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/BBC_One_logo_2021.svg/960px-BBC_One_logo_2021.svg.png",
-     "url": "http://94.130.33.171:8089/1/index.m3u8"
+     "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/bbc_one/live.livx/playlist.m3u8"
     },
     {
      "name": "BBC Three",
@@ -1564,26 +1564,6 @@
      "name": "BBC Persian",
      "logo": "https://i.imgur.com/4uTMnPb.png",
      "url": "https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/mobile_wifi_main_hd_abr_v2.m3u8"
-    },
-    {
-     "name": "4seven",
-     "logo": "https://i.imgur.com/Fpaxyop.png",
-     "url": "http://94.130.33.171:8089/29/index.m3u8"
-    },
-    {
-     "name": "5Action",
-     "logo": "https://upload.wikimedia.org/wikipedia/en/thumb/d/d4/5Action_logo.svg/960px-5Action_logo.svg.png",
-     "url": "http://94.130.33.171:8089/54/index.m3u8"
-    },
-    {
-     "name": "5STAR",
-     "logo": "https://i.imgur.com/PI11s9s.png",
-     "url": "http://94.130.33.171:8089/31/index.m3u8"
-    },
-    {
-     "name": "5USA",
-     "logo": "https://i.imgur.com/Pi7so2l.png",
-     "url": "http://94.130.33.171:8089/32/index.m3u8"
     },
     {
      "name": "Aathavan TV",
@@ -1731,11 +1711,6 @@
      "url": "https://tv.phil.rocks/live/stream.m3u8"
     },
     {
-     "name": "Challenge",
-     "logo": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb2202.png",
-     "url": "http://94.130.33.171:8089/56/index.m3u8"
-    },
-    {
      "name": "Channel 4",
      "logo": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb1621.png",
      "url": "http://85.237.89.70:9590/uk-s/Channel-4/index.m3u8"
@@ -1776,9 +1751,14 @@
      "url": "http://85.237.89.70:9590/uk-s/Discovery-Channel/index.m3u8"
     },
     {
+     "name": "Disney Channel EMEA",
+     "logo": "https://upload.wikimedia.org/wikipedia/commons/3/3d/2022_Disney_Channel_logo.svg",
+     "url": "http://5.57.74.130/Disney/index.m3u8"
+    },
+    {
      "name": "DMAX",
      "logo": "https://i.imgur.com/CDsoyjN.png",
-     "url": "http://94.130.33.171:8089/72/index.m3u8"
+     "url": "http://85.237.89.70:9590/uk-s/Dmax/index.m3u8"
     },
     {
      "name": "E4",
@@ -1881,11 +1861,6 @@
      "url": "https://amg01753-narrativeuk-amg01753c2-lg-gb-1832.playouts.now.amagi.tv/playlist/amg01753-narrativeuk-greatchristmas-lggb/playlist.m3u8"
     },
     {
-     "name": "GREAT! tv",
-     "logo": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb4266.png",
-     "url": "http://94.130.33.171:8089/60/index.m3u8"
-    },
-    {
      "name": "Hellenic TV",
      "logo": "https://i.imgur.com/NE7ddhC.png",
      "url": "https://l5.cloudskep.com/hellenictv/htv/playlist.m3u8"
@@ -1894,6 +1869,31 @@
      "name": "Hobby Maker",
      "logo": "https://i.imgur.com/VWHp5Tl.png",
      "url": "https://lo3.gemporia.com/abrhobbymakerukgfx/smil:livestreamFullHD.smil/playlist.m3u8"
+    },
+    {
+     "name": "Horse & Country TV",
+     "logo": "https://i.imgur.com/1x6zYZr.png",
+     "url": "https://hnc-free-viewlift.amagi.tv/HNC_AUSTRALIA.m3u8"
+    },
+    {
+     "name": "IBC Bakthi",
+     "logo": "https://i.imgur.com/ZNEz5Wx.png",
+     "url": "https://ibc.massstream.net/IBC2/index.m3u8"
+    },
+    {
+     "name": "IBC Tamil",
+     "logo": "https://i.imgur.com/uVt9vBa.png",
+     "url": "https://ibc.massstream.net/IBC/index.m3u8"
+    },
+    {
+     "name": "iHypnosis TV",
+     "logo": "https://tv.ihypnosis.org.uk/logo.png",
+     "url": "https://tv.ihypnosis.org.uk/live/index.m3u8"
+    },
+    {
+     "name": "Iran International",
+     "logo": "https://i.imgur.com/55RpaF3.png",
+     "url": "https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8"
     }
    ]
   }
