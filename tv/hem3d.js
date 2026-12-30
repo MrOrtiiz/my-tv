@@ -208,12 +208,15 @@ var Hem3D = (function () {
     g.clearRect(0, 0, ruta[2], ruta[3]);
     if (eget) g.drawImage(bg, 0, 0, ruta[2], ruta[3]); else g.drawImage(bg, 0, ruta[1], ruta[2], ruta[3] - ruta[1]);
     g.globalCompositeOperation = 'lighter';   // ljus läggs ihop, som riktiga lampor
+    var till = g, sv = eget && ljus.length && bg.svart, c = null;   // svarta möbler lyser inte upp som en vit vägg: ljuset läggs ihop för sig och dämpas där
+    if (sv) { c = duk(ruta[2], ruta[3]); g = c.getContext('2d'); g.globalCompositeOperation = 'lighter'; }
     for (var k = 0; k < ljus.length; k++) {
       var b = HEM3D_INRED.ljus[ljus[k][0]];
       if (!b) continue;
       g.globalAlpha = ljus[k][1] * (morkBild() ? 1 : 0.42);
       g.drawImage(bilder[ljusfil(ljus[k][0])], (b[0] - x0) * z, (b[1] - y0) * z, b[2] * z, b[3] * z);
     }
+    if (sv) { g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(sv, 0, 0); g = till; g.globalAlpha = 1; g.drawImage(c, 0, 0); }
     // 'lighter' får inte lysa upp det genomskinliga runt huset
     if (eget) lampsken(g, ljus, z, x0, y0);
     g.globalAlpha = 1;
@@ -569,12 +572,17 @@ var Hem3D = (function () {
   // MARK: - Inredningen (Yuri 2026-12-29: "jag vill även ha möjlighet att inreda lägenheten med nya möbler och färg på väggarna")
   // Tomma rum + varje möbel för sig (tools/hem3d/inred.py, packa.py). Kameran är rak, så en möbel ser likadan ut var den än står,
   // och höjden i varje bildpunkt avgör vad som skymmer vad: högst upp är närmast. Sparas i Prefs 'hus.mobler' (samma som Huset):
-  // andra[nyckel] = {x, y, r, bort}, extra = [{t, kat, b, d, h, x, y, r}] och rum[a].vagg = '#rrggbb'.
+  // andra[nyckel] = {x, y, r, t, bort}, extra = [{t, kat, b, d, h, x, y, r}] och rum[a].vagg = '#rrggbb'.
 
   var inr = {data: 0, vantar: [], fel: false, varfor: '', laddar: false, flik: 'mobler', grupp: 'nu', val: '', angra: [], drar: '', klara: {}, agare: null, prick: 0};
   var GAMLA = {sang: 'enkel-vit', dubbelsang: 'dubbel-vit', soffa: 'divan-beige', rakSoffa: 'soffa3-beige', fatolj: 'fatolj-beige', soffbord: 'soffbord-ek', matbord: 'matbord-ek', skrivbord: 'skrivbord', tv: 'tvbank', byra: 'byra-vit', balkongbord: 'soffbord-rund'};
   var FARGER = [['', 'Som nu'], ['#F4F1EA', 'Varmvit'], ['#E3DACB', 'Linne'], ['#D3C2A8', 'Sand'], ['#C9A98A', 'Lera'], ['#B5785A', 'Terrakotta'], ['#D9B45F', 'Ockra'], ['#C6CEC2', 'Ljus salvia'], ['#8FA08C', 'Salvia'], ['#5C7061', 'Skogsgrön'],
     ['#C9D9E2', 'Isblå'], ['#8FB0C4', 'Himmel'], ['#4F7690', 'Havsblå'], ['#2B4660', 'Midnatt'], ['#D5D7D8', 'Ljusgrå'], ['#9A9FA3', 'Grå'], ['#4A4F54', 'Grafit'], ['#7A5B48', 'Kastanj']];
+  // Yuris egna väggar, avlästa ur hans foton 2026-12-30 (lampljuset påverkar, en färgkod från burken blir exaktare)
+  var DINA = [['#968D86', 'Varmgrå'], ['#C3B9A8', 'Ljusbeige'], ['#9C7042', 'Karamell'], ['#87827A', 'Stengrå'], ['#ADA396', 'Greige']];
+  // Kökets och badrummens delar finns i flera färger: id slutar på färgen (tools/hem3d/inred.py, LF)
+  var LUCKOR = [['greige', 'Greige', '#DAD5CB'], ['vit', 'Vit', '#F1F1EF'], ['ek', 'Ek', '#C09566'], ['gron', 'Grön', '#5F7263'], ['svart', 'Svart', '#2B2D30']];
+  function luckId(t, f) { var d = /^((?:kok|bad)-[a-z]+)-(greige|vit|ek|gron|svart)$/.exec(t || ''); return d && (f ? HEM3D_INRED.mobler[d[1] + '-' + f] ? d[1] + '-' + f : '' : d[2]); }
   var LUFT = 64;   // plats ovanför rummet för möbler som är högre än de kapade väggarna
   function morkBild() { return lage === 'natt' && vy !== 'inred'; }   // man inreder alltid i dagsljus, så att färgerna syns
   function iRum() { return vy === 'rum' || vy === 'inred' || (vy === 'el' && !!elk.rum); }
@@ -621,6 +629,7 @@ var Hem3D = (function () {
     var a = H.inredning(), ut = [], i;
     function lagg(k, t, x, y, r) {
       var b = a.andra[k] || {}, m = HEM3D_INRED.mobler[t];
+      if (b.t && HEM3D_INRED.mobler[b.t]) { t = b.t; m = HEM3D_INRED.mobler[t]; }   // bytt lucka
       if (b.bort || !m) return;
       if (b.x !== undefined) { x = b.x; y = b.y; }
       if (b.r !== undefined) r = b.r;
@@ -701,6 +710,9 @@ var Hem3D = (function () {
         }
       }
       g.putImageData(bild1, 0, 0);
+      c.svart = duk(w, h); o = c.svart.getContext('2d'); v = o.createImageData(w, h);
+      for (j = 0, q = 0; j < N; j++, q += 4) if (A[j]) { u = Math.max(d[q], d[q + 1], d[q + 2]) / (morkBild() ? 110 : 190); if (u < 1) v.data[q + 3] = 235 * (1 - u); }
+      o.putImageData(v, 0, 0);
       if (rum && l.some(function (m) { return m.m.h > 1.25 && m.rum === rum; })) {
         c.hoga = duk(w, h); o = c.hoga.getContext('2d'); v = o.createImageData(w, h);
         for (j = 0, q = 0; j < N; j++, q += 4) if (A[j] && l[A[j] - 1].rum === rum) { v.data[q] = d[q]; v.data[q + 1] = d[q + 1]; v.data[q + 2] = d[q + 2]; v.data[q + 3] = d[q + 3]; }
@@ -748,6 +760,44 @@ var Hem3D = (function () {
     return rumVid(x, y) === rumA ? [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000] : null;
   }
   function flyttaTill(k, x, y, r) { andraInr(function (a) { var b = a.andra[k] || {}; b.x = x; b.y = y; b.r = r; a.andra[k] = b; }); }
+  // Tangenterna (Yuri 2026-12-30: "om jag lägger ut möbler på mac så ska jag kunna styra med pilarna"): pilarna flyttar den valda möbeln
+  // 5 cm åt det håll pilen pekar i bilden (Skift = 25 cm), R vrider, Backsteg tar bort, Cmd+Z ångrar. Sparas när tangenten släpps.
+  var pil = {o: null, t: 0};
+  function pilKlar() {
+    var o = pil.o; clearTimeout(pil.t); pil.o = null;
+    if (!o) return;
+    drar = false; inr.drar = '';
+    flyttaTill(o.k, o.x, o.y, o.r * 90);
+  }
+  function pilTryck(k, steg) {   // 37 vänster, 38 upp, 39 höger, 40 ner. Golvets axlar går snett i bilden: höger = snett ner åt höger
+    var v = pil.o || valdMobel(), q = HEM3D_INRED.q, h = k === 37 || k === 40 ? -1 : 1, ner = k === 39 || k === 40 ? 1 : -1, i, d, p;
+    if (!v) return false;
+    if (!pil.o) { pil.o = {k: v.k, t: v.t, m: v.m, r: v.r, x: v.x, y: v.y}; drar = true; inr.drar = v.k; ritaNara(); }
+    v = pil.o;
+    for (i = 0; i < 4; i++) {
+      d = [[1, 0], [-1, 0], [0, 1], [0, -1]][i];
+      if ((q[1][0] * d[0] + q[2][0] * d[1]) * h <= 0 || (q[1][1] * d[0] + q[2][1] * d[1]) * ner <= 0) continue;
+      p = inne(v, v.x + d[0] * steg, v.y + d[1] * steg);
+      if (p) { v.x = p[0]; v.y = p[1]; }
+    }
+    ritaRam(v, true);
+    clearTimeout(pil.t); pil.t = setTimeout(pilKlar, 1200);
+    return true;
+  }
+  function angraInr() { if (!inr.angra.length) return; inr.val = ''; H.sparaInredning(inr.angra.pop()); rita(H); }
+  window.addEventListener('keydown', function (e) {
+    var k = e.keyCode, a = document.activeElement, gjort = true;
+    if (!H || vy !== 'inred' || inr.data !== 2 || !n.vy || !n.vy.offsetWidth || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+    if (k >= 37 && k <= 40 && !e.metaKey && !e.ctrlKey && !e.altKey) gjort = pilTryck(k, e.shiftKey ? 0.25 : 0.05);
+    else if (k === 90 && (e.metaKey || e.ctrlKey)) { pilKlar(); angraInr(); }
+    else if (k === 82 && !e.metaKey && !e.ctrlKey && valdMobel()) { pilKlar(); vridVald(); }
+    else if ((k === 8 || k === 46) && valdMobel()) { pilKlar(); taBort(inr.val); }
+    else gjort = false;
+    if (gjort) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  window.addEventListener('keyup', function (e) { if (pil.o && e.keyCode >= 37 && e.keyCode <= 40) pilKlar(); }, true);
+  window.addEventListener('blur', pilKlar);
+  var MUS = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);   // dator: visa vad tangenterna gör
   /** Närmaste lediga plats från rummets mitt, även vriden. Mattor får ligga under annat. */
   function ledigt(o, g) {
     var l = o.m.k === 'rug' ? [] : moblerNu().filter(function (q) { return q.rum === rumA && q.m.k !== 'rug'; }), bast = null, r, i, x, y;
@@ -764,6 +814,11 @@ var Hem3D = (function () {
     var m = HEM3D_INRED.mobler[t], g = golvpunkt(PLAN[rumA].c[0], PLAN[rumA].c[1]), o = {m: m, r: 0}, p = ledigt(o, g) || inne(o, g[0], g[1]) || g;
     inr.val = 'x' + H.inredning().extra.length;
     andraInr(function (a) { a.extra.push({t: t, kat: m.k, b: m.b, d: m.d, h: m.h, x: p[0], y: p[1], r: p[2] || 0}); });
+  }
+  /** Byter färg på luckorna: på den valda delen, eller på allt i rummet som har luckor. */
+  function bytLucka(f, alla) {
+    var l = moblerNu().filter(function (o) { return o.rum === rumA && (alla || o.k === inr.val) && luckId(o.t, f); });
+    andraInr(function (a) { l.forEach(function (o) { var b = a.andra[o.k] || {}; b.t = luckId(o.t, f); a.andra[o.k] = b; }); });
   }
   function vridVald() { var o = valdMobel(); if (!o) return; var r = (o.r + 1) % 4, p = inne({m: o.m, r: r}, o.x, o.y) || [o.x, o.y]; flyttaTill(o.k, p[0], p[1], r * 90); }
   function taBort(k) { inr.val = ''; andraInr(function (a) { var b = a.andra[k] || {}; b.bort = true; a.andra[k] = b; }); }
@@ -842,15 +897,29 @@ var Hem3D = (function () {
       }
       if (inr.flik === 'vaggar') {
         li.appendChild(el('div', 'h3-under s3-hjalp', 'Välj en färg, så målas väggarna i rummet direkt.'));
-        p = el('div', 's3-farger');
-        FARGER.forEach(function (q) {
+        var farger = function (rad, lista) {
+        if (rad) li.appendChild(el('div', 's3-grupp', rad));
+        p = el('div', 's3-farger' + (lista === DINA ? ' s3-fem' : ''));
+        lista.forEach(function (q) {
           var b = knapp('s3-farg' + (q[0].toLowerCase() === vagg.toLowerCase() ? ' vald' : ''), '', function () { andraInr(function (x) { x.rum[rumA] = x.rum[rumA] || {}; if (q[0]) x.rum[rumA].vagg = q[0]; else delete x.rum[rumA].vagg; }); }, q[1]), r = el('div', 's3-prov');
           r.style.background = q[0] || '#ECE9E3'; b.appendChild(r); b.appendChild(el('div', '', q[1])); p.appendChild(b);
         });
         li.appendChild(p);
+        };
+        farger('Dina väggar', DINA); farger('Fler färger', FARGER);
       } else {
-        li.appendChild(el('div', 'h3-under s3-hjalp', o ? o.m.n + ' är vald. Dra den dit du vill ha den.' : inr.grupp === 'nu' ? 'Det här står i rummet. Tryck på en möbel för att flytta den, eller på Ta bort.' : 'Tryck på en möbel för att ställa in den i rummet.'));
-        var g = [], k, m = HEM3D_INRED.mobler;
+        li.appendChild(el('div', 'h3-under s3-hjalp', o ? o.m.n + ' är vald. Dra den dit du vill ha den.' + (MUS ? ' Eller använd piltangenterna: Skift tar längre steg, R vrider.' : '') : inr.grupp === 'nu' ? 'Det här står i rummet. Tryck på en möbel för att flytta den, eller på Ta bort.' : 'Tryck på en möbel för att ställa in den i rummet.'));
+        if (o && luckId(o.t)) {
+          p = el('div', 's3-farger s3-fem');
+          LUCKOR.forEach(function (q) {
+            if (!luckId(o.t, q[0])) return;
+            var b = knapp('s3-farg' + (luckId(o.t) === q[0] ? ' vald' : ''), '', function () { bytLucka(q[0]); }, 'Luckor: ' + q[1]), r = el('div', 's3-prov');
+            r.style.background = q[2]; b.appendChild(r); b.appendChild(el('div', '', q[1])); p.appendChild(b);
+          });
+          li.appendChild(p);
+          if (moblerNu().some(function (x) { return x.rum === rumA && luckId(x.t) && luckId(x.t) !== luckId(o.t); })) li.appendChild(knapp('h3-scen s3-fler', 'Samma luckor i hela rummet', function () { bytLucka(luckId(o.t), true); }));
+        }
+        var g = [], k, m = HEM3D_INRED.mobler, bas = function (id) { return !luckId(id) || luckId(id) === (id.charAt(0) === 'k' ? 'greige' : 'vit'); };   // en ruta per del, färgen väljs i rummet
         p = el('div', 's3-kallor');
         for (k in m) if (m[k].g && g.indexOf(m[k].g) < 0) g.push(m[k].g);
         p.appendChild(knapp('h3-scen' + (inr.grupp === 'nu' ? ' vald' : ''), 'I rummet nu', function () { inr.grupp = 'nu'; rita(H); }));
@@ -870,7 +939,7 @@ var Hem3D = (function () {
             b.appendChild(knapp('h3-scen s3-bort', 'Ta bort', function (ev) { if (ev) ev.stopPropagation(); taBort(x.k); }, 'Ta bort ' + x.m.n)); p.appendChild(b);
           });
           if (!nu.length) p.appendChild(el('div', 'h3-under s3-tomt', 'Rummet är tomt. Välj bland Mina möbler, Soffor, Sängar och de andra knapparna.'));
-        } else for (k in m) if (m[k].g === inr.grupp) (function (id, q) {
+        } else for (k in m) if (m[k].g === inr.grupp && bas(k)) (function (id, q) {
           var b = ruta(id, q, 'Ställ in ' + q.n, function () { laggTill(id); }); b.appendChild(el('div', 'h3-under', String(Math.round(q.b * 100) / 100).replace('.', ',') + ' × ' + String(Math.round(q.d * 100) / 100).replace('.', ',') + ' m')); p.appendChild(b);
         })(k, m[k]);
         li.appendChild(p);
@@ -878,7 +947,7 @@ var Hem3D = (function () {
       kort.appendChild(li); e.appendChild(kort);
       byggRam(e); ritaRam(o);
       if (o) { pill('restart', 'Vrid', vridVald); pill('', 'Ta bort', function () { taBort(o.k); }); }
-      if (inr.angra.length) pill('back', 'Ångra', function () { inr.val = ''; H.sparaInredning(inr.angra.pop()); rita(H); });
+      if (inr.angra.length) pill('back', 'Ångra', angraInr);
       if (!o) pill('', 'Återställ rummet', aterstall);
       pill('', 'Klar', function () { visaVy('rum'); });
       e.appendChild(f);
@@ -1074,7 +1143,7 @@ var Hem3D = (function () {
   // Prefs 'hus.el' (i valvet): {v: 1, proppar: [{id, a}], punkter: [{id, t, x, y, rum, p}]}, x och y i meter, p = proppens id.
 
   var elk = {rum: '', flik: 'el', val: '', propp: 0, lagg: '', angra: [], dold: 0};
-  var ELT = {uttag: ['Uttag', 'uttag', 'outlet', 'el'], knapp: ['Lampknapp', 'lampknappar', 'switch', 'el'], lampa: ['Taklampa', 'taklampor', 'light', 'el'], skap: ['Elskåp', 'elskåp', 'fuse', 'el'],
+  var ELT = {uttag: ['Uttag', 'uttag', 'outlet', 'el'], knapp: ['Lampknapp', 'lampknappar', 'switch', 'el'], dimmer: ['Dimmer', 'dimrar', 'switch', 'el'], lampa: ['Taklampa', 'taklampor', 'light', 'el'], skap: ['Elskåp', 'elskåp', 'fuse', 'el'],
     router: ['Router', 'routrar', 'router', 'nat'], wifi: ['Wifi-punkt', 'wifi-punkter', 'wifi', 'nat'], natuttag: ['Nätverksuttag', 'nätverksuttag', 'lan', 'nat']};
   function elData() { var a = H.elnat(); a = a && a.punkter ? kopia(a) : {}; return {v: 1, proppar: a.proppar || [], punkter: (a.punkter || []).filter(function (p) { return p && ELT[p.t]; })}; }
   function elSpara(f) { var a = elData(); elk.angra.push(kopia(a)); if (elk.angra.length > 40) elk.angra.shift(); f(a); H.sparaElnat(a); rita(H); }
@@ -1161,7 +1230,7 @@ var Hem3D = (function () {
       if (v) {
         rub(ELT[v.t][0] + ' i ' + rumNamn(v.rum).toLowerCase());
         if (elk.flik === 'el' && v.t !== 'skap') {
-          li.appendChild(el('div', 'h3-under s3-hjalp', d.proppar.length ? 'Vilken propp styr ' + (v.t === 'uttag' ? 'uttaget' : v.t === 'knapp' ? 'knappen' : 'lampan') + '? Du kan också dra punkten om den sitter fel.' : 'Lägg till en propp först, så kan du välja vilken som styr. Dra punkten om den sitter fel.'));
+          li.appendChild(el('div', 'h3-under s3-hjalp', d.proppar.length ? 'Vilken propp styr ' + (v.t === 'uttag' ? 'uttaget' : v.t === 'knapp' ? 'knappen' : v.t === 'dimmer' ? 'dimmern' : 'lampan') + '? Du kan också dra punkten om den sitter fel.' : 'Lägg till en propp först, så kan du välja vilken som styr. Dra punkten om den sitter fel.'));
           p = el('div', 's3-kallor');
           d.proppar.forEach(function (x) { val(p, 'Propp ' + x.id, v.p === x.id, function () { elSpara(function (a) { a.punkter.forEach(function (q) { if (q.id === v.id) { if (q.p === x.id) delete q.p; else q.p = x.id; } }); }); }); });
           li.appendChild(p);

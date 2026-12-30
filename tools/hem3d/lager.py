@@ -2,10 +2,12 @@ import bpy,json,math,random,sys
 from mathutils import Vector
 DAG=sys.argv[1]=='dag'; MODE='dag' if DAG else 'kvall'; Q=float(sys.argv[2]) if len(sys.argv)>2 else 1
 random.seed(4)
-TOM='tom' in sys.argv   # tomma rum: bara det fasta (kök, bad, toalett, The Frame); möblerna ritas för sig av inred.py
+import os; SIDA=int(os.environ.get('SIDA','0'))   # lägenheten sedd från fyra håll: kameran och solen vrids 90 grader i taget, så möbelbilderna (inred.py) duger som de är
+TOM='tom' in sys.argv   # tomma rum: bara The Frame; möblerna ritas för sig av inred.py
 D=json.load(open('/home/user/pad3/scen.json'))
 def fast(m): return m['rum'] in('bad','wc','badrum') or (m['rum']=='kok' and m['kat'] not in('chair','table'))
-if TOM: D['mobler']=[m for m in D['mobler'] if fast(m)]
+D['vaggar']=[l for l in D['vaggar'] if not(7.3<min(q[0] for q in l['p'])<7.4 and 5.3<min(q[1] for q in l['p'])<5.4)]   # stolpen i köket finns inte (Yuris foton)
+if TOM: D['mobler']=[]   # kök och badrum är egna möbler sedan 2026-12-30 (inred.py, FASTA)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene; C=S.collection
 SMART=MODE=='smart'; KV=MODE=='kvall'; MODE='natt' if KV else MODE
@@ -80,7 +82,7 @@ VIT=mat('vit','#ECEDEE',.45); LUCKA=mat('lucka','#E3E1DC',.5); TYG=mat('tyg','#B
 TACK=mat('tack','#54758E',.95,bump=60); TACK2=mat('tack2','#D9A441',.95,bump=60); BLA=mat('bla','#2C4A66',.95,bump=200); GULD=mat('guld','#C8923A',.95,bump=200); PORS=mat('pors','#F4F5F6',.15); STAL=mat('stal','#A7ADB3',.3,.9); VATT=mat('vatt','#9CC3DE',.05); STEN=mat('sten','#4B4F54',.3); GRON=mat('gron','#3F6146',.6); KRUKA=mat('kruka','#D8CEC0',.7); MATT=mat('matta','#D5C9B6',1,bump=160); MATTB=mat('mattb','#3C5A73',1,bump=160)
 VAGG=mat('vagg','#E9E6E0' if not NIGHT else '#CFCAC2',.85); TOPP=mat('topp','#F7F6F3' if not NIGHT else '#9DA3A8',.8); GLAS=mat('glas','#8FB4CC' if not RUM else '#20384C',.05,trans=.75 if not RUM else .93); RAM=mat('ram','#2A2F35',.4)
 VH=2.5 if RUM else (1.0 if SMART else 1.35 if not PLAN else 1.0)
-FM={'balkong':wood('trall','#7E7468','#9C9184',True,1,math.pi/2),'kok':KAKK,'bad':KAKEL,'wc':KAKEL,'badrum':KAKEL,'entre':KAKK}
+FM={'balkong':wood('trall','#7E7468','#9C9184',True,1,math.pi/2),'kok':GOLV,'bad':KAKEL,'wc':KAKEL,'badrum':KAKEL,'entre':KAKK}
 RF0={'balkong':'#8FC79A','matsal':'#F0C95A','huvudsovrum':'#A79AE0','kok':'#F2A65E','bad':'#6CCBD8','hallen':'#C3CDD6','entre':'#9CC8EC','wc':'#7FD3BE','badrum':'#6BB4E0','vardagsrum':'#F08C78','jewel':'#EBA3CB','sovrum':'#B4DA6E','kimmi':'#86A0F5'}
 def fm_(r): return mat('g_'+r,RF0.get(r,'#C3CDD6'),.6)
 for g in D['golv']:
@@ -195,7 +197,7 @@ def area(x,y,z,e,s,col,rot,sy=None):
     o=bpy.data.objects.new('a',l); o.location=(x,-y,z); o.rotation_euler=rot; C.objects.link(o); return o
 W=bpy.data.worlds.new('w'); S.world=W; W.use_nodes=True; bg=W.node_tree.nodes['Background']
 def sun(e,ang,col,rot):
-    l=bpy.data.lights.new('s','SUN'); l.energy=e; l.angle=ang; l.color=srgb(col)[:3]; o=bpy.data.objects.new('s',l); o.rotation_euler=rot; C.objects.link(o)
+    l=bpy.data.lights.new('s','SUN'); l.energy=e; l.angle=ang; l.color=srgb(col)[:3]; o=bpy.data.objects.new('s',l); o.rotation_euler=(rot[0],rot[1],math.radians(90*SIDA)); C.objects.link(o)
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); C.objects.link(co); S.camera=co
 def look(p,t):
     co.location=p; co.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler()
@@ -248,6 +250,7 @@ if MODE in('dag','natt','smart'):
     if SMART: cam.type='PERSP'; cam.lens=50; r=29; el=math.radians(52); a=math.radians(180)
     if KV: a=math.radians(-52); el=math.radians(50)
     elif MODE=='natt': cam.type='PERSP'; cam.lens=56; r=33; el=math.radians(52)
+    a+=math.radians(90*SIDA)
     look((cx+math.cos(a)*math.cos(el)*r,cy+math.sin(a)*math.cos(el)*r,math.sin(el)*r),(cx,cy,0.3))
     if MODE=='natt': 
         pass
@@ -282,6 +285,6 @@ R.resolution_x=int(1700*Q); R.resolution_y=int(1400*Q); R.engine='CYCLES'; S.cyc
 R.use_persistent_data=False
 R.film_transparent=True; S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'; S.view_settings.exposure=.35 if DAG else .6
 R.image_settings.file_format='PNG'; R.image_settings.color_mode='RGBA'
-ut='/home/user/pad3/lager'+('-t' if Q<.6 else '-2x' if Q>1 else '')+('-tom' if TOM else ''); os.makedirs(ut,exist_ok=True)
+ut='/home/user/pad3/lager'+('-t' if Q<.6 else '-2x' if Q>1 else '')+('-tom' if TOM else '')+('-s%d'%SIDA if SIDA else ''); os.makedirs(ut,exist_ok=True)
 for r in (['dag'] if DAG else (sys.argv[3].split(',') if len(sys.argv)>3 and sys.argv[3]!='tom' else ['bas','tv']+list(LM))):
     satt(r); R.filepath=f'{ut}/{r}.png'; bpy.ops.render.render(write_still=True); print('KLAR',r,flush=True)
