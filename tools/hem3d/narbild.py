@@ -1,5 +1,5 @@
 """Rummen förstorade (n-<rum>-d.webp i dagsljus, n-<rum>-k.webp på natten) i dubbel upplösning, utskurna ur lager-2x/dag.png och bas.png
-(lager.py dag 2, lager.py kvall 2 bas). Fyller i PLAN[rum].n = [x, y, bredd, höjd] i tv/hem3d.js. Kör efter plan.py."""
+(lager.py dag 2, lager.py kvall 2 bas). Fyller i PLAN[rum].n = [x, y, bredd, höjd] i tv/hem3d/hus-data.js. Kör efter plan.py."""
 import json, os, re, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 from shapely.geometry import Polygon, MultiPoint
@@ -11,7 +11,7 @@ def las(n):
     p = '/home/user/pad3/lager-2x/' + n + '.png'
     return Image.open(p if os.path.exists(p) else '/home/user/pad3/lager/' + n + '.png').convert('RGBA').resize((W * Z, H * Z), Image.LANCZOS)
 bilder = {'d': las('dag'), 'k': las('bas')}
-js = open(R + 'hem3d.js').read(); tot = 0
+js = open(R + 'hem3d/hus-data.js').read(); i0 = js.index('= ') + 2; hd = json.loads(js[i0:].strip().rstrip(';')); tot = 0
 for g in D['golv']:
     a = g['a']
     if g.get('tomt') or not a: continue
@@ -24,5 +24,5 @@ for g in D['golv']:
     for k, b in bilder.items():
         c = b.crop((x0 * Z, y0 * Z, x1 * Z, y1 * Z)); c.putalpha(ImageChops.multiply(c.split()[3], m))
         fil = R + 'hem3d/n-%s-%s.webp' % (a, k); c.save(fil, quality=82, method=6); tot += os.path.getsize(fil)
-    js, n = re.subn(r'(\n    %s: \{.*?l: \[[^\]]*\])(, n: \[[^\]]*\])?\}' % a, r'\1, n: [%d, %d, %d, %d]}' % (x0, y0, x1 - x0, y1 - y0), js, count=1); print(a, x1 - x0, y1 - y0, n)
-open(R + 'hem3d.js', 'w').write(js); print(tot // 1024, 'kB')
+    hd['plan'][a]['n'] = [x0, y0, x1 - x0, y1 - y0]; print(a, x1 - x0, y1 - y0)
+open(R + 'hem3d/hus-data.js', 'w').write(js[:i0] + json.dumps(hd, ensure_ascii=False, separators=(',', ':')) + ';\n'); print(tot // 1024, 'kB')

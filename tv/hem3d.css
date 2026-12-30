@@ -256,15 +256,12 @@
 #hemstyr.st-hem3d .hs-grp-body .hs-tile.on { background: #EAF3F8; } #hemstyr.st-hem3d .hs-grp-body .hs-tile { border-radius: 30px; }
 .s3-par .s3-reg:only-child { width: calc(100% - 14px); }
 #hemstyr.st-hem3d .hs-grp-body .hs-tile.on:not(.k-light) .hs-ic { background: #487C9C; }
-.h3:not(.natt) .h3-hus:before { content: ''; position: absolute; left: -100px; top: -100px; width: 1580px; height: 1336px; background: url(hem3d/skugga.webp) 0 0 / 100% 100% no-repeat; pointer-events: none; }
+.h3:not(.natt) .h3-hus:before { content: ''; position: absolute; left: -100px; top: -100px; width: 1580px; height: 1336px; background: 0 0 / 100% 100% no-repeat; pointer-events: none; }
 
 /* Ljust och mörkt läge (HemStyr: Anpassa → Läge). Knappen visar det läge man byter till. */
 .h3-lage { position: absolute; right: 352px; top: 56px; width: 76px; height: 76px; border-radius: 38px; } .h3-lage .h3-ic { width: 40px; height: 40px; margin: 18px; }
 .h3-gast.h3-lage { right: 444px; }
 .h3-snurra.h3-lage { right: 536px; } .s3-media .h3-snurra, .s3-stadning .h3-snurra { display: none; }
-.h3.sida1 .h3-hus:before { background-image: url(hem3d/skugga1.webp) !important; }
-.h3.sida2 .h3-hus:before { background-image: url(hem3d/skugga2.webp) !important; }
-.h3.sida3 .h3-hus:before { background-image: url(hem3d/skugga3.webp) !important; }
 .h3-lage .sol, .h3.natt .h3-lage .mane { display: none; } .h3.natt .h3-lage .sol { display: block; color: #FFC24D; }
 .hs-lagen { display: flex; } #hemstyr .hs-lage { position: relative; width: 250px; margin-right: 26px; padding-bottom: 8px; text-align: center; }
 .hs-lagebild { position: relative; height: 158px; border-radius: 24px; overflow: hidden; background: linear-gradient(135deg, #F4F8FB 0%, #D3E1EA 100%); box-shadow: 0 0 0 1px rgba(72, 124, 156, 0.35) !important; }

@@ -219,6 +219,19 @@ lampor; annars, eller tills Three.js har laddats, canvas-vyn. Kimmis säng (150 
 valvet (`hemma.hus.mobler` ↔ Prefs `hus.mobler`), så att det går lika bra att möblera om på Macen (webbens
 Paddan-flik, med musen) och Paddan får samma. Kök, badrum och toaletter är fasta.
 
+### Lägenhetens filer ligger på Mac minin (2026-12-31)
+
+Bilderna av lägenheten, måtten och rummens namn hämtas från Mac minin hemma, inte från repot (`tv/hemmet.js`; Mac minins
+del: orti-core `docs/HEMMET.md`). Paddan kopplas en gång: `koppla-tv.sh paddan` på Mac minin, sedan Valvet → TV:arna →
+Paddan → *Koppla hjärnan*. Paddan sparar allt i IndexedDB, letar efter en ny version varje halvtimme och laddar om sig när
+den vilar. Webben (Paddan-fliken och Huset) använder webbens egen biljett via Tailscale och sparar inget.
+
+- Öppet i repot får bara väder- och ugglebilderna ligga (`v-*`, `holo`, `kagla`, `uggla-*`, `regn*`, `sno*`, `slojor`,
+  `stjarnor`, `blixt*`). Skriv aldrig in mått, planlösning eller rummens namn i koden.
+- Ny möbel eller ny bild: kör `tools/hem3d/` som förut, sedan `node tools/hem3d/hemmet.mjs <källa> <ny mapp>` och lägg in
+  mappen på Mac minin med `drift/lagg-in-hemmet.sh` (utan sudo).
+- Test: `python3 tools/hem3d/hemmet_test.py` (allt privat i repot svarar 404, Mac minin av, ny version, utan koppling, webben).
+
 ### Kalendern (2026-12-19)
 
 Ett tryck på kalendern i Idag, eller på nästa händelse i vilan, öppnar fönstret **Kalender**: alla kalendrar i Home
