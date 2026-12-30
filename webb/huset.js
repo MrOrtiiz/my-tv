@@ -22,11 +22,9 @@
   function r2(v) { return Math.round(v * 100) / 100; }
   function snap(v, s) { return Math.round(v / (s || 0.05)) * (s || 0.05); }
 
-  // Samma som tv/hemstyr.js (RUM, RUM_FARG, HUS_STIL)
-  var RUM = [['balkong', 'Balkong', '#6FA37A'], ['matsal', 'Matsal', '#D4A82F'], ['huvudsovrum', 'Huvudsovrum', '#9A78CC'],
-    ['kok', 'Kök', '#E08A35'], ['bad', 'Bad', '#45B3C2'], ['hallen', 'Hallen', '#8C99A6'], ['entre', 'Entré', '#5FA2DE'],
-    ['wc', 'WC', '#58BFA8'], ['badrum', 'Badrum', '#3A8FC4'], ['vardagsrum', 'Vardagsrum', '#D0604A'], ['jewel', 'Jewel', '#D77AB0'],
-    ['sovrum', 'Flickornas rum', '#9CC84A'], ['kimmi', 'Kimmi', '#5B7CF0']];
+  // Rummen [[område, namn, färg]] kommer från Mac minin med ritningen (tv/hemmet.js, HEM3D_HUS), inte från koden (2026-12-31)
+  var RUM = [];
+  // Samma som tv/hemstyr.js (HUS_STIL)
   var STIL = {golv: '#0A1520', rumAlfa: 0.3, rumKant: true, golvKant: null, tomt: '#070E16', vagg: '#E9C46A', vaggSida: '#5A4719',
     vaggKant: null, glas: 'rgba(90,200,250,0.65)', mobel: 'mono', monoFarg: '#233547', vaggH: 0.55,
     tre: {vaggKant: 'rgba(255,225,150,0.9)', monoFarg: '#33475C'}, bg: '#050B12'};
@@ -1143,6 +1141,13 @@
     status(window.Valv && Valv.on() ? 'Kopplad till valvet · ändringar sparas själva' : 'Inte upplåst · sparas bara här');
   }
 
+  /** Ritningen från Mac minin (via Tailscale). */
+  function hemmet(vad) {
+    return new Promise(function (ok, nej) {
+      Hemmet.skript(vad, function (gick) { if (gick) ok(); else nej(new Error('Ritningen kan inte hämtas. ' + (Hemmet.varfor() || 'Mac minin svarar inte') + '.')); });
+    });
+  }
+
   function start() {
     var on = window.Valv && Valv.on();
     $('login').hidden = !!on;
@@ -1150,10 +1155,14 @@
     status('Hämtar från valvet …');
     var hamta = Valv.sync().catch(function () {});
     Promise.all([hamta, mainSha().then(function () {
-      return skript(SRC + 'tv/hus3d-modell.js').then(function () { return skript(SRC + 'tv/hus3d.js'); });
+      window.WEBB = window.WEBB || {flik: 'huset'};   // hemmet.js: webbens biljett, spara inget
+      return skript(SRC + 'tv/hemmet.js').then(function () { return hemmet('hus'); }).then(function () { return hemmet('modell'); })
+        .then(function () { return skript(SRC + 'tv/hus3d.js'); });
     })]).then(function () {
       M = window.HUS3D_MODELL;
       if (!M || !M.plan || !window.Hus3D) throw new Error('Ritningen saknas');
+      var h = window.HEM3D_HUS;
+      RUM = h.rum.map(function (r) { return [r.a, r.n, h.rumFarg[r.a] || '#8C99A6']; });
       igang();
     }).catch(function (e) { status(e.message); });
   }
