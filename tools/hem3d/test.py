@@ -98,7 +98,21 @@ async def run(p, quality):
     p1 = await ev(lage_); rec('pilarna flyttar möbeln', abs(p1[0] - p0[0] - .1) < .06 and abs(p1[1] - p0[1] + .2) < .06, [p0, p1])
     for i in range(4): await pg.keyboard.press('Meta+z'); await pg.wait_for_timeout(250)
     p1 = await ev(lage_); rec('Cmd+Z ångrar', p1 == p0, p1)
-    rec('Yuris skänk går att ställa in', await ev("(function(a){return a.extra.length === 1 && a.extra[0].t})(%s)" % inr) == 'yuri-skank'); await klick('.s3-scener .h3-pill', 'Ångra'); await pg.wait_for_timeout(400)
+    rec('Yuris skänk går att ställa in', await ev("(function(a){return a.extra.length === 1 && a.extra[0].t})(%s)" % inr) == 'yuri-skank')
+    # Yuri 2026-12-30: "jag ska kunna ändra storlek på möblerna och höjden vart de är placerade"
+    tal = lambda n: ev("n=>document.querySelector('.s3-mattal[aria-label=\"'+n+' i centimeter\"]').value", n); sak = "(function(a){return a.andra['x'+(a.extra.length-1)]||{}})(%s)" % inr
+    yta = "(function(){var c=document.querySelector('.h3-nara'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var i=0;i<d.length;i+=28)n=(n*31+d[i]+d[i+3])%1000003;return n})()"
+    rec('måtten visas i centimeter', [await tal(n) for n in ('Bredd', 'Djup', 'Höjd', 'Över golvet')] == ['120', '41,4', '74', '0']); bild0 = await ev(yta)
+    async def tryck(namn, ms):
+        q = await pg.locator('.s3-steg[aria-label="%s"]' % namn).bounding_box(); await pg.mouse.move(q['x'] + 20, q['y'] + 20); await pg.mouse.down(); await pg.wait_for_timeout(ms); await pg.mouse.up()
+    await tryck('Bredd mer', 40); await tryck('Bredd mer', 40); await pg.wait_for_timeout(1500); rec('plus gör möbeln bredare, sparat som en ändring', await tal('Bredd') == '122' and await ev(sak + '.b') == 1.22, await ev(sak))
+    await tryck('Över golvet mer', 2200); await pg.wait_for_timeout(1800); z_ = await ev(sak + '.z'); rec('håller man inne plus höjs möbeln snabbt', z_ and z_ > .2, z_); bild1 = await ev(yta); rec('och bilden följer med', bild1 != bild0)
+    await pg.fill('.s3-mattal[aria-label="Höjd i centimeter"]', '50'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1500); rec('man kan skriva måttet', await ev(sak + '.h') == .5 and await tal('Höjd') == '50'); await bild('storlek')
+    await klick('.s3-matt .h3-scen', 'Hela möbeln större'); await pg.wait_for_timeout(1700); rec('Större ändrar alla mått', await ev(sak + '.b') > 1.27 and await ev(sak + '.h') > .52, await ev(sak))
+    await klick('.s3-matt .h3-scen', 'Som från början'); await pg.wait_for_timeout(1300); rec('Som från början återställer måtten', await ev("(function(b){return b.b===undefined&&b.z===undefined&&b.h===undefined})(%s)" % sak) and await tal('Bredd') == '120')
+    for i in range(5): await klick('.s3-scener .h3-pill', 'Ångra'); await pg.wait_for_timeout(300)
+    rec('Ångra tar tillbaka storleken steg för steg', await ev(inr + ".extra.length") == 1 and await ev("(function(b){return b.b===undefined&&b.z===undefined})(%s)" % sak))
+    await klick('.s3-scener .h3-pill', 'Ångra'); await pg.wait_for_timeout(400)
     await klick('.s3-scener .h3-pill', 'Klar'); await pg.wait_for_timeout(700)
     # Yuri 2026-12-30: "Jag vill kunna ändra köket också och toaletterna"
     await ev("Hem3D.vy('');"); await pg.wait_for_timeout(500); b = await pg.locator('.h3-hus').bounding_box(); await pg.touchscreen.tap(b['x'] + 832 * b['width'] / 1380, b['y'] + 433 * b['height'] / 1136); await pg.wait_for_timeout(900)

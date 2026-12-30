@@ -77,7 +77,10 @@ if not DEL or 'hus' in DEL: hus()
 for i in (1, 2, 3):
     if (not DEL or 'sida%d' % i in DEL) and os.path.exists(P3 + 'lager-tom-s%d/bas.png' % i): hus(i)
 SIDOR = [json.load(open(P3 + 'sida-%d.json' % i)) if os.path.exists(P3 + 'sida-%d.json' % i) else None for i in range(4)]
-M = {i: {'n': v[0], 'g': v[1], 'b': v[2], 'd': v[3], 'h': v[4], 'k': v[5], 'r': json.load(open(P3 + 'mobler/%s.json' % i))} for i, v in K['k'].items() if os.path.exists(P3 + 'mobler/%s.json' % i)}
+def lyft(i):   # hur högt över golvet möbelns undersida sitter (m): väggsaker, taklampor och det som är byggt för att stå på en skänk
+    z = np.asarray(Image.open(P3 + 'mobler/%s-z-0.png' % i)); z = z[z < 255]; v = float(z.min()) if len(z) else 0
+    return round(v / 100, 2) if v >= 10 else 0
+M = {i: {'n': v[0], 'g': v[1], 'b': v[2], 'd': v[3], 'h': v[4], 'k': v[5], 'l': lyft(i), 'r': json.load(open(P3 + 'mobler/%s.json' % i))} for i, v in K['k'].items() if os.path.exists(P3 + 'mobler/%s.json' % i)}
 data = {'q': qmat(q), 'rum': namn, 'golv': {y['a']: [[round(c, 3) for c in p] for p in y['p']] for y in D['golv'] if y['a']}, 'ljus': SIDOR[0]['ljus'], 'sidor': SIDOR[1:] if all(SIDOR) else [], 'start': [s for s in K['start'] if s[1] in M], 'mobler': M}
 open(R + 'hem3d/inred-data.js', 'w').write('/* Skapas av tools/hem3d/packa.py, ändra inte för hand. */\nwindow.HEM3D_INRED = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
 print(len(M), 'möbler', sum(os.path.getsize(UT + f) for f in os.listdir(UT)) // 1024, 'kB')

@@ -367,7 +367,7 @@ for i_, n_, b_, d_, h_, k_, v_, f_ in (('tvbank', 'Svävande tv-bänk, ek', 2.4,
     ny('yuri-' + i_, n_, MM, b_, d_, h_, k_, v_, f_)
 ny('yuri-xbord', 'Matbord med kryssben', MM, 2.0, 1.0, .76, 'table', 2, yuri_xbord)
 ny('yuri-runt-ut', 'Runt matbord, utdraget', MM, 1.58, 1.18, .768, 'table', 4, lambda: yuri_runt(True)); ny('yuri-runt', 'Runt matbord, ihopskjutet', MM, 1.18, 1.18, .768, 'table', 4, lambda: yuri_runt(False))
-ny('yuri-hornsoffa', 'Hörnsoffa med schäslong', MM, 3.49, 1.79, .83, 'sofa', 4, yuri_hornsoffa); ny('yuri-utesoffa', 'Utesoffa, hörn', MM, 2.0, 1.35, .8, 'sofa', 4, yuri_utesoffa); ny('yuri-utesoffa-del', 'Utesoffa, lös del', MM, .667, .667, .8, 'sofa', 4, yuri_utesoffa_del); ny('yuri-utebord', 'Runt utebord', MM, .7, .7, .41, 'table', 1, yuri_utebord)
+ny('yuri-hornsoffa', 'Hörnsoffa med schäslong', MM, 3.49, 1.79, .83, 'sofa', 4, yuri_hornsoffa); ny('yuri-garderob-tom', 'Garderob runt sängen, utan säng', MM, 3.0, .62, 2.2, 'storage', 4, lambda: yuri_garderob()); ny('yuri-sang', 'Säng med klädd gavel', MM, 1.8, 2.15, 1.15, 'bed', 4, lambda: yuri_sang()); ny('yuri-utesoffa', 'Utesoffa, hörn', MM, 2.0, 1.35, .8, 'sofa', 4, yuri_utesoffa); ny('yuri-utesoffa-del', 'Utesoffa, lös del', MM, .667, .667, .8, 'sofa', 4, yuri_utesoffa_del); ny('yuri-utebord', 'Runt utebord', MM, .7, .7, .41, 'table', 1, yuri_utebord)
 ny('yuri-vaning', 'Våningssäng, tre plan', MM, 1.93, .92, 1.92, 'bed', 4, yuri_vaning); ny('yuri-langskank', 'Lång skänk, ljus ek', MM, 3.0, .414, .654, 'storage', 4, yuri_langskank)
 ny('yuri-garderob', 'Garderob, spegeldörrar', MM, 2.198, .604, 2.364, 'storage', 4, yuri_garderob); ny('yuri-kallax', 'Hylla, 8 fack', MM, .765, .39, 1.465, 'storage', 4, yuri_kallax)
 ny('yuri-skoskap', 'Skoskåp', MM, .49, .28, 1.35, 'storage', 4, yuri_skoskap); ny('yuri-hemnes', 'Byrå, 6 lådor', MM, 1.08, .5, 1.31, 'storage', 4, yuri_hemnes)
@@ -568,19 +568,24 @@ def yuri_sanglampa():   # hylla vid sängen med svart platta och böjlig läslam
     for a, b in zip(P, P[1:]): pinne(o, a, b, .008, .008, SVART, 8)
     a = P[-1]; pinne(o, a, (a[0] - .01, a[1] + .02, a[2] - .1), .012, .032, SVART, 18)
 TAUPE = lambda: mat('taupe', '#A79C92', .55)
-def yuri_sanggarderob():   # platsbyggda skåp runt sängen, klädd gavel med knappar och säng
-    o = nolla(); t = TAUPE(); k = mat('knopp', '#C09A55', .3, metal=.7); D = 2.15; y = -D / 2 + .3; h = 2.2; sp = mat('taupe2', '#6E655D', .8)
+def sanggarderob_skap(D):   # platsbyggda skåp runt sängen, y räknas från väggen
+    o = nolla(); t = TAUPE(); k = mat('knopp', '#C09A55', .3, metal=.7); y = -D / 2 + .3; h = 2.2; sp = mat('taupe2', '#6E655D', .8)
     for s in (-1, 1):
         o.box(s * 1.2, y - .01, .6, .58, 0, h, t, .003); o.box(s * 1.2, y + .28, .004, .004, .06, h, sp, 0)
         for x in (-1, 1): o.box(s * 1.2 + x * .15, y + .288, .29, .018, .07, h - .54, t, .003); o.box(s * 1.2 + x * .15, y + .288, .29, .018, h - .53, h - .01, t, .003); sph(*o.pt(s * 1.2 + x * .03, y + .31), 1.0, .013, k); sph(*o.pt(s * 1.2 + x * .03, y + .31), h - .48, .013, k)
     o.box(0, y - .01, 1.8, .58, h - .6, h, t, .003)
     for i in range(4): x = -.675 + .45 * i; o.box(x, y + .288, .44, .018, h - .59, h - .01, t, .003); sph(*o.pt(x + (.19 if i % 2 == 0 else -.19), y + .31), h - .54, .013, k)
     o.box(0, y + .18, 2.96, .03, h, h + .014, mat('ledband', '#F4F7FF', emit=2.2), 0); o.box(0, -D / 2 + .01, 1.8, .02, 0, h - .6, t, 0)
+def sanggarderob_sang(D):   # klädd gavel med knappar och säng
+    o = nolla()
     g = tyg('taupetyg', '#A08F84'); o.box(0, -D / 2 + .08, 1.78, .1, .1, 1.15, g, .035, 5)
     for j in range(4):
         for i in range(8 - j % 2): sph(*o.pt(-.77 + .22 * i + (.11 if j % 2 else 0), -D / 2 + .131), .62 + .14 * j, .012, tyg('taupeknapp', '#7F7067'))
     b0 = -D / 2 + .13; L = D - .13; m = b0 + L / 2; o.box(0, m, 1.78, L, .05, .32, g, .02); o.box(0, m, 1.74, L - .04, .32, .55, SANG, .06, 5); o.box(0, m + L * .17, 1.8, L * .64, .47, .6, tyg('overkast', '#C0B0A3'), .05, 5)
     for s in (-1, 1): o.box(s * .44, b0 + .24, .72, .42, .55, .69, SANG, .065, 6); o.box(s * .36, b0 + .5, .46, .2, .57, .83, tyg('taupekudde', '#B9A79A'), .07, 6)
+def yuri_sanggarderob(): sanggarderob_skap(2.15); sanggarderob_sang(2.15)
+def yuri_garderob(): sanggarderob_skap(.62)   # Yuri 2026-12-30: "gerderob runt sängen vill jag ha utan sängen och den sängen vill jag ha för sig"
+def yuri_sang(): sanggarderob_sang(2.15)
 def yuri_projektor():   # rund liten projektor på fot
     o = nolla(); v = mat('robotvit', '#EDEEEE', .35); o.cyl(0, 0, .055, 0, .012, v, .003)
     for s in (-1, 1): o.box(s * .058, 0, .008, .04, .005, .1, v, .003)

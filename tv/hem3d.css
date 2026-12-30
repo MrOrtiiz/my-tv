@@ -351,3 +351,11 @@
 @keyframes s3in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .s3-vy.in > * { animation: none !important; } }
 .s3-mobel.vald { box-shadow: 0 0 0 4px #FFC24D !important; }
+
+/* Storlek och höjd på den valda möbeln (Yuri 2026-12-30) */
+.s3-matt { margin: 0 0 14px; padding: 14px 18px 6px; border-radius: 28px; background: rgba(80, 112, 138, 0.12); } .h3.natt .s3-matt { background: rgba(196, 228, 242, 0.14); } .h3.mork .s3-matt { background: rgba(255, 255, 255, 0.10); }
+.s3-mattrad { display: flex; align-items: center; height: 72px; } .s3-mattnamn { flex: 1; font-size: 26px; font-weight: 600; } .s3-cm { width: 52px; font-size: 24px; }
+.s3-steg { width: 64px; height: 60px; border-radius: 30px; text-align: center; font-size: 36px; font-weight: 600; line-height: 58px; cursor: pointer; -webkit-user-select: none; user-select: none; background: rgba(255, 255, 255, 0.72); color: #0C2033; box-shadow: var(--knapp) !important; }
+.h3.natt .s3-steg, .h3.mork .s3-steg { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; }
+.s3-mattal { width: 118px; height: 56px; margin: 0 6px 0 14px; padding: 0 10px 0 0; box-sizing: border-box; border: 0; border-radius: 14px; background: transparent; color: inherit; font: inherit; font-size: 30px; font-weight: 700; text-align: right; outline: none; } .s3-mattal:focus { box-shadow: 0 0 0 3px #FFC24D; }
+.s3-matthel { margin: 10px 0 0; }

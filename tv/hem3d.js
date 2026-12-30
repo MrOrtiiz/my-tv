@@ -679,11 +679,111 @@ var Hem3D = (function () {
       if (b.bort || !m) return;
       if (b.x !== undefined) { x = b.x; y = b.y; }
       if (b.r !== undefined) r = b.r;
+      m = matt(m, b);
       ut.push({k: k, t: t, m: m, x: +x, y: +y, r: ((Math.round(r / 90) % 4) + 4) % 4, rum: rumVid(x, y)});
     }
     for (i = 0; i < HEM3D_INRED.start.length; i++) { var s = HEM3D_INRED.start[i]; lagg(s[0], s[1], s[2], s[3], s[4]); }
     for (i = 0; i < a.extra.length; i++) { var e = a.extra[i]; if (e) lagg('x' + i, HEM3D_INRED.mobler[e.t] ? e.t : GAMLA[e.t] || '', e.x, e.y, e.r || 0); }
     return ut;
+  }
+  // Storlek och höjd (Yuri 2026-12-30: "jag ska kunna ändra storlek på möblerna och höjden vart de är placerade").
+  // andra[nyckel] = {.., b, d, h, z}: bredd, djup, möbelns egen höjd och undersidans höjd över golvet, i meter. m.l = undersidan från början.
+  // m.s = [bredd, djup, höjd som faktorer, lyft i cm]: då böjs möbelns bild om i omforma(), med höjden i varje bildpunkt som hjälp.
+  function matt(m, b) {
+    var z0 = m.l || 0, eh = Math.max(0.01, m.h - z0), s, m2, k;
+    if (b.b === undefined && b.d === undefined && b.h === undefined && b.z === undefined) return m;
+    s = [(b.b || m.b) / m.b, (b.d || m.d) / m.d, (b.h || eh) / eh, Math.round(((b.z === undefined ? z0 : b.z) - z0) * 100)];
+    if (Math.abs(s[0] - 1) < 0.002 && Math.abs(s[1] - 1) < 0.002 && Math.abs(s[2] - 1) < 0.002 && !s[3]) return m;
+    m2 = {}; for (k in m) m2[k] = m[k];
+    m2.s = s; m2.b = m.b * s[0]; m2.d = m.d * s[1]; m2.h = z0 + s[3] / 100 + eh * s[2];
+    return m2;
+  }
+  var omf = {}, omfl = [], SOL = [0.532, -0.885];   // solens lutning i bilderna: skuggan flyttas så många meter i x och y per meter höjd
+  /** Möbelns bild i en annan storlek och höjd: {c: bilden, z: höjderna, x, y} i dubbel upplösning, räknat från möbelns mitt på golvet. */
+  function omforma(o, k) {
+    var l = o.m.r, t = (o.r + sida) % l.length, vand = (o.r + sida) % 2, s = o.m.s, nyckel = [o.t, t, vand, k, s.join('/')].join('|'), i, j, a, b;
+    if (omf[nyckel]) return omf[nyckel];
+    var bi = bilder['inred/' + o.t + '-' + k + '.webp'], zi = bilder['inred/' + o.t + '-z.png'];
+    if (!bi || !bi._ok || !zi || !zi._ok) return null;
+    var q = (forst || HEM3D_INRED).q, x0 = 0, w = l[t][2], h = l[t][3], N = w * h, F, zf, cz = q[3] * 2 / 100, z0 = Math.round((o.m.l || 0) * 100), fx = vand ? s[1] : s[0], fy = vand ? s[0] : s[1], fh = s[2];
+    for (i = 0; i < t; i++) x0 += l[i][2];
+    F = punkter(bi, [x0, 0, w, h], w, h, false); zf = punkter(zi, [x0, 0, w, h], w, h, false);
+    // skärmen → golvets axlar → skalat → skärmen
+    var A = q[1][0], B = q[2][0], C = q[1][1], D = q[2][1], det = A * D - B * C;
+    var L0 = (A * fx * D - B * fy * C) / det, L1 = (B * fy * A - A * fx * B) / det, L2 = (C * fx * D - D * fy * C) / det, L3 = (D * fy * A - C * fx * B) / det;
+    var U = new Float32Array(N), V = new Float32Array(N), Zn = new Float32Array(N), u, v, z, nx0 = 1e9, nx1 = -1e9, ny0 = 1e9, ny1 = -1e9;
+    var sx = 2 * (A * SOL[0] + B * SOL[1]) / 100, sy = 2 * (C * SOL[0] + D * SOL[1]) / 100, lika = Math.abs(fx - fy) < 0.01 && Math.abs(fx - fh) < 0.01, hist = [], styrka = 0, antal = 0;
+    function med(x, y) { if (x < nx0) nx0 = x; if (x > nx1) nx1 = x; if (y < ny0) ny0 = y; if (y > ny1) ny1 = y; }
+    for (j = 0, i = 0; j < h; j++) for (a = 0; a < w; a++, i++) {
+      if (!F[i * 4 + 3]) { Zn[i] = -1; continue; }
+      if (zf[i * 4] === 255) { Zn[i] = -1; if (F[i * 4 + 3] > 20) { b = F[i * 4 + 3]; hist[b] = (hist[b] || 0) + 1; antal++; } continue; }
+      z = zf[i * 4]; u = a + 0.5 + l[t][0]; v = j + 0.5 + l[t][1] - cz * z; Zn[i] = Math.max(0, z0 + (z - z0) * fh + s[3]);
+      U[i] = L0 * u + L1 * v; V[i] = L2 * u + L3 * v;   // foten på golvet, höjden läggs på nedan
+      med(U[i] + sx * Zn[i], V[i] + sy * Zn[i]); V[i] += cz * Zn[i]; med(U[i], V[i]);
+    }
+    for (i = 255, a = 0; i > 0; i--) { a += hist[i] || 0; if (a > antal * 0.3) { styrka = i; break; } }
+    if (nx1 < nx0) { nx0 = ny0 = 0; nx1 = ny1 = 1; }
+    nx0 = Math.floor(nx0) - 14; ny0 = Math.floor(ny0) - 14; nx1 = Math.ceil(nx1) + 14; ny1 = Math.ceil(ny1) + 14;
+    var W2 = Math.min(3000, nx1 - nx0), H2 = Math.min(3000, ny1 - ny0), c = duk(W2, H2), g = c.getContext('2d'), c1, g1, d1, e, ut, ud, zd, P = new Float32Array(W2 * H2);
+    // skuggan: den gamla flyttad och skalad om allt ändras lika mycket, och under den (eller i stället för den) möbelns egen form längs solen
+    if (styrka) {
+      var sw = Math.ceil(W2 / 2), sh = Math.ceil(H2 / 2), rr = Math.max(2, Math.ceil(Math.max(fx, fy, fh))), xx, yy;
+      c1 = duk(sw, sh); g1 = c1.getContext('2d'); d1 = g1.createImageData(sw, sh);
+      for (i = 0; i < N; i++) if (Zn[i] >= 0 && F[i * 4 + 3] > 120) {
+        xx = (U[i] + sx * Zn[i] - nx0) / 2 | 0; yy = (V[i] - cz * Zn[i] + sy * Zn[i] - ny0) / 2 | 0;
+        for (a = 0; a < rr; a++) for (b = 0; b < rr; b++) if (xx + a < sw && yy + b < sh) d1.data[((yy + b) * sw + xx + a) * 4 + 3] = styrka;
+      }
+      g1.putImageData(d1, 0, 0);
+      for (e = c1, i = 0; i < 2; i++) { a = duk(Math.ceil(e.width / 2), Math.ceil(e.height / 2)); a.getContext('2d').drawImage(e, 0, 0, a.width, a.height); e = a; }   // mjuk kant: ner till en fjärdedel och upp igen
+      a = duk(sw, sh); a.getContext('2d').drawImage(e, 0, 0, sw, sh); e = a;
+      g.imageSmoothingEnabled = true; g.drawImage(e, 0, 0, W2, H2);
+      if (lika) {
+        a = g.getImageData(0, 0, W2, H2); g.clearRect(0, 0, W2, H2);
+        c1 = duk(w, h); g1 = c1.getContext('2d'); d1 = g1.createImageData(w, h);
+        for (i = 0; i < N; i++) if (zf[i * 4] === 255) { d1.data[i * 4] = F[i * 4]; d1.data[i * 4 + 1] = F[i * 4 + 1]; d1.data[i * 4 + 2] = F[i * 4 + 2]; d1.data[i * 4 + 3] = F[i * 4 + 3]; }
+        g1.putImageData(d1, 0, 0); z = z0 - z0 * fh + s[3];
+        g.drawImage(c1, l[t][0] * fx + sx * z - nx0, l[t][1] * fx + sy * z - ny0, w * fx, h * fx);
+        ut = g.getImageData(0, 0, W2, H2); ud = ut.data;
+        for (i = 3; i < ud.length; i += 4) if (a.data[i] > ud[i]) { ud[i] = a.data[i]; ud[i - 3] = ud[i - 2] = ud[i - 1] = 0; }
+      }
+    }
+    if (!ut) { ut = g.getImageData(0, 0, W2, H2); ud = ut.data; }
+    zd = g.createImageData(W2, H2); for (i = 0; i < zd.data.length; i++) zd.data[i] = 255;
+    // möbeln: rutnätet mellan bildpunkterna flyttas med, och varje ruta fylls. Rutor över en kant sträcks bakom allt annat, så att inget glipar.
+    function tri(p0, p1, p2, kant) {
+      var ax = U[p0] - nx0, ay = V[p0] - ny0, bx = U[p1] - nx0, by = V[p1] - ny0, cx = U[p2] - nx0, cy = V[p2] - ny0, ar = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay), x, y, w0, w1, w2, zz, q2, f0 = p0 * 4, f1 = p1 * 4, f2 = p2 * 4;
+      if (Math.abs(ar) < 1e-6) return;
+      var xa = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5)), xb = Math.min(W2 - 1, Math.floor(Math.max(ax, bx, cx) - 0.5)), ya = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)), yb = Math.min(H2 - 1, Math.floor(Math.max(ay, by, cy) - 0.5));
+      for (y = ya; y <= yb; y++) for (x = xa; x <= xb; x++) {
+        w1 = ((x + 0.5 - ax) * (cy - ay) - (cx - ax) * (y + 0.5 - ay)) / ar; w2 = ((bx - ax) * (y + 0.5 - ay) - (x + 0.5 - ax) * (by - ay)) / ar; w0 = 1 - w1 - w2;
+        if (w0 < -0.001 || w1 < -0.001 || w2 < -0.001) continue;
+        zz = kant ? Math.min(Zn[p0], Zn[p1], Zn[p2]) : w0 * Zn[p0] + w1 * Zn[p1] + w2 * Zn[p2]; q2 = y * W2 + x;
+        if ((kant ? 1 : 1000 + zz) <= P[q2]) continue;
+        P[q2] = kant ? 1 : 1000 + zz; q2 *= 4;
+        ud[q2] = w0 * F[f0] + w1 * F[f1] + w2 * F[f2]; ud[q2 + 1] = w0 * F[f0 + 1] + w1 * F[f1 + 1] + w2 * F[f2 + 1]; ud[q2 + 2] = w0 * F[f0 + 2] + w1 * F[f1 + 2] + w2 * F[f2 + 2]; ud[q2 + 3] = w0 * F[f0 + 3] + w1 * F[f1 + 3] + w2 * F[f2 + 3];
+        zd.data[q2] = Math.max(1, Math.min(254, Math.round(zz)));
+      }
+    }
+    for (j = 0; j < h - 1; j++) for (a = 0; a < w - 1; a++) {
+      i = j * w + a;
+      if (Zn[i] < 0 || Zn[i + 1] < 0 || Zn[i + w] < 0 || Zn[i + w + 1] < 0) continue;
+      z = Math.max(zf[i * 4], zf[i * 4 + 4], zf[(i + w) * 4], zf[(i + w + 1) * 4]) - Math.min(zf[i * 4], zf[i * 4 + 4], zf[(i + w) * 4], zf[(i + w + 1) * 4]);
+      tri(i, i + 1, i + w, z > 5); tri(i + 1, i + w + 1, i + w, z > 5);
+    }
+    // mjuk kant: tomma bildpunkter intill möbeln får halva dess färg (de ritas med skuggorna, som i de färdiga bilderna)
+    for (j = 1; j < H2 - 1; j++) for (a = 1; a < W2 - 1; a++) {
+      i = j * W2 + a;
+      if (P[i]) continue;
+      b = P[i - 1] ? i - 1 : P[i + 1] ? i + 1 : P[i - W2] ? i - W2 : P[i + W2] ? i + W2 : -1;
+      if (b < 0) continue;
+      z = ud[b * 4 + 3] / 510; u = ud[i * 4 + 3] / 255; v = z + u * (1 - z);
+      for (x0 = 0; x0 < 3; x0++) ud[i * 4 + x0] = (ud[b * 4 + x0] * z + ud[i * 4 + x0] * u * (1 - z)) / v;
+      ud[i * 4 + 3] = v * 255;
+    }
+    g.putImageData(ut, 0, 0); e = duk(W2, H2); e.getContext('2d').putImageData(zd, 0, 0);
+    omf[nyckel] = {c: c, z: e, x: nx0, y: ny0, b: W2, d: H2}; omfl.push(nyckel);
+    if (omfl.length > 40) delete omf[omfl.shift()];
+    return omf[nyckel];
   }
   function pkt(x, y, z) { var q = HEM3D_INRED.q; return [q[0][0] + q[1][0] * x + q[2][0] * y, q[0][1] + q[1][1] * x + q[2][1] * y + q[3] * (z || 0)]; }
   function golvpunkt(px, py) {
@@ -691,7 +791,8 @@ var Hem3D = (function () {
     return [(a * q[2][1] - q[2][0] * b) / d, (q[1][0] * b - a * q[1][1]) / d];
   }
   /** Möbelns plats i remsan och i lägenhetsbilden. s = skala (1 eller 2), x0/y0 = dukens hörn. */
-  function remsa(o, s, x0, y0) {
+  function remsa(o, s, x0, y0, om) {
+    if (om) { var pp = pkt(o.x, o.y); return {sx: 0, w: om.b, h: om.d, x: Math.round((pp[0] - x0) * s + om.x * s / 2), y: Math.round((pp[1] - y0) * s + om.y * s / 2), b: Math.max(1, Math.round(om.b * s / 2)), d: Math.max(1, Math.round(om.d * s / 2))}; }
     var l = o.m.r, t = (o.r + sida) % l.length, sx = 0, p = pkt(o.x, o.y);
     for (var i = 0; i < t; i++) sx += l[i][2];
     return {sx: sx, w: l[t][2], h: l[t][3], x: Math.round((p[0] - x0) * s + l[t][0] * s / 2), y: Math.round((p[1] - y0) * s + l[t][1] * s / 2), b: Math.round(l[t][2] * s / 2), d: Math.round(l[t][3] * s / 2)};
@@ -709,7 +810,7 @@ var Hem3D = (function () {
     if (inr.klara[plats] && inr.klara[plats].nyckel === nyckel) { if (rum) inr.agare = inr.klara[plats].agare; klar(inr.klara[plats].duk); return; }
     var bas = sidfil('tom-' + (rum ? rum + '-' : '') + k + '.webp'), hojd = sidfil('z' + (rum ? '-' + rum : '') + '.png'), behov = [bas, hojd], l = moblerNu(), kvar, i;
     var s = rum ? 2 : 1, upp = rum ? LUFT : 0, r = rum ? [PLAN[rum].n[0], PLAN[rum].n[1] - upp, PLAN[rum].n[2], PLAN[rum].n[3] + upp] : [0, 0, W, H0], w = r[2] * s, h = r[3] * s, u0 = upp * s;
-    l = l.filter(function (o) { if (rum && o.k === inr.drar) return false; o.p = remsa(o, s, r[0], r[1]); return o.p.x < w && o.p.y < h && o.p.x + o.p.b > 0 && o.p.y + o.p.d > 0; });
+    l = l.filter(function (o) { if (rum && o.k === inr.drar) return false; o.p = remsa(o, s, r[0], r[1]); return o.m.s || o.p.x < w && o.p.y < h && o.p.x + o.p.b > 0 && o.p.y + o.p.d > 0; });
     for (i = 0; i < l.length; i++) { if (behov.indexOf('inred/' + l[i].t + '-z.png') < 0) behov.push('inred/' + l[i].t + '-z.png', 'inred/' + l[i].t + '-' + k + '.webp'); }
     kvar = behov.length;
     if (rum) { inr.laddar = true; inrVisa(); }
@@ -735,9 +836,10 @@ var Hem3D = (function () {
       }
       // mattorna, sedan alla skuggor på golvet, sedan möblerna (höjden avgör vad som syns)
       for (j = 0; j < l.length; j++) {
-        o = l[j];
-        o.f = punkter(bilder['inred/' + o.t + '-' + k + '.webp'], [o.p.sx, 0, o.p.w, o.p.h], o.p.b, o.p.d, true);
-        o.z = punkter(bilder['inred/' + o.t + '-z.png'], [o.p.sx, 0, o.p.w, o.p.h], o.p.b, o.p.d, false);
+        o = l[j]; u = o.m.s ? omforma(o, k) : null;
+        if (u) o.p = remsa(o, s, r[0], r[1], u);
+        o.f = punkter(u ? u.c : bilder['inred/' + o.t + '-' + k + '.webp'], [o.p.sx, 0, o.p.w, o.p.h], o.p.b, o.p.d, true);
+        o.z = punkter(u ? u.z : bilder['inred/' + o.t + '-z.png'], [o.p.sx, 0, o.p.w, o.p.h], o.p.b, o.p.d, false);
         o.g = 101 + HEM3D_INRED.rum.indexOf(o.rum);
       }
       for (pass = 0; pass < 3; pass++) for (j = 0; j < l.length; j++) {
@@ -776,7 +878,7 @@ var Hem3D = (function () {
     for (i = 0; i < ljus.length; i++) pa[ljus[i][0]] = ljus[i][1];
     for (i = 0; i < l.length; i++) {
       if (l[i].m.k !== 'lamp' || !pa[l[i].rum]) continue;
-      var p = pkt(l[i].x, l[i].y, 1.33), x = (p[0] - x0) * z, y = (p[1] - y0) * z, R = 46 * z, t = g.createRadialGradient(x, y, 0, x, y, R);
+      var lm = l[i].m, l0 = lm.l || 0, gm = HEM3D_INRED.mobler[l[i].t], gl = gm.h > 1.4 ? 1.33 : l0 + 0.7 * (gm.h - l0), p = pkt(l[i].x, l[i].y, lm.s ? l0 + lm.s[3] / 100 + (gl - l0) * lm.s[2] : gl), x = (p[0] - x0) * z, y = (p[1] - y0) * z, R = 46 * z, t = g.createRadialGradient(x, y, 0, x, y, R);
       t.addColorStop(0, 'rgba(255,206,140,0.95)'); t.addColorStop(0.2, 'rgba(255,186,110,0.55)'); t.addColorStop(1, 'rgba(255,170,90,0)');
       g.globalAlpha = pa[l[i].rum] * (morkBild() ? 1 : 0.6); g.fillStyle = t; g.fillRect(x - R, y - R, 2 * R, 2 * R);
     }
@@ -830,7 +932,7 @@ var Hem3D = (function () {
     clearTimeout(pil.t); pil.t = setTimeout(pilKlar, 1200);
     return true;
   }
-  function angraInr() { if (!inr.angra.length) return; inr.val = ''; H.sparaInredning(inr.angra.pop()); rita(H); }
+  function angraInr() { if (!inr.angra.length) return; H.sparaInredning(inr.angra.pop()); if (!valdMobel()) inr.val = ''; rita(H); }
   window.addEventListener('keydown', function (e) {
     var k = e.keyCode, a = document.activeElement, gjort = true;
     if (!H || vy !== 'inred' || inr.data !== 2 || !n.vy || !n.vy.offsetWidth || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
@@ -867,6 +969,62 @@ var Hem3D = (function () {
     var l = moblerNu().filter(function (o) { return o.rum === rumA && (alla || o.k === inr.val) && luckId(o.t, f); });
     andraInr(function (a) { l.forEach(function (o) { var b = a.andra[o.k] || {}; b.t = luckId(o.t, f); a.andra[o.k] = b; }); });
   }
+  // MARK: storlek och höjd i rutan
+  function mattNu(o) { var z = o.m.l || 0, l = o.m.s ? o.m.s[3] / 100 : 0; return {b: o.m.b, d: o.m.d, h: o.m.h - z - l, z: z + l}; }
+  /** Nytt mått på den valda möbeln, sparas som en ändring. En sida som stod mot väggen gör det efteråt också. */
+  function sparaMatt(o, v) {
+    var g = HEM3D_INRED.mobler[o.t], m = matt(g, v), p = HEM3D_INRED.golv[rumA], ny = [o.x, o.y], i, j;
+    for (i = 0; i < 2; i++) {
+      var hf = ((o.r % 2) === i ? o.m.b : o.m.d) / 2, hn = ((o.r % 2) === i ? m.b : m.d) / 2, lo = 1e9, hi = -1e9;
+      for (j = 0; j < p.length; j++) { lo = Math.min(lo, p[j][i]); hi = Math.max(hi, p[j][i]); }
+      if (ny[i] - hf < lo + 0.06) ny[i] += hn - hf; else if (ny[i] + hf > hi - 0.06) ny[i] -= hn - hf;
+    }
+    if (Math.abs(ny[0] - o.x) + Math.abs(ny[1] - o.y) < 0.001 && m.b <= o.m.b + 0.001 && m.d <= o.m.d + 0.001) i = [o.x, o.y];
+    else i = inne({m: m, r: o.r}, ny[0], ny[1]) || [o.x, o.y];
+    andraInr(function (a) {
+      var b = a.andra[o.k] || {}, k;
+      b.x = i[0]; b.y = i[1]; b.r = o.r * 90;
+      for (k in {b: 1, d: 1, h: 1, z: 1}) if (v[k] === undefined) delete b[k]; else b[k] = Math.round(v[k] * 1000) / 1000;
+      a.andra[o.k] = b;
+    });
+  }
+  function storlek(o) {
+    var e = el('div', 's3-matt'), v = mattNu(o), g = HEM3D_INRED.mobler[o.t], bas = mattNu({m: g}), matta = o.m.k === 'rug', falt = {}, t = 0, hall = 0;
+    var GR = {b: [0.05, 6], d: [0.02, 6], h: [0.02, 2.5], z: [0, 2.4]};
+    function grans(k, x) { x = Math.max(GR[k][0], Math.min(k === 'h' ? Math.max(0.02, 2.54 - v.z) : k === 'z' ? Math.max(0, 2.54 - v.h) : GR[k][1], x)); return Math.round(x * 1000) / 1000; }
+    function visa() { for (var k in falt) falt[k].value = String(Math.round(v[k] * 1000) / 10).replace('.', ','); var m = {k: o.k, t: o.t, m: matt(g, v), r: o.r, x: o.x, y: o.y}; ritaRam(m); }
+    function klart() { clearTimeout(t); t = 0; if (!drar) return; drar = false; sparaMatt(o, v); }
+    function andra(f) { drar = true; f(); visa(); clearTimeout(t); t = setTimeout(klart, 700); }
+    function stega(k, d) { andra(function () { v[k] = grans(k, Math.round((v[k] + d) * 100) / 100); }); }
+    function knappen(k, namn, tecken, d) {   // håll inne = fortsätter, snabbare efter en stund
+      var b = el('div', 's3-steg', tecken), nu = 0; b.setAttribute('role', 'button'); b.setAttribute('aria-label', namn);
+      function sluta() { clearTimeout(hall); hall = 0; document.removeEventListener('mouseup', sluta); }
+      function mer() { nu++; stega(k, nu > 10 ? d * 5 : d); hall = setTimeout(mer, nu === 1 ? 420 : 110); }
+      b.addEventListener('touchstart', function (ev) { if (ev.cancelable) ev.preventDefault(); sluta(); nu = 0; mer(); }, {passive: false});
+      b.addEventListener('touchend', sluta); b.addEventListener('touchcancel', sluta);
+      b.addEventListener('mousedown', function (ev) { ev.preventDefault(); sluta(); nu = 0; mer(); document.addEventListener('mouseup', sluta); });
+      return b;
+    }
+    function rad(k, namn) {
+      var r = el('div', 's3-mattrad'), i = document.createElement('input');
+      i.type = 'text'; i.setAttribute('inputmode', 'decimal'); i.className = 's3-mattal'; i.setAttribute('aria-label', namn + ' i centimeter'); falt[k] = i;
+      i.onfocus = function () { klart0(); i.select(); };
+      i.onchange = function () { var x = parseFloat(i.value.replace(',', '.')); if (isNaN(x)) { visa(); return; } v[k] = grans(k, x / 100); drar = true; klart(); };
+      i.onkeydown = function (ev) { if (ev.keyCode === 13) i.blur(); };
+      r.appendChild(el('div', 's3-mattnamn', namn)); r.appendChild(knappen(k, namn + ' mindre', '−', -0.01)); r.appendChild(i); r.appendChild(el('div', 's3-cm', 'cm')); r.appendChild(knappen(k, namn + ' mer', '+', 0.01));
+      e.appendChild(r);
+    }
+    function klart0() { if (t) { clearTimeout(t); t = 0; } }
+    function hela(f) { andra(function () { ['b', 'd', 'h'].forEach(function (k) { if (k !== 'h' || !matta) v[k] = grans(k, v[k] * f); }); }); }
+    rad('b', 'Bredd'); rad('d', 'Djup');
+    if (!matta) { rad('h', 'Höjd'); rad('z', 'Över golvet'); }
+    var p = el('div', 's3-kallor s3-matthel');
+    p.appendChild(knapp('h3-scen', 'Mindre', function () { hela(1 / 1.05); }, 'Hela möbeln mindre')); p.appendChild(knapp('h3-scen', 'Större', function () { hela(1.05); }, 'Hela möbeln större'));
+    if (o.m.s) p.appendChild(knapp('h3-scen', 'Som från början', function () { klart0(); drar = false; sparaMatt(o, {}); }));
+    e.appendChild(p);
+    for (var k in falt) falt[k].value = String(Math.round(v[k] * 1000) / 10).replace('.', ',');
+    return e;
+  }
   function vridVald() { var o = valdMobel(); if (!o) return; var r = (o.r + 1) % 4, p = inne({m: o.m, r: r}, o.x, o.y) || [o.x, o.y]; flyttaTill(o.k, p[0], p[1], r * 90); }
   function taBort(k) { inr.val = ''; andraInr(function (a) { var b = a.andra[k] || {}; b.bort = true; a.andra[k] = b; }); }
   function aterstall() {
@@ -885,11 +1043,18 @@ var Hem3D = (function () {
     c.width = b[2] * 2; c.height = b[3] * 2;
     if (!o) return;
     g = c.getContext('2d');
-    if (dra) { var im = bilder['inred/' + o.t + (morkBild() ? '-k.webp' : '-d.webp')], p = remsa(o, 2, b[0], b[1]); if (im && im._ok) g.drawImage(im, p.sx, 0, p.w, p.h, p.x, p.y, p.b, p.d); }
+    if (dra) { var im = bilder['inred/' + o.t + (morkBild() ? '-k.webp' : '-d.webp')], om = o.m.s ? omforma(o, morkBild() ? 'k' : 'd') : null, p = remsa(o, 2, b[0], b[1], om); if (om || (im && im._ok)) g.drawImage(om ? om.c : im, p.sx, 0, p.w, p.h, p.x, p.y, p.b, p.d); }
     var w = (o.r % 2 ? o.m.d : o.m.b) / 2 + 0.05, d = (o.r % 2 ? o.m.b : o.m.d) / 2 + 0.05, h = [[-w, -d], [w, -d], [w, d], [-w, d]];
     g.beginPath();
     for (var i = 0; i < 4; i++) { var q = pkt(o.x + h[i][0], o.y + h[i][1]); g[i ? 'lineTo' : 'moveTo']((q[0] - b[0]) * 2, (q[1] - b[1]) * 2); }
     g.closePath(); g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = 'rgba(12,32,51,0.55)'; g.stroke(); g.lineWidth = 3.5; g.strokeStyle = '#FFC24D'; g.stroke();
+    if (o.m.s && !dra) {   // ändrad storlek eller höjd: hela lådan syns, från undersidan till ovansidan
+      var bo = (o.m.l || 0) + o.m.s[3] / 100, nivaer = bo > 0.02 ? [bo, o.m.h] : [o.m.h], j;
+      g.lineWidth = 2; g.setLineDash([9, 7]); g.beginPath();
+      for (j = 0; j < nivaer.length; j++) for (i = 0; i <= 4; i++) { q = pkt(o.x + h[i % 4][0], o.y + h[i % 4][1], nivaer[j]); g[i ? 'lineTo' : 'moveTo']((q[0] - b[0]) * 2, (q[1] - b[1]) * 2); }
+      for (i = 0; i < 4; i++) { q = pkt(o.x + h[i][0], o.y + h[i][1]); g.moveTo((q[0] - b[0]) * 2, (q[1] - b[1]) * 2); q = pkt(o.x + h[i][0], o.y + h[i][1], o.m.h); g.lineTo((q[0] - b[0]) * 2, (q[1] - b[1]) * 2); }
+      g.stroke(); g.setLineDash([]);
+    }
   }
   function byggRam(e) {
     var b = PLAN[rumA].n, k = Math.min(850 / b[2], 780 / b[3], 2.8), c = el('canvas', 's3-ram'), d = null;
@@ -956,6 +1121,7 @@ var Hem3D = (function () {
         farger('Dina väggar', DINA); farger('Fler färger', FARGER);
       } else {
         li.appendChild(el('div', 'h3-under s3-hjalp', o ? o.m.n + ' är vald. Dra den dit du vill ha den.' + (MUS ? ' Eller använd piltangenterna: Skift tar längre steg, R vrider.' : '') : inr.grupp === 'nu' ? 'Det här står i rummet. Tryck på en möbel för att flytta den, eller på Ta bort.' : 'Tryck på en möbel för att ställa in den i rummet.'));
+        if (o) li.appendChild(storlek(o));
         if (o && luckId(o.t)) {
           p = el('div', 's3-farger s3-fem');
           LUCKOR.forEach(function (q) {
