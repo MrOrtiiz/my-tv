@@ -22,6 +22,14 @@ var Hass = (function () {
   st('person.a', 'home', 'Yuri', '', {device_trackers: ['x']}); st('person.b', 'home', 'Lily', '', {device_trackers: ['x']}); st('person.c', 'not_home', 'Jewel', '', {device_trackers: ['x']});
   st('calendar.familjen', 'off', 'Familjen'); st('sun.sun', 'below_horizon', 'Sun');
   st('sensor.paddan_battery_level', '84', 'Batteri'); st('sensor.paddan_battery_state', 'charging', 'Laddar');
+  // Låtsat UniFi: två sändare och några påhittade prylar
+  var NE = [], ND = [];
+  function sand(id, namn, modell, mac) { ND.push({id: id, name: namn, model: modell, manufacturer: 'Ubiquiti Networks', connections: [['mac', mac]]}); st('sensor.' + id + '_state', 'connected', namn + ' State'); st('device_tracker.' + id, 'home', namn); NE.push({ei: 'sensor.' + id + '_state', di: id, pl: 'unifi', tk: 'device_state'}, {ei: 'device_tracker.' + id, di: id, pl: 'unifi'}); }
+  function kl(id, namn, ap, borta) { st('device_tracker.' + id, borta ? 'not_home' : 'home', namn, '', ap && !borta ? {ap_mac: ap, essid: 'Hemma'} : {}); ND.push({id: 'k' + id, name: namn, manufacturer: '', connections: []}); NE.push({ei: 'device_tracker.' + id, di: 'k' + id, pl: 'unifi'}); }
+  sand('ap1', 'O.R.T.I Network', 'UX', '02:00:00:00:00:01'); sand('ap2', 'O.R.T.I Kimmi', 'U6 Lite', '02:00:00:00:00:02');
+  kl('tel1', 'Telefon 1', '02:00:00:00:00:01'); kl('tel2', 'Telefon 2', '02:00:00:00:00:01'); kl('tv1', 'Tv:n i vardagsrummet', '02:00:00:00:00:01'); kl('tel3', 'Telefon 3', '02:00:00:00:00:02'); kl('platta', 'Läsplattan', '02:00:00:00:00:02'); kl('skrivare', 'Skrivaren', ''); kl('dator', 'Datorn', ''); kl('konsol', 'Spelkonsolen', '', 1);
+  // Två utlagda sändare som exempel, bara om inget är utlagt i förhandsvisningen
+  if (!Prefs.alla()['hus.el']) Prefs.set('hus.el', {v: 1, proppar: [], punkter: [{id: 1, t: 'router', x: 5.98, y: 10.89, rum: 'hallen'}, {id: 2, t: 'wifi', x: 10.2, y: 14.22, rum: 'kimmi'}]});
   st('weather.smhi_hem', 'snowy', 'Hem', '', {temperature: -2, wind_speed: 14, humidity: 92, attribution: 'SMHI (exempel)'});
   // väder → [grader nu, svängning, vind km/h, fukt, vädret om sju timmar, dagarna]
   var V = {snowy: [-2, -3, 14, 92, 'cloudy', ['sunny', 'partlycloudy', 'cloudy', 'snowy'], 0.6], sunny: [23, -7, 9, 48, 'sunny', ['sunny', 'partlycloudy', 'sunny', 'rainy'], 0], partlycloudy: [17, -5, 14, 58, 'partlycloudy', ['sunny', 'cloudy', 'rainy', 'sunny'], 0],
@@ -60,8 +68,8 @@ var Hass = (function () {
     request: function (m, done) {
       function klar(r, ms) { setTimeout(function () { done(null, r); }, ms || 30); }
       if (m.type === 'config/area_registry/list') return klar([]);
-      if (m.type === 'config/device_registry/list') return klar([]);
-      if (m.type === 'config/entity_registry/list_for_display') { var l = []; for (var k in omr) l.push({ei: k, ai: omr[k]}); return klar({entities: l}); }
+      if (m.type === 'config/device_registry/list') return klar(ND);
+      if (m.type === 'config/entity_registry/list_for_display') { var l = []; for (var k in omr) l.push({ei: k, ai: omr[k]}); return klar({entities: l.concat(NE)}); }
       if (m.type === 'conversation/process') {
         Demo.karna = 'thinking';
         setTimeout(function () { var s = svar(m.text); Demo.karna = 'speaking'; done(null, {conversation_id: 'x', response: {speech: {plain: {speech: s}}}}); setTimeout(function () { Demo.karna = 'idle'; }, 1200 + s.length * 55); }, 1500);

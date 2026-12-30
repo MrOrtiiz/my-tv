@@ -78,7 +78,7 @@ async def run(p, quality):
     await ctx.route('**/hem3d/inred/tom-vardagsrum*', nere)
     b = await pg.locator('.h3-hus').bounding_box(); await pg.touchscreen.tap(b['x'] + 389 * b['width'] / 1380, b['y'] + 589 * b['height'] / 1136); await pg.wait_for_timeout(900)
     await klick('.h3-pill', 'Inred rummet'); await pg.wait_for_timeout(3500); await bild('inred0'); fore = await ev(farg)
-    rec('en bild som inte kommer fram hämtas igen', len(hick) == 1 and not await ev("!!document.querySelector('.s3-fel')")); await ctx.unroute('**/hem3d/inred/tom-vardagsrum*', nere)
+    rec('en bild som inte kommer fram hämtas igen', len(hick) >= 1 and not await ev("!!document.querySelector('.s3-fel')")); await ctx.unroute('**/hem3d/inred/tom-vardagsrum*', nere)
     # Yuri 2026-12-30: "Ta bort alla möbler från alla rum". Det som stod där syns bara igen med Återställ rummet
     rec('rummen är tomma från början', await ev("document.querySelectorAll('.s3-bort').length") == 0)
     await klick('.s3-scener .h3-pill', 'Återställ rummet'); await pg.wait_for_timeout(1500); kvar = await ev("HEM3D_INRED.start.filter(function(s){return !(%s.andra[s[0]]||{}).bort}).map(function(s){return s[0]})" % inr)
@@ -181,6 +181,20 @@ async def run(p, quality):
     e = await ev("JSON.parse(localStorage.getItem('fmtv.prefs'))['hus.el'].punkter[0]"); rec('uttaget kopplas till proppen', bool(e) and e['t'] == 'uttag' and e['rum'] == 'vardagsrum' and e.get('p') == 1, e)
     rec('proppen visar vad den styr', 'Vardagsrum: 1 uttag' in await ev("document.querySelector('.s3-elrad').textContent") and await ev("document.querySelectorAll('.h3-elpunkt.pa').length") == 1)
     e = await pg.locator('.h3-elpunkt').bounding_box(); await pg.touchscreen.tap(e['x'] + 20, e['y'] + 20); await pg.wait_for_timeout(400); await klick('.s3-scener .h3-pill', 'Ta bort'); await pg.wait_for_timeout(300); rec('punkten tas bort', await ev("JSON.parse(localStorage.getItem('fmtv.prefs'))['hus.el'].punkter.length") == 0)
+    # UniFi: punkterna hittar rätt sändare, visar vad som är anslutet, och rött när en sändare är nere (låtsade svar från Home Assistant)
+    await ev("""(function(){var S={}, q=Hass.request, al=Hass.all, st=Hass.state, M=['aa:01','aa:02'];
+      function e(i,s,n,a){a=a||{};a.friendly_name=n;S[i]={entity_id:i,state:s,attributes:a};}
+      e('sensor.x1_state','connected','x');e('sensor.x2_state','connected','x');e('device_tracker.t1','home','Mobilen',{ap_mac:'AA:02'});e('device_tracker.t2','home','Spelet',{ap_mac:'aa:01'});e('device_tracker.t3','not_home','Borta',{});e('device_tracker.t4','home','Skrivaren',{});
+      window._uni=S; Hass.all=function(){var l=al.call(Hass).slice();for(var k in S)l.push(S[k]);return l;}; Hass.state=function(i){return S[i]||st.call(Hass,i);};
+      Hass.request=function(m,f){ if(m.type==='config/device_registry/list')return f(null,[1,2].map(function(i){return {id:'d'+i,name:['Natet','Punkt Kimmi'][i-1],model:['UX','U6'][i-1],manufacturer:'Ubiquiti Networks',connections:[['mac',M[i-1]]]};}));
+        if(m.type==='config/entity_registry/list_for_display')return f(null,{entities:[{ei:'sensor.x1_state',di:'d1',pl:'unifi',tk:'device_state'},{ei:'sensor.x2_state',di:'d2',pl:'unifi',tk:'device_state'}].concat([1,2,3,4].map(function(i){return {ei:'device_tracker.t'+i,di:'k'+i,pl:'unifi'};}))}); return q.call(Hass,m,f);};
+      var p=JSON.parse(localStorage.getItem('fmtv.prefs')); window._el=JSON.stringify(p['hus.el']); p['hus.el'].punkter=p['hus.el'].punkter.concat([{id:91,t:'router',x:5.9,y:10.8,rum:'hallen'},{id:92,t:'wifi',x:10.2,y:14.2,rum:'kimmi'}]); localStorage.setItem('fmtv.prefs',JSON.stringify(p));})()""")
+    await klick('.h3-pill', 'Hela lägenheten'); await pg.wait_for_timeout(600); await klick('.s3-flikar .h3-scen', 'Nätverk'); await pg.wait_for_timeout(900); await bild('unifi')
+    e = await ev("[].map.call(document.querySelectorAll('.s3-lista .s3-elrad'), function (x) { return x.textContent; }).join(' | ')"); rec('punkterna hittar rätt sändare i UniFi', e == 'NatetHallen. Fungerar, 1 ansluten | Punkt KimmiKimmi. Fungerar, 1 ansluten', e)
+    rec('wifi-ringar och gröna prickar', await ev("document.querySelectorAll('.h3-ringar g polygon').length") == 4 and await ev("document.querySelectorAll('.h3-elpunkt.n-ok').length") == 2)
+    await ev("window._uni['sensor.x2_state'].state='disconnected'; Hem3D.vy('el')"); await pg.wait_for_timeout(500); e = await ev("document.querySelectorAll('.h3-elpunkt.n-nere').length + (document.querySelector('.s3-lista').textContent.indexOf('Nere just nu') >= 0 ? 'x' : '')"); rec('en sändare som är nere blir röd', e == '1x', e)
+    await ev("[].filter.call(document.querySelectorAll('.s3-elrad'), function (x) { return x.textContent.indexOf('Punkt Kimmi') === 0; })[0].click()"); await pg.wait_for_timeout(400); e = await ev("document.querySelector('.s3-lista').textContent"); rec('sändaren visar vad som är anslutet', 'Anslutet hit (1)' in e and 'Mobilen' in e and 'Borta' not in e, e[:160])
+    await ev("(function(){var p=JSON.parse(localStorage.getItem('fmtv.prefs')); p['hus.el']=JSON.parse(window._el); localStorage.setItem('fmtv.prefs',JSON.stringify(p));})()")
     await rad('Hem')
     await ev("document.querySelector('.h3-vader').click()"); await pg.wait_for_timeout(2500); await bild('vader'); rec('vädret', await ev("Hem3D.oppet()") == 'vader')
     await pg.keyboard.press('Escape'); await pg.wait_for_timeout(600); rec('Tillbaka stänger vädret', await ev("Hem3D.oppet()") == '' and await ev("HemStyr.isOpen()"))

@@ -333,7 +333,9 @@
 .h3-elp { position: absolute; left: 0; top: 0; z-index: 4; } .h3-elrum { position: absolute; left: 0; top: 0; pointer-events: none; } .h3-elrum polygon { fill: rgba(255, 194, 77, 0.32); stroke: #FFC24D; stroke-width: 3; stroke-linejoin: round; }
 .h3-elpunkt { position: absolute; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 30px; color: #0C2033; background: #fff; box-shadow: 0 4px 12px rgba(12, 32, 51, 0.35), 0 0 0 1px rgba(12, 32, 51, 0.12) !important; touch-action: none; } .h3-elpunkt:before { content: ''; position: absolute; left: -8px; top: -8px; right: -8px; bottom: -8px; }
 .h3-elpunkt .h3-ic { width: 34px; height: 34px; } .h3-elpunkt.liten { width: 38px; height: 38px; border-radius: 19px; } .h3-elpunkt.liten .h3-ic { width: 22px; height: 22px; }
-.h3-elpunkt.pa { z-index: 2; background: #FFC24D; } .h3-elpunkt.av { opacity: 0.35; }
+.h3-elpunkt.pa { z-index: 2; background: #FFC24D; } .h3-ringar polygon { fill: rgba(40, 150, 235, 0.17); stroke: rgba(20, 110, 200, 0.55); stroke-width: 2; }
+.h3-elpunkt.n-ok:after, .h3-elpunkt.n-av:after, .h3-elpunkt.n-nere:after, .h3-elpunkt.n-vantar:after, .h3-elpunkt.n-okand:after { content: ''; position: absolute; right: -3px; top: -3px; width: 36%; height: 36%; border-radius: 50%; border: 2px solid #fff; background: #8A97A3; } .h3-elpunkt.n-ok:after { background: #2FBF5B; } .h3-elpunkt.n-nere:after { background: #E5342B; } .h3-elpunkt.n-vantar:after { background: #FF9F0A; }
+.h3-elpunkt.n-nere { background: #FFD9D6; } .h3-elpunkt.av { opacity: 0.35; }
 .s3-rubrik { margin: 14px 0 12px; font-size: 30px; font-weight: 700; line-height: 38px; }
 .s3-lista .s3-elval { display: flex; align-items: center; } .s3-elval .h3-ic { width: 28px; height: 28px; margin-right: 10px; }
 .s3-elrad.vald { box-shadow: 0 0 0 4px #FFC24D !important; } .s3-elrad .s3-elunder { white-space: normal; overflow: visible; } .s3-elamp { margin: 12px 0 4px; } .s3-lista .s3-elamp .h3-scen { padding: 0 20px; }
