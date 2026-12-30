@@ -78,7 +78,7 @@ async def run(p, quality):
     await ctx.route('**/hem3d/inred/tom-vardagsrum*', nere)
     b = await pg.locator('.h3-hus').bounding_box(); await pg.touchscreen.tap(b['x'] + 389 * b['width'] / 1380, b['y'] + 589 * b['height'] / 1136); await pg.wait_for_timeout(900)
     await klick('.h3-pill', 'Inred rummet'); await pg.wait_for_timeout(3500); await bild('inred0'); fore = await ev(farg)
-    rec('en bild som inte kommer fram hämtas igen', len(hick) >= 1 and not await ev("!!document.querySelector('.s3-fel')")); await ctx.unroute('**/hem3d/inred/tom-vardagsrum*', nere)
+    rec('en bild som inte kommer fram hämtas igen', len(hick) in (1, 2) and not await ev("!!document.querySelector('.s3-fel')")); await ctx.unroute('**/hem3d/inred/tom-vardagsrum*', nere)   # på natten två bilder: nattens och dagens
     # Yuri 2026-12-30: "Ta bort alla möbler från alla rum". Det som stod där syns bara igen med Återställ rummet
     rec('rummen är tomma från början', await ev("document.querySelectorAll('.s3-bort').length") == 0)
     await klick('.s3-scener .h3-pill', 'Återställ rummet'); await pg.wait_for_timeout(1500); kvar = await ev("HEM3D_INRED.start.filter(function(s){return !(%s.andra[s[0]]||{}).bort}).map(function(s){return s[0]})" % inr)
@@ -176,7 +176,7 @@ async def run(p, quality):
     await oppna('hallen'); await klick('.s3-flikar .h3-scen', 'Möbler'); await pg.wait_for_timeout(400); await klick('.s3-kallor .h3-scen', 'I rummet nu'); await pg.wait_for_timeout(700); rec('ytterdörren kan inte tas bort', 'Ytterdörr' not in await ev("document.querySelector('.s3-katalog').textContent")); await bild('hallen-dorr')
     await ev("Hem3D.vy('');"); await pg.wait_for_timeout(500); b = await pg.locator('.h3-hus').bounding_box(); await pg.touchscreen.tap(b['x'] + 389 * b['width'] / 1380, b['y'] + 589 * b['height'] / 1136); await pg.wait_for_timeout(900)
     # El och nätverk: en propp, ett uttag i rummet, och proppen visar vad den styr
-    await klick('.s3-scener .h3-pill', 'El och nätverk'); await pg.wait_for_timeout(1200); await klick('.s3-lista .h3-scen', 'Lägg till propp'); await pg.wait_for_timeout(300); await ev("document.querySelector('.s3-elrad').click()"); await pg.wait_for_timeout(300); await klick('.s3-lista .h3-scen', 'Uttag'); await pg.wait_for_timeout(300)
+    await klick('.s3-scener .h3-pill', 'El och nät'); await pg.wait_for_timeout(1200); await klick('.s3-lista .h3-scen', 'Lägg till propp'); await pg.wait_for_timeout(300); await ev("document.querySelector('.s3-elrad').click()"); await pg.wait_for_timeout(300); await klick('.s3-lista .h3-scen', 'Uttag'); await pg.wait_for_timeout(300)
     b = await pg.locator('.h3-hus').bounding_box(); await pg.touchscreen.tap(b['x'] + 389 * b['width'] / 1380, b['y'] + 589 * b['height'] / 1136); await pg.wait_for_timeout(700); await bild('el')
     e = await ev("JSON.parse(localStorage.getItem('fmtv.prefs'))['hus.el'].punkter[0]"); rec('uttaget kopplas till proppen', bool(e) and e['t'] == 'uttag' and e['rum'] == 'vardagsrum' and e.get('p') == 1, e)
     rec('proppen visar vad den styr', 'Vardagsrum: 1 uttag' in await ev("document.querySelector('.s3-elrad').textContent") and await ev("document.querySelectorAll('.h3-elpunkt.pa').length") == 1)

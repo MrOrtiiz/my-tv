@@ -82,7 +82,7 @@ var OrtiUggla = (function () {
     var img = new Image(), ready = false;
 
     var mode = 'idle', text = '', shown = opts.shown !== false, dead = false;
-    var t = 0, last = 0, lastDraw = 0, loop = 0, k = 0;
+    var t = 0, last = 0, lastDraw = 0, loop = 0, paus = 0, k = 0;
     var voiceT = 0, voiceS = 0, voiceAt = 0;
     var bands = null, bandsAt = 0, sm = [];
 
@@ -271,11 +271,14 @@ var OrtiUggla = (function () {
         if (bands) for (var i = 0; i < 24; i++) { var b = clamp(+bands[i] || 0), s = sm[i] || 0; sm[i] = s + (b - s) * (b > s ? .55 : .2); }
         draw();
       }
-      loop = raf(tick);
+      // Lugnt läge (Superlätt) ritar fyra bilder i sekunden: vänta med en timer, annars håller webbläsaren igång hela skärmen
+      // 60 gånger i sekunden för ingenting (Paddan 2026-12-30: uppmätt i Chrome: 37 % av huvudtråden i vila, efter ändringen under 5 %).
+      if (c) { loop = -1; paus = setTimeout(function () { paus = 0; loop = raf(tick); }, 235); } else loop = raf(tick);
     }
+    function stanna() { if (paus) { clearTimeout(paus); paus = 0; } else if (loop) unraf(loop); loop = 0; }
     function running() { return shown && !document.hidden; }
     function wake() { if (!loop && running() && !dead) { last = 0; loop = raf(tick); } }
-    function onVis() { if (document.hidden) { if (loop) { unraf(loop); loop = 0; } } else wake(); }
+    function onVis() { if (document.hidden) stanna(); else wake(); }
     document.addEventListener('visibilitychange', onVis);
     if (mq && mq.addListener) mq.addListener(wake);
 
@@ -306,7 +309,7 @@ var OrtiUggla = (function () {
         shown = on;
         setClass(root, 'off', !on);
         root.setAttribute('aria-hidden', on ? 'false' : 'true');
-        if (on) { size(); wake(); } else if (loop) { unraf(loop); loop = 0; }
+        if (on) { size(); wake(); } else stanna();
       },
       resize: function () { size(); draw(); },
       state: function () { return mode; },
@@ -318,8 +321,7 @@ var OrtiUggla = (function () {
       el: root,
       destroy: function () {
         dead = true;
-        if (loop) unraf(loop);
-        loop = 0;
+        stanna();
         document.removeEventListener('visibilitychange', onVis);
         if (mq && mq.removeListener) mq.removeListener(wake);
         img.onload = null;
