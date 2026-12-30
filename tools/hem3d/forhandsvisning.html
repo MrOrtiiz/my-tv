@@ -66,6 +66,7 @@ body { font: 16px/1.4 -apple-system, system-ui, "SF Pro Text", Inter, "Helvetica
   knapp('fv-g1', 'Startsidan', start);
   [['Ljus', 'belysning'], ['Musik och tv', 'media'], ['Dammsugare', 'stadning']].forEach(function (x) { knapp('fv-g1', x[0], function () { Hem3D.stang(); Hem3D.vy(x[1]); }); });
   knapp('fv-g1', 'Prata med ugglan', function () { Hem3D.stang(); Hem3D.holo(true); });
+  var bk = knapp('fv-g1', 'Bryt kontakten', function () { Hem3D.stang(); Hem3D.vy(''); Hass.bryt(!Demo.bruten); bk.textContent = Demo.bruten ? 'Koppla igen' : 'Bryt kontakten'; bk.setAttribute('aria-pressed', Demo.bruten); }, false);
   LAGE.forEach(function (l) { lk.push(knapp('fv-g3', l[1], function () { HemStyr.lage(l[0]); uppdatera(); }, false)); });
   VADER.forEach(function (v) { vk.push(knapp('fv-g2', v[1], function () { byt(v[0], v[0] === 'clear-night'); Hem3D.stang(); Hem3D.vader(); }, false)); });
   Hass.demo('snowy', kvall); uppdatera(); mat(); window.addEventListener('resize', mat);

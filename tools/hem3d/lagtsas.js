@@ -3,7 +3,7 @@
 var CONFIG = {hemstyrEnda: true};
 var Prefs = {set: function (k, v) { var o = Prefs.alla(); o[k] = v; Prefs._o = o; try { localStorage.setItem('fmtv.prefs', JSON.stringify(o)); } catch (e) {} },
   alla: function () { try { return JSON.parse(localStorage.getItem('fmtv.prefs')) || {}; } catch (e) { return Prefs._o || {}; } }, saverAfter: function () { return 600; }, holoQuality: function () { return 'lite'; }};
-var Demo = {vader: 'snowy', natt: false, karna: 'idle'};
+var Demo = {vader: 'snowy', natt: false, karna: 'idle', bruten: false};
 var OrtiKarna = {state: function () { return Demo.karna; }, status: function () {}};
 var Hass = (function () {
   var S = {}, lyss = [], omr = {};
@@ -12,14 +12,17 @@ var Hass = (function () {
   st('light.kok', 'on', 'Köksbänken', 'kok', {brightness: 255}); st('light.matsal', 'off', 'Matbordet', 'matsal'); st('light.sovrum', 'off', 'Sänglampan', 'huvudsovrum');
   st('light.flickorna', 'on', 'Taklampan flickorna', 'sovrum', {brightness: 130}); st('light.kimmi', 'off', 'Kimmis lampa', 'kimmi'); st('light.jewel', 'off', 'Jewels lampa', 'jewel');
   st('light.hall', 'off', 'Hallen', 'hallen'); st('light.badrum', 'off', 'Badrummet', 'badrum'); st('light.balkong', 'off', 'Balkongen', 'balkong');
+  // En ritad exempelbild, ingen riktig kamera ('#' sist: adressen får ett ?t=… efter sig)
+  function kamera(himmel, mark) { return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="' + himmel + '"/><path d="M0 470L1280 400V720H0z" fill="' + mark + '"/><text x="640" y="350" font-family="sans-serif" font-size="54" fill="#fff" text-anchor="middle">Exempelbild</text></svg>') + '#'; }
   function t(id, v, o) { st('sensor.' + id + '_temperatur', String(v), 'Temperatur', o, {device_class: 'temperature', unit_of_measurement: '°C'}); }
   t('vardagsrum', 21.4, 'vardagsrum'); t('kimmi', 20.5, 'kimmi'); t('badrum', 23.1, 'badrum'); t('sovrum', 19.2, 'huvudsovrum');
   st('media_player.the_frame', 'on', 'The Frame', 'vardagsrum', {device_class: 'tv', volume_level: 0.2, source_list: ['TV', 'Netflix']});
   st('remote.the_frame', 'on', 'The Frame', 'vardagsrum');
   st('media_player.koket', 'playing', 'Kökshögtalaren', 'kok', {media_title: 'Despacito', media_artist: 'Luis Fonsi', volume_level: 0.35});
-  st('vacuum.roborock', 'docked', 'Roborock', 'hallen', {battery_level: 100, fan_speed: 'balanced', fan_speed_list: ['quiet', 'balanced', 'turbo', 'max']}); st('camera.entre', 'idle', 'Entrén', 'entre');
+  st('vacuum.roborock', 'docked', 'Roborock', 'hallen', {battery_level: 100, fan_speed: 'balanced', fan_speed_list: ['quiet', 'balanced', 'turbo', 'max']}); st('camera.entre', 'idle', 'Entrén', 'entre', {entity_picture: kamera('#5B7488', '#C9B79C')}); st('camera.balkong', 'idle', 'Balkongen', 'balkong', {entity_picture: kamera('#7FA3BC', '#6B7F62')});
+  st('media_player.vardagsrum', 'idle', 'Vardagsrummet', 'vardagsrum', {volume_level: 0.3}); st('media_player.sovrum', 'idle', 'Sovrummet', 'huvudsovrum', {volume_level: 0.2}); st('tts.home_assistant_link', 'unknown', 'Rösten');
   st('scene.mys', '', 'Mys', '', {}); st('scene.film', '', 'Film', '', {}); st('scene.stada', '', 'Städa', '', {});
-  st('person.a', 'home', 'Yuri', '', {device_trackers: ['x']}); st('person.b', 'home', 'Lily', '', {device_trackers: ['x']}); st('person.c', 'not_home', 'Jewel', '', {device_trackers: ['x']});
+  st('person.a', 'home', 'Yuri', '', {device_trackers: ['x']}); st('person.b', 'home', 'Lily', '', {device_trackers: ['x']}); st('person.c', 'not_home', 'Jewel', '', {device_trackers: ['x']}); st('person.d', 'home', 'Kimmi', '', {device_trackers: ['x']}); st('person.e', 'not_home', 'Gäst', '', {device_trackers: ['x']});
   st('calendar.familjen', 'off', 'Familjen'); st('sun.sun', 'below_horizon', 'Sun');
   st('sensor.paddan_battery_level', '84', 'Batteri'); st('sensor.paddan_battery_state', 'charging', 'Laddar');
   st('weather.smhi_hem', 'snowy', 'Hem', '', {temperature: -2, wind_speed: 14, humidity: 92, attribution: 'SMHI (exempel)'});
@@ -44,7 +47,7 @@ var Hass = (function () {
     return 'Det här är en förhandsvisning, så jag svarar bara på exemplen. På Paddan svarar jag på riktigt.';
   }
   return {
-    all: function () { var a = []; for (var k in S) a.push(S[k]); return a; }, state: function (id) { return S[id] || null; }, status: function () { return 'ok'; }, url: function () { return ''; },
+    all: function () { var a = []; for (var k in S) a.push(S[k]); return a; }, state: function (id) { return S[id] || null; }, configured: function () { return true; }, status: function () { return Demo.bruten ? 'error' : 'ok'; }, bryt: function (b) { Demo.bruten = b; andrat(); }, url: function () { return ''; },
     start: function () {}, reconnect: function () {}, onChange: function (f) { lyss.push(f); }, stream: function () { return 0; }, binary: function () {}, end: function () {}, on: function () {}, subscribe: function () {}, andrat: andrat,
     call: function (d, s, data) {
       var ids = [].concat((data || {}).entity_id || []);
@@ -59,7 +62,10 @@ var Hass = (function () {
     },
     request: function (m, done) {
       function klar(r, ms) { setTimeout(function () { done(null, r); }, ms || 30); }
-      if (m.type === 'config/area_registry/list') return klar([]);
+      if (Demo.bruten) { setTimeout(function () { done('Ingen kontakt med Home Assistant'); }, 30); return; }
+      if (m.type === 'config/area_registry/list') return klar([['balkong', 'Balkong'], ['matsal', 'Matsal'], ['huvudsovrum', 'Huvudsovrum'], ['kok', 'Kök'], ['bad', 'Bad'], ['hallen', 'Hallen'], ['entre', 'Entré'], ['wc', 'WC'], ['badrum', 'Badrum'], ['vardagsrum', 'Vardagsrum'], ['jewel', 'Jewel'], ['sovrum', 'Flickornas rum'], ['kimmi', 'Kimmi']].map(function (x) { return {area_id: x[0], name: x[1]}; }));
+      if (m.service === 'clean_area') { S['vacuum.roborock'].state = 'cleaning'; setTimeout(andrat, 50); return klar(null, 400); }
+      if (m.service === 'speak') return klar(null, 700);
       if (m.type === 'config/device_registry/list') return klar([]);
       if (m.type === 'config/entity_registry/list_for_display') { var l = []; for (var k in omr) l.push({ei: k, ai: omr[k]}); return klar({entities: l}); }
       if (m.type === 'conversation/process') {
@@ -69,6 +75,7 @@ var Hass = (function () {
       }
       if (m.service === 'get_forecasts') { var r = {}; r['weather.smhi_hem'] = {forecast: prognos(m.service_data.type)}; return klar({response: r}); }
       if (m.service === 'get_events') { var n = new Date(); n.setMinutes(0, 0, 0); return klar({response: {'calendar.familjen': {events: [{start: new Date(n.getTime() + 72e5).toISOString(), end: new Date(n.getTime() + 144e5).toISOString(), summary: 'Barça spelar'},
+        {start: new Date(n.getTime() + 1728e5).toISOString(), end: new Date(n.getTime() + 1764e5).toISOString(), summary: 'Tandläkaren'}, {start: new Date(n.getTime() + 3456e5).toISOString(), end: new Date(n.getTime() + 3528e5).toISOString(), summary: 'Middag hos mormor'},
         {start: new Date(n.getTime() + 720e5).toISOString(), end: new Date(n.getTime() + 756e5).toISOString(), summary: 'Lilys utflykt'}]}}}); }
       klar(null);
     },
@@ -79,5 +86,28 @@ var Hass = (function () {
       w.state = vader; w.attributes.temperature = v[0]; w.attributes.wind_speed = v[2]; w.attributes.humidity = v[3];
       S['sun.sun'].state = natt ? 'below_horizon' : 'above_horizon';
     }
+  };
+})();
+// Låtsad Hemmalista: samma svar som databasen, bara i sidans minne
+(function () {
+  var X = window.XMLHttpRequest, rot = 'https://lista.exempel', nr = 4, u = {id: 'u'};
+  var varor = [['Mjölk', 2, 'l', 'Mejeri'], ['Bananer', 1, 'st', 'Frukt & Grönt'], ['Kaffe', 1, 'förp', 'Skafferi']].map(function (v, i) { return {id: 'v' + i, name: v[0], amount: v[1], unit: v[2], category: v[3], checked: i === 2}; });
+  Prefs.set('lista.url', rot); Prefs.set('lista.key', 'exempel');
+  try { localStorage.setItem('hemma.lista', JSON.stringify({a: 'x', r: 'x', till: Date.now() + 9e9, u: 'u', h: 'h'})); } catch (e) {}
+  function Svar(m, url) { this.m = m; this.v = url.slice(rot.length); this.setRequestHeader = function () {}; }
+  Svar.prototype.send = function (d) {
+    var x = this, r = null, b = d ? JSON.parse(d) : null, id = /id=eq\.(v\d+)/.exec(this.v);
+    if (/^\/auth/.test(this.v)) r = {access_token: 'x', refresh_token: 'x', expires_in: 9e6, user: u};
+    else if (/profiles/.test(this.v)) r = [{household_id: 'h'}];
+    else if (/item_stats/.test(this.v)) r = [];
+    else if (this.m === 'POST') [].concat(b).forEach(function (n) { varor.push({id: 'v' + nr++, name: n.name, amount: n.amount, unit: n.unit, category: n.category || 'Övrigt', checked: false}); });
+    else if (this.m === 'PATCH') varor.forEach(function (n) { if (id && n.id === id[1]) n.checked = b.checked; });
+    else r = varor;
+    setTimeout(function () { x.status = 200; x.responseText = r ? JSON.stringify(r) : ''; x.onload(); }, 120);
+  };
+  window.XMLHttpRequest = function () {
+    var x = new X(), oppna = x.open, self = x;
+    x.open = function (m, url) { if (String(url).indexOf(rot) === 0) { var s = new Svar(m, url); self.setRequestHeader = function () {}; self.send = function (d) { s.onload = function () { Object.defineProperty(self, 'status', {value: 200}); Object.defineProperty(self, 'responseText', {value: s.responseText}); self.onload(); }; s.send(d); }; } else oppna.apply(x, arguments); };
+    return x;
   };
 })();
