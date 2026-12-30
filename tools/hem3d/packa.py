@@ -23,7 +23,7 @@ def hus(sida=0):
             pts = list(Polygon(g['p']).buffer(.20, join_style=2).exterior.coords); ner, upp = [qs(x, y, 0) for x, y in pts], [qs(x, y, D['VH'] + .02) for x, y in pts]
             f = unary_union([Polygon(ner), Polygon(upp)] + [MultiPoint([ner[i], ner[i + 1], upp[i], upp[i + 1]]).convex_hull for i in range(len(pts) - 1)])
             x0, y0, x1, y1 = f.bounds; x0, y0, x1, y1 = max(0, int(x0) - 6), max(0, int(y0) - 6), min(W, int(x1) + 7), min(H, int(y1) + 7); ruta[a] = [x0, y0, x1 - x0, y1 - y0]
-            m = Image.new('L', (x1 - x0, y1 - y0)); ImageDraw.Draw(m).polygon([(x - x0, y - y0) for x, y in f.exterior.coords], fill=255); v = Image.new('RGBA', m.size, (0, 0, 0, 0)); v.putalpha(m.filter(ImageFilter.GaussianBlur(.8))); spara(v, F + 'n-%s.webp' % a, quality=60, method=6)
+            m = Image.new('L', (2 * (x1 - x0), 2 * (y1 - y0))); ImageDraw.Draw(m).polygon([(2 * (x - x0), 2 * (y - y0)) for x, y in f.exterior.coords], fill=255); v = Image.new('RGBA', m.size, (0, 0, 0, 0)); v.putalpha(m.filter(ImageFilter.GaussianBlur(1.6))); spara(v, F + 'n-%s.webp' % a, quality=60, method=6)
             c = Polygon(g['p']).centroid; c = MITT.get(a, (c.x, c.y)); plan[a] = {'p': [round(v) for p in g['p'] for v in qs(*p)], 'c': [round(v) for v in qs(*c)], 'n': ruta[a]}
     z = Image.open(P3 + 'mobler/hus-z%s.png' % E); Z, G, _ = z.split(); namn = json.load(open(P3 + 'mobler/hus-z.json')); g = np.asarray(G).copy(); za = np.asarray(Z)
     golv = Image.new('L', z.size); dr = ImageDraw.Draw(golv)
@@ -37,6 +37,9 @@ def hus(sida=0):
         if not os.path.exists(P3 + 'lager-2x-tom' + E + '/' + fil + '.png'): print('saknas', fil, sida); continue
         b = las(fil); spara(b.resize((W, H), Image.LANCZOS), F + 'tom-' + k + '.webp', quality=84, method=4)
         for r, (x, y, w, h) in ruta.items(): spara(b.crop((x * 2, y * 2, (x + w) * 2, (y + h) * 2)), F + 'tom-%s-%s.webp' % (r, k), quality=82, method=4)
+    if sida and os.path.exists(P3 + 'lager-2x-tom' + E + '/dag.png'):   # husets skugga på bakgrunden, som i plan.py
+        m = 100; sk = Image.new('L', (W + 2 * m, H + 2 * m)); sk.paste(las('dag').resize((W, H), Image.LANCZOS).split()[3], (m, m + 34)); sk = sk.filter(ImageFilter.GaussianBlur(26)).point(lambda v: int(v * .32))
+        o = Image.new('RGBA', sk.size, (40, 66, 92, 0)); o.putalpha(sk); o.resize((o.width // 4, o.height // 4)).save(R + 'hem3d/skugga%d.webp' % sida, quality=80, method=6)
     for r, (x, y, w, h) in ruta.items(): spara(zz.crop((x * 2, y * 2, (x + w) * 2, (y + h) * 2)), F + 'z-%s.png' % r, optimize=True)
     # Lampornas ljus i tomma rum
     lj = {}; las1 = lambda n: Image.open(P3 + 'lager-tom' + E + '/' + n + '.png').convert('RGBA').resize((W, H), Image.LANCZOS)

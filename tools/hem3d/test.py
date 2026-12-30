@@ -112,6 +112,22 @@ async def run(p, quality):
     for i in range(3): await klick('.s3-scener .h3-pill', 'Ångra'); await pg.wait_for_timeout(400)
     await klick('.s3-flikar .h3-scen', 'Väggar'); await pg.wait_for_timeout(300); rec('Yuris fem väggfärger finns', await ev("document.querySelector('.s3-farger').children.length") == 5)
     await klick('.s3-scener .h3-pill', 'Klar'); await pg.wait_for_timeout(700)
+    # Yuri 2026-12-30: "3d modellen av lägenheten ska kunna snurra så att jag ser alla väggar"
+    await ev("Hem3D.vy('');"); await pg.wait_for_timeout(500); hus = "(function(){var c=document.querySelector('.h3-duk.fram'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var i=0;i<d.length;i+=40)n=(n*31+d[i]+d[i+3])%1000003;return n})()"
+    sett = [await ev(hus)]
+    for i in range(3): await ev("document.querySelector('.h3-snurra').click()"); await pg.wait_for_timeout(2500); sett.append(await ev(hus)); await bild('snurra%d' % (i + 1))
+    rec('lägenheten syns från fyra håll', await ev("Hem3D.sida()") == 3 and len(set(sett)) == 4 and await ev("document.querySelector('.h3-hus').style.opacity") == '', sett)
+    q = await ev("(function(){var h=document.querySelector('.h3-hus').getBoundingClientRect(),c=HEM3D_INRED.sidor[2].plan.vardagsrum.c;return [h.left+c[0]*h.width/1380,h.top+c[1]*h.width/1380]})()")
+    await pg.touchscreen.tap(*q); await pg.wait_for_timeout(900); rec('ett tryck hittar rätt rum från andra hållet', 'Vardagsrum' in await ev("document.querySelector('.h3').textContent") and await ev("document.querySelector('.h3-hus').className") == 'h3-hus nara'); await klick('.h3-pill', 'Inred rummet'); await pg.wait_for_timeout(1500)
+    await klick('.s3-flikar .h3-scen', 'Möbler'); await pg.wait_for_timeout(300)
+    await klick('.s3-kallor .h3-scen', 'Mina möbler'); await pg.wait_for_timeout(300); await ev("document.querySelector('.s3-mobel').click()"); await pg.wait_for_timeout(1500); p0 = await ev(lage_)
+    skarm = lambda a, b: ev("function(p){var q=HEM3D_INRED.q;return [q[1][0]*p[0]+q[2][0]*p[1],q[1][1]*p[0]+q[2][1]*p[1]]}".replace('function(p)', '(p)=>'), [b[0] - a[0], b[1] - a[1]])
+    await pg.keyboard.press('Shift+ArrowRight'); await pg.wait_for_timeout(300); p1 = await ev(lage_); d_ = await skarm(p0, p1); rec('högerpil går åt höger även härifrån', d_[0] > 2, [p0, p1, d_]); await bild('snurra-inred')
+    await pg.keyboard.press('Meta+z'); await pg.wait_for_timeout(300); await klick('.s3-scener .h3-pill', 'Ångra'); await pg.wait_for_timeout(300); await ev("document.querySelector('.h3-snurra').click()"); await pg.wait_for_timeout(2000)
+    rec('fjärde snurren går hela varvet', await ev("Hem3D.sida()") == 0); await klick('.s3-scener .h3-pill', 'Klar'); await ev("Hem3D.vy('')"); await pg.wait_for_timeout(700)
+    b = await pg.locator('.h3-hus').bounding_box(); y_ = b['y'] + b['height'] * .5; x_ = b['x'] + b['width'] * .6; await pg.mouse.move(x_, y_); await pg.mouse.down(); await pg.mouse.move(x_ - 260, y_ + 10, steps=6); await pg.mouse.up(); await pg.wait_for_timeout(1500)
+    rec('att dra i sidled snurrar den, utan att öppna ett rum', await ev("Hem3D.sida()") == 1 and not await ev("/s3/.test(document.querySelector('.h3').className)"))
+    await ev("Hem3D.snurra(-1)"); await pg.wait_for_timeout(1500)
     # Går bilderna inte alls att hämta säger rutan det, och Försök igen fungerar
     async def aldrig(route): await route.abort()
     await ctx.route('**/hem3d/inred/tom-hallen*', aldrig); await ev("Hem3D.vy('');"); await pg.wait_for_timeout(500); b = await pg.locator('.h3-hus').bounding_box(); await pg.touchscreen.tap(b['x'] + 640 * b['width'] / 1380, b['y'] + 625 * b['height'] / 1136); await pg.wait_for_timeout(900)
