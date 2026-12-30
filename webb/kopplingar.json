@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "uppdaterad": "2026-12-30",
+  "uppdaterad": "2026-12-31",
   "om": "Alla kopplingar i O.R.T.I. (Free My TV, My TV på webben, O.R.T.I. Connect och servrarna). Repot är publikt: här står bara vad kopplingen gör och vilka valvnycklar den använder, aldrig nycklar, lösenord eller e-post. Konto, e-post och anteckningar skrivs in på sidan Valvet och kopplingar och sparas krypterat i valvet. Regel: varje ny koppling läggs till här samma dag (CLAUDE.md).",
   "kategorier": [
     {"id": "server", "namn": "Egna servrar (Cloudflare)"},
@@ -455,6 +455,13 @@
       "nycklar": ["iptv", "tmdb", "claude", "plex", "stremio", "strom", "hemma.kal.url", "hemma.gast.losen"],
       "utanforValvet": "Huvudnyckeln ligger bara på Mac minin och i Yuris lösenordshanterare.",
       "filer": ["webb/valvet.js"], "registrerad": "2026-12-23"
+    },
+    {
+      "id": "hemmet", "namn": "Lägenhetens bilder på Mac minin", "kategori": "server", "status": "aktiv",
+      "vad": "Paddans 3D-lägenhet (bilderna och ritningen) hämtas från Mac minin i stället för från det öppna repot. Paddan har en egen biljett utan nycklar och sparar en kopia, så att den fungerar när Mac minin är av. Webben använder sin egen biljett via Tailscale och sparar inget.",
+      "var": ["Mac minin", "Paddan", "Webb"], "konto": "",
+      "nycklar": ["hjarnan.webb"], "utanforValvet": "Paddans biljett ligger bara på plattan.",
+      "filer": ["tv/hemmet.js", "shared/hjarnan.js", "webb/valvet.js", "webb/huset.js"], "registrerad": "2026-12-31"
     },
     {
       "id": "tailscale", "namn": "Tailscale (nå hjärnan utanför hemmet)", "kategori": "server", "status": "aktiv",
