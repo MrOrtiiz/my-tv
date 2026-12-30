@@ -33,5 +33,5 @@ for n in list(P)+['tv']:
     x0,x1,y0,y1=xs.min()//2*2,xs.max()+2,ys.min()//2*2,ys.max()+2
     Image.fromarray(f[y0:y1,x0:x1].astype('uint8')).save(R+f'hem3d/l-{n}.webp',quality=76,method=6)
     P.setdefault(n,{'p':[0,0],'c':[0,0]})['l']=[int(x0),int(y0),int(x1-x0),int(y1-y0)]
-js=',\n    '.join(f"{k}: "+json.dumps(v,separators=(', ',': ')).replace('"','') for k,v in P.items())
-s=open(R+'hem3d.js').read(); s=re.sub(r'var PLAN = \{.*?\};','var PLAN = {/*PLAN*/\n    '+js+'};',s,count=1,flags=re.S); open(R+'hem3d.js','w').write(s); print(len(js))
+# måtten ligger i hem3d/hus-data.js (inte i koden): plan byts, resten står kvar
+f=R+'hem3d/hus-data.js'; s=open(f).read(); i=s.index('= ')+2; d=json.loads(s[i:].strip().rstrip(';')); d['plan']=P; open(f,'w').write(s[:i]+json.dumps(d,ensure_ascii=False,separators=(',',':'))+';\n'); print(len(P))

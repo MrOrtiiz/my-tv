@@ -612,6 +612,7 @@ var HemStyr = (function () {
     }
     var all = Hass.all(), groups = entityGroups(all, true), c = cfg();
     if (c.stil === 'hem3d' && hem3dRita()) return;
+    if (c.stil === 'hem3d' && h3.varfor) g.appendChild(el('div', 'hs-hint hs-hemmet', h3.varfor));
     // Lampor och Media under Hem är borttagna (Yuri 2026-12-19: "behöver inte vara där"): rutorna Belysning och Media
     // visar samma sak.
     var order = delOrder(), samlad = c.visning !== 'utfalld', row = null;
@@ -668,21 +669,15 @@ var HemStyr = (function () {
   function hem3dLadda() {
     if (h3.lage) return;
     h3.lage = 1;
-    var l = el('link');
-    l.rel = 'stylesheet';
-    l.href = HS_BAS + 'hem3d.css';
-    document.head.appendChild(l);
-    l = el('link');
-    l.rel = 'stylesheet';
-    l.href = HS_BAS + 'hem3d-mer.css';
-    document.head.appendChild(l);
+    if (!h3.css) for (var i = 0; i < 2; i++) { var l = h3.css = el('link'); l.rel = 'stylesheet'; l.href = HS_BAS + ['hem3d.css', 'hem3d-mer.css'][i]; document.head.appendChild(l); }
     var sm = el('script'), sc = el('script');
     sm.src = HS_BAS + 'hem3d-mer.js';   // tilläggen (2026-12-30) först: utan dem fungerar Ljus 3D ändå
     sc.src = HS_BAS + 'hem3d.js';
+    function fel() { h3.lage = -1; h3.varfor = husetVarfor(); if (opened) render(); setTimeout(function () { if (h3.lage === -1 && !HUSET.ok) { h3.lage = 0; h3.varfor = ''; if (opened) render(); } }, 60000); }   // Mac minin kan vara på väg upp: prova igen
     sc.onload = function () { h3.lage = window.Hem3D ? 2 : -1; if (opened) render(); };
-    sc.onerror = function () { h3.lage = -1; if (opened) render(); };
+    sc.onerror = fel;
     sm.onload = sm.onerror = function () { document.body.appendChild(sc); };
-    document.body.appendChild(sm);
+    husetLadda(function (ok) { if (ok) document.body.appendChild(sm); else fel(); });   // hem3d.js läser ritningen när den laddas
   }
   function hem3dRita() {
     if (h3.lage !== 2) { hem3dLadda(); return false; }
@@ -1134,49 +1129,40 @@ var HemStyr = (function () {
   // Assistant (enhetens eller entitetens område), hämtat när panelen öppnas och var 10:e minut.
   // Koordinaterna: ritningens bildpunkter minus (40, 540).
   // Rummen delar väggar (samma kanter), så att ritningen blir en sammanhängande plan. l = textens plats.
-  var RUM = [
-    {a: 'balkong', n: 'Balkong', p: [80, 20, 430, 20, 430, 240, 80, 240], l: [255, 95]},
-    {a: 'matsal', n: 'Matsal', p: [80, 240, 445, 240, 445, 555, 80, 555], l: [262, 300]},
-    {a: 'huvudsovrum', n: 'Huvudsovrum', p: [80, 555, 445, 555, 445, 800, 80, 800], l: [192, 665]},
-    {a: 'kok', n: 'Kök', p: [445, 150, 690, 150, 690, 735, 445, 735], l: [565, 225]},
-    {a: 'bad', n: 'Bad', p: [690, 150, 900, 150, 900, 400, 690, 400], l: [752, 215]},
-    {a: 'hallen', n: 'Hallen', p: [445, 735, 690, 735, 690, 930, 865, 930, 865, 825, 905, 825, 905, 1080, 445, 1080], l: [560, 870]},
-    {a: 'entre', n: 'Entré', p: [690, 735, 775, 735, 775, 825, 690, 825], liten: true},
-    {a: 'wc', n: 'WC', p: [690, 825, 865, 825, 865, 930, 690, 930], l: [772, 905]},
-    {a: 'badrum', n: 'Badrum', p: [905, 825, 1075, 825, 1075, 1020, 905, 1020], l: [990, 975]},
-    {a: 'vardagsrum', n: 'Vardagsrum', p: [45, 800, 445, 800, 445, 1140, 45, 1140], l: [270, 865]},
-    {a: 'jewel', n: 'Jewel', p: [45, 1140, 330, 1140, 330, 1450, 45, 1450], l: [210, 1200]},
-    {a: 'sovrum', n: 'Flickornas rum', p: [445, 1080, 750, 1080, 750, 1450, 445, 1450], l: [597, 1195]},
-    {a: 'kimmi', n: 'Kimmi', p: [750, 1080, 1075, 1080, 1075, 1450, 750, 1450], l: [905, 1190]}
-  ];
+  // Rummen, måtten och namnen kommer från Mac minin (tv/hemmet.js, HEM3D_HUS), inte från koden (Yuri 2026-12-30):
+  // RUM = [{a: område, n: namn, p: hörnen, l: textens plats, liten}], oppna = öppningar [x1, y1, x2, y2], dorr = dörrbladens bågar
+  // [gångjärn x, y, radie, från°, till°], fonster, fast = kök och badrum som SVG, mobler = standardplanen, stod = det som stod där.
   // Varje rum har sin färg (2026-12-20, Yuri: "färgkoda varje rum och ha rummens namn på en lista vid ritningen"):
   // golvet på ritningen och i 3D, och rutan framför namnet i listan bredvid.
-  var RUM_FARG = {balkong: '#6FA37A', matsal: '#D4A82F', huvudsovrum: '#9A78CC', kok: '#E08A35', bad: '#45B3C2',
-    hallen: '#8C99A6', entre: '#5FA2DE', wc: '#58BFA8', badrum: '#3A8FC4', vardagsrum: '#D0604A', jewel: '#D77AB0',
-    sovrum: '#9CC84A', kimmi: '#5B7CF0'};
+  var HUSET = {ok: false, rumTomt: [], oppna: [], dorr: [], fonster: [], fast: '', mobler: [], stod: {}}, RUM = [], RUM_FARG = {};
+  /** Laddar tv/hemmet.js och ritningen: klar(ok). Går det inte provar nästa öppning igen. */
+  function husetLadda(klar) {
+    if (HUSET.ok) { klar(true); return; }
+    function data() {
+      Hemmet.vila(function () { return opened && vila.on && !document.hidden; });
+      Hemmet.data(function (ok) {
+        var d = window.HEM3D_HUS, k;
+        if (ok && d && !HUSET.ok) {
+          for (k in d.rumFarg) RUM_FARG[k] = d.rumFarg[k];
+          for (k = 0; k < d.rum.length; k++) RUM.push(d.rum[k]);
+          d.ok = true; HUSET = d;
+        }
+        klar(HUSET.ok);
+      });
+    }
+    if (window.Hemmet) { data(); return; }
+    var sc = el('script');
+    sc.src = HS_BAS + 'hemmet.js';
+    sc.onload = function () { if (window.Hemmet) data(); else klar(false); };
+    sc.onerror = function () { klar(false); };
+    document.body.appendChild(sc);
+  }
+  /** Varför lägenheten inte syns, i ord. */
+  function husetVarfor() { return 'Lägenheten kan inte visas just nu. ' + ((window.Hemmet && Hemmet.varfor()) || 'Filerna gick inte att hämta') + '.'; }
   function husFarg(a, alfa) {
     var h = husRumFarg(a), n = parseInt(h.slice(1), 16);
     return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alfa + ')';
   }
-  var RUM_TOMT = [[330, 1140, 445, 1295], [330, 1295, 445, 1450], [905, 1020, 1075, 1080]];   // garderober (Klk, G)
-  // Öppningar i väggarna [x1, y1, x2, y2] (dörrar och öppna passager), dörrbladens bågar [gångjärn x, y, radie, från°, till°]
-  // och fönster [x1, y1, x2, y2] i ytterväggarna.
-  var HUS_OPPNA = [[345, 240, 420, 240], [445, 290, 445, 370], [525, 735, 610, 735], [690, 305, 690, 385], [445, 720, 445, 790],
-    [445, 806, 445, 925], [690, 742, 690, 820], [775, 752, 775, 812], [725, 930, 785, 930], [905, 940, 905, 1005],
-    [225, 1140, 290, 1140], [445, 1180, 445, 1240], [330, 1320, 330, 1378], [560, 1080, 620, 1080], [820, 1080, 880, 1080]];
-  var HUS_DORR = [[420, 240, 75, 180, 270], [690, 385, 80, 270, 360], [445, 790, 70, 180, 270], [725, 930, 60, 0, 90],
-    [905, 1005, 65, 180, 270], [290, 1140, 65, 0, 90], [445, 1240, 60, 270, 360], [330, 1378, 58, 180, 270],
-    [620, 1080, 60, 90, 180], [880, 1080, 60, 90, 180], [775, 812, 60, 180, 270]];
-  var HUS_FONSTER = [[95, 20, 415, 20], [80, 35, 80, 225], [95, 240, 335, 240], [510, 150, 635, 150], [740, 150, 830, 150],
-    [80, 640, 80, 760], [45, 840, 45, 1040], [170, 1450, 295, 1450], [585, 1450, 710, 1450], [815, 1450, 940, 1450]];
-  // Det fasta (kök, bad, toaletter): enkla linjer, bara för att känna igen rummen.
-  var HUS_FAST =
-    '<rect x="452" y="400" width="48" height="300" rx="4"/><line x1="452" y1="500" x2="500" y2="500"/><line x1="452" y1="600" x2="500" y2="600"/>' +
-    '<rect x="636" y="410" width="48" height="300" rx="4"/><circle cx="652" cy="450" r="9"/><circle cx="670" cy="450" r="9"/><circle cx="652" cy="472" r="9"/><circle cx="670" cy="472" r="9"/>' +
-    '<rect x="645" y="600" width="32" height="44" rx="8"/>' +
-    '<rect x="830" y="235" width="56" height="155" rx="24"/><rect x="845" y="165" width="45" height="50" rx="4"/><ellipse cx="760" cy="375" rx="26" ry="16"/>' +
-    '<ellipse cx="840" cy="880" rx="15" ry="22"/><ellipse cx="720" cy="848" rx="22" ry="14"/>' +
-    '<rect x="975" y="840" width="90" height="90" rx="6"/><ellipse cx="930" cy="850" rx="20" ry="13"/><ellipse cx="1050" cy="985" rx="15" ry="22"/>';
   // Möblerna går att flytta (2026-12-19, Yuri: "jag vill kunna flytta runt på möblerna"): ritade kring (0, 0), placerade
   // med x, y och vridning r (0, 90, 180, 270). Sparas i Prefs 'hus.mobler' ([{t, x, y, r}]), annars standardplanen.
   var MOBEL = {
@@ -1193,12 +1179,9 @@ var HemStyr = (function () {
     balkongbord: {n: 'Balkongbord', s: '<rect x="-30" y="-22" width="60" height="44" rx="10"/><circle cx="-50" cy="0" r="16"/><circle cx="50" cy="0" r="16"/>'}
   };
   var MOBEL_ORDNING = ['sang', 'dubbelsang', 'rakSoffa', 'soffa', 'fatolj', 'soffbord', 'matbord', 'skrivbord', 'tv', 'byra', 'balkongbord'];
-  var MOBLER_START = [{t: 'balkongbord', x: 180, y: 142, r: 0}, {t: 'matbord', x: 260, y: 425, r: 0}, {t: 'dubbelsang', x: 362, y: 688, r: 0},
-    {t: 'soffa', x: 145, y: 990, r: 0}, {t: 'soffbord', x: 250, y: 1030, r: 0}, {t: 'tv', x: 436, y: 1020, r: 0},
-    {t: 'sang', x: 110, y: 1348, r: 0}, {t: 'sang', x: 508, y: 1340, r: 0}, {t: 'sang', x: 688, y: 1340, r: 0}, {t: 'sang', x: 1012, y: 1340, r: 0}];
   function husMobler() {
     var m = prefsObj()['hus.mobler'], out = [], i;
-    if (!(m instanceof Array)) m = MOBLER_START;
+    if (!(m instanceof Array)) m = HUSET.mobler;
     for (i = 0; i < m.length; i++) if (m[i] && MOBEL[m[i].t]) out.push({t: m[i].t, x: +m[i].x || 0, y: +m[i].y || 0, r: +m[i].r || 0});
     return out;
   }
@@ -1220,30 +1203,30 @@ var HemStyr = (function () {
     }
     return x;
   }
-  var HUS_MASK = (function () {   // väggarnas mask: svart där väggen har en öppning
+  function husMask() {   // väggarnas mask: svart där väggen har en öppning
     var x = '<mask id="hsOppna" maskUnits="userSpaceOnUse" x="0" y="0" width="1120" height="1480"><rect x="0" y="0" width="1120" height="1480" fill="#fff"/>';
-    for (var i = 0; i < HUS_OPPNA.length; i++) {
-      var o = HUS_OPPNA[i];
+    for (var i = 0; i < HUSET.oppna.length; i++) {
+      var o = HUSET.oppna[i];
       x += '<line x1="' + o[0] + '" y1="' + o[1] + '" x2="' + o[2] + '" y2="' + o[3] + '" stroke="#000" stroke-width="20"/>';
     }
     return x + '</mask>';
-  })();
-  var HUS_DETALJ = (function () {   // fönster, öppningar och dörrar, ritade ovanpå väggarna
+  }
+  function husDetalj() {   // fönster, öppningar och dörrar, ritade ovanpå väggarna
     var x = '', i, o;
-    for (i = 0; i < HUS_FONSTER.length; i++) {
-      o = HUS_FONSTER[i];
+    for (i = 0; i < HUSET.fonster.length; i++) {
+      o = HUSET.fonster[i];
       x += '<line class="hs-hus-fon" x1="' + o[0] + '" y1="' + o[1] + '" x2="' + o[2] + '" y2="' + o[3] + '"/>';
       x += '<line class="hs-hus-fon2" x1="' + o[0] + '" y1="' + o[1] + '" x2="' + o[2] + '" y2="' + o[3] + '"/>';
     }
-    for (i = 0; i < HUS_DORR.length; i++) {
-      o = HUS_DORR[i];
+    for (i = 0; i < HUSET.dorr.length; i++) {
+      o = HUSET.dorr[i];
       var r = o[2], a1 = o[3] * Math.PI / 180, a2 = o[4] * Math.PI / 180;
       var x1 = o[0] + r * Math.cos(a1), y1 = o[1] + r * Math.sin(a1), x2 = o[0] + r * Math.cos(a2), y2 = o[1] + r * Math.sin(a2);
       x += '<path class="hs-hus-dorr" d="M' + o[0] + ' ' + o[1] + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) +
         'A' + r + ' ' + r + ' 0 0 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '"/>';
     }
     return x;
-  })();
+  }
   var HUS_DELAR = ['belysning', 'media', 'kameror', 'stadning', 'flaktar', 'gardiner', 'sakerhet'];
   var hus = {ok: false, laddar: false, t: 0, omr: {}, namn: {}, val: '', red: false, mval: '', drar: null,
     vy: '', yaw: 0.6, tilt: 0.95, vrider: null, d3: 0, scen: null, scenNyckel: '', glvy: null, glFel: false};   // d3: 0 = inte laddad, 1 = laddar, 2 = klar, -1 = fel
@@ -1345,15 +1328,16 @@ var HemStyr = (function () {
     var all = window.Hass && Hass.status() === 'ok' ? Hass.all() : [], groups = entityGroups(all, true);
 
     var plan = el('div', 'hs-hus-plan'), svgTxt = '', golv = '', vagg = '', text = '', i, j;
+    if (hus.d3 === -1 && !HUSET.ok) { plan.appendChild(el('div', 'hs-hint hs-hus-laddar', husetVarfor())); c.appendChild(plan); return; }
     // Den riktiga planritningen (tv/hus3d.js, 2026-12-20) i 2D och 3D; den gamla SVG-ritningen bara om 3D-filerna inte går att ladda
     if (hus.d3 !== -1) { hus3dPlan(c, plan, all, groups, !tre); if (hus.red) { husRed3(c); return; } }
     else {
     // Ritningen: golven (med ljuset), möblerna, väggarna ovanpå, öppningarna, dörrarna och fönstren, sist texterna
     svgTxt += '<svg viewBox="15 5 1080 1465" width="100%" height="100%" preserveAspectRatio="xMinYMid meet">';
     svgTxt += '<defs><radialGradient id="hsGlod" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#FFD27A"/>' +
-      '<stop offset=".55" stop-color="#F2A93B"/><stop offset="1" stop-color="#B9741C"/></radialGradient>' + HUS_MASK + '</defs>';
-    for (i = 0; i < RUM_TOMT.length; i++) {
-      var t = RUM_TOMT[i], tp = t[0] + ',' + t[1] + ' ' + t[2] + ',' + t[1] + ' ' + t[2] + ',' + t[3] + ' ' + t[0] + ',' + t[3];
+      '<stop offset=".55" stop-color="#F2A93B"/><stop offset="1" stop-color="#B9741C"/></radialGradient>' + husMask() + '</defs>';
+    for (i = 0; i < HUSET.rumTomt.length; i++) {
+      var t = HUSET.rumTomt[i], tp = t[0] + ',' + t[1] + ' ' + t[2] + ',' + t[1] + ' ' + t[2] + ',' + t[3] + ' ' + t[0] + ',' + t[3];
       golv += '<polygon class="hs-hus-tomt" points="' + tp + '"/>';
       vagg += '<polygon class="hs-hus-vagg" points="' + tp + '"/>';
     }
@@ -1378,7 +1362,7 @@ var HemStyr = (function () {
       if (l.n) text += '<g class="' + cls + '" data-a="' + r.a + '"><circle cx="' + lx + '" cy="' + ly + '" r="30" class="hs-hus-lampglod"/>' +
         '<circle cx="' + lx + '" cy="' + ly + '" r="13" class="hs-hus-lamp"/></g>';
     }
-    svgTxt += golv + '<g class="hs-hus-mob">' + HUS_FAST + '</g><g class="hs-hus-mob hs-hus-flytt">' + husMobelSvg(husMobler()) + '</g><g mask="url(#hsOppna)">' + vagg + '</g>' + HUS_DETALJ + text + '</svg>';
+    svgTxt += golv + '<g class="hs-hus-mob">' + HUSET.fast + '</g><g class="hs-hus-mob hs-hus-flytt">' + husMobelSvg(husMobler()) + '</g><g mask="url(#hsOppna)">' + vagg + '</g>' + husDetalj() + text + '</svg>';
     plan.innerHTML = svgTxt;
     var gs = plan.querySelectorAll('.hs-hus-rum');
     for (i = 0; i < gs.length; i++) (function (g) {
@@ -1464,21 +1448,22 @@ var HemStyr = (function () {
     }
     return ut;
   }
-  // MARK: - Huset i 3D (2026-12-20): tv/hus3d.js och tv/hus3d-modell.js (skanningarna) laddas första gången.
+  // MARK: - Huset i 3D (2026-12-20): tv/hus3d.js laddas, och skanningarna (HUS3D_MODELL) kommer genom tv/hemmet.js, första gången.
 
   function hus3dLadda() {
     if (hus.d3) return;
     hus.d3 = 1;
-    var filer = ['hus3d-modell.js', 'hus3d.js', 'hus3d-gl.js'], n = 0;
+    var filer = ['hus3d.js', 'hus3d-gl.js'], n = 0;
+    function gick() { hus.d3 = -1; if (opened && grp.key === 'huset') drawHusGroup(); setTimeout(function () { if (!HUSET.ok) hus.d3 = 0; }, 60000); }
     function nasta() {
       if (n >= filer.length) { hus.d3 = window.Hus3D ? 2 : -1; if (opened && grp.key === 'huset' && !sheetId) drawHusGroup(); return; }
       var sc = document.createElement('script');
-      sc.src = HS_BAS + filer[n++] + (HS_BAS ? '' : '');
+      sc.src = HS_BAS + filer[n++];
       sc.onload = nasta;
-      sc.onerror = function () { hus.d3 = -1; if (opened && grp.key === 'huset') drawHusGroup(); };
+      sc.onerror = gick;
       document.body.appendChild(sc);
     }
-    nasta();
+    husetLadda(function (ok) { if (!ok) { gick(); return; } Hemmet.skript('modell', function (m) { if (m) nasta(); else gick(); }); });
   }
   // Kontrollrummets stil (2026-12-20, Yuri valde 3 av fem förslag): guldväggar mot svart, rummens färger på golvet
   // med en kant, mörka möbler och låga väggar. 2D är samma ritning rakt ovanifrån.
@@ -1490,7 +1475,6 @@ var HemStyr = (function () {
   var EXTRA_ORDNING = ['sang', 'dubbelsang', 'rakSoffa', 'fatolj', 'soffbord', 'matbord', 'skrivbord', 'tv', 'byra'];
   var EXTRA_NAMN = {sang: 'Säng', dubbelsang: 'Dubbelsäng', rakSoffa: 'Soffa', fatolj: 'Fåtölj', soffbord: 'Soffbord', matbord: 'Matbord',
     skrivbord: 'Skrivbord', tv: 'TV', byra: 'Byrå'};
-  var STOD_HAR = {balkong: [0, 1, 2], matsal: [0, 1, 2, 3, 4, 5, 6, 7, 8], huvudsovrum: [0, 1, 2, 3, 4], kok: [13, 14, 15, 16, 17, 18], hallen: [0, 1, 2], vardagsrum: [0, 1, 2, 3, 4, 5], jewel: [0, 1], sovrum: [0, 1, 2, 3, 4, 5, 6], kimmi: [0, 1, 2, 3, 4, 5, 6, 7], matta: [0, 1, 2, 3, 4, 5, 6], vaxt: [0, 1, 2, 3, 4, 5, 6], lampa: [0, 1]};   // möblerna från skanningen och de som ritats till
   /** Möblernas ändringar (Prefs 'hus.mobler', i valvet): {v: 2, andra: {nyckel: {x, y, r, bort}}, extra: [{t, x, y, r}]}. */
   function husAndringar() {
     var m = prefsObj()['hus.mobler'];
@@ -1499,9 +1483,9 @@ var HemStyr = (function () {
     var andra = m.andra || {}, extra = m.extra || [], a, i;
     // Yuri 2026-12-30: "Ta bort alla möbler från alla rum". Allt som stod där räknas som borttaget en gång; märket 'tomt:1' följer
     // med nästa ändring som sparas, så det han ställer in sedan står kvar. Väggfärger, kök och badrum rörs inte.
-    if (!andra['tomt:1']) {
+    if (!andra['tomt:1'] && HUSET.ok) {
       andra = {'tomt:1': {bort: true}}; extra = [];
-      for (a in STOD_HAR) for (i = 0; i < STOD_HAR[a].length; i++) andra[a + ':' + STOD_HAR[a][i]] = {bort: true};
+      for (a in HUSET.stod) for (i = 0; i < HUSET.stod[a].length; i++) andra[a + ':' + HUSET.stod[a][i]] = {bort: true};
     }
     return {v: 2, andra: andra, extra: extra, rum: m.rum || {}, plan: m.plan || null};
   }
@@ -1523,7 +1507,7 @@ var HemStyr = (function () {
     }
     var and = husAndringar(), nyckel = JSON.stringify(and);
     if (!hus.scen || hus.scenNyckel !== nyckel) {
-      hus.scen = Hus3D.scen({rum: rum, andra: and.andra, extra: and.extra, plan: and.plan, oppna: HUS_OPPNA, fonster: HUS_FONSTER, tomt: RUM_TOMT});
+      hus.scen = Hus3D.scen({rum: rum, andra: and.andra, extra: and.extra, plan: and.plan, oppna: HUSET.oppna, fonster: HUSET.fonster, tomt: HUSET.rumTomt});
       hus.scenNyckel = nyckel;
       hus.glvy = null;   // ny scen: Three-vyn byggs om
     }

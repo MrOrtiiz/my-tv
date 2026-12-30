@@ -1448,10 +1448,11 @@ var Search = (function () {
     }
   });
 
-  // MARK: - Hjärnan på Mac minin (shared/hjarnan.js, Core del 2 steg 2, 2026-12-26): bara projektorn än så länge.
+  // MARK: - Hjärnan på Mac minin (shared/hjarnan.js, Core del 2 steg 2, 2026-12-26): projektorn, och Paddan för
+  // lägenhetens bilder (tv/hemmet.js, 2026-12-31).
   // Valvet ovan ligger kvar som reserv; det som hjärnan ändrar sparas i fmtv.prefs och appen startar om som för valvet.
   if (window.Hjarnan) Hjarnan.init({
-    enabled: function () { return TV.name === 'tizen' && tvName() === 'Projektorn'; },
+    enabled: function () { return (TV.name === 'tizen' && tvName() === 'Projektorn') || !!(window.CONFIG && CONFIG.hemstyrEnda && !window.WEBB); },
     local: function () { return savedPrefs(); },
     apply: function (ch) {
       for (var k in ch.p) if (ch.p.hasOwnProperty(k)) Prefs.set(k, ch.p[k]);

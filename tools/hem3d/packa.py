@@ -6,9 +6,9 @@ from shapely.ops import unary_union
 DEL = sys.argv[1:]   # hus, sida1–sida3, mobler (inget = allt)
 P3 = '/home/user/pad3/'; sys.argv = ['plan']; src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plan.py')).read()
 ns = {}; exec(src[:src.index('D=json.load')], ns); q, W, H, R = ns['q'], ns['W'], ns['H'], ns['R']; UT = R + 'hem3d/inred/'; os.makedirs(UT, exist_ok=True)
-D = json.load(open(P3 + 'scen.json')); K = json.load(open(P3 + 'mobler/katalog.json')); js = open(R + 'hem3d.js').read()
+D = json.load(open(P3 + 'scen.json')); K = json.load(open(P3 + 'mobler/katalog.json')); HD = open(R + 'hem3d/hus-data.js').read(); HD = json.loads(HD[HD.index('= ') + 2:].strip().rstrip(';'))
 MITT = {'hallen': (6.0, 10.9), 'kok': (6.1, 4.6), 'vardagsrum': (2.7, 11.2), 'huvudsovrum': (2.8, 7.6)}   # som i plan.py
-RUTA = {m[0]: [int(v) for v in m[1].split(', ')] for m in re.findall(r'\n    (\w+): \{.*?n: \[([^\]]*)\]', js)}
+RUTA = {a: v['n'] for a, v in HD['plan'].items() if v.get('n')}
 def spara(i, n, **k): i.save(UT + n, **k)
 rund = lambda v: [round(x, 4) for x in v]
 def qmat(q): o, ex, ey, ez = q(0, 0), q(1, 0), q(0, 1), q(0, 0, 1); return [rund(o), rund((ex[0] - o[0], ex[1] - o[1])), rund((ey[0] - o[0], ey[1] - o[1])), round(ez[1] - o[1], 4)]

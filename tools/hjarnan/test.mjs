@@ -17,7 +17,7 @@ function miljo(svar) {
       setTimeout(() => { if (r === null) this.onerror(); else { this.status = r.status; this.responseText = JSON.stringify(r.body || {}); this.onload(); } }, 1);
     }
   }
-  const ctx = {XMLHttpRequest: XHR, Promise, JSON, Date, setTimeout: (f) => 0, clearInterval() {}, setInterval() { return 0; },
+  const ctx = {window: {}, XMLHttpRequest: XHR, Promise, JSON, Date, setTimeout: (f) => 0, clearInterval() {}, setInterval() { return 0; },
     document: {hidden: false}, localStorage: {getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; }}};
   vm.createContext(ctx);
   vm.runInContext(src + '\nthis.Hjarnan = Hjarnan;', ctx);
@@ -77,5 +77,14 @@ const vanta = (H, c) => new Promise(r => H.connect(c, (okk, text) => r({okk, tex
 // 6. ES5: inga pilfunktioner, let/const, mallsträngar eller klasser
 t('ES5', !/=>|\blet\s|\bconst\s|`|\bclass\s/.test(src));
 
+// Paddans paket: inga nycklar men filrätten hemmet; inget annat godtas
+{
+  const {H, store, anrop} = miljo(() => ({status: 200}));
+  H.init({enabled: () => true, local: () => ({}), apply: () => {}});
+  t('tomt paket nekas', !(await vanta(H, {...PAKET, nycklar: []})).okk);
+  t('okänd filrätt nekas', !(await vanta(H, {...PAKET, nycklar: [], filer: ['allt']})).okk && !store['fmtv.hjarnan']);
+  const r = await vanta(H, {...PAKET, nycklar: [], filer: ['hemmet']});
+  t('Paddan kopplas utan nycklar', r.okk && JSON.parse(store['fmtv.hjarnan']).filer[0] === 'hemmet' && !anrop.length, r);
+}
 console.log(ok + ' ok, ' + fel + ' fel');
 process.exit(fel ? 1 : 0);

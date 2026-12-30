@@ -21,24 +21,8 @@ var Hem3D = (function () {
     try { var s = document.currentScript && document.currentScript.src; return s ? s.replace(/[^\/]*$/, '') + 'hem3d/' : 'hem3d/'; } catch (e) { return 'hem3d/'; }
   })();
   var W = 1380, H0 = 1136;   // lägenhetsbildens storlek
-  /* rummen i bilden: p = golvets hörn, c = mitten, l = ljusbildens plats [x, y, bredd, höjd] (tools/hem3d/lager.py) */
-  var PLAN = {/*PLAN*/
-    balkong: {p: [736, 102, 924, 215, 836, 300, 648, 188], c: [786, 201], l: [498, 36, 441, 339], n: [623, 34, 326, 287]},
-    matsal: {p: [634, 201, 843, 325, 706, 458, 498, 334], c: [670, 330], l: [492, 42, 536, 437], n: [473, 133, 395, 346]},
-    huvudsovrum: {p: [489, 343, 692, 464, 619, 536, 559, 551, 383, 447], c: [539, 450], l: [354, 282, 345, 434], n: [358, 275, 359, 294]},
-    kok: {p: [884, 285, 1022, 367, 761, 622, 623, 540], c: [832, 433], l: [600, 226, 527, 408], n: [598, 217, 449, 425]},
-    bad: {p: [1031, 371, 1144, 438, 1031, 548, 919, 481], c: [1031, 460], l: [666, 280, 481, 215], n: [894, 303, 275, 266]},
-    hallen: {p: [623, 540, 761, 622, 725, 657, 726, 658, 672, 711, 774, 772, 824, 723, 853, 741, 738, 853, 467, 692, 533, 628, 528, 625, 576, 578, 549, 561, 559, 551, 619, 536], c: [572, 679], l: [212, 286, 669, 559], n: [443, 470, 435, 403]},
-    entre: {p: [756, 628, 801, 655, 772, 684, 727, 657], c: [764, 656], l: [514, 438, 516, 221], n: [702, 560, 124, 144]},
-    wc: {p: [729, 671, 820, 724, 775, 768, 684, 715], c: [752, 720], l: [652, 614, 167, 210], n: [659, 602, 186, 187]},
-    badrum: {p: [852, 751, 941, 804, 860, 883, 771, 830], c: [856, 817], l: [440, 668, 505, 166], n: [746, 682, 220, 222]},
-    vardagsrum: {p: [351, 444, 549, 561, 576, 578, 438, 713, 213, 579], c: [389, 589], l: [70, 340, 641, 396], n: [188, 375, 413, 358]},
-    jewel: {p: [205, 587, 362, 680, 228, 811, 71, 717], c: [216, 699], l: [66, 524, 377, 273], n: [46, 518, 341, 314]},
-    sovrum: {p: [466, 701, 635, 802, 475, 958, 306, 857], c: [470, 830], l: [302, 488, 464, 422], n: [281, 633, 379, 346]},
-    kimmi: {p: [645, 808, 826, 916, 666, 1072, 485, 964], c: [655, 940], l: [480, 618, 375, 398], n: [460, 740, 391, 353]},
-    tv: {p: [0, 0], c: [0, 0], l: [216, 410, 339, 234]}};
-  var PLUPP = {vardagsrum: [-70, -120], kok: [40, -110], matsal: [-40, -90], huvudsovrum: [-60, -90], hallen: [40, 60], sovrum: [-20, 70],
-    kimmi: [60, 40], jewel: [-60, 60], bad: [60, -60], badrum: [70, -40], wc: [50, -60], entre: [40, -50], balkong: [30, -80]};
+  /* Kommer från Mac minin (tv/hemmet.js) innan den här filen laddas. Rummen i bilden: p = golvets hörn, c = mitten, l = ljusbildens plats [x, y, bredd, höjd] (tools/hem3d/lager.py) */
+  var PLAN = window.HEM3D_HUS.plan, PLUPP = window.HEM3D_HUS.plupp;
   var H = null, n = {}, bilder = {}, sist = {}, lage = '', natt = null, drar = false, tid = 0, mer = null;   // mer = tilläggen i hem3d-mer.js
 
   function el(tag, cls, text) {
@@ -59,24 +43,26 @@ var Hem3D = (function () {
   function txt(e, t) { if (e.textContent !== t) e.textContent = t; }
   function grad(v, d) { return (d ? v.toFixed(d).replace('.', ',') : String(Math.round(v))).replace('-', '−').replace(/^−0$/, '0') + '°'; }
   function tva(x) { return (x < 10 ? '0' : '') + x; }
-  /** Förhandsvisningen har inredningens bilder i ett enda paket (tools/hem3d/paket.py), Paddan hämtar dem en och en. */
-  function adress(namn) { return (window.HEM3D_PAKET && window.HEM3D_PAKET[namn]) || BAS + namn; }
+  /** Lägenhetens bilder kommer från plattans kopia eller Mac minin, vädret och ugglan från repot (tv/hemmet.js). */
+  function hamtaBild(b, namn) {
+    Hemmet.adress(namn, function (url) { b._u = /^blob:/.test(url) ? url : ''; b.src = b._n && !/^(blob|data):/.test(url) ? url + '?f=' + b._n : url; }, true);
+  }
   function bild(namn, klar) {
     var b = bilder[namn];
     if (!b) {
       b = bilder[namn] = new Image();
       b._v = [];
-      b.onload = function () { b._ok = true; var v = b._v; b._v = []; for (var i = 0; i < v.length; i++) v[i](); };
+      b.onload = function () { b._ok = true; if (b._u) { URL.revokeObjectURL(b._u); b._u = ''; } var v = b._v; b._v = []; for (var i = 0; i < v.length; i++) v[i](); };
       b.onerror = function () {
         b._n = (b._n || 0) + 1;
-        if (b._n < 5) { setTimeout(function () { b.src = adress(namn) + (window.HEM3D_PAKET ? '' : '?f=' + b._n); }, 700 * b._n * b._n); return; }   // nätet kan hicka: samma väntan fortsätter
+        if (b._n < 5) { setTimeout(function () { hamtaBild(b, namn); }, 700 * b._n * b._n); return; }   // nätet kan hicka: samma väntan fortsätter
         delete bilder[namn];
-        if (namn.indexOf('inred/') === 0) inrFel('Bilden ' + namn.slice(6) + ' gick inte att hämta');
+        if (namn.indexOf('inred/') === 0) inrFel('Bilden ' + namn.slice(6) + ' gick inte att hämta' + (Hemmet.varfor() ? '. ' + Hemmet.varfor() : ''));
       };
       // Inredningen läser bildpunkterna. Alltid 'anonymous', även från samma adress: raw.githack (webbens Paddan-flik) skickar bilderna
       // vidare till GitHub, och utan den spärrar webbläsaren dem (Yuri 2026-12-29: "tainted by cross-origin data").
       if (!window.HEM3D_PAKET && /^https?:/.test(BAS)) b.crossOrigin = 'anonymous';
-      b.src = adress(namn);
+      hamtaBild(b, namn);
     }
     if (b._ok) klar(); else b._v.push(klar);
     return b;
@@ -545,7 +531,20 @@ var Hem3D = (function () {
     klass();
     rita(H);
   }
+  /** Skuggan under lägenheten (hem3d.css): bilden kommer samma väg som de andra. */
+  var skuggor = {};
+  function skuggbild() {
+    var s = sida;
+    if (skuggor[s]) return;
+    skuggor[s] = 1;
+    Hemmet.adress('skugga' + (s || '') + '.webp', function (url) {
+      var e = document.createElement('style');
+      e.textContent = '.h3' + (s ? '.sida' + s : ':not(.sida1):not(.sida2):not(.sida3)') + ' .h3-hus:before { background-image: url("' + url + '"); }';
+      document.head.appendChild(e);
+    });
+  }
   function klass() {
+    skuggbild();
     var k = 'h3' + (natt ? ' natt' : '') + (lage === 'morkt' ? ' mork' : '') + (vy ? ' s3 s3-' + vy : '') + (vy !== 'rum' && iRum() ? ' s3-rum' : '') + (sida ? ' sida' + sida : '') + (mer && mer.bred(vy) ? ' s3-bred' : '');
     if (n.lager.className !== k) n.lager.className = k;
     zooma();
@@ -681,11 +680,12 @@ var Hem3D = (function () {
     inr.vantar.push(klar);
     if (inr.data === 1) return;
     inr.data = 1;
-    var sc = document.createElement('script');
-    sc.src = BAS + 'inred-data.js';
-    sc.onload = function () { inr.data = window.HEM3D_INRED ? 2 : 0; var v = inr.vantar; inr.vantar = []; if (inr.data === 2) for (var i = 0; i < v.length; i++) v[i](); };
-    sc.onerror = function () { inr.data = 0; inr.vantar = []; if (sc.parentNode) sc.parentNode.removeChild(sc); inrFel('Möbellistan gick inte att hämta'); };
-    document.body.appendChild(sc);
+    Hemmet.skript('inred', function (ok) {
+      var v = inr.vantar; inr.vantar = [];
+      inr.data = ok ? 2 : 0;
+      if (!ok) { inrFel('Möbellistan gick inte att hämta' + (Hemmet.varfor() ? '. ' + Hemmet.varfor() : '')); return; }
+      for (var i = 0; i < v.length; i++) v[i]();
+    });
   }
   /** Tom text = lägenheten är som i dag (den färdiga bilden används), annars en nyckel för den egna inredningen. */
   /** Inredningen gick inte att visa: den färdiga bilden så länge, och rutan i "Inred rummet" säger varför (Försök igen). */
@@ -1577,7 +1577,7 @@ var Hem3D = (function () {
         var ruta = function (id, q, namn, fn, cls) {
           var b = knapp('s3-mobel' + (cls || ''), '', fn, namn), c = el('div', 's3-mbild'), im = el('div'), r = q.r[0], s = Math.min(200 / r[2], 150 / r[3], 1), bredd = 0;
           for (var j = 0; j < q.r.length; j++) bredd += q.r[j][2];
-          im.style.width = r[2] * s + 'px'; im.style.height = r[3] * s + 'px'; im.style.backgroundImage = 'url("' + adress('inred/' + id + '-d.webp') + '")'; im.style.backgroundSize = bredd * s + 'px auto';
+          im.style.width = r[2] * s + 'px'; im.style.height = r[3] * s + 'px'; Hemmet.adress('inred/' + id + '-d.webp', function (url) { im.style.backgroundImage = 'url("' + url + '")'; }); im.style.backgroundSize = bredd * s + 'px auto';
           c.appendChild(im); b.appendChild(c); b.appendChild(el('div', '', q.n)); return b;
         };
         if (inr.grupp === 'nu') {
