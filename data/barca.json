@@ -1,5 +1,5 @@
 {
- "updated": 1798612619799,
+ "updated": 1798650196153,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -52,36 +52,36 @@
  ],
  "guide": {
   "channels": 5771,
-  "programmes": 298994,
-  "barca_listings": 43,
-  "until": "2026-12-31T08:59:59+01:00"
+  "programmes": 298459,
+  "barca_listings": 47,
+  "until": "2026-12-31T18:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-30 16:00 | Fudbal – Španska liga: Barcelona – Athletic Bilbao  | 120 min",
-  "12-30 11:20 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Real Sociedad  | 145 min",
-  "12-30 06:00 | LaLiga EA Sports: Barcelona - Real Sociedad  | 120 min",
+  "12-31 08:00 | Fudbal – Španska liga: Barcelona – Rayo Vallecano  | 120 min",
+  "12-31 16:55 | LaLiga 26/27: FC Barcelona - Real Madrid  | 125 min",
   "12-30 22:45 | Jeździectwo: League of Nations - Barcelona  | 150 min",
-  "12-30 09:00 | Nogomet U13 (Gran Canaria): Barcelona - Elche  | 25 min",
-  "12-30 12:45 | Nogomet U13 (Gran Canaria): Barcelona - Leverkusen  | 25 min",
-  "12-30 16:05 | Nogomet U13 (Gran Canaria): Barcelona - Espanyol  | 25 min",
+  "12-31 09:40 | Španjolska liga: La Coruna - Barcelona  | 110 min",
   "12-30 18:30 | UŽIVO: Euroleague: Efes - Barcelona  | 115 min",
-  "12-30 14:30 | Especial: Extreme Barcelona  | 30 min",
+  "12-31 12:00 | La Liga EA Sports 2026-27 - Barcelona x Real Madrid  | 120 min",
+  "12-31 16:00 | La Liga EA Sports 2026-27 - Barcelona x Santander  | 120 min",
+  "12-31 12:00 | La Liga EA Sports 2026-27 - Barcelona x Real Madrid  | 120 min",
+  "12-31 16:00 | La Liga EA Sports 2026-27 - Barcelona x Santander  | 120 min",
+  "12-31 12:00 | La Liga EA Sports 2026-27 - Barcelona x Real Madrid  | 120 min",
+  "12-31 16:00 | La Liga EA Sports 2026-27 - Barcelona x Santander  | 120 min",
   "12-31 01:20 | Barcelona Marathon  | 170 min",
-  "12-30 06:00 | LaLiga EA Sports: Barcelona - Real Sociedad  | 120 min",
-  "12-30 14:50 | Barcelona vs Athletic  | 109 min",
   "12-31 07:00 | Barcelona vs Athletic  | 119 min",
   "12-31 05:00 | Barcelona vs. Manchester City  | 120 min",
   "12-31 00:20 | Fussball: Paris Saint-Germain - FC Barcelona  | 205 min",
   "12-30 18:30 | Košarka – Euroleague: Efes – Barcelona  | 135 min",
   "12-30 20:40 | Fodbold: Supercopa de España: FC Barcelona-Real Madrid  | 145 min",
-  "12-30 09:25 | LaLiga 26/27: FC Málaga - FC Barcelona  | 125 min",
-  "12-30 15:25 | LaLiga 26/27: FC Barcelona - Real Madrid  | 125 min",
   "12-30 18:30 | Anadolu Efes - Barcelona  | 120 min",
   "12-30 18:30 | Anadolu Efes - Barcelona  | 120 min",
   "12-31 05:00 | Barcelona Şampiyonlar Ligi Özetler  | 30 min",
   "12-31 05:00 | Barcelona Şampiyonlar Ligi Özetler  | 30 min",
   "12-31 05:00 | Barcelona Şampiyonlar Ligi Özetler  | 30 min",
-  "12-30 16:30 | Liga ACB Endesa 2026-27: Barcelona vs. Real Madrid  | 30 min"
+  "12-30 23:30 | Barcelona vs. Real Madrid  | 120 min",
+  "12-31 05:00 | Bilbao Basket vs. Barcelona  | 120 min",
+  "12-30 18:30 | Euroliga: Efes - Barcelona, košarka  | 120 min"
  ],
  "table": {
   "league": "LaLiga",
