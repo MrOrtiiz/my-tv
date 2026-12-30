@@ -156,6 +156,19 @@ def yuri_utesoffa_del():   # en lös del ur samma soffa: sits med ryggdyna, utan
     for sx in (-1, 1):
         for sy in (-1, 1): o.box(sx * (e / 2 - .06), sy * (e / 2 - .06), .035, .035, 0, .08, SVART, .002)
     o.box(0, 0, e - .01, e - .01, .31, .43, A, .035, 5); o.box(0, -e / 2 + .08, e - .02, .15, .42, .8, B, .05, 5)
+def yuri_hornsoffa():   # ljusbeige hörnsoffa 349 x 179 x 83 cm: hörn och armstöd till vänster, två sitsar, schäslong till höger (241 cm = utdragen till säng)
+    o = nolla(); T, S, R_ = tyg('hornsoffa', '#C6C3BE'), tyg('hornsoffa2', '#CCC9C4'), tyg('hornsoffa3', '#C1BEB9'); B, D = 3.49, 1.79; x0, x1, y0, y1 = -B / 2, B / 2, -D / 2, D / 2
+    def r(a, b, c, d, z0, z1, m, bev=.03): o.box((a + b) / 2, (c + d) / 2, b - a, d - c, z0, z1, m, bev, 5)
+    hx, sx, ys, yc = x0 + .98, x1 - .15 - .81, y0 + .98, y0 + 1.64   # hörndelens kant, schäslongens kant, sitsarnas framkant, schäslongens framkant
+    r(x0 + .02, x1 - .02, y0 + .02, ys - .02, .05, .29, T); r(x0 + .02, hx - .02, y0 + .02, y1 - .05, .05, .29, T); r(sx + .005, x1 - .15, y0 + .02, yc - .01, .05, .29, T)   # socklar
+    r(x0 + .155, x1 - .155, y0, y0 + .15, .05, .655, T); r(x0, x0 + .15, y0, y1 - .155, .05, .655, T); r(x0, hx, y1 - .15, y1, .05, .66, T); r(x1 - .15, x1, y0, ys, .05, .66, T)   # rygg och armstöd
+    m = (hx + sx) / 2; k = .006
+    r(x0 + .15, hx - k, y0 + .15, ys - k, .28, .46, S, .045); r(x0 + .15, hx - k, ys + k, y1 - .155, .28, .46, S, .045)   # hörnets sitsar
+    for a, b in ((hx, m), (m, sx)): r(a + k, b - k, y0 + .15, ys, .28, .46, S, .045)
+    r(sx + k, x1 - .155, y0 + .15, yc, .28, .46, S, .045)
+    for a, b in ((x0 + .36, hx), (hx, m), (m, sx), (sx, x1 - .155)): r(a + k, b - k, y0 + .1, y0 + .34, .44, .83, R_, .075)   # ryggdynor
+    for a, b in ((y0 + .12, ys), (ys, y1 - .155)): r(x0 + .1, x0 + .34, a + k, b - k, .44, .83, R_, .075)
+    for x, y in ((x0 + .1, y0 + .1), (x1 - .08, y0 + .1), (x0 + .1, y1 - .08), (hx - .1, y1 - .08), (hx, ys - .1), (sx + .08, yc - .08), (x1 - .23, yc - .08), (x1 - .08, ys - .08)): o.cyl(x, y, .02, 0, .06, SVART, .002)
 def yuri_utebord():   # runt flätat bord med glasskiva (måtten gissade)
     o = nolla(); r, r2 = mat('rotting', '#C9B795', .8), mat('rotting2', '#8E7C5E', .9); R_ = .35; o.cyl(0, 0, R_ - .012, .2, .385, r2, 0)
     for z in (.19, .24, .29, .34, .378): o.cyl(0, 0, R_, z, z + .02, r, 0)
@@ -354,7 +367,7 @@ for i_, n_, b_, d_, h_, k_, v_, f_ in (('tvbank', 'Svävande tv-bänk, ek', 2.4,
     ny('yuri-' + i_, n_, MM, b_, d_, h_, k_, v_, f_)
 ny('yuri-xbord', 'Matbord med kryssben', MM, 2.0, 1.0, .76, 'table', 2, yuri_xbord)
 ny('yuri-runt-ut', 'Runt matbord, utdraget', MM, 1.58, 1.18, .768, 'table', 4, lambda: yuri_runt(True)); ny('yuri-runt', 'Runt matbord, ihopskjutet', MM, 1.18, 1.18, .768, 'table', 4, lambda: yuri_runt(False))
-ny('yuri-utesoffa', 'Utesoffa, hörn', MM, 2.0, 1.35, .8, 'sofa', 4, yuri_utesoffa); ny('yuri-utesoffa-del', 'Utesoffa, lös del', MM, .667, .667, .8, 'sofa', 4, yuri_utesoffa_del); ny('yuri-utebord', 'Runt utebord', MM, .7, .7, .41, 'table', 1, yuri_utebord)
+ny('yuri-hornsoffa', 'Hörnsoffa med schäslong', MM, 3.49, 1.79, .83, 'sofa', 4, yuri_hornsoffa); ny('yuri-utesoffa', 'Utesoffa, hörn', MM, 2.0, 1.35, .8, 'sofa', 4, yuri_utesoffa); ny('yuri-utesoffa-del', 'Utesoffa, lös del', MM, .667, .667, .8, 'sofa', 4, yuri_utesoffa_del); ny('yuri-utebord', 'Runt utebord', MM, .7, .7, .41, 'table', 1, yuri_utebord)
 ny('yuri-vaning', 'Våningssäng, tre plan', MM, 1.93, .92, 1.92, 'bed', 4, yuri_vaning); ny('yuri-langskank', 'Lång skänk, ljus ek', MM, 3.0, .414, .654, 'storage', 4, yuri_langskank)
 ny('yuri-garderob', 'Garderob, spegeldörrar', MM, 2.198, .604, 2.364, 'storage', 4, yuri_garderob); ny('yuri-kallax', 'Hylla, 8 fack', MM, .765, .39, 1.465, 'storage', 4, yuri_kallax)
 ny('yuri-skoskap', 'Skoskåp', MM, .49, .28, 1.35, 'storage', 4, yuri_skoskap); ny('yuri-hemnes', 'Byrå, 6 lådor', MM, 1.08, .5, 1.31, 'storage', 4, yuri_hemnes)
