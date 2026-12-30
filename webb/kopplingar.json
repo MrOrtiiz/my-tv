@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "uppdaterad": "2026-12-26",
+  "uppdaterad": "2026-12-30",
   "om": "Alla kopplingar i O.R.T.I. (Free My TV, My TV på webben, O.R.T.I. Connect och servrarna). Repot är publikt: här står bara vad kopplingen gör och vilka valvnycklar den använder, aldrig nycklar, lösenord eller e-post. Konto, e-post och anteckningar skrivs in på sidan Valvet och kopplingar och sparas krypterat i valvet. Regel: varje ny koppling läggs till här samma dag (CLAUDE.md).",
   "kategorier": [
     {"id": "server", "namn": "Egna servrar (Cloudflare)"},
@@ -94,10 +94,10 @@
     },
     {
       "id": "hemmalistan", "namn": "Hemmalistan (Lovable)", "kategori": "server", "status": "aktiv",
-      "vad": "Familjens inköpslista i O.R.T.I. Hem: listan, basvaror, sortimentet från Skafferiet, Hemma (skafferi, kyl och frys med datum), skanning, butikernas priser och erbjudanden och etiketter. En egen webbapp byggd i Lovable med egen inloggning och databas (Lovable Cloud), på https://hemmalistan.lovable.app. My TV länkar dit: snabbvalet Lista i mobilvyns Hem och raden Hemmalistan under Mer (mobilvyn och TV-vyn).",
-      "var": ["Webb", "Mobil"], "konto": "Lovable",
-      "nycklar": [], "utanforValvet": "Inloggning och data ligger i Lovable Cloud, inte i valvet.",
-      "filer": ["webb/mobil.js", "webb/mer-tv.js"], "registrerad": "2026-12-10"
+      "vad": "Familjens inköpslista i O.R.T.I. Hem: listan, basvaror, sortimentet från Skafferiet, Hemma (skafferi, kyl och frys med datum), skanning, butikernas priser och erbjudanden och etiketter. En egen webbapp byggd i Lovable med egen inloggning och databas (Lovable Cloud), på https://hemmalistan.lovable.app. My TV länkar dit: snabbvalet Lista i mobilvyns Hem och raden Hemmalistan under Mer (mobilvyn och TV-vyn). Paddans sida Lista (2026-12-30) läser listan, lägger till varor (även med rösten) och bockar av direkt i samma databas, efter en inloggning på plattan. Den tar aldrig bort något.",
+      "var": ["Webb", "Mobil", "Paddan"], "konto": "Lovable",
+      "nycklar": ["hemma.lista.url", "hemma.lista.key"], "utanforValvet": "Inloggning och data ligger i Lovable Cloud, inte i valvet. Paddans inloggning ligger bara på plattan.",
+      "filer": ["webb/mobil.js", "webb/mer-tv.js", "tv/hem3d-mer.js"], "registrerad": "2026-12-10", "andrad": "2026-12-30"
     },
     {
       "id": "egna-kalendrar", "namn": "Egna kalenderlänkar (lag, Formel 1 …)", "kategori": "jobb", "status": "aktiv",
