@@ -52,16 +52,19 @@ var Hem3DMer = function (T) {
   var FARG = ['#C96F4A', '#4F7690', '#7A6AA8', '#4E8A6B', '#B5863A', '#A8577E', '#5C7061', '#3F6FA8'];
   /** Initialerna: en bokstav, två när flera börjar likadant. */
   function initial(p, alla) { var a = p.n.charAt(0), i, l = 0; for (i = 0; i < alla.length; i++) if (alla[i].n.charAt(0) === a) l++; return l > 1 ? p.n.slice(0, 2) : a; }
+  /** En profilbild som inte gick att hämta (Home Assistant startade om, wifi hickade) prövas igen: efter 30 s, sedan allt glesare, som mest var tionde minut. */
+  var omBild = {n: 0, t: 0, vanta: 30000};
+  function bildFel() { if (!omBild.t) omBild.t = setTimeout(function () { omBild.t = 0; omBild.n++; omBild.vanta = Math.min(omBild.vanta * 2, 600000); T.rita(); }, window.HEM3D_BILDOM || omBild.vanta); }
   function ansikte(p, alla, cls) {
     var f = el('div', 'm3-ansikte' + (cls ? ' ' + cls : '') + (p.hemma ? ' hemma' : '')), t = el('span', '', initial(p, alla)), s = 0, i, im;
     for (i = 0; i < p.id.length; i++) s = (s * 31 + p.id.charCodeAt(i)) % 997;
     f.style.backgroundColor = FARG[s % FARG.length]; f.appendChild(t);
-    if (p.bild) { im = el('img'); im.alt = ''; im.onload = function () { f.className += ' foto'; }; H().hassBild(p.bild, im); f.appendChild(im); }
+    if (p.bild) { im = el('img'); im.alt = ''; im.onload = function () { f.className += ' foto'; omBild.vanta = 30000; }; H().hassBild(p.bild, im, bildFel); f.appendChild(im); }
     return f;
   }
   function folk() { return H().folk().sort(function (a, b) { return a.hemma === b.hemma ? a.n.localeCompare(b.n, 'sv') : a.hemma ? -1 : 1; }); }
   function ritaFolk() {
-    var l = folk(), k = JSON.stringify(l.map(function (p) { return [p.id, p.n, p.hemma, p.bild]; })), i, r;
+    var l = folk(), k = JSON.stringify(l.map(function (p) { return [p.id, p.n, p.hemma, p.bild]; })) + omBild.n, i, r;
     if (k === sist.folk) return;
     sist.folk = k; tom(n.folk); n.folk.style.display = l.length ? '' : 'none';
     if (!l.length) return;
@@ -72,7 +75,7 @@ var Hem3DMer = function (T) {
   }
   function vyHemma() {
     var l = folk();
-    return {k: JSON.stringify(l), rita: function (e) {
+    return {k: JSON.stringify(l) + omBild.n, rita: function (e) {
       var s = el('div', 's3-lista m3-folksida'); hel(e).appendChild(s);
       if (!l.length) s.appendChild(el('div', 'h3-under', 'Inga personer i Home Assistant än.'));
       l.forEach(function (p) {

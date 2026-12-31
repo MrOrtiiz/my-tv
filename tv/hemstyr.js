@@ -764,12 +764,12 @@ var HemStyr = (function () {
     });
   }
   /** En bild från Home Assistant. Paddans sida är https och kan inte hämta från hemmets http-adress: då Nabu Casa först (som i camImg). */
-  function hassBild(p, img) {
-    if (/^https?:/.test(p)) { img.src = p; return; }
+  function hassBild(p, img, slut) {
+    if (/^https?:/.test(p)) { img.onerror = function () { if (img.parentNode) img.parentNode.removeChild(img); if (slut) slut(); }; img.src = p; return; }
     var bas = [Hass.url()], f = '';
     try { f = String(Prefs.hass('fjarr', '') || '').trim().replace(/\/+$/, ''); } catch (e) {}
     if (f && f !== bas[0]) { if (location.protocol === 'https:' && /^http:/i.test(bas[0])) bas = [f]; else bas.push(f); }
-    img.onerror = function () { if (bas.length) img.src = bas.shift() + p; else if (img.parentNode) img.parentNode.removeChild(img); };
+    img.onerror = function () { if (bas.length) img.src = bas.shift() + p; else { if (img.parentNode) img.parentNode.removeChild(img); if (slut) slut(); } };
     img.src = bas.shift() + p;
   }
 
