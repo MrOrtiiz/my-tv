@@ -310,7 +310,7 @@ var Orti = (function () {
       if (!on() && !opt.reply) return false;
       if (opt.auto && (inQuiet() || document.hidden)) return false;
       if (opt.key) remember(opt.key);
-      var o2 = {reply: opt.reply, prio: opt.prio, auto: opt.auto, force: opt.force, test: opt.test, quiet: opt.quiet};   // typen är redan prövad
+      var o2 = {reply: opt.reply, prio: opt.prio, auto: opt.auto, force: opt.force, test: opt.test, quiet: opt.quiet, natt: opt.natt};   // typen är redan prövad
       restyle(text, function (en, why) {
         o2.lang = 'en';
         if (en) { say(en, o2); return; }
@@ -329,6 +329,8 @@ var Orti = (function () {
     if (opt.reply) opt.reply(text);
     if (opt.quiet) { if (!current) setStatus('redo'); return true; }   // mobilen läser upp
     if (!on()) return false;
+    // Paddans nattläge (android/padda.js): tyst hela natten, också mål i Barça. Bara kalenderns påminnelser (opt.natt).
+    if (window.PaddanNatt && PaddanNatt.nu() && !opt.natt && !opt.test) return false;
     if (opt.auto && (inQuiet() || document.hidden)) return false;
     if (pref('media', true) !== false && (mediaPlaying() || (document.hidden && !opt.reply))) return false;
     if (opt.key) remember(opt.key);
@@ -1212,7 +1214,8 @@ var Orti = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 
   return {
-    say: function (text) { return say(text, {prio: 5}); },
+    /** natt = true: får höras också i Paddans nattläge (kalenderns påminnelser). */
+    say: function (text, natt) { return say(text, {prio: 5, natt: !!natt}); },
     /** O.R.T.I. Office: ett automatiskt meddelande med typ (opt: kind, key, gap, prio); följer lägena och tysta tider. */
     notify: function (text, opt) {
       opt = opt || {};

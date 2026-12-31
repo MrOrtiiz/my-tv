@@ -14,9 +14,10 @@ const START = Date.parse('2026-12-28T00:00:00+01:00'), H = 3600000;
 const sha = (n) => String(n).padStart(40, 'a');
 
 /** commits: [{h: timme, files}]; laddarFel: laddaren får aldrig tag i nya versioner; andra: {h, f(store)}. */
-function dygn({commits = [], laddarFel = false, andra} = {}) {
+function dygn({commits = [], laddarFel = false, andra, micDor, gammalApp} = {}) {
   let now = START, q = [], id = 0, gen = 0, visad = 0;
-  const wakes = [], reloads = [], anrop = [], store = {};
+  const wakes = [], reloads = [], anrop = [], store = {}, hejStart = [];
+  let hej = 'av';   // Hej ORTI i appen: lyssnar, av (mikrofonen tappad eller natt)
   const tid = () => new Date(now).toLocaleTimeString('sv-SE');
   const sched = (f, d, rep, g) => { q.push({f, t: now + d, rep, id: ++id, g}); return id; };
   const head = () => commits.filter((c) => START + c.h * H <= now).length;   // commit nr 0 = den som körs från början
@@ -33,8 +34,11 @@ function dygn({commits = [], laddarFel = false, andra} = {}) {
   const app = {
     keepScreenOn() {}, rorelseKamera() {},
     rorelse(on, min, url) { anrop.push(url); J.want = on; J.min = min; if (J.natt) return 'natt'; if (!on) return 'off'; awake(true); return 'ok'; },
-    natt(on) { if (J.natt === on) return; J.natt = on; J.dimmed = on; if (!on) awake(false); }
+    natt(on) { if (J.natt === on) return; hej = on ? 'av' : 'lyssnar'; J.natt = on; J.dimmed = on; if (!on) awake(false); }
   };
+
+  if (gammalApp) delete app.natt;
+  let nattlyssnar = 0;
 
   function load() {
     const g = ++gen, L = {};
@@ -58,6 +62,7 @@ function dygn({commits = [], laddarFel = false, andra} = {}) {
     const w = {
       CONFIG: {}, FMTVAndroid: app, FMTV_LOADER: {commit: 'v' + visad},
       HemStyr: {open(o) { open = true; if (o && o.vila) vila = true; }, isOpen: () => open, vila: () => vila, close() { open = false; }},
+      HejOrti: {state: () => hej, stop() { hej = 'av'; }, start() { hejStart.push(now); hej = J.natt ? 'fel' : 'lyssnar'; return 'ok'; }},
       Prefs: {hass: (k) => store['hass.' + k] || '', set: (k, v) => { store[k] = v; }},
       XMLHttpRequest: X, Date: D,
       document: {hidden: false, addEventListener: (e, f) => (L[e] = L[e] || []).push(f), createElement: el, createTextNode: el,
@@ -79,15 +84,19 @@ function dygn({commits = [], laddarFel = false, andra} = {}) {
   }
   load();
   if (andra) sched(() => andra.f(store), andra.h * H, 0, 'app');
+  for (const h of micDor || []) sched(() => { hej = 'av'; }, h * H, 0, 'app');
+  let dov = 0, sen = START;
   while (q.length) {
     q.sort((a, b) => a.t - b.t || a.id - b.id);
     const e = q[0];
     if (e.t > START + 24 * H) break;
+    if (hej !== 'lyssnar' && !J.natt) dov = Math.max(dov, e.t - sen); else sen = e.t;
     now = e.t;
+    { const h = new Date(now).getHours(); if (gammalApp && hej === 'lyssnar' && h >= 1 && h < 6) nattlyssnar++; }
     if (e.rep) e.t += e.rep; else q.shift();
     e.f();
   }
-  return {wakes, reloads, anrop};
+  return {nattlyssnar, wakes, reloads, anrop, dov: Math.round(dov / 60000), natt: hejStart.filter((t) => { const h = new Date(t).getHours(); return h >= 1 && h < 6; }).length};
 }
 
 let fails = 0;
@@ -104,4 +113,9 @@ r = dygn({commits: [{h: 12, files: ['shared/uggla.js']}], laddarFel: true});
 check('nya versionen går inte att hämta: högst en gång i timmen', r.reloads.length >= 2 && r.reloads.length <= 12, r.reloads.length + ' omladdningar');
 r = dygn({andra: {h: 15, f: (s) => { s['hass.url'] = 'http://ny'; }}});
 check('ny Home Assistant-adress når appen', r.anrop.includes('http://ny'), '');
+r = dygn({micDor: [9.3, 16.7]});
+check('mikrofonen tappas mitt på dagen: Hej ORTI lyssnar igen inom ett par minuter', r.dov <= 2, 'döv som längst ' + r.dov + ' min');
+check('på natten startas lyssnandet inte', r.natt === 0, r.natt + ' gånger');
+r = dygn({gammalApp: true});
+check('äldre app utan nattläget: lyssnar ändå inte på natten', r.nattlyssnar === 0, r.nattlyssnar + ' gånger');
 process.exit(fails ? 1 : 0);
