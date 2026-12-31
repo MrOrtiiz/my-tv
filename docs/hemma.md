@@ -276,7 +276,9 @@ spellistor**. Ett tryck på en enhet väljer den; spelar Spotify redan på en an
 plattan (localStorage `hem3d.spelapa`). Allt går genom Spotcast i Home Assistant (`spotcast.play_media`,
 `play_from_search`, `transfer_playback`, `spotcast/playlists`), som väcker en Google-högtalare fast inget spelas.
 
-- Ett Spotify-konto spelar på en enhet i taget. Flera rum samtidigt: en högtalargrupp i appen Google Home, som är en egen enhet.
+- Ett Spotify-konto spelar på en enhet i taget. **Alla** är en högtalargrupp i appen Google Home (går bara att göra där, på
+  telefonen). Heter den Alla eller är den enda gruppen används den av sig själv; utan grupp förklarar knappen hur man gör.
+- Säger flera högtalare att de spelar gäller det man nyss valde, sedan enheten i Spotify-enhetens `source`.
 - Telefoner och tv syns när Spotify är öppet på dem (Spotcasts egna enheter).
 - Rösten och skrivrutan (`musTal`): "spela lugn jazz i köket på volym 20", "flytta musiken till matsalen", "spela Håkan
   Hellström" (där man valt). Ett rum utan högtalare, tv, film och kanaler går vidare till Home Assistant som förut.

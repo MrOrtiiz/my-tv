@@ -86,7 +86,7 @@ def service(m):
     return [s]
 
 
-CAST = ('media_player.kok_hogtalare', 'media_player.matsal')   # Google-högtalarna
+CAST = ('media_player.kok_hogtalare', 'media_player.matsal', 'media_player.alla')   # Google-högtalarna, och gruppen (mock/grupp)
 RUM = {}      # områdena (config/area_registry/list): tomma tills mock/rum, så att testet av huset utan rum gäller som förut
 EXTRA = os.environ.get('HASS_RUM', 'rum2,rum3').split(',')   # fler områden (de riktiga namnen står i privata tools/hem3d/test.py)
 FEL = set()   # tjänster som ska misslyckas (mock/fel)
@@ -173,6 +173,19 @@ async def handler(ws):
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'url': '/api/tts_proxy/prov.mp3', 'mime_type': 'audio/mpeg'}}))
             elif m.get('type') == 'mock/rum':
                 rum_pa(); await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
+            elif m.get('type') == 'mock/grupp':   # en högtalargrupp har gjorts i Google Home
+                g = st('media_player.alla', 'off', friendly_name='Alla'); STATES.append(g); BY_ID[g['entity_id']] = g; RUM['media_player.alla'] = None
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
+                await ws.send(json.dumps({'id': sub, 'type': 'event', 'event': {'event_type': 'state_changed', 'data': {'entity_id': g['entity_id'], 'old_state': None, 'new_state': g}}}))
+            elif m.get('type') == 'mock/satt':   # ett tillstånd för hand
+                s = BY_ID.get(m['id_']) or st(m['id_'], ''); BY_ID[m['id_']] = s
+                if s not in STATES:
+                    STATES.append(s)
+                s['state'] = m['state']; s['attributes'].update(m.get('attr') or {})
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
+                await ws.send(json.dumps({'id': sub, 'type': 'event', 'event': {'event_type': 'state_changed', 'data': {'entity_id': s['entity_id'], 'old_state': None, 'new_state': s}}}))
+            elif m.get('type') == 'config/device_registry/list' and 'media_player.alla' in BY_ID:
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': [{'id': 'dev-alla', 'model': 'Google Cast Group', 'name': 'Alla'}]}))
             elif m.get('type') == 'mock/logg':
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': [str(x) for x in LOG]}))
             elif m.get('type') == 'mock/fel':
@@ -182,7 +195,7 @@ async def handler(ws):
             elif m.get('type') == 'config/area_registry/list' and RUM:
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': [{'area_id': a, 'name': {'kok': 'Kök'}.get(a, a.capitalize())} for a in ('vardagsrum', 'kok', 'matsal', 'hallen', 'huvudsovrum', 'sovrum', 'bad', *EXTRA, 'badrum', 'wc', 'balkong')]}))
             elif m.get('type') == 'config/entity_registry/list_for_display' and RUM:
-                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'entities': [{'ei': k, 'ai': v, 'pl': 'samsungtv_smart' if k == 'media_player.the_frame' else 'cast' if k in CAST else 'prov'} for k, v in RUM.items()]}}))
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'entities': [{'ei': k, 'ai': v, 'di': 'dev-alla' if k == 'media_player.alla' else None, 'pl': 'samsungtv_smart' if k == 'media_player.the_frame' else 'cast' if k in CAST else 'prov'} for k, v in RUM.items()]}}))
             elif m.get('type') == 'call_service' and m.get('service') in FEL:
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': False, 'error': {'code': 'service_validation_error', 'message': 'Entity does not support this service'}}))
             elif m.get('type') == 'call_service' and (m.get('domain') == 'tts' or m.get('service') == 'clean_area'):
@@ -195,6 +208,8 @@ async def handler(ws):
                 await asyncio.sleep(0.8)
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
                 for k in CAST:
+                    if k not in BY_ID:
+                        continue
                     s = BY_ID[k]; pa = k in m['service_data']['media_player']['entity_id']
                     if not pa and s['state'] != 'playing':
                         continue
