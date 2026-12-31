@@ -6,7 +6,7 @@ auth_required → auth (token "test" godtas, annat ger auth_invalid) → get_sta
 subscribe_events. Var 5:e sekund tänds eller släcks hallampan, så att man ser att rutorna uppdateras direkt.
 call_service ändrar lampor, mediaspelare och dammsugaren (Paddans styrpanel, tv/hemstyr.js) och skickar state_changed;
 conversation/process svarar som Assist (O.R.T.I.-fältet)."""
-import asyncio, json, sys, random, time
+import asyncio, json, os, sys, random, time
 import websockets
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8124
@@ -18,15 +18,15 @@ def st(eid, state, **attr):
 
 STATES = [
     st('person.yuri', 'home', friendly_name='Yuri', device_trackers=['device_tracker.yuri_iphone']), st('person.fru', 'home', friendly_name='Fru', device_trackers=['device_tracker.fru_iphone']),
-    st('person.lily', 'not_home', friendly_name='Lily', device_trackers=['device_tracker.lily_iphone']),
+    st('person.stina', 'not_home', friendly_name='Stina', device_trackers=['device_tracker.stina_iphone']),
     st('person.ha_mcp', 'unknown', friendly_name='HA-MCP', device_trackers=[]),   # tjänstekonto: visas inte under Hemma
     st('light.vardagsrum', 'on', friendly_name='Vardagsrum', brightness=204, supported_color_modes=['color_temp', 'hs'], color_mode='color_temp', color_temp_kelvin=2700),
     st('light.kok', 'on', friendly_name='Köket', brightness=255, supported_color_modes=['brightness'], color_mode='brightness'),
     st('light.hall', 'off', friendly_name='Hallen'), st('light.sovrum', 'off', friendly_name='Sovrummet'),
-    st('light.lilys_rum', 'on', friendly_name='Lilys rum', brightness=64), st('light.altan', 'off', friendly_name='Altanen'),
+    st('light.stinas_rum', 'on', friendly_name='Stinas rum', brightness=64), st('light.altan', 'off', friendly_name='Altanen'),
     st('sensor.vardagsrum_temperatur', '21.4', friendly_name='Vardagsrum temperatur', device_class='temperature', unit_of_measurement='°C'),
     st('sensor.sovrum_temperatur', '19.2', friendly_name='Sovrummet', device_class='temperature', unit_of_measurement='°C'),
-    st('sensor.lilys_rum_temperatur', '20.8', friendly_name='Lilys rum', device_class='temperature', unit_of_measurement='°C'),
+    st('sensor.stinas_rum_temperatur', '20.8', friendly_name='Stinas rum', device_class='temperature', unit_of_measurement='°C'),
     st('sensor.badrum_temperatur', '23.1', friendly_name='Badrummet', device_class='temperature', unit_of_measurement='°C'),
     st('sensor.forrad_temperatur', '8.5', friendly_name='Förrådet', device_class='temperature', unit_of_measurement='°C'),
     st('binary_sensor.balkongdorr', 'on', friendly_name='Balkongdörren', device_class='door'),
@@ -53,6 +53,8 @@ def service(m):
     if d == 'script':
         LOG.append('%s:%s' % (svc, data.get('person')))   # hitta_telefon från Hemma, för testet
         return []
+    if isinstance(data.get('entity_id'), list):   # flera lampor på en gång
+        return [x for e in data['entity_id'] for x in service({'domain': d, 'service': svc, 'service_data': dict(data, entity_id=e)})]
     s = BY_ID.get(data.get('entity_id'))
     if not s:
         return []
@@ -83,7 +85,29 @@ def service(m):
     return [s]
 
 
+RUM = {}      # områdena (config/area_registry/list): tomma tills mock/rum, så att testet av huset utan rum gäller som förut
+EXTRA = os.environ.get('HASS_RUM', 'rum2,rum3').split(',')   # fler områden (de riktiga namnen står i privata tools/hem3d/test.py)
+FEL = set()   # tjänster som ska misslyckas (mock/fel)
+NERE = [0]    # Home Assistant är borta till den tiden (mock/dog)
+
+
+def rum_pa():
+    """Rummen, två högtalare, två kameror och fler i familjen: det tools/hem3d/mer_test.py behöver."""
+    if RUM:
+        return
+    RUM.update({'light.vardagsrum': 'vardagsrum', 'light.kok': 'kok', 'light.hall': 'hallen', 'light.sovrum': 'huvudsovrum', 'light.stinas_rum': 'sovrum', 'media_player.kok_hogtalare': 'kok',
+                'media_player.matsal': 'matsal', 'media_player.the_frame': 'vardagsrum', 'vacuum.roborock': 'hallen', 'sensor.vardagsrum_temperatur': 'vardagsrum', 'sensor.sovrum_temperatur': 'huvudsovrum'})
+    nya = [st('media_player.matsal', 'idle', friendly_name='Matsal', volume_level=0.3), st('camera.dorr', 'idle', friendly_name='Dörren'), st('camera.balkong', 'idle', friendly_name='Balkongen')]
+    for n, lage in (('Anna', 'home'), ('Bo', 'home'), ('Cecilia', 'Skolan'), ('Birgitta', 'home')):
+        nya.append(st('person.' + n.lower(), lage, friendly_name=n, device_trackers=['device_tracker.' + n.lower()], source='device_tracker.' + n.lower()))
+    nya.append(st('sensor.anna_battery_level', '62', friendly_name='Anna batteri', device_class='battery'))
+    for x in nya:
+        STATES.append(x); BY_ID[x['entity_id']] = x
+
+
 async def handler(ws):
+    if time.time() < NERE[0]:
+        await ws.close(); return
     await ws.send(json.dumps({'type': 'auth_required', 'ha_version': '2026.11.0'}))
     m = json.loads(await ws.recv())
     if m.get('access_token') != 'test':
@@ -110,7 +134,8 @@ async def handler(ws):
             if m.get('type') == 'get_states':
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': STATES}))
             elif m.get('type') == 'subscribe_events':
-                sub = m['id']
+                if m.get('event_type') == 'state_changed':   # panelen prenumererar även på orti_paminnelse
+                    sub = m['id']
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
             elif m.get('type') == 'call_service' and m.get('return_response'):
                 # Tjänster med svar (O.R.T.I. Hem: prognosen och kalendern)
@@ -124,8 +149,25 @@ async def handler(ws):
                     day = time.strftime('%Y-%m-%d', time.localtime(now + 86400))
                     resp = {i: {'events': [{'start': time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(now + 7200)),
                                             'end': time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(now + 10800)), 'summary': 'Fotbollsträning'},
-                                           {'start': day, 'end': day, 'summary': 'Lilys utflykt'}]} for i in ids}
+                                           {'start': day, 'end': day, 'summary': 'Stinas utflykt'}]} for i in ids}
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'context': {}, 'response': resp}}))
+            elif m.get('type') == 'mock/rum':
+                rum_pa(); await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
+            elif m.get('type') == 'mock/logg':
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': [str(x) for x in LOG]}))
+            elif m.get('type') == 'mock/fel':
+                FEL.add(m['av']); await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
+            elif m.get('type') == 'mock/dog':
+                NERE[0] = time.time() + 12; await ws.close(); return
+            elif m.get('type') == 'config/area_registry/list' and RUM:
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': [{'area_id': a, 'name': {'kok': 'Kök'}.get(a, a.capitalize())} for a in ('vardagsrum', 'kok', 'matsal', 'hallen', 'huvudsovrum', 'sovrum', 'bad', *EXTRA, 'badrum', 'wc', 'balkong')]}))
+            elif m.get('type') == 'config/entity_registry/list_for_display' and RUM:
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'entities': [{'ei': k, 'ai': v} for k, v in RUM.items()]}}))
+            elif m.get('type') == 'call_service' and m.get('service') in FEL:
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': False, 'error': {'code': 'service_validation_error', 'message': 'Entity does not support this service'}}))
+            elif m.get('type') == 'call_service' and (m.get('domain') == 'tts' or m.get('service') == 'clean_area'):
+                LOG.append('%s.%s %s' % (m['domain'], m['service'], json.dumps([m.get('target'), m.get('service_data')], ensure_ascii=False)))
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
             elif m.get('type') == 'call_service':
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
                 for s in service(m):

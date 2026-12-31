@@ -29,6 +29,9 @@
   // O.R.T.I. Hem är alltid framme; Kontrollrummet nås från Anpassa (window.PaddanKontrollrum nedan).
   // (Kontrollrummet som startsida, c.hemstyrStart = 'kontrollrum', var på några timmar samma dag.)
   c.hemstyrEnda = true;
+  // Hemmalistan på sidan Lista (tv/hem3d-mer.js): databasens adress och PUBLIKA nyckel, samma som står öppet i webbappen
+  // hemmalistan.lovable.app. De öppnar ingenting utan inloggning. Yuri sa ja till att de ligger här (2026-12-30).
+  c.hemmalista = {url: 'https://c--afe48581-9a98-4ed2-b8a0-ab5e9a13092d-prod.lovable.cloud', key: 'sb_publishable__UILRGTDb-1To8l_Is4kCQ_aO2l1rKc'};
   c.lagesfarg = true;   // ugglans läge som färg i första ringen, ingen lägestext (tv/uggla.js; samma som grenen lagesfarg)
   c.tvName = 'Paddan';   // namnet i O.R.T.I. Connect (tv/koppla.js)
   c.ortiHjarta = true;   // Paddan är husets hjärta: O.R.T.I.:s röst (tv/orti.js) är på här, inte på The Frame
@@ -231,6 +234,8 @@
 
     // Introt (intro.js) spelas först; panelen öppnas när det är klart, i vila.
     setTimeout(function () {
+      // Stilen Ljus 3D en gång (2026-12-29, Yuri valde den); sedan som plattan väljer, Anpassa → Utseende → Stil.
+      if (window.HemStyr && HemStyr.stil && !ls('padda.hem3d')) { HemStyr.stil('hem3d'); lsSet('padda.hem3d', '1'); }
       if (window.HemStyr) HemStyr.open({vila: true});   // börjar i vila: ugglan eller bilderna, klockan, vädret
       // En skärm: O.R.T.I. Hem är alltid framme. När hemskärmens fönster (Alla appar, Inställningar) stängs, eller panelen
       // stängts på annat sätt, kommer den tillbaka. Sök, Connect, kanalerna och IPTV ligger ovanpå panelen och får vara.

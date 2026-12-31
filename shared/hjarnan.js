@@ -10,6 +10,8 @@
  *   reserv   Valvet (shared/valvtv.js) ligger kvar som förut. Svarar inte hjärnan har TV:n kvar sina nycklar från valvet.
  *            Säger hjärnan nej (401/403) slutar TV:n fråga tills den kopplas igen, så att den inte spärras av dörren.
  *
+ *   filer    Paddans paket har inga nycklar utan filrätten 'hemmet' (lägenhetens bilder och ritning): tv/hemmet.js använder den.
+ *
  * Hjarnan.init({enabled(): bool, local(): {prefs}, apply({p}), note(text)}), Hjarnan.connect(c, done), Hjarnan.on(),
  * Hjarnan.fetch(force), Hjarnan.status(). ES5.
  */
@@ -28,7 +30,9 @@ var Hjarnan = (function () {
 
   function valid(c) {
     if (!c || typeof c !== 'object' || !URL_OK.test(String(c.url || '')) || !BILJETT.test(String(c.biljett || ''))) return false;
-    if (Object.prototype.toString.call(c.nycklar) !== '[object Array]' || !c.nycklar.length) return false;
+    if (Object.prototype.toString.call(c.nycklar) !== '[object Array]') return false;
+    if (c.filer !== undefined && (Object.prototype.toString.call(c.filer) !== '[object Array]' || c.filer.length !== 1 || c.filer[0] !== 'hemmet')) return false;
+    if (!c.nycklar.length && !c.filer) return false;
     for (var i = 0; i < c.nycklar.length; i++) if (!NAMN.test(String(c.nycklar[i])) || !MAP.hasOwnProperty(c.nycklar[i])) return false;
     return true;
   }
@@ -113,10 +117,17 @@ var Hjarnan = (function () {
     /** Från webben (Valvet och kopplingar → TV:arna → Koppla hjärnan): sparar och hämtar direkt. done(ok, text). */
     connect: function (c, done) {
       done = done || function () {};
-      if (!hooks || !enabled()) { done(false, 'Den här TV:n ska inte hämta från hjärnan än (bara projektorn).'); return; }
+      if (!hooks || !enabled()) { done(false, 'Den här TV:n ska inte hämta från hjärnan än (bara projektorn och Paddan).'); return; }
       if (!valid(c)) { done(false, 'Paketet från Mac minin ser fel ut. Kör kopplingen där igen.'); return; }
-      write(KEY, {url: c.url, biljett: c.biljett, nycklar: c.nycklar.slice(0, 8)});
+      var ny = {url: c.url, biljett: c.biljett, nycklar: c.nycklar.slice(0, 8)};
+      if (c.filer) ny.filer = ['hemmet'];
+      write(KEY, ny);
       lastAt = 0;
+      if (c.filer && !c.nycklar.length) {   // Paddan: bara lägenhetens filer
+        if (!window.Hemmet) { done(true, 'Hjärnan är kopplad. Lägenheten hämtas därifrån nästa gång den visas.'); return; }
+        Hemmet.prova(function (ok, varfor) { done(ok, ok ? 'Hjärnan är kopplad. Lägenhetens bilder hämtas nu från Mac minin.' : 'Kopplingen sparades, men: ' + varfor + '.'); });
+        return;
+      }
       fetch(true).then(function (st) {
         if (!st.ok) { done(false, 'Hjärnan är kopplad, men hämtningen gick inte: ' + (st.error || 'okänt fel') + '. Valvet används så länge.'); return; }
         schedule();

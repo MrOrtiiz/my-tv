@@ -1,0 +1,387 @@
+/* O.R.T.I. Hem, stilen Ljus 3D (hem3d.js, 2026-12-29): hemmet, vädret och hologrammet, i 1920 × 1200.
+   Glaset är halvgenomskinligt utan oskärpa (plattans grafikkrets är svag); i vädret ligger en färdigsuddad bild bakom. */
+#hemstyr.st-hem3d { background: #E4EDF4; }
+#hemstyr.st-hem3d .hs-top, #hemstyr.st-hem3d .hs-chips, #hemstyr.st-hem3d > .hs-body { display: none; }
+#hemstyr.st-hem3d .hs-owl.horn { left: 36px; top: 40px; width: 112px; height: 112px; }
+#hemstyr.st-hem3d.vilar .h3, #hemstyr:not(.st-hem3d) .h3 { display: none; }
+#hemstyr.st-hem3d .hs-sheet { background: rgba(6, 18, 30, 0.55); }
+#hemstyr.st-hem3d .hs-card { background: #15283A; background: linear-gradient(165deg, #22405A 0%, #14283B 55%, #0F2031 100%);
+  box-shadow: var(--glas) !important; }
+
+/* Glaset som i iOS 27 (Yuri 2026-12-29: "ge allt ett ios 27 avslut också"): starkare ljusglimt i två motsatta hörn, mörkare kant runt om,
+   tjocklek nedtill och en mjuk skugga. --glas = rutor och rader, --knapp = det som ligger på en ruta, --glans = ljuset i ytan.
+   Skuggorna är !important: Paddan kör grafiken Superlätt, där tv/home.css annars tar bort alla (.lite *). De står stilla och ritas en gång. */
+.h3, .v3, .o3, #hemstyr.st-hem3d {
+  --glans: radial-gradient(130% 90% at 0% 0%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 58%), radial-gradient(90% 70% at 100% 100%, rgba(255, 255, 255, 0.60), rgba(255, 255, 255, 0) 60%);
+  --glas: inset 2px 2px 1px -1px #FFFFFF, inset -2px -2px 1px -1px rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.55), inset 0 -14px 22px -16px rgba(40, 74, 104, 0.22), 0 0 0 1px rgba(22, 46, 70, 0.20), 0 2px 5px rgba(22, 46, 70, 0.10), 0 22px 46px rgba(30, 58, 86, 0.16);
+  --knapp: inset 1.5px 1.5px 1px -1px #FFFFFF, inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(22, 46, 70, 0.14), 0 2px 6px rgba(22, 46, 70, 0.08); }
+.h3.natt, .v3, .o3, #hemstyr.st-hem3d:not(.st-ljus) {
+  --glans: radial-gradient(130% 90% at 0% 0%, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0) 56%), radial-gradient(90% 70% at 100% 100%, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 60%);
+  --glas: inset 2px 2px 1px -1px rgba(255, 255, 255, 0.72), inset -2px -2px 1px -1px rgba(255, 255, 255, 0.46), inset 0 0 0 1px rgba(255, 255, 255, 0.09), inset 0 -16px 24px -18px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 4, 10, 0.50), 0 2px 5px rgba(0, 4, 10, 0.22), 0 22px 46px rgba(0, 4, 10, 0.34);
+  --knapp: inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, 0.55), inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, 0.32), 0 0 0 1px rgba(0, 4, 10, 0.28), 0 2px 6px rgba(0, 4, 10, 0.16); }
+
+/* Hemmet */
+.h3, .v3, .o3 { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; z-index: 1; -webkit-font-smoothing: antialiased; }
+.h3-yta, .v3-yta, .o3-yta { position: absolute; left: 0; top: 0; width: 1920px; height: 1200px; -webkit-transform-origin: 50% 0; transform-origin: 50% 0; }
+.h3 { color: #0C2033; background: radial-gradient(760px 620px at 4% 100%, rgba(196, 228, 242, 0.95), rgba(196, 228, 242, 0)), radial-gradient(820px 640px at 100% 92%, rgba(255, 241, 207, 0.85), rgba(255, 241, 207, 0)), radial-gradient(1100px 820px at 50% 48%, #FFFFFF 0%, #EDF3F8 46%, #CBDCE8 100%); }
+.h3.natt { background: radial-gradient(760px 620px at 4% 100%, rgba(72, 124, 156, 0.55), rgba(72, 124, 156, 0)), radial-gradient(820px 640px at 100% 92%, rgba(72, 124, 156, 0.40), rgba(72, 124, 156, 0)), radial-gradient(1100px 820px at 50% 50%, #2C5475 0%, #12304A 48%, #081A2A 100%); }
+.h3-hus { position: absolute; left: 372px; top: 62px; width: 1380px; height: 1136px; transform: translate(76px, -22px) scale(0.94); transform-origin: 0 0; }
+.s3-rumscen { margin: 4px 0 8px; } .s3-lista .s3-rumscen .h3-scen { flex: 1; margin: 0 12px 0 0; padding: 0 8px; } .s3-lista .s3-rumscen .h3-scen:last-child { margin-right: 0; }
+.h3-duk { position: absolute; left: 0; top: 0; width: 1380px; height: 1136px; opacity: 0; transition: opacity 0.45s ease 0.15s; }
+.h3-duk.fram { opacity: 1; z-index: 1; transition: opacity 0.45s ease; }
+.h3-pluppar { position: absolute; left: 0; top: 0; z-index: 2; }
+.h3-glas { box-sizing: border-box; background: rgba(255, 255, 255, 0.80); background: var(--glans), rgba(250, 252, 254, 0.66);
+  box-shadow: var(--glas) !important; }
+.h3.natt .h3-glas { color: #FFFFFF; background: rgba(36, 66, 92, 0.82); background: var(--glans), rgba(34, 66, 94, 0.72); }
+.h3-hej { position: absolute; left: 176px; top: 40px; pointer-events: none; }
+.h3-datum { font-size: 28px; font-weight: 600; line-height: 36px; color: #4A5966; }
+.h3-halsning { font-size: 68px; font-weight: 700; letter-spacing: -1.6px; line-height: 78px; }
+.h3-klocka { position: absolute; right: 42px; top: 36px; font-size: 104px; font-weight: 600; letter-spacing: -4px; line-height: 114px; }
+.h3-batt { position: absolute; right: 46px; top: 150px; height: 28px; font-size: 22px; font-weight: 600; line-height: 28px; color: #4A5966; white-space: nowrap; }
+.h3-batt svg { vertical-align: middle; margin-right: 8px; }
+.h3.natt, .h3.natt .h3-halsning { color: #FFFFFF; }
+.h3.natt .h3-datum, .h3.natt .h3-batt { color: #BFD6E6; }
+.h3-ic { display: inline-block; width: 36px; height: 36px; flex: none; }
+.h3-ic svg { display: block; }
+.h3-ic.bla { width: 44px; height: 44px; color: #2F86C9; }
+.h3.natt .h3-ic.bla { color: #A9D9F7; }
+
+.h3-rad { position: absolute; left: 36px; top: 222px; width: 112px; padding: 14px 0; border-radius: 56px; }
+.h3-radk { height: 104px; text-align: center; color: #2A3B4A; }
+.h3-radk .h3-ic { width: 42px; height: 42px; margin-top: 18px; }
+.h3-radt { display: block; margin-top: 4px; font-size: 18px; font-weight: 600; line-height: 24px; }
+.h3.natt .h3-radk { color: #E3F1F8; }
+.h3-kort { position: absolute; border-radius: 44px; }
+.h3-rub { display: flex; justify-content: space-between; align-items: center; font-size: 30px; font-weight: 600; line-height: 40px; }
+.h3-under { font-size: 23px; font-weight: 500; line-height: 31px; color: #4A5966; }
+.h3.natt .h3-under { color: #C9DDEA; }
+.h3-vader { left: 176px; top: 222px; width: 310px; height: 268px; padding: 24px 28px; }
+.h3-stor { margin: 2px 0 2px -4px; font-size: 92px; font-weight: 600; letter-spacing: -3px; line-height: 106px; }
+.h3-inne { left: 176px; top: 866px; width: 392px; height: 282px; padding: 22px 26px; }
+.h3-innerad { display: flex; align-items: center; margin-top: 8px; }
+.h3-ring { flex: none; width: 180px; height: 190px; margin-left: -8px; }
+.h3-tlista { min-width: 0; margin-left: 10px; font-size: 21px; font-weight: 500; line-height: 27px; color: #4A5966; }
+.h3-tlista b { display: block; margin-bottom: 12px; font-size: 28px; line-height: 34px; color: #0C2033; }
+.h3.natt .h3-tlista { color: #C9DDEA; } .h3.natt .h3-tlista b { color: #FFFFFF; }
+.h3-r1 { fill: none; stroke: rgba(90, 120, 145, 0.22); stroke-width: 15; }
+.h3-r2 { fill: none; stroke: #FFC24D; stroke-width: 15; stroke-linecap: round; }
+.h3-rt { font-size: 50px; font-weight: 700; fill: currentColor; } .h3-rs { font-size: 22px; font-weight: 500; fill: currentColor; opacity: 0.72; }
+.h3-person { display: flex; justify-content: space-between; font-size: 25px; font-weight: 600; line-height: 42px; }
+
+.h3-rumtx { flex: 1; min-width: 0; margin: 0 12px 0 16px; }
+.h3-rumtx > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h3-rumnamn { font-size: 26px; font-weight: 600; line-height: 33px; }
+.h3-sw { flex: none; position: relative; width: 78px; height: 46px; border-radius: 23px; background: rgba(120, 135, 150, 0.36); }
+.h3-sw:after { content: ''; position: absolute; left: -10px; right: -10px; top: -22px; bottom: -22px; }
+.h3-sw i { position: absolute; left: 3px; top: 3px; width: 46px; height: 40px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important; transition: transform 0.2s ease; }
+.h3-sw.on { background: #FFC24D; } .h3-sw.on i { transform: translateX(26px); }
+
+.h3-scener { display: flex; }
+.h3-scen { flex: 1; min-width: 0; height: 60px; margin-right: 10px; padding: 0 8px; border-radius: 30px; text-align: center; font-size: 23px; font-weight: 600; line-height: 60px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(255, 255, 255, 0.72); box-shadow: var(--knapp) !important; }
+.h3-scen:last-child { margin-right: 0; }
+.h3.natt .h3-scen { background: rgba(255, 255, 255, 0.13); }
+.h3-media { left: 1454px; top: 1010px; width: 430px; height: 138px; padding: 24px; display: flex; align-items: center; }
+.h3-media .h3-rumtx { margin-left: 18px; }
+.h3-omslag { flex: none; width: 90px; height: 90px; border-radius: 22px; overflow: hidden; color: #FFFFFF; background: linear-gradient(145deg, #487C9C, #0C2033); }
+.h3-omslag img { width: 90px; height: 90px; object-fit: cover; display: block; }
+.h3-omslag .h3-ic { width: 46px; height: 46px; margin: 22px; }
+.h3-spela { flex: none; width: 76px; height: 76px; border-radius: 38px; color: #FFFFFF; background: #0F2A40; }
+.h3-spela .h3-ic { margin: 20px; }
+.h3.natt .h3-spela { color: #0C2033; background: #FFFFFF; }
+.h3-botten { position: absolute; left: 560px; right: 500px; top: 1076px; display: flex; justify-content: center; }
+.h3-pill { display: flex; align-items: center; height: 72px; margin: 0 8px; padding: 0 28px 0 22px; border-radius: 36px; font-size: 25px; font-weight: 600; white-space: nowrap; min-width: 0; }
+.h3-pill .h3-ic { width: 32px; height: 32px; margin-right: 12px; }
+.h3-klipp { overflow: hidden; text-overflow: ellipsis; max-width: 470px; }
+
+.h3-lapp { position: absolute; display: flex; align-items: center; height: 60px; padding: 0 22px 0 7px; border-radius: 30px; font-size: 24px; font-weight: 600; white-space: nowrap; box-sizing: border-box;
+  color: #0C2033; background: rgba(255, 255, 255, 0.90); box-shadow: var(--knapp), 0 8px 20px rgba(20, 44, 68, 0.20) !important; }
+.h3-lapp .h3-ic { width: 46px; height: 46px; margin-right: 11px; padding: 10px; box-sizing: border-box; border-radius: 23px; color: #FFFFFF; background: #7C8B98; }
+.h3-lapp.on .h3-ic { color: #3A2600; background: #FFC24D; }
+.h3-led { position: absolute; width: 3px; margin-left: -1px; background: #FFFFFF; box-shadow: 0 0 3px rgba(20, 44, 68, 0.35) !important; }
+.h3-punkt { position: absolute; width: 26px; height: 26px; border-radius: 13px; box-sizing: border-box; border: 5px solid #FFFFFF; background: #7C8B98; box-shadow: 0 2px 8px rgba(0, 20, 40, 0.35) !important; }
+.h3-punkt.on { background: #FFC24D; }
+.h3 [role=button]:active, .v3 [role=button]:active, .o3 [role=button]:active { opacity: 0.72; }
+
+/* Vädret: fotot fyller skärmen, rutorna är frostat glas */
+.v3, .o3 { z-index: 4; color: #FFFFFF; opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
+.v3.on, .o3.on { opacity: 1; pointer-events: auto; }
+.v3 { background: #14283A; }
+.v3-foto { position: absolute; left: 0; top: 0; width: 1920px; height: 1200px; background-size: cover; will-change: transform; animation: v3zoom 32s ease-in-out infinite alternate; }
+@keyframes v3zoom { from { transform: scale(1.12); } to { transform: scale(1.01); } }
+.v3-skymning { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(4, 14, 34, 0.46); }
+.v3-skugga { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: linear-gradient(100deg, rgba(6, 20, 36, 0.62) 0%, rgba(6, 20, 36, 0.28) 48%, rgba(6, 20, 36, 0.04) 78%), linear-gradient(0deg, rgba(6, 20, 36, 0.45) 0%, rgba(6, 20, 36, 0) 34%); }
+.v3-ror { position: absolute; left: 0; top: 0; width: 1920px; height: 1200px; overflow: hidden; pointer-events: none; }
+.v3-l { position: absolute; will-change: transform, opacity; }
+.v3-s0, .v3-s1, .v3-s2 { left: 0; top: -1200px; width: 2200px; height: 2400px; background-size: 1920px 1200px; }
+.v3-s0 { animation: v3s0 26s linear infinite; } .v3-s1 { animation: v3s1 15s linear infinite; } .v3-s2 { animation: v3s2 8s linear infinite; }
+@keyframes v3s0 { from { transform: translate(0, 0); } to { transform: translate(-60px, 1200px); } }
+@keyframes v3s1 { from { transform: translate(0, 0); } to { transform: translate(-140px, 1200px); } }
+@keyframes v3s2 { from { transform: translate(0, 0); } to { transform: translate(-260px, 1200px); } }
+.v3-r0, .v3-r1 { left: 0; top: -1200px; width: 2200px; height: 2400px; background-size: 960px 1200px; }
+.v3-r0 { animation: v3r 1.5s linear infinite; opacity: 0.8; } .v3-r1 { animation: v3r 0.85s linear infinite; }
+@keyframes v3r { from { transform: translate(0, 0); } to { transform: translate(-144px, 1200px); } }
+.v3-slo { left: 0; top: 80px; width: 3840px; height: 800px; background-size: 1920px 800px; opacity: 0.38; animation: v3slo 90s linear infinite; }
+.v3-latt { opacity: 0.2; top: -160px; } .v3-tat { top: 420px; opacity: 0.8; animation-duration: 70s; }
+.v3-slo2 { top: 160px; opacity: 0.55; animation-duration: 44s; animation-direction: reverse; }
+.v3-mork { top: -220px; opacity: 0.16; animation-duration: 60s; }
+@keyframes v3slo { from { transform: translateX(0); } to { transform: translateX(-1920px); } }
+.v3-blank { left: 0; top: 0; width: 1920px; height: 1200px; background: radial-gradient(1200px 800px at 58% 20%, rgba(214, 232, 255, 0.85), rgba(170, 205, 255, 0.10)); opacity: 0; animation: v3blank 11s linear infinite; }
+@keyframes v3blank { 0%, 17% { opacity: 0; } 17.4% { opacity: 0.85; } 18.2% { opacity: 0.1; } 18.8% { opacity: 0.6; } 21% { opacity: 0; } 61% { opacity: 0; } 61.4% { opacity: 0.7; } 63.5% { opacity: 0; } 100% { opacity: 0; } }
+.v3-blixt { position: absolute; top: 0; opacity: 0; will-change: opacity; }
+.v3-b0 { left: 760px; height: 600px; animation: v3b0 11s linear infinite; } .v3-b1 { left: 330px; height: 580px; animation: v3b1 11s linear infinite; }
+@keyframes v3b0 { 0%, 17% { opacity: 0; } 17.4% { opacity: 1; } 18.1% { opacity: 0.25; } 18.7% { opacity: 1; } 22% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes v3b1 { 0%, 61% { opacity: 0; } 61.4% { opacity: 1; } 65% { opacity: 0; } 100% { opacity: 0; } }
+.v3-sol { left: 260px; top: -760px; width: 1700px; height: 1700px; background: radial-gradient(closest-side, rgba(255, 244, 206, 0.85), rgba(255, 226, 150, 0.28) 38%, rgba(255, 220, 140, 0)); animation: v3sol 9s ease-in-out infinite; }
+@keyframes v3sol { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.95; transform: scale(1.09); } }
+.v3-st0, .v3-st1 { left: 0; top: 0; width: 1920px; height: 800px; animation: v3st 4.6s ease-in-out infinite; }
+.v3-st1 { transform: scaleX(-1); animation-duration: 7s; animation-delay: -2.6s; }
+@keyframes v3st { 0%, 100% { opacity: 0.1; } 50% { opacity: 1; } }
+.v3-fall { left: 500px; top: 120px; width: 260px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), #FFFFFF); opacity: 0; animation: v3fall 13s linear infinite; }
+@keyframes v3fall { 0%, 30% { opacity: 0; transform: rotate(24deg) translateX(0); } 31% { opacity: 1; } 35% { opacity: 0; transform: rotate(24deg) translateX(900px); } 100% { opacity: 0; transform: rotate(24deg) translateX(900px); } }
+.v3.lugn .v3-s0, .v3.lugn .v3-r0, .v3.lugn .v3-slo2, .v3.lugn .v3-mork { display: none; }
+
+.v3-rad { position: absolute; border-radius: 52px; padding: 14px 0; box-sizing: border-box; }
+.v3-rad, .v3-kort, .v3-dag, .v3-pill { box-shadow: var(--glas) !important; }
+.v3-radk { height: 108px; } .v3-radk .h3-ic { width: 42px; height: 42px; margin: 33px 31px; }
+.v3-radk:first-child { height: 92px; margin: 0 12px 20px; width: 80px; height: 80px; border-radius: 40px; color: #0C2033; background: rgba(255, 255, 255, 0.92); }
+.v3-radk:first-child .h3-ic { margin: 20px 19px; }
+.v3-topp { position: absolute; left: 196px; top: 60px; text-shadow: 0 1px 14px rgba(4, 16, 30, 0.45); }
+.v3-plats { font-size: 27px; font-weight: 500; line-height: 36px; opacity: 0.9; } .v3-hem { font-size: 38px; font-weight: 600; line-height: 48px; }
+.v3-klocka { position: absolute; right: 44px; top: 44px; font-size: 104px; font-weight: 600; letter-spacing: -4px; line-height: 114px; text-shadow: 0 2px 22px rgba(4, 16, 30, 0.4); }
+.v3-pill { position: absolute; border-radius: 28px; text-align: center; font-size: 24px; font-weight: 600; line-height: 56px; }
+.v3-text { position: absolute; left: 196px; top: 326px; width: 1120px; text-shadow: 0 2px 22px rgba(4, 16, 30, 0.5); }
+.v3-rubrik { font-size: 100px; font-weight: 600; letter-spacing: -3px; line-height: 112px; white-space: nowrap; }
+.v3-ingress { width: 800px; margin-top: 22px; font-size: 30px; font-weight: 500; line-height: 42px; }
+.v3-kurva { position: absolute; left: 180px; top: 730px; width: 1140px; height: 434px; text-shadow: 0 1px 12px rgba(4, 16, 30, 0.55); }
+.v3-svg { position: absolute; left: 0; top: 98px; } .v3-linje { fill: none; stroke: #FFFFFF; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1700; animation: v3linje 2.2s 0.3s ease-out both; }
+@keyframes v3linje { from { stroke-dashoffset: 1700; } to { stroke-dashoffset: 0; } }
+.v3-tim { position: absolute; top: 0; width: 150px; display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 500; line-height: 52px; }
+.v3-tim .h3-ic { margin-left: 8px; } .v3-tim.nu { font-weight: 700; }
+.v3-kl { position: absolute; top: 366px; width: 150px; text-align: center; font-size: 27px; font-weight: 500; line-height: 40px; } .v3-kl.nu { font-weight: 700; }
+.v3-kort { position: absolute; box-sizing: border-box; padding: 28px 34px; border-radius: 48px; }
+.v3-krub { display: flex; align-items: center; font-size: 30px; font-weight: 600; } .v3-krub .h3-ic { margin-right: 14px; }
+.v3-grad { margin: 4px 0 0 -6px; font-size: 134px; font-weight: 600; letter-spacing: -6px; line-height: 156px; }
+.v3-fakta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 25px; font-weight: 600; white-space: nowrap; }
+.v3-dag { position: absolute; box-sizing: border-box; display: flex; align-items: center; padding: 0 30px 0 34px; border-radius: 42px; }
+.v3-dagtx { flex: 1; min-width: 0; } .v3-dagn { font-size: 30px; font-weight: 600; line-height: 40px; } .v3-dags { font-size: 24px; font-weight: 500; line-height: 34px; }
+.v3-dagt { font-size: 50px; font-weight: 600; } .v3-dagl { width: 74px; margin-left: 12px; font-size: 30px; font-weight: 500; opacity: 0.85; }
+.v3-dag .h3-ic { width: 46px; height: 46px; margin-left: 12px; }
+.v3-kalla { position: absolute; right: 48px; top: 1168px; font-size: 18px; opacity: 0.75; }
+.v3-in1, .v3-in2 { animation: v3in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; } .v3-in2 { animation-delay: 0.2s; }
+.v3-inne.still .v3-in1, .v3-inne.still .v3-in2, .v3-inne.still .v3-linje { animation: none; }
+@keyframes v3in { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: none; } }
+
+/* Hologrammet: ugglan reser sig ur ljusplattan */
+.o3 { background: #03101F; }
+.o3-scen { position: absolute; left: 0; top: 0; width: 1920px; height: 1200px; background-size: cover; }
+.o3-ring { position: absolute; left: 610px; top: 740px; width: 700px; height: 210px; border-radius: 50%; background: radial-gradient(closest-side, rgba(150, 215, 255, 0.75), rgba(90, 180, 255, 0)); animation: o3puls 3s ease-in-out infinite; }
+@keyframes o3puls { 0%, 100% { opacity: 0.35; transform: scale(0.92); } 50% { opacity: 0.85; transform: scale(1.05); } }
+.o3-kagla { position: absolute; left: 510px; top: 90px; width: 900px; height: 760px; transform-origin: 50% 100%; animation: o3kagla 0.8s ease-out both; }
+@keyframes o3kagla { from { opacity: 0; transform: scaleY(0.05); } to { opacity: 1; transform: none; } }
+.o3-upp { position: absolute; left: 520px; top: 0; width: 880px; height: 880px; transform-origin: 50% 90%; animation: o3upp 1.3s 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes o3upp { 0% { opacity: 0; transform: translateY(260px) scale(0.2); } 55% { opacity: 0.9; } 62% { opacity: 0.4; } 70% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+.o3-fly { position: absolute; left: 0; top: 0; width: 880px; height: 880px; animation: o3fly 6s ease-in-out infinite; }
+@keyframes o3fly { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
+.o3-uggla, .o3-svepb { position: absolute; left: 0; top: 0; width: 880px; height: 880px; }
+.o3-svep { position: absolute; left: 0; top: 0; width: 880px; height: 60px; overflow: hidden; opacity: 0.42; animation: o3svep 4.6s linear infinite; }
+.o3-svepb { animation: o3svepb 4.6s linear infinite; }
+@keyframes o3svep { from { transform: translateY(0); } to { transform: translateY(820px); } }
+@keyframes o3svepb { from { transform: translateY(0); } to { transform: translateY(-820px); } }
+.l-speaking .o3-uggla { animation: o3prat 0.7s ease-in-out infinite; } .l-thinking .o3-svep, .l-thinking .o3-svepb { animation-duration: 1.6s; }
+@keyframes o3prat { 0%, 100% { opacity: 1; transform: scale(1); } 40% { opacity: 0.82; transform: scale(1.018); } }
+.o3-korn { position: absolute; top: 800px; width: 6px; height: 6px; border-radius: 3px; background: #BFE6FF; opacity: 0; animation: o3korn 7.5s linear infinite; }
+@keyframes o3korn { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-560px); } }
+.o3-tid { position: absolute; left: 48px; top: 36px; font-size: 104px; letter-spacing: -4px; line-height: 114px; } .o3-tid b { font-weight: 600; }
+.o3-bubbla, .o3-prova, .o3-botten { box-sizing: border-box; background: rgba(24, 62, 100, 0.62); background: linear-gradient(160deg, rgba(70, 128, 180, 0.50), rgba(12, 38, 68, 0.72));
+  box-shadow: var(--glas) !important; }
+.o3-bubbla { position: absolute; width: 470px; padding: 28px 34px 32px; border-radius: 44px; animation: v3in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.o3-jag { left: 48px; top: 330px; } .o3-orti { left: 1402px; top: 250px; }
+.o3-orti:before { content: ''; position: absolute; left: -26px; top: 110px; border: 14px solid transparent; border-right-color: rgba(92, 150, 200, 0.62); border-left-width: 0; border-right-width: 26px; }
+.o3-jag:before { content: ''; position: absolute; right: -26px; top: 70px; border: 14px solid transparent; border-left-color: rgba(48, 92, 136, 0.62); border-right-width: 0; border-left-width: 26px; }
+.o3-vem { margin-bottom: 8px; font-size: 25px; font-weight: 600; color: #A9DBFA; } .o3-text { max-height: 620px; overflow-y: auto; font-size: 34px; font-weight: 600; line-height: 46px; }
+.o3-text.liten { font-size: 27px; line-height: 38px; }
+.o3-prova { position: absolute; left: 48px; top: 640px; width: 470px; padding: 26px 28px 14px; border-radius: 44px; }
+.o3-prub { margin: 0 6px 14px; font-size: 26px; font-weight: 700; }
+.o3-pk { height: 72px; margin-bottom: 14px; padding: 0 26px; border-radius: 36px; font-size: 26px; font-weight: 600; line-height: 72px; background: rgba(170, 215, 250, 0.16); }
+.o3-botten { position: absolute; left: 560px; top: 1052px; width: 800px; height: 104px; padding: 0 18px 0 36px; border-radius: 52px; display: flex; align-items: center; }
+.o3-vag { display: flex; align-items: center; height: 56px; } .o3-vag i { width: 7px; height: 52px; margin-right: 6px; border-radius: 4px; background: #8FD4FF; transform: scaleY(0.16); }
+.l-listening .o3-vag i, .l-speaking .o3-vag i { animation: o3vag 1s ease-in-out infinite; } .l-thinking .o3-vag i { animation: o3vag 2.2s ease-in-out infinite; opacity: 0.6; }
+@keyframes o3vag { 0%, 100% { transform: scaleY(0.18); } 50% { transform: scaleY(1); } }
+.o3-status { width: 130px; margin: 0 20px 0 14px; font-size: 27px; font-weight: 700; }
+.o3-inp { flex: 1; min-width: 0; height: 68px; padding: 0 28px; border: 0; outline: 0; border-radius: 34px; box-sizing: border-box; font: 500 26px/68px inherit; font-size: 26px; font-family: inherit; color: #FFFFFF; background: rgba(2, 14, 30, 0.45); -webkit-user-select: text; user-select: text; }
+.o3-inp::placeholder { color: rgba(210, 232, 248, 0.75); } .o3-inp:focus { box-shadow: 0 0 0 3px #8FD4FF !important; }
+.o3-x { position: absolute; right: 48px; top: 48px; width: 88px; height: 88px; border-radius: 44px; text-align: center; font-size: 34px; line-height: 88px; background: rgba(150, 205, 245, 0.22); box-shadow: var(--glas) !important; }
+@media (prefers-reduced-motion: reduce) { .v3 *, .o3 * { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; } }
+
+/* Styra: ljuset, musik och tv, dammsugaren (hem3d.js, visaVy) */
+.h3-radk { box-sizing: border-box; border-radius: 40px; margin: 0 8px; overflow: hidden; } .h3-radk .h3-ic { width: 40px; height: 40px; margin-top: 12px; } .h3-radt { margin-top: 0; }
+.h3-radk.vald { background: rgba(72, 124, 156, 0.18); } .h3.natt .h3-radk.vald { color: #FFC24D; background: rgba(196, 228, 242, 0.14); }
+.h3-hus { transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease; }
+.s3 .h3-vader, .s3 .h3-inne, .s3 .h3-media, .s3 .h3-botten, .s3 .h3-pluppar { display: none !important; }
+.s3 .h3-hus { transform: translate(-212px, 148px) scale(0.66); } .s3-media .h3-hus { opacity: 0; pointer-events: none; }
+.s3-vy { display: none; } .s3 .s3-vy { display: block; }
+.s3-hoger { position: absolute; left: 1080px; top: 222px; width: 796px; height: 930px; border-radius: 48px; overflow: hidden; }
+.s3-lista { height: 100%; box-sizing: border-box; padding: 24px 34px 34px; overflow-y: auto; -webkit-overflow-scrolling: touch; } .s3-lista::-webkit-scrollbar { width: 0; }
+.s3-grupp { display: flex; align-items: center; justify-content: space-between; height: 72px; font-size: 30px; font-weight: 600; }
+.s3-par { display: flex; flex-wrap: wrap; margin: 0 -7px 10px; }
+.s3-reg { position: relative; box-sizing: border-box; display: flex; align-items: center; height: 108px; padding: 0 22px; border-radius: 36px; overflow: hidden; background: rgba(80, 112, 138, 0.16); touch-action: pan-y; cursor: pointer; }
+.s3-par .s3-reg { width: calc(50% - 14px); margin: 0 7px 14px; } .h3.natt .s3-reg { background: rgba(4, 20, 36, 0.42); }
+.s3-fyll { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #FFC24D; }
+.s3-reg .h3-ic, .s3-regtx { position: relative; } .s3-reg .h3-ic { margin-right: 14px; } .s3-regtx { min-width: 0; }
+.s3-reg.on, .h3.natt .s3-reg.on { color: #0C2033; }
+.s3-par .s3-reg.on { background: #F3DFB4; } .h3.natt .s3-par .s3-reg.on { background: #C9A765; }
+.s3-namn { overflow: hidden; font-size: 25px; font-weight: 600; line-height: 34px; white-space: nowrap; text-overflow: ellipsis; } .s3-sub { font-size: 22px; font-weight: 500; line-height: 30px; }
+.s3-scener { position: absolute; left: 176px; top: 1076px; width: 880px; display: flex; justify-content: center; }
+.s3-spelar { position: absolute; left: 176px; top: 222px; width: 880px; height: 930px; padding: 44px 60px; border-radius: 48px; text-align: center; }
+.s3-omslag { width: 372px; height: 372px; margin: 0 auto 26px; border-radius: 40px; overflow: hidden; color: #FFFFFF; background: linear-gradient(150deg, #487C9C, #0C2033); box-shadow: 0 24px 50px rgba(0, 10, 24, 0.35) !important; }
+.s3-omslag img { width: 100%; height: 100%; object-fit: cover; } .s3-omslag .h3-ic { width: 150px; height: 150px; margin-top: 111px; } .s3-omslag .h3-ic svg { width: 150px; height: 150px; }
+.s3-titel { overflow: hidden; font-size: 48px; font-weight: 700; letter-spacing: -1px; line-height: 60px; white-space: nowrap; text-overflow: ellipsis; } .s3-rad2 { font-size: 27px; font-weight: 500; line-height: 38px; opacity: 0.8; }
+.s3-knappar { display: flex; align-items: flex-start; justify-content: center; height: 150px; margin: 26px 0 16px; }
+.s3-rund { width: 140px; text-align: center; font-size: 20px; font-weight: 600; } .s3-rk { display: flex; align-items: center; justify-content: center; width: 88px; height: 88px; margin: 6px auto 8px; border-radius: 50%; background: rgba(80, 112, 138, 0.18); }
+.h3.natt .s3-rk { background: rgba(196, 228, 242, 0.16); } .s3-rund.stor .s3-rk { width: 104px; height: 104px; margin: -4px auto 2px; color: #0C2033; background: #FFC24D; }
+.s3-spelar .s3-reg { text-align: left; background: #DCE8EF; } .s3-spelar .s3-fyll { background: #A9CFE2; } .h3.natt .s3-spelar .s3-reg { background: #7C9FB3; } .h3.natt .s3-spelar .s3-fyll { background: #C4E4F2; }
+.s3-spelare { display: flex; align-items: center; margin-bottom: 10px; padding: 12px 18px 12px 12px; border-radius: 32px; } .s3-spelare.vald { background: rgba(80, 112, 138, 0.16); } .h3.natt .s3-spelare.vald { background: rgba(196, 228, 242, 0.14); }
+.s3-kallor { display: flex; flex-wrap: wrap; } .s3-lista .h3-scen { flex: none; margin: 0 12px 12px 0; padding: 0 28px; } .h3-scen.vald { color: #0C2033 !important; background: #FFC24D !important; } .s3-lista .s3-fler { display: inline-block; margin-top: 18px; }
+.s3-damm .s3-lista { text-align: center; } .s3-damm .s3-kallor { justify-content: center; } .s3-damm .s3-grupp { justify-content: center; } .s3-robot { height: 372px; } .s3-robot svg { width: 356px; height: 356px; }
+.s3-b1 { fill: none; stroke: rgba(90, 120, 145, 0.22); stroke-width: 16; } .s3-b2 { fill: none; stroke: #FFC24D; stroke-width: 16; stroke-linecap: round; }
+
+/* Resten (kameror, hemma, kalender, appar, allt, huset, anpassa) i samma glas, bredvid raden */
+#hemstyr.st-hem3d .hs-sheet { left: 160px; background: linear-gradient(90deg, rgba(3, 14, 28, 0), rgba(3, 14, 28, 0.55) 60px); }
+#hemstyr.st-hem3d .hs-card { border-radius: 48px; background: #16324A; background: linear-gradient(160deg, #2C516E, #102A42 62%); box-shadow: var(--glas), 0 30px 70px rgba(0, 6, 16, 0.4) !important; }
+#hemstyr.st-hem3d .hs-card.hs-grp { left: 16px; top: 36px; width: 1700px; height: 1116px; margin: 0; }
+#hemstyr.st-hem3d .on.k-speaker .hs-ic, #hemstyr.st-hem3d .on.k-tv .hs-ic, #hemstyr.st-hem3d .on.k-camera .hs-ic, #hemstyr.st-hem3d .on.k-person .hs-ic, #hemstyr.st-hem3d .on.k-people .hs-ic, #hemstyr.st-hem3d .on.k-vacuum .hs-ic, #hemstyr.st-hem3d .hs-card.on .hs-ic, #hemstyr.st-hem3d .k-camera .hs-ic { background: #487C9C; }
+#hemstyr.st-hem3d .hs-bfill { background: #FFC24D; }
+#hemstyr.st-hem3d .hs-card.hs-grp:not(.hs-hus):not(.hs-chatcard) .hs-grp-body { left: 34px; right: 34px; top: 112px; bottom: 26px; zoom: 1.36; }
+#hemstyr.st-hem3d .hs-grp-body .hs-tile.on { background: #EAF3F8; } #hemstyr.st-hem3d .hs-grp-body .hs-tile { border-radius: 30px; }
+.s3-par .s3-reg:only-child { width: calc(100% - 14px); }
+#hemstyr.st-hem3d .hs-grp-body .hs-tile.on:not(.k-light) .hs-ic { background: #487C9C; }
+.h3:not(.natt) .h3-hus:before { content: ''; position: absolute; left: -100px; top: -100px; width: 1580px; height: 1336px; background: 0 0 / 100% 100% no-repeat; pointer-events: none; }
+
+/* Ljust och mörkt läge (HemStyr: Anpassa → Läge). Knappen visar det läge man byter till. */
+.h3-lage { position: absolute; right: 352px; top: 56px; width: 76px; height: 76px; border-radius: 38px; } .h3-lage .h3-ic { width: 40px; height: 40px; margin: 18px; }
+.h3-gast.h3-lage { right: 444px; }
+.h3-snurra.h3-lage { right: 536px; } .s3-media .h3-snurra, .s3-stadning .h3-snurra { display: none; }
+.h3-lage .sol, .h3.natt .h3-lage .mane { display: none; } .h3.natt .h3-lage .sol { display: block; color: #FFC24D; }
+.hs-lagen { display: flex; } #hemstyr .hs-lage { position: relative; width: 250px; margin-right: 26px; padding-bottom: 8px; text-align: center; }
+.hs-lagebild { position: relative; height: 158px; border-radius: 24px; overflow: hidden; background: linear-gradient(135deg, #F4F8FB 0%, #D3E1EA 100%); box-shadow: 0 0 0 1px rgba(72, 124, 156, 0.35) !important; }
+.hs-lagebild.l-morkt { background: linear-gradient(135deg, #1E4562 0%, #071626 100%); } .hs-lagebild.l-auto { background: linear-gradient(115deg, #E8F0F5 50%, #0E2A42 50.3%); }
+.hs-lagebild i, .hs-lagebild b, .hs-lagebild u { position: absolute; border-radius: 10px; background: #FFFFFF; box-shadow: 0 2px 8px rgba(12, 32, 51, 0.16) !important; } .hs-lagebild i { left: 16px; top: 18px; width: 22px; height: 122px; } .hs-lagebild b { left: 52px; top: 18px; width: 62px; height: 48px; } .hs-lagebild u { right: 16px; top: 18px; width: 70px; height: 122px; }
+.l-morkt i, .l-morkt b, .l-morkt u, .l-auto u { background: #3E6884; } .hs-lagenamn { margin: 14px 0 10px; font-size: 24px; font-weight: 600; }
+.hs-lagering { width: 30px; height: 30px; margin: 0 auto; border-radius: 50%; box-sizing: border-box; border: 3px solid #7F9AAD; } .hs-lage.on .hs-lagering { border: 9px solid #FFC24D; background: #0C2033; }
+#hemstyr.st-ljus .hs-sheet { background: linear-gradient(90deg, rgba(190, 206, 218, 0), rgba(190, 206, 218, 0.72) 60px); }
+#hemstyr.st-ljus .hs-card { color: #0C2033; background: #F6FAFC; background: linear-gradient(160deg, #FFFFFF, #EDF3F7); }
+#hemstyr.st-ljus .hs-card .hs-cname,#hemstyr.st-ljus .hs-card .hs-sec,#hemstyr.st-ljus .hs-card .hs-head,#hemstyr.st-ljus .hs-card .hs-ev,#hemstyr.st-ljus .hs-card .hs-anp-h,#hemstyr.st-ljus .hs-card .hs-app-t,#hemstyr.st-ljus .hs-card .hs-kal-s,#hemstyr.st-ljus .hs-card .hs-gast-v,#hemstyr.st-ljus .hs-card .hs-kod-dots,#hemstyr.st-ljus .hs-card .hs-hus-rubrik,#hemstyr.st-ljus .hs-card .hs-hus-rad,#hemstyr.st-ljus .hs-card .hs-hus-legnamn,#hemstyr.st-ljus .hs-card .hs-sp-titel,#hemstyr.st-ljus .hs-card .hs-sp-namn,#hemstyr.st-ljus .hs-card .hs-round,#hemstyr.st-ljus .hs-card .hs-dir,#hemstyr.st-ljus .hs-card .hs-empty-big,#hemstyr.st-ljus .hs-card .hs-msg.orti { color: #0C2033; }
+#hemstyr.st-ljus .hs-card .hs-csub,#hemstyr.st-ljus .hs-card .hs-sub,#hemstyr.st-ljus .hs-card .hs-gt,#hemstyr.st-ljus .hs-card .hs-hint,#hemstyr.st-ljus .hs-card .hs-rlab,#hemstyr.st-ljus .hs-card .hs-app-n,#hemstyr.st-ljus .hs-card .hs-anp-s,#hemstyr.st-ljus .hs-card .hs-kal-dag,#hemstyr.st-ljus .hs-card .hs-kal-tid,#hemstyr.st-ljus .hs-card .hs-kal-m,#hemstyr.st-ljus .hs-card .hs-gast-tips,#hemstyr.st-ljus .hs-card .hs-hus-under,#hemstyr.st-ljus .hs-card .hs-hus-legsub,#hemstyr.st-ljus .hs-card .hs-gchev,#hemstyr.st-ljus .hs-card .hs-ev-w,#hemstyr.st-ljus .hs-card .hs-empty-small { color: #4A5966; }
+#hemstyr.st-ljus .hs-card .hs-tile,#hemstyr.st-ljus .hs-card .hs-x,#hemstyr.st-ljus .hs-card .hs-slider,#hemstyr.st-ljus .hs-card .hs-rico,#hemstyr.st-ljus .hs-card .hs-k,#hemstyr.st-ljus .hs-card .hs-pill,#hemstyr.st-ljus .hs-card .hs-pad,#hemstyr.st-ljus .hs-card .hs-ok,#hemstyr.st-ljus .hs-card .hs-batt,#hemstyr.st-ljus .hs-card .hs-anp-row,#hemstyr.st-ljus .hs-card .hs-anp-b,#hemstyr.st-ljus .hs-card .hs-kal-ev,#hemstyr.st-ljus .hs-card .hs-field,#hemstyr.st-ljus .hs-card .hs-input,#hemstyr.st-ljus .hs-card .hs-kod-k,#hemstyr.st-ljus .hs-card .hs-msg.orti,#hemstyr.st-ljus .hs-card .hs-app-ic.sym,#hemstyr.st-ljus .hs-card .hs-hus-legend,#hemstyr.st-ljus .hs-card .hs-btn { color: #0C2033; background: rgba(80, 112, 138, 0.14); }
+#hemstyr.st-ljus .hs-card .hs-ic { color: #4A5966; background: rgba(80, 112, 138, 0.18); } #hemstyr.st-ljus .hs-card.on .hs-ic, #hemstyr.st-ljus .hs-card .hs-tile.on .hs-ic, #hemstyr.st-ljus .hs-card .k-camera .hs-ic { color: #FFFFFF; background: #487C9C; }
+#hemstyr.st-ljus .hs-card.on.k-light .hs-ic, #hemstyr.st-ljus .hs-card .hs-tile.on.k-light .hs-ic { color: #0C2033; background: #FFC24D; }
+#hemstyr.st-ljus .hs-card .hs-tile.on { background: #FFFFFF; box-shadow: 0 0 0 1px rgba(28, 52, 76, 0.12), 0 8px 22px rgba(36, 62, 88, 0.12) !important; }
+#hemstyr.st-hem3d .hs-card .hs-pill.on, #hemstyr.st-hem3d .hs-card .hs-round.on .hs-rico, #hemstyr.st-hem3d .hs-card .hs-anp-b.vis.on { color: #0C2033; background: #FFC24D; }
+#hemstyr.st-ljus .hs-card .hs-sfill { background: #A9CFE2; } #hemstyr.st-ljus .hs-card.k-light .hs-sfill, #hemstyr.st-hem3d .hs-card.k-light .hs-slider.v .hs-sfill { background: #FFC24D; } #hemstyr.st-hem3d .hs-card .hs-sval { mix-blend-mode: normal; } #hemstyr.st-ljus .hs-card .hs-sval, #hemstyr.st-hem3d .hs-card.k-light .hs-sval { color: #0C2033; }
+#hemstyr.st-hem3d .hs-slider.h .hs-sval { color: #FFFFFF; text-shadow: 0 0 6px rgba(12, 32, 51, 0.9); } #hemstyr.st-ljus .hs-card .hs-slider.h .hs-sval { color: #0C2033; text-shadow: none; }
+#hemstyr.st-ljus .hs-card .hs-kal-dag.idag { color: #B3261E; } #hemstyr.st-ljus .hs-card .hs-hus-legend.pa { background: #FFFFFF; box-shadow: 0 0 0 2px #FFC24D !important; } #hemstyr.st-ljus .hs-card .hs-hus-legend.pa .hs-hus-legsub { color: #7A5200; }
+.hs-lagebild.l-natt { background: linear-gradient(135deg, #1E4562 0%, #071626 100%); } .l-natt i, .l-natt b, .l-natt u { background: #3E6884; }
+
+/* Mörkt läge (inte natt): lägenheten är lika ljus som i ljust läge (Yuri 2026-12-29), allt runt om i grafit. Bygger på .natt (ljus text) och byter blått mot grått. */
+.h3.mork { color: #ECEEF0; background: radial-gradient(760px 620px at 4% 100%, rgba(92, 100, 108, 0.42), rgba(92, 100, 108, 0)), radial-gradient(820px 640px at 100% 92%, rgba(104, 98, 86, 0.36), rgba(104, 98, 86, 0)), radial-gradient(1100px 820px at 50% 48%, #2B2E32 0%, #1D1F22 50%, #121315 100%); }
+.h3.mork .h3-glas { color: #ECEEF0; background: #2A2D31; background: var(--glans), rgba(52, 56, 61, 0.78); }
+.h3.mork .h3-halsning, .h3.mork .h3-tlista b { color: #ECEEF0; }
+.h3.mork .h3-datum, .h3.mork .h3-batt, .h3.mork .h3-under, .h3.mork .h3-tlista { color: #B4BABF; }
+.h3.mork .h3-radk { color: #D8DCDF; } .h3.mork .h3-radk.vald { color: #FFC24D; background: rgba(255, 255, 255, 0.10); }
+.h3.mork .s3-spelare.vald { background: rgba(255, 255, 255, 0.08); }
+.h3.mork .s3-reg { background: rgba(0, 0, 0, 0.30); } .h3.mork .s3-fyll, .h3.mork .h3-sw.on { background: #E8B04A; }
+.h3.mork .s3-reg.on { color: #1A1406; } .h3.mork .s3-par .s3-reg.on { background: #A98A52; }
+.h3.mork .h3-scen, .h3.mork .s3-rk { background: rgba(255, 255, 255, 0.11); } .h3.mork .s3-rund.stor .s3-rk { background: #E8B04A; }
+.h3.mork .h3-spela { color: #17191B; background: #E4E7E9; } .h3.mork .h3-sw i { background: #F1F2F3; }
+.h3.mork .s3-spelar .s3-reg { color: #14181B; background: #7F868C; } .h3.mork .s3-spelar .s3-fyll { background: #C3CACF; }
+.h3.mork .h3-omslag, .h3.mork .s3-omslag { background: linear-gradient(145deg, #5B6066, #2A2D31); }
+.h3.mork .h3-lapp { color: #ECEEF0; background: rgba(52, 56, 60, 0.92); }
+.h3.mork .h3-lapp .h3-ic { background: #6B7177; } .h3.mork .h3-lapp.on .h3-ic, .h3.mork .h3-punkt.on { background: #E8B04A; }
+.h3.mork .h3-led { background: #AEB4B9; } .h3.mork .h3-punkt { border-color: #D5D9DC; }
+#hemstyr.st-hem3d.st-mork { background: #1D1F22; }
+#hemstyr.st-mork .hs-sheet { background: linear-gradient(90deg, rgba(10, 11, 12, 0), rgba(10, 11, 12, 0.62) 60px); }
+#hemstyr.st-mork .hs-card { color: #ECEEF0; background: #2A2D31; background: linear-gradient(160deg, #3A3E43, #25282B 62%); }
+.hs-lagebild.l-morkt { background: linear-gradient(135deg, #33373B 0%, #17191B 100%); } .l-morkt i, .l-morkt b, .l-morkt u { background: #5A6066; }
+.hs-lagebild.l-auto { background: linear-gradient(115deg, #E8F0F5 50%, #25282B 50.3%); } .l-auto u { background: #5A6066; }
+#hemstyr.st-hem3d.st-mork .hs-grp-body .hs-tile.on { color: #F1F2F3; background: #565C62; } #hemstyr.st-mork .hs-grp-body .hs-tile.on .hs-cname, #hemstyr.st-mork .hs-grp-body .hs-tile.on .hs-name { color: #F1F2F3; } #hemstyr.st-mork .hs-grp-body .hs-tile.on .hs-sub, #hemstyr.st-mork .hs-grp-body .hs-tile.on .hs-gchev { color: #C9CED2; }
+
+/* Ett rum förstorat (hem3d.js, visaRum): rummet för sig till vänster, dess enheter i rutan till höger */
+.h3-nara { position: absolute; z-index: 1; opacity: 0; transition: opacity 0.3s ease; pointer-events: none; } .h3-hus.nara .h3-nara { opacity: 1; }
+.h3-hus:before { transition: opacity 0.3s ease; } .h3-hus.nara:before { opacity: 0 !important; } .h3-hus.nara .h3-duk { opacity: 0; transition: opacity 0.45s ease 0.15s; }
+.s3-rum .h3-pluppar { display: none; } .s3-rum .s3-grupp { height: 76px; } .s3-rum .s3-spelare .h3-omslag { width: 76px; height: 76px; } .s3-rum .s3-spelare .h3-omslag .h3-ic { width: 40px; height: 40px; margin: 18px; }
+.s3-volym .s3-reg { background: #DCE8EF; } .s3-volym .s3-fyll { background: #A9CFE2; } .h3.natt .s3-volym .s3-reg { background: #7C9FB3; } .h3.natt .s3-volym .s3-fyll { background: #C4E4F2; }
+.s3-par.s3-volym .s3-reg.on { background: #DCE8EF; } .h3.natt .s3-par.s3-volym .s3-reg.on { background: #7C9FB3; } .h3.mork .s3-par.s3-volym .s3-reg.on { color: #14181B; background: #7F868C; } .h3.mork .s3-volym .s3-fyll { background: #C3CACF; }
+
+/* Inredningen (hem3d.js, vyInred) */
+.s3-ram { position: absolute; z-index: 3; cursor: grab; touch-action: none; }
+.s3-flikar { display: flex; margin: 8px 0 14px; } .s3-lista .s3-flikar .h3-scen { flex: 1; margin: 0 12px 0 0; text-align: center; } .s3-lista .s3-flikar .h3-scen:last-child { margin-right: 0; }
+.s3-hjalp { min-height: 62px; margin: 0 0 12px; }
+.s3-katalog, .s3-farger { display: flex; flex-wrap: wrap; margin: 4px -8px 0; }
+.s3-mobel { box-sizing: border-box; width: calc(33.33% - 16px); margin: 0 8px 16px; padding: 12px 10px 14px; border-radius: 28px; background: rgba(80, 112, 138, 0.12); text-align: center; font-size: 22px; font-weight: 600; line-height: 28px; }
+.h3.natt .s3-mobel { background: rgba(196, 228, 242, 0.14); } .h3.mork .s3-mobel { background: rgba(255, 255, 255, 0.10); } .s3-mobel .h3-under { font-size: 20px; line-height: 26px; }
+.s3-mobel .s3-bort { display: inline-block; margin: 10px 0 0 !important; padding: 0 24px !important; height: 60px; border-radius: 30px; font-size: 22px; line-height: 60px; } .s3-tomt { margin: 8px; }
+.s3-laddar { margin: 0 0 8px; font-weight: 600; } .s3-fel { display: flex; align-items: center; margin: 0 0 16px; padding: 18px 22px; border-radius: 28px; font-size: 22px; font-weight: 600; line-height: 30px; color: #0C2033; background: #FFE2A6; } .s3-fel .h3-scen { margin: 0 0 0 18px; white-space: nowrap; }
+.s3-mbild { display: flex; align-items: center; justify-content: center; height: 154px; margin-bottom: 6px; } .s3-mbild div { background-repeat: no-repeat; background-position: 0 0; }
+.s3-farg { width: calc(25% - 16px); margin: 0 8px 14px; text-align: center; font-size: 21px; font-weight: 600; line-height: 28px; } .s3-fem .s3-farg { width: calc(20% - 16px); }
+.s3-prov { height: 88px; margin-bottom: 8px; border-radius: 28px; box-shadow: inset 0 0 0 1px rgba(12, 32, 51, 0.18) !important; } .s3-farg.vald .s3-prov { box-shadow: 0 0 0 5px #FFC24D !important; }
+
+/* El och nätverk (hem3d.js, vyEl) */
+.h3-elp { position: absolute; left: 0; top: 0; z-index: 4; } .h3-elrum { position: absolute; left: 0; top: 0; pointer-events: none; } .h3-elrum polygon { fill: rgba(255, 194, 77, 0.32); stroke: #FFC24D; stroke-width: 3; stroke-linejoin: round; }
+.h3-elpunkt { position: absolute; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 30px; color: #0C2033; background: #fff; box-shadow: 0 4px 12px rgba(12, 32, 51, 0.35), 0 0 0 1px rgba(12, 32, 51, 0.12) !important; touch-action: none; } .h3-elpunkt:before { content: ''; position: absolute; left: -8px; top: -8px; right: -8px; bottom: -8px; }
+.h3-elpunkt .h3-ic { width: 34px; height: 34px; } .h3-elpunkt.liten { width: 38px; height: 38px; border-radius: 19px; } .h3-elpunkt.liten .h3-ic { width: 22px; height: 22px; }
+.h3-elpunkt.pa { z-index: 2; background: #FFC24D; } .h3-ringar polygon { fill: rgba(40, 150, 235, 0.17); stroke: rgba(20, 110, 200, 0.55); stroke-width: 2; }
+.h3-elpunkt.n-ok:after, .h3-elpunkt.n-av:after, .h3-elpunkt.n-nere:after, .h3-elpunkt.n-vantar:after, .h3-elpunkt.n-okand:after { content: ''; position: absolute; right: -3px; top: -3px; width: 36%; height: 36%; border-radius: 50%; border: 2px solid #fff; background: #8A97A3; } .h3-elpunkt.n-ok:after { background: #2FBF5B; } .h3-elpunkt.n-nere:after { background: #E5342B; } .h3-elpunkt.n-vantar:after { background: #FF9F0A; }
+.h3-elpunkt.n-nere { background: #FFD9D6; } .h3-elpunkt.av { opacity: 0.35; }
+.s3-rubrik { margin: 14px 0 12px; font-size: 30px; font-weight: 700; line-height: 38px; }
+.s3-lista .s3-elval { display: flex; align-items: center; } .s3-elval .h3-ic { width: 28px; height: 28px; margin-right: 10px; }
+.s3-elrad.vald { box-shadow: 0 0 0 4px #FFC24D !important; } .s3-elrad .s3-elunder { white-space: normal; overflow: visible; } .s3-elamp { margin: 12px 0 4px; } .s3-lista .s3-elamp .h3-scen { padding: 0 20px; }
+
+/* Knappar, reglage och strömbrytare i samma glas */
+.h3-radk.vald, .h3-spela, .s3-rk, .s3-reg, .s3-mobel, .s3-spelare.vald, .o3-pk, .v3-radk:first-child, .h3-elpunkt, #hemstyr.st-hem3d .hs-card .hs-tile, #hemstyr.st-hem3d .hs-card .hs-pill, #hemstyr.st-hem3d .hs-card .hs-x, #hemstyr.st-hem3d .hs-card .hs-slider { box-shadow: var(--knapp) !important; }
+.s3-prov { box-shadow: var(--knapp) !important; } .s3-elrad.vald { box-shadow: 0 0 0 4px #FFC24D !important; }
+.h3-omslag, .s3-omslag { position: relative; } .h3-omslag:after, .s3-omslag:after { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: inherit; box-shadow: inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, 0.75), inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.10) !important; pointer-events: none; }
+.h3-scen.vald, .s3-rund.stor .s3-rk, .h3.mork .s3-rund.stor .s3-rk, .h3-elpunkt.pa { box-shadow: inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, 0.95), inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, 0.65), 0 0 0 1px rgba(110, 70, 0, 0.26), 0 4px 12px rgba(120, 78, 0, 0.18) !important; }
+/* ljuskanten ligger ovanpå fyllningen i reglagen, och fyllningen får ett grepp som i Kontrollcenter */
+.s3-reg:after { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: inherit; box-shadow: inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, 0.80), inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, 0.50) !important; pointer-events: none; }
+.h3-sw { width: 88px; height: 44px; border-radius: 22px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18), inset 0 0 0 1px rgba(0, 0, 0, 0.06) !important; } .h3-sw i { width: 54px; height: 38px; border-radius: 19px; background: linear-gradient(180deg, #FFFFFF, #F3F6F8); box-shadow: inset 0 0 0 1px #FFFFFF, 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 3px 8px rgba(0, 0, 0, 0.22) !important; } .h3-sw.on i { transform: translateX(28px); }
+/* sidorna växer fram mjukt en gång när de öppnas */
+.s3-vy.in .s3-hoger, .s3-vy.in .s3-spelar { animation: s3in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.06) both; transform-origin: 0 40%; } .s3-vy.in .s3-scener { animation: s3in 0.42s 0.06s cubic-bezier(0.2, 0.9, 0.25, 1.06) both; }
+@keyframes s3in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .s3-vy.in > * { animation: none !important; } }
+.s3-mobel.vald { box-shadow: 0 0 0 4px #FFC24D !important; }
+
+/* Storlek och höjd på den valda möbeln (Yuri 2026-12-30) */
+.s3-matt { margin: 0 0 14px; padding: 14px 18px 6px; border-radius: 28px; background: rgba(80, 112, 138, 0.12); } .h3.natt .s3-matt { background: rgba(196, 228, 242, 0.14); } .h3.mork .s3-matt { background: rgba(255, 255, 255, 0.10); }
+.s3-mattrad { display: flex; align-items: center; height: 72px; } .s3-mattnamn { flex: 1; font-size: 26px; font-weight: 600; } .s3-cm { width: 52px; font-size: 24px; }
+.s3-steg { width: 64px; height: 60px; border-radius: 30px; text-align: center; font-size: 36px; font-weight: 600; line-height: 58px; cursor: pointer; -webkit-user-select: none; user-select: none; background: rgba(255, 255, 255, 0.72); color: #0C2033; box-shadow: var(--knapp) !important; }
+.h3.natt .s3-steg, .h3.mork .s3-steg { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; }
+.s3-mattal { width: 118px; height: 56px; margin: 0 6px 0 14px; padding: 0 10px 0 0; box-sizing: border-box; border: 0; border-radius: 14px; background: transparent; color: inherit; font: inherit; font-size: 30px; font-weight: 700; text-align: right; outline: none; } .s3-mattal:focus { box-shadow: 0 0 0 3px #FFC24D; }
+.s3-matthel { margin: 10px 0 0; }
+
+/* Flytta väggar och byta golv (Yuri 2026-12-30) */
+.s3-vagg { padding: 6px 18px; } .s3-vagg.vald { box-shadow: 0 0 0 4px #FFC24D !important; padding-bottom: 14px; }
+.s3-vaggnamn { flex: 1; height: 72px; line-height: 72px; font-size: 26px; font-weight: 600; text-align: left; } .s3-vaggcm { font-size: 26px; font-weight: 700; margin-left: 12px; }
+.s3-golv .s3-prov { overflow: hidden; } .s3-golv .s3-prov canvas { display: block; width: 100%; height: 100%; }
+
+/* Väderrutan med samma foto som i det öppna vädret (Yuri 2026-12-30). Mörk toning så att texten alltid går att läsa. */
+.h3-vfoto { position: absolute; z-index: 0; left: 0; top: 0; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; }
+.h3-vbild { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-size: cover; background-position: center; animation: v3zoom 32s ease-in-out infinite alternate; will-change: transform; }
+.h3-vfoto:after { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 44px; background: linear-gradient(180deg, rgba(14, 30, 48, 0.42), rgba(14, 30, 48, 0.30) 45%, rgba(14, 30, 48, 0.62)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important; }
+.h3-vader > div:not(.h3-vfoto) { position: relative; z-index: 1; }
+.h3 .h3-vader, .h3.natt .h3-vader, .h3.mork .h3-vader, .h3 .h3-vader .h3-under, .h3.natt .h3-vader .h3-under, .h3.mork .h3-vader .h3-under { color: #FFFFFF; } .h3 .h3-vader .h3-ic { color: #FFFFFF; }
+/* Rörelsen i väderrutan: lagren kaklar, så att slingan inte syns */
+.h3-vl { position: absolute; will-change: transform, opacity; }
+.h3-vs0, .h3-vs1 { left: 0; top: -300px; width: 380px; height: 600px; background-size: 480px 300px; } .h3-vs0 { animation: hvs0 11s linear infinite; } .h3-vs1 { animation: hvs1 6s linear infinite; }
+@keyframes hvs0 { from { transform: translate(0, 0); } to { transform: translate(-30px, 300px); } } @keyframes hvs1 { from { transform: translate(0, 0); } to { transform: translate(-60px, 300px); } }
+.h3-vr0, .h3-vr1 { left: 0; top: -300px; width: 380px; height: 600px; background-size: 240px 300px; } .h3-vr0 { animation: hvr 1.1s linear infinite; opacity: 0.8; } .h3-vr1 { animation: hvr 0.7s linear infinite; }
+@keyframes hvr { from { transform: translate(0, 0); } to { transform: translate(-36px, 300px); } }
+.h3-vmoln { left: 0; top: -20px; width: 1240px; height: 258px; background-size: 620px 258px; opacity: 0.5; animation: hvmoln 38s linear infinite; } .h3-vmoln.tat { top: 60px; opacity: 0.85; } .h3-vmoln.latt { opacity: 0.22; }
+@keyframes hvmoln { from { transform: translateX(0); } to { transform: translateX(-620px); } }
+.h3-vsol { left: 60px; top: -170px; width: 380px; height: 380px; background: radial-gradient(closest-side, rgba(255, 244, 206, 0.8), rgba(255, 226, 150, 0.25) 40%, rgba(255, 220, 140, 0)); animation: v3sol 7s ease-in-out infinite; }
+.h3-vst { left: 0; top: 0; width: 310px; height: 180px; background-size: 432px 180px; animation: v3st 4.6s ease-in-out infinite; } .h3-vst.b { background-position: -200px 0; animation-duration: 7s; animation-delay: -2.6s; }
+.h3-vfall { left: 40px; top: 24px; width: 70px; height: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), #FFFFFF); opacity: 0; animation: hvfall 13s linear infinite; }
+@keyframes hvfall { 0%, 30% { opacity: 0; transform: rotate(24deg) translateX(0); } 31% { opacity: 1; } 35%, 100% { opacity: 0; transform: rotate(24deg) translateX(220px); } }
+.h3-vblank { left: 0; top: 0; width: 100%; height: 100%; background: rgba(214, 232, 255, 0.8); opacity: 0; animation: v3blank 11s linear infinite; }
+.h3-vader.paus .h3-vfoto *, .h3-vfoto.stilla * { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .h3-vfoto * { animation: none !important; } }

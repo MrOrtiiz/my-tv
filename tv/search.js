@@ -1440,7 +1440,7 @@ var Search = (function () {
       if (ch.p['hass.url'] !== undefined || ch.p['hass.token'] !== undefined) { if (window.Hass) Hass.reconnect(); }
       // Bara O.R.T.I. Hems Anpassa (Paddan, 2026-12-18): panelen ritas om, ingen omstart.
       var only = true;
-      for (k in ch.p) if (ch.p.hasOwnProperty(k) && k !== 'hemstyr.anpassa' && k !== 'bilder.url' && k !== 'gast.namn' && k !== 'gast.losen' && k !== 'hass.fjarr' && k !== 'hus.mobler') only = false;
+      for (k in ch.p) if (ch.p.hasOwnProperty(k) && k !== 'hemstyr.anpassa' && k !== 'bilder.url' && k !== 'gast.namn' && k !== 'gast.losen' && k !== 'hass.fjarr' && k !== 'hus.mobler' && k !== 'hus.el' && k !== 'hus.sparade' && k !== 'lista.url' && k !== 'lista.key') only = false;
       for (k in ch.c) if (ch.c.hasOwnProperty(k)) only = false;
       if (only) { if (window.HemStyr && HemStyr.refresh) HemStyr.refresh(); return; }
       toast('Nycklar från O.R.T.I.-valvet. Startar om…');
@@ -1448,10 +1448,11 @@ var Search = (function () {
     }
   });
 
-  // MARK: - Hjärnan på Mac minin (shared/hjarnan.js, Core del 2 steg 2, 2026-12-26): bara projektorn än så länge.
+  // MARK: - Hjärnan på Mac minin (shared/hjarnan.js, Core del 2 steg 2, 2026-12-26): projektorn, och Paddan för
+  // lägenhetens bilder (tv/hemmet.js, 2026-12-31).
   // Valvet ovan ligger kvar som reserv; det som hjärnan ändrar sparas i fmtv.prefs och appen startar om som för valvet.
   if (window.Hjarnan) Hjarnan.init({
-    enabled: function () { return TV.name === 'tizen' && tvName() === 'Projektorn'; },
+    enabled: function () { return (TV.name === 'tizen' && tvName() === 'Projektorn') || !!(window.CONFIG && CONFIG.hemstyrEnda && !window.WEBB); },
     local: function () { return savedPrefs(); },
     apply: function (ch) {
       for (var k in ch.p) if (ch.p.hasOwnProperty(k)) Prefs.set(k, ch.p[k]);
