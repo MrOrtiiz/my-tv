@@ -1,5 +1,5 @@
 {
- "updated": 1798698676913,
+ "updated": 1798737355712,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -52,34 +52,28 @@
  ],
  "guide": {
   "channels": 5771,
-  "programmes": 293055,
-  "barca_listings": 15,
-  "until": "2027-01-01T05:30:00+01:00"
+  "programmes": 291061,
+  "barca_listings": 13,
+  "until": "2027-01-01T18:00:00+01:00"
  },
  "barca_titles_seen": [
-  "12-31 06:00 | Košarka – Euroleague: Baskonia – Valencia  | 120 min",
   "01-01 00:00 | Košarka – Španska liga: Girona – Valencia  | 120 min",
   "01-01 00:00 | Fudbal – Španska liga: Valencia – Barcelona  | 120 min",
-  "12-31 11:20 | Piłka nożna: Liga hiszpańska - mecz: Valencia CF - RCD Espanyol  | 125 min",
-  "12-31 06:40 | Maratón de Valencia  | 170 min",
+  "01-01 15:45 | Piłka nożna: Liga hiszpańska - mecz: Valencia CF - RCD Espanyol  | 135 min",
   "12-31 22:50 | Valencia Marathon HL '26  | 10 min",
-  "12-31 06:00 | Košarka – Euroleague: Baskonia – Valencia  | 120 min",
+  "01-01 14:00 | Valencia vs Osasuna  | 134 min",
   "01-01 00:00 | Košarka – Španska liga: Girona – Valencia  | 120 min",
-  "01-01 03:45 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 105 min",
-  "01-01 03:45 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 105 min",
-  "01-01 03:45 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 105 min",
-  "01-01 03:45 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 105 min",
-  "01-01 03:45 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 105 min",
-  "12-31 16:30 | James Martin: Aventură în Spania: Valencia  | 55 min",
+  "01-01 15:20 | LaLiga HL 26/27 A Madrid v Valencia  | 5 min",
+  "01-01 03:45 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 107 min",
+  "01-01 03:45 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 107 min",
+  "01-01 03:45 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 107 min",
+  "01-01 03:45 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 107 min",
+  "01-01 03:45 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 107 min",
+  "01-01 14:00 | Valencia vs Osasuna  | 134 min",
   "01-01 04:10 | James Martin: Aventură în Spania: Valencia  | 50 min",
-  "12-31 07:00 | Fotbal Spania: Valencia - Osasuna  | 120 min",
   "12-31 20:00 | Meci Fotbal La Liga: Getafe - Valencia  | 120 min",
-  "12-31 07:00 | Fotbal Spania: Valencia - Osasuna  | 120 min",
-  "01-01 03:45 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 105 min",
-  "12-31 09:05 | LaLiga HL 25/26: Barcelona v Valencia  | 5 min",
-  "12-31 13:00 | Motul Grand Prix of Valencia (397)  | 75 min",
-  "12-31 14:15 | Motul Grand Prix of Valencia (398)  | 75 min",
-  "12-31 15:30 | Motul Grand Prix of Valencia (závod MotoGP) (22)  | 90 min"
+  "01-01 03:45 | Valencia vs Espanyol - Spanish LaLiga 2026/2027 - Week 17  | 107 min",
+  "01-01 15:20 | LaLiga HL 26/27 A Madrid v Valencia  | 5 min"
  ],
  "table": {
   "league": "LaLiga",
