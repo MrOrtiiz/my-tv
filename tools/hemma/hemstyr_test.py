@@ -42,7 +42,7 @@ async def main():
         wx = await ev("(document.querySelector('#hemstyr .hs-wx')||{}).textContent||''")
         rec('Vädret överst (SMHI, prognos)', 'SMHI' in wx and '°' in wx, wx[:80])
         cal = await ev("[].map.call(document.querySelectorAll('#hemstyr .hs-ev'),function(e){return e.textContent})")
-        rec('Kalendern i dag och i morgon', any('Fotbollsträning' in c for c in cal) and any('Lilys utflykt' in c for c in cal), cal)
+        rec('Kalendern i dag och i morgon', any('Fotbollsträning' in c for c in cal) and any('Stinas utflykt' in c for c in cal), cal)
         ppl = await ev("[].map.call(document.querySelectorAll('#hemstyr .k-person .hs-name'),function(e){return e.textContent})")
         rec('Hemma: personerna', len(ppl) == 3, ppl)
         chips = await ev("[].map.call(document.querySelectorAll('#hemstyr .hs-chip'),function(t){return t.textContent})")
