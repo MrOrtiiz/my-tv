@@ -1913,7 +1913,7 @@ var Hem3D = (function () {
   // MARK: - El och nätverk (Yuri 2026-12-29: "vart det finns uttag och lamp knappar och vad propparna styr", "vi lägger ut de tsm")
   // Prefs 'hus.el' (i valvet): {v: 1, proppar: [{id, a}], punkter: [{id, t, x, y, rum, p}]}, x och y i meter, p = proppens id.
 
-  var elk = {rum: '', flik: 'el', val: '', propp: 0, lagg: '', lu: '', angra: [], dold: 0};
+  var elk = {rum: '', flik: 'el', val: '', propp: 0, lagg: '', lu: '', wifi: '', angra: [], dold: 0};
   var ELT = {uttag: ['Uttag', 'uttag', 'outlet', 'el'], knapp: ['Lampknapp', 'lampknappar', 'switch', 'el'], dimmer: ['Dimmer', 'dimrar', 'switch', 'el'], lampa: ['Taklampa', 'taklampor', 'light', 'el'], skap: ['Elskåp', 'elskåp', 'fuse', 'el'],
     router: ['Router', 'routrar', 'router', 'nat'], wifi: ['Wifi-punkt', 'wifi-punkter', 'wifi', 'nat'], natuttag: ['Nätverksuttag', 'nätverksuttag', 'lan', 'nat'], pryl: ['Pryl', 'prylar', 'tv', 'nat']};
   function elData() { var a = H.elnat(); a = a && a.punkter ? kopia(a) : {}; return {v: 1, proppar: a.proppar || [], punkter: (a.punkter || []).filter(function (p) { return p && ELT[p.t]; })}; }
@@ -1922,7 +1922,7 @@ var Hem3D = (function () {
   // Punktens u = sändarens MAC (router, wifi) eller prylens device_tracker. unifi.s = sändarna: [{mac, namn, modell, st, tr}].
   var unifi = {s: null, pl: {}, at: 0, laddar: false}, WIFIR = [4, 8];   // ringarna, meter: ungefär starkt och svagare
   function unifiHamta(ms) {
-    if (unifi.laddar || Date.now() - unifi.at < (unifi.s ? ms || 600000 : 15000)) return;
+    if (unifi.laddar || Date.now() - unifi.at < (unifi.s && unifi.s.length ? ms || 600000 : 15000)) return;
     var dev = null, ents = null, kvar = 2;
     unifi.laddar = true; unifi.at = Date.now();
     function slut() {
@@ -1949,6 +1949,48 @@ var Hem3D = (function () {
     }
     H.request({type: 'config/device_registry/list'}, function (err, res) { dev = err ? null : res; slut(); });
     H.request({type: 'config/entity_registry/list_for_display'}, function (err, res) { ents = err || !res ? null : res.entities; slut(); });
+  }
+  // Enheter som UniFi känner till men som är avstängda i Home Assistant (så är de från början). Slås bara på när någon trycker.
+  var avst = {l: null, at: 0, visa: false, kor: 0, svar: ''};
+  function avHamta(ms) {
+    if (Date.now() - avst.at < (ms === undefined ? 600000 : ms)) return;
+    avst.at = Date.now();
+    var ents = null, namn = {}, kvar = 2;
+    function slut() {
+      if (--kvar || !ents) return;
+      avst.l = ents.filter(function (e) { return e.platform === 'unifi' && /^device_tracker\./.test(e.entity_id) && e.disabled_by === 'integration'; })
+        .map(function (e) { return [e.entity_id, e.name || namn[e.device_id] || e.original_name || e.entity_id.slice(15).replace(/_/g, ' ')]; })
+        .sort(function (a, b) { return a[1].localeCompare(b[1], 'sv'); });
+      rita(H);
+    }
+    H.request({type: 'config/entity_registry/list'}, function (err, res) { ents = err ? null : res; slut(); });
+    H.request({type: 'config/device_registry/list'}, function (err, res) { (!err && res || []).forEach(function (d) { namn[d.id] = d.name_by_user || d.name; }); slut(); });
+  }
+  function slaPa(l) {
+    if (avst.kor || !l.length) return;
+    var i = 0, ok = 0, fel = '';
+    avst.kor = l.length; avst.svar = 'Slår på …'; rita(H);
+    (function nasta() {
+      if (i >= l.length || fel) {
+        avst.kor = 0;
+        avst.svar = fel ? (/unauth|permission|admin/i.test(fel) ? 'Paddans konto får inte ändra i Home Assistant. Det går att slå på dem där i stället.' : 'Det gick inte: ' + fel) : ok === 1 ? 'Enheten är påslagen. Den syns här inom en minut.' : ok + ' enheter är påslagna. De syns här inom en minut.';
+        if (ok) { avst.l = avst.l.filter(function (x) { return !l.slice(0, ok).some(function (y) { return y[0] === x[0]; }); }); [40000, 75000].forEach(function (ms) { setTimeout(function () { unifi.at = 0; if (H) rita(H); }, ms); }); }
+        rita(H); return;
+      }
+      H.request({type: 'config/entity_registry/update', entity_id: l[i][0], disabled_by: null}, function (e) { if (e) fel = typeof e === 'string' ? e : e.message || e.code || 'okänt fel'; else ok++; i++; nasta(); });
+    })();
+  }
+  /** Alla enheter i nätet: [id, namn, läge, sändare, wifi och band, wifi]. Uppkopplade först. */
+  function enheter() {
+    var ut = [], n2 = {}, ord = {ok: 0, '': 1, av: 2};
+    (unifi.s || []).forEach(function (x) { n2[x.mac] = x.namn; });
+    H.all().forEach(function (e) {
+      if (!unifi.pl[e.entity_id]) return;
+      var m = String((e.attributes || {}).ap_mac || '').toLowerCase(), g = e.state === 'home' ? 'ok' : /^un(available|known)$/.test(e.state) ? '' : 'av';
+      var a = e.attributes || {}, bd = {ng: '2,4 GHz', na: '5 GHz', '6e': '6 GHz'}[a.radio] || '';
+      ut.push([e.entity_id, H.name(e), g, g === 'ok' ? (m ? n2[m] || 'Wifi' : 'Med kabel') : g ? 'Borta' : 'Okänt', g === 'ok' && m ? [a.essid || '', bd].filter(Boolean).join(' ') : '', g === 'ok' && m ? a.essid || '' : '']);
+    });
+    return ut.sort(function (a, b) { return ord[a[2]] - ord[b[2]] || a[1].localeCompare(b[1], 'sv'); });
   }
   /** Sändarens läge: ok, vantar (startar om eller uppdateras), nere eller '' (Home Assistant når inte UniFi). */
   function sandLage(q) {
@@ -2102,7 +2144,7 @@ var Hem3D = (function () {
   }
   function elSpara(f) { var a = elData(); elk.angra.push(kopia(a)); if (elk.angra.length > 40) elk.angra.shift(); f(a); H.sparaElnat(a); rita(H); }
   function elNy(l) { var m = 0; for (var i = 0; i < l.length; i++) m = Math.max(m, l[i].id); return m + 1; }
-  function oppnaEl(rum) { inrLadda(function () { var d = elData(); if (d.punkter.length && !d.proppar.length && !d.punkter.some(function (p) { return ELT[p.t][3] === 'el'; })) elk.flik = 'nat'; elk.val = elk.lagg = elk.lu = ''; elk.propp = 0; elk.angra = []; elk.rum = rum && PLAN[rum] ? rum : ''; if (elk.rum) rumA = rum; visaVy('el'); }); }
+  function oppnaEl(rum) { inrLadda(function () { elk.flik = 'nat'; elk.val = elk.lagg = elk.lu = ''; elk.propp = 0; elk.angra = []; elk.rum = rum && PLAN[rum] ? rum : ''; if (elk.rum) rumA = rum; visaVy('el'); }); }
   function elRum(a) { elk.rum = a; elk.val = ''; if (a) rumA = a; visaVy('el'); }
   function elTryck(x, y, a) {
     if (Date.now() - elk.dold < 400) return;   // samma tryck som nyss flyttade en punkt
@@ -2174,10 +2216,10 @@ var Hem3D = (function () {
   function vyEl() {
     var d = elData(), v = null;
     d.punkter.forEach(function (p) { if (String(p.id) === elk.val) v = p; });
-    if (elk.flik === 'nat') unifiHamta();
+    if (elk.flik === 'nat') { unifiHamta(); avHamta(); }
     var sa = sandare(d), an = elk.flik === 'nat' && unifi.s ? anslutna() : {kabel: []};
     elPunkter(d, sa);
-    return {k: JSON.stringify([d, elk.rum, elk.flik, elk.val, elk.propp, elk.lagg, elk.lu, elk.angra.length, lage, elk.flik === 'nat' ? [unifi.s, unifi.laddar, natf.fel > 2, an, (unifi.s || []).map(sandLage), d.punkter.map(function (p) { return punktLage(p, sa); })] : 0]), rita: function (e) {
+    return {k: JSON.stringify([d, elk.rum, elk.flik, elk.val, elk.propp, elk.lagg, elk.lu, elk.angra.length, lage, elk.flik === 'nat' ? [unifi.s, unifi.laddar, natf.fel > 2, avst.l, avst.visa, avst.kor, avst.svar, elk.wifi, enheter(), an, (unifi.s || []).map(sandLage), d.punkter.map(function (p) { return punktLage(p, sa); })] : 0]), rita: function (e) {
       var kort = el('div', 'h3-glas s3-hoger'), li = el('div', 's3-lista'), f = el('div', 's3-scener'), fl = el('div', 's3-flikar'), p, t;
       function flik(id, namn) { fl.appendChild(knapp('h3-scen' + (elk.flik === id ? ' vald' : ''), namn, function () { elk.flik = id; elk.val = elk.lagg = elk.lu = ''; elk.propp = 0; rita(H); })); }
       function pill(ic, namn, fn) { var b = knapp('h3-pill h3-glas', '', fn); if (ic) b.appendChild(ikon(ic)); b.appendChild(el('span', '', namn)); f.appendChild(b); }
@@ -2212,6 +2254,39 @@ var Hem3D = (function () {
         if (l.length) li.appendChild(p2);
         li.appendChild(el('div', 'h3-under s3-hjalp', 'Dra punkten om den sitter fel.'));
       }
+      function natLista() {
+          if (elk.lagg) li.appendChild(el('div', 'h3-under s3-hjalp s3-nu', 'Tryck i lägenheten där det sitter.'));
+          var t = d.punkter.filter(function (q) { return ELT[q.t][3] === 'nat' && q.t !== 'pryl'; });
+          if (t.length) rub('Sändare');
+          t.forEach(function (q) { var g = punktLage(q, sa), a = sa[q.id] ? (an[sa[q.id].mac] || []).length : 0; rad(ELT[q.t][2], punktNamn(q, sa), rumNamn(q.rum) + (q.t === 'natuttag' ? '' : q.t === 'pryl' ? (q.u ? (g === 'ok' ? ', uppkopplad' : g ? ', inte uppkopplad' : ', läget är okänt') : ', välj vilken pryl') : sa[q.id] ? '. ' + LAGT[g] + (g === 'ok' ? ', ' + a + (a === 1 ? ' ansluten' : ' anslutna') : '') : unifi.s && unifi.s.length ? ', välj vilken sändare' : ''), false, function () { if (elk.rum && elk.rum !== q.rum) elRum(q.rum); elk.lagg = ''; elk.val = String(q.id); rita(H); }); });
+          natOversikt();
+          var l = enheter(), upp = l.filter(function (x) { return x[2] === 'ok'; }).length, p3, b;
+          if (unifi.s) rub('Enheter' + (l.length ? ': ' + upp + (upp === 1 ? ' uppkopplad' : ' uppkopplade') + (l.length > upp ? ', ' + (l.length - upp) + ' borta' : '') : ''));
+          var wf = {}, w; l.forEach(function (x) { if (x[5]) wf[x[5]] = (wf[x[5]] || 0) + 1; });
+          if (elk.wifi && !wf[elk.wifi]) elk.wifi = '';
+          if (Object.keys(wf).length) {
+            p3 = el('div', 's3-kallor'); val(p3, 'Alla', !elk.wifi, function () { elk.wifi = ''; rita(H); });
+            Object.keys(wf).sort().forEach(function (k) { val(p3, k + ' (' + wf[k] + ')', elk.wifi === k, function () { elk.wifi = elk.wifi === k ? '' : k; rita(H); }, 'wifi'); });
+            li.appendChild(p3);
+          }
+          l.forEach(function (x) {
+            if (elk.wifi && x[5] !== elk.wifi) return;
+            var pt = d.punkter.filter(function (q) { return q.u === x[0]; })[0], pa = elk.lu === x[0], rd = knapp('s3-enhet' + (pa ? ' vald' : ''), '', function () {
+              if (pt) { if (elk.rum && elk.rum !== pt.rum) elRum(pt.rum); elk.lagg = elk.lu = ''; elk.val = String(pt.id); } else { elk.lu = pa ? '' : x[0]; elk.lagg = pa ? '' : 'pryl'; }
+              rita(H);
+            }, x[1] + ', ' + (x[2] === 'ok' ? 'uppkopplad, ' : '') + x[3] + (x[4] ? ', ' + x[4] : ''));
+            rd.appendChild(el('span', 's3-prick n-' + (x[2] || 'okand'))); rd.appendChild(el('span', 's3-enamn', x[1])); w = el('span', 's3-evar', pa ? 'Tryck i lägenheten' : x[3]); if (!pa && x[4]) w.appendChild(el('div', 's3-ewifi', x[4])); rd.appendChild(w); li.appendChild(rd);
+          });
+          if (l.length) li.appendChild(el('div', 'h3-under s3-hjalp', 'Tryck på en enhet för att se den eller sätta ut den i lägenheten.'));
+          if ((avst.l && avst.l.length) || avst.svar) {
+            rub('Avstängda i Home Assistant' + (avst.l.length ? ' (' + avst.l.length + ')' : ''));
+            li.appendChild(el('div', 'h3-under s3-hjalp', avst.svar || 'UniFi känner till de här, men Home Assistant visar dem inte förrän de slås på.'));
+            p3 = el('div', 's3-kallor');
+            if (avst.l.length && !avst.kor) { val(p3, avst.visa ? 'Dölj dem' : 'Visa dem', false, function () { avst.visa = !avst.visa; avst.svar = ''; rita(H); }); if (avst.visa) val(p3, 'Slå på alla ' + avst.l.length, false, function () { slaPa(avst.l.slice()); }); }
+            li.appendChild(p3);
+            if (avst.visa && !avst.kor) avst.l.forEach(function (x) { b = knapp('s3-enhet', '', function () { slaPa([x]); }, 'Slå på ' + x[1]); b.appendChild(el('span', 's3-prick n-okand')); b.appendChild(el('span', 's3-enamn', x[1])); b.appendChild(el('span', 's3-evar', 'Slå på')); li.appendChild(b); });
+          }
+      }
       function natOversikt() {
         var har = {}, id, kvar;
         if (!unifi.s) { li.appendChild(el('div', 'h3-under s3-hjalp', unifi.laddar ? 'Hämtar från UniFi …' : 'Home Assistant svarar inte just nu.')); return; }
@@ -2222,8 +2297,6 @@ var Hem3D = (function () {
           kvar.forEach(function (q) { var pa = elk.lu === q.mac; rad('wifi', q.namn, pa ? 'Tryck i lägenheten där den står' : LAGT[sandLage(q)], pa, function () { elk.lu = pa ? '' : q.mac; elk.lagg = pa ? '' : 'wifi'; rita(H); }); });
         }
         if (!unifi.s.length) li.appendChild(el('div', 'h3-under s3-hjalp', 'Home Assistant visar ingen sändare från UniFi just nu.'));
-        if (an.kabel.length) { rub('Med kabel (' + an.kabel.length + ')'); namnen(an.kabel); }
-        li.appendChild(el('div', 'h3-under s3-hjalp', 'Här syns de prylar som är påslagna i Home Assistant.'));
       }
       flik('el', 'El'); flik('nat', 'Nätverk'); li.appendChild(fl);
       if (v) {
@@ -2236,7 +2309,8 @@ var Hem3D = (function () {
         } else if (elk.flik === 'nat' && v.t !== 'natuttag') natPunkt(v);
         else li.appendChild(el('div', 'h3-under s3-hjalp', 'Dra punkten om den sitter fel.'));
       } else {
-        rub('Lägg till');
+        if (elk.flik === 'nat') natLista();
+        rub(elk.flik === 'nat' ? 'Sätt ut i lägenheten' : 'Lägg till');
         p = el('div', 's3-kallor');
         for (t in ELT) if (ELT[t][3] === elk.flik) (function (t) { val(p, ELT[t][0], elk.lagg === t, function () { elk.lagg = elk.lagg === t ? '' : t; elk.lu = ''; rita(H); }, ELT[t][2]); })(t);
         li.appendChild(p);
@@ -2258,12 +2332,6 @@ var Hem3D = (function () {
           li.appendChild(p);
           t = d.punkter.filter(function (q) { return ELT[q.t][3] === 'el' && q.t !== 'skap' && !q.p; }).length;
           if (t && d.proppar.length) li.appendChild(el('div', 'h3-under s3-hjalp', t + (t === 1 ? ' punkt har' : ' punkter har') + ' ingen propp än.'));
-        } else {
-          rub('Utlagt');
-          t = d.punkter.filter(function (q) { return ELT[q.t][3] === 'nat'; });
-          if (!t.length) li.appendChild(el('div', 'h3-under s3-hjalp', 'Inget än. Börja med routern.'));
-          t.forEach(function (q) { var g = punktLage(q, sa), a = sa[q.id] ? (an[sa[q.id].mac] || []).length : 0; rad(ELT[q.t][2], punktNamn(q, sa), rumNamn(q.rum) + (q.t === 'natuttag' ? '' : q.t === 'pryl' ? (q.u ? (g === 'ok' ? ', uppkopplad' : g ? ', inte uppkopplad' : ', läget är okänt') : ', välj vilken pryl') : sa[q.id] ? '. ' + LAGT[g] + (g === 'ok' ? ', ' + a + (a === 1 ? ' ansluten' : ' anslutna') : '') : unifi.s && unifi.s.length ? ', välj vilken sändare' : ''), false, function () { if (elk.rum && elk.rum !== q.rum) elRum(q.rum); elk.lagg = ''; elk.val = String(q.id); rita(H); }); });
-          natOversikt();
         }
       }
       kort.appendChild(li); e.appendChild(kort);
