@@ -187,9 +187,7 @@ Rutan **Huset** öppnar lägenhetens planritning (ritad som SVG i `tv/hemstyr.js
 gult när en lampa i det är tänd, starkare ju ljusare. Ett tryck på ett rum visar till höger dess lampor, media,
 kameror och dammsugare, med *Tänd rummet* och *Släck rummet*. Utan valt rum visas vilka rum som har ljus.
 
-Rummen är områdena i Home Assistant: Balkong, Matsal, Huvudsovrum (”Rum” på ritningen), Kök, Bad, Hallen, Entré,
-WC, Badrum, Vardagsrum, Jewel (sovrummet till vänster), Sovrum (mitten) och Kimmi (till höger). Var en sak står hämtas
-från Home Assistant (entitetens område, annars enhetens) när panelen öppnas och var 10:e minut. En ny lampa syns i
+Rummen är områdena i Home Assistant (namnen ligger i `hus-data.json` på Mac minin, inte här). Var en sak står hämtas från Home Assistant (entitetens område, annars enhetens) när panelen öppnas och var 10:e minut. En ny lampa syns i
 rätt rum när den läggs i området i Home Assistant (Inställningar → Områden).
 
 **Den riktiga planritningen och Kontrollrum-stilen** (2026-12-20): väggarna, fönstren och rummen tas ur Yuris planritning
@@ -206,13 +204,12 @@ när ljuset är tänt). Ett tryck på ett namn (eller på rummet) visar det som 
 
 **3D** (2026-12-20, knappen 2D/3D överst; 3D är förvalt, Prefs `hus.vy`): lägenheten snett ovanifrån som ett dockskåp
 (`tv/hus3d.js`, canvas, bara ES5). Rummen är skannade med iPhone (UGScan, RoomPlan) och satta efter planritningen
-(`tv/hus3d-modell.js`, byggs av `tools/hus3d/`, se README där); Jewels rum och balkongen ritas från planritningen tills de
-är skannade. Dra för att vrida och luta, tryck på ett rum för att välja det. Rum med tänd lampa lyser gult. Skriptet och
+(`tv/hus3d-modell.js`, byggs av `tools/hus3d/`, se README där); rum som inte är skannade ritas från planritningen. Dra för att vrida och luta, tryck på ett rum för att välja det. Rum med tänd lampa lyser gult. Skriptet och
 modellen laddas första gången 3D visas. Möblerna byggs av delar (säng med gavel, kuddar och täcke, soffa med rygg och
 armstöd, stolar och bord med ben, skåp med dörrar, toalett, handfat, badkar). Klarar plattan WebGL och ES-moduler ritas
 huset med Three.js (`tv/hus3d-gl.js`, r170 från jsDelivr): ljus, skuggor och en lampa per rum som tänds med rummets
-lampor; annars, eller tills Three.js har laddats, canvas-vyn. Kimmis säng (150 × 200) är tillagd för hand i
-`tools/hus3d/bygg.py` (TILLAGT), skannern missade den.
+lampor; annars, eller tills Three.js har laddats, canvas-vyn. Det skannern missade läggs till för hand i
+`tools/hus3d/bygg.py` (TILLAGT).
 
 **Flytta möbler** (knappen överst i fönstret): dra en möbel dit den ska stå, tryck på den för *Vrid* (90°) eller
 *Ta bort*, och lägg till nya under *Lägg till*. *Återställ möblerna* tar tillbaka standardplanen. Placeringen sparas i
@@ -228,6 +225,7 @@ den vilar. Webben (Paddan-fliken och Huset) använder webbens egen biljett via T
 
 - Öppet i repot får bara väder- och ugglebilderna ligga (`v-*`, `holo`, `kagla`, `uggla-*`, `regn*`, `sno*`, `slojor`,
   `stjarnor`, `blixt*`). Skriv aldrig in mått, planlösning eller rummens namn i koden.
+- Filerna och verktygen som gör dem är borttagna ur repot. Så får man tillbaka dem i sin mapp: `tools/hem3d/LAGENHETEN.md`.
 - Ny möbel eller ny bild: kör `tools/hem3d/` som förut, sedan `node tools/hem3d/hemmet.mjs <källa> <ny mapp>` och lägg in
   mappen på Mac minin med `drift/lagg-in-hemmet.sh` (utan sudo).
 - Test: `python3 tools/hem3d/hemmet_test.py` (allt privat i repot svarar 404, Mac minin av, ny version, utan koppling, webben).

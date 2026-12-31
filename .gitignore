@@ -4,3 +4,26 @@ __pycache__/
 android/out/
 FreeMyTV-projektor.apk
 tools/identitet/ut/
+
+# Lägenhetens bilder, ritning, mått och rumsnamn är privata (Mac minin, tools/hem3d/LAGENHETEN.md). Får ligga i mappen, aldrig i repot.
+tv/hem3d/dag.webp
+tv/hem3d/kvall.webp
+tv/hem3d/skugga*.webp
+tv/hem3d/l-*.webp
+tv/hem3d/n-*.webp
+tv/hem3d/inred/
+tv/hem3d/inred-data.js
+tv/hem3d/hus-data.js
+tv/hus3d-modell.js
+tools/hem3d/forhandsvisning.html
+tools/hem3d/inred.py
+tools/hem3d/lager.py
+tools/hem3d/lagtsas.js
+tools/hem3d/mer_test.py
+tools/hem3d/narbild.py
+tools/hem3d/packa.py
+tools/hem3d/paket.py
+tools/hem3d/plan.py
+tools/hem3d/test.py
+tools/hus3d/
+tools/hem3d/RUM.txt

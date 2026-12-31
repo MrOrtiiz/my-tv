@@ -6,7 +6,8 @@
  *            plattan (IndexedDB), så att lägenheten syns även när Mac minin är av. Resten hämtas i lugn och ro efter starten.
  *   webben   Paddan-fliken använder webbens egen biljett (webb.hjarnan, via Tailscale). Inget sparas i webbläsaren:
  *            raw.githack delas med andra sidor.
- *   repot    Så länge filerna finns kvar i repot används de som reserv. De tas bort när Yuri sett att plattan fungerar.
+ *   mappen   Filerna är borttagna ur repot (2026-12-31). Ligger de i mappen på en dator (tools/hem3d/LAGENHETEN.md) används
+ *            de som reserv, så att testerna och förhandsvisningen går att köra där.
  *
  * lista.json = {orti: 'hemmet/1', version, filer: {namn: hash}}, gjord av tools/hem3d/hemmet.mjs.
  * Hemmet.data(klar(ok)) laddar window.HEM3D_HUS; Hemmet.skript('inred' | 'modell', klar(ok)) HEM3D_INRED och HUS3D_MODELL;
