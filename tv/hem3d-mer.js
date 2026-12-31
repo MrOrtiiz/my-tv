@@ -63,16 +63,6 @@ var Hem3DMer = function (T) {
     return f;
   }
   function folk() { return H().folk().sort(function (a, b) { return a.hemma === b.hemma ? a.n.localeCompare(b.n, 'sv') : a.hemma ? -1 : 1; }); }
-  function ritaFolk() {
-    var l = folk(), k = JSON.stringify(l.map(function (p) { return [p.id, p.n, p.hemma, p.bild]; })) + omBild.n, i, r;
-    if (k === sist.folk) return;
-    sist.folk = k; tom(n.folk); n.folk.style.display = l.length ? '' : 'none';
-    if (!l.length) return;
-    var h = l.filter(function (p) { return p.hemma; }).length;
-    n.folk.appendChild(el('div', 'h3-rub', h ? h + ' hemma' : 'Ingen hemma'));
-    r = el('div', 'm3-folkrad'); n.folk.appendChild(r);
-    for (i = 0; i < l.length && i < 9; i++) { var c = el('div', 'm3-person' + (l[i].hemma ? '' : ' borta')); c.appendChild(ansikte(l[i], l)); c.appendChild(el('div', 'm3-pnamn', l[i].n)); r.appendChild(c); }
-  }
   function vyHemma() {
     var l = folk();
     return {k: JSON.stringify(l) + omBild.n, rita: function (e) {
@@ -665,12 +655,11 @@ var Hem3DMer = function (T) {
     bred: function (v) { return v === 'lista' ? !!(lKonto() && lKonto().h && lUrl()) : !!this.BRED[v]; },
     bygg: function () {
       n.band = el('div', 'h3-glas m3-band'); n.band.style.display = 'none'; n.band.setAttribute('role', 'status'); n.band.onclick = function () { H().forsok(); }; n.yta.appendChild(n.band);
-      n.folk = knapp('h3-kort h3-glas m3-folk', '', function () { T.visaVy('hemma'); }, 'Vilka som är hemma'); n.yta.appendChild(n.folk);
       n.mys = knapp('h3-pill h3-glas', '', mys); n.ropa = knapp('h3-pill h3-glas', '', function () { rop.svar = ''; T.visaVy('ropa'); }, 'Ropa i huset');
       n.botten.appendChild(n.mys); n.botten.appendChild(n.ropa);
       n.stad = el('div', 'h3-elp'); n.hus.appendChild(n.stad);
     },
-    rita: function () { var b = this.bred(T.vy()); if (b !== sist.bred) { sist.bred = b; T.klass(); } ritaKontakt(); ritaFolk(); ritaMys(); ritaStad(); },
+    rita: function () { var b = this.bred(T.vy()); if (b !== sist.bred) { sist.bred = b; T.klass(); } ritaKontakt(); ritaMys(); ritaStad(); },
     lamnar: function (v) { if (v === 'stadning') { std.val = {}; std.svar = ''; } if (v === 'kalender') kal.vecka = 0; if (v === 'sparade') spa.svar = ''; },
     bakat: function (v) { if (v === 'sparade') { tillbaka(); return true; } return false; },
     visaKamera: function (id) { kam.val = id; T.visaVy('kameror'); },
