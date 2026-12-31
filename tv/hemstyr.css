@@ -343,6 +343,12 @@
 #hemstyr .hs-kal-ev { position: relative; padding: 14px 18px 14px 44px; margin-bottom: 8px; border-radius: 16px; background: rgba(255, 255, 255, 0.07); }
 #hemstyr .hs-kal-dot { position: absolute; left: 18px; top: 24px; width: 12px; height: 12px; border-radius: 6px; }
 #hemstyr .hs-kal-tid { display: inline-block; vertical-align: top; width: 150px; font-size: 21px; line-height: 32px; font-weight: 600; color: rgba(235, 240, 245, 0.7); }
+#hemstyr .hs-kal-valj { position: absolute; right: 92px; top: 14px; margin: 0; }
+#hemstyr .hs-valj { top: 160px; }
+#hemstyr .hs-valj-rad { display: block; width: 100%; text-align: left; cursor: pointer; }
+#hemstyr .hs-valj-rad .hs-kal-dot { top: 32px; width: 16px; height: 16px; border-radius: 8px; }
+#hemstyr .hs-valj-rad .hs-anp-t { left: 54px; right: 150px; }
+#hemstyr .hs-valj-rad .hs-anp-b { position: absolute; right: 12px; top: 12px; text-align: center; }
 #hemstyr .hs-kal-txt { display: inline-block; vertical-align: top; width: 70%; }
 #hemstyr .hs-kal-s { display: block; font-size: 22px; line-height: 32px; color: #FFFFFF; }
 #hemstyr .hs-kal-m { display: block; font-size: 17px; line-height: 24px; color: rgba(235, 240, 245, 0.55); }
@@ -368,7 +374,8 @@
 #hemstyr .hs-kod-k { display: inline-block; width: 120px; height: 96px; margin: 0 10px 14px; border-radius: 48px; background: rgba(255, 255, 255, 0.1);
   color: #FFFFFF; font-size: 40px; line-height: 96px; text-align: center; cursor: pointer; }
 #hemstyr .hs-kod-k:active { background: rgba(255, 255, 255, 0.28); }
-#hemstyr .hs-kod-k.tom { background: transparent; cursor: default; }
+#hemstyr .hs-kod-k { vertical-align: top; }
+#hemstyr .hs-kod-k.tom { visibility: hidden; }
 
 /* Paddans batteri (2026-12-19) */
 #hemstyr .hs-pbatt { display: inline-block; margin-right: 22px; vertical-align: middle; color: rgba(255, 255, 255, 0.85); white-space: nowrap; }

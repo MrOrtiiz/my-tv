@@ -41,6 +41,7 @@ STATES = [
     st('cover.garageport', 'closed', friendly_name='Garageporten', device_class='garage'),
     st('weather.smhi_home', 'cloudy', friendly_name='Home', temperature=-1.6, wind_speed=10.8, attribution='Swedish weather institute (SMHI)'),
     st('calendar.familjen', 'off', friendly_name='Familjen'),
+    st('calendar.arbete', 'off', friendly_name='Arbete'),
     st('script.hitta_telefon', 'off', friendly_name='Hitta telefon'),   # Hemma: ett tryck på en person (hemstyr.js)
 ]
 BY_ID = {x['entity_id']: x for x in STATES}
@@ -150,6 +151,9 @@ async def handler(ws):
                     resp = {i: {'events': [{'start': time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(now + 7200)),
                                             'end': time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(now + 10800)), 'summary': 'Fotbollsträning'},
                                            {'start': day, 'end': day, 'summary': 'Stinas utflykt'}]} for i in ids}
+                    if 'calendar.arbete' in resp:
+                        resp['calendar.arbete'] = {'events': [{'start': time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(now + 9000)),
+                                                               'end': time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(now + 12600)), 'summary': 'Budgetmöte'}]}
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'context': {}, 'response': resp}}))
             elif m.get('type') == 'mock/rum':
                 rum_pa(); await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
