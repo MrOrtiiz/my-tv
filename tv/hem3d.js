@@ -485,39 +485,71 @@ var Hem3D = (function () {
   }
 
   /** Lapparna på lägenheten: rum där något är på eller som har en temperatur. */
+  /** Det som är på i rummet: [[symbol, text], …]. Högtalare och tv som bara väntar räknas inte som musik. */
+  function rumPa(a) {
+    var m = H.saker(a), l = H.rumLjus(a), med = m.media || [], ut = [], musik = 0;
+    (m.sakerhet || []).forEach(function (s) { if (H.isOn(s)) ut.push(['smoke', 'larmar']); });
+    if (l.n) ut.push(['light', l.n > 1 ? l.n + ' lampor' : '1 lampa']);
+    med.forEach(function (s) { if (H.kind(s) === 'tv' && H.isOn(s)) ut.push(['tv', H.name(s)]); });
+    med.forEach(function (s) { if (H.kind(s) !== 'tv' && s.state === 'playing' && !musik++) ut.push(['speaker', 'musik']); });
+    (m.stadning || []).forEach(function (s) { if (H.isOn(s)) ut.push(['vacuum', s.state === 'returning' ? 'på väg hem' : 'städar']); });
+    (m.flaktar || []).forEach(function (s) { if (H.isOn(s)) ut.push(['fan', H.name(s)]); });
+    return ut;
+  }
+  var matare = null, skyltar = [];   // skyltar: rutorna som ligger ute, [x, y, b, h] på lägenhetens duk
+  function textbredd(t, font) {
+    if (!matare) { matare = duk(1, 1).getContext('2d'); matare._f = window.getComputedStyle(n.yta).fontFamily; }
+    matare.font = font + ' ' + matare._f;
+    return Math.ceil(matare.measureText(t).width);
+  }
+  /** Den lediga plats som ligger närmast den tänkta. lagda = [x, y, b, h] som redan ligger där, prickar = rummens mitt (täcks helst inte). */
+  function ledigPlats(x, y, w, h, lagda, prickar) {
+    var bast = null, bp = 1e9, i, dx, dy, q, v, u, p;
+    for (dy = -480; dy <= 480; dy += 20) for (dx = -240; dx <= 240; dx += 40) {
+      p = Math.abs(dy) + Math.abs(dx) * 1.2;
+      if (p >= bp) continue;
+      v = Math.max(8, Math.min(W - w - 8, x + dx)); u = Math.max(8, Math.min(H0 - h - 8, y + dy));
+      for (i = 0; i < lagda.length; i++) { q = lagda[i]; if (v < q[0] + q[2] + 8 && v + w + 8 > q[0] && u < q[1] + q[3] + 8 && u + h + 8 > q[1]) break; }
+      if (i < lagda.length) continue;
+      for (i = 0; i < prickar.length; i++) { q = prickar[i]; if (q[0] > v - 14 && q[0] < v + w + 14 && q[1] > u - 14 && q[1] < u + h + 14) p += 120; }
+      if (p < bp) { bp = p; bast = [v, u]; }
+    }
+    return bast || [Math.max(8, Math.min(W - w - 8, x)), y];
+  }
+  /** Skyltarna: varje rum där något är på visar vad (Yuri 2026-12-31: "så som kök visas visa vad som är på i de olika rum"). */
   function ritaPluppar(t) {
     var st = [], a, i;
     for (a in PLUPP) if (PLUPP.hasOwnProperty(a) && PLAN[a]) {
-      var l = H.rumLjus(a), m = H.saker(a), d = '', ic = '', med = m.media || [], du = m.stadning || [];
-      for (i = 0; i < med.length; i++) if (med[i].state === 'playing') { ic = H.kind(med[i]) === 'tv' ? 'tv' : 'speaker'; d = ic === 'tv' ? 'tv' : 'musik'; break; }
-      for (i = 0; i < du.length; i++) if (H.isOn(du[i])) { ic = 'vacuum'; d = 'städas'; }
-      if (l.n) ic = 'light';
-      if (!ic && !t.per[a]) continue;
-      st.push([a, ic || 'home', rumNamn(a) + (t.per[a] ? ' ' + grad(t.per[a].v, 1) : d ? ', ' + d : ''), l.n > 0]);
+      var pa = rumPa(a);
+      if (pa.length || t.per[a]) st.push([a, pa, rumNamn(a) + (t.per[a] ? ' ' + grad(t.per[a].v, 1) : '')]);
     }
     var k = JSON.stringify(st);
     if (k === sist.pluppar) return;
     sist.pluppar = k;
     tom(n.pluppar);
-    var lagda = [];
+    var lagda = [], prickar = st.map(function (r) { return PLAN[r[0]].c; });
     for (i = 0; i < st.length; i++) {
-      var r = st[i], c = PLAN[r[0]].c, x = c[0] + (sida ? (c[0] - 690) * 0.15 : PLUPP[r[0]][0]), y = c[1] + (sida ? (c[1] < 640 ? -90 : 60) : PLUPP[r[0]][1]);
-      var w = 84 + r[2].length * 12.6, v = x - w / 2;
-      v = Math.max(8, Math.min(W - w, v));
-      for (var j = 0; j < lagda.length; j++) if (v < lagda[j][0] + lagda[j][2] + 8 && v + w + 8 > lagda[j][0] && Math.abs(y - lagda[j][1]) < 66) { y = lagda[j][1] + (y >= lagda[j][1] ? 68 : -68); j = -1; if (lagda.length > 12) break; }
-      lagda.push([v, y, w]);
-      var led = el('div', 'h3-led'), y1 = Math.min(y, c[1]), y2 = Math.max(y, c[1]), px = Math.max(v + 30, Math.min(v + w - 30, c[0]));
-      led.style.left = px + 'px'; led.style.top = y1 + 'px'; led.style.height = (y2 - y1) + 'px';
+      var r = st[i], c = PLAN[r[0]].c, on = r[1].length > 0, x = c[0] + (sida ? (c[0] - 690) * 0.15 : PLUPP[r[0]][0]), y = c[1] + (sida ? (c[1] < 640 ? -90 : 60) : PLUPP[r[0]][1]);
+      var ic = on ? r[1].map(function (q) { return q[0]; }).filter(function (q, j, l) { return l.indexOf(q) === j; }).slice(0, 4) : ['home'];
+      var under = r[1].map(function (q) { return q[1]; }).join(', ').replace(/^./, function (q) { return q.toUpperCase(); }), h = on ? 72 : 60;
+      var w = 7 + ic.length * 52 + 5 + Math.min(300, Math.max(textbredd(r[2], '600 24px'), under ? textbredd(under, '500 19px') : 0)) + 24;
+      var v = ledigPlats(x - w / 2, y - h / 2, w, h, lagda, prickar);
+      lagda.push([v[0], v[1], w, h]);
+      var my = v[1] + h / 2, led = el('div', 'h3-led'), px = Math.max(v[0] + 30, Math.min(v[0] + w - 30, c[0])), vag = Math.abs(px - c[0]) > 1;
+      led.style.left = px + 'px'; led.style.top = Math.min(my, c[1]) + 'px'; led.style.height = Math.abs(my - c[1]) + 'px';
       n.pluppar.appendChild(led);
-      var p = el('div', 'h3-punkt' + (r[3] ? ' on' : ''));
-      p.style.left = (px - 13) + 'px'; p.style.top = (c[1] - 13) + 'px';
+      if (vag) { led = el('div', 'h3-led vag'); led.style.left = Math.min(px, c[0]) + 'px'; led.style.top = c[1] + 'px'; led.style.width = Math.abs(px - c[0]) + 'px'; n.pluppar.appendChild(led); }
+      var p = el('div', 'h3-punkt' + (on ? ' on' : ''));
+      p.style.left = (c[0] - 13) + 'px'; p.style.top = (c[1] - 13) + 'px';
       n.pluppar.appendChild(p);
-      var e = (function (a2) { return knapp('h3-lapp' + (r[3] ? ' on' : ''), '', function () { visaRum(a2); }, r[2]); })(r[0]);
-      e.style.left = v + 'px'; e.style.top = (y - 30) + 'px';
-      e.appendChild(ikon(r[1]));
-      e.appendChild(el('span', '', r[2]));
+      var e = (function (a2) { return knapp('h3-lapp' + (on ? ' on' : ''), '', function () { visaRum(a2); }, r[2] + (under ? ', på: ' + under : '')); })(r[0]);
+      e.style.left = v[0] + 'px'; e.style.top = v[1] + 'px'; e.style.width = w + 'px';
+      ic.forEach(function (q) { e.appendChild(ikon(q)); });
+      var tx = el('div', 'h3-lapptx'); tx.appendChild(el('div', '', r[2])); if (under) tx.appendChild(el('div', 'h3-lappu', under));
+      e.appendChild(tx);
       n.pluppar.appendChild(e);
     }
+    skyltar = lagda;
   }
 
   function klocka() {
