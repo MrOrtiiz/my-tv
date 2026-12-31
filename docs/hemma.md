@@ -268,6 +268,20 @@ Spotify-integration (`media_player.spotify_fam_og`, kontot Fam OG, Premium; appe
 developer.spotify.com, kopplad 2026-12-20). Spotify låter bara styra och bläddra när något spelas på kontot
 (`supported_features` 2048 = bara välja högtalare); då visar panelen hur man kommer igång.
 
+### Välj var musiken ska spela (2026-12-31)
+
+Yuri: "så att jag kan välja vilka enheter som ska spela musik". Överst på sidan Musik i Ljus 3D (`musRuta` i
+`tv/hem3d-mer.js`): **Spela musiken på** (de enheter Spotify kan spela på och som svarar), ett sökfält och **Dina
+spellistor**. Ett tryck på en enhet väljer den; spelar Spotify redan på en annan flyttas musiken dit. Valet ligger på
+plattan (localStorage `hem3d.spelapa`). Allt går genom Spotcast i Home Assistant (`spotcast.play_media`,
+`play_from_search`, `transfer_playback`, `spotcast/playlists`), som väcker en Google-högtalare fast inget spelas.
+
+- Ett Spotify-konto spelar på en enhet i taget. Flera rum samtidigt: en högtalargrupp i appen Google Home, som är en egen enhet.
+- Telefoner och tv syns när Spotify är öppet på dem (Spotcasts egna enheter).
+- Rösten och skrivrutan (`musTal`): "spela lugn jazz i köket på volym 20", "flytta musiken till matsalen", "spela Håkan
+  Hellström" (där man valt). Ett rum utan högtalare, tv, film och kanaler går vidare till Home Assistant som förut.
+- **Test:** `python3 tools/hem3d/musik_test.py` (se filens början).
+
 ### Rörelse väcker Paddan igen (2026-12-20 kväll)
 
 Yuri: "sleep mode när man inte har använt den på 5 min och att den aktiveras vid rörelse eller hej ORTI". Kameran i

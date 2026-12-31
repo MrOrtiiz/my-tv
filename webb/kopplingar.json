@@ -225,6 +225,12 @@
       "var": ["Claude"], "konto": "Google-kontot med kalendrarna", "nycklar": [], "utanforValvet": "Styrs under Inställningar → Kopplingar i Claude.", "registrerad": "2026-12-03"
     },
     {
+      "id": "spotcast", "namn": "Spotcast (Spotify i huset)", "kategori": "media", "status": "aktiv",
+      "vad": "Tillägget i Home Assistant som startar och flyttar Spotify till en vald Google-högtalare. Paddan använder det på sidan Musik och med rösten.",
+      "var": ["Paddan"], "konto": "Spotify-kontot i Home Assistant (Premium)", "nycklar": [], "utanforValvet": "Inloggningen ligger bara i Home Assistant.",
+      "filer": ["tv/hem3d-mer.js"], "registrerad": "2026-12-31"
+    },
+    {
       "id": "claude-spotify", "namn": "Spotify i Claude", "kategori": "claude", "status": "aktiv",
       "vad": "Claude kan se vad som spelas, söka och göra spellistor på ditt Spotify-konto. Skild från Spotify-rutan i My TV.",
       "var": ["Claude"], "konto": "Spotify-kontot", "nycklar": [], "utanforValvet": "Styrs under Inställningar → Kopplingar i Claude.", "registrerad": "2026-12-03"
