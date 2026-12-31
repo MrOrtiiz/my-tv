@@ -491,14 +491,20 @@ var Hem3DMer = function (T) {
       for (i = 0; i < 5; i++) { T.glom(); t = nu(); T.rita(); l.push(nu() - t); }
       r.hela = mitt(l);
       bilder(1500, function (f) {
+        var t1 = nu(), v = 0;
         r.stilla = f; T.snurra(1);
+        v = setInterval(function () { if (nu() - t1 > 400 && n.hus.style.opacity !== '0' || nu() - t1 > 15000) { clearInterval(v); v = 0; r.visas = Math.round(nu() - t1); } }, 30);
         bilder(2600, function (f2, v2) {
-          r.snurra = f2; r.hack = v2; T.snurra(-1);
-          setTimeout(function () {
+          r.snurra = f2; r.hack = v2; hem();
+          function hem() {   // vänta tills den nya sidan syns, snurra sedan tillbaka
+            if (v) { setTimeout(hem, 100); return; }
+            T.snurra(-1); setTimeout(slut, 1800);
+          }
+          function slut() {
             var m = window.performance && performance.memory, u = /Chrome\/(\d+)/.exec(navigator.userAgent);
             r.minne = m ? Math.round(m.usedJSHeapSize / 1048576) : 0; r.chrome = u ? u[1] : ''; r.karnor = navigator.hardwareConcurrency || 0; r.at = Date.now();
             far.kor = false; far.res = r; spara('hem3d.fart', r); T.rita();
-          }, 1800);
+          }
         });
       });
     }, 300);
@@ -517,6 +523,7 @@ var Hem3DMer = function (T) {
         rad('Rita om allt från början', Math.round(r.hela) + ' ms', betyg(r.hela, 60, 150));
         rad('Bilder i sekunden i vila', String(r.stilla), betyg(r.stilla, 50, 30, true));
         rad('Bilder i sekunden när den snurrar', String(r.snurra), betyg(r.snurra, 45, 24, true));
+        if (r.visas) rad('Tills den nya sidan syns', String(Math.round(r.visas / 100) / 10).replace('.', ',') + ' s', betyg(r.visas, 1500, 3500));
         rad('Längsta hacket', r.hack + ' ms', betyg(r.hack, 60, 200));
         if (r.minne) rad('Minne som används', r.minne + ' MB', betyg(r.minne, 120, 250));
         var d = new Date(r.at);
