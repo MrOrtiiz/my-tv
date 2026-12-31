@@ -7,6 +7,9 @@ Samma steg som microWakeWords basic_training_notebook.ipynb (Kevin Ahrendt, Apac
                eftersom piper-tts vill ha andra versioner än TensorFlow.
   2. Brus:     rumsklang (MIT RIR), AudioSet och Free Music Archive från Hugging Face, för blandning.
   3. Negativt: microWakeWords färdiga spektrogram för vanligt tal, middagsprat och tystnad.
+     Svenska (2026-12-31): FLEURS sv_se (riktiga svenska inläsningar, CC BY 4.0) och syntetiska förväxlingar
+     ("hej Marie", "hej på dig"). Den första modellen hade bara engelska exempel att säga nej till och väcktes av
+     vanliga svenska hälsningar på tv:n. FLEURS testdel används aldrig här, bara för att mäta efteråt.
   4. Träning:  mixednet som i notebooken, sedan en kvantiserad streaming-modell (.tflite) som Paddan kör.
 
 Ut: out/hej_orti.tflite och out/hej_orti.json (manifestet som ESPHome och appen läser) och out/resultat.txt.
@@ -34,6 +37,16 @@ ENGLISH = ['hey orti', 'hey ortee', 'hay or tea', 'hey orty', 'hei orti']
 # Svenska röster: skrivet som det sägs.
 SWEDISH = ['hej orti', 'hej, orti', 'hej ortii']
 
+# Det som INTE ska väcka: hälsningar och ord som liknar, så att hela "hej ORTI" krävs och inte bara "hej".
+FORVAXLING_SV = ['hej', 'hej då', 'hejsan', 'hej hej', 'hej på dig', 'hej på er', 'hej allihop', 'hej allihopa', 'hej igen',
+                 'hej Marie', 'hej Martin', 'hej Otto', 'hej Oskar', 'hej Olle', 'hej Olivia', 'hej Robert', 'hej Åsa',
+                 'hej älskling', 'hej mamma', 'hej pappa', 'hej vart ska ni', 'hej hur mår du', 'hej och välkomna',
+                 'hej Google', 'heja', 'okej', 'okej orkar ni', 'okej då', 'nej', 'nej då', 'nej orka', 'ej orten',
+                 'partiet har orätt', 'det är partiet', 'nej sorti', 'artig', 'hej är du', 'hej åt er', 'förorten',
+                 'i orten', 'hör ni', 'hej alla', 'hej vad heter du', 'säg hej', 'orti', 'norrut', 'fyrtio', 'hej Morten']
+FORVAXLING_EN = ['hey Marie', 'hey Martin', 'hey there', 'hey party', 'hey sorry', 'hey Artie', 'okay', 'hey audrey',
+                 'hey forty', 'hey google', 'hey you', 'say forty']
+
 
 def sh(cmd, **kw):
     print('+', cmd if isinstance(cmd, str) else ' '.join(cmd), flush=True)
@@ -58,7 +71,7 @@ def generate():
         if not voices:
             break
         d = f'gen_sv_{i}'
-        cmd = [GEN_PY, '-m', 'piper_sample_generator', text, '--max-samples', str(PER_PHRASE // 2),
+        cmd = [GEN_PY, '-m', 'piper_sample_generator', text, '--max-samples', str(PER_PHRASE),
                '--length-scales', '0.8', '0.9', '1.0', '1.1', '1.25', '--output-dir', d]
         for v in voices:
             cmd += ['--model', v]
@@ -117,6 +130,34 @@ def download_noise():
         shutil.rmtree('fma')
 
 
+def svenska():
+    """Riktig svenska (FLEURS train och dev) och syntetiska förväxlingar, i egna mappar."""
+    if not os.path.isdir('fleurs'):
+        os.mkdir('fleurs')
+        sh('wget -q -O fleurs/sv.tar.gz https://storage.googleapis.com/xtreme_translations/FLEURS102/sv_se.tar.gz')
+        sh('cd fleurs && tar -xzf sv.tar.gz && rm sv.tar.gz')
+    ut = 'forvaxling'
+    if os.path.isdir(ut):
+        return
+    os.mkdir(ut)
+    n = 0
+    voices = sorted(glob.glob('voices/sv_SE-*.onnx'))
+    jobb = [(t, True) for t in FORVAXLING_SV if voices] + [(t, False) for t in FORVAXLING_EN]
+    for i, (text, sv) in enumerate(jobb):
+        d = f'gen_f_{i}'
+        cmd = [GEN_PY, '-m', 'piper_sample_generator', text, '--max-samples', '60' if sv else '100',
+               '--length-scales', '0.8', '0.9', '1.0', '1.1', '1.25', '--output-dir', d]
+        if sv:
+            for v in voices:
+                cmd += ['--model', v]
+        else:
+            cmd += ['--model', 'psg/models/en_US-libritts_r-medium.pt', '--batch-size', '50', '--max-speakers', '500']
+        sh(cmd, env=GEN_ENV)
+        for f in glob.glob(d + '/*.wav'):
+            shutil.move(f, f'{ut}/{n}.wav'); n += 1
+    print('Förväxlingar:', n, flush=True)
+
+
 def features():
     from microwakeword.audio.augmentation import Augmentation
     from microwakeword.audio.clips import Clips
@@ -146,6 +187,23 @@ def features():
                                   sample_generator=spec.spectrogram_generator(split=name, repeat=rep),
                                   batch_size=100, verbose=True)
 
+    def spara(ut, klipp, aug, split=None, repeat=1):
+        os.makedirs(os.path.dirname(ut), exist_ok=True)
+        spec = SpectrogramGeneration(clips=klipp, augmenter=aug, step_ms=10)
+        RaggedMmap.from_generator(out_dir=ut, sample_generator=spec.spectrogram_generator(split=split, repeat=repeat),
+                                  batch_size=100, verbose=True)
+
+    forv = Clips(input_directory='forvaxling', file_pattern='*.wav', random_split_seed=10, split_count=0.1)
+    for split, namn, rep in [('train', 'training', 4), ('validation', 'validation', 1), ('test', 'testing', 1)]:
+        spara(f'svenska_forvaxling/{namn}/forv_mmap', forv, augmenter, split, rep)
+    lang = Augmentation(augmentation_duration_s=None,
+                        augmentation_probabilities={'SevenBandParametricEQ': 0.1, 'AddBackgroundNoise': 0.3 if bg else 0.0,
+                                                    'Gain': 1.0, 'RIR': 0.5},
+                        impulse_paths=['mit_rirs'], background_paths=bg, background_min_snr_db=0, background_max_snr_db=15)
+    fl = lambda del_: Clips(input_directory='fleurs/sv_se/audio/' + del_, file_pattern='*.wav')
+    spara('svenska_tal/training/fleurs_mmap', fl('train'), lang, repeat=2)
+    spara('svenska_tal/validation_ambient/fleurs_mmap', fl('dev'), None)
+
 
 def negatives():
     if os.path.isdir('negative_datasets/speech'):
@@ -161,8 +219,12 @@ def train():
         'window_step_ms': 10,
         'train_dir': 'trained_models/wakeword',
         'features': [
-            {'features_dir': 'generated_augmented_features', 'sampling_weight': 2.0, 'penalty_weight': 1.0,
+            {'features_dir': 'generated_augmented_features', 'sampling_weight': 4.0, 'penalty_weight': 1.0,
              'truth': True, 'truncation_strategy': 'truncate_start', 'type': 'mmap'},
+            {'features_dir': 'svenska_forvaxling', 'sampling_weight': 6.0, 'penalty_weight': 1.0,
+             'truth': False, 'truncation_strategy': 'truncate_start', 'type': 'mmap'},
+            {'features_dir': 'svenska_tal', 'sampling_weight': 10.0, 'penalty_weight': 1.0,
+             'truth': False, 'truncation_strategy': 'random', 'type': 'mmap'},
             {'features_dir': 'negative_datasets/speech', 'sampling_weight': 10.0, 'penalty_weight': 1.0,
              'truth': False, 'truncation_strategy': 'random', 'type': 'mmap'},
             {'features_dir': 'negative_datasets/dinner_party', 'sampling_weight': 10.0, 'penalty_weight': 1.0,
@@ -172,10 +234,10 @@ def train():
             {'features_dir': 'negative_datasets/dinner_party_eval', 'sampling_weight': 0.0, 'penalty_weight': 1.0,
              'truth': False, 'truncation_strategy': 'split', 'type': 'mmap'},
         ],
-        'training_steps': [STEPS],
-        'positive_class_weight': [1],
-        'negative_class_weight': [20],
-        'learning_rates': [0.001],
+        'training_steps': [STEPS, STEPS // 2],
+        'positive_class_weight': [1, 1],
+        'negative_class_weight': [20, 20],
+        'learning_rates': [0.001, 0.0002],
         'batch_size': 128,
         'time_mask_max_size': [0], 'time_mask_count': [0], 'freq_mask_max_size': [0], 'freq_mask_count': [0],
         'eval_step_interval': 500,
@@ -227,6 +289,7 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     generate()
     download_noise()
+    svenska()
     features()
     negatives()
     train()

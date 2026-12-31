@@ -1,12 +1,14 @@
 # Tränar väckordet "Hej ORTI" för Paddan (tools/hejorti/train.py, microWakeWord) på GitHub:s CPU (1–3 timmar).
 # Modellen läggs i android/wakeword/ (hej_orti.tflite + hej_orti.json) och Paddans app byggs om (android.yml).
-# Körs när träningen ändras eller för hand (Actions → Hej ORTI → Run workflow). Personligt bruk: träningsdatat har
+# Körs när träningen ändras på en gren claude/hej-orti-… eller för hand (Actions → Hej ORTI → Run workflow). Personligt bruk: träningsdatat har
 # blandade licenser (se train.py).
 name: Hej ORTI
 
 on:
   push:
-    branches: [main]
+    # Bara på träningsgrenar: modellen sparas då på grenen och når inte Paddan förrän grenen förs in i main
+    # (android.yml bygger appen). På main tränas den bara för hand (Run workflow).
+    branches: ['claude/hej-orti-**']
     paths: ['tools/hejorti/**', '.github/workflows/hejorti.yml']
   workflow_dispatch:
     inputs:
@@ -87,6 +89,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add android/wakeword
           git commit -m "Hej ORTI: ny väckordsmodell (${HEJORTI_STEPS} steg)" || exit 0
-          git pull --rebase -q origin main
-          git push -q origin HEAD:main
-          gh workflow run android.yml --ref main
+          git pull --rebase -q origin "$GITHUB_REF_NAME"
+          git push -q origin "HEAD:$GITHUB_REF_NAME"
+          if [ "$GITHUB_REF_NAME" = main ]; then gh workflow run android.yml --ref main; fi
