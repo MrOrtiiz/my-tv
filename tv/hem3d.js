@@ -354,7 +354,9 @@ var Hem3D = (function () {
       if ((x && x !== 'alla' && x !== 'hem' && x !== 'kalender' && x !== 'lista' && !H.finns(x, g)) || (x === 'kalender' && !H.calendars().length) || (x === 'lista' && !mer)) continue;
       vis.push(rad[i]); k += rad[i][0];
     }
-    k += vy + del;
+    // Hur många som är hemma, som siffran på en app (Yuri 2026-12-31): ansiktena syns först när man trycker på Hemma
+    var antal = H.folk().filter(function (p) { return p.hemma; }).length;
+    k += vy + del + '|' + antal;
     if (k === sist.rad) return;
     sist.rad = k;
     var hojd = Math.min(100, Math.floor(900 / vis.length));
@@ -362,10 +364,11 @@ var Hem3D = (function () {
     for (i = 0; i < vis.length; i++) (function (r) {
       var b = knapp('h3-radk' + (r[2] === (del || vy || 'hem') ? ' vald' : ''), '', function () {
         if (r[2] === 'hem') visaVy(''); else if (VYER[r[2]]) visaVy(r[2]); else if (r[2]) H.oppna(r[2]); else H.anpassa();
-      }, r[1]);
+      }, r[2] === 'hemma' ? 'Hemma, ' + (antal || 'ingen') + ' just nu' : r[1]);
       b.style.height = hojd + 'px';
       b.appendChild(ikon(r[0]));
       b.appendChild(el('span', 'h3-radt', r[1]));
+      if (r[2] === 'hemma' && antal) b.appendChild(el('span', 'h3-antal', String(antal)));
       n.rad.appendChild(b);
     })(vis[i]);
   }

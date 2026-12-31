@@ -14,15 +14,11 @@
 .h3.natt .m3-band .m3-koppla { color: #0C2033; background: rgba(255, 255, 255, 0.72); }
 .m3-puff { animation: m3puff 0.45s ease 2; } @keyframes m3puff { 50% { transform: scale(1.05); } }
 
-/* 5. Vilka som är hemma: på startsidan mellan vädret och Inne */
-.m3-folk { left: 176px; top: 506px; width: 310px; padding: 14px 16px 8px; } .m3-folk .h3-rub { margin: 0 12px 2px; }
-.m3-folkrad { display: flex; flex-wrap: wrap; } .m3-person { width: 33.33%; margin-bottom: 4px; text-align: center; }
-.m3-pnamn { overflow: hidden; margin-top: 2px; font-size: 20px; font-weight: 600; line-height: 25px; white-space: nowrap; text-overflow: ellipsis; }
+/* 5. Vilka som är hemma: ansiktena på sidan Hemma, antalet på knappen i raden (.h3-antal i hem3d.css) */
 .m3-ansikte { position: relative; box-sizing: border-box; width: 60px; height: 60px; margin: 0 auto; border-radius: 50%; overflow: hidden; color: #FFFFFF; font-size: 26px; font-weight: 700; line-height: 60px; text-align: center; }
 .m3-ansikte img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
 .m3-ansikte.hemma { box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px #34A853 !important; } .h3.natt .m3-ansikte.hemma { box-shadow: 0 0 0 3px #1D3C55, 0 0 0 6px #5BD07A !important; } .h3.mork .m3-ansikte.hemma { box-shadow: 0 0 0 3px #33373B, 0 0 0 6px #5BD07A !important; }
-.borta .m3-ansikte { opacity: 0.38; } .borta .m3-pnamn { opacity: 0.62; }
-.m3-folkrad .m3-ansikte { width: 52px; height: 52px; margin-top: 7px; font-size: 23px; line-height: 52px; }
+.borta .m3-ansikte { opacity: 0.38; }
 
 /* Knapparna längst ner: händelsen får ge plats åt de andra */
 .h3-botten { left: 580px; right: 480px; } .h3-botten .h3-pill { flex: none; } .h3-botten .m3-nasta { flex: 0 1 auto; } .h3-botten .m3-nasta .h3-klipp { max-width: 330px; }
@@ -30,7 +26,6 @@
 /* 9. Sidor i hela bredden */
 .s3-bred .h3-hus, .s3-bred .h3-snurra { display: none; }
 .s3-hoger.m3-hel { left: 176px; width: 1708px; }
-.s3 .m3-folk { display: none !important; }
 .m3-kinfo { position: absolute; left: 0; right: 0; top: 45%; text-align: center; }
 
 .m3-ktopp { display: flex; align-items: center; height: 92px; padding: 14px 28px 0; } .m3-ktitel { flex: none; min-width: 480px; white-space: nowrap; font-size: 32px; font-weight: 700; text-align: center; }
