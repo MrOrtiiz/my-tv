@@ -51,7 +51,7 @@ async def main():
 
         await klick('.h3-radk', 'Musik'); await vanta(1500)
         chips = await ev("[].map.call(document.querySelector('.s3-lista .s3-kallor').children,function(e){return e.textContent})")
-        rec('enheterna: bara de som kan spela Spotify', chips == ['Köket (högtalare)', 'Matsal'], chips)
+        rec('enheterna: bara de som kan spela Spotify', chips == ['Alla', 'Köket (högtalare)', 'Matsal'], chips)
         rec('spellistorna syns', await ev("document.querySelector('.s3-lista').textContent.indexOf('Fredagsmys')>0"))
         await klick('.s3-kallor .h3-scen', 'Fredagsmys')
         rec('utan vald enhet startar inget', not await logg() and 'Välj först' in await ev(svar), await ev(svar))
@@ -77,6 +77,30 @@ async def main():
         ok = await sag('spela Håkan Hellström'); await vanta(1500); d = senast(await logg()); rec('röst: utan rum spelar där man valt', ok and d.get('search_term') == 'Håkan Hellström' and 'kok' in d['media_player']['entity_id'][0], d)
         n = len(await logg()); fel = [t for t in ('spela Netflix på tv:n', 'spela nästa låt', 'spela jazz i sovrummet', 'spela filmen i vardagsrummet', 'tänd lampan i köket', 'sätt på lampan i matsalen') if await sag(t)]; await vanta(1000)
         rec('röst: annat går vidare till Home Assistant', not fel and len(await logg()) == n, fel)
+        # Flera säger att de spelar (Yuris foto 2026-12-31): Spotifys egen uppgift avgör, och gamla besked försvinner
+        satt = "a=>Hass.request({type:'mock/satt',id_:a[0],state:a[1],attr:a[2]},function(){})"
+        await klick('.h3-radk', 'Hem')
+        for i in ('kok_hogtalare', 'matsal'):
+            await ev(satt, ['media_player.' + i, 'playing', {'app_name': 'Spotify', 'media_title': 'Volare'}])
+        await ev(satt, ['media_player.spotify_fam', 'playing', {'friendly_name': 'Spotify Fam', 'source': 'Matsal', 'media_title': 'Volare'}])
+        await ev("window._nu=Date.now;Date.now=function(){return window._nu()+90000}"); await vanta(500)
+        await klick('.h3-radk', 'Musik'); await vanta(500)
+        rec('rätt högtalare när två säger att de spelar', await ev(valda) == 'Matsal' and not await ev(svar), [await ev(valda), await ev(svar)])
+        rec('låten till vänster hör till samma högtalare', 'Matsal' in await ev("document.querySelector('.s3-spelar').textContent"), await ev("document.querySelector('.s3-spelar').textContent"))
+        # Alla
+        n = len(await logg()); await klick('.s3-kallor .h3-scen', 'Alla')
+        rec('Alla utan grupp: förklarar, startar inget', 'Google Home' in await ev(svar) and 'Köket (högtalare) och Matsal' in await ev(svar) and len(await logg()) == n, await ev(svar))
+        await pg.screenshot(path='/tmp/hemstyr-shots/musik-4-alla-hjalp.png')
+        ok = await sag('spela jazz i hela huset'); rec('röst: Alla utan grupp förklarar', ok and 'Google Home' in await ev('window._s') and len(await logg()) == n)
+        await ev("Hass.request({type:'mock/grupp'},function(){})"); await ev("window._n2=Date.now;Date.now=function(){return window._n2()+30000}"); await vanta(300)
+        await klick('.h3-radk', 'Hem'); await klick('.h3-radk', 'Musik'); await vanta(900)
+        chips = await ev("[].map.call(document.querySelector('.s3-lista .s3-kallor').children,function(e){return e.textContent})")
+        rec('gruppen blir valet Alla av sig själv', chips == ['Alla', 'Köket (högtalare)', 'Matsal'], chips)
+        await klick('.s3-kallor .h3-scen', 'Alla'); await vanta(1500); l = await logg()
+        rec('Alla flyttar musiken till gruppen', 'transfer' in l[-1] and 'media_player.alla' in l[-1] and await ev(valda) == 'Alla' and 'alla rum' in await ev(svar), [l[-1], await ev(svar)])
+        await pg.screenshot(path='/tmp/hemstyr-shots/musik-5-alla.png')
+        for t in ('spela lugn jazz överallt', 'spela lugn jazz i alla rum', 'spela lugn jazz på alla högtalare på volym 20'):
+            ok = await sag(t); await vanta(1200); d = senast(await logg()); rec('röst: ' + t, ok and d.get('search_term') == 'lugn jazz' and d['media_player']['entity_id'] == ['media_player.alla'], d)
         await ev("Hass.request({type:'mock/fel',av:'play_media'},function(){})"); await klick('.s3-kallor .h3-scen', 'Middagsmusik'); await vanta(900)
         rec('ett fel syns i klartext', 'Det gick inte' in await ev(svar) and await ev("!!document.querySelector('.m3-svar.fel')"), await ev(svar))
         for lage in ('morkt', 'natt'):

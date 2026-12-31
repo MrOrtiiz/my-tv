@@ -470,7 +470,9 @@ var Hem3D = (function () {
 
   function ritaMedia() {
     var g = H.grupper().media_player || [], s = null, i;
+    var sp = mer && mer.musSpelar ? mer.musSpelar() : '';   // rätt högtalare när flera säger att de spelar
     for (i = 0; i < g.length && !s; i++) if (g[i].state === 'playing') s = g[i];
+    if (s && sp && /spotify/i.test((s.attributes.app_name || '') + s.entity_id)) for (i = 0; i < g.length; i++) if (g[i].entity_id === sp) s = g[i];
     for (i = 0; i < g.length && !s; i++) if (g[i].state === 'paused') s = g[i];
     var at = s ? s.attributes || {} : {}, art = s ? H.artUrl(s) : '', t = s ? at.media_title || at.app_name || H.name(s) : 'Musik';
     var u = s ? [at.media_artist, H.name(s)].filter(function (x) { return x && x !== t; }).join(', ') : '', k = t + u + art + (s ? s.state : '') + (st && st.pa());
@@ -1898,8 +1900,8 @@ var Hem3D = (function () {
     }};
   }
   function vyMedia() {
-    var l = (H.grupper().media_player || []).slice(), s = null, i;
-    for (i = 0; i < l.length; i++) if (l[i].entity_id === valdM) s = l[i];
+    var l = (H.grupper().media_player || []).slice(), s = null, i, vm = valdM || (mer && mer.musSpelar ? mer.musSpelar() : '');
+    for (i = 0; i < l.length; i++) if (l[i].entity_id === vm) s = l[i];
     for (i = 0; i < l.length && !s; i++) if (l[i].state === 'playing') s = l[i];
     for (i = 0; i < l.length && !s; i++) if (H.isOn(l[i])) s = l[i];
     s = s || l[0];
