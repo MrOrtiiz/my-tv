@@ -153,7 +153,8 @@ async def handler(ws):
                                            {'start': day, 'end': day, 'summary': 'Stinas utflykt'}]} for i in ids}
                     if 'calendar.arbete' in resp:
                         resp['calendar.arbete'] = {'events': [{'start': time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(now + 9000)),
-                                                               'end': time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(now + 12600)), 'summary': 'Budgetmöte'}]}
+                                                               'end': time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(now + 12600)), 'summary': 'Budgetmöte'},
+                                                              {'start': day, 'end': day, 'summary': 'Trettondagsafton'}]}
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'context': {}, 'response': resp}}))
             elif m.get('type') == 'mock/rum':
                 rum_pa(); await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))

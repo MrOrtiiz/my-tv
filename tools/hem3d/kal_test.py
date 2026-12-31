@@ -37,6 +37,20 @@ async def main():
     V = "JSON.parse(localStorage.getItem('fmtv.prefs'))['hemstyr.anpassa']"; kort = lambda: ev("document.querySelector('.hs-sheet').className.indexOf(' on')>0?document.querySelector('.hs-card').textContent:''")
     await ev("(function(){window.FMTVAndroid=window.FMTVAndroid||{};var c=JSON.parse(localStorage.getItem('fmtv.prefs'))['hemstyr.anpassa']||{};c.kod='2580';Prefs.set('hemstyr.anpassa',c)})()")
     await rad('Hem'); await rad('Kalender'); rec('välj: båda kalendrarna syns från början', 'Budgetmöte' in await txt('.m3-vecka') and 'Fotbollsträning' in await txt('.m3-vecka'))
+    # Veckonumren (2026-12-31): facit från Pythons isocalendar
+    import datetime
+    async def veckor(): return await ev("[].map.call(document.querySelectorAll('.m3-kgrupp'),function(g){return [g.querySelector('.m3-kvnr').textContent,g.querySelectorAll('.m3-dag').length]})")
+    async def bredd(): return await ev("(function(){var b=[].map.call(document.querySelectorAll('.m3-dag'),function(d){return d.getBoundingClientRect().width});return Math.max.apply(null,b)-Math.min.apply(null,b)})()")
+    def facit(v):
+        ut = []
+        for i in range(7):
+            n = 'Vecka %d' % (datetime.date.today() + datetime.timedelta(days=v * 7 + i)).isocalendar()[1]
+            if ut and ut[-1][0] == n: ut[-1][1] += 1
+            else: ut.append([n, 1])
+        return ut
+    x = await veckor(); rec('vecka: rubrik över sina dagar', x == facit(0), x); rec('vecka: dagarna är lika breda', await bredd() < 1.5, await bredd())
+    await klick('.m3-pil[aria-label="Veckan efter"]'); x = await veckor(); rec('vecka: följer med när man bläddrar', x == facit(1), x); await klick('.m3-pil[aria-label="Veckan före"]')
+    rec('vecka: långt ord bryts inte', await ev("[].every.call(document.querySelectorAll('.m3-hnamn'),function(h){return h.textContent!=='Trettondagsafton'||h.offsetHeight<=28})") and 'Trettondagsafton' in await txt('.m3-vecka'))
     rec('välj: kalendern öppnas utan kod', await kort() == ''); await klick('.m3-kvalj'); await bild('valj-kod'); rec('välj: knappen frågar efter koden', 'Skriv koden' in await kort())
     for x in '1111': await klick('.hs-kod-k', x)
     rec('välj: fel kod öppnar inte', 'Skriv koden' in await kort())
