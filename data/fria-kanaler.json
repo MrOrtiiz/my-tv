@@ -1,5 +1,5 @@
 {
- "updated": 1798631907326,
+ "updated": 1798720078848,
  "source": "iptv-org (github.com/iptv-org/iptv)",
  "groups": [
   {
@@ -246,11 +246,6 @@
      "url": "https://jmp2.uk/plu-65e97d41f7f0af0008da2543.m3u8"
     },
     {
-     "name": "Best of Paradise Hotel: Kyssar & kärlek",
-     "logo": "https://images.pluto.tv/channels/65b1077e0d9ab40008245b20/colorLogoPNG.png",
-     "url": "https://jmp2.uk/plu-65b1077e0d9ab40008245b20.m3u8"
-    },
-    {
      "name": "Best of Paradise Hotel: Pandoras Ask",
      "logo": "https://images.pluto.tv/channels/65e97d760d456100082da660/colorLogoPNG.png",
      "url": "https://jmp2.uk/plu-65e97d760d456100082da660.m3u8"
@@ -271,16 +266,6 @@
      "url": "https://jmp2.uk/plu-61c187ef1efe1b0007571711.m3u8"
     },
     {
-     "name": "Bloomberg TV+",
-     "logo": "https://i.imgur.com/OuogLHx.png",
-     "url": "https://jmp2.uk/plu-61de8fa251cca800076dde41.m3u8"
-    },
-    {
-     "name": "Bondi Rescue",
-     "logo": "",
-     "url": "https://jmp2.uk/plu-660d67eec8311c0008b8c3f7.m3u8"
-    },
-    {
      "name": "Britain's Next Top Model",
      "logo": "https://images.pluto.tv/channels/67a09ddc21af380008088dc3/colorLogoPNG.png",
      "url": "https://jmp2.uk/plu-67a09e5921af38000808900a.m3u8"
@@ -299,81 +284,6 @@
      "name": "Buying Blind Denmark",
      "logo": "https://images.pluto.tv/channels/63c6a7544faf1c0007b496d7/colorLogoPNG.png",
      "url": "https://jmp2.uk/plu-63c6a7544faf1c0007b496d7.m3u8"
-    },
-    {
-     "name": "Camp Kulinaris",
-     "logo": "https://images.pluto.tv/channels/61c1dce2fb9ae40007d0ac15/colorLogoPNG.png",
-     "url": "https://jmp2.uk/plu-6400bf66dff38e00083f4ee8.m3u8"
-    },
-    {
-     "name": "Car Chase",
-     "logo": "",
-     "url": "https://jmp2.uk/plu-65a93be02fac9c00083cbac4.m3u8"
-    },
-    {
-     "name": "Caroline in the City",
-     "logo": "https://images.pluto.tv/channels/66a7aa44cd0d31000843942b/colorLogoPNG.png",
-     "url": "https://jmp2.uk/plu-66a7ab4dcd0d3100084395b4.m3u8"
-    },
-    {
-     "name": "CBS News 24/7",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/CBS_News_247_logo.svg/960px-CBS_News_247_logo.svg.png",
-     "url": "https://jmp2.uk/plu-6231e9b7f6deff00074674f4.m3u8"
-    },
-    {
-     "name": "Celeb Reality",
-     "logo": "",
-     "url": "https://jmp2.uk/plu-65788727a620e30008fe4d88.m3u8"
-    },
-    {
-     "name": "Chappelle's Show",
-     "logo": "https://images.pluto.tv/channels/65e976ad0d456100082d9b74/colorLogoPNG.png",
-     "url": "https://jmp2.uk/plu-65e9783b0d456100082d9e05.m3u8"
-    },
-    {
-     "name": "Cheaters",
-     "logo": "",
-     "url": "https://jmp2.uk/plu-651e67763fd33c0008f07170.m3u8"
-    },
-    {
-     "name": "Come Dine with Me",
-     "logo": "",
-     "url": "https://jmp2.uk/plu-65d724a9d8adfa00086c8ae9.m3u8"
-    },
-    {
-     "name": "Comedy Central",
-     "logo": "https://images.pluto.tv/channels/61c0989431084d0007eab12d/colorLogoPNG.png",
-     "url": "https://jmp2.uk/plu-61c0b550e0d3a700072b6a2a.m3u8"
-    },
-    {
-     "name": "COPS",
-     "logo": "https://i.imgur.com/J3XO6V2.png",
-     "url": "https://jmp2.uk/plu-6400be67219c4c00081755d3.m3u8"
-    },
-    {
-     "name": "Crime 360",
-     "logo": "https://i.imgur.com/IjtaG1m.png",
-     "url": "https://jmp2.uk/plu-6578875614fbe400086e319e.m3u8"
-    },
-    {
-     "name": "Crime Scene Solvers",
-     "logo": "",
-     "url": "https://jmp2.uk/plu-64268f52b065d900085eb42b.m3u8"
-    },
-    {
-     "name": "Dallas Cowboys Cheerleaders",
-     "logo": "https://i.imgur.com/73HlRCg.png",
-     "url": "https://jmp2.uk/plu-64e7715c4c5ed800081230e4.m3u8"
-    },
-    {
-     "name": "Dance Moms",
-     "logo": "",
-     "url": "https://jmp2.uk/plu-65788670b9adc40008025500.m3u8"
-    },
-    {
-     "name": "Dating Naked UK",
-     "logo": "https://images.pluto.tv/channels/692edc78d52ea9e4858cf78f/colorLogoPNG_1768226003744.png",
-     "url": "https://jmp2.uk/plu-692edd6bdb8695f63e14f3b9.m3u8"
     }
    ]
   },
@@ -541,19 +451,24 @@
      "url": "https://live.atlanticotelevision.com/hls/hi/index.m3u8"
     },
     {
+     "name": "Atrescine",
+     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Atrescine_logo.svg/960px-Atrescine_logo.svg.png",
+     "url": "http://45.130.161.15:8000/play/a00u/index.m3u8"
+    },
+    {
      "name": "Atrescine (1080i)",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Atrescine_logo.svg/960px-Atrescine_logo.svg.png",
      "url": "http://138.59.177.78:9999/play/a0fv/index.m3u8"
     },
     {
+     "name": "Atreseries Internacional",
+     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Atreseries_2020_logo.svg/960px-Atreseries_2020_logo.svg.png",
+     "url": "http://45.130.161.15:8000/play/a00h/index.m3u8"
+    },
+    {
      "name": "Atreseries Internacional (1080i)",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Atreseries_2020_logo.svg/960px-Atreseries_2020_logo.svg.png",
      "url": "http://45.5.117.57:8999/play/a0gk/index.m3u8"
-    },
-    {
-     "name": "Atreseries Internacional (576i)",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Atreseries_2020_logo.svg/960px-Atreseries_2020_logo.svg.png",
-     "url": "http://200.115.120.1:8000/play/ca0101/index.m3u8"
     },
     {
      "name": "AXN CEE Romania HD (576i)",
@@ -781,6 +696,11 @@
      "url": "https://cloudvideo.servers10.com:8081/8020/index.m3u8"
     },
     {
+     "name": "Durangaldeko Telebista",
+     "logo": "https://i.imgur.com/qdlW6cg.png",
+     "url": "https://nlb2-live.emitstream.com/hls/5f9asjsehd7gmyxsdpzu/master.m3u8"
+    },
+    {
      "name": "El 33 Originals",
      "logo": "https://i.imgur.com/frKCBTN.png",
      "url": "https://directes-tv-int.3catdirectes.cat/live-content/c33-super3-hls/master.m3u8"
@@ -1001,6 +921,11 @@
      "url": "https://janus.xpbroadcasting.com:8443/hls/popworld.m3u8"
     },
     {
+     "name": "Popular TV Cantabria",
+     "logo": "https://i.imgur.com/amgBFmH.png",
+     "url": "https://limited12.todostreaming.es/live/ptvcantabria-livestream.m3u8"
+    },
+    {
      "name": "Punt 3 Vall Uixó",
      "logo": "https://i.imgur.com/i9tsnhD.png",
      "url": "https://bit.controlstreams.com:5443/LiveApp/streams/punt3.m3u8"
@@ -1009,11 +934,6 @@
      "name": "Radio 3",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/RNE_Radio_3_2026.svg/500px-RNE_Radio_3_2026.svg.png",
      "url": "https://rtvelivestream.rtve.es/rtvesec/rne/rne3_main.m3u8"
-    },
-    {
-     "name": "Radio Carnaval TV",
-     "logo": "https://i.imgur.com/cdpbkSo.png",
-     "url": "https://eu1.servers10.com:8081/8116/index.m3u8"
     },
     {
      "name": "Real Madrid TV",
@@ -1119,16 +1039,6 @@
      "name": "Telemadrid HD",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/TeleMadrid.svg/960px-TeleMadrid.svg.png",
      "url": "https://live.telemadrid.cross-media.es/6389770581112/eu-central-1/6416060453001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiajI5YjgyLmVncmVzcy5haGc3NmwiLCJhY2NvdW50X2lkIjoiNjQxNjA2MDQ1MzAwMSIsImVobiI6ImxpdmUudGVsZW1hZHJpZC5jcm9zcy1tZWRpYS5lcyIsImlzcyI6ImJsaXZlLXBsYXliYWNrLXNvdXJjZS1hcGkiLCJzdWIiOiJwYXRobWFwdG9rZW4iLCJhdWQiOlsiNjQxNjA2MDQ1MzAwMSJdLCJqdGkiOiI2Mzg5NzcwNTgxMTEyIn0.kqriAMUkHT6m0V6wkCHJum_EUyL4PAi1zJMKlfmYHEU/playlist-hls.m3u8"
-    },
-    {
-     "name": "Telemino",
-     "logo": "https://i.imgur.com/8hWehAQ.png",
-     "url": "https://laregionlive.flumotion.cloud/laregionlive/smil:channel1.smil/playlist.m3u8"
-    },
-    {
-     "name": "Teleonuba",
-     "logo": "https://i.imgur.com/cHMfmO7.png",
-     "url": "https://5f71743aa95e4.streamlock.net:1936/Teleonuba/endirecto/playlist.m3u8"
     }
    ]
   },
@@ -1251,11 +1161,6 @@
      "url": "https://d8975dc3.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9CbG9vbWJlcmdUVlBsdXNfSExT/playlist.m3u8"
     },
     {
-     "name": "CBS News 24/7",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/CBS_News_247_logo.svg/960px-CBS_News_247_logo.svg.png",
-     "url": "https://jmp2.uk/plu-6231e9b7f6deff00074674f4.m3u8"
-    },
-    {
      "name": "CNBC",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/b/bc/CNBC_2025.svg",
      "url": "https://amg01079-nbcuuk-amg01079c2-samsung-gb-1258.playouts.now.amagi.tv/playlist.m3u8"
@@ -1284,6 +1189,11 @@
      "name": "NBC News NOW",
      "logo": "https://i.imgur.com/JZt2qh5.png",
      "url": "https://d1si3n1st4nkgb.cloudfront.net/10502/88896001/hls/master.m3u8?ads.xumo_channelId=88896001"
+    },
+    {
+     "name": "CBS News 24/7",
+     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/CBS_News_247_logo.svg/960px-CBS_News_247_logo.svg.png",
+     "url": "https://cbsn-us-vtt.cbsnstream.cbsnews.com/out/v1/ef868690d34144509eda696884bf1619/master.m3u8"
     },
     {
      "name": "CBS News Baltimore",
@@ -1701,11 +1611,6 @@
      "url": "http://41.180.140.146:4202/bysid/6972"
     },
     {
-     "name": "CBeebies Asia Vietnam",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/b/b5/CBeebies_2023.svg?utm_source=es.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
-     "url": "http://antm.dynu.net:14285/rtp/232.84.3.200:11122"
-    },
-    {
      "name": "Celeb TV UK",
      "logo": "https://phil.rocks/wp-content/uploads/2026/12/Logo-transparent1.png",
      "url": "https://tv.phil.rocks/live/stream.m3u8"
@@ -1751,6 +1656,11 @@
      "url": "http://85.237.89.70:9590/uk-s/Discovery-Channel/index.m3u8"
     },
     {
+     "name": "Discovery Science Europe UK",
+     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Discovery_Science_2017_Logo.svg/960px-Discovery_Science_2017_Logo.svg.png",
+     "url": "http://85.237.89.70:9590/uk-s/Discovery-Science/index.m3u8"
+    },
+    {
      "name": "Disney Channel EMEA",
      "logo": "https://upload.wikimedia.org/wikipedia/commons/3/3d/2022_Disney_Channel_logo.svg",
      "url": "http://5.57.74.130/Disney/index.m3u8"
@@ -1774,6 +1684,11 @@
      "name": "ENT Family",
      "logo": "https://static.elektamedia.com/ch/entf.png",
      "url": "https://cdn.global.elektamedia.com/live/c7eds/ENT_Family/SA_LIVE_hls_enc/master.m3u8"
+    },
+    {
+     "name": "Eurochannel",
+     "logo": "https://i.imgur.com/yXAtmI6.png",
+     "url": "http://45.130.161.15:8000/play/a019/index.m3u8"
     },
     {
      "name": "Eurovision Sport",
@@ -1861,9 +1776,9 @@
      "url": "https://amg01753-narrativeuk-amg01753c2-lg-gb-1832.playouts.now.amagi.tv/playlist/amg01753-narrativeuk-greatchristmas-lggb/playlist.m3u8"
     },
     {
-     "name": "Hellenic TV",
-     "logo": "https://i.imgur.com/NE7ddhC.png",
-     "url": "https://l5.cloudskep.com/hellenictv/htv/playlist.m3u8"
+     "name": "Hala London",
+     "logo": "https://i.imgur.com/bM4VZDH.png",
+     "url": "https://halalondon-live.ercdn.net/halalondon/halalondon.m3u8"
     },
     {
      "name": "Hobby Maker",
@@ -1889,11 +1804,6 @@
      "name": "iHypnosis TV",
      "logo": "https://tv.ihypnosis.org.uk/logo.png",
      "url": "https://tv.ihypnosis.org.uk/live/index.m3u8"
-    },
-    {
-     "name": "Iran International",
-     "logo": "https://i.imgur.com/55RpaF3.png",
-     "url": "https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8"
     }
    ]
   }
