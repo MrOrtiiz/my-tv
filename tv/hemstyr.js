@@ -736,14 +736,6 @@ var HemStyr = (function () {
       },
       prognos: function () { return info.fc; },
       vaderKalla: function () { var w = state(weatherId()); return w ? (/smhi/i.test(w.entity_id + ' ' + (attr(w).attribution || '')) ? 'SMHI' : String(attr(w).attribution || '').split(/[,.]/)[0]) : ''; },
-      nastaHandelse: function () {
-        for (var j = 0, evs = synliga(info.cal); j < evs.length; j++) {
-          var ev = evs[j], end = new Date(ev.end);
-          if (!isNaN(end.getTime()) && String(ev.end).length > 10 && end.getTime() < Date.now()) continue;
-          return whenText(ev) + ' ' + (ev.summary || 'Händelse');
-        }
-        return '';
-      },
       batteri: function () { return els.batt && els.batt.style.display !== 'none' ? els.batt.innerHTML : ''; },
       oppna: function (k) { openGroup(k, true); }, kort: openSheet, anpassa: anpassaMedKod, stangKort: function () { closeSheet(true); },
       inredning: husAndringar, sparaInredning: function (a) { hus.scen = null; husSparaMobler(a); },

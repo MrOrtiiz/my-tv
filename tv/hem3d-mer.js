@@ -5,7 +5,7 @@
  *
  *   kontakt    (2) lägenheten står kvar när Home Assistant tappas, med bandet "Ingen kontakt, försöker igen"
  *   folk       (5) vilka som är hemma på startsidan, och (9) Hemma som hel sida
- *   mys        (6) en scen på startsidan i stället för El och nät (som finns under Allt)
+ *   mys        (6) en scen på sidan Ljus
  *   kalender, kameror  (9) hela sidor
  *   fart       (10) mäter hur fort plattan ritar (Anpassa → Mät farten)
  *   ropa       (11) säger en text i Google-högtalarna (tts.speak, som i tools/ha/orti-paminnelse.yaml) och på TV:arna (tv/ropa.js)
@@ -100,14 +100,10 @@ var Hem3DMer = function (T) {
     if (varm.length) H().call('light', 'turn_on', {entity_id: T.ids(varm), brightness_pct: 30, color_temp_kelvin: 2700});
     if (ovr.length) H().call('light', 'turn_on', {entity_id: T.ids(ovr), brightness_pct: 30});
   }
-  function ritaMys() {
-    var s = mysScen(), k = s ? H().name(s) : 'Mys', finns = !!s || mysLampor().length > 0;
-    n.mys.style.display = finns ? '' : 'none';
-    n.ropa.style.display = hogtalare().length ? '' : 'none';
-    if (k === sist.mys) return;
-    sist.mys = k; tom(n.mys); n.mys.appendChild(ikon('scene')); n.mys.appendChild(el('span', '', k));
-    if (!n.ropa.firstChild) { n.ropa.appendChild(ikon('ropa')); n.ropa.appendChild(el('span', '', 'Ropa')); }
-  }
+  /** Knappen Mys på sidan Ljus (Yuri 2026-12-31: bort från startsidan, "jag ska komma åt de via kalendern och ljus"): [namn, scenens id, kör], eller null utan lampor. */
+  function mysKnapp() { var s = mysScen(); return s || mysLampor().length ? [s ? H().name(s) : 'Mys', s ? s.entity_id : '', mys] : null; }
+  /** Ropa: bara när det finns högtalare. */
+  function ritaRopa() { n.ropa.style.display = hogtalare().length ? '' : 'none'; }
 
   // MARK: - 9. Kalendern, en vecka i taget
 
@@ -655,11 +651,12 @@ var Hem3DMer = function (T) {
     bred: function (v) { return v === 'lista' ? !!(lKonto() && lKonto().h && lUrl()) : !!this.BRED[v]; },
     bygg: function () {
       n.band = el('div', 'h3-glas m3-band'); n.band.style.display = 'none'; n.band.setAttribute('role', 'status'); n.band.onclick = function () { H().forsok(); }; n.yta.appendChild(n.band);
-      n.mys = knapp('h3-pill h3-glas', '', mys); n.ropa = knapp('h3-pill h3-glas', '', function () { rop.svar = ''; T.visaVy('ropa'); }, 'Ropa i huset');
-      n.botten.appendChild(n.mys); n.botten.appendChild(n.ropa);
+      n.ropa = knapp('h3-pill h3-glas', '', function () { rop.svar = ''; T.visaVy('ropa'); }, 'Ropa i huset');
+      n.ropa.appendChild(ikon('ropa')); n.ropa.appendChild(el('span', '', 'Ropa')); n.botten.appendChild(n.ropa);
       n.stad = el('div', 'h3-elp'); n.hus.appendChild(n.stad);
     },
-    rita: function () { var b = this.bred(T.vy()); if (b !== sist.bred) { sist.bred = b; T.klass(); } ritaKontakt(); ritaMys(); ritaStad(); },
+    mys: mysKnapp,
+    rita: function () { var b = this.bred(T.vy()); if (b !== sist.bred) { sist.bred = b; T.klass(); } ritaKontakt(); ritaRopa(); ritaStad(); },
     lamnar: function (v) { if (v === 'stadning') { std.val = {}; std.svar = ''; } if (v === 'kalender') kal.vecka = 0; if (v === 'sparade') spa.svar = ''; },
     bakat: function (v) { if (v === 'sparade') { tillbaka(); return true; } return false; },
     visaKamera: function (id) { kam.val = id; T.visaVy('kameror'); },

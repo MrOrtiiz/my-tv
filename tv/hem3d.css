@@ -83,6 +83,10 @@
 .h3.natt .h3-scen { background: rgba(255, 255, 255, 0.13); }
 .h3-media { left: 1454px; top: 1010px; width: 430px; height: 138px; padding: 24px; display: flex; align-items: center; }
 .h3-media .h3-rumtx { margin-left: 18px; }
+.h3-media.liten { left: auto; right: 36px; top: 1076px; width: auto; height: 72px; padding: 0 28px 0 22px; border-radius: 36px; } .h3-media.liten .h3-rumtx { margin-left: 12px; } .h3-media.liten .h3-rumnamn { font-size: 25px; font-weight: 600; line-height: 72px; }
+.h3-media.stor { top: 806px; height: 342px; padding: 0; display: block; } .h3-media.stor .h3-rumtx { position: absolute; left: 26px; right: 26px; top: 242px; margin: 0; } .h3-media.stor .h3-rumnamn { font-size: 31px; line-height: 40px; }
+.h3-media.stor .h3-spela { position: absolute; left: 283px; top: 76px; width: 96px; height: 96px; border-radius: 48px; } .h3-media.stor .h3-spela .h3-ic { width: 44px; height: 44px; margin: 26px; }
+.h3-media.vaxla { transform-origin: 100% 100%; animation: h3vaxla 0.32s ease-out; } @keyframes h3vaxla { from { opacity: 0; transform: scale(0.86); } to { opacity: 1; transform: none; } }
 .h3-omslag { flex: none; width: 90px; height: 90px; border-radius: 22px; overflow: hidden; color: #FFFFFF; background: linear-gradient(145deg, #487C9C, #0C2033); }
 .h3-omslag img { width: 90px; height: 90px; object-fit: cover; display: block; }
 .h3-omslag .h3-ic { width: 46px; height: 46px; margin: 22px; }
@@ -92,7 +96,6 @@
 .h3-botten { position: absolute; left: 560px; right: 500px; top: 1076px; display: flex; justify-content: center; }
 .h3-pill { display: flex; align-items: center; height: 72px; margin: 0 8px; padding: 0 28px 0 22px; border-radius: 36px; font-size: 25px; font-weight: 600; white-space: nowrap; min-width: 0; }
 .h3-pill .h3-ic { width: 32px; height: 32px; margin-right: 12px; }
-.h3-klipp { overflow: hidden; text-overflow: ellipsis; max-width: 470px; }
 
 .h3-lapp { position: absolute; z-index: 1; display: flex; align-items: center; height: 60px; padding: 0 22px 0 7px; border-radius: 30px; font-size: 24px; font-weight: 600; white-space: nowrap; box-sizing: border-box;
   color: #0C2033; background: rgba(255, 255, 255, 0.90); box-shadow: var(--knapp), 0 8px 20px rgba(20, 44, 68, 0.20) !important; }
@@ -397,3 +400,5 @@
 .h3-vader.paus .h3-vfoto *, .h3-vfoto.stilla * { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .h3-vfoto * { animation: none !important; } }
 .h3-radk { position: relative; } .h3-antal { position: absolute; left: 50%; top: 4px; margin-left: 8px; box-sizing: border-box; min-width: 32px; height: 32px; padding: 0 8px; border-radius: 16px; background: #E5352B; color: #FFFFFF; font-size: 20px; line-height: 32px; font-weight: 700; text-align: center; }   /* antalet hemma, som siffran på en app */
+.h3-media.liten .h3-omslag { width: 32px; height: 32px; border-radius: 0; color: inherit; background: none !important; } .h3-media.liten .h3-omslag:after { display: none; } .h3-media.liten .h3-omslag .h3-ic { width: 32px; height: 32px; margin: 0; }
+.h3-media.stor .h3-omslag { position: absolute; left: 24px; top: 24px; width: 206px; height: 206px; border-radius: 28px; } .h3-media.stor .h3-omslag img { width: 206px; height: 206px; } .h3-media.stor .h3-omslag .h3-ic { width: 96px; height: 96px; margin: 55px; }

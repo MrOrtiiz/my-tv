@@ -60,7 +60,7 @@ async def main():
     await klick('.hs-card .hs-x'); await bild('valj-efter'); rec('välj: bara den valda syns', 'Budgetmöte' not in await txt('.m3-vecka') and 'Fotbollsträning' in await txt('.m3-vecka'))
     await klick('.m3-kvalj'); [await klick('.hs-kod-k', x) for x in '2580']; await klick('.hs-valj-rad', 'Familjen'); await klick('.hs-card .hs-x'); await bild('valj-inga')
     rec('välj: inga valda säger det, knappen finns kvar', 'Inga kalendrar är valda' in await txt('.m3-vecka') and 'Välj kalendrar' in await txt('.m3-ktopp'))
-    await rad('Hem'); rec('välj: startsidans nästa händelse följer valet', 'Fotbollsträning' not in await txt('.m3-nasta'), await txt('.m3-nasta')); rec('välj: Kalender finns kvar i menyn', 'Kalender' in await txt('.h3-rad'))
+    await rad('Hem'); rec('startsidan har ingen kalenderknapp', 'Fotbollsträning' not in await txt('.h3-botten'), await txt('.h3-botten')); rec('välj: Kalender finns kvar i menyn', 'Kalender' in await txt('.h3-rad'))
     for l in ('morkt', 'natt'):
         await ev("HemStyr.lage('%s')" % l); await vanta(800); await rad('Kalender'); await klick('.m3-kvalj'); [await klick('.hs-kod-k', x) for x in '2580']; await bild('valj-' + l); await klick('.hs-card .hs-x'); await bild('valj-sida-' + l)
     # Kalenderns fönster i de andra stilarna

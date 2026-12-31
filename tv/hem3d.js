@@ -142,9 +142,7 @@ var Hem3D = (function () {
     n.media = el('div', 'h3-kort h3-glas h3-media');
     n.yta.appendChild(n.media);
     n.botten = el('div', 'h3-botten');
-    n.nasta = knapp('h3-pill h3-glas m3-nasta', '', function () { if (VYER.kalender) visaVy('kalender'); else H.oppna('kalender'); }, 'Öppna kalendern');
     n.slack = knapp('h3-pill h3-glas', '', slackAllt);
-    n.botten.appendChild(n.nasta);
     n.botten.appendChild(n.slack);
     n.yta.appendChild(n.botten);
     n.vy = el('div', 's3-vy');
@@ -465,11 +463,15 @@ var Hem3D = (function () {
     var g = H.grupper().media_player || [], s = null, i;
     for (i = 0; i < g.length && !s; i++) if (g[i].state === 'playing') s = g[i];
     for (i = 0; i < g.length && !s; i++) if (g[i].state === 'paused') s = g[i];
-    var at = s ? s.attributes || {} : {}, art = s ? H.artUrl(s) : '', t = s ? at.media_title || at.app_name || H.name(s) : 'Inget spelas';
-    var u = s ? [at.media_artist, H.name(s)].filter(function (x) { return x && x !== t; }).join(', ') : 'Välj musik eller tv', k = t + u + art + (s ? s.state : '');
+    var at = s ? s.attributes || {} : {}, art = s ? H.artUrl(s) : '', t = s ? at.media_title || at.app_name || H.name(s) : 'Musik';
+    var u = s ? [at.media_artist, H.name(s)].filter(function (x) { return x && x !== t; }).join(', ') : '', k = t + u + art + (s ? s.state : '');
     n.media.style.display = g.length ? '' : 'none';
     if (k === sist.media) return;
     sist.media = k;
+    // Tre storlekar (Yuri 2026-12-31): en liten knapp när inget spelas, stor med omslaget när något spelas, mellan när det är pausat
+    var stl = !s ? ' liten' : s.state === 'playing' ? ' stor' : '';
+    if (stl !== sist.mediaStl) { n.media.className = 'h3-kort h3-glas h3-media' + stl; if (sist.mediaStl !== undefined) { void n.media.offsetWidth; n.media.className += ' vaxla'; } sist.mediaStl = stl; }
+    n.media.setAttribute('role', 'button'); n.media.setAttribute('aria-label', s ? t : 'Inget spelas, välj musik eller tv');
     tom(n.media);
     n.media.onclick = function () { valdM = s ? s.entity_id : ''; visaVy('media'); };
     var o = el('div', 'h3-omslag');
@@ -478,7 +480,7 @@ var Hem3D = (function () {
     n.media.appendChild(o);
     var tx = el('div', 'h3-rumtx');
     tx.appendChild(el('div', 'h3-rumnamn', t));
-    tx.appendChild(el('div', 'h3-under', u));
+    if (u) tx.appendChild(el('div', 'h3-under', u));
     n.media.appendChild(tx);
     if (s) {
       var b = knapp('h3-spela', '', function () { H.call('media_player', 'media_play_pause', {entity_id: s.entity_id}); }, s.state === 'playing' ? 'Pausa' : 'Spela');
@@ -565,13 +567,10 @@ var Hem3D = (function () {
     if (sist.batt !== b) { sist.batt = b; n.batt.innerHTML = b.indexOf('⚡') < 0 ? b : b.replace('⚡', '') + ', laddar'; }
   }
   function ritaBotten() {
-    var ev = H.nastaHandelse(), k = ev + '|' + H.tanda();
+    var k = 't' + H.tanda();
     if (k === sist.botten) return;
     sist.botten = k;
-    tom(n.nasta); tom(n.slack);
-    n.nasta.style.display = ev ? '' : 'none';
-    n.nasta.appendChild(ikon('calendar'));
-    n.nasta.appendChild(el('span', 'h3-klipp', ev));
+    tom(n.slack);
     n.slack.style.display = H.tanda() ? '' : 'none';
     n.slack.appendChild(ikon('power'));
     n.slack.appendChild(el('span', '', 'Släck allt'));
@@ -1789,8 +1788,8 @@ var Hem3D = (function () {
     if (rest.length) grp.push(['', grp.length ? 'Övrigt' : 'Lampor', rest]);
     if (ny) { ordning = {}; for (i = 0; i < grp.length; i++) ordning[grp[i][1]] = i + (grp[i][0] && H.rumLjus(grp[i][0]).n ? 0 : 100); }
     grp.sort(function (a, b) { return (ordning[a[1]] || 0) - (ordning[b[1]] || 0); });
-    var sc = H.scener().slice(0, 5);
-    var k = JSON.stringify([grp.map(function (g) { return [g[1], g[2].map(function (s) { return [s.entity_id, s.state, s.attributes.brightness]; })]; }), sc.length]);
+    var my = mer && mer.mys ? mer.mys() : null, sc = H.scener().filter(function (s) { return !my || s.entity_id !== my[1]; }).slice(0, my ? 4 : 5);
+    var k = JSON.stringify([my && my[0], grp.map(function (g) { return [g[1], g[2].map(function (s) { return [s.entity_id, s.state, s.attributes.brightness]; })]; }), sc.length]);
     return {k: k, rita: function (e) {
       var kort = el('div', 'h3-glas s3-hoger'), lista = el('div', 's3-lista'), f = el('div', 's3-scener');
       for (i = 0; i < grp.length; i++) (function (g) {
@@ -1803,6 +1802,7 @@ var Hem3D = (function () {
         lista.appendChild(rad);
       })(grp[i]);
       kort.appendChild(lista); e.appendChild(kort);
+      if (my) { var mk = knapp('h3-pill h3-glas', '', my[2]); mk.appendChild(ikon('scene')); mk.appendChild(el('span', '', my[0])); f.appendChild(mk); }
       for (i = 0; i < sc.length; i++) (function (s) {
         f.appendChild(knapp('h3-pill h3-glas', H.name(s), function () { H.call(s.entity_id.split('.')[0], 'turn_on', {entity_id: s.entity_id}); }));
       })(sc[i]);

@@ -21,7 +21,7 @@
 .borta .m3-ansikte { opacity: 0.38; }
 
 /* Knapparna längst ner: händelsen får ge plats åt de andra */
-.h3-botten { left: 580px; right: 480px; } .h3-botten .h3-pill { flex: none; } .h3-botten .m3-nasta { flex: 0 1 auto; } .h3-botten .m3-nasta .h3-klipp { max-width: 330px; }
+.h3-botten { left: 580px; right: 480px; } .h3-botten .h3-pill { flex: none; }
 
 /* 9. Sidor i hela bredden */
 .s3-bred .h3-hus, .s3-bred .h3-snurra { display: none; }
