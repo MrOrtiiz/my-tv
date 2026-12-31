@@ -57,6 +57,8 @@ async def main():
         rec('nattläget: den pratar inte', await ev("__n.tal.length") == 0, await ev("__n.tal"))
         await ev("Orti.say('Påminnelse: flyget', true)"); await pg.wait_for_timeout(700)
         rec('nattläget: kalenderns påminnelser hörs', await ev("__n.tal.length") == 1, await ev("__n.tal"))
+        await ev(nytt); await ev("window.__on=null"); await ev(wake); await pg.wait_for_timeout(500)
+        rec('nattläget: väckordet startar inget', await ev("window.__on===null && __n.done>0"))
         rec('inga JavaScript-fel', not errs, errs[:3])
         await br.close()
     print('%d av %d' % (sum(R), len(R))); sys.exit(0 if all(R) else 1)
