@@ -1750,7 +1750,7 @@ var HemStyr = (function () {
     if (!window.FMTVAndroid) return;      // webben: bara i samtalet
     try { if (FMTVAndroid.rorelseVaken) FMTVAndroid.rorelseVaken(); } catch (e) {}
     if (vila.on) setVila(false);
-    if (!(window.Orti && Orti.say && Orti.say(text)) && window.FreeMyTV && FreeMyTV.toast) FreeMyTV.toast(text);
+    if (!(window.Orti && Orti.say && Orti.say(text, true)) && window.FreeMyTV && FreeMyTV.toast) FreeMyTV.toast(text);
   }
 
   // MARK: - Kalendern (2026-12-19): ett tryck på kalendern öppnar de kommande 30 dagarna, dag för dag
@@ -3117,7 +3117,10 @@ var HemStyr = (function () {
   }
 
   function wake() {
-    if (voice.run) return;   // redan igång
+    // Redan igång (ordet hördes igen medan svaret tas fram): lyssna efter ordet direkt igen. Annars skickade appen ljud
+    // som ingen tog emot i 12 sekunder, och nästa "Hej ORTI" hördes inte (2026-12-31).
+    if (voice.run) { hejDone(); return; }
+    if (window.Orti && Orti.isSpeaking && Orti.isSpeaking() && Orti.stop) Orti.stop();   // man får avbryta; och den lyssnar inte på sig själv
     build();   // samtalet förs i panelen också när den inte syns
     // En skärmsläckare (Command Center, bilderna …) går undan, så att ugglan syns.
     if (!opened && window.FreeMyTV && FreeMyTV.poke) { try { FreeMyTV.poke(); } catch (e) {} }
@@ -3152,7 +3155,7 @@ var HemStyr = (function () {
         var text = d.stt_output && d.stt_output.text;
         if (voice.wait && voice.wait.parentNode) voice.wait.parentNode.removeChild(voice.wait);
         voice.wait = null;
-        if (!text) { say('orti bad', 'Jag hörde inget.'); speak('Jag hörde inget.'); voiceFinish(); return; }
+        if (!text) { say('orti bad', 'Jag hörde inget.'); voiceFinish(); return; }   // bara i text: ofta har tv:n väckt den (2026-12-31)
         say('me', text);
         if (egetTal(text, true)) { if (voice.run) Hass.request({type: 'unsubscribe_events', subscription: voice.run}); voiceFinish(); return; }   // avbryter Home Assistants eget svar
         voice.wait = say('orti wait', '…');
@@ -3167,7 +3170,7 @@ var HemStyr = (function () {
       } else if (ev.type === 'error') {
         var code = d.code || '', m = d.message || code;
         say('orti bad', code === 'stt-no-text-recognized' ? 'Jag hörde inget.' : 'Det gick inte: ' + m);
-        speak(code === 'stt-no-text-recognized' ? 'Jag hörde inget.' : 'Det gick inte just nu.');
+        if (code !== 'stt-no-text-recognized') speak('Det gick inte just nu.');
         voiceFinish();
       } else if (ev.type === 'run-end') {
         voiceFinish();
