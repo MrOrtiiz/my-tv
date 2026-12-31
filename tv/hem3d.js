@@ -1903,7 +1903,7 @@ var Hem3D = (function () {
     for (i = 0; i < l.length && !s; i++) if (l[i].state === 'playing') s = l[i];
     for (i = 0; i < l.length && !s; i++) if (H.isOn(l[i])) s = l[i];
     s = s || l[0];
-    var k = valdM + JSON.stringify(l.map(function (x) { var a = x.attributes || {}; return [x.entity_id, x.state, a.media_title, a.media_artist, a.volume_level, a.is_volume_muted, a.source, H.artUrl(x)]; }));
+    var k = valdM + JSON.stringify(l.map(function (x) { var a = x.attributes || {}; return [x.entity_id, x.state, a.media_title, a.media_artist, a.volume_level, a.is_volume_muted, a.source, H.artUrl(x)]; })) + (mer && mer.musNyckel ? mer.musNyckel() : '');
     return {k: k, rita: function (e) {
       if (!s) { e.appendChild(el('div', 'h3-glas s3-spelar', 'Inga högtalare eller tv-apparater i Home Assistant.')); return; }
       var a = s.attributes || {}, id = s.entity_id, on = H.isOn(s), tv = H.kind(s) === 'tv', art = H.artUrl(s), v = el('div', 'h3-glas s3-spelar'), o = el('div', 's3-omslag'), im;
@@ -1927,6 +1927,7 @@ var Hem3D = (function () {
         satt: function (x) { H.call('media_player', 'volume_set', {entity_id: id, volume_level: x / 100}); }}));
       e.appendChild(v);
       var h = el('div', 'h3-glas s3-hoger'), li = el('div', 's3-lista'), src = a.source_list || [];
+      if (mer && mer.musRuta) mer.musRuta(li, function (id) { valdM = id; });
       li.appendChild(el('div', 's3-grupp', 'Högtalare och tv'));
       for (i = 0; i < l.length; i++) (function (x) {
         var r = knapp('s3-spelare' + (x === s ? ' vald' : ''), '', function () { valdM = x.entity_id; rita(H); }, H.name(x)), t = el('div', 'h3-rumtx'), xa = x.attributes || {}, ob = el('div', 'h3-omslag');

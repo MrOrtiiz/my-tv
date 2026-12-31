@@ -10,6 +10,7 @@
  *   fart       (10) mäter hur fort plattan ritar (Anpassa → Mät farten)
  *   ropa       (11) säger en text i Google-högtalarna (tts.speak, som i tools/ha/orti-paminnelse.yaml) och på TV:arna (tv/ropa.js)
  *   stada      (14) dammsugaren i valda rum (vacuum.clean_area)
+ *   musik      välj var Spotify ska spela, och starta det (Spotcast i Home Assistant), även med röst ("spela jazz i köket")
  *   lista      (16) Hemmalistan: samma inköpslista som i telefonen, med röst ("lägg till mjölk på listan")
  *   sparade    (20) flera inredningar att byta mellan (Prefs 'hus.sparade', i valvet)
  */
@@ -220,13 +221,23 @@ var Hem3DMer = function (T) {
       setTimeout(function () { var l = tvr.svar[id]; delete tvr.svar[id]; l.forEach(function (n) { if (tvr.appar.indexOf(n) < 0) tvr.appar.push(n); }); if (l.length) T.rita(); }, 1500);
     });
   }
+  /** Vilken integration varje enhet hör till (cast, samsungtv …): hämtas en gång, och på nytt efter ett fel eller när sidan Musik öppnas. */
+  function plHamta(om) {
+    if (!window.Hass || Hass.status() !== 'ok' || tvr.plVantar || (tvr.pl && !om) || Date.now() - (tvr.plT || 0) < 20000) return;
+    tvr.plVantar = true; tvr.plT = Date.now();
+    H().request({type: 'config/entity_registry/list_for_display'}, function (fel, r) {
+      tvr.plVantar = false;
+      if (fel || !r || !r.entities) return;
+      var pl = {}; r.entities.forEach(function (x) { pl[x.ei] = x.pl; }); tvr.pl = pl; T.rita();
+    });
+  }
   function tvLyssna() {
     if (!window.Hass || Hass.status() !== 'ok') return;
     if (!tvr.lyssnar) tvr.lyssnar = Hass.stream({type: 'subscribe_events', event_type: 'orti_ropa_svar'}, function (fel, ev) {
       if (fel) { tvr.lyssnar = 0; return; }
       var d = (ev && ev.data) || {}, l = tvr.svar[d.id]; if (l && d.namn && l.indexOf(d.namn) < 0) l.push(String(d.namn));
     }) || 0;
-    if (!tvr.pl) { tvr.pl = {}; H().request({type: 'config/entity_registry/list_for_display'}, function (fel, r) { if (fel || !r || !r.entities) { tvr.pl = null; return; } r.entities.forEach(function (x) { tvr.pl[x.ei] = x.pl; }); }); }
+    plHamta();
   }
   /** Samma tv? "The Frame" och "The Frame Art", "Projektorn" och "Projektorn (Freestyle)". */
   function sammaTv(a, b) { a = a.toLowerCase(); b = b.toLowerCase(); return a === b || (Math.min(a.length, b.length) > 3 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0)); }
@@ -320,6 +331,107 @@ var Hem3DMer = function (T) {
     var i = el('input', 'm3-falt'); i.type = typ || 'text'; i.placeholder = tips; i.setAttribute('aria-label', tips); i.setAttribute('enterkeyhint', 'done'); i.setAttribute('autocomplete', 'off');
     i.onkeydown = function (ev) { if (ev.keyCode === 13) { ev.preventDefault(); if (i.value.trim()) klar(i.value.trim()); } else if (ev.keyCode !== 27) ev.stopPropagation(); };
     return i;
+  }
+
+  // MARK: - Välj var musiken ska spela
+  // (Yuri 2026-12-31: "så att jag kan välja vilka enheter som ska spela musik"). Spotify startas av Home Assistants Spotcast, som väcker
+  // en Google-högtalare fast inget spelas. Ett Spotify-konto spelar på en enhet i taget, men en högtalargrupp ur appen Google Home räknas
+  // som en enhet och dyker upp här av sig själv. Telefoner och tv syns när Spotify är öppet på dem (Spotcasts egna enheter).
+
+  var mus = {val: '', svar: '', fel: false, vantar: false, nr: 0, listor: null, fragad: 0, ruta: null};
+  mus.val = las('hem3d.spelapa') || '';
+  function musNamn(s) { return H().name(s).replace(/^Spotcast \(.*?\) - /, ''); }
+  function musMal() {
+    var pl = tvr.pl || {}, l = (H().grupper().media_player || []).filter(function (s) { return s.state !== 'unavailable' && (pl[s.entity_id] === 'cast' || pl[s.entity_id] === 'spotcast'); }), cast = {};
+    l.forEach(function (s) { if (pl[s.entity_id] === 'cast') cast[musNamn(s).toLowerCase()] = 1; });
+    return l.filter(function (s) { return pl[s.entity_id] === 'cast' || !cast[musNamn(s).toLowerCase()]; }).sort(function (a, b) { return musNamn(a).localeCompare(musNamn(b), 'sv'); });
+  }
+  function musVar(s) { return ((tvr.pl || {})[s.entity_id] === 'spotcast' ? 'på ' : 'i ') + musNamn(s); }   // i Matsal, på iPad
+  /** Minns valet; bilden, knapparna och volymen till vänster följer med. */
+  function musMinns(s) { mus.val = s.entity_id; spara('hem3d.spelapa', mus.val); if (mus.folj) mus.folj(mus.val); }
+  function musHitta(id) { return musMal().filter(function (s) { return s.entity_id === id; })[0] || null; }
+  /** Enheten där Spotify spelar just nu, annars null. */
+  function musSpelar() { return musMal().filter(function (s) { return s.state === 'playing' && /spotify/i.test((s.attributes || {}).app_name || ''); })[0] || null; }
+  function musVald() { var nu = mus.vantar ? null : musSpelar(); return nu || musHitta(mus.val); }
+  /** Kör en av Spotcasts tjänster på enheten; klar(svar) när den är framme eller har misslyckats. */
+  function musKor(tjanst, data, s, gor, klart, klar) {
+    var nr = ++mus.nr;
+    data.media_player = {entity_id: [s.entity_id]};
+    musMinns(s); mus.vantar = true; mus.fel = false; mus.svar = gor + ' …'; T.rita();
+    H().request({type: 'call_service', domain: 'spotcast', service: tjanst, service_data: data}, function (fel) {
+      var t = fel ? 'Det gick inte: ' + (typeof fel === 'string' ? fel : fel.message || fel.code || 'okänt fel') : klart;
+      if (nr === mus.nr) { mus.vantar = false; mus.fel = !!fel; mus.svar = t; T.rita(); }   // ett nyare val äger rutan
+      if (klar) klar(t);
+    });
+  }
+  /** Flyttar det som spelas, eller fortsätter med det som spelades sist. */
+  function musFlytta(s, klar) { musKor('transfer_playback', {}, s, musSpelar() ? 'Flyttar musiken till ' + musNamn(s) : 'Startar musiken ' + musVar(s), 'Musiken spelar ' + musVar(s) + '.', klar); }
+  function musValj(s) {
+    var nu = musSpelar();
+    if (nu && nu.entity_id !== s.entity_id) { musFlytta(s); return; }
+    musMinns(s); mus.svar = ''; T.rita();
+  }
+  /** Spelar vad = {uri, n} (en spellista) eller en text att söka på. */
+  function musSpela(vad, s, vol, klar) {
+    var n1 = vad.n || vad, d = vad.uri ? {spotify_uri: vad.uri} : {search_term: vad, item_types: ['playlist', 'artist', 'album', 'track']};
+    if (!s) { mus.fel = true; mus.svar = 'Välj först var musiken ska spela.'; T.rita(); return; }
+    if (vol) d.data = {volume: vol};
+    musKor(vad.uri ? 'play_media' : 'play_from_search', d, s, 'Startar ' + n1 + ' ' + musVar(s), 'Spelar ' + n1 + ' ' + musVar(s) + '.', klar);
+  }
+  function musListor() {
+    if (mus.listor || Date.now() - mus.fragad < 60000) return;
+    mus.fragad = Date.now();
+    H().request({type: 'spotcast/playlists', limit: 12}, function (fel, r) {
+      if (fel || !r || !r.playlists) return;
+      mus.listor = r.playlists.filter(function (x) { return x && x.uri && x.name; }).slice(0, 12).map(function (x) { return {uri: x.uri, n: x.name}; }); T.rita();
+    });
+  }
+  function musNyckel() { var v = musVald(); return JSON.stringify([mus.svar, mus.fel, mus.vantar, mus.listor && mus.listor.length, v && v.entity_id, musMal().map(function (s) { return [s.entity_id, musNamn(s)]; })]); }
+  /** Överst på sidan Musik. Utan Spotcast eller högtalare: inget. */
+  function musRuta(li, folj) {   // folj(id): enheten som visas till vänster
+    mus.folj = folj;
+    plHamta(true);
+    var l = musMal(), v = musVald(), p, r;
+    if (!l.length) return;
+    musListor();
+    rubrik(li, 'Spela musiken på'); p = el('div', 's3-kallor');
+    l.forEach(function (s) { p.appendChild(chip(musNamn(s), !!v && v.entity_id === s.entity_id, function () { musValj(s); })); });
+    li.appendChild(p);
+    if (mus.svar) li.appendChild(el('div', 'm3-svar' + (mus.fel ? ' fel' : ''), mus.svar));
+    r = el('div', 'm3-skriv');
+    function sok(t) { musSpela(t, musVald(), 0); if (musVald()) mus.ruta.value = ''; }
+    if (!mus.ruta) mus.ruta = falt('Artist, låt eller stämning', function (t) { mus.sok(t); });
+    mus.sok = sok;
+    r.appendChild(mus.ruta); r.appendChild(knapp('h3-scen vald', 'Spela', function () { var t = mus.ruta.value.trim(); if (t) sok(t); })); li.appendChild(r);
+    if (mus.listor && mus.listor.length) {
+      rubrik(li, 'Dina spellistor'); p = el('div', 's3-kallor');
+      mus.listor.forEach(function (x) { p.appendChild(knapp('h3-scen', x.n, function () { musSpela(x, musVald(), 0); }, 'Spela ' + x.n)); });
+      li.appendChild(p);
+    }
+    li.appendChild(el('div', 'h3-under m3-mustips', 'Flera rum samtidigt: gör en högtalargrupp i appen Google Home, så syns den här.'));
+  }
+  /** "köket", "matsalen", "högtalaren i vardagsrummet": enheten som menas. */
+  function musNamnd(ord) {
+    var x = ord.toLowerCase().replace(/^(?:högtalaren|högtalarna)\s+(?:i|på)\s+/, '');
+    return musMal().filter(function (s) { var m = musNamn(s).toLowerCase(); return x.length > 2 && m.length > 2 && (x.indexOf(m) === 0 || m.indexOf(x) === 0); })[0] || null;
+  }
+  function arRum(ord) { var x = ord.toLowerCase(); return H().RUM.some(function (r) { var m = T.rumNamn(r.a).toLowerCase(); return x.indexOf(m) === 0 || m.indexOf(x) === 0; }) || /rum(?:met)?$/.test(x); }
+  /** "spela lugn jazz i köket på volym 20", "flytta musiken till matsalen". false = inget för musiken, då svarar Home Assistant. */
+  function musTal(t, svara) {
+    var vol = 0, m, s, vad;
+    H().ny();   // lägena som de är nu, inte som när sidan senast ritades
+    t = t.replace(/\s+(?:på|med)\s+volym(?:en)?\s+(\d+)\s*(?:%|procent)?$/i, function (a, b) { vol = Math.max(1, Math.min(60, +b)); return ''; });
+    m = /^(?:flytta|byt)\s+(?:musiken|låten)\s+(?:till|i)\s+(.+)$/i.exec(t);
+    if (m) { s = musNamnd(m[1]); if (s) musFlytta(s, svara); return !!s; }
+    m = /^spela\s+(?:upp\s+)?(.+)$/i.exec(t);
+    if (!m || !musMal().length || /(?:^|\s)(?:tv\S*|teve\S*|film\S*|serie\S*|kanal\S*|netflix|youtube|viaplay|disney\S*|plex|ljudet)(?:\s|$)/i.test(m[1]) || /^(?:nästa|förra|föregående|vidare|igen|in|den här)(?:\s|$)/i.test(m[1])) return false;
+    vad = m[1];
+    m = /^(.+)\s+(?:i|på)\s+(.+?)$/i.exec(vad);
+    if (m) { s = musNamnd(m[2]); if (s) vad = m[1]; else if (arRum(m[2])) return false; }   // ett rum utan högtalare: hellre fråga än spela i fel rum
+    s = s || musVald();
+    if (!s) return false;
+    if (/^(?:lite\s+|min\s+)?musik(?:en)?$/i.test(vad)) musFlytta(s, svara); else musSpela(vad, s, vol, svara);
+    return true;
   }
 
   // MARK: - 14. Städa valda rum
@@ -505,6 +617,7 @@ var Hem3DMer = function (T) {
     var t = String(text || '').trim().replace(/[.!?]+$/, '').replace(/^(?:hej\s+orti[,.]?\s*)?(?:(?:kan du|snälla|var snäll och)\s+)*/i, ''), m, k = lKonto(), l;
     m = /^(?:lägg(?:a)?(?:\s+till)?|skriv(?:a)?(?:\s+upp)?|sätt(?:a)?(?:\s+upp)?)\s+(.+?)\s+(?:på|i|till)\s+(?:min\s+|vår\s+)?(?:inköps|handlings|handels|hemma|shopping|mat)?\s*(?:listan|lista)$/i.exec(t);
     if (m && lUrl() && lKey() && k && k.h) { lLagg(m[1], svara); return true; }
+    if (musTal(t, svara)) return true;
     m = /^ropa\s+på\s+(?:alla\s+(?:tv|teve)\S*|tv(?::?n|:?arna)?)\s+att\s+(.+)$/i.exec(t);
     if (m && tvLista().length) { ropa(stor(m[1]), [], svara, 'alla'); return true; }
     m = /^ropa\s+(?:i|på)\s+(.+?)\s+att\s+(.+)$/i.exec(t);
@@ -658,12 +771,13 @@ var Hem3DMer = function (T) {
     mys: mysKnapp,
     // till rutorna på startsidan (hem3d-start.js)
     ansikte: ansikte, folk: folk, bildVarv: function () { return omBild.n; }, inkop: function () { var k = lKonto(); if (!k || !k.h || !lUrl()) return null; if (Date.now() - lis.at > 120000) lHamta(); return lis.varor || []; },
-    rita: function () { var b = this.bred(T.vy()); if (b !== sist.bred) { sist.bred = b; T.klass(); } ritaKontakt(); ritaRopa(); ritaStad(); },
-    lamnar: function (v) { if (v === 'stadning') { std.val = {}; std.svar = ''; } if (v === 'kalender') kal.vecka = 0; if (v === 'sparade') spa.svar = ''; },
+    rita: function () { var b = this.bred(T.vy()); if (b !== sist.bred) { sist.bred = b; T.klass(); } ritaKontakt(); ritaRopa(); ritaStad(); plHamta(); },
+    lamnar: function (v) { if (v === 'stadning') { std.val = {}; std.svar = ''; } if (v === 'kalender') kal.vecka = 0; if (v === 'sparade') spa.svar = ''; if (v === 'media' && !mus.vantar) mus.svar = ''; },
     bakat: function (v) { if (v === 'sparade') { tillbaka(); return true; } return false; },
     visaKamera: function (id) { kam.val = id; T.visaVy('kameror'); },
     inredningar: function (fran) { spa.fran = fran; T.visaVy('sparade'); }, antalSparade: function () { return sparade().length; },
     stadaVal: stadaVal, dammRum: dammRum, dammNyckel: function () { return JSON.stringify([std, stadRum().length]); }, stadaRum: function (a) { std.val = {}; T.visaVy('stadning'); stada([a]); }, kanStada: function (a) { return !!(H().grupper().vacuum || []).length && stadRum().some(function (r) { return r.a === a; }); },
+    musRuta: musRuta, musNyckel: musNyckel, musVald: function () { var s = musVald(); return s ? s.entity_id : ''; },
     utan: utan, tal: tal, tid: tid, nu: nu, ropa: ropa, pill: pill, _tolka: tolka
   };
 };
