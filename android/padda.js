@@ -235,6 +235,7 @@
     // batteriet räcker natten. Ett tryck väcker en minut i taget. Kollas varje minut; kräver appen med FMTVAndroid.natt.
     nattKoll();
     setInterval(nattKoll, 60000);
+    setInterval(hejKoll, 60000);
 
     var rort = function () { rord = Date.now(); };
     document.addEventListener('touchstart', rort, true);
@@ -289,6 +290,14 @@
     nattNu = n;
     try { FMTVAndroid.natt(n); } catch (e) {}
     if (!n) { rorelse(); try { if (window.HejOrti) HejOrti.start(+(JSON.parse(ls('fmtv.prefs') || '{}')['hejorti.cutoff']) || 0); } catch (e2) {} }
+  }
+  /** Har lyssnandet stannat (mikrofonen tappades, 2026-12-31) startas det igen inom en minut. Förut var "Hej ORTI" dött
+   *  tills nästa morgon eller omstart. Inte på natten, och inte när mikrofonen är nekad eller saknas. */
+  function hejKoll() {
+    if (nattNu || document.hidden || !window.HejOrti || !HejOrti.state) return;
+    var st = HejOrti.state();
+    if (st !== 'av' && st !== 'fel') return;
+    try { HejOrti.start(+(JSON.parse(ls('fmtv.prefs') || '{}')['hejorti.cutoff']) || 0); } catch (e) {}
   }
   window.PaddanNatt = {nu: function () { return nattNu; }, ar: arNatt};
 
