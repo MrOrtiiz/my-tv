@@ -94,11 +94,16 @@
 .h3-pill .h3-ic { width: 32px; height: 32px; margin-right: 12px; }
 .h3-klipp { overflow: hidden; text-overflow: ellipsis; max-width: 470px; }
 
-.h3-lapp { position: absolute; display: flex; align-items: center; height: 60px; padding: 0 22px 0 7px; border-radius: 30px; font-size: 24px; font-weight: 600; white-space: nowrap; box-sizing: border-box;
+.h3-lapp { position: absolute; z-index: 1; display: flex; align-items: center; height: 60px; padding: 0 22px 0 7px; border-radius: 30px; font-size: 24px; font-weight: 600; white-space: nowrap; box-sizing: border-box;
   color: #0C2033; background: rgba(255, 255, 255, 0.90); box-shadow: var(--knapp), 0 8px 20px rgba(20, 44, 68, 0.20) !important; }
-.h3-lapp .h3-ic { width: 46px; height: 46px; margin-right: 11px; padding: 10px; box-sizing: border-box; border-radius: 23px; color: #FFFFFF; background: #7C8B98; }
+.h3-lapp .h3-ic { width: 46px; height: 46px; margin-right: 6px; padding: 10px; box-sizing: border-box; border-radius: 23px; flex: none; color: #FFFFFF; background: #7C8B98; }
+.h3-lapp.on { height: 72px; border-radius: 36px; }
+.h3-lapptx { flex: 1; min-width: 0; margin-left: 5px; text-align: left; line-height: 28px; }
+.h3-lapptx div { overflow: hidden; text-overflow: ellipsis; }
+.h3-lappu { font-size: 19px; line-height: 24px; font-weight: 500; opacity: 0.78; }
 .h3-lapp.on .h3-ic { color: #3A2600; background: #FFC24D; }
 .h3-led { position: absolute; width: 3px; margin-left: -1px; background: #FFFFFF; box-shadow: 0 0 3px rgba(20, 44, 68, 0.35) !important; }
+.h3-led.vag { height: 3px; margin: -1px 0 0 0; }
 .h3-punkt { position: absolute; width: 26px; height: 26px; border-radius: 13px; box-sizing: border-box; border: 5px solid #FFFFFF; background: #7C8B98; box-shadow: 0 2px 8px rgba(0, 20, 40, 0.35) !important; }
 .h3-punkt.on { background: #FFC24D; }
 .h3 [role=button]:active, .v3 [role=button]:active, .o3 [role=button]:active { opacity: 0.72; }
