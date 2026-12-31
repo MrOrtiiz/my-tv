@@ -165,13 +165,18 @@ var Hem3DStart = function (T) {
   }
   /** Flyttar undan det som hamnat under något annat (menyn bytte sida, en ruta blev större). */
   function rensa(forst) {
+    var r1 = L().r || {};   // det som flyttade sig undan förra gången går hem först; a = platsen det hade då (0 = från början)
+    Object.keys(r1).forEach(function (id) {
+      var o = r1[id], s1 = o && o.s; if (!o || o.a === undefined || id === forst) return;
+      if (o.a) { r1[id] = o.a; if (s1) o.a.s = s1; } else if (s1) r1[id] = {s: s1}; else delete r1[id];
+    });
     lagg();
     alla().forEach(function (id) {
       if (id === forst) return;
       var r = rutan(id), p;
       if (!r || !(ute(r) || krockar(r, id, andras(id)))) return;
       p = plats(r, id, true); if (!p) return;
-      var s = skalan(id); del('r')[id] = fastna(p, id); if (s !== 1) L().r[id].s = s;
+      var s = skalan(id), f0 = del('r')[id]; L().r[id] = fastna(p, id); L().r[id].a = f0 ? kopia(f0) : 0; if (s !== 1) L().r[id].s = s;
       lagg();
     });
   }
