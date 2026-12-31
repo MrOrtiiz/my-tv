@@ -78,6 +78,8 @@ var ValvTV = (function () {
         {v: 'hemma.hus.el', p: 'hus.el'},
         // Sparade inredningar att byta mellan (tv/hem3d-mer.js, 2026-12-30), åt båda hållen.
         {v: 'hemma.hus.sparade', p: 'hus.sparade'},
+        // Klockans typsnitt och storlek på Paddan (tv/hem3d.js, 2026-12-31), åt båda hållen.
+        {v: 'hemma.hus.klocka', p: 'hus.klocka'},
         // Hemmalistan på Paddan (tv/hem3d-mer.js, 2026-12-30): adressen och den publika nyckeln, bara från valvet.
         {v: 'hemma.lista.url', p: 'lista.url', ro: true}, {v: 'hemma.lista.key', p: 'lista.key', ro: true});
       // O.R.T.I.:s röst på The Frame (tv/orti.js, 2026-12-09): samma Fish-server, enhetsnyckel och röst som jobbet.

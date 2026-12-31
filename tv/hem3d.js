@@ -117,7 +117,7 @@ var Hem3D = (function () {
     top.appendChild(n.datum);
     top.appendChild(n.halsn);
     n.yta.appendChild(top);
-    n.klocka = el('div', 'h3-klocka');
+    n.klocka = knapp('h3-klocka', '', function () { if (klv.pa) return; if (vy) visaVy(''); klValj(true); }, 'Klockan, tryck för att välja typsnitt och storlek');
     n.yta.appendChild(n.klocka);
     n.lage = knapp('h3-lage h3-glas', '', function () { H.bytLage(); }, 'Byt mellan ljust och mörkt');
     n.lage.appendChild(ikon('sun', 'sol')); n.lage.appendChild(ikon('moon', 'mane'));
@@ -559,12 +559,79 @@ var Hem3D = (function () {
 
   function klocka() {
     if (!n.klocka) return;
+    klLagg();
     var d = new Date(), h = d.getHours();
     txt(n.klocka, tva(h) + ':' + tva(d.getMinutes()));
     txt(n.datum, DAGAR[d.getDay()] + ' ' + d.getDate() + ' ' + MAN[d.getMonth()]);
     txt(n.halsn, iRum() ? rumNamn(rumA) : vy ? VYER[vy] : h < 5 ? 'God natt' : h < 10 ? 'God morgon' : h < 17 ? 'God dag' : 'God kväll');
     var b = H.batteri();
     if (sist.batt !== b) { sist.batt = b; n.batt.innerHTML = b.indexOf('⚡') < 0 ? b : b.replace('⚡', '') + ', laddar'; }
+  }
+  // MARK: - Klockan (Yuri 2026-12-31: "jag ska kunna välja font och storlek på klockan så som på en iphone")
+  // Tryck på klockan: typsnitten i en ruta, och klockan får en ram med ett handtag att dra i. Sparas i Prefs 'hus.klocka' ({f, s}, i valvet).
+  // [id, namn, typsnitt, tjocklek, bredden på "00:00" i em, bokstavsavstånd i em]. Typsnitten ligger i hem3d.css (bara siffrorna, OFL).
+  var KLF = [['rak', 'Rak', 'Inter', 600, 2.63, -0.038], ['tunn', 'Tunn', 'Inter', 200, 2.63, -0.03], ['rund', 'Rund', 'Klocka rund', 400, 2.61, -0.01], ['serif', 'Bok', 'Klocka serif', 400, 2.22, 0],
+    ['smal', 'Smal', 'Klocka smal', 400, 2.38, 0], ['sten', 'Schablon', 'Klocka sten', 400, 2.3, 0], ['slab', 'Kraftig', 'Klocka slab', 400, 2.55, 0], ['orb', 'Rymd', 'Klocka orb', 400, 3.47, -0.02]];
+  var KLMIN = 64, KLSTD = 104, klv = {pa: false, f: '', s: 0, t: 0};
+  function klNu() {
+    var p = H && H.pref('hus.klocka') || {}, id = klv.pa ? klv.f : p.f, f = KLF[0], i;
+    for (i = 0; i < KLF.length; i++) if (KLF[i][0] === id) f = KLF[i];
+    var max = Math.floor(520 / f[4]);   // längre åt vänster når den lägenheten
+    return {f: f, max: max, s: Math.max(KLMIN, Math.min(max, Math.round((klv.pa ? klv.s : +p.s) || KLSTD)))};
+  }
+  /** Klockan, batteriet under den och de runda knapparna: en bred klocka får knapparna under sig. På de andra sidorna är den som mest i vanlig storlek. */
+  function klLagg() {
+    if (!n.klocka || !n.gast) return;
+    var k = klNu(), f = k.f, s = vy ? Math.min(k.s, KLSTD, Math.floor(300 / f[4])) : k.s, nyckel = f[0] + s + klv.pa, i;
+    if (nyckel === sist.kl) return;
+    sist.kl = nyckel;
+    var h = Math.round(s * 1.1), bred = s * f[4] > 304, c = n.klocka.style, kn = [n.lage, n.gast, n.snurra];
+    c.fontFamily = "'" + f[2] + "', Inter, sans-serif"; c.fontWeight = f[3]; c.fontSize = s + 'px'; c.lineHeight = c.height = h + 'px'; c.letterSpacing = (f[5] * s).toFixed(1) + 'px';
+    n.batt.style.top = 36 + h + 'px';
+    for (i = 0; i < 3; i++) { kn[i].style.top = bred ? 36 + h + 46 + 'px' : ''; kn[i].style.right = bred ? 42 + i * 92 + 'px' : ''; }
+  }
+  function klSpara() { H.sparaPref('hus.klocka', {f: klv.f, s: klv.s}); }
+  function klValj(pa) {
+    if (pa === klv.pa || !n.klocka) return;
+    var k = klNu();
+    clearTimeout(klv.t);
+    klv.pa = pa; klv.f = k.f[0]; klv.s = k.s;
+    if (!pa) { drar = false; [n.klbak, n.klram, n.klruta].forEach(function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); }); n.klram = null; n.klocka.className = 'h3-klocka'; klLagg(); return; }
+    n.klocka.className = 'h3-klocka valj';
+    n.klbak = el('div', 'h3-klbak'); n.klbak.onclick = function () { klValj(false); }; n.yta.appendChild(n.klbak);
+    n.klram = el('div', 'h3-klram'); var g = el('div', 'h3-klgrepp'); n.klram.appendChild(g); n.yta.appendChild(n.klram); klDra(g);
+    n.klruta = el('div', 'h3-kort h3-glas h3-klruta'); n.yta.appendChild(n.klruta);
+    klRita();
+  }
+  /** Ramen och reglaget följer klockan medan man drar. */
+  function klFolj() { var k = klNu(), b = Math.ceil(k.s * k.f[4]), r = n.klram.style; klLagg(); r.width = b + 36 + 'px'; r.height = Math.round(k.s * 1.1) + 12 + 'px'; }
+  function klRita() {
+    var k = klNu(), r = n.klruta, hu = el('div', 's3-grupp'), rad = el('div', 'h3-klval'), par = el('div', 's3-par'), fot = el('div', 's3-kallor');
+    clearTimeout(klv.t); klv.t = setTimeout(function () { klValj(false); }, 90000);   // glömd: stängs av sig själv
+    klFolj(); tom(r);
+    hu.appendChild(el('span', '', 'Klockan')); hu.appendChild(knapp('h3-scen vald', 'Klar', function () { klValj(false); })); r.appendChild(hu);
+    KLF.forEach(function (f) {
+      var b = knapp('h3-klf' + (f[0] === k.f[0] ? ' vald' : ''), '', function () { klv.f = f[0]; klv.s = klNu().s; klSpara(); klRita(); }, 'Typsnittet ' + f[1]), t = el('div', 'h3-klprov', '12');
+      t.style.fontFamily = "'" + f[2] + "', Inter, sans-serif"; t.style.fontWeight = f[3]; b.appendChild(t); b.appendChild(el('div', 'h3-under', f[1])); rad.appendChild(b);
+    });
+    r.appendChild(rad);
+    function satt(p) { klv.s = Math.round(KLMIN + (k.max - KLMIN) * p / 100); klFolj(); }
+    par.appendChild(reglage({p: Math.round((k.s - KLMIN) / (k.max - KLMIN) * 100), pa: true, ic: 'search', namn: 'Storlek', sub: 'Dra åt sidan', tryck: function () {}, flyt: satt, satt: function (p) { satt(p); klSpara(); klRita(); }})); r.appendChild(par);
+    fot.appendChild(knapp('h3-scen', 'Som från början', function () { klv.f = 'rak'; klv.s = KLSTD; klSpara(); klRita(); })); r.appendChild(fot);
+  }
+  /** Handtaget i ramens nedre vänstra hörn: åt vänster eller nedåt gör klockan större. */
+  function klDra(g) {
+    var x0 = 0, y0 = 0, s0 = 0;
+    function pkt(ev) { return ev.touches && ev.touches[0] ? ev.touches[0] : ev; }
+    function ned(ev) { var q = pkt(ev); x0 = q.clientX; y0 = q.clientY; s0 = klNu().s; drar = true; }
+    function flytta(ev) {
+      var q = pkt(ev), k = klNu(), z = n.yta.getBoundingClientRect().width / n.yta.offsetWidth || 1, a = (x0 - q.clientX) / z / k.f[4], b = (q.clientY - y0) / z / 1.1;
+      klv.s = Math.max(KLMIN, Math.min(k.max, Math.round(s0 + (Math.abs(a) > Math.abs(b) ? a : b)))); klFolj();
+      if (ev.cancelable) ev.preventDefault();
+    }
+    function upp(ev) { if (!drar) return; drar = false; if (ev && ev.cancelable) ev.preventDefault(); klSpara(); klRita(); }
+    g.addEventListener('touchstart', ned, {passive: true}); g.addEventListener('touchmove', flytta, {passive: false}); g.addEventListener('touchend', upp); g.addEventListener('touchcancel', upp);
+    g.addEventListener('mousedown', function (ev) { ned(ev); function slut() { document.removeEventListener('mousemove', flytta); document.removeEventListener('mouseup', slut); upp(); } document.addEventListener('mousemove', flytta); document.addEventListener('mouseup', slut); });
   }
   function ritaBotten() {
     var k = 't' + H.tanda();
@@ -619,6 +686,8 @@ var Hem3D = (function () {
     skuggbild();
     var k = 'h3' + (natt ? ' natt' : '') + (lage === 'morkt' ? ' mork' : '') + (vy ? ' s3 s3-' + vy : '') + (vy !== 'rum' && iRum() ? ' s3-rum' : '') + (sida ? ' sida' + sida : '') + (mer && mer.bred(vy) ? ' s3-bred' : '');
     if (n.lager.className !== k) n.lager.className = k;
+    if (vy && klv.pa) klValj(false);
+    klLagg();
     zooma();
   }
 
@@ -1744,7 +1813,7 @@ var Hem3D = (function () {
         drog = drar = true;
       }
       p = Math.max(0, Math.min(100, Math.round(p0 + dx / e.getBoundingClientRect().width * 100)));
-      visa(); txt(sub, p ? p + ' %' : 'Av');
+      visa(); if (o.flyt) o.flyt(p); else txt(sub, p ? p + ' %' : 'Av');
       if (ev.cancelable) ev.preventDefault();
     }
     function upp(ev) {
@@ -2667,8 +2736,8 @@ var Hem3D = (function () {
   return {
     rita: rita,
     /** Tillbaka: stänger hologrammet eller vädret; false om inget var öppet. */
-    bakat: function () { if (hol.lager) { stangHolo(); return true; } if (vad.lager) { stangVader(); return true; } if (mer && mer.bakat(vy)) return true; if (vy === 'inred') { visaVy('rum'); return true; } if (vy === 'el' && elk.rum) { elRum(''); return true; } if (vy) { visaVy(''); return true; } return false; },
-    stang: function () { stangHolo(); stangVader(); if (vy) { if (mer) mer.lamnar(vy); vy = ''; sist.rad = ''; tom(n.vy); klass(); } if (sida && satSida(0) && H) { klass(); rita(H); } },
+    bakat: function () { if (klv.pa) { klValj(false); return true; } if (hol.lager) { stangHolo(); return true; } if (vad.lager) { stangVader(); return true; } if (mer && mer.bakat(vy)) return true; if (vy === 'inred') { visaVy('rum'); return true; } if (vy === 'el' && elk.rum) { elRum(''); return true; } if (vy) { visaVy(''); return true; } return false; },
+    stang: function () { klValj(false); stangHolo(); stangVader(); if (vy) { if (mer) mer.lamnar(vy); vy = ''; sist.rad = ''; tom(n.vy); klass(); } if (sida && satSida(0) && H) { klass(); rita(H); } },
     /** Vilket håll lägenheten ses från (0–3), och snurra den ett kvarts varv. */
     sida: function () { return sida; }, snurra: snurra,
     /** Styrsidan 'belysning', 'media' eller 'stadning' ('' = hemmet). */
