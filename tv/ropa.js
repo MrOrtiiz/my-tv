@@ -1,7 +1,7 @@
 /*
  * Ropa från Paddan hörs på TV:arna (2026-12-31, Yuri: "ropa funktionen ska även ropa ut på tv i alla rum").
  *
- * Paddan (hem3d-mer.js) skickar händelsen 'orti_ropa' {id, text, rost} i Home Assistant. Varje TV hemma där My TV är framme
+ * Paddan (hem3d-mer.js) skickar händelsen 'orti_ropa' {id, text, rost, till} i Home Assistant (till = namnen på valda TV:ar, annars alla). Varje TV hemma där My TV är framme
  * lyssnar här, visar texten stort överst och läser upp den med husets röst. Det som visas på TV:n fortsätter. TV:n
  * svarar med 'orti_ropa_svar' {id, namn}, så att Paddan kan berätta var ropet kom fram.
  *
@@ -52,16 +52,20 @@ var Ropa = (function () {
 
   function rop(d) {
     var text = String(d.text || '').trim().slice(0, 300), id = String(d.id || '');
-    if (!text || id === senast || Date.now() - slag > 12000) return;   // TV:n har sovit: ropet är gammalt
-    senast = id;
+    if ((!text && !d.fraga) || id === senast || Date.now() - slag > 12000) return;   // TV:n har sovit: ropet är gammalt
     var namn = window.Search && Search.tvName ? Search.tvName() : (window.CONFIG && CONFIG.tvName) || 'TV';
+    if (d.till && !d.till.some(function (x) { return samma(String(x), namn); })) return;   // en annan tv är vald
+    senast = id;
     send({type: 'fire_event', event_type: 'orti_ropa_svar', event_data: {id: id, namn: namn}});
+    if (d.fraga) return;   // Paddan undrar bara vilka som finns: inget syns eller hörs
     visa(text);
     if (/^tts\./.test(d.rost || '')) {
       send({type: 'media_source/resolve_media', media_content_id: 'media-source://tts/' + d.rost + '?message=' + encodeURIComponent(text) + '&language=sv-SE'},
         function (r) { if (r && r.url) spela(/^https?:/i.test(r.url) ? r.url : url() + r.url); });
     }
   }
+  /** Som sammaTv i hem3d-mer.js: "The Frame" och "The Frame Art". */
+  function samma(a, b) { a = a.toLowerCase(); b = b.toLowerCase(); return a === b || (Math.min(a.length, b.length) > 3 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0)); }
   function visa(text) {
     if (!ruta) {
       ruta = document.createElement('div'); ruta.id = 'ropa'; ruta.setAttribute('role', 'alert');
