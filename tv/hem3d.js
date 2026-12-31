@@ -47,16 +47,19 @@ var Hem3D = (function () {
   function hamtaBild(b, namn) {
     Hemmet.adress(namn, function (url) { b._u = /^blob:/.test(url) ? url : ''; b.src = b._n && !/^(blob|data):/.test(url) ? url + '?f=' + b._n : url; }, true);
   }
-  function bild(namn, klar) {
+  function bild(namn, klar, tyst) {   // tyst = bara förberedelse: säger inget om bilden inte går att hämta
     var b = bilder[namn];
+    if (b && !tyst) b._tyst = false;
     if (!b) {
       b = bilder[namn] = new Image();
+      b._tyst = !!tyst;
       b._v = [];
       b.onload = function () { b._ok = true; if (b._u) { URL.revokeObjectURL(b._u); b._u = ''; } var v = b._v; b._v = []; for (var i = 0; i < v.length; i++) v[i](); };
       b.onerror = function () {
         b._n = (b._n || 0) + 1;
         if (b._n < 5) { setTimeout(function () { hamtaBild(b, namn); }, 700 * b._n * b._n); return; }   // nätet kan hicka: samma väntan fortsätter
         delete bilder[namn];
+        if (b._tyst) { inr.tyst = null; clearTimeout(inr.ft); inr.ft = setTimeout(forbered, 600000); return; }
         if (namn.indexOf('inred/') === 0) inrFel('Bilden ' + namn.slice(6) + ' gick inte att hämta' + (Hemmet.varfor() ? '. ' + Hemmet.varfor() : ''));
       };
       // Inredningen läser bildpunkterna. Alltid 'anonymous', även från samma adress: raw.githack (webbens Paddan-flik) skickar bilderna
@@ -177,6 +180,32 @@ var Hem3D = (function () {
     sist.hus = sist.nara = sist.pluppar = sist.vy = sist.elp = ''; vagg.nyckel = ''; planNu();
     return true;
   }
+  /** Kör f som om lägenheten var vriden till sidan k, utan att något på skärmen ändras. */
+  function iSida(k, f) {
+    var d = window.HEM3D_INRED, s0 = sida, q0 = d.q, l0 = d.ljus, q;
+    if (k === sida) return f();
+    minnsForst();
+    q = k ? d.sidor[k - 1] : forst;
+    sida = k; d.q = q.q; d.ljus = q.ljus;
+    try { return f(); } finally { sida = s0; d.q = q0; d.ljus = l0; }
+  }
+  function sidnyckel() { return sida + (morkBild() ? 'n' : 'd') + egen(); }
+  /** När ingen rör plattan ritas de andra sidorna i förväg, en i taget och i små bitar, så att snurran går direkt (2026-12-31: 5,1 s väntan på plattan). */
+  function forbered() {
+    var d = window.HEM3D_INRED, i, k = -1, o = [1, 3, 2];
+    clearTimeout(inr.ft);
+    if (!H || inr.fel || inr.data !== 2 || !d || !d.sidor || d.sidor.length < 3) return;
+    if (document.hidden || drar || svep.vantar || svep.tona || inr.jobb || inr.tyst || vy === 'rum' || vy === 'inred' || Date.now() - inr.ror < 5000) { inr.ft = setTimeout(forbered, 5000); return; }
+    for (i = 0; i < 3 && k < 0; i++) (function (x) {
+      var f = inr.klara['sida' + x];
+      if (!f || f.nyckel !== iSida(x, sidnyckel)) k = x;
+    })((sida + o[i]) % 4);
+    if (k < 0) return;
+    iSida(k, function () {
+      tanda().forEach(function (l) { if (d.ljus[l[0]]) bild(ljusfil(l[0]), function () {}, true); });
+      satthop('', function () { inr.ft = setTimeout(forbered, 1500); }, true);
+    });
+  }
   function snurra(steg) {
     if (drar || svep.vantar) return;
     inrLadda(function () {
@@ -189,7 +218,8 @@ var Hem3D = (function () {
   }
   function vantaIn() { if (inr.jobb && ++svep.varv < 8) svep.t = setTimeout(vantaIn, 1500); else tonaIn(); }   // ritas den än? visa inte den gamla sidan under tiden
   function tonaIn() { if (!svep.tona) return; svep.tona = false; clearTimeout(svep.t); n.hus.style.opacity = ''; if (n.ram) n.ram.style.opacity = ''; }
-  function svepNed(ev) {   // dra i sidled på lägenheten (inte på en möbel) snurrar den
+  function svepNed(ev) {
+    inr.ror = Date.now();   // dra i sidled på lägenheten (inte på en möbel) snurrar den
     var t = ev.touches ? ev.touches[0] : ev;
     svep.pa = !!t && !(ev.touches && ev.touches.length > 1) && (!vy || vy === 'rum' || vy === 'inred' || vy === 'belysning') && (n.hus.contains(ev.target) || ev.target === n.ram);
     if (svep.pa) { svep.x = t.clientX; svep.y = t.clientY; }
@@ -275,6 +305,8 @@ var Hem3D = (function () {
     var eget = egen(), nyckel = sida + lage + JSON.stringify(ljus) + eget;
     if (nyckel === sist.hus) return;
     sist.hus = nyckel;
+    var grund = morkBild() + JSON.stringify(H.inredning());
+    if (grund !== inr.grund) { inr.grund = grund; inr.tyst = null; }   // det som förbereds stämmer inte längre
     var behov = [sidfil('tom-' + (lage === 'natt' ? 'k' : 'd') + '.webp')], kvar;   // tomma rum tills den egna inredningen är klar
     for (i = 0; i < ljus.length; i++) if (HEM3D_INRED.ljus[ljus[i][0]]) behov.push(ljusfil(ljus[i][0]));
     kvar = behov.length + (eget ? 1 : 0);
@@ -288,6 +320,7 @@ var Hem3D = (function () {
       bak.className = 'h3-duk fram';
       fram.className = 'h3-duk';
       if (!iRum()) tonaIn();
+      clearTimeout(inr.ft); inr.ft = setTimeout(forbered, 8000);
     }
     for (i = 0; i < behov.length; i++) bild(behov[i], klar);
   }
@@ -664,7 +697,7 @@ var Hem3D = (function () {
   // och höjden i varje bildpunkt avgör vad som skymmer vad: högst upp är närmast. Sparas i Prefs 'hus.mobler' (samma som Huset):
   // andra[nyckel] = {x, y, r, t, bort}, extra = [{t, kat, b, d, h, x, y, r}] och rum[a].vagg = '#rrggbb'.
 
-  var inr = {data: 0, vantar: [], fel: false, varfor: '', laddar: false, flik: 'mobler', grupp: 'nu', val: '', angra: [], drar: '', klara: {}, agare: null, prick: 0};
+  var inr = {data: 0, vantar: [], fel: false, varfor: '', laddar: false, flik: 'mobler', grupp: 'nu', val: '', angra: [], drar: '', klara: {}, agare: null, prick: 0, jobb: null, tyst: null, ft: 0, ror: 0, grund: ''};
   var GAMLA = {sang: 'enkel-vit', dubbelsang: 'dubbel-vit', soffa: 'divan-beige', rakSoffa: 'soffa3-beige', fatolj: 'fatolj-beige', soffbord: 'soffbord-ek', matbord: 'matbord-ek', skrivbord: 'skrivbord', tv: 'tvbank', byra: 'byra-vit', balkongbord: 'soffbord-rund'};
   var FARGER = [['', 'Som nu'], ['#F4F1EA', 'Varmvit'], ['#E3DACB', 'Linne'], ['#D3C2A8', 'Sand'], ['#C9A98A', 'Lera'], ['#B5785A', 'Terrakotta'], ['#D9B45F', 'Ockra'], ['#C6CEC2', 'Ljus salvia'], ['#8FA08C', 'Salvia'], ['#5C7061', 'Skogsgrön'],
     ['#C9D9E2', 'Isblå'], ['#8FB0C4', 'Himmel'], ['#4F7690', 'Havsblå'], ['#2B4660', 'Midnatt'], ['#D5D7D8', 'Ljusgrå'], ['#9A9FA3', 'Grå'], ['#4A4F54', 'Grafit'], ['#7A5B48', 'Kastanj']];
@@ -1215,16 +1248,26 @@ var Hem3D = (function () {
     return g.getImageData(0, 0, b, d).data;
   }
   /** Sätter ihop lägenheten (rum = '') eller ett rum i dubbel upplösning. klar(duk); null om det inte gick. */
-  function satthop(rum, klar) {
-    var nyckel = sida + rum + (morkBild() ? 'n' : 'd') + egen() + (rum ? inr.drar : ''), k = morkBild() ? 'k' : 'd', plats = rum ? 'rum' : 'sida' + sida;   // varje sida sparas för sig: bara första gången tar tid
+  function satthop(rum, klar, tyst) {   // tyst = förbered i bakgrunden
+    var nyckel = rum ? sida + rum + (morkBild() ? 'n' : 'd') + egen() + inr.drar : sidnyckel(), k = morkBild() ? 'k' : 'd', plats = rum ? 'rum' : 'sida' + sida;   // varje sida sparas för sig: bara första gången tar tid
     if (inr.klara[plats] && inr.klara[plats].nyckel === nyckel) { if (rum) inr.agare = inr.klara[plats].agare; else inr.jobb = null; klar(inr.klara[plats].duk); return; }
     var nytt = rum && PLAN[rum].nytt, bas = sidfil((nytt ? 'tom2-' : 'tom-' + (rum ? rum + '-' : '')) + k + '.webp'), hojd = sidfil('z' + (nytt ? '2' : rum ? '-' + rum : '') + '.png'), ljusbild = golvval() ? sidfil('gl-' + k + '.webp') : '', behov = ljusbild ? [bas, hojd, ljusbild] : [bas, hojd], l = moblerNu(), kvar, i;
     // Hela lägenheten ritas i små bitar (gor): samma bild som redan är på gång delas, en äldre avbryts.
-    if (!rum) { if (inr.jobb && inr.jobb.nyckel === nyckel) { inr.jobb.klara.push(klar); return; } inr.jobb = {nyckel: nyckel, klara: [klar], sida: sida}; }
-    var jobb = rum ? null : inr.jobb;
+    var jobb = null;
+    if (!rum) {
+      if (inr.jobb && inr.jobb.nyckel === nyckel) { inr.jobb.klara.push(klar); return; }
+      if (!tyst && inr.tyst && inr.tyst.nyckel === nyckel) {   // förbereds redan: gör klart den med full fart
+        inr.jobb = inr.tyst; inr.tyst = null; inr.jobb.klara.push(klar);
+        inr.jobb.behov.forEach(function (x) { bild(x, function () {}); });
+        return;
+      }
+      jobb = {nyckel: nyckel, klara: [klar], sida: sida, behov: []};
+      if (tyst) inr.tyst = jobb; else inr.jobb = jobb;
+    }
     var s = rum ? 2 : 1, upp = rum ? LUFT : 0, r = rum ? [PLAN[rum].n[0], PLAN[rum].n[1] - upp, PLAN[rum].n[2], PLAN[rum].n[3] + upp] : [0, 0, W, H0], w = r[2] * s, h = r[3] * s, u0 = upp * s;
     l = l.filter(function (o) { if (rum && o.k === inr.drar) return false; o.p = remsa(o, s, r[0], r[1]); return o.m.s || o.p.x < w && o.p.y < h && o.p.x + o.p.b > 0 && o.p.y + o.p.d > 0; });
     for (i = 0; i < l.length; i++) { if (behov.indexOf('inred/' + l[i].t + '-z.png') < 0) behov.push('inred/' + l[i].t + '-z.png', 'inred/' + l[i].t + '-' + k + '.webp'); }
+    if (jobb) jobb.behov = behov;
     kvar = behov.length;
     if (rum) { inr.laddar = true; inrVisa(); }
     function ett() {
@@ -1236,16 +1279,21 @@ var Hem3D = (function () {
       } catch (e) { trasig(e); }
       if (rum) inrVisa();
     }
-    function trasig(e) { if (jobb && inr.jobb === jobb) inr.jobb = null; if (window.console) console.error('inredning', e); inrFel('Rummet gick inte att rita: ' + (e && e.message || e)); }
+    function trasig(e) {
+      if (jobb && inr.tyst === jobb) { inr.tyst = null; if (window.console) console.error('förberedelse', e); return; }
+      if (jobb && inr.jobb === jobb) inr.jobb = null; if (window.console) console.error('inredning', e); inrFel('Rummet gick inte att rita: ' + (e && e.message || e));
+    }
     /** Några millisekunder i taget, så att skärmen svarar och ugglan rör sig medan lägenheten ritas (2026-12-31: hacket var 463 ms även på en snabb dator). */
     function bitvis(g) {
+      var tyst = inr.tyst === jobb;
       if (inr.jobb === jobb && jobb.sida !== sida) inr.jobb = null;
-      if (inr.jobb !== jobb) return;   // snurrad eller ändrad igen: den nya bilden gäller
+      if (inr.jobb !== jobb && !tyst) return;   // snurrad eller ändrad igen: den nya bilden gäller
+      if (tyst && (inr.jobb || drar || document.hidden || Date.now() - inr.ror < 3000)) { setTimeout(function () { bitvis(g); }, 1000); return; }
       try {
         var t = Date.now();
-        while (g.steg.length && Date.now() - t < 14) g.steg.shift()();
-        if (g.steg.length) { setTimeout(function () { bitvis(g); }, 0); return; }
-        inr.jobb = null;
+        iSida(jobb.sida, function () { while (g.steg.length && Date.now() - t < (tyst ? 5 : 14)) g.steg.shift()(); });
+        if (g.steg.length) { setTimeout(function () { bitvis(g); }, tyst ? 40 : 0); return; }
+        if (tyst) inr.tyst = null; else inr.jobb = null;
         for (var i = 0; i < jobb.klara.length; i++) jobb.klara[i](g.c);
       } catch (e) { trasig(e); }
     }
@@ -1314,12 +1362,12 @@ var Hem3D = (function () {
         c.hoga.getContext('2d').putImageData(ho, 0, 0);
       });
       steg.push(function () {
-        inr.klara[plats] = {nyckel: nyckel, duk: c, agare: {a: A, w: w, h: h, l: l}};
+        inr.klara[plats] = {nyckel: nyckel, duk: c, agare: rum ? {a: A, w: w, h: h, l: l} : null};
         if (rum) inr.agare = inr.klara[plats].agare;
       });
       return {c: c, steg: steg};
     }
-    for (i = 0; i < behov.length; i++) bild(behov[i], ett);
+    for (i = 0; i < behov.length; i++) bild(behov[i], ett, tyst);
   }
   /** Golvlamporna lyser när ljuset är tänt i rummet där de står. */
   function lampsken(g, ljus, z, x0, y0) {
