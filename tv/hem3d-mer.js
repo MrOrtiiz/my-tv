@@ -134,12 +134,21 @@ var Hem3DMer = function (T) {
     }
     return ut;
   }
+  /** Veckans nummer (ISO, som i svenska almanackor): veckan hör till året där torsdagen ligger. */
+  function veckonr(d) {
+    var t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12), a;
+    t.setDate(t.getDate() + 3 - (t.getDay() + 6) % 7);
+    a = new Date(t.getFullYear(), 0, 1, 12);
+    return 1 + Math.floor(Math.round((t - a) / 86400000) / 7);
+  }
+  /** Ett långt ord (Trettondagsafton) blir lite mindre i stället för att brytas mitt i. */
+  function ordstorlek(t) { var m = 0; t.split(/[\s-]+/).forEach(function (o) { if (o.length > m) m = o.length; }); return m > 14 ? Math.max(17, Math.floor(23 * 14 / m)) : 0; }
   function vyKalender() {
     H().hamtaKal();
     var d = H().kal(), evs = d.evs || [], dag = [], i, maxV = Math.floor((d.dagar - 1) / 7);
     for (i = 0; i < 7; i++) dag.push([dagen(kal.vecka * 7 + i), dagens(evs, dagnyckel(dagen(kal.vecka * 7 + i))), kal.vecka * 7 + i]);
     return {k: JSON.stringify([kal.vecka, !!d.evs, d.err, d.inga, dag]), rita: function (e) {
-      var s = hel(e, 'm3-kal'), topp = el('div', 'm3-ktopp'), v = el('div', 'm3-vecka'), namn = [], fg = el('div', 'm3-kfarger'), f = dag[0][0], l = dag[6][0];
+      var s = hel(e, 'm3-kal'), topp = el('div', 'm3-ktopp'), v = el('div', 'm3-vecka'), namn = [], fg = el('div', 'm3-kfarger'), f = dag[0][0], l = dag[6][0], nr = 0, grupp, rad;
       evs.forEach(function (x) { if (x._cal && namn.indexOf(x._cal) < 0 && namn.length < 6) { namn.push(x._cal); var q = el('div', 'm3-kfarg'), p = el('i'); p.style.background = x._farg; q.appendChild(p); q.appendChild(el('span', '', x._cal)); fg.appendChild(q); } });
       var bak = knapp('h3-scen m3-pil' + (kal.vecka ? '' : ' av'), '', function () { if (kal.vecka) { kal.vecka--; T.rita(); } }, 'Veckan före'), fram = knapp('h3-scen m3-pil' + (kal.vecka < maxV ? '' : ' av'), '', function () { if (kal.vecka < maxV) { kal.vecka++; T.rita(); } }, 'Veckan efter');
       bak.appendChild(ikon('prev')); fram.appendChild(ikon('next'));
@@ -147,15 +156,19 @@ var Hem3DMer = function (T) {
       topp.appendChild(knapp('h3-scen m3-kvalj', 'Välj kalendrar', function () { H().valjKal(); }, 'Välj vilka kalendrar som ska visas'));
       s.appendChild(topp); s.appendChild(v);
       dag.forEach(function (x) {
+        if (veckonr(x[0]) !== nr) {   // en ny vecka: egen rubrik över sina dagar (Yuri 2026-12-31: "Visa mig veckorna också")
+          nr = veckonr(x[0]); grupp = el('div', 'm3-kgrupp'); rad = el('div', 'm3-krad');
+          grupp.appendChild(el('div', 'm3-kvnr', 'Vecka ' + nr)); grupp.appendChild(rad); v.appendChild(grupp);
+        }
         var c = el('div', 'm3-dag' + (x[2] === 0 ? ' idag' : '')), li = el('div', 'm3-handelser');
         c.appendChild(el('div', 'm3-dnamn', x[2] === 0 ? 'I dag' : x[2] === 1 ? 'I morgon' : T.DAGAR[x[0].getDay()])); c.appendChild(el('div', 'm3-dtal', String(x[0].getDate())));
         x[1].forEach(function (h) {
           var r = el('div', 'm3-handelse' + (h.slut ? ' slut' : ''));
-          r.style.borderLeftColor = h.f || '#4F7690'; r.appendChild(el('div', 'm3-htid', h.t)); r.appendChild(el('div', 'm3-hnamn', h.n)); if (h.p) r.appendChild(el('div', 'm3-htid', h.p.split(/[\n,]/)[0]));
+          r.style.borderLeftColor = h.f || '#4F7690'; r.appendChild(el('div', 'm3-htid', h.t)); var hn = el('div', 'm3-hnamn', h.n), st = ordstorlek(h.n); if (st) hn.style.fontSize = st + 'px'; r.appendChild(hn); if (h.p) r.appendChild(el('div', 'm3-htid', h.p.split(/[\n,]/)[0]));
           li.appendChild(r);
         });
         if (!x[1].length && d.evs && !d.inga) li.appendChild(el('div', 'h3-under', 'Inget'));
-        c.appendChild(li); v.appendChild(c);
+        c.appendChild(li); rad.appendChild(c); grupp.style.flexGrow = rad.childNodes.length;
       });
       if (d.inga) v.appendChild(el('div', 'm3-kinfo h3-under', 'Inga kalendrar är valda. Tryck på Välj kalendrar.'));
       else if (!d.evs || (d.err && !evs.length)) v.appendChild(el('div', 'm3-kinfo h3-under', d.err ? 'Kalendern gick inte att hämta. Försöker igen om en stund.' : 'Hämtar kalendern …'));
