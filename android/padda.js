@@ -284,11 +284,13 @@
   }
   var nattNu = null;
   function nattKoll() {
-    if (!window.FMTVAndroid || !FMTVAndroid.natt) return;   // äldre app utan nattläget
+    if (!window.FMTVAndroid) return;
     var n = arNatt(new Date());
     if (n === nattNu) return;
     nattNu = n;
-    try { FMTVAndroid.natt(n); } catch (e) {}
+    // Lyssnandet stängs av också härifrån: en äldre app utan nattläget lyssnade annars hela natten (2026-12-31).
+    if (n) { try { if (window.HejOrti && HejOrti.stop) HejOrti.stop(); } catch (e3) {} }
+    try { if (FMTVAndroid.natt) FMTVAndroid.natt(n); } catch (e) {}
     if (!n) { rorelse(); try { if (window.HejOrti) HejOrti.start(+(JSON.parse(ls('fmtv.prefs') || '{}')['hejorti.cutoff']) || 0); } catch (e2) {} }
   }
   /** Har lyssnandet stannat (mikrofonen tappades, 2026-12-31) startas det igen inom en minut. Förut var "Hej ORTI" dött
@@ -299,7 +301,7 @@
     if (st !== 'av' && st !== 'fel') return;
     try { HejOrti.start(+(JSON.parse(ls('fmtv.prefs') || '{}')['hejorti.cutoff']) || 0); } catch (e) {}
   }
-  window.PaddanNatt = {nu: function () { return nattNu; }, ar: arNatt};
+  window.PaddanNatt = {nu: function () { return !!window.FMTVAndroid && arNatt(new Date()); }, ar: arNatt};
 
   var RORELSE_MIN = 5, rorelseSist = '';
   /** Vakten på med plattans val. bara = true: bara om något ändrats sedan den senast kom igång. */

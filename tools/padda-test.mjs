@@ -14,7 +14,7 @@ const START = Date.parse('2026-12-28T00:00:00+01:00'), H = 3600000;
 const sha = (n) => String(n).padStart(40, 'a');
 
 /** commits: [{h: timme, files}]; laddarFel: laddaren får aldrig tag i nya versioner; andra: {h, f(store)}. */
-function dygn({commits = [], laddarFel = false, andra, micDor} = {}) {
+function dygn({commits = [], laddarFel = false, andra, micDor, gammalApp} = {}) {
   let now = START, q = [], id = 0, gen = 0, visad = 0;
   const wakes = [], reloads = [], anrop = [], store = {}, hejStart = [];
   let hej = 'av';   // Hej ORTI i appen: lyssnar, av (mikrofonen tappad eller natt)
@@ -36,6 +36,9 @@ function dygn({commits = [], laddarFel = false, andra, micDor} = {}) {
     rorelse(on, min, url) { anrop.push(url); J.want = on; J.min = min; if (J.natt) return 'natt'; if (!on) return 'off'; awake(true); return 'ok'; },
     natt(on) { if (J.natt === on) return; hej = on ? 'av' : 'lyssnar'; J.natt = on; J.dimmed = on; if (!on) awake(false); }
   };
+
+  if (gammalApp) delete app.natt;
+  let nattlyssnar = 0;
 
   function load() {
     const g = ++gen, L = {};
@@ -59,7 +62,7 @@ function dygn({commits = [], laddarFel = false, andra, micDor} = {}) {
     const w = {
       CONFIG: {}, FMTVAndroid: app, FMTV_LOADER: {commit: 'v' + visad},
       HemStyr: {open(o) { open = true; if (o && o.vila) vila = true; }, isOpen: () => open, vila: () => vila, close() { open = false; }},
-      HejOrti: {state: () => hej, start() { hejStart.push(now); hej = J.natt ? 'fel' : 'lyssnar'; return 'ok'; }},
+      HejOrti: {state: () => hej, stop() { hej = 'av'; }, start() { hejStart.push(now); hej = J.natt ? 'fel' : 'lyssnar'; return 'ok'; }},
       Prefs: {hass: (k) => store['hass.' + k] || '', set: (k, v) => { store[k] = v; }},
       XMLHttpRequest: X, Date: D,
       document: {hidden: false, addEventListener: (e, f) => (L[e] = L[e] || []).push(f), createElement: el, createTextNode: el,
@@ -89,10 +92,11 @@ function dygn({commits = [], laddarFel = false, andra, micDor} = {}) {
     if (e.t > START + 24 * H) break;
     if (hej !== 'lyssnar' && !J.natt) dov = Math.max(dov, e.t - sen); else sen = e.t;
     now = e.t;
+    { const h = new Date(now).getHours(); if (gammalApp && hej === 'lyssnar' && h >= 1 && h < 6) nattlyssnar++; }
     if (e.rep) e.t += e.rep; else q.shift();
     e.f();
   }
-  return {wakes, reloads, anrop, dov: Math.round(dov / 60000), natt: hejStart.filter((t) => { const h = new Date(t).getHours(); return h >= 1 && h < 6; }).length};
+  return {nattlyssnar, wakes, reloads, anrop, dov: Math.round(dov / 60000), natt: hejStart.filter((t) => { const h = new Date(t).getHours(); return h >= 1 && h < 6; }).length};
 }
 
 let fails = 0;
@@ -112,4 +116,6 @@ check('ny Home Assistant-adress når appen', r.anrop.includes('http://ny'), '');
 r = dygn({micDor: [9.3, 16.7]});
 check('mikrofonen tappas mitt på dagen: Hej ORTI lyssnar igen inom ett par minuter', r.dov <= 2, 'döv som längst ' + r.dov + ' min');
 check('på natten startas lyssnandet inte', r.natt === 0, r.natt + ' gånger');
+r = dygn({gammalApp: true});
+check('äldre app utan nattläget: lyssnar ändå inte på natten', r.nattlyssnar === 0, r.nattlyssnar + ' gånger');
 process.exit(fails ? 1 : 0);

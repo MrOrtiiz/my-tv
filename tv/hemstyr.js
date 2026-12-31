@@ -3117,6 +3117,7 @@ var HemStyr = (function () {
   }
 
   function wake() {
+    if (window.PaddanNatt && PaddanNatt.nu()) { hejDone(); return; }   // nattläget: svarar aldrig, vad som än hördes
     // Redan igång (ordet hördes igen medan svaret tas fram): lyssna efter ordet direkt igen. Annars skickade appen ljud
     // som ingen tog emot i 12 sekunder, och nästa "Hej ORTI" hördes inte (2026-12-31).
     if (voice.run) { hejDone(); return; }
