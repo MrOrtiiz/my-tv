@@ -26,5 +26,6 @@ tools/hem3d/paket.py
 tools/hem3d/plan.py
 tools/hem3d/test.py
 tools/hem3d/natfel_test.py
+tools/hem3d/start_test.py
 tools/hus3d/
 tools/hem3d/RUM.txt

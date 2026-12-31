@@ -8,3 +8,5 @@ Siffrorna 0–9 och kolon ur sex öppna typsnitt, inbakade i tv/hem3d.css som "K
 - Klocka smal: Oswald, Copyright 2016 The Oswald Project Authors
 - Klocka slab: Zilla Slab, Copyright 2017 The Mozilla Foundation
 - Klocka orb: Orbitron, Copyright 2018 The Orbitron Project Authors (Reserved Font Name "Orbitron")
+
+Hela alfabetet (latinska bokstäver) ur samma sex typsnitt ligger i tv/hem3d-typsnitt.css som "Text …", för texterna på startsidan. Filen hämtas bara när något av dem är valt. Samma licens.

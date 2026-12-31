@@ -656,6 +656,8 @@ var Hem3DMer = function (T) {
       n.stad = el('div', 'h3-elp'); n.hus.appendChild(n.stad);
     },
     mys: mysKnapp,
+    // till rutorna på startsidan (hem3d-start.js)
+    ansikte: ansikte, folk: folk, bildVarv: function () { return omBild.n; }, inkop: function () { var k = lKonto(); if (!k || !k.h || !lUrl()) return null; if (Date.now() - lis.at > 120000) lHamta(); return lis.varor || []; },
     rita: function () { var b = this.bred(T.vy()); if (b !== sist.bred) { sist.bred = b; T.klass(); } ritaKontakt(); ritaRopa(); ritaStad(); },
     lamnar: function (v) { if (v === 'stadning') { std.val = {}; std.svar = ''; } if (v === 'kalender') kal.vecka = 0; if (v === 'sparade') spa.svar = ''; },
     bakat: function (v) { if (v === 'sparade') { tillbaka(); return true; } return false; },

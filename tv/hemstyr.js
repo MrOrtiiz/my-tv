@@ -671,14 +671,16 @@ var HemStyr = (function () {
   function hem3dLadda() {
     if (h3.lage) return;
     h3.lage = 1;
-    if (!h3.css) for (var i = 0; i < 2; i++) { var l = h3.css = el('link'); l.rel = 'stylesheet'; l.href = HS_BAS + ['hem3d.css', 'hem3d-mer.css'][i]; document.head.appendChild(l); }
-    var sm = el('script'), sc = el('script');
+    if (!h3.css) for (var i = 0; i < 3; i++) { var l = h3.css = el('link'); l.rel = 'stylesheet'; l.href = HS_BAS + ['hem3d.css', 'hem3d-mer.css', 'hem3d-start.css'][i]; document.head.appendChild(l); }
+    var sm = el('script'), sc = el('script'), ss = el('script');
     sm.src = HS_BAS + 'hem3d-mer.js';   // tilläggen (2026-12-30) först: utan dem fungerar Ljus 3D ändå
+    ss.src = HS_BAS + 'hem3d-start.js';   // startsidan som går att ändra (2026-12-31), också frivillig
     sc.src = HS_BAS + 'hem3d.js';
     function fel() { h3.lage = -1; h3.varfor = husetVarfor(); if (opened) render(); setTimeout(function () { if (h3.lage === -1 && !HUSET.ok) { h3.lage = 0; h3.varfor = ''; if (opened) render(); } }, 60000); }   // Mac minin kan vara på väg upp: prova igen
     sc.onload = function () { h3.lage = window.Hem3D ? 2 : -1; if (opened) render(); };
     sc.onerror = fel;
-    sm.onload = sm.onerror = function () { document.body.appendChild(sc); };
+    sm.onload = sm.onerror = function () { document.body.appendChild(ss); };
+    ss.onload = ss.onerror = function () { document.body.appendChild(sc); };
     husetLadda(function (ok) { if (ok) document.body.appendChild(sm); else fel(); });   // hem3d.js läser ritningen när den laddas
   }
   function hem3dRita() {
@@ -719,6 +721,9 @@ var HemStyr = (function () {
       kal: function () { return {evs: kal.evs && synliga(kal.evs), err: kal.err, dagar: kal.dagar, inga: kalInga()}; }, valjKal: valjKalMedKod, hamtaKal: function () { fetchKal(false); }, kameraRuta: function (id) { var s = state(id); return camRuta(s || {entity_id: id, state: 'unavailable', attributes: {}}).box; },
       omradeFinns: function (a) { return hus.ok && !!hus.namn[a]; },
       pref: function (k) { return prefsObj()[k]; }, sparaPref: function (k, v) { husSparaMobler(v, k); },
+      // Egna foton som bakgrund (hem3d-start.js): bildspelets mapp på Drive
+      bildLista: bildUrl() || window.HEM3D_BILDER ? function (klar) { if (window.HEM3D_BILDER) klar(HEM3D_BILDER); else bildGet('a=lista', function (j) { klar(j && j.bilder); }); } : null,
+      bildHamta: function (id, klar) { if (window.HEM3D_BILDER) { HEM3D_BILDER.forEach(function (b) { if (b.id === id) klar(b.url); }); return; } bildGet('a=bild&id=' + encodeURIComponent(id), function (j) { klar(j && j.data ? 'data:' + (j.typ || 'image/jpeg') + ';base64,' + j.data : ''); }); },
       lage: hem3dLage, solNere: solNere, bytLage: function () { var c = cfg(); c.lage = hem3dLage() === 'ljust' ? 'morkt' : 'ljust'; saveCfg(c); },
       weatherId: weatherId, wxIcon: wxIcon, calendars: calendars, all: alla, rumNamn: husNamn,
       request: function (m, done) { Hass.request(m, done); },

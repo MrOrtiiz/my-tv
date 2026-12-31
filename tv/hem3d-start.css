@@ -1,0 +1,83 @@
+/* O.R.T.I. Hem, stilen Ljus 3D: startsidan som går att ändra (hem3d-start.js, Yuri 2026-12-31). Laddas efter hem3d.css och hem3d-mer.css. */
+.h3 .st-bort { display: none !important; }
+.st-bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1200px; }
+.st-bg.foto:after { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: linear-gradient(180deg, rgba(8, 20, 34, 0.50), rgba(8, 20, 34, 0.22) 26%, rgba(8, 20, 34, 0.30)); }
+.h3.natt .st-bg.foto:after { background: rgba(8, 14, 22, 0.56); }
+.h3.st-foto .h3-halsning, .h3.st-foto .h3-klocka { color: #FFFFFF; text-shadow: 0 2px 18px rgba(0, 10, 24, 0.55); }
+.h3.st-foto .h3-datum, .h3.st-foto .h3-batt, .h3.st-foto .st-dag, .h3.st-foto .st-ned { color: #F1F6FA; text-shadow: 0 1px 10px rgba(0, 10, 24, 0.6); }
+
+/* Glaset: --ga är hur tätt det är */
+.h3.st-g .h3-glas { background: var(--glans), rgba(250, 252, 254, var(--ga)); } .h3.st-g.natt .h3-glas { background: rgba(34, 66, 94, var(--ga)); } .h3.st-g.mork .h3-glas { background: rgba(52, 56, 61, var(--ga)); }
+
+/* De nya rutorna */
+.st-ny { box-sizing: border-box; width: calc(330px * var(--tb, 1)); height: calc(164px * var(--tb, 1)); padding: 20px 26px; overflow: hidden; }
+.st-rub { font-size: 25px; line-height: 34px; } .st-rub span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .st-rub .h3-ic { width: 32px; height: 32px; margin-left: 10px; color: #2F86C9; } .h3.natt .st-rub .h3-ic { color: #A9D9F7; } .h3.mork .st-rub .h3-ic { color: #FFC24D; }
+.st-stort { margin-top: 10px; overflow: hidden; font-size: 33px; font-weight: 700; line-height: 42px; letter-spacing: -0.5px; text-overflow: ellipsis; white-space: nowrap; }
+.st-ny > .h3-under { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .st-ny > .st-bryt { margin-top: 10px; white-space: normal; }
+.st-folk { display: flex; align-items: center; height: 84px; padding-left: 4px; } .st-folk .m3-ansikte { flex: none; width: 54px; height: 54px; margin: 0 -8px 0 4px; line-height: 54px; font-size: 23px; } .st-folk .h3-under { margin-left: 14px; }
+.st-inkop { height: calc(268px * var(--tb, 1)); } .st-vara { display: flex; align-items: center; height: calc(42px * var(--ts, 1)); font-size: 25px; font-weight: 600; white-space: nowrap; } .st-vara:nth-child(2) { margin-top: 6px; } .st-vara i { flex: none; box-sizing: border-box; width: 22px; height: 22px; margin-right: 14px; border-radius: 11px; border: 3px solid rgba(120, 135, 150, 0.6); } .st-vara span { overflow: hidden; text-overflow: ellipsis; }
+#hemstyr .st-dorr { width: 392px; height: 236px; padding: 0; } #hemstyr .st-dorr .hs-camlive { width: 100%; height: 100%; margin: 0; border-radius: 44px; overflow: hidden; } #hemstyr .st-dorr .hs-camlive-img { width: 100%; height: 100%; object-fit: cover; } .st-lock { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.st-damm { height: calc(216px * var(--tb, 1)); } .st-damm .st-stort { margin-top: 6px; font-size: 29px; line-height: 38px; } .h3 .st-starta { flex: none; margin: 12px 0 0; height: 56px; border-radius: 28px; line-height: 56px; }
+.st-ned.h3-kort { width: calc(250px * var(--tb, 1)); height: calc(196px * var(--tb, 1)); } .st-tal.h3-stor { font-size: 84px; line-height: 88px; margin: 2px 0 0 -4px; }
+.st-knapp { width: calc(164px * var(--tb, 1)); height: calc(164px * var(--tb, 1)); padding: 20px; } .st-rk { width: 62px; height: 62px; padding: 13px; box-sizing: border-box; border-radius: 31px; background: rgba(80, 112, 138, 0.18); } .h3.natt .st-rk { background: rgba(255, 255, 255, 0.14); }
+.st-knamn { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font-size: 22px; font-weight: 600; line-height: 27px; } .st-knapp.on .st-rk, .h3.natt .st-knapp.on .st-rk { color: #3A2600; background: #FFC24D; }
+
+/* Texten: --ts = storleken, --tb = hur mycket rutan växer med den */
+.h3 .st-tunn, .h3 .st-tunn * { font-weight: 300; }
+.st-t .h3-datum { font-size: calc(28px * var(--ts)); line-height: calc(36px * var(--ts)); } .st-t .h3-halsning { font-size: calc(68px * var(--ts)); line-height: calc(78px * var(--ts)); white-space: nowrap; }
+.st-t .h3-rub { font-size: calc(30px * var(--ts)); line-height: calc(40px * var(--ts)); } .st-t .h3-under { font-size: calc(23px * var(--ts)); line-height: calc(31px * var(--ts)); } .st-t .h3-stor { font-size: calc(92px * var(--ts)); line-height: calc(106px * var(--ts)); }
+.h3-vader.st-t { width: calc(310px * var(--tb)); height: calc(268px * var(--tb)); } .h3-inne.st-t { width: calc(392px * var(--tb)); height: calc(282px * var(--tb)); }
+.st-t .h3-ring { transform: scale(var(--tb)); transform-origin: 0 0; margin-right: calc(180px * (var(--tb) - 1)); } .st-t .h3-tlista { font-size: calc(21px * var(--ts)); line-height: calc(27px * var(--ts)); } .st-t .h3-tlista b { font-size: calc(28px * var(--ts)); line-height: calc(34px * var(--ts)); }
+.st-t .h3-rumnamn { font-size: calc(26px * var(--ts)); } .h3-media.stor.st-t .h3-rumnamn { font-size: calc(31px * var(--ts)); } .h3-media.stor.st-t .h3-under { font-size: calc(23px * min(var(--ts), 1.15)); }
+.st-t .h3-pill { font-size: calc(25px * var(--ts)); } .h3-rad.st-t .h3-radt { font-size: calc(23px * var(--ts)); }
+.st-t .st-rub { font-size: calc(25px * var(--ts)); line-height: calc(34px * var(--ts)); } .st-t .st-stort { font-size: calc(33px * var(--ts)); line-height: calc(42px * var(--ts)); } .st-t .st-vara { font-size: calc(25px * var(--ts)); } .st-t .st-knamn { font-size: calc(22px * var(--ts)); line-height: calc(27px * var(--ts)); } .st-t .st-tal.h3-stor { font-size: calc(84px * var(--ts)); line-height: calc(88px * var(--ts)); }
+@keyframes h3vaxla { from { opacity: 0; transform: scale(calc(0.86 * var(--sk, 1))); } to { opacity: 1; transform: scale(var(--sk, 1)); } }
+
+/* Menyn längst ner eller till höger */
+.h3-rad.st-mh { left: auto; right: 28px; }
+.h3-rad.st-mn { left: 50%; top: auto; bottom: 22px; width: auto; display: flex; padding: 6px 22px; transform: translateX(-50%); } .st-mn .h3-radk { width: 122px; }
+
+/* Högtider */
+.st-drad { display: flex; align-items: baseline; white-space: nowrap; } .st-dag { margin-left: 18px; font-size: 28px; font-weight: 700; line-height: 36px; color: rgb(var(--fa, 255, 200, 90)); } .st-t .st-dag { font-size: calc(28px * var(--ts)); } .st-dag:empty { display: none; }
+.h3:not(.natt):not(.st-foto) .st-dag { color: #9A5B00; } .h3 .st-dag.rod, .h3.st-foto .st-dag.rod { color: #FF5A4F; } .h3:not(.natt):not(.st-foto) .st-dag.rod { color: #C8261C; }
+.h3-hej .st-ned { font-size: 23px; font-weight: 600; line-height: 30px; color: #4A5966; } .h3.natt .h3-hej .st-ned { color: #B4C4D0; } .h3.mork .h3-hej .st-ned { color: #B4BABF; }
+.st-fest { position: absolute; left: 0; top: 0; width: 1920px; height: 1200px; overflow: hidden; pointer-events: none; }
+.h3.st-hog .st-fest { background: linear-gradient(rgba(var(--ft)), rgba(0, 0, 0, 0) 45%, rgba(var(--fd))), radial-gradient(900px 700px at 100% 0%, rgba(var(--fa), 0.20), rgba(var(--fa), 0)), radial-gradient(900px 700px at 0% 100%, rgba(var(--fb), 0.16), rgba(var(--fb), 0)); }
+/* klockan tar dagens färg i mörkt läge; på ljus bakgrund skulle den bli svår att läsa */
+.h3.st-hog.natt .h3-klocka, .h3.st-hog.st-foto .h3-klocka { color: transparent; background: linear-gradient(#FFFFFF 30%, rgb(var(--fa)) 92%); -webkit-background-clip: text; background-clip: text; } .h3.st-hog.st-foto .h3-klocka { text-shadow: none; }
+.st-p { position: absolute; will-change: transform, opacity; }
+.st-p.ner, .st-p.upp { left: 0; top: -1200px; width: 1920px; height: 2400px; background-size: 960px 1200px; animation: stner 34s linear infinite; } .st-p.upp { top: 0; animation-name: stupp; } .st-p.tva { left: -480px; width: 2880px; }
+@keyframes stner { from { transform: translate(0, 0); } to { transform: translate(0, 1200px); } } @keyframes stupp { from { transform: translate(0, 0); } to { transform: translate(0, -1200px); } }
+.st-p.blink { left: 0; top: 0; width: 1920px; height: 1200px; background-size: 960px 1200px; animation: stblink 5s ease-in-out infinite; } .st-p.blink.tva { left: -480px; width: 2400px; animation-duration: 7s; animation-delay: -3s; } @keyframes stblink { 0%, 100% { opacity: 0.12; } 50% { opacity: 1; } }
+.st-p.slinga { left: 0; top: 0; width: 1920px; height: 110px; animation: stlampa 2.6s ease-in-out infinite; } .st-p.slinga.b { animation-delay: -1.3s; } @keyframes stlampa { 0%, 100% { opacity: 1; } 50% { opacity: 0.42; } }
+.st-p.small { width: 480px; height: 480px; opacity: 0; animation: stsmall 8.5s ease-out infinite; } @keyframes stsmall { 0% { opacity: 0; transform: scale(0.08); } 5% { opacity: 1; } 16% { opacity: 1; transform: scale(1); } 30%, 100% { opacity: 0; transform: scale(1.12) translateY(26px); } }
+.st-p.fladder { left: -140px; animation: stfladder 24s linear infinite; } @keyframes stfladder { from { transform: translate(0, 0); } 25% { transform: translate(520px, -50px); } 50% { transform: translate(1040px, 40px); } 75% { transform: translate(1560px, -30px); } to { transform: translate(2200px, 20px); } }
+.st-p.rander { left: 0; top: 0; width: 1920px; height: 1200px; opacity: 0.55; }
+.st-fest.stilla .st-p { animation-play-state: paused; } .st-fest.stilla .small { opacity: 1; animation: none; } .st-fest.stilla .blink { opacity: 0.8; animation: none; }
+@media (prefers-reduced-motion: reduce) { .st-p { animation: none !important; } .st-p.small { opacity: 1; } }
+
+/* Ändra: håll inne */
+.st-lager { position: absolute; left: 0; top: 0; width: 1920px; height: 1200px; z-index: 30; touch-action: none; }
+.st-ram { position: absolute; box-sizing: border-box; border: 4px solid #FFC24D; border-radius: 50px; cursor: grab; touch-action: none; } .st-ram.hus { border: 4px dashed rgba(255, 194, 77, 0.55); } .st-ram.vald { box-shadow: 0 0 0 5px rgba(255, 194, 77, 0.45) !important; } .st-ram.hus.vald { border-style: solid; border-color: #FFC24D; }
+.st-ram.drar { cursor: grabbing; box-shadow: 0 26px 60px rgba(0, 14, 30, 0.42) !important; } .st-ram.krock { border-color: #FF5A4F; }
+.st-grepp { position: absolute; right: -40px; bottom: -40px; width: 80px; height: 80px; cursor: nwse-resize; touch-action: none; } .st-grepp:after { content: ''; position: absolute; left: 22px; top: 22px; width: 36px; height: 36px; box-sizing: border-box; border-radius: 18px; background: #FFC24D; border: 4px solid #FFFFFF; box-shadow: 0 2px 8px rgba(0, 20, 40, 0.4) !important; }
+.st-ram.hus .st-grepp { top: 42%; bottom: auto; }
+.st-minus { position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; } .st-minus:before { content: ''; position: absolute; left: 11px; top: 11px; width: 46px; height: 46px; border-radius: 23px; background: #E9EDF0; box-shadow: 0 2px 8px rgba(0, 20, 40, 0.4) !important; } .st-minus:after { content: ''; position: absolute; left: 23px; top: 32px; width: 22px; height: 5px; border-radius: 3px; background: #17191B; }
+.st-linje { position: absolute; background: #FFC24D; pointer-events: none; } .st-linje.l { top: 0; width: 3px; height: 1200px; } .st-linje.v { left: 0; height: 3px; width: 1920px; }
+.st-ruta { z-index: 31; width: 640px; max-height: 1120px; overflow-y: auto; -webkit-overflow-scrolling: touch; transition: opacity 0.18s ease; } .st-ruta::-webkit-scrollbar { width: 0; } .st-ruta.undan { opacity: 0; pointer-events: none; }
+.h3 .st-ruta, .h3.st-g .st-ruta { background: #F3F7FA; } .h3.natt .st-ruta, .h3.st-g.natt .st-ruta { background: #1D3C55; } .h3.mork .st-ruta, .h3.st-g.mork .st-ruta { background: #33373B; }
+.st-inre { padding: 20px 28px 20px; } .st-topp { margin-bottom: 4px; } .st-hv { flex: 1; min-width: 0; display: flex; align-items: center; height: 72px; cursor: move; touch-action: none; } .st-hv span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-inre .h3-scen { flex: none; margin: 0 12px 12px 0; padding: 0 28px; } .st-topp .h3-scen { margin: 0 0 0 12px; }
+.st-bak { flex: none; width: 60px; height: 60px; margin: 0 14px 0 -8px; padding: 13px; box-sizing: border-box; border-radius: 30px; background: rgba(80, 112, 138, 0.16); } .h3.natt .st-bak { background: rgba(255, 255, 255, 0.13); } .st-bak .h3-ic { width: 34px; height: 34px; }
+.st-hjalp { margin: 0 0 16px; } .st-mell { margin: 10px 0 10px; font-size: 25px; font-weight: 600; line-height: 34px; } .st-val { display: flex; flex-wrap: wrap; margin-right: -12px; } .st-val.lang { max-height: 288px; overflow-y: auto; }
+.st-ruta .s3-par { margin-bottom: 0; } .st-ruta .s3-par .s3-reg { width: calc(100% - 14px); height: 92px; touch-action: none; }
+.st-knappar { display: flex; flex-wrap: wrap; margin: 0 -7px 8px; } .st-kn { box-sizing: border-box; width: calc(25% - 14px); height: 122px; margin: 0 7px 14px; padding: 20px 0 0; border-radius: 30px; text-align: center; font-size: 21px; font-weight: 600; } .st-aa { height: 52px; font-size: 38px; font-weight: 700; line-height: 46px; } .st-kn .h3-ic { display: block; width: 44px; height: 44px; margin: 0 auto 8px; }
+.st-kn, .st-font, .st-ny2, .st-mk, .st-sida { background: rgba(80, 112, 138, 0.13); box-shadow: var(--knapp) !important; } .h3.natt .st-kn, .h3.natt .st-font, .h3.natt .st-ny2, .h3.natt .st-mk, .h3.natt .st-sida { background: rgba(255, 255, 255, 0.11); }
+.st-fonter { display: flex; flex-wrap: wrap; margin: 0 -6px 10px; } .st-font { box-sizing: border-box; width: calc(25% - 12px); height: 104px; margin: 0 6px 12px; padding-top: 12px; border-radius: 26px; text-align: center; } .st-prov { font-size: 38px; font-weight: 700; line-height: 46px; } .st-font .h3-under { font-size: 20px; line-height: 28px; }
+.st-ruta .st-font.vald, .st-ruta .st-ny2.vald, .st-ruta .st-mk.vald, .st-ruta .st-sida.vald { box-shadow: 0 0 0 4px #FFC24D !important; }
+.st-katalog { display: flex; flex-wrap: wrap; margin: 0 -7px; } .st-ny2 { box-sizing: border-box; display: flex; align-items: center; width: calc(50% - 14px); height: 98px; margin: 0 7px 14px; padding: 0 16px; border-radius: 30px; font-size: 24px; line-height: 30px; } .st-ny2 > .h3-ic { width: 40px; height: 40px; margin-right: 14px; } .st-ny2 > div { min-width: 0; } .st-ny2 b, .st-ny2 .h3-under { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .st-ny2 .h3-under { font-size: 20px; line-height: 27px; }
+.st-meny { display: flex; flex-wrap: wrap; margin: 0 -6px 6px; } .st-mk { box-sizing: border-box; width: calc(16.66% - 12px); height: 98px; margin: 0 6px 12px; padding-top: 14px; border-radius: 26px; text-align: center; font-size: 18px; font-weight: 600; } .st-mk .h3-ic { display: block; margin: 0 auto 4px; } .st-mk.dold { opacity: 0.35; }
+.st-farger { display: flex; flex-wrap: wrap; margin: 0 -7px 2px; } .st-farg { width: calc(25% - 14px); margin: 0 7px 12px; text-align: center; font-size: 20px; font-weight: 600; line-height: 26px; } .st-fprov { height: 74px; margin-bottom: 6px; border-radius: 24px; box-shadow: var(--knapp) !important; } .st-farg.vald .st-fprov { box-shadow: 0 0 0 5px #FFC24D !important; }
+.st-sida { display: flex; align-items: center; min-height: 88px; margin-bottom: 14px; padding: 0 20px 0 24px; border-radius: 30px; } .st-snamn { flex: 1; min-width: 0; } .st-snamn b { display: block; font-size: 27px; line-height: 34px; } .st-tid { width: 104px; text-align: center; font-size: 24px; font-weight: 600; }
+.st-falt { box-sizing: border-box; flex: 1; min-width: 0; height: 64px; margin: 0 12px 14px 0; padding: 0 22px; border: 0; border-radius: 32px; outline: none; font: inherit; font-size: 24px; font-weight: 600; color: inherit; background: rgba(80, 112, 138, 0.16); -webkit-user-select: text; user-select: text; } .h3.natt .st-falt { color-scheme: dark; background: rgba(255, 255, 255, 0.13); } .st-falt:focus { box-shadow: 0 0 0 4px #FFC24D !important; }
+.st-andra .h3-media.vaxla { animation: none; }
