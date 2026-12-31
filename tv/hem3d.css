@@ -101,6 +101,10 @@
 .h3-led { position: absolute; width: 3px; margin-left: -1px; background: #FFFFFF; box-shadow: 0 0 3px rgba(20, 44, 68, 0.35) !important; }
 .h3-punkt { position: absolute; width: 26px; height: 26px; border-radius: 13px; box-sizing: border-box; border: 5px solid #FFFFFF; background: #7C8B98; box-shadow: 0 2px 8px rgba(0, 20, 40, 0.35) !important; }
 .h3-punkt.on { background: #FFC24D; }
+/* Nätet strular och dörrklockan (hem3d.js, ritaNatfel) */
+.h3-natfel { z-index: 3; } .h3-natled { z-index: 2; } .h3 .h3-natfel .h3-fel, .h3.mork .h3-natfel .h3-fel { color: #FFFFFF; background: #D3271F; } .h3 .h3-natfel .h3-fel .h3-ic { color: #C31F18; background: #FFFFFF; }
+.h3 .h3-natfel .h3-felled { background: #E5342B; } .h3 .h3-natfel .h3-felpunkt { background: #E5342B; }
+.h3-ringklocka { position: absolute; width: 30px; height: 76px; } .h3-ringklocka:before { content: ''; position: absolute; left: -20px; right: -20px; top: -8px; bottom: -8px; } .h3-ringklocka svg { position: relative; display: block; } .h3-ringklocka.fel svg rect { stroke: #E5342B; stroke-width: 3; }
 .h3 [role=button]:active, .v3 [role=button]:active, .o3 [role=button]:active { opacity: 0.72; }
 
 /* Vädret: fotot fyller skärmen, rutorna är frostat glas */

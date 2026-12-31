@@ -566,6 +566,7 @@ var Hem3DMer = function (T) {
     rita: function () { var b = this.bred(T.vy()); if (b !== sist.bred) { sist.bred = b; T.klass(); } ritaKontakt(); ritaFolk(); ritaMys(); ritaStad(); },
     lamnar: function (v) { if (v === 'stadning') { std.val = {}; std.svar = ''; } if (v === 'kalender') kal.vecka = 0; if (v === 'sparade') spa.svar = ''; },
     bakat: function (v) { if (v === 'sparade') { tillbaka(); return true; } return false; },
+    visaKamera: function (id) { kam.val = id; T.visaVy('kameror'); },
     inredningar: function (fran) { spa.fran = fran; T.visaVy('sparade'); }, antalSparade: function () { return sparade().length; },
     stadaVal: stadaVal, dammRum: dammRum, dammNyckel: function () { return JSON.stringify([std, stadRum().length]); }, stadaRum: function (a) { std.val = {}; T.visaVy('stadning'); stada([a]); }, kanStada: function (a) { return !!(H().grupper().vacuum || []).length && stadRum().some(function (r) { return r.a === a; }); },
     utan: utan, tal: tal, tid: tid, nu: nu, ropa: ropa, pill: pill, _tolka: tolka
