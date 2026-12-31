@@ -84,6 +84,8 @@
  *   kalender  (2026-12-19, Yuri: "klickar på kalendern så vill jag att den ska öppnas upp") Ett tryck på kalendern i
  *             Idag, eller på nästa händelse i vilan, öppnar fönstret Kalender: alla kalendrar de kommande 30 dagarna,
  *             dag för dag, med tid, plats och kalenderns namn och färg (calendar.get_events, hämtas var 5:e minut).
+ *             Välj kalendrar (2026-12-31, Yuri: "välja vilka kalendrar som ska visas … samma kod som till anpassa"): de
+ *             valda gäller hela panelen. De dolda sparas i hemstyr.anpassa.kal och valvet; en ny kalender syns från början.
  *
  *   ljus 3d   (2026-12-29, Yuri: "vi börjar med A") Stilen Ljus 3D: tv/hem3d.js ritar startsidan med lägenheten i 3D, vädret som
  *             rör sig och ugglan som hologram; allt annat (delarna, korten, vilan) är detsamma. Bilderna i tv/hem3d/.
@@ -533,7 +535,7 @@ var HemStyr = (function () {
       day += ' · ' + (a.temperature !== undefined ? Math.round(a.temperature) + '° ' : '') + (WX_SV[w.state] || w.state).toLowerCase();
     }
     els.vDay.textContent = day;
-    var next = '', evs = info.cal || [];
+    var next = '', evs = synliga(info.cal);
     for (var j = 0; j < evs.length; j++) {
       var end = new Date(evs[j].end);
       if (!isNaN(end.getTime()) && String(evs[j].end).length > 10 && end.getTime() < Date.now()) continue;
@@ -714,7 +716,7 @@ var HemStyr = (function () {
       // Tilläggen i hem3d-mer.js (2026-12-30)
       kontakt: function () { return !!window.Hass && Hass.status() === 'ok'; }, forsok: function () { if (window.Hass) Hass.start(); }, koppla: function () { h3.form = true; h3.kopplad = false; Hem3D.stang(); look(); render(); },
       folk: hem3dFolk, ring: function (id) { var p = state(id); if (p) ringPhone(p); }, hassBild: hassBild,
-      kal: function () { return kal; }, hamtaKal: function () { fetchKal(false); }, kameraRuta: function (id) { var s = state(id); return camRuta(s || {entity_id: id, state: 'unavailable', attributes: {}}).box; },
+      kal: function () { return {evs: kal.evs && synliga(kal.evs), err: kal.err, dagar: kal.dagar, inga: kalInga()}; }, valjKal: valjKalMedKod, hamtaKal: function () { fetchKal(false); }, kameraRuta: function (id) { var s = state(id); return camRuta(s || {entity_id: id, state: 'unavailable', attributes: {}}).box; },
       omradeFinns: function (a) { return hus.ok && !!hus.namn[a]; },
       pref: function (k) { return prefsObj()[k]; }, sparaPref: function (k, v) { husSparaMobler(v, k); },
       lage: hem3dLage, solNere: solNere, bytLage: function () { var c = cfg(); c.lage = hem3dLage() === 'ljust' ? 'morkt' : 'ljust'; saveCfg(c); },
@@ -735,8 +737,8 @@ var HemStyr = (function () {
       prognos: function () { return info.fc; },
       vaderKalla: function () { var w = state(weatherId()); return w ? (/smhi/i.test(w.entity_id + ' ' + (attr(w).attribution || '')) ? 'SMHI' : String(attr(w).attribution || '').split(/[,.]/)[0]) : ''; },
       nastaHandelse: function () {
-        for (var j = 0; j < (info.cal || []).length; j++) {
-          var ev = info.cal[j], end = new Date(ev.end);
+        for (var j = 0, evs = synliga(info.cal); j < evs.length; j++) {
+          var ev = evs[j], end = new Date(ev.end);
           if (!isNaN(end.getTime()) && String(ev.end).length > 10 && end.getTime() < Date.now()) continue;
           return whenText(ev) + ' ' + (ev.summary || 'Händelse');
         }
@@ -1774,6 +1776,7 @@ var HemStyr = (function () {
         for (var i = 0; i < r[k].events.length; i++) {
           var ev = r[k].events[i];
           ev._cal = cn;
+          ev._id = k;
           ev._farg = KAL_FARG[(ci < 0 ? 0 : ci) % KAL_FARG.length];
           all.push(ev);
         }
@@ -1799,6 +1802,58 @@ var HemStyr = (function () {
     var p = key.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
     return DAGAR[d.getDay()] + ' ' + d.getDate() + ' ' + MAN[d.getMonth()];
   }
+  // Vilka kalendrar som visas (2026-12-31). Alla hämtas som förut; valet bestämmer bara vad som syns, så det slår igenom direkt.
+  function synliga(evs) {
+    var dolda = cfg().kal;
+    return (evs || []).filter(function (ev) { return !dolda[ev._id]; });
+  }
+  function kalValda() {
+    var dolda = cfg().kal;
+    return calendars().filter(function (id) { return !dolda[id]; }).length;
+  }
+  /** Alla är dolda (inte: Home Assistant har inte svarat än). */
+  function kalInga() { return calendars().length > 0 && !kalValda(); }
+  /** Välj kalendrar, bakom samma kod som Anpassa. Från kalenderns fönster (inte sidan i Ljus 3D) går krysset tillbaka dit. */
+  function valjKalMedKod() {
+    var fran = grp.key === 'kalender';
+    medKod(function () { sheetId = ''; grp.key = ''; drawValjKal(fran); els.sheet.className = 'hs-sheet on'; });
+  }
+  function drawValjKal(fran) {
+    chatHome();
+    var c = els.card, cf = cfg(), cals = calendars(), old = c.querySelector('.hs-valj'), top = old ? old.scrollTop : 0;
+    while (c.firstChild) c.removeChild(c.firstChild);
+    c.className = 'hs-card hs-anp';
+    var head = el('div', 'hs-chead'), tt = el('div', 'hs-ctitle hs-anp-title');
+    tt.appendChild(el('div', 'hs-cname', 'Välj kalendrar'));
+    tt.appendChild(el('div', 'hs-csub', kalValda() + ' av ' + cals.length + ' visas på Paddan'));
+    head.appendChild(tt);
+    head.appendChild(button('hs-x', '✕', function () { closeSheet(true); if (fran) openGroup('kalender'); }));
+    c.appendChild(head);
+    var body = el('div', 'hs-anp-body hs-valj');
+    c.appendChild(body);
+    if (!cals.length) body.appendChild(el('div', 'hs-hint', 'Inga kalendrar från Home Assistant just nu.'));
+    cals.map(function (id, i) { return {id: id, n: name(state(id)), f: KAL_FARG[i % KAL_FARG.length]}; })
+      .sort(function (a, b) { return a.n.localeCompare(b.n, 'sv'); })
+      .forEach(function (k) {
+        var dold = !!cf.kal[k.id];
+        var b = button('hs-anp-row hs-valj-rad' + (dold ? ' off' : ''), '', function () {
+          var c2 = cfg();
+          if (c2.kal[k.id]) delete c2.kal[k.id]; else c2.kal[k.id] = 1;
+          saveCfg(c2);
+          drawValjKal(fran);
+        });
+        var dot = el('span', 'hs-kal-dot'), t = el('div', 'hs-anp-t');
+        dot.style.background = k.f;
+        b.appendChild(dot);
+        t.appendChild(el('div', 'hs-anp-n', k.n));
+        b.appendChild(t);
+        b.appendChild(el('div', 'hs-anp-b vis' + (dold ? '' : ' on'), dold ? 'Dold' : 'Visas'));
+        b.setAttribute('aria-pressed', dold ? 'false' : 'true');
+        b.setAttribute('aria-label', k.n);
+        body.appendChild(b);
+      });
+    body.scrollTop = top;
+  }
   function drawCalGroup() {
     chatHome();
     fetchKal(false);
@@ -1810,16 +1865,18 @@ var HemStyr = (function () {
     tt.appendChild(el('div', 'hs-cname', 'Kalender'));
     tt.appendChild(el('div', 'hs-csub', 'De kommande ' + kal.dagar + ' dagarna'));
     head.appendChild(tt);
+    head.appendChild(button('hs-pill hs-kal-valj', 'Välj kalendrar', valjKalMedKod));
     head.appendChild(button('hs-x', '✕', function () { closeSheet(true); }));
     c.appendChild(head);
     var body = el('div', 'hs-grp-body');
     c.appendChild(body);
     if (!kal.evs) { body.appendChild(el('div', 'hs-hint', 'Hämtar kalendern …')); return; }
     if (kal.err && !kal.evs.length) { body.appendChild(el('div', 'hs-hint', 'Kunde inte hämta kalendern. Försöker igen om en stund.')); return; }
+    if (kalInga()) { body.appendChild(el('div', 'hs-hint', 'Inga kalendrar är valda. Tryck på Välj kalendrar.')); return; }
     var now = Date.now(), t0 = new Date(); t0.setHours(0, 0, 0, 0);
-    var idag = dayKey(t0), last = '', n = 0;
-    for (var i = 0; i < kal.evs.length; i++) {
-      var ev = kal.evs[i], s = String(ev.start || ''), e = String(ev.end || ''), hel = s.length <= 10;
+    var idag = dayKey(t0), last = '', n = 0, evs = synliga(kal.evs);
+    for (var i = 0; i < evs.length; i++) {
+      var ev = evs[i], s = String(ev.start || ''), e = String(ev.end || ''), hel = s.length <= 10;
       var endT = new Date(hel ? e + 'T00:00:00' : e).getTime();
       if (!isNaN(endT) && endT <= now) continue;   // redan slut
       var key = s.slice(0, 10);
@@ -1870,7 +1927,7 @@ var HemStyr = (function () {
   function cfg() {
     var x = prefsObj()['hemstyr.anpassa'];
     x = x && typeof x === 'object' ? x : {};
-    return {delar: x.delar instanceof Array ? x.delar : [], dolda: x.dolda || {}, ordning: x.ordning || {}, gomda: x.gomda || {},
+    return {delar: x.delar instanceof Array ? x.delar : [], dolda: x.dolda || {}, ordning: x.ordning || {}, gomda: x.gomda || {}, kal: x.kal || {},
       namn: x.namn || {}, kod: /^\d{4}$/.test(x.kod || '') ? x.kod : '', farg: x.farg || 'vit', bakgrund: x.bakgrund || 'bla', storlek: x.storlek || 'm', visning: x.visning || 'samlad',
       stil: x.stil === 'hud' || x.stil === 'hem3d' ? x.stil : 'standard', lage: /^(ljust|morkt|natt)$/.test(x.lage) ? x.lage : 'auto'};
   }
@@ -1880,6 +1937,7 @@ var HemStyr = (function () {
     if (Object.keys(c.dolda).length) o.dolda = c.dolda;
     if (Object.keys(c.ordning).length) o.ordning = c.ordning;
     if (Object.keys(c.gomda).length) o.gomda = c.gomda;
+    if (Object.keys(c.kal).length) o.kal = c.kal;
     if (Object.keys(c.namn).length) o.namn = c.namn;
     if (c.kod) o.kod = c.kod;
     if (c.farg !== 'vit') o.farg = c.farg;
@@ -1951,10 +2009,11 @@ var HemStyr = (function () {
   // MARK: - Kod för Anpassa och Starta om (2026-12-19, Yuri: "en kod för att öppna anpassa och lägg till starta om")
 
   /** Anpassa via koden: Paddan frågar efter den om en är satt (webbens Paddan-flik på mobilen öppnar direkt). */
-  function anpassaMedKod() {
+  function anpassaMedKod() { medKod(openAnpassa); }
+  function medKod(oppna) {
     var k = cfg().kod;
-    if (!k || !window.FMTVAndroid) { openAnpassa(); return; }
-    openKod('Skriv koden', function (v) { return v === k ? (openAnpassa(), true) : false; }, true);
+    if (!k || !window.FMTVAndroid) { oppna(); return; }
+    openKod('Skriv koden', function (v) { return v === k ? (oppna(), true) : false; }, true);
   }
   /** Laddar om My TV (nyaste koden från jsDelivr), som en omstart av appen. */
   function omstart() {
@@ -2105,7 +2164,7 @@ var HemStyr = (function () {
     var g = el('div', 'hs-group');
     g.appendChild(button('hs-pill', 'Återställ allt', function () {
       if (window.confirm && !window.confirm('Återställa ordning, namn och utseende i O.R.T.I. Hem?')) return;
-      saveCfg({delar: [], dolda: {}, ordning: {}, gomda: {}, namn: {}, kod: cf.kod, farg: 'vit', bakgrund: 'bla', storlek: 'm', visning: 'samlad', stil: 'standard'});
+      saveCfg({delar: [], dolda: {}, ordning: {}, gomda: {}, namn: {}, kal: cf.kal, kod: cf.kod, farg: 'vit', bakgrund: 'bla', storlek: 'm', visning: 'samlad', stil: 'standard'});
       drawAnpassa();
     }));
     body.appendChild(g);
@@ -2263,7 +2322,7 @@ var HemStyr = (function () {
         service_data: {duration: {hours: 36}}, return_response: true}, function (err, res) {
         var all = [], r = !err && res && res.response;
         if (r) for (var k in r) if (r.hasOwnProperty(k) && r[k] && r[k].events) {
-          for (var i = 0; i < r[k].events.length; i++) all.push(r[k].events[i]);
+          for (var i = 0; i < r[k].events.length; i++) { r[k].events[i]._id = k; all.push(r[k].events[i]); }
         }
         all.sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
         info.cal = all;
@@ -2321,7 +2380,7 @@ var HemStyr = (function () {
       ch.appendChild(ci);
       ch.appendChild(el('span', '', 'I dag och i morgon'));
       cc.appendChild(ch);
-      var evs = info.cal || [], shown = 0;
+      var evs = synliga(info.cal), shown = 0;
       for (var j = 0; j < evs.length && shown < 4; j++) {
         var end = new Date(evs[j].end);
         if (!isNaN(end.getTime()) && String(evs[j].end).length > 10 && end.getTime() < Date.now()) continue;   // redan slut

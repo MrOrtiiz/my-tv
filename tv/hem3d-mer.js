@@ -138,12 +138,13 @@ var Hem3DMer = function (T) {
     H().hamtaKal();
     var d = H().kal(), evs = d.evs || [], dag = [], i, maxV = Math.floor((d.dagar - 1) / 7);
     for (i = 0; i < 7; i++) dag.push([dagen(kal.vecka * 7 + i), dagens(evs, dagnyckel(dagen(kal.vecka * 7 + i))), kal.vecka * 7 + i]);
-    return {k: JSON.stringify([kal.vecka, !!d.evs, d.err, dag]), rita: function (e) {
+    return {k: JSON.stringify([kal.vecka, !!d.evs, d.err, d.inga, dag]), rita: function (e) {
       var s = hel(e, 'm3-kal'), topp = el('div', 'm3-ktopp'), v = el('div', 'm3-vecka'), namn = [], fg = el('div', 'm3-kfarger'), f = dag[0][0], l = dag[6][0];
       evs.forEach(function (x) { if (x._cal && namn.indexOf(x._cal) < 0 && namn.length < 6) { namn.push(x._cal); var q = el('div', 'm3-kfarg'), p = el('i'); p.style.background = x._farg; q.appendChild(p); q.appendChild(el('span', '', x._cal)); fg.appendChild(q); } });
       var bak = knapp('h3-scen m3-pil' + (kal.vecka ? '' : ' av'), '', function () { if (kal.vecka) { kal.vecka--; T.rita(); } }, 'Veckan före'), fram = knapp('h3-scen m3-pil' + (kal.vecka < maxV ? '' : ' av'), '', function () { if (kal.vecka < maxV) { kal.vecka++; T.rita(); } }, 'Veckan efter');
       bak.appendChild(ikon('prev')); fram.appendChild(ikon('next'));
       topp.appendChild(bak); topp.appendChild(el('div', 'm3-ktitel', f.getDate() + (f.getMonth() === l.getMonth() ? '' : ' ' + T.MAN[f.getMonth()]) + ' till ' + l.getDate() + ' ' + T.MAN[l.getMonth()])); topp.appendChild(fram); topp.appendChild(fg);
+      topp.appendChild(knapp('h3-scen m3-kvalj', 'Välj kalendrar', function () { H().valjKal(); }, 'Välj vilka kalendrar som ska visas'));
       s.appendChild(topp); s.appendChild(v);
       dag.forEach(function (x) {
         var c = el('div', 'm3-dag' + (x[2] === 0 ? ' idag' : '')), li = el('div', 'm3-handelser');
@@ -153,10 +154,11 @@ var Hem3DMer = function (T) {
           r.style.borderLeftColor = h.f || '#4F7690'; r.appendChild(el('div', 'm3-htid', h.t)); r.appendChild(el('div', 'm3-hnamn', h.n)); if (h.p) r.appendChild(el('div', 'm3-htid', h.p.split(/[\n,]/)[0]));
           li.appendChild(r);
         });
-        if (!x[1].length && d.evs) li.appendChild(el('div', 'h3-under', 'Inget'));
+        if (!x[1].length && d.evs && !d.inga) li.appendChild(el('div', 'h3-under', 'Inget'));
         c.appendChild(li); v.appendChild(c);
       });
-      if (!d.evs || (d.err && !evs.length)) v.appendChild(el('div', 'm3-kinfo h3-under', d.err ? 'Kalendern gick inte att hämta. Försöker igen om en stund.' : 'Hämtar kalendern …'));
+      if (d.inga) v.appendChild(el('div', 'm3-kinfo h3-under', 'Inga kalendrar är valda. Tryck på Välj kalendrar.'));
+      else if (!d.evs || (d.err && !evs.length)) v.appendChild(el('div', 'm3-kinfo h3-under', d.err ? 'Kalendern gick inte att hämta. Försöker igen om en stund.' : 'Hämtar kalendern …'));
     }};
   }
 
