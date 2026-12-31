@@ -106,6 +106,9 @@ def rum_pa():
         STATES.append(x); BY_ID[x['entity_id']] = x
 
 
+HAND = []     # anslutningarna och deras egna händelser (orti_ropa m.fl.)
+
+
 async def handler(ws):
     if time.time() < NERE[0]:
         await ws.close(); return
@@ -115,7 +118,7 @@ async def handler(ws):
         await ws.send(json.dumps({'type': 'auth_invalid', 'message': 'Invalid access token'}))
         return
     await ws.send(json.dumps({'type': 'auth_ok', 'ha_version': '2026.11.0'}))
-    sub = None
+    sub = None; HAND.append((ws, eget := {}))
 
     async def flicker():
         hall = BY_ID['light.hall']   # efter namn, inte plats i listan
@@ -137,6 +140,8 @@ async def handler(ws):
             elif m.get('type') == 'subscribe_events':
                 if m.get('event_type') == 'state_changed':   # panelen prenumererar även på orti_paminnelse
                     sub = m['id']
+                else:
+                    eget[m.get('event_type')] = m['id']
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
             elif m.get('type') == 'call_service' and m.get('return_response'):
                 # Tjänster med svar (O.R.T.I. Hem: prognosen och kalendern)
@@ -156,6 +161,15 @@ async def handler(ws):
                                                                'end': time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(now + 12600)), 'summary': 'Budgetmöte'},
                                                               {'start': day, 'end': day, 'summary': 'Trettondagsafton'}]}
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'context': {}, 'response': resp}}))
+            elif m.get('type') == 'fire_event':
+                LOG.append('event.%s %s' % (m['event_type'], json.dumps(m.get('event_data'), ensure_ascii=False)))
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
+                for w, e in list(HAND):
+                    if m['event_type'] in e:
+                        await w.send(json.dumps({'id': e[m['event_type']], 'type': 'event', 'event': {'event_type': m['event_type'], 'data': m.get('event_data')}}))
+            elif m.get('type') == 'media_source/resolve_media':
+                LOG.append('resolve ' + m['media_content_id'])
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'url': '/api/tts_proxy/prov.mp3', 'mime_type': 'audio/mpeg'}}))
             elif m.get('type') == 'mock/rum':
                 rum_pa(); await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
             elif m.get('type') == 'mock/logg':
@@ -167,7 +181,7 @@ async def handler(ws):
             elif m.get('type') == 'config/area_registry/list' and RUM:
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': [{'area_id': a, 'name': {'kok': 'Kök'}.get(a, a.capitalize())} for a in ('vardagsrum', 'kok', 'matsal', 'hallen', 'huvudsovrum', 'sovrum', 'bad', *EXTRA, 'badrum', 'wc', 'balkong')]}))
             elif m.get('type') == 'config/entity_registry/list_for_display' and RUM:
-                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'entities': [{'ei': k, 'ai': v} for k, v in RUM.items()]}}))
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'entities': [{'ei': k, 'ai': v, 'pl': 'samsungtv_smart' if k == 'media_player.the_frame' else 'prov'} for k, v in RUM.items()]}}))
             elif m.get('type') == 'call_service' and m.get('service') in FEL:
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': False, 'error': {'code': 'service_validation_error', 'message': 'Entity does not support this service'}}))
             elif m.get('type') == 'call_service' and (m.get('domain') == 'tts' or m.get('service') == 'clean_area'):
@@ -189,7 +203,7 @@ async def handler(ws):
             else:
                 await ws.send(json.dumps({'id': m.get('id'), 'type': 'result', 'success': True, 'result': None}))
     finally:
-        task.cancel()
+        task.cancel(); HAND[:] = [x for x in HAND if x[0] is not ws]
 
 
 async def main():
