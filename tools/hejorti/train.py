@@ -26,16 +26,16 @@ import numpy as np
 import scipy.io.wavfile
 import yaml
 
-STEPS = int(os.environ.get('HEJORTI_STEPS', '10000'))
+STEPS = int(os.environ.get('HEJORTI_STEPS', '20000'))
 PER_PHRASE = int(os.environ.get('HEJORTI_SAMPLES', '400'))
 GEN_PY = os.path.abspath('gen/bin/python')
 GEN_ENV = dict(os.environ, PYTHONPATH=os.path.abspath('psg'))   # piper_train finns bara i repot
 OUT = os.path.abspath('out')
 
 # Fonetiska stavningar för LibriTTS-generatorn (engelska): svenskans "hej" låter som engelskans "hey".
-ENGLISH = ['hey orti', 'hey ortee', 'hay or tea', 'hey orty', 'hei orti']
+ENGLISH = ['hey orti', 'hey ortee', 'hey orty']   # 'hay or tea' och 'hei orti' lät för olikt och gjorde ordet för brett
 # Svenska röster: skrivet som det sägs.
-SWEDISH = ['hej orti', 'hej, orti', 'hej ortii']
+SWEDISH = ['hej orti', 'hej, orti', 'hej ortii', 'hej årti', 'hej orti!']
 
 # Det som INTE ska väcka: hälsningar och ord som liknar, så att hela "hej ORTI" krävs och inte bara "hej".
 FORVAXLING_SV = ['hej', 'hej då', 'hejsan', 'hej hej', 'hej på dig', 'hej på er', 'hej allihop', 'hej allihopa', 'hej igen',
@@ -134,8 +134,9 @@ def svenska():
     """Riktig svenska (FLEURS train och dev) och syntetiska förväxlingar, i egna mappar."""
     if not os.path.isdir('fleurs'):
         os.mkdir('fleurs')
-        sh('wget -q -O fleurs/sv.tar.gz https://storage.googleapis.com/xtreme_translations/FLEURS102/sv_se.tar.gz')
-        sh('cd fleurs && tar -xzf sv.tar.gz && rm sv.tar.gz')
+        for sprak in ['sv_se', 'nb_no', 'da_dk']:   # grannspråken låter lika och ger fler röster
+            sh(f'wget -q -O fleurs/a.tar.gz https://storage.googleapis.com/xtreme_translations/FLEURS102/{sprak}.tar.gz')
+            sh('cd fleurs && tar -xzf a.tar.gz && rm a.tar.gz')
     ut = 'forvaxling'
     if os.path.isdir(ut):
         return
@@ -200,8 +201,10 @@ def features():
                         augmentation_probabilities={'SevenBandParametricEQ': 0.1, 'AddBackgroundNoise': 0.3 if bg else 0.0,
                                                     'Gain': 1.0, 'RIR': 0.5},
                         impulse_paths=['mit_rirs'], background_paths=bg, background_min_snr_db=0, background_max_snr_db=15)
-    fl = lambda del_: Clips(input_directory='fleurs/sv_se/audio/' + del_, file_pattern='*.wav')
-    spara('svenska_tal/training/fleurs_mmap', fl('train'), lang, repeat=2)
+    fl = lambda del_, sprak='sv_se': Clips(input_directory=f'fleurs/{sprak}/audio/{del_}', file_pattern='*.wav')
+    spara('svenska_tal/training/fleurs_mmap', fl('train'), lang, repeat=4)
+    spara('svenska_tal/training/norska_mmap', fl('train', 'nb_no'), lang)
+    spara('svenska_tal/training/danska_mmap', fl('train', 'da_dk'), lang)
     spara('svenska_tal/validation_ambient/fleurs_mmap', fl('dev'), None)
 
 
@@ -219,11 +222,11 @@ def train():
         'window_step_ms': 10,
         'train_dir': 'trained_models/wakeword',
         'features': [
-            {'features_dir': 'generated_augmented_features', 'sampling_weight': 4.0, 'penalty_weight': 1.0,
+            {'features_dir': 'generated_augmented_features', 'sampling_weight': 5.0, 'penalty_weight': 1.0,
              'truth': True, 'truncation_strategy': 'truncate_start', 'type': 'mmap'},
             {'features_dir': 'svenska_forvaxling', 'sampling_weight': 6.0, 'penalty_weight': 1.0,
              'truth': False, 'truncation_strategy': 'truncate_start', 'type': 'mmap'},
-            {'features_dir': 'svenska_tal', 'sampling_weight': 10.0, 'penalty_weight': 1.0,
+            {'features_dir': 'svenska_tal', 'sampling_weight': 20.0, 'penalty_weight': 1.0,
              'truth': False, 'truncation_strategy': 'random', 'type': 'mmap'},
             {'features_dir': 'negative_datasets/speech', 'sampling_weight': 10.0, 'penalty_weight': 1.0,
              'truth': False, 'truncation_strategy': 'random', 'type': 'mmap'},
@@ -236,7 +239,7 @@ def train():
         ],
         'training_steps': [STEPS, STEPS // 2],
         'positive_class_weight': [1, 1],
-        'negative_class_weight': [20, 20],
+        'negative_class_weight': [20, 40],
         'learning_rates': [0.001, 0.0002],
         'batch_size': 128,
         'time_mask_max_size': [0], 'time_mask_count': [0], 'freq_mask_max_size': [0], 'freq_mask_count': [0],

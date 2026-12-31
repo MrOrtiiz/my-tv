@@ -14,7 +14,7 @@ on:
     inputs:
       steps:
         description: Träningssteg
-        default: '10000'
+        default: '20000'
       samples:
         description: Röstklipp per stavning
         default: '400'
@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350
     env:
-      HEJORTI_STEPS: ${{ github.event.inputs.steps || '10000' }}
+      HEJORTI_STEPS: ${{ github.event.inputs.steps || '20000' }}
       HEJORTI_SAMPLES: ${{ github.event.inputs.samples || '400' }}
       HF_HUB_DISABLE_PROGRESS_BARS: '1'
       TF_CPP_MIN_LOG_LEVEL: '2'
