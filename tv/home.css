@@ -717,6 +717,32 @@ body:not(.no-picks) #barca .none { padding: 8px 0; }
 }
 #toast.on { opacity: 1; -webkit-transform: translate(-50%, 0); transform: translate(-50%, 0); }
 
+/* Ropa från Paddan (tv/ropa.js): över allt, även IPTV och skärmsläckaren. */
+#ropa {
+  position: absolute;
+  left: 50%;
+  top: 56px;
+  min-width: 620px;
+  max-width: 1400px;
+  -webkit-transform: translate(-50%, -24px);
+  transform: translate(-50%, -24px);
+  padding: 28px 56px 34px;
+  border-radius: 40px;
+  text-align: center;
+  color: #fff;
+  background: rgba(17, 17, 19, 0.92);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  -webkit-transition: opacity 0.25s, -webkit-transform 0.25s, visibility 0.25s;
+  transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
+  z-index: 400;
+}
+#ropa.on { opacity: 1; visibility: visible; -webkit-transform: translate(-50%, 0); transform: translate(-50%, 0); }
+#ropa small { display: block; font-size: 24px; font-weight: 500; color: rgba(255, 255, 255, 0.62); margin-bottom: 6px; }
+#ropa b { display: block; font-size: 60px; font-weight: 600; line-height: 1.15; }
+
 /* The Magic Remote's pointer: no text selection, no outlines. */
 * { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 

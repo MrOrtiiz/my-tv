@@ -8,7 +8,7 @@
  *   mys        (6) en scen på startsidan i stället för El och nät (som finns under Allt)
  *   kalender, kameror  (9) hela sidor
  *   fart       (10) mäter hur fort plattan ritar (Anpassa → Mät farten)
- *   ropa       (11) säger en text i Google-högtalarna (tts.speak, som i tools/ha/orti-paminnelse.yaml)
+ *   ropa       (11) säger en text i Google-högtalarna (tts.speak, som i tools/ha/orti-paminnelse.yaml) och på TV:arna (tv/ropa.js)
  *   stada      (14) dammsugaren i valda rum (vacuum.clean_area)
  *   lista      (16) Hemmalistan: samma inköpslista som i telefonen, med röst ("lägg till mjölk på listan")
  *   sparade    (20) flera inredningar att byta mellan (Prefs 'hus.sparade', i valvet)
@@ -197,27 +197,77 @@ var Hem3DMer = function (T) {
 
   // MARK: - 11. Ropa i hela huset
 
-  var FRASER = ['Maten är klar', 'Kom till köket', 'Dags att gå', 'Dags att borsta tänderna', 'Läggdags'], rop = {av: {}, text: '', svar: '', fel: false, vantar: false, ruta: null};
+  var FRASER = ['Maten är klar', 'Kom till köket', 'Dags att gå', 'Dags att borsta tänderna', 'Läggdags'], rop = {av: {}, text: '', svar: '', fel: false, vantar: false, ruta: null, bryt: false};
+  try { rop.bryt = localStorage.getItem('hem3d.ropabryt') === '1'; } catch (e) {}
   /** Högtalarna som kan prata: inte tv-apparater, inte Spotify, och bara de som svarar. */
   function hogtalare() {
     return (H().grupper().media_player || []).filter(function (s) { return H().kind(s) === 'speaker' && s.state !== 'unavailable' && !/^media_player\.spotify/.test(s.entity_id); });
   }
   function rosten() { var t = 'tts.home_assistant_link', all, i; if (H().state(t)) return t; all = H().all(); for (i = 0; i < all.length; i++) if (/^tts\./.test(all[i].entity_id)) return all[i].entity_id; return t; }
-  function ropa(text, vilka, klar) {
-    text = String(text || '').trim();
-    if (!text) return;
-    var l = vilka || hogtalare().filter(function (s) { return !rop.av[s.entity_id]; }), mal = T.ids(l);
-    function slut(fel, t) { rop.vantar = false; rop.fel = fel; rop.svar = t; T.rita(); if (klar) klar(t); }
-    if (!mal.length) { slut(true, 'Välj minst en högtalare.'); return; }
-    if (rop.vantar) return;
-    rop.vantar = true; rop.fel = false; rop.svar = 'Ropar "' + text + '" …'; T.rita();
-    H().request({type: 'call_service', domain: 'tts', service: 'speak', target: {entity_id: rosten()}, service_data: {media_player_entity_id: mal, message: text, language: 'sv-SE'}}, function (fel) {
-      if (fel) slut(true, 'Det gick inte att ropa. ' + fel); else slut(false, 'Ropade "' + text + '" i ' + (l.length === 1 ? H().name(l[0]) : l.length + ' högtalare') + '.');
+  // TV:arna (2026-12-31, Yuri: "ropa ut på tv i alla rum"): där My TV är framme visas och läses ropet upp av tv/ropa.js,
+  // utan att det som visas stannar. De andra som är på nämns i svaret; med "Avbryt det som visas" får de som kan
+  // spela en ljudfil (SPELAR, enligt Home Assistants kod) ropet direkt. En avstängd tv slås aldrig på.
+  var tvr = {lyssnar: 0, svar: {}, pl: null}, SPELAR = {samsungtv_smart: 1, cast: 1, dlna_dmr: 1};
+  function tvPa() { return (H().grupper().media_player || []).filter(function (s) { return H().kind(s) === 'tv' && !/^(off|standby|unavailable|unknown)$/.test(s.state); }); }
+  function harTv() { return (H().grupper().media_player || []).some(function (s) { return H().kind(s) === 'tv'; }); }
+  function tvLyssna() {
+    if (!window.Hass || Hass.status() !== 'ok') return;
+    if (!tvr.lyssnar) tvr.lyssnar = Hass.stream({type: 'subscribe_events', event_type: 'orti_ropa_svar'}, function (fel, ev) {
+      if (fel) { tvr.lyssnar = 0; return; }
+      var d = (ev && ev.data) || {}, l = tvr.svar[d.id]; if (l && d.namn && l.indexOf(d.namn) < 0) l.push(String(d.namn));
+    }) || 0;
+    if (!tvr.pl) { tvr.pl = {}; H().request({type: 'config/entity_registry/list_for_display'}, function (fel, r) { if (fel || !r || !r.entities) { tvr.pl = null; return; } r.entities.forEach(function (x) { tvr.pl[x.ei] = x.pl; }); }); }
+  }
+  /** Samma tv? "The Frame" och "The Frame Art", "Projektorn" och "Projektorn (Freestyle)". */
+  function sammaTv(a, b) { a = a.toLowerCase(); b = b.toLowerCase(); return a.indexOf(b) >= 0 || b.indexOf(a) >= 0; }
+  function och(l) { return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' och ' + l[l.length - 1]; }
+  /** Ropar på TV:arna; klar(namn som svarade, namn som är på men inte nåddes) efter högst några sekunder. */
+  function ropaTv(text, klar) {
+    tvLyssna();
+    var id = String(new Date().getTime()) + Math.floor(Math.random() * 1000), ja = tvr.svar[id] = [], varv = 0;
+    function saknas() { return tvPa().filter(function (s) { return !ja.some(function (x) { return sammaTv(x, H().name(s)); }); }); }
+    H().request({type: 'fire_event', event_type: 'orti_ropa', event_data: {id: id, text: text, rost: rosten()}}, function (fel) {
+      if (fel) { delete tvr.svar[id]; klar([], tvPa().map(H().name)); return; }
+      var ur = setInterval(function () {   // tills alla som är på har svarat, högst 2,4 s
+        var kvar = saknas();
+        if (++varv < 8 && (kvar.length || varv < 3)) return;
+        clearInterval(ur); delete tvr.svar[id];
+        var kan = rop.bryt ? kvar.filter(function (s) { return SPELAR[(tvr.pl || {})[s.entity_id]]; }) : [];
+        if (!kan.length) { klar(ja, kvar.map(H().name)); return; }
+        tala(T.ids(kan), text, function (fel2) {
+          klar(fel2 ? ja : ja.concat(kan.map(H().name)), kvar.filter(function (s) { return fel2 || kan.indexOf(s) < 0; }).map(H().name));
+        });
+      }, 300);
     });
   }
+  function tala(mal, text, klar) { H().request({type: 'call_service', domain: 'tts', service: 'speak', target: {entity_id: rosten()}, service_data: {media_player_entity_id: mal, message: text, language: 'sv-SE'}}, klar); }
+  function ropa(text, vilka, klar, tv) {
+    text = String(text || '').trim();
+    if (!text) return;
+    var l = vilka || hogtalare().filter(function (s) { return !rop.av[s.entity_id]; }), mal = T.ids(l), medTv = harTv() && (tv === undefined ? !rop.av.tv : tv);
+    var kvar = (mal.length ? 1 : 0) + (medTv ? 1 : 0), felet = '', pa = [], inte = [], hogt = false, nr = rop.nr;
+    function hogtNamn() { return l.length === 1 ? H().name(l[0]) : l.length + ' högtalare'; }
+    function visa(fel, t) { if (nr !== rop.nr) return; rop.vantar = false; rop.fel = fel; rop.svar = t; T.rita(); }   // ett nyare rop äger rutan
+    function slut(fel, t) { visa(fel, t); if (klar) klar(t); }
+    function en() {
+      if (--kvar) { if (hogt && !felet) visa(false, 'Ropade "' + text + '" i ' + hogtNamn() + '.'); return; }
+      var d = (mal.length && !felet ? [hogtNamn()] : []).concat(pa), t = '';
+      if (d.length) t = 'Ropade "' + text + '" i ' + och(d) + '.';
+      if (felet) t += (t ? ' ' : '') + (d.length ? 'Högtalarna svarade inte. ' : 'Det gick inte att ropa. ') + felet;
+      if (inte.length) t += (t ? ' ' : '') + och(inte) + ' är på men nåddes inte.';
+      slut(!d.length, t || 'Ingen tv är på.');
+    }
+    if (!kvar) { slut(true, 'Välj minst en högtalare.'); return; }
+    if (rop.vantar && rop.text === text) { if (klar) klar(rop.svar); return; }   // två tryck på samma
+    nr = rop.nr = (rop.nr || 0) + 1; rop.text = text; rop.vantar = true; rop.fel = false; rop.svar = 'Ropar "' + text + '" …'; T.rita();
+    if (medTv) ropaTv(text, function (a, b) { pa = a; inte = b; en(); });
+    if (mal.length) tala(mal, text, function (fel) { felet = fel || ''; hogt = true; en(); });
+  }
+  function satBryt(v) { rop.bryt = v; rop.svar = ''; try { localStorage.setItem('hem3d.ropabryt', v ? '1' : ''); } catch (e) {} T.rita(); }
   function vyRopa() {
-    var l = hogtalare();
-    return {k: JSON.stringify([rop.svar, rop.fel, rop.vantar, rop.av, l.map(function (s) { return [s.entity_id, H().name(s)]; })]), rita: function (e) {
+    var l = hogtalare(), tv = harTv();
+    if (tv) tvLyssna();
+    return {k: JSON.stringify([tv, rop.bryt, rop.svar, rop.fel, rop.vantar, rop.av, l.map(function (s) { return [s.entity_id, H().name(s)]; })]), rita: function (e) {
       var li = hoger(e), p = el('div', 'm3-fraser'), r;
       rubrik(li, 'Tryck på det du vill ropa');
       FRASER.forEach(function (f) { p.appendChild(knapp('h3-scen m3-fras', f, function () { ropa(f); }, 'Ropa ' + f)); });
@@ -226,11 +276,16 @@ var Hem3DMer = function (T) {
       if (!rop.ruta) rop.ruta = falt('Eller skriv något eget', function (v) { ropa(v); rop.ruta.value = ''; });
       r.appendChild(rop.ruta); r.appendChild(knapp('h3-scen vald', 'Ropa', function () { var v = rop.ruta.value; if (v.trim()) { ropa(v); rop.ruta.value = ''; } })); li.appendChild(r);
       if (rop.svar) li.appendChild(el('div', 'm3-svar' + (rop.fel ? ' fel' : ''), rop.svar));
-      rubrik(li, 'I de här högtalarna');
+      rubrik(li, tv ? 'I de här högtalarna och på tv' : 'I de här högtalarna');
       p = el('div', 's3-kallor');
       l.forEach(function (s) { var id = s.entity_id; p.appendChild(chip(H().name(s), !rop.av[id], function () { if (rop.av[id]) delete rop.av[id]; else rop.av[id] = 1; rop.svar = ''; T.rita(); })); });
+      if (tv) p.appendChild(chip('Alla tv', !rop.av.tv, function () { if (rop.av.tv) delete rop.av.tv; else rop.av.tv = 1; rop.svar = ''; T.rita(); }));
       li.appendChild(p);
-      li.appendChild(el('div', 'h3-under', l.length ? 'Gula högtalare är med. Musik som spelas i en högtalare kan stanna när du ropar. Du kan också säga: Hej ORTI, ropa att maten är klar.' : 'Inga högtalare svarar just nu.'));
+      if (tv && !rop.av.tv) {
+        rubrik(li, 'Om tv:n visar något annat än My TV'); p = el('div', 's3-kallor');
+        p.appendChild(chip('Låt den vara', !rop.bryt, function () { satBryt(false); })); p.appendChild(chip('Avbryt och ropa', rop.bryt, function () { satBryt(true); })); li.appendChild(p);
+      }
+      li.appendChild(el('div', 'h3-under', l.length ? 'Det gula är med. Musik som spelas i en högtalare kan stanna när du ropar. Du kan också säga: Hej ORTI, ropa att maten är klar.' : 'Inga högtalare svarar just nu.'));
     }};
   }
   /** Ett textfält som behåller sin text när sidan ritas om. */
@@ -427,10 +482,10 @@ var Hem3DMer = function (T) {
     if (m && !/^(?:hela|alla)/i.test(m[1])) {
       l = hogtalare().filter(function (s) { var x = m[1].toLowerCase().slice(0, 3); return (H().name(s) + ' ' + T.rumNamn(H().omrade(s.entity_id) || '')).toLowerCase().indexOf(x) >= 0; });
       if (!l.length) { svara('Jag hittar ingen högtalare i ' + m[1] + '.'); return true; }
-      ropa(stor(m[2]), l, svara); return true;
+      ropa(stor(m[2]), l, svara, false); return true;
     }
-    m = /^ropa(?:\s+ut)?(?:\s+(?:(?:i|på|till)\s+)?(?:hela huset|hela lägenheten|alla(?: rum| högtalare)?))?(?:\s+att)?[:,]?\s+(.+)$/i.exec(t);
-    if (m && hogtalare().length) { ropa(stor(m[1]), hogtalare(), svara); return true; }
+    m = /^ropa(?:\s+ut)?(?:\s+(?:(?:i|på|till)\s+)?(?:hela huset|hela lägenheten|alla(?: rum| högtalare| tv)?))?(?:\s+att)?[:,]?\s+(.+)$/i.exec(t);
+    if (m && hogtalare().length) { ropa(stor(m[1]), hogtalare(), svara, true); return true; }
     return false;
   }
   function stor(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
