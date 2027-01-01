@@ -1,0 +1,56 @@
+/* Infotavlan (tv/infotavla.js) och dörrklockans bild (tv/dorrklocka.js). */
+#infotavla { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 6; overflow: hidden; cursor: none;
+  color: #F2F6FB; font-family: Inter, 'SamsungOne', 'Helvetica Neue', Arial, sans-serif; font-size: 32px; line-height: 1.6;
+  background: #1C3F6C; background: linear-gradient(#173A66, #24527F 60%, #3D6E9C);
+  opacity: 0; visibility: hidden; -webkit-transition: opacity 1.2s, visibility 0s 1.2s; transition: opacity 1.2s, visibility 0s 1.2s; }
+#infotavla.natt { background: #101D36; background: linear-gradient(#0B1526, #16294A 62%, #274572); }
+#infotavla.on { opacity: 1; visibility: visible; -webkit-transition-delay: 0s; transition-delay: 0s; }
+#infotavla .i-flytt { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; -webkit-transition: -webkit-transform 5s linear; transition: transform 5s linear; }
+#infotavla h2 { margin: 0 0 14px; font-size: 30px; line-height: 1.3; font-weight: 600; color: #A9CDF5; }
+#infotavla .i-svag { color: #B7C7DD; }
+#infotavla .i-kapa { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#infotavla .i-box { position: absolute; }
+
+#infotavla .i-mitt { position: absolute; left: 560px; width: 800px; top: 124px; text-align: center; }
+#infotavla .i-klocka { font-size: 290px; line-height: 270px; font-weight: 200; letter-spacing: -12px; margin-left: -12px; white-space: nowrap; font-feature-settings: 'tnum'; }
+#infotavla .i-datum { margin-top: 26px; font-size: 44px; line-height: 1.3; color: #D2DEEE; }
+#infotavla .i-nu { margin-top: 52px; white-space: nowrap; }
+#infotavla .i-nu > * { display: inline-block; vertical-align: middle; }
+#infotavla .i-nu .i-ikon { width: 124px; height: 124px; }
+#infotavla .i-nu > b { margin: 0 28px 0 24px; font-size: 104px; line-height: 1; font-weight: 300; }
+#infotavla .i-nu > div { text-align: left; line-height: 1.38; }
+#infotavla .i-ikon svg { display: block; width: 100%; height: 100%; }
+#infotavla .i-dagar { margin: 38px 80px 0; white-space: nowrap; }
+#infotavla .i-dagar > div { display: inline-block; width: 200px; line-height: 1.35; }
+#infotavla .i-dagar b { display: block; font-weight: 500; color: #D2DEEE; }
+#infotavla .i-dagar .i-ikon { display: block; width: 78px; height: 78px; margin: 4px auto; }
+#infotavla .i-dagar .i-svag { margin-left: 16px; }
+
+#infotavla .i-spelas { left: 96px; top: 84px; width: 430px; line-height: 1.5; }
+#infotavla .i-spelas { -webkit-transition: opacity 0.3s; transition: opacity 0.3s; }
+.dorr-uppe #infotavla .i-spelas { opacity: 0; }
+#infotavla .i-gang { right: 96px; top: 84px; width: 430px; text-align: right; }
+#infotavla .i-handelse { margin-bottom: 16px; line-height: 1.35; }
+#infotavla .i-handelse .i-svag { display: block; font-size: 27px; }
+#infotavla .i-handelse .i-kapa { display: block; }
+#infotavla .i-inne { left: 96px; bottom: 84px; width: 520px; }
+#infotavla .i-rum { white-space: nowrap; }
+#infotavla .i-rum > * { display: inline-block; vertical-align: baseline; }
+#infotavla .i-rum > .i-kapa { width: 220px; vertical-align: bottom; }
+#infotavla .i-rum > b { width: 112px; font-weight: 500; }
+#infotavla .i-rum > .i-svag { font-size: 27px; }
+#infotavla .i-himmel { right: 96px; bottom: 84px; text-align: right; }
+
+/* Dörrklockans bild: över allt i My TV, också när Infotavlan inte är framme. */
+#dorrklocka { position: absolute; left: 84px; top: 72px; width: 450px; height: 600px; border-radius: 40px; overflow: hidden; z-index: 390;
+  background: #131C2B; color: #fff; font-family: Inter, 'SamsungOne', 'Helvetica Neue', Arial, sans-serif;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); pointer-events: none; opacity: 0; visibility: hidden;
+  -webkit-transition: opacity 0.3s, visibility 0.3s; transition: opacity 0.3s, visibility 0.3s; }
+#dorrklocka.on { opacity: 1; visibility: visible; }
+#dorrklocka video, #dorrklocka img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+#dorrklocka.video video, #dorrklocka.still img { opacity: 1; }
+#dorrklocka .d-vantar { position: absolute; left: 30px; right: 30px; top: 210px; text-align: center; font-size: 30px; line-height: 1.4; color: #B7C7DD; }
+#dorrklocka.video .d-vantar, #dorrklocka.still .d-vantar { display: none; }
+#dorrklocka .d-text { position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 30px 26px; background: rgba(11, 21, 38, 0.86); font-size: 28px; line-height: 1.4; }
+#dorrklocka .d-text b { display: block; font-size: 34px; font-weight: 600; }
+#dorrklocka .d-text span { color: #C4D2E6; }

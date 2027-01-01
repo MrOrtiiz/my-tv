@@ -110,6 +110,7 @@ def rum_pa():
         STATES.append(x); BY_ID[x['entity_id']] = x
 
 
+ENT = []      # subscribe_entities: (anslutning, id, domäner)
 HAND = []     # anslutningarna och deras egna händelser (orti_ropa m.fl.)
 
 
@@ -174,6 +175,16 @@ async def handler(ws):
             elif m.get('type') == 'media_source/resolve_media':
                 LOG.append('resolve ' + m['media_content_id'])
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'url': '/api/tts_proxy/prov.mp3', 'mime_type': 'audio/mpeg'}}))
+            elif m.get('type') == 'subscribe_entities':   # dörrklockan (tv/dorrklocka.js): bara valda domäner, kort form
+                dom = (m.get('include') or {}).get('domains') or []
+                ENT.append((ws, m['id'], dom))
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
+                await ws.send(json.dumps({'id': m['id'], 'type': 'event', 'event': {'a': {x['entity_id']: {'s': x['state'], 'a': x['attributes'], 'lc': 0} for x in STATES if x['entity_id'].split('.')[0] in dom}}}))
+            elif m.get('type') == 'auth/sign_path':
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'path': m['path'] + '?authSig=prov'}}))
+            elif m.get('type') == 'camera/webrtc/get_client_config':
+                LOG.append('webrtc ' + m['entity_id'])
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': False, 'error': {'code': 'webrtc_get_client_config_failed', 'message': 'no'}}))
             elif m.get('type') == 'mock/rum':
                 rum_pa(); await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
             elif m.get('type') == 'mock/grupp':   # en högtalargrupp har gjorts i Google Home
@@ -189,6 +200,12 @@ async def handler(ws):
                 if s not in STATES:
                     STATES.append(s)
                 s['state'] = m['state']; s['attributes'].update(m.get('attr') or {})
+                for w, i, dom in list(ENT):
+                    if s['entity_id'].split('.')[0] in dom:
+                        try:
+                            await w.send(json.dumps({'id': i, 'type': 'event', 'event': {'c': {s['entity_id']: {'+': {'s': s['state'], 'a': s['attributes'], 'lc': 0}}}}}))
+                        except Exception:
+                            ENT.remove((w, i, dom))
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
                 await ws.send(json.dumps({'id': sub, 'type': 'event', 'event': {'event_type': 'state_changed', 'data': {'entity_id': s['entity_id'], 'old_state': None, 'new_state': s}}}))
             elif m.get('type') == 'config/device_registry/list' and 'media_player.alla' in BY_ID:

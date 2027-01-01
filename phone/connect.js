@@ -880,7 +880,7 @@
   };
   var VIEW_TEXT = {home: 'Hemskärmen', search: 'Sök', play: 'Uppspelning', saver: 'Skärmsläckare', game: 'Spel', app: 'En app'};
   var SAVER_TEXT = {photos: 'Bilder', clock: 'Klocka', orti: 'O.R.T.I.', neural: 'O.R.T.I. – Neural', barca: 'O.R.T.I. – Barça', hud: 'Kontrollrum',
-    atom: 'O.R.T.I. – Kärnan', hem: 'O.R.T.I. – Command Center', barnen: 'Barnen', levande: 'Levande kärna', horisont: 'Lugn horisont', matchkvall: 'Matchkväll', instrument: 'Instrument'};
+    atom: 'O.R.T.I. – Kärnan', info: 'Infotavlan', hem: 'O.R.T.I. – Command Center', barnen: 'Barnen', levande: 'Levande kärna', horisont: 'Lugn horisont', matchkvall: 'Matchkväll', instrument: 'Instrument'};
   var LOOK_TEXT = {v5: 'Kontrollrum v5', v4: 'Kontrollrum v4', v3: 'Kontrollrum v3', standard: 'Standard'};
   var ORTI_TEXT = {redo: 'Redo', lyssnar: 'Lyssnar', tanker: 'Tänker', genererar: 'Genererar röst', talar: 'Talar', fel: 'Fel'};
 
@@ -2276,7 +2276,7 @@
   };
   var TVPREFS = [
     {k: 'h4night', n: 'Nattläge i kontrollrummet', s: '22–07, svagare och lugnare', o: [['auto', 'Auto 22–07'], ['off', 'Av']]},
-    {k: 'saver', n: 'Skärmsläckare', o: [['photos', 'Bilder'], ['clock', 'Klocka'], ['orti', 'O.R.T.I.'], ['neural', 'O.R.T.I. – Neural Intelligence'], ['barca', 'O.R.T.I. – Barça'], ['hud', 'Kontrollrum'], ['atom', 'O.R.T.I. – Kärnan'], ['hem', 'O.R.T.I. – Command Center'],
+    {k: 'saver', n: 'Skärmsläckare', o: [['photos', 'Bilder'], ['clock', 'Klocka'], ['orti', 'O.R.T.I.'], ['neural', 'O.R.T.I. – Neural Intelligence'], ['barca', 'O.R.T.I. – Barça'], ['hud', 'Kontrollrum'], ['atom', 'O.R.T.I. – Kärnan'], ['info', 'Infotavlan'], ['hem', 'O.R.T.I. – Command Center'],
       ['levande', 'Levande kärna'], ['horisont', 'Lugn horisont'], ['matchkvall', 'Matchkväll'], ['instrument', 'Instrument']]},
     // Utseendet från My TV på webben (TV:arna hemma, sedan 2026-12-05): temana kommer från TV:n (opts.tema)
     {k: 'tema', n: 'Färgtema', s: 'Samma teman som My TV på webben, i Kontrollrum v4/v5', need: 'tema', dyn: 'tema'},

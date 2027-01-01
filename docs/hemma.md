@@ -45,6 +45,20 @@ Namnen är Home Assistants egna (friendly_name). `Hass.call(domän, tjänst, dat
 `python3 tools/hemma/mockhass.py 8124` är en låtsad Home Assistant (token `test`), `python3 tools/hemma/test.py`
 provar båda skärmsläckarna i Chrome (med `tools/orti-connect/mockserver.py` på port 8800).
 
+## Infotavlan och dörrklockans bild (2027-01-01, `tv/infotavla.js`, `tv/infotavla.css`, `tv/dorrklocka.js`)
+
+**Infotavlan** är en skärmsläckare (Hemskärm → Skärmsläckare, eller **Visa Infotavlan nu**): klockan, vädret nu och tre
+dagar, På gång (samma kalendrar som kalenderrutan), Inne (temperatur och fukt från givare och termostater i Home Assistant),
+solen och månen, och en högtalare som spelar. Det som saknar värden visas inte.
+
+**Dörrklockans bild** visas uppe till vänster i 30 s när en `event.*` med `device_class: doorbell` ändras, över allt i
+My TV, men bara när My TV är framme. Den lyssnar på anslutningen i `tv/ropa.js` (`Ropa.lyssna`). Rörlig bild går genom
+Home Assistant (`camera/webrtc/offer`); går det inte visas stillbilder. En Nest-kamera med WebRTC har inga riktiga
+stillbilder (Home Assistant ger en platshållare). Av/på: Hemskärm → Dörrklockans bild; **Prova dörrklockan** visar den
+direkt. Finns inte på Paddan eller webben.
+
+Test: `HASS=8128 python3 tools/hemma/infotavla_test.py` (med `mockserver.py` på 8800 och `mockhass.py` på 8128).
+
 ## Skärmsläckarna från webben, färgtema och intro (2026-12-05)
 
 Levande kärna, Lugn horisont, Matchkväll och Instrument (`tv/vila.js`, `tv/vila.css`) går att välja under Hemskärm →

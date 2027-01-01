@@ -460,7 +460,7 @@
       /^O\.R\.T\.I\. |^Visa /.test(L)) return 'Skärmsläckare';
     if (r.tmdb || r.service || L === tr('Film picks') || L === tr('Picks per tab') || L === tr('Cartoons and anime') ||
       L === tr('Picks from') || L === tr('Open picks in') || /^Rensa/.test(L)) return 'Filmtips';
-    if (r.iptvRow || L === 'Home Assistant' || /länk$/i.test(L)) return 'Kopplingar';
+    if (r.iptvRow || L === 'Home Assistant' || /dörrklocka/i.test(L) || /länk$/i.test(L)) return 'Kopplingar';
     if (r.about || L === tr('TV Settings')) return 'Den här TV:n';
     return 'Hemskärmen';
   }
@@ -1117,7 +1117,7 @@
         step: function (d) { cycle('theme', ['auto', 'light', 'dark'], theme, d); checkNight(); }},
       {label: tr('Dim'), value: dimName(),
         step: function (d) { cycle('dim', ['off', 'low', 'medium', 'high', 'auto'], Prefs.dim(), d); applyDim(); }},
-      {label: tr('Screensaver'), value: saverMode() === 'atom' ? 'O.R.T.I. – Kärnan' : saverMode() === 'hem' ? 'O.R.T.I. – Command Center' : saverMode() === 'barnen' ? 'Barnen' : saverMode() === 'clock' ? tr('Clock') : saverMode() === 'orti' ? 'O.R.T.I.' : saverMode() === 'neural' ? 'O.R.T.I. – Neural Intelligence' : saverMode() === 'barca' ? 'O.R.T.I. – Barça' : window.OrtiVilaTV && OrtiVilaTV.finns(saverMode()) ? OrtiVilaTV.namn(saverMode()) : tr('Photos'),
+      {label: tr('Screensaver'), value: saverMode() === 'info' ? 'Infotavlan' : saverMode() === 'atom' ? 'O.R.T.I. – Kärnan' : saverMode() === 'hem' ? 'O.R.T.I. – Command Center' : saverMode() === 'barnen' ? 'Barnen' : saverMode() === 'clock' ? tr('Clock') : saverMode() === 'orti' ? 'O.R.T.I.' : saverMode() === 'neural' ? 'O.R.T.I. – Neural Intelligence' : saverMode() === 'barca' ? 'O.R.T.I. – Barça' : window.OrtiVilaTV && OrtiVilaTV.finns(saverMode()) ? OrtiVilaTV.namn(saverMode()) : tr('Photos'),
         step: function (d) { cycle('saver', saverList(), saverMode(), d); }},
       {label: 'Skärmsläckare efter', value: Prefs.saverAfter() + ' min',
         step: function (d) { cycle('saverAfter', [2, 5, 10, 15, 30], Prefs.saverAfter(), d); }},
@@ -1220,6 +1220,13 @@
     // Kärnan (atom.js) och Command Center Hemma (hemcc.js, Home Assistant via hass.js)
     if (window.AtomSaver) rows.push({label: 'Visa O.R.T.I. – Kärnan nu', value: '', opens: true,
       step: function (d) { if (d >= 0) { closeSheets(); setTimeout(function () { showExtra('atom'); }, 400); } }});
+    if (window.InfoTavla) rows.push({label: 'Visa Infotavlan nu', value: '', opens: true,
+      step: function (d) { if (d >= 0) { closeSheets(); setTimeout(function () { showExtra('info'); }, 400); } }});
+    if (window.Dorrklocka && Dorrklocka.finns()) {   // dorrklocka.js
+      rows.push({label: 'Dörrklockans bild', toggle: Dorrklocka.pa(), step: function () { Prefs.set('hass.klocka', !Dorrklocka.pa()); }});
+      rows.push({label: 'Prova dörrklockan', value: '', opens: true,
+        step: function (d) { if (d >= 0) { closeSheets(); if (!Dorrklocka.prova()) toast('Ingen kontakt med Home Assistant just nu'); } }});
+    }
     if (window.BarnSaver && BarnSaver.available()) rows.push({label: 'Visa Barnen nu', value: '', opens: true,
       step: function (d) { if (d >= 0) { closeSheets(); setTimeout(function () { showExtra('barnen'); }, 400); } }});
     if (window.OrtiVilaTV) OrtiVilaTV.ids().forEach(function (id) {
@@ -1314,6 +1321,7 @@
     if (window.OrtiSaver && OrtiSaver.supported()) l.push('orti', 'neural');
     if (window.OrtiSaver && window.OrtiBarca) l.push('barca');
     if (window.AtomSaver) l.push('atom');   // O.R.T.I. – Kärnan (atom.js, ingen WebGL)
+    if (window.InfoTavla) l.push('info');   // Infotavlan (infotavla.js)
     if (window.HomeCC) l.push('hem');       // O.R.T.I. – Command Center Hemma (hemcc.js)
     if (window.BarnSaver && BarnSaver.available()) l.push('barnen');   // Barnen: bilderna i Home Assistant (barnen.js)
     if (window.OrtiVilaTV) l.push.apply(l, OrtiVilaTV.ids());   // Levande kärna, Lugn horisont, Matchkväll, Instrument (vila.js)
@@ -2384,7 +2392,7 @@
   /** Kärnan (atom.js) och Command Center Hemma (hemcc.js): 'atom' eller 'hem'; saknas modulen blir det klockan. */
   function extraSaver(which) {
     if (window.OrtiVilaTV && OrtiVilaTV.finns(which)) return OrtiVilaTV.som(which);   // vila.js: samma show/hide
-    return which === 'atom' ? window.AtomSaver : which === 'hem' ? window.HomeCC : which === 'barnen' ? window.BarnSaver : null;
+    return which === 'atom' ? window.AtomSaver : which === 'info' ? window.InfoTavla : which === 'hem' ? window.HomeCC : which === 'barnen' ? window.BarnSaver : null;
   }
   function showExtra(which) {
     if (ortiOn || saverOn || ambientOn || extraOn) return;
@@ -2549,7 +2557,7 @@
       // Barça-läget på matchdag (på som standard): Barça-skärmsläckaren bara den dagen, det sparade valet ändras inte.
       // Skärmsläckaren visas bara när startsidan syns och ingen har tryckt på 5 min, så en film eller ett spel avbryts aldrig.
       var sm = window.OrtiBarca && Prefs.o3('barca.auto', true) !== false && OrtiBarca.matchDay() ? 'barca' : saverMode();
-      if (sm === 'orti' || sm === 'neural' || sm === 'barca') showOrti(sm); else if (sm === 'atom' || sm === 'hem' || sm === 'barnen' || (window.OrtiVilaTV && OrtiVilaTV.finns(sm))) showExtra(sm); else if (saverMode() === 'clock') showAmbient(); else showSaver();
+      if (sm === 'orti' || sm === 'neural' || sm === 'barca') showOrti(sm); else if (sm === 'atom' || sm === 'info' || sm === 'hem' || sm === 'barnen' || (window.OrtiVilaTV && OrtiVilaTV.finns(sm))) showExtra(sm); else if (saverMode() === 'clock') showAmbient(); else showSaver();
     }
     barcaSwap();
     if (saverOn) tickSaverClock($('saver').querySelector('.clock'));

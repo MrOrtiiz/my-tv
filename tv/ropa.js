@@ -11,11 +11,14 @@
  *   ljud    media_source/resolve_media ger ljudfilens adress i Home Assistant (samma röst som i högtalarna).
  *   inte    på Paddan (den ropar), inte på webben.
  *
+ *   fler     Dörrklockans bild (dorrklocka.js) använder samma anslutning: lyssna, be, strom och sluta längst ner.
+ *
  * Adressen och token: Prefs 'hass.url' och 'hass.token' (som hass.js). ES5.
  */
 var Ropa = (function () {
   'use strict';
   var ws = null, n = 1, vantar = {}, prenum = 0, forsok = 0, omTimer = 0, senast = '', ruta = null, dolj = 0, ljud = null, slag = 0, levde = 0;
+  var lyssnare = [], strommar = {};   // dorrklocka.js: det den lyssnar på (igen vid varje anslutning) och pågående strömmar
 
   function pref(k) { return typeof Prefs !== 'undefined' && Prefs.hass ? String(Prefs.hass(k, '') || '').trim() : ''; }
   function url() { return pref('url').replace(/\/+$/, ''); }
@@ -33,22 +36,27 @@ var Ropa = (function () {
     if (!url() || !pref('token')) { omTimer = setTimeout(koppla, 60000); return; }   // valvet kan komma senare
     var w, tok = pref('token');
     try { w = new WebSocket(url().replace(/^http/i, 'ws') + '/api/websocket'); } catch (e) { igen(); return; }
-    ws = w; vantar = {}; prenum = 0;
+    ws = w; vantar = {}; tomStrommar(); prenum = 0;
     w.onmessage = function (ev) {
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (ws !== w) return;
       levde = Date.now();
       if (m.type === 'auth_required') { try { w.send(JSON.stringify({type: 'auth', access_token: tok})); } catch (e) {} }
-      else if (m.type === 'auth_ok') { forsok = 0; prenum = send({type: 'subscribe_events', event_type: 'orti_ropa'}); }
+      else if (m.type === 'auth_ok') { forsok = 0; prenum = send({type: 'subscribe_events', event_type: 'orti_ropa'}); for (var i = 0; i < lyssnare.length; i++) strom(lyssnare[i].msg, lyssnare[i].on); }
       else if (m.type === 'auth_invalid') { stang(); forsok = 7; igen(); }          // fel token: provar sällan
       else if (m.type === 'event' && m.id === prenum && m.event) rop(m.event.data || {});
+      else if (strommar[m.id]) { if (m.type === 'event') strommar[m.id](m.event); else if (m.type === 'result' && !m.success) { var s = strommar[m.id]; delete strommar[m.id]; s(null); } }
       else if (vantar[m.id]) { var f = vantar[m.id]; delete vantar[m.id]; f(m.success ? m.result : null); }
     };
-    w.onclose = function () { if (ws === w) { ws = null; igen(); } };
+    w.onclose = function () { if (ws === w) { ws = null; tomStrommar(); igen(); } };
     w.onerror = function () {};
   }
   function igen() { clearTimeout(omTimer); omTimer = setTimeout(koppla, Math.min(300000, 5000 * Math.pow(2, forsok++))); }
-  function stang() { var w = ws; ws = null; clearTimeout(omTimer); if (w) { w.onclose = null; try { w.close(); } catch (e) {} } }
+  function stang() { var w = ws; ws = null; tomStrommar(); clearTimeout(omTimer); if (w) { w.onclose = null; try { w.close(); } catch (e) {} } }
+
+  /** Ett anrop som ger flera händelser: on(händelse), on(null) när det nekas eller anslutningen stängs. Ger id, 0 utan anslutning. */
+  function strom(msg, on) { var o = {}, k; for (k in msg) if (msg.hasOwnProperty(k)) o[k] = msg[k]; var id = send(o); if (id) strommar[id] = on; return id; }
+  function tomStrommar() { var s = strommar, k; strommar = {}; for (k in s) if (s.hasOwnProperty(k)) try { s[k](null); } catch (e) {} }
 
   function rop(d) {
     var text = String(d.text || '').trim().slice(0, 300), id = String(d.id || '');
@@ -97,5 +105,14 @@ var Ropa = (function () {
     setTimeout(koppla, 4000);   // efter startsidan
   }
   start();
-  return {klar: function () { return !!(ws && prenum); }};
+  return {
+    klar: function () { return !!(ws && prenum); },
+    /** Lyssnar nu och efter varje ny anslutning. */
+    lyssna: function (msg, on) { lyssnare.push({msg: msg, on: on}); if (ws && prenum) strom(msg, on); },
+    strom: strom,
+    sluta: function (id) { if (strommar[id]) { delete strommar[id]; send({type: 'unsubscribe_events', subscription: id}); } },
+    /** Ett anrop med ett svar: done(resultat), done(null) vid fel. */
+    be: function (msg, done) { if (!send(msg, done) && done) done(null); },
+    adress: url
+  };
 })();
