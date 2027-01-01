@@ -350,7 +350,7 @@ var Hem3DMer = function (T) {
   mus.val = las('hem3d.spelapa') || '';
   // Flera rum (Yuri 2027-01-01: "om jag väljer kök ska jag kunna välja matsal och vardagsrum"): gruppen spelar, och rummen som inte är valda
   // tystas var för sig (volume_mute). mus.rum = valda rum, mus.tysta = {g: gruppen, r: {id: 1}} som vi har tystat och ska öppna igen.
-  mus.rum = las('hem3d.spelarum') || []; mus.tysta = las('hem3d.tysta') || null; mus.rumT = 0; mus.ropT = 0;
+  mus.rum = las('hem3d.spelarum') || []; mus.tysta = las('hem3d.tysta') || null; mus.rumT = 0; mus.ropT = 0; mus.paus = 0;
   function musNamn(s) { return H().name(s).replace(/^Spotcast \(.*?\) - /, ''); }
   function musMal() {
     var pl = tvr.pl || {}, l = (H().grupper().media_player || []).filter(function (s) { return s.state !== 'unavailable' && (pl[s.entity_id] === 'cast' || pl[s.entity_id] === 'spotcast'); }), cast = {};
@@ -460,15 +460,20 @@ var Hem3DMer = function (T) {
     data.media_player = {entity_id: [s.entity_id]};
     musMinns(s); mus.vantar = true; mus.fel = false; mus.svar = gor + ' …'; mus.svarT = Date.now(); T.rita();
     function slut(fel) {
-      var t = fel ? 'Det gick inte: ' + (typeof fel === 'string' ? fel : fel.message || fel.code || 'okänt fel') : typeof klart === 'function' ? klart() : klart;   // rummen kan ha ändrats under tiden
+      if (!fel) mus.paus = 0;
+      var t = fel ? musFel(fel) : typeof klart === 'function' ? klart() : klart;   // rummen kan ha ändrats under tiden
       if (nr === mus.nr) { mus.vantar = false; mus.fel = !!fel; mus.svar = t; mus.svarT = Date.now(); if (!fel) mus.klarT = Date.now(); T.rita(); setTimeout(function () { T.rita(); }, 21000); }   // ett nyare val äger rutan; sedan musVakta
       if (klar) klar(t);
     }
     function kor(fel) { if (fel) slut(fel); else H().request({type: 'call_service', domain: 'spotcast', service: tjanst, service_data: data}, slut); }
     // Tysta först: annars hörs musiken en stund i rum som inte är valda.
     if (g && g.entity_id === s.entity_id) musTysta(rum, kor);
-    else if (arTyst(s)) tystna([s.entity_id], false, function (fel) { if (!fel && mus.tysta) { delete mus.tysta.r[s.entity_id]; sparaTysta(mus.tysta); } kor(fel); });
-    else kor('');
+    else {
+      // En annan grupp (Middag) kan ha rum som vi har tystat: öppna dem alla. Ett rum: bara det.
+      var o = mus.tysta ? Object.keys(mus.tysta.r).filter(function (id) { return id === s.entity_id || (tvr.grupp || {})[s.entity_id]; }) : [];
+      if (arTyst(s) && o.indexOf(s.entity_id) < 0) o.push(s.entity_id);
+      tystna(o, false, function (fel) { if (!fel && mus.tysta) { o.forEach(function (id) { delete mus.tysta.r[id]; }); sparaTysta(mus.tysta); } kor(fel); });
+    }
   }
   /** Flyttar det som spelas, eller fortsätter med det som spelades sist. */
   function musFlytta(s, klar) { musKor('transfer_playback', {}, s, musSpelar() ? (musAlla() && musAlla().entity_id === s.entity_id ? 'Startar musiken ' + musVar(s) : 'Flyttar musiken till ' + musNamn(s)) : 'Startar musiken ' + musVar(s), function () { return 'Musiken spelar ' + musVar(s) + '.'; }, klar); }
@@ -514,13 +519,29 @@ var Hem3DMer = function (T) {
     if (vol) d.data = {volume: vol};
     musKor(vad.uri ? 'play_media' : 'play_from_search', d, s, 'Startar ' + n1 + ' ' + musVar(s), function () { return 'Spelar ' + n1 + ' ' + musVar(s) + '.'; }, klar);
   }
+  /**
+   * Spellistorna sparas ett dygn på plattan, och efter en fråga utan svar väntar vi sex timmar. Skicka aldrig limit: har kontot färre listor
+   * än så frågar Spotcast 6.6.12 Spotify om och om igen utan paus (_async_pager i dess paging.py), och då stänger Spotify av allt i timmar.
+   */
   function musListor() {
-    if (mus.listor || Date.now() - mus.fragad < 60000) return;
-    mus.fragad = Date.now();
-    H().request({type: 'spotcast/playlists', limit: 12}, function (fel, r) {
+    var c = las('hem3d.spellistor') || {}, nu = Date.now();
+    if (!mus.listor && c.l) mus.listor = c.l;
+    if (nu - (c.t || 0) < 864e5 || nu - (c.f || 0) < 216e5) return;   // t: hämtad, f: frågad
+    c.f = nu; spara('hem3d.spellistor', c);
+    H().request({type: 'spotcast/playlists'}, function (fel, r) {
+      var m = fel && /rate limit.*?(\d+)\s*s\b/i.exec(typeof fel === 'string' ? fel : fel.message || '');
+      if (m) { c.f = nu + m[1] * 1000 + 120000 - 216e5; spara('hem3d.spellistor', c); }   // pausen har ett slut: fråga en gång efter den
       if (fel || !r || !r.playlists) return;
-      mus.listor = r.playlists.filter(function (x) { return x && x.uri && x.name; }).slice(0, 12).map(function (x) { return {uri: x.uri, n: x.name}; }); T.rita();
+      mus.listor = r.playlists.filter(function (x) { return x && x.uri && x.name; }).slice(0, 12).map(function (x) { return {uri: x.uri, n: x.name}; });
+      spara('hem3d.spellistor', {t: Date.now(), l: mus.listor}); T.rita();
     });
+  }
+  /** Felet som en människa skulle säga det. */
+  function musFel(fel) {
+    var t = typeof fel === 'string' ? fel : fel.message || fel.code || 'okänt fel', m = /rate limit/i.test(t) && /(\d+)\s*s\b/.exec(t), d;
+    if (!m) { mus.paus = 0; return 'Det gick inte: ' + t; }
+    mus.paus = Date.now() + m[1] * 1000 + 60000; d = new Date(mus.paus);
+    return 'Spotify tar en paus till klockan ' + d.getHours() + '.' + ('0' + d.getMinutes()).slice(-2) + ', för att Paddan har frågat för ofta. Prova igen då.';
   }
   function musNyckel() { var v = musVald(); return JSON.stringify([mus.svar, mus.fel, mus.vantar, mus.listor && mus.listor.length, v && v.entity_id, ids(musValda()), musMal().map(function (s) { return [s.entity_id, musNamn(s)]; }), tvr.grupp]); }
   /** Överst på sidan Musik. Utan Spotcast eller högtalare: inget. */
@@ -528,7 +549,7 @@ var Hem3DMer = function (T) {
     mus.folj = folj;
     plHamta(true);
     var g = musAlla(), l = musMal().filter(function (s) { return !g || s.entity_id !== g.entity_id; }), v = musVald(), valda = ids(musValda()), e = musEnskilda(), p, r;
-    if (mus.svar && !mus.vantar && Date.now() - mus.svarT > 60000) mus.svar = '';   // gamla besked gäller inte längre
+    if (mus.svar && !mus.vantar && Date.now() - mus.svarT > 60000 && !(mus.fel && Date.now() < mus.paus)) mus.svar = '';   // gamla besked gäller inte längre
     if (!l.length) return;
     musListor();
     rubrik(li, 'Spela musiken på'); p = el('div', 's3-kallor');
@@ -927,7 +948,7 @@ var Hem3DMer = function (T) {
     // till rutorna på startsidan (hem3d-start.js)
     ansikte: ansikte, folk: folk, bildVarv: function () { return omBild.n; }, inkop: function () { var k = lKonto(); if (!k || !k.h || !lUrl()) return null; if (Date.now() - lis.at > 120000) lHamta(); return lis.varor || []; },
     rita: function () { var b = this.bred(T.vy()); if (b !== sist.bred) { sist.bred = b; T.klass(); } ritaKontakt(); ritaRopa(); ritaStad(); plHamta(); musVakta(); },
-    lamnar: function (v) { if (v === 'stadning') { std.val = {}; std.svar = ''; } if (v === 'kalender') kal.vecka = 0; if (v === 'sparade') spa.svar = ''; if (v === 'media') { mus.svar = ''; mus.vantar = false; mus.nr++; if (mus.folj) mus.folj(''); } },
+    lamnar: function (v) { if (v === 'stadning') { std.val = {}; std.svar = ''; } if (v === 'kalender') kal.vecka = 0; if (v === 'sparade') spa.svar = ''; if (v === 'media') { if (!(mus.fel && Date.now() < mus.paus)) mus.svar = ''; mus.vantar = false; mus.nr++; if (mus.folj) mus.folj(''); } },
     bakat: function (v) { if (v === 'sparade') { tillbaka(); return true; } return false; },
     visaKamera: function (id) { kam.val = id; T.visaVy('kameror'); },
     inredningar: function (fran) { spa.fran = fran; T.visaVy('sparade'); }, antalSparade: function () { return sparade().length; },

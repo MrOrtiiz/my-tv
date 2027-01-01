@@ -91,6 +91,7 @@ def service(m):
 CAST = ('media_player.kok_hogtalare', 'media_player.matsal', 'media_player.vardagsrum', 'media_player.alla')   # Google-högtalarna, och gruppen (mock/grupp)
 RUM = {}      # områdena (config/area_registry/list): tomma tills mock/rum, så att testet av huset utan rum gäller som förut
 EXTRA = os.environ.get('HASS_RUM', 'rum2,rum3').split(',')   # fler områden (de riktiga namnen står i privata tools/hem3d/test.py)
+FELTEXT = ['Entity does not support this service']
 FEL = set()   # tjänster som ska misslyckas (mock/fel)
 NERE = [0]    # Home Assistant är borta till den tiden (mock/dog)
 
@@ -195,7 +196,7 @@ async def handler(ws):
             elif m.get('type') == 'mock/logg':
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': [str(x) for x in LOG]}))
             elif m.get('type') == 'mock/fel':
-                FEL.add(m['av']); await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
+                FEL.add(m['av']); FELTEXT[0] = m.get('text') or FELTEXT[0]; await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
             elif m.get('type') == 'mock/dog':
                 NERE[0] = time.time() + 12; await ws.close(); return
             elif m.get('type') == 'config/area_registry/list' and RUM:
@@ -203,11 +204,14 @@ async def handler(ws):
             elif m.get('type') == 'config/entity_registry/list_for_display' and RUM:
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'entities': [{'ei': k, 'ai': v, 'di': 'dev-alla' if k == 'media_player.alla' else None, 'pl': 'samsungtv_smart' if k == 'media_player.the_frame' else 'cast' if k in CAST else 'prov'} for k, v in RUM.items()]}}))
             elif m.get('type') == 'call_service' and m.get('service') in FEL:
-                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': False, 'error': {'code': 'service_validation_error', 'message': 'Entity does not support this service'}}))
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': False, 'error': {'code': 'service_validation_error', 'message': FELTEXT[0]}}))
             elif m.get('type') == 'call_service' and (m.get('domain') == 'tts' or m.get('service') == 'clean_area'):
                 LOG.append('%s.%s %s' % (m['domain'], m['service'], json.dumps([m.get('target'), m.get('service_data')], ensure_ascii=False)))
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
+            elif m.get('type') == 'spotcast/playlists' and m.get('limit', 0) > 3:   # som Spotcast 6.6.12: färre listor än limit ger aldrig något svar
+                LOG.append('spotcast evig slinga')
             elif m.get('type') == 'spotcast/playlists':
+                LOG.append('listor')
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': {'total': 3, 'playlists': [{'uri': 'spotify:playlist:p%d' % i, 'name': n} for i, n in enumerate(('Fredagsmys', 'Middagsmusik', 'Barnens favoriter'))]}}))
             elif m.get('type') == 'call_service' and m.get('domain') == 'spotcast':   # Spotify på en enhet i taget
                 LOG.append('spotcast.%s %s' % (m['service'], json.dumps(m.get('service_data'), ensure_ascii=False)))
