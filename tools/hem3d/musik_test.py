@@ -97,10 +97,47 @@ async def main():
         chips = await ev("[].map.call(document.querySelector('.s3-lista .s3-kallor').children,function(e){return e.textContent})")
         rec('gruppen blir valet Alla av sig själv', chips == ['Alla', 'Köket (högtalare)', 'Matsal'], chips)
         await klick('.s3-kallor .h3-scen', 'Alla'); await vanta(1500); l = await logg()
-        rec('Alla flyttar musiken till gruppen', 'transfer' in l[-1] and 'media_player.alla' in l[-1] and await ev(valda) == 'Alla' and 'alla rum' in await ev(svar), [l[-1], await ev(svar)])
+        rec('Alla flyttar musiken till gruppen', 'transfer' in l[-1] and 'media_player.alla' in l[-1] and await ev(valda) == 'Alla,Köket (högtalare),Matsal' and 'alla rum' in await ev(svar), [l[-1], await ev(svar)])
         await pg.screenshot(path='/tmp/hemstyr-shots/musik-5-alla.png')
         for t in ('spela lugn jazz överallt', 'spela lugn jazz i alla rum', 'spela lugn jazz på alla högtalare på volym 20'):
             ok = await sag(t); await vanta(1200); d = senast(await logg()); rec('röst: ' + t, ok and d.get('search_term') == 'lugn jazz' and d['media_player']['entity_id'] == ['media_player.alla'], d)
+        # Flera rum (Yuri 2027-01-01: "om jag väljer kök ska jag kunna välja matsal och vardagsrum")
+        async def alltlogg():
+            return await ev("new Promise(function(r){Hass.request({type:'mock/logg'},function(e,x){r(x)})})")
+
+        async def framat(ms):
+            await ev("ms=>{var f=Date.now;Date.now=function(){return f()+ms}}", ms)
+
+        async def tysta():
+            return await ev("Hass.all().filter(function(s){return s.attributes.is_volume_muted}).map(function(s){return s.entity_id.split('.')[1]}).sort().join()")
+        kok, mat, vr = 'Köket (högtalare)', 'Matsal', 'Vardagsrum'
+        await ev("Hass.request({type:'mock/hogtalare'},function(){})"); await framat(60000); await klick('.h3-radk', 'Hem'); await klick('.h3-radk', 'Musik'); await vanta(900)
+        ok = await sag('flytta musiken till köket'); await vanta(1500); rec('bara köket spelar', ok and await ev(valda) == kok, await ev(valda))
+        n = len(await alltlogg()); await klick('.s3-kallor .h3-scen', mat); await vanta(1800); l = (await alltlogg())[n:]
+        rec('köket + matsal: vardagsrummet tystas före flytten till gruppen', len(l) == 2 and l[0] == 'tyst vardagsrum True' and 'transfer' in l[1] and 'media_player.alla' in l[1], l)
+        rec('båda rummen är valda, inte Alla', await ev(valda) == kok + ',' + mat and await ev(svar) == 'Musiken spelar i Köket (högtalare) och Matsal.', [await ev(valda), await ev(svar)])
+        rec('rummen står under låten', 'Köket (högtalare) och Matsal' in await ev("document.querySelector('.s3-spelar').textContent"), await ev("document.querySelector('.s3-spelar').textContent"))
+        await pg.screenshot(path='/tmp/hemstyr-shots/musik-6-flera.png')
+        await framat(8000); await ev(satt, ['media_player.alla', 'playing', {}]); await vanta(900); rec('valet stämmer med högtalarnas egna lägen', await ev(valda) == kok + ',' + mat, await ev(valda))
+        n = len(await alltlogg()); await klick('.s3-kallor .h3-scen', vr); await vanta(600); l = (await alltlogg())[n:]
+        rec('lägga till ett rum stoppar inte låten', l == ['tyst vardagsrum False'] and await ev(valda) == ','.join(['Alla', kok, mat, vr]), [l, await ev(valda)])
+        n = len(await alltlogg()); await klick('.s3-kallor .h3-scen', 'Köket'); await klick('.s3-kallor .h3-scen', vr); await vanta(600); l = (await alltlogg())[n:]
+        rec('ta bort två rum', list(dict.fromkeys(l)) == ['tyst kok_hogtalare True', 'tyst vardagsrum True'] and await ev(valda) == mat, [l, await ev(valda)])
+        await klick('.s3-kallor .h3-scen', mat); rec('sista rummet går inte att ta bort', 'Minst ett rum' in await ev(svar) and await ev(valda) == mat, await ev(svar))
+        n = len(await alltlogg()); await ev("Hem3D.tal('ropa maten är klar',function(){})"); await vanta(900); l = (await alltlogg())[n:]
+        tt = [i for i, x in enumerate(l) if x.startswith('tts')]
+        rec('ett rop öppnar tysta rum först', tt and 'tyst kok_hogtalare False' in l[:tt[0]] and 'tyst vardagsrum False' in l[:tt[0]], l)
+        await framat(25000); await ev(satt, ['media_player.alla', 'playing', {}]); await vanta(900); rec('sedan blir de tysta igen', await tysta() == 'kok_hogtalare,vardagsrum', await tysta())
+        await framat(25000); await ev(satt, ['media_player.alla', 'off', {'app_name': None}]); await vanta(900); rec('musiken slut: inget rum blir kvar tyst', await tysta() == '', await tysta())
+        # Inget spelas: kryssa i först, starta sedan; snabba tryck under starten
+        await ev(satt, ['media_player.spotify_fam', 'idle', {}]); await framat(60000); await klick('.h3-radk', 'Hem'); await klick('.h3-radk', 'Musik'); await vanta(600)
+        n = len(await alltlogg()); await klick('.s3-kallor .h3-scen', 'Köket'); rec('utan musik: kryssen startar inget', len(await alltlogg()) == n and await ev(valda) == kok + ',' + mat, [await ev(valda), (await alltlogg())[n:]])
+        await ev("a=>{var k=function(t){[].filter.call(document.querySelectorAll('.s3-kallor .h3-scen'),function(e){return e.textContent.indexOf(t)>=0})[0].click()};k('Fredagsmys');setTimeout(function(){k('Vardagsrum')},250)}"); await vanta(2200); l = (await alltlogg())[n:]
+        rec('ett rum till under starten: en start, alla rum', len([x for x in l if x.startswith('spotcast')]) == 1 and await tysta() == '' and await ev(svar) == 'Spelar Fredagsmys i alla rum.', [l, await ev(svar), await tysta()])
+        for t, tyst in (('spela jazz i köket och vardagsrummet', 'matsal'), ('flytta musiken till matsalen och köket', 'vardagsrum'), ('spela jazz i köket, matsalen och vardagsrummet', '')):
+            ok = await sag(t); await vanta(1700); rec('röst: ' + t, ok and await tysta() == tyst and 'media_player.alla' in (await logg())[-1], [await ev('window._s'), await tysta()])
+        ok = await sag('spela Simon och Garfunkel i köket'); await vanta(1700); d = senast(await logg()); rec('röst: och i artistens namn', ok and d.get('search_term') == 'Simon och Garfunkel' and 'kok' in d['media_player']['entity_id'][0], d)
+        n = len(await logg()); rec('röst: ett rum utan högtalare bland flera går vidare', not await sag('spela jazz i köket och sovrummet') and len(await logg()) == n)
         await ev("Hass.request({type:'mock/fel',av:'play_media'},function(){})"); await klick('.s3-kallor .h3-scen', 'Middagsmusik'); await vanta(900)
         rec('ett fel syns i klartext', 'Det gick inte' in await ev(svar) and await ev("!!document.querySelector('.m3-svar.fel')"), await ev(svar))
         for lage in ('morkt', 'natt'):

@@ -468,6 +468,8 @@ var Hem3D = (function () {
     n.inne.onclick = function () { H.oppna('hemma'); };
   }
 
+  /** Högtalargruppen visas med rummen den hörs i (Köket och Matsal), allt annat med sitt namn. */
+  function varNamn(s) { return (mer && mer.musRumNamn && mer.musRumNamn(s)) || H.name(s); }
   function ritaMedia() {
     var g = H.grupper().media_player || [], s = null, i;
     var sp = mer && mer.musSpelar ? mer.musSpelar() : '';   // rätt högtalare när flera säger att de spelar
@@ -475,7 +477,7 @@ var Hem3D = (function () {
     if (s && sp && /spotify/i.test((s.attributes.app_name || '') + s.entity_id)) for (i = 0; i < g.length; i++) if (g[i].entity_id === sp) s = g[i];
     for (i = 0; i < g.length && !s; i++) if (g[i].state === 'paused') s = g[i];
     var at = s ? s.attributes || {} : {}, art = s ? H.artUrl(s) : '', t = s ? at.media_title || at.app_name || H.name(s) : 'Musik';
-    var u = s ? [at.media_artist, H.name(s)].filter(function (x) { return x && x !== t; }).join(', ') : '', k = t + u + art + (s ? s.state : '') + (st && st.pa());
+    var u = s ? [at.media_artist, varNamn(s)].filter(function (x) { return x && x !== t; }).join(', ') : '', k = t + u + art + (s ? s.state : '') + (st && st.pa());
     n.media.style.display = g.length ? '' : 'none';
     if (k === sist.media) return;
     sist.media = k;
@@ -1905,7 +1907,7 @@ var Hem3D = (function () {
     for (i = 0; i < l.length && !s; i++) if (l[i].state === 'playing') s = l[i];
     for (i = 0; i < l.length && !s; i++) if (H.isOn(l[i])) s = l[i];
     s = s || l[0];
-    var k = valdM + JSON.stringify(l.map(function (x) { var a = x.attributes || {}; return [x.entity_id, x.state, a.media_title, a.media_artist, a.volume_level, a.is_volume_muted, a.source, H.artUrl(x)]; })) + (mer && mer.musNyckel ? mer.musNyckel() : '');
+    var k = valdM + (s ? varNamn(s) : '') + JSON.stringify(l.map(function (x) { var a = x.attributes || {}; return [x.entity_id, x.state, a.media_title, a.media_artist, a.volume_level, a.is_volume_muted, a.source, H.artUrl(x)]; })) + (mer && mer.musNyckel ? mer.musNyckel() : '');
     return {k: k, rita: function (e) {
       if (!s) { e.appendChild(el('div', 'h3-glas s3-spelar', 'Inga högtalare eller tv-apparater i Home Assistant.')); return; }
       var a = s.attributes || {}, id = s.entity_id, on = H.isOn(s), tv = H.kind(s) === 'tv', art = H.artUrl(s), v = el('div', 'h3-glas s3-spelar'), o = el('div', 's3-omslag'), im;
@@ -1914,7 +1916,7 @@ var Hem3D = (function () {
       else o.appendChild(ikon(H.kind(s)));
       v.appendChild(o);
       v.appendChild(el('div', 's3-titel', a.media_title || a.app_name || a.source || H.name(s)));
-      v.appendChild(el('div', 's3-rad2', !on ? 'Avstängd' : a.media_title || a.app_name || a.source ? (a.media_artist ? a.media_artist + ', ' : '') + H.name(s) : 'På'));
+      v.appendChild(el('div', 's3-rad2', !on ? 'Avstängd' : a.media_title || a.app_name || a.source ? (a.media_artist ? a.media_artist + ', ' : '') + varNamn(s) : 'På'));
       var kn = el('div', 's3-knappar');
       kn.appendChild(rund('power', on ? 'Stäng av' : 'Sätt på', gor(on ? 'turn_off' : 'turn_on')));
       if (on) {

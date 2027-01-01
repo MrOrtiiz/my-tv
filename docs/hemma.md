@@ -278,9 +278,14 @@ plattan (localStorage `hem3d.spelapa`). Allt går genom Spotcast i Home Assistan
 
 - Ett Spotify-konto spelar på en enhet i taget. **Alla** är en högtalargrupp i appen Google Home (går bara att göra där, på
   telefonen). Heter den Alla eller är den enda gruppen används den av sig själv; utan grupp förklarar knappen hur man gör.
+- **Flera rum** (Yuri 2027-01-01: "om jag väljer kök ska jag kunna välja matsal och vardagsrum"): med gruppen på plats är varje rum ett
+  kryss. Två eller fler rum spelar genom gruppen, och rummen som inte är valda tystas (`media_player.volume_mute`) innan musiken
+  börjar. Att lägga till eller ta bort ett rum stoppar inte låten. `musVakta` öppnar rummen igen när gruppen har slutat spela, och ett
+  rop öppnar dem först (localStorage `hem3d.spelarum`, `hem3d.tysta`). Medan musiken spelar hörs alltså inte annat heller i ett
+  tystat rum, till exempel en påminnelse från Home Assistant. Gruppen måste innehålla alla rum.
 - Säger flera högtalare att de spelar gäller det man nyss valde, sedan enheten i Spotify-enhetens `source`.
 - Telefoner och tv syns när Spotify är öppet på dem (Spotcasts egna enheter).
-- Rösten och skrivrutan (`musTal`): "spela lugn jazz i köket på volym 20", "flytta musiken till matsalen", "spela Håkan
+- Rösten och skrivrutan (`musTal`): "spela lugn jazz i köket på volym 20", "spela jazz i köket och matsalen", "flytta musiken till matsalen", "spela Håkan
   Hellström" (där man valt). Ett rum utan högtalare, tv, film och kanaler går vidare till Home Assistant som förut.
 - **Test:** `python3 tools/hem3d/musik_test.py` (se filens början).
 

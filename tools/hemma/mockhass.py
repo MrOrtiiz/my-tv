@@ -50,7 +50,7 @@ LOG = []   # fjärrkontrollens kommandon (remote.send_command), syns i Assist-sv
 
 def service(m):
     """Ändrar tillståndet som Home Assistant skulle; ger de ändrade tillstånden."""
-    d, svc, data = m.get('domain'), m.get('service'), m.get('service_data') or {}
+    d, svc, data = m.get('domain'), m.get('service'), dict(m.get('service_data') or {}, **(m.get('target') or {}))
     if d == 'script':
         LOG.append('%s:%s' % (svc, data.get('person')))   # hitta_telefon från Hemma, för testet
         return []
@@ -67,6 +67,8 @@ def service(m):
         elif on and not s['attributes'].get('brightness'):
             s['attributes']['brightness'] = 255
     elif d == 'media_player':
+        if svc == 'volume_mute':
+            LOG.append('tyst %s %s' % (s['entity_id'].split('.')[1], bool(data.get('is_volume_muted'))))
         s['state'] = {'turn_on': 'idle', 'turn_off': 'off', 'media_play_pause': 'paused' if s['state'] == 'playing' else 'playing'}.get(svc, s['state'])
         a = s['attributes']
         if svc == 'volume_set':
@@ -86,7 +88,7 @@ def service(m):
     return [s]
 
 
-CAST = ('media_player.kok_hogtalare', 'media_player.matsal', 'media_player.alla')   # Google-högtalarna, och gruppen (mock/grupp)
+CAST = ('media_player.kok_hogtalare', 'media_player.matsal', 'media_player.vardagsrum', 'media_player.alla')   # Google-högtalarna, och gruppen (mock/grupp)
 RUM = {}      # områdena (config/area_registry/list): tomma tills mock/rum, så att testet av huset utan rum gäller som förut
 EXTRA = os.environ.get('HASS_RUM', 'rum2,rum3').split(',')   # fler områden (de riktiga namnen står i privata tools/hem3d/test.py)
 FEL = set()   # tjänster som ska misslyckas (mock/fel)
@@ -177,6 +179,10 @@ async def handler(ws):
                 g = st('media_player.alla', 'off', friendly_name='Alla'); STATES.append(g); BY_ID[g['entity_id']] = g; RUM['media_player.alla'] = None
                 await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
                 await ws.send(json.dumps({'id': sub, 'type': 'event', 'event': {'event_type': 'state_changed', 'data': {'entity_id': g['entity_id'], 'old_state': None, 'new_state': g}}}))
+            elif m.get('type') == 'mock/hogtalare':   # en tredje högtalare
+                s = st('media_player.vardagsrum', 'idle', friendly_name='Vardagsrum', volume_level=0.3); STATES.append(s); BY_ID[s['entity_id']] = s; RUM[s['entity_id']] = 'vardagsrum'
+                await ws.send(json.dumps({'id': m['id'], 'type': 'result', 'success': True, 'result': None}))
+                await ws.send(json.dumps({'id': sub, 'type': 'event', 'event': {'event_type': 'state_changed', 'data': {'entity_id': s['entity_id'], 'old_state': None, 'new_state': s}}}))
             elif m.get('type') == 'mock/satt':   # ett tillstånd för hand
                 s = BY_ID.get(m['id_']) or st(m['id_'], ''); BY_ID[m['id_']] = s
                 if s not in STATES:
