@@ -283,6 +283,8 @@ plattan (localStorage `hem3d.spelapa`). Allt går genom Spotcast i Home Assistan
   börjar. Att lägga till eller ta bort ett rum stoppar inte låten. `musVakta` öppnar rummen igen när gruppen har slutat spela, och ett
   rop öppnar dem först (localStorage `hem3d.spelarum`, `hem3d.tysta`). Medan musiken spelar hörs alltså inte annat heller i ett
   tystat rum, till exempel en påminnelse från Home Assistant. Gruppen måste innehålla alla rum.
+- **Skicka aldrig `limit` till `spotcast/playlists`** (2027-01-01): har kontot färre listor än `limit` frågar Spotcast 6.6.12 Spotify utan
+  slut, och Spotify stänger av appens nyckel i timmar ("Spotify is rate limiting this client id"). Listorna sparas ett dygn på plattan.
 - Säger flera högtalare att de spelar gäller det man nyss valde, sedan enheten i Spotify-enhetens `source`.
 - Telefoner och tv syns när Spotify är öppet på dem (Spotcasts egna enheter).
 - Rösten och skrivrutan (`musTal`): "spela lugn jazz i köket på volym 20", "spela jazz i köket och matsalen", "flytta musiken till matsalen", "spela Håkan
