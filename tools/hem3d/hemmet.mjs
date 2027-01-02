@@ -23,6 +23,9 @@ function json(fil) {   // window.X = {…};
 mkdirSync(join(mal, 'inred'), {recursive: true});
 for (const f of readdirSync(kalla).sort()) if (PRIVAT.test(f)) skriv(f, readFileSync(join(kalla, f)));
 for (const f of readdirSync(join(kalla, 'inred')).sort()) skriv('inred/' + f, readFileSync(join(kalla, 'inred', f)));
+// Webbens Hemma i 3D (grenen webb, webb/hemma3d.js, packad med tools/hemma3d/packa.mjs) följer med om den ligger i källan
+if (existsSync(join(kalla, 'hemma3d'))) { mkdirSync(join(mal, 'hemma3d')); for (const f of readdirSync(join(kalla, 'hemma3d')).sort()) skriv('hemma3d/' + f, readFileSync(join(kalla, 'hemma3d', f))); }
+else console.warn('OBS: hemma3d/ saknas i källan, så Hemma i 3D på webben slutar fungera om mappen läggs in.');
 skriv('hus-data.json', json(join(kalla, 'hus-data.js')));
 skriv('inred-data.json', json(join(kalla, 'inred-data.js')));
 skriv('hus3d-modell.json', json([join(kalla, 'hus3d-modell.js'), join(kalla, '..', 'hus3d-modell.js')].find(existsSync)));
