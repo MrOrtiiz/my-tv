@@ -1,5 +1,5 @@
 {
- "updated": 1798808157585,
+ "updated": 1798889750597,
  "source": "iptv-org (github.com/iptv-org/iptv)",
  "groups": [
   {
@@ -309,56 +309,6 @@
      "name": "Car Chase",
      "logo": "",
      "url": "https://jmp2.uk/plu-65a93be02fac9c00083cbac4.m3u8"
-    },
-    {
-     "name": "Caroline in the City",
-     "logo": "https://images.pluto.tv/channels/66a7aa44cd0d31000843942b/colorLogoPNG.png",
-     "url": "https://jmp2.uk/plu-66a7ab4dcd0d3100084395b4.m3u8"
-    },
-    {
-     "name": "CBS News 24/7",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/CBS_News_247_logo.svg/960px-CBS_News_247_logo.svg.png",
-     "url": "https://jmp2.uk/plu-6231e9b7f6deff00074674f4.m3u8"
-    },
-    {
-     "name": "Celeb Reality",
-     "logo": "",
-     "url": "https://jmp2.uk/plu-65788727a620e30008fe4d88.m3u8"
-    },
-    {
-     "name": "Chappelle's Show",
-     "logo": "https://images.pluto.tv/channels/65e976ad0d456100082d9b74/colorLogoPNG.png",
-     "url": "https://jmp2.uk/plu-65e9783b0d456100082d9e05.m3u8"
-    },
-    {
-     "name": "Cheaters",
-     "logo": "",
-     "url": "https://jmp2.uk/plu-651e67763fd33c0008f07170.m3u8"
-    },
-    {
-     "name": "Come Dine with Me",
-     "logo": "",
-     "url": "https://jmp2.uk/plu-65d724a9d8adfa00086c8ae9.m3u8"
-    },
-    {
-     "name": "Comedy Central",
-     "logo": "https://images.pluto.tv/channels/61c0989431084d0007eab12d/colorLogoPNG.png",
-     "url": "https://jmp2.uk/plu-61c0b550e0d3a700072b6a2a.m3u8"
-    },
-    {
-     "name": "COPS",
-     "logo": "https://i.imgur.com/J3XO6V2.png",
-     "url": "https://jmp2.uk/plu-6400be67219c4c00081755d3.m3u8"
-    },
-    {
-     "name": "Crime 360",
-     "logo": "https://i.imgur.com/IjtaG1m.png",
-     "url": "https://jmp2.uk/plu-6578875614fbe400086e319e.m3u8"
-    },
-    {
-     "name": "Crime Scene Solvers",
-     "logo": "",
-     "url": "https://jmp2.uk/plu-64268f52b065d900085eb42b.m3u8"
     }
    ]
   },
@@ -564,11 +514,6 @@
      "name": "BurrianaTeVe",
      "logo": "https://i.imgur.com/G3nIGHh.png",
      "url": "https://stream.burrianateve.com:8443/hls/abr_burrianateve/index.m3u8"
-    },
-    {
-     "name": "Cadena Elite Granada",
-     "logo": "https://i.imgur.com/3yeGDTP.png",
-     "url": "https://cloudvideo.servers10.com:8081/8004/index.m3u8"
     },
     {
      "name": "Canal 24 Horas",
@@ -1114,6 +1059,11 @@
      "name": "Tele Elx",
      "logo": "https://i.imgur.com/w5NTWpl.png",
      "url": "https://tvdirecto.teleelx.es/stream/teleelx.m3u8"
+    },
+    {
+     "name": "Tele Safor",
+     "logo": "https://i.imgur.com/EowJfr0.png",
+     "url": "https://video.telesafor.com/hls/video.m3u8"
     }
    ]
   },
@@ -1221,6 +1171,11 @@
      "url": "https://stream.ocionews.com/ocionews/index.m3u8"
     },
     {
+     "name": "Sky Sports News",
+     "logo": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb1314.png",
+     "url": "http://15.204.22.117/stream/1530/index.m3u8"
+    },
+    {
      "name": "GB News",
      "logo": "https://upload.wikimedia.org/wikipedia/en/thumb/3/35/GB_News_Logo.svg/960px-GB_News_Logo.svg.png",
      "url": "https://amg01076-lightningintern-gbnewsse-samsungse-q7qjc.amagi.tv/playlist/amg01076-lightningintern-gbnewsse-samsungse/playlist.m3u8"
@@ -1234,11 +1189,6 @@
      "name": "Bloomberg TV+",
      "logo": "https://i.imgur.com/OuogLHx.png",
      "url": "https://d8975dc3.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9CbG9vbWJlcmdUVlBsdXNfSExT/playlist.m3u8"
-    },
-    {
-     "name": "CBS News 24/7",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/CBS_News_247_logo.svg/960px-CBS_News_247_logo.svg.png",
-     "url": "https://jmp2.uk/plu-6231e9b7f6deff00074674f4.m3u8"
     },
     {
      "name": "CNBC",
@@ -1269,6 +1219,11 @@
      "name": "NBC News NOW",
      "logo": "https://i.imgur.com/JZt2qh5.png",
      "url": "https://d1si3n1st4nkgb.cloudfront.net/10502/88896001/hls/master.m3u8?ads.xumo_channelId=88896001"
+    },
+    {
+     "name": "CBS News 24/7",
+     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/CBS_News_247_logo.svg/960px-CBS_News_247_logo.svg.png",
+     "url": "https://cbsn-us-vtt.cbsnstream.cbsnews.com/out/v1/ef868690d34144509eda696884bf1619/master.m3u8"
     },
     {
      "name": "CBS News Baltimore",
@@ -1446,6 +1401,46 @@
      "url": "https://hnc-free-viewlift.amagi.tv/HNC_AUSTRALIA.m3u8"
     },
     {
+     "name": "Sky Sports Cricket",
+     "logo": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb1302.png",
+     "url": "http://15.204.22.117/stream/838/index.m3u8"
+    },
+    {
+     "name": "Sky Sports F1",
+     "logo": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb1306.png",
+     "url": "http://15.204.22.117/stream/840/index.m3u8"
+    },
+    {
+     "name": "Sky Sports Football",
+     "logo": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb3838.png",
+     "url": "http://15.204.22.117/stream/837/index.m3u8"
+    },
+    {
+     "name": "Sky Sports Golf",
+     "logo": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb1322.png",
+     "url": "http://15.204.22.117:80/stream/839/index.m3u8"
+    },
+    {
+     "name": "Sky Sports News",
+     "logo": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb1314.png",
+     "url": "http://15.204.22.117/stream/1530/index.m3u8"
+    },
+    {
+     "name": "Sky Sports NFL",
+     "logo": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb1333.png",
+     "url": "http://15.204.22.117/stream/843/index.m3u8"
+    },
+    {
+     "name": "Sky Sports Racing",
+     "logo": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb1354.png",
+     "url": "http://15.204.22.117/stream/845/index.m3u8"
+    },
+    {
+     "name": "Sky Sports+",
+     "logo": "https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb3839.png",
+     "url": "http://15.204.22.117/stream/1531/index.m3u8"
+    },
+    {
      "name": "talkSPORT",
      "logo": "https://upload.wikimedia.org/wikipedia/en/9/9d/Talksport_logo.png",
      "url": "https://af7a8b4e.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctZ2JfdGFsa1NQT1JUX0hMUw/playlist.m3u8"
@@ -1454,6 +1449,26 @@
      "name": "Teledeporte",
      "logo": "https://i.ibb.co/0jxLdjnY/TDP.png",
      "url": "https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8"
+    },
+    {
+     "name": "TNT Sports 1",
+     "logo": "https://github.com/tv-logo/tv-logos/blob/main/countries/united-kingdom/tnt-sports-1-uk.png?raw=true",
+     "url": "http://57.128.184.116:80/stream/729/index.m3u8"
+    },
+    {
+     "name": "TNT Sports 2",
+     "logo": "https://github.com/tv-logo/tv-logos/blob/main/countries/united-kingdom/tnt-sports-2-uk.png?raw=true",
+     "url": "http://57.128.184.116/stream/730/index.m3u8"
+    },
+    {
+     "name": "TNT Sports 3",
+     "logo": "https://github.com/tv-logo/tv-logos/blob/main/countries/united-kingdom/tnt-sports-3-uk.png?raw=true",
+     "url": "http://57.128.184.116/stream/731/index.m3u8"
+    },
+    {
+     "name": "TNT Sports 4",
+     "logo": "https://github.com/tv-logo/tv-logos/blob/main/countries/united-kingdom/tnt-sports-4-uk.png?raw=true",
+     "url": "http://57.128.184.116/stream/732/index.m3u8"
     },
     {
      "name": "Trace Sport Stars",
@@ -1480,6 +1495,11 @@
   {
    "name": "Engelska",
    "channels": [
+    {
+     "name": "BBC Alba",
+     "logo": "https://i.imgur.com/36KDxLg.png",
+     "url": "http://85.237.89.70:9590/uk-s/BBC-ALBA-HD/index.m3u8"
+    },
     {
      "name": "BBC Earth Czechia",
      "logo": "https://i.imgur.com/nGSsUd4.png",
@@ -1691,11 +1711,6 @@
      "url": "http://41.180.140.146:4202/bysid/6972"
     },
     {
-     "name": "CBeebies Asia Vietnam",
-     "logo": "https://upload.wikimedia.org/wikipedia/commons/b/b5/CBeebies_2023.svg?utm_source=es.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
-     "url": "http://antm.dynu.net:14285/rtp/232.84.3.200:11122"
-    },
-    {
      "name": "Celeb TV UK",
      "logo": "https://phil.rocks/wp-content/uploads/2026/12/Logo-transparent1.png",
      "url": "https://tv.phil.rocks/live/stream.m3u8"
@@ -1831,6 +1846,16 @@
      "url": "https://cffda8ff.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GSUZBUGx1c3dvbWVuX0hMUw/playlist.m3u8"
     },
     {
+     "name": "Film4 HD",
+     "logo": "https://i.imgur.com/MTSgoGI.png",
+     "url": "http://85.237.89.70:9590/uk-s/Film-4-HD/index.m3u8"
+    },
+    {
+     "name": "Food Network",
+     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Food_Network_New_Logo.png/960px-Food_Network_New_Logo.png",
+     "url": "http://85.237.89.70:9590/uk-s/Food-Network/index.m3u8"
+    },
+    {
      "name": "Garshom TV",
      "logo": "https://i.imgur.com/KnbwUyb.png",
      "url": "https://j78dp856lq5r-hls-live.5centscdn.com/garshom/a3c0896531ed91d3470e8328ceeea5c9.sdp/playlist.m3u8"
@@ -1869,16 +1894,6 @@
      "name": "Hobby Maker",
      "logo": "https://i.imgur.com/VWHp5Tl.png",
      "url": "https://lo3.gemporia.com/abrhobbymakerukgfx/smil:livestreamFullHD.smil/playlist.m3u8"
-    },
-    {
-     "name": "Horse & Country TV",
-     "logo": "https://i.imgur.com/1x6zYZr.png",
-     "url": "https://hnc-free-viewlift.amagi.tv/HNC_AUSTRALIA.m3u8"
-    },
-    {
-     "name": "IBC Bakthi",
-     "logo": "https://i.imgur.com/ZNEz5Wx.png",
-     "url": "https://ibc.massstream.net/IBC2/index.m3u8"
     }
    ]
   }
