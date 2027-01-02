@@ -1924,6 +1924,7 @@
       var o = el('div', 'list', v);
       row(o, 'emblem', 'O.R.T.I. Connect', 'Styr TV:arna, sök och prata med O.R.T.I.', openConnect);
       row(o, ICON.budget, 'Hushållsbudget', 'Privat, krypterad i valvet', function () { show('budget'); });
+      row(o, '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>', 'Hemma i 3D', 'Tänd, dimra och färga lamporna i en levande modell av hemmet', function () { location.href = (window.WEBB_home || String)('hemma3d.html'); });
       row(o, ICON.home, 'Huset', 'Möbler, rum, enheter, väggar och dörrar i Paddans planritning', function () { location.href = (window.WEBB_home || String)('huset.html'); });
       if (window.FjarrHA) row(o, ICON.fjarr, 'Fjärrkontroll', 'TV:arna hemma via Home Assistant: pilar, OK, volym, källor', function () { FjarrHA.open(); });
       row(o, ICON.lista, 'Hemmalistan', 'Inköpslistan, det vi har hemma och butikernas priser', openHemmalistan);
