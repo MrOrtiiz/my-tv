@@ -136,7 +136,7 @@ var Hemmet = (function () {
       q.onsuccess = function () {
         var har = {}, i;
         for (i = 0; i < q.result.length; i++) har[q.result[i]] = 1;
-        for (k in m.filer) if (!har[k + '@' + m.filer[k]]) namn.push(k);
+        for (k in m.filer) if (k.indexOf('hemma3d/') !== 0 && !har[k + '@' + m.filer[k]]) namn.push(k);   // hemma3d/ = webbens Hemma i 3D, inte plattans
         i = 0;
         (function nasta() {
           if (i >= namn.length) { klart(m, q.result); return; }
