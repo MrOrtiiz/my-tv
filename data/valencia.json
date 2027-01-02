@@ -1,5 +1,5 @@
 {
- "updated": 1798847116547,
+ "updated": 1798871443493,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
  "matches": [
@@ -19,10 +19,10 @@
     "VIP beIN SPORTS 3 FHD",
     "Canal+ Sport FHD PL",
     "Spiler2 HU",
+    "Nova Sport 4 FHD CZ",
     "Ziggo Sport 3 FHD NL",
     "Ziggo Sport Golf HD NL",
-    "Super Sport 2 AL",
-    "Tring 3+ HD AL"
+    "Super Sport 2 AL"
    ],
    "channel_ids": [
     "46:daznlaliga2.es",
@@ -33,10 +33,10 @@
     "150:beinsports3.qa",
     "52:canalplussport.pl",
     "228:spiler2.hu",
+    "258:6123",
     "252:ziggosport3.nl",
     "252:ziggosportgolf.nl",
-    "89:supersport2.al",
-    "89:sport3.al"
+    "89:supersport2.al"
    ],
    "channel_langs": [
     "es",
@@ -52,7 +52,7 @@
     "xx",
     "xx"
    ],
-   "more": 2
+   "more": 8
   },
   {
    "title": "Valencia – Alavés",
@@ -91,36 +91,36 @@
  ],
  "guide": {
   "channels": 5771,
-  "programmes": 276429,
-  "barca_listings": 39,
-  "until": "2027-01-03T01:25:00+01:00"
+  "programmes": 285201,
+  "barca_listings": 50,
+  "until": "2027-01-03T03:30:00+01:00"
  },
  "barca_titles_seen": [
-  "01-02 03:05 | Euroleague: Baskonia - Valencia  | 100 min",
   "01-02 16:15 | Levante-Valencia  | 120 min",
   "01-02 16:10 | Piłka nożna: Liga hiszpańska - mecz: UD Levante - Valencia CF  | 135 min",
   "01-02 23:10 | Piłka nożna: Liga hiszpańska - mecz: UD Levante - Valencia CF  | 135 min",
   "01-02 16:15 | Futboll: La Liga Levante - Valencia  | 135 min",
   "01-02 21:45 | Futboll: La Liga Levante - Valencia  | 135 min",
   "01-02 16:15 | Levante-Valencia  | 120 min",
-  "01-02 02:05 | LaLiga EA Sports: Valencia - Espanyol  | 115 min",
+  "01-02 18:00 | UŽIVO: Španjolska košarka: Monbus - Valencia  | 120 min",
+  "01-02 16:15 | UŽIVO: Španjolska liga: Levante - Valencia  | 120 min",
   "01-02 16:00 | LaLiga: Levante – Valencia | 135 min",
   "01-02 16:00 | LaLiga: Levante – Valencia | 135 min",
   "01-02 16:05 | LaLiga: Levante – Valencia | 135 min",
   "01-02 16:05 | LaLiga: Levante – Valencia | 135 min",
   "01-02 16:05 | LaLiga: Levante – Valencia | 135 min",
   "01-02 16:10 | LaLiga: Levante – Valencia | 130 min",
-  "01-02 02:05 | LaLiga EA Sports: Valencia - Espanyol  | 115 min",
   "01-02 16:15 | Levante-Valencia  | 120 min",
+  "01-02 16:15 | Fudbal – Španska liga: Levante – Valencia  | 135 min",
   "01-02 16:00 | LaLiga 26/27: UD Levante - FC Valencia  | 135 min",
   "01-02 16:15 | Levante - Valencia  | 120 min",
   "01-02 16:15 | Levante - Valencia  | 120 min",
-  "01-02 00:00 | ŠPANSKA LIGA: Valencia - Espanyol, snimak 19.12., fudbal  | 120 min",
+  "01-02 12:00 | ŠPANSKA LIGA: Valencia - Espanyol, snimak 19.12., fudbal  | 120 min",
+  "01-02 16:15 | ŠPANSKA LIGA: Levante - Valencia, fudbal  | 120 min",
   "01-02 16:05 | LaLiga: Levante – Valencia | 130 min",
   "01-02 12:30 | LaLiga EA Sports Blitz Highlights - Matchday 12: Valencia vs Real Madrid  | 5 min",
   "01-02 14:45 | LaLiga HL 26/27 A Madrid v Valencia  | 5 min",
-  "01-02 18:10 | LaLiga EA Sports - Matchday 18: Levante vs Valencia  | 125 min",
-  "01-02 02:05 | LaLiga EA Sports: Valencia - Espanyol  | 115 min"
+  "01-02 18:10 | LaLiga EA Sports - Matchday 18: Levante vs Valencia  | 125 min"
  ],
  "table": {
   "league": "LaLiga",

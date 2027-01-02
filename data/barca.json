@@ -1,5 +1,5 @@
 {
- "updated": 1798847097650,
+ "updated": 1798871426536,
  "status": "ok",
  "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
  "matches": [
@@ -19,10 +19,10 @@
     "TV2 Sport Premium 1 HD NO",
     "Eleven Sports 1 FHD PT",
     "Go3 Sport FHD LT",
+    "Nova Sport 4 FHD CZ",
     "TV2 Sport 1 FHD NO",
     "Spiler2 HU",
-    "VIP beIN SPORTS 1 FHD",
-    "Super Sport 2 AL"
+    "VIP beIN SPORTS 1 FHD"
    ],
    "channel_ids": [
     "46:dazn2.es",
@@ -33,10 +33,10 @@
     "157:tv2sportpremium.no",
     "174:elevensports1.pt",
     "209:go3sport.lt",
+    "258:6123",
     "157:tv2sport1.no",
     "228:spiler2.hu",
-    "150:beinsports1.qa",
-    "89:supersport2.al"
+    "150:beinsports1.qa"
    ],
    "channel_langs": [
     "es",
@@ -52,7 +52,7 @@
     "xx",
     "xx"
    ],
-   "more": 1
+   "more": 7
   },
   {
    "title": "Sporting Gijón – Barcelona",
@@ -91,36 +91,36 @@
  ],
  "guide": {
   "channels": 5771,
-  "programmes": 276429,
-  "barca_listings": 61,
-  "until": "2027-01-03T01:00:00+01:00"
+  "programmes": 285201,
+  "barca_listings": 65,
+  "until": "2027-01-03T10:00:00+01:00"
  },
  "barca_titles_seen": [
-  "01-02 00:00 | Košarka – Španska liga: Barcelona – Real Madrid  | 120 min",
   "01-02 06:00 | Košarka – Euroleague: Efes – Barcelona  | 120 min",
-  "01-02 00:00 | Fudbal – Španska liga: Betis – Barcelona  | 120 min",
-  "01-01 23:00 | Betis-Barcelona  | 120 min",
+  "01-02 14:00 | Fudbal – Liga šampiona: Sabah – Barcelona  | 120 min",
   "01-02 21:00 | Espanyol-Barcelona  | 120 min",
   "01-02 09:00 | Piłka nożna: Liga hiszpańska - mecz: FC Barcelona - Real Sociedad  | 135 min",
   "01-02 07:15 | Maratón de Barcelona  | 165 min",
-  "01-01 23:00 | Betis-Barcelona  | 120 min",
+  "01-03 07:15 | Maratón de Barcelona  | 165 min",
   "01-02 21:00 | Espanyol-Barcelona  | 120 min",
   "01-02 20:55 | LaLiga EA Sports: Espanyol - Barcelona  | 125 min",
-  "01-01 15:00 | Tennis: Barcelona Open 2026  | 720 min",
-  "01-02 03:00 | Tennis: Barcelona Open 2026  | 120 min",
   "01-02 07:00 | Tennis: Barcelona Open 2026  | 275 min",
   "01-02 11:35 | Tennis: Barcelona Open 2026  | 495 min",
   "01-02 19:50 | Tennis: Barcelona Open 2026  | 285 min",
   "01-03 00:35 | Tennis: Barcelona Open 2026  | 265 min",
-  "01-02 02:01 | Rozstania: Barcelona  | 59 min",
   "01-02 08:20 | Koszykówka mężczyzn: Liga hiszpańska - mecz: Barca - Leyma Coruna  | 140 min",
   "01-02 21:00 | LaLiga: Espanyol – Barcelona | 120 min",
   "01-02 21:00 | LaLiga: Espanyol – Barcelona | 120 min",
   "01-02 06:25 | Španjolska košarka: Barcelona - Real Madrid  | 100 min",
-  "01-02 04:30 | Španjolska liga: Barcelona - Real Madrid  | 110 min",
+  "01-03 01:20 | Španjolska liga: Espanyol - Barcelona  | 110 min",
+  "01-02 21:00 | UŽIVO: Španjolska liga: Espanyol - Barcelona  | 120 min",
+  "01-03 04:00 | Espanyol vs. Barcelona  | 60 min",
   "01-02 20:30 | LaLiga: Espanyol – Barcelona | 120 min",
   "01-02 20:30 | LaLiga: Espanyol – Barcelona | 120 min",
-  "01-02 20:50 | La Liga EA Sports 2026-27 - Espanyol x Barcelona (Direto)  | 130 min"
+  "01-02 20:50 | La Liga EA Sports 2026-27 - Espanyol x Barcelona (Direto)  | 130 min",
+  "01-02 20:50 | La Liga EA Sports 2026-27 - Espanyol x Barcelona (Direto)  | 130 min",
+  "01-02 20:50 | La Liga EA Sports 2026-27 - Espanyol x Barcelona (Direto)  | 130 min",
+  "01-02 07:00 | Tennis: Barcelona Open 2026  | 275 min"
  ],
  "table": {
   "league": "LaLiga",
