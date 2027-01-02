@@ -463,3 +463,13 @@ Ritningen och möblerna laddas från `tv/hus3d-modell.js` och `tv/hus3d.js` på 
 Allt utom enheterna sparas i Prefs `hus.mobler` (`webb.hemma:fmtv.prefs`, i valvet `hemma.hus.mobler`):
 `{v: 2, andra: {nyckel: {x, y, r, b, d, h, kat, bort}}, extra: [{t, kat, x, y, r, b, d, h}], rum: {område: {namn, farg}},
 plan: {vaggar, fonster} | null}`. Paddan (`tv/hemstyr.js`) hämtar valvet själv och visar ändringarna.
+
+## Hemma i 3D (`webb/hemma3d.html`, 2027-01-02)
+
+Lägenheten som levande modell på Macen och i mobilen (Mer → Hemma i 3D). Lamporna är de riktiga.
+
+- **Modellen** (form, ljuskartor, ritning, rummens namn, lägena): Mac minin, `GET /hemmet/hemma3d/<fil>` med webbens biljett via Tailscale. Inget av det får ligga i repot och inget sparas i webbläsaren.
+- **Lamporna**: Home Assistant via Nabu Casa (`hemma3d-ha.js`). Enheterna hittas genom områdena. Bara `light` och `media_player` släpps fram, allt annat stoppas i `styr()`.
+- Lägena (Läsa, Jobba, Film, Kväll) och vilka rum de aldrig rör (`orort`) står i `rum.json` i den privata källan.
+- **Ny modell**: `node tools/hemma3d/packa.mjs <källa> <mapp>`, sedan `node tools/hemma3d/lagg-till.mjs <kopia av www på Mac minin> <mapp> <ny mapp>` och `lagg-in-hemmet.sh <ny mapp>` på Mac minin. Flyttas en möbel eller vägg måste ljuset räknas om i Blender.
+- **Test**: `node tools/hemma3d/test.mjs` och `python3 tools/hemma3d/test_vy.py <packad mapp>`. `webb/three/` är three.js 0.180.0 från npm, oförändrad.

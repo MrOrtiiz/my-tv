@@ -348,12 +348,12 @@
     },
     {
       "id": "homeassistant", "namn": "Home Assistant", "kategori": "hem", "status": "aktiv",
-      "vad": "Smarta hemmet med Claude som hjärna (Home Assistant OS i hemnätet, sedan 2026-12-08): The Frame, IKEA-lamporna via Dirigera, Nest-högtalarna och Roborock, med Assist på svenska. Paddan styr huset med O.R.T.I. Hem (tv/hemstyr.js): lampor, media, dammsugaren och O.R.T.I.-fältet till Assist. Hemma-TV:arna visar husets läge i Command Center Hemma (tv/hemcc.js). Lås, larm, garage och dörrar styrs aldrig (shared/hass-skydd.js). Adressen och token ligger i valvet och skickas till TV:arna och Paddan från Valvet och kopplingar → TV:arna. Planerat: ström och Art Mode från O.R.T.I. Connect (branchen ha-forberedd), rösten med eget väckord (Hej ORTI) och Peugeots lås och tuta (Stellantis Vehicles, MQTT). Sedan 2026-12-10 också Fjärrkontrollen i mobilvyn (Hem → Fjärr, webb/fjarr-ha.js): TV:arna hemma (Samsung via remote.send_command, LG via webostv.button) med pilar, OK, volym, kanal och källor, via Nabu Casa. Sedan 2026-12-20 också Husportalen (webb/huset.html, Mer → Huset): flyttar enheter mellan rummen (entitetsregistret, area_id) och kan döpa om ett område, via Nabu Casa. Ropa på Paddan hörs i Google-högtalarna och sedan 2026-12-31 även på TV:arna hemma där My TV är framme (tv/ropa.js, händelserna orti_ropa och orti_ropa_svar).",
+      "vad": "Smarta hemmet med Claude som hjärna (Home Assistant OS i hemnätet, sedan 2026-12-08): The Frame, IKEA-lamporna via Dirigera, Nest-högtalarna och Roborock, med Assist på svenska. Paddan styr huset med O.R.T.I. Hem (tv/hemstyr.js): lampor, media, dammsugaren och O.R.T.I.-fältet till Assist. Hemma-TV:arna visar husets läge i Command Center Hemma (tv/hemcc.js). Lås, larm, garage och dörrar styrs aldrig (shared/hass-skydd.js). Adressen och token ligger i valvet och skickas till TV:arna och Paddan från Valvet och kopplingar → TV:arna. Planerat: ström och Art Mode från O.R.T.I. Connect (branchen ha-forberedd), rösten med eget väckord (Hej ORTI) och Peugeots lås och tuta (Stellantis Vehicles, MQTT). Sedan 2026-12-10 också Fjärrkontrollen i mobilvyn (Hem → Fjärr, webb/fjarr-ha.js): TV:arna hemma (Samsung via remote.send_command, LG via webostv.button) med pilar, OK, volym, kanal och källor, via Nabu Casa. Sedan 2026-12-20 också Husportalen (webb/huset.html, Mer → Huset): flyttar enheter mellan rummen (entitetsregistret, area_id) och kan döpa om ett område, via Nabu Casa. Sedan 2027-01-02 också Hemma i 3D (webb/hemma3d.html, Mer → Hemma i 3D): läser alla lägen och styr bara lampor, tv och högtalare, via Nabu Casa. Ropa på Paddan hörs i Google-högtalarna och sedan 2026-12-31 även på TV:arna hemma där My TV är framme (tv/ropa.js, händelserna orti_ropa och orti_ropa_svar).",
       "var": ["Hemma-TV", "Paddan", "Connect", "Mobil"], "konto": "Home Assistant (eget konto på servern hemma)",
       "nycklar": ["hemma.hass.url", "hemma.hass.token"],
       "utanforValvet": "Lösenordet till Home Assistant: lösenordshanteraren. Webhook-adressen för strömmen (ha-forberedd) sparas bara i mobilen.",
       "uppgifter": [{"id": "konto", "label": "Användarnamn i Home Assistant", "viktig": true}],
-      "filer": ["webb/huset.js", "tv/hass.js", "tv/hemcc.js", "tv/hemstyr.js", "android/padda.js", "shared/hass-skydd.js", "webb/valv.js", "webb/hejorti.js", "webb/fjarr-ha.js", "docs/hemma.md"], "registrerad": "2026-12-03"
+      "filer": ["webb/huset.js", "webb/hemma3d-ha.js", "tv/hass.js", "tv/hemcc.js", "tv/hemstyr.js", "android/padda.js", "shared/hass-skydd.js", "webb/valv.js", "webb/hejorti.js", "webb/fjarr-ha.js", "docs/hemma.md"], "registrerad": "2026-12-03"
     },
     {
       "id": "mediapipe-hand", "namn": "Handstyrning (MediaPipe Hand Landmarker)", "kategori": "ai", "status": "aktiv",
@@ -458,10 +458,10 @@
     },
     {
       "id": "hemmet", "namn": "Lägenhetens bilder på Mac minin", "kategori": "server", "status": "aktiv",
-      "vad": "Paddans 3D-lägenhet (bilderna och ritningen) hämtas från Mac minin i stället för från det öppna repot. Paddan har en egen biljett utan nycklar och sparar en kopia, så att den fungerar när Mac minin är av. Webben använder sin egen biljett via Tailscale och sparar inget.",
+      "vad": "Paddans 3D-lägenhet (bilderna och ritningen) hämtas från Mac minin i stället för från det öppna repot. Paddan har en egen biljett utan nycklar och sparar en kopia, så att den fungerar när Mac minin är av. Webben använder sin egen biljett via Tailscale och sparar inget. Sedan 2027-01-02 ligger även modellen till Hemma i 3D där (mappen hemma3d, webb/hemma3d.js).",
       "var": ["Mac minin", "Paddan", "Webb"], "konto": "",
       "nycklar": ["hjarnan.webb"], "utanforValvet": "Paddans biljett ligger bara på plattan.",
-      "filer": ["tv/hemmet.js", "shared/hjarnan.js", "webb/valvet.js", "webb/huset.js"], "registrerad": "2026-12-31"
+      "filer": ["tv/hemmet.js", "shared/hjarnan.js", "webb/valvet.js", "webb/huset.js", "webb/hemma3d.js"], "registrerad": "2026-12-31"
     },
     {
       "id": "tailscale", "namn": "Tailscale (nå hjärnan utanför hemmet)", "kategori": "server", "status": "aktiv",

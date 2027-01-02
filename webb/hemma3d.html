@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<script src="pin.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101215">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>O.R.T.I. – Hemma i 3D</title>
+<link rel="icon" type="image/png" sizes="192x192" href="ikoner/mytv-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="O.R.T.I.">
+<link rel="apple-touch-icon" sizes="180x180" href="ikoner/mytv-180.png">
+<link rel="stylesheet" href="hemma3d.css">
+</head>
+<body class="natt">
+<!-- Hemma i levande 3D (2027-01-02): modellen och ritningen kommer från Mac minin, lamporna från Home Assistant. Inget om hemmet i repot. -->
+<div id="fond" aria-hidden="true"><i class="dag"></i><i class="kvall"></i><i class="natt"></i></div>
+<canvas id="duk" aria-label="Lägenheten i 3D. Dra för att vrida, tryck på ett rum för att gå närmare."></canvas>
+<div id="marken"></div>
+
+<header id="topp">
+  <a id="bak" href="mobil.html#mer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>My TV</a>
+  <button id="hela" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Hela hemmet</button>
+  <div id="tid" role="group" aria-label="Ljuset ute i bilden">
+    <button type="button" data-tid="dag">Dag</button>
+    <button type="button" data-tid="kvall">Kväll</button>
+    <button type="button" data-tid="natt">Natt</button>
+  </div>
+</header>
+
+<aside id="panel" aria-label="Ljus">
+  <button id="grepp" type="button" aria-expanded="false" aria-controls="lista"><span>Visa alla rum</span></button>
+  <div id="huvud"></div>
+  <div id="lagen" role="group" aria-label="Lägen"></div>
+  <div id="lista"></div>
+  <p id="prov" role="status"></p>
+</aside>
+<div id="toast" role="alert"></div>
+
+<div id="laddar">
+  <b>Hemma</b><span id="ladtext" role="status">Hämtar lägenheten</span><div id="ladmatt"><i id="ladstapel"></i></div>
+  <form id="lf" autocomplete="on" hidden>
+    <input name="username" type="text" autocomplete="username" value="O.R.T.I.-valvet" readonly tabindex="-1" aria-hidden="true">
+    <input id="lp" name="password" type="password" placeholder="Huvudfras" autocomplete="current-password" aria-label="Huvudfras">
+    <button id="lgo" type="submit">Lås upp</button><span id="lmsg" role="status"></span>
+  </form>
+  <button id="igen" type="button" hidden>Försök igen</button>
+</div>
+
+<script src="connect-webb.js"></script>
+<script src="valv.js"></script>
+<script type="importmap">{"imports":{"three":"./three/three.module.min.js","three/addons/controls/":"./three/"}}</script>
+<script type="module" src="hemma3d.js" onerror="document.getElementById('ladtext').textContent='Sidan kunde inte laddas. Ladda om den och prova igen.'"></script>
+</body>
+</html>

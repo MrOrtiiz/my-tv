@@ -169,6 +169,10 @@
   rows.studio = row(og, '<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 7.5l3 3"/><path d="M18 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>', 'O.R.T.I. Studio', 'Prova ändringar och skapa en prompt till Claude', function () {
     location.href = (window.WEBB_home || String)('studio.html');
   });
+  // Hemma i levande 3D (webb/hemma3d.html, Yuri 2027-01-02): lamporna via Home Assistant, modellen från Mac minin
+  rows.hemma3d = row(og, '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>', 'Hemma i 3D', 'Tänd, dimra och färga lamporna i en levande modell av hemmet', function () {
+    location.href = (window.WEBB_home || String)('hemma3d.html');
+  });
   // AI:n hemma (O3-207, webb/fraga-ai.js)
   if (window.OrtiFraga) rows.fraga = row(og, '<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17h-7l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M8 10h8M8 13h5"/>', 'Fråga AI:n hemma', 'Skriv en fråga, Mac minin svarar. Inget lämnar huset', function () { OrtiFraga.open(); });
   // 3D-hjärnan (Yuri 2026-12-28): börjar vid ugglan; trycket på ugglan eller hjärnan i fliken Hemma öppnar samma sida
